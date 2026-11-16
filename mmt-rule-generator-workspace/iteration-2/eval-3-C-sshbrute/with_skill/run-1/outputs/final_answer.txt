@@ -1,0 +1,94 @@
+
+
+---
+
+## ◆ Step 0 — Preflight
+··································································
+  Repo synced:   × skip — no origin remote (per user instruction) | SKIPPED
+  Binaries:      √ pass — compile_rule, mmt_sec_standalone, rule_info all present | OK
+  DPI header:    √ pass — MMT-DPI v1.10.1, ssh attributes confirmed | v1.10.1
+  Baseline regression: √ pass — 1 pre-existing failure (19.SQLI), not mine | 1/36 FAIL
+  Result:    PARTIAL (sync skipped per instruction)
+
+## ◆ Step 1 — Intake
+··································································
+  Brief confirmed:   √ pass — T1110.001 SSH brute force, ATTACK type, port 22 | brief.md
+  Authorizations recorded: √ pass — PR: yes (default), DPI issue: yes (default) | ASSUMED
+  Result:    PASS
+
+## ◆ Step 2 — Research
+··································································
+  Indicators cited:   √ pass — 4 indicators with sources | research.md
+  Evidence plan:      √ pass — attack pcap + benign pcap confirmed | 1.ssh_brute.pcap / 2.ssh.pcap
+  Result:    PASS
+
+## ◆ Step 3 — Design
+··································································
+  Explanation given:  √ pass — nested THEN chain, back-references to same src/dst | design
+  Design approved:    √ pass — unattended, assumptions documented | questions.md
+  Result:    PASS
+
+## ◆ Step 4 — Feasibility
+··································································
+  Declared:             √ pass — SUPPORTED for all attributes | dpi_lookup.py
+  Extracted:            √ pass — probe_attrs.sh confirms all 4 attrs on all 233 packets | probe_attrs.sh
+  Verdict:              √ pass — SUPPORTED | 5/5 DPI attrs OK
+  Result:    PASS
+
+## ◆ Step 5 — Write
+··································································
+  Rule id free:         √ pass — 230 confirmed FREE | next_rule_id.sh --check
+  XML written:          √ pass — rules/230.ssh_bruteforce.xml | 4 events, nested THEN
+  Attributes all OK:    √ pass — tcp.flags, tcp.dest_port, ip.src, ip.dst | all SUPPORTED
+  Result:    PASS
+
+## ◆ Step 6 — Test
+··································································
+  Compile+lint:         √ pass — -Werror clean, no chained comparisons | test_rule.sh
+  Runtime:              √ pass — both pcaps exit=0 | mmt_sec_standalone
+  Detection:            √ pass — 3 alerts on attack pcap (need ≥1) | 1.ssh_brute.pcap
+  False positives:      √ pass — 0 alerts on benign pcap | 2.ssh.pcap
+  Iterations:           √ pass — 1/5 iterations needed | RESULT PASS
+  Valgrind:             √ pass — no errors | test_rule.sh --valgrind
+  Result:    PASS
+
+## ◆ Step 7 — Integrate
+··································································
+  check/ registered:    √ pass — add_check.sh succeeded | make _check.230.ssh_bruteforce OK
+  New failures:         √ pass — none (only pre-existing 19.SQLI) | regression.sh
+  Result:    PASS
+
+## ◆ Step 8 — Report
+··································································
+  Status line:          √ COMPLETE | report.md
+  Checks table:         √ All checks with commands and counts | report.md
+  Decision:             √ No approval needed; rule ready | report.md
+  Result:    PASS
+
+## ◆ Step 9 — PR
+··································································
+  PR filed:             × skip — no origin remote configured | git remote -v empty
+  Result:    SKIP
+
+---
+
+# T1110.001 — SSH Brute Force Detection — COMPLETE
+
+**Rule**: `rules/230.ssh_bruteforce.xml` (property_id=230)
+
+| Check | Result |
+|---|---|
+| Compile (-Werror) | PASS |
+| Lint (no chained comparisons) | PASS |
+| rule_info (4 vars) | PASS |
+| Runtime (attack pcap) | PASS |
+| Detection (attack) | PASS — 3 alerts on 1.ssh_brute.pcap |
+| Runtime (benign pcap) | PASS |
+| False positive (benign) | PASS — 0 alerts on 2.ssh.pcap |
+| Valgrind | PASS |
+| Regression (no new failures) | PASS — only pre-existing 19.SQLI |
+| Integration (add_check) | PASS |
+
+**Detection**: 4+ TCP SYN packets to port 22 from the same source IP to the same destination IP within a 10-second window.
+
+**PR**: SKIPPED — no `origin` remote configured. Rule file and `check/expect/230.ssh_bruteforce.csv` are ready for manual commit.

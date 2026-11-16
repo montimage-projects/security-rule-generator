@@ -1,0 +1,85 @@
+
+
+**Step 8 — Report written.** 
+
+**Step 9 — Pull request**: SKIPPED (unattended run → `PR: no`).
+
+---
+
+## Step Completion Reports
+
+### Step 0 — Preflight
+| Item | Status |
+|------|--------|
+| Work dir created | ✅ `/tmp/mrg-eval3/B-log4shell/cache/mmt-rule-generator/20261116-121051` |
+| Repo pinned | ✅ `src/main_gen_plugin.c` found |
+| Repo sync | ⏭️ SKIPPED (no `origin` remote) |
+| Tools available | ✅ `compile_rule`, `mmt_sec_standalone`, `rule_info` |
+| MMT-DPI version | v1.10.1 |
+| Baseline regression | 1 pre-existing FAIL (19.SQLI) |
+
+### Step 1 — Intake
+| Item | Status |
+|------|--------|
+| Brief written | ✅ `$WORK/brief.md` |
+| Unattended decisions | All marked ASSUMED |
+
+### Step 2 — Gather Context
+| Item | Status |
+|------|--------|
+| Intel fetched | ✅ `fetch_intel.py CVE-2021-44228` |
+| Evidence pcap | ✅ `check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap` |
+| Benign pcap | ✅ `check/pcap/http_1flow_p30.pcap` |
+| Research written | ✅ `$WORK/research.md` |
+
+### Step 3 — Design
+| Item | Status |
+|------|--------|
+| Attack explained | ✅ 3-sentence summary |
+| Design table | ✅ Single-packet signature via `http.uri` |
+| DPI feasibility | ✅ All 6 attributes SUPPORTED |
+
+### Step 4 — DPI Feasibility
+| Item | Status |
+|------|--------|
+| `dpi_lookup.py` check | ✅ 6/6 attributes OK |
+| No DPI gaps | ✅ No WORKAROUND or GAP |
+
+### Step 5 — Rule Written
+| Item | Status |
+|------|--------|
+| Rule file | ✅ `rules/230.log4shell_jndi_lookup.xml` |
+| Embedded function | ✅ Detects plain + evasion variants |
+| All comparisons parenthesized | ✅ |
+| Only supported attributes used | ✅ |
+
+### Step 6 — Test
+| Item | Status |
+|------|--------|
+| Compile | ✅ PASS (-Werror) |
+| Lint | ✅ PASS |
+| Runtime | ✅ PASS (exit=0) |
+| Attack detection | ✅ 1 alert on evidence pcap |
+| Benign check | ✅ 0 alerts |
+| Valgrind | ✅ PASS |
+
+### Step 7 — Integration
+| Item | Status |
+|------|--------|
+| `add_check.sh` | ✅ Registered |
+| Regression | ✅ 35/36 OK, 1 pre-existing FAIL |
+
+### Step 8 — Final Report
+| Item | Status |
+|------|--------|
+| Report written | ✅ `$WORK/report.md` |
+| Result | COMPLETE |
+
+### Step 9 — Pull Request
+| Item | Status |
+|------|--------|
+| PR | ⏭️ SKIPPED (unattended run) |
+
+---
+
+**Summary**: Rule `230.log4shell_jndi_lookup.xml` is **COMPLETE** — it detects CVE-2021-44228 (Log4Shell) JNDI lookup injection in HTTP URIs, including the `${${::-j}${::-n}${::-d}${::-i}:...}` evasion variant. Compiles cleanly, alerts on attack traffic, silent on benign traffic, and integrated into regression suite.

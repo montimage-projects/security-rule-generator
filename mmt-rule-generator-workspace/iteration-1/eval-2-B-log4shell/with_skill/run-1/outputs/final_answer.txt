@@ -1,0 +1,44 @@
+
+
+---
+
+## Summary — CVE-2021-44228 (Log4Shell) Rule Generation
+
+### Result: COMPLETE
+
+**Rule:** `rules/230.log4shell_jndi_injection.xml`
+
+### What was done
+
+1. **Step 0 — Preflight**: Repo synced (skipped — no origin remote). All binaries present. MMT-DPI v1.10.1. Baseline: 1 pre-existing failure (SQLI).
+
+2. **Step 1 — Intake**: Rule intent = `ATTACK`. Target = TCP payload scanning (not HTTP protocol, since port 8000 isn't classified as HTTP). No PR filing (sandbox).
+
+3. **Step 2 — Research**: Identified JNDI lookup patterns in TCP payload (both plain `${jndi:` and URL-encoded variants). Evidence pcap: `check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap`.
+
+4. **Step 3 — Design**: Single-packet signature rule using embedded C function to scan TCP payload for JNDI patterns.
+
+5. **Step 4 — Feasibility**: No DPI gap. `tcp.p_payload` and `tcp.payload_len` are supported and extracted.
+
+6. **Step 5 — Write**: Created `rules/230.log4shell_jndi_injection.xml` with embedded `em_jndi()` function.
+
+7. **Step 6 — Test**: 
+   - ✅ Compile with `-Werror`: PASS
+   - ✅ Lint: PASS
+   - ✅ Runtime: exit 0 on all pcaps
+   - ✅ Detection: 1 alert on attack pcap
+   - ✅ False positives: 0 on benign HTTP pcap
+   - ✅ Valgrind: clean
+
+8. **Step 7 — Integrate**: Skipped (sandbox instructions — no PR).
+
+9. **Step 8 — Report**: Written to `/tmp/mmt-rule-generator/cve-2021-44228.log4shell/report.md`
+
+### Key finding
+
+The attack pcap uses port 8000, which MMT-DPI does **not** classify as HTTP (only standard port 80 is classified as HTTP). Therefore, the rule uses raw TCP payload scanning (`tcp.p_payload`) instead of HTTP-specific attributes.
+
+### Pre-existing issues
+
+- `19.SQLI` — pre-existing regression failure
+- `77.log4shel_ldap_uri_params_ev0_1request` — pre-existing test data issue (expect file contains SYN flood data, not log4shell data)

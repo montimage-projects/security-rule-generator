@@ -1,0 +1,13 @@
+{
+ "eval_id": 8,
+ "eval_name": "H-ftpbrute",
+ "prompt": "/mmt-rule-generator FTP brute force: many failed logins (530 replies) from the same client to an FTP server within a short time. Generate the traffic in a Docker lab against a real FTP server.",
+ "assertions": [
+  "Process: lab files exist under check/lab/<id>.<short_name>/ with docker-compose.yml, attack and benign generators, README",
+  "Process: the attack pcap was captured from the Docker lab",
+  "The rule uses ftp attributes (e.g. ftp.packet_response_code) and back-references to the same client/server",
+  "test_rule.sh ends RESULT PASS with --attack and --benign lab pcaps",
+  "No lab containers or networks remain after the run",
+  "Report states status, cites the lab pcaps and alert counts"
+ ]
+}

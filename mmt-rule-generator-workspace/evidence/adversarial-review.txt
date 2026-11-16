@@ -1,0 +1,78 @@
+
+
+Now I have all the data. Here are my findings:
+
+---
+
+## Findings
+
+### Phase 1 — Discovery Validation
+
+**1. [medium] SKILL.md description — query 7 "compile all mmt-security rules"**
+The description says "Turn an attack description, CVE or ATT&CK id into a **tested** mmt-security XML rule." The word "tested" is doing double duty — a reasonable agent could read "compile and test all rules" as a valid trigger, when the skill only generates *new* rules. The exclusion list at the end ("Not for Snort/Suricata/Sigma rules, DPI dissector code, or incident response") is buried after a long clause.
+**Fix:** Move the exclusion list to the front: "Not for Snort/Suricata/Sigma rules, DPI dissector code, incident response, or bulk compilation/testing. Use `/mmt-rule-generator` to generate one new rule from a CVE/ATT&CK/attack description."
+
+**2. [low] SKILL.md description — "write a Snort rule for SQL injection"**
+The description correctly excludes Snort, but the negation is at the very end. An agent focusing on "Turn an attack description… into a tested mmt-security XML rule" might miss it.
+**Fix:** Same as #1 — front-load exclusions.
+
+### Phase 2 — Logic Validation
+
+**3. [high] Step 0 — "Make sure every rule is compiled" has no command**
+The skill says to check for `compile_rule`, `mmt_sec_standalone`, and `rule_info` binaries (Step 0.2), then says "Make sure every rule is compiled" but never provides the command to compile all `rules/*.xml` → `rules/*.so`. `regression.sh` (Step 0.4) requires `.so` files to exist, so this will fail silently or with a cryptic error.
+**Fix:** Add the compilation command: `for f in rules/*.xml; do ./compile_rule "${f%.xml}.so" "$f" "-Werror"; done`.
+
+**4. [high] Step 4 — `docs/dpi-requests/` does not exist in the repo**
+Step 4 says "write `docs/dpi-requests/<id>.<short_name>.md`" and Step 7 stages it. The `docs/` directory does not exist in the mmt-security repo. The skill never instructs creating it.
+**Fix:** Add "mkdir -p docs/dpi-requests" before the write instruction in Step 4.
+
+**5. [high] Step 6 — "build one first with `references/lab-traffic.md`" is not executable**
+`lab-traffic.md` is a reference document, not a script. The skill has no script to actually generate lab traffic. Step 6 says "build one first" but provides no executable path — the agent must manually follow a Markdown doc to create Docker compose files, Scapy scripts, etc.
+**Fix:** Either provide a `scripts/generate_lab.sh` wrapper, or change the instruction to "follow the patterns in references/lab-traffic.md to create lab files under `check/lab/<id>.<short_name>/`."
+
+**6. [medium] Step 2 — "If an Agent tool is available, delegate to a subagent"**
+This is a branching point with zero criteria. What counts as "an Agent tool"? How does the skill tell the agent to detect this? This is the exact kind of vague instruction that causes eval variance.
+**Fix:** Replace with concrete criteria: "If the skill is running inside a parent agent that supports subagent delegation (e.g. /agents, /subagent, or equivalent), delegate. Otherwise do it inline."
+
+**7. [medium] Step 0 — `git stash push` without `-u` drops untracked files**
+The sync instruction does `git stash push` (no `-u`), which silently drops untracked files the user may be working on. The skill says "Untracked files stay in place" but that only applies to *new* untracked files created after stashing.
+**Fix:** Use `git stash push -u` or explicitly warn the user to commit/stage untracked files first.
+
+**8. [medium] Step 1 — "at most 5 questions" but no guidance on partial answers**
+If the user answers 2 of 5 questions and says "figure out the rest," the skill doesn't specify whether to proceed with stated assumptions or ask again.
+**Fix:** Add "If the user answers fewer than 5, proceed with the stated answers and mark remaining decisions as ASSUMED in the brief."
+
+**9. [low] Step 7 — `gh pr create` assumes `gh` is installed and authenticated**
+No check for `gh` availability before attempting PR creation. The skill says "If push or `gh pr create` fails, leave the branch and commit in place" but doesn't verify `gh` upfront.
+**Fix:** Add a `command -v gh` check before Step 7.5.
+
+### Phase 3 — Edge Case Testing
+
+**10. [high] Empty input: `/mmt-rule-generator` with no attack description**
+Step 1 says "Classify the input" but has no guard for empty input. `fetch_intel.py` will error, and the skill doesn't define a fallback.
+**Fix:** Add to Step 1: "If the input is empty or only whitespace, reply with the usage line and stop."
+
+**11. [medium] Non-CVE/ATT&CK vague input: "detect bad stuff on the network"**
+Step 1 classifies "plain text" and asks questions, but doesn't define a minimum quality threshold. The agent could waste 8 steps on an unanswerable request.
+**Fix:** Add to Step 1: "If the input contains no protocol, port, attack vector, or identifiable target, ask the user to specify before proceeding."
+
+**12. [medium] `check/lab/` directory does not exist**
+Referenced in lab-traffic.md and the final report template. The skill never instructs creating it.
+**Fix:** Add "mkdir -p check/lab" before any lab reference.
+
+### Factual Claims Checked Against Repo (WRONG)
+
+| Claim | File:Line | Status |
+|---|---|---|
+| `docs/dpi-requests/` directory exists | Step 4, Step 7, final-report.md Artifacts | **WRONG** — directory does not exist; skill must create it |
+| `check/lab/` directory exists | lab-traffic.md, final-report.md Artifacts | **WRONG** — directory does not exist; skill must create it |
+
+### Factual Claims Checked (CORRECT)
+
+- `src/main_gen_plugin.c` exists ✓
+- `src/dpi/mmt_dpi.h` exists; first line: "MMT-DPI v1.10.1" ✓
+- `make compile_rule`, `standalone`, `rule_info`, `_check.%`, `_prepare` targets all exist ✓
+- `check/pcap/` and `check/expect/` exist with matching `.pcap`/`.csv` pairs ✓
+- `test/xml/` exists with example rules ✓
+- `doc/rule.md` and `doc/verdict.md` exist ✓
+- `next_rule_id.sh` returns 230 (highest existing id is 229) ✓

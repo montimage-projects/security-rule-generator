@@ -1,0 +1,23 @@
+<beginning>
+<!-- Property 230: Detect SSH brute force — multiple SSH connections from the same source within a short time window.
+     ATT&CK T1110.001 (Password Guessing). Evidence: check/pcap/1.ssh_brute.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="10" property_id="230" type_property="ATTACK" 
+    description="Probable SSH brute force attack — multiple SSH connections from same source within 10 seconds.">
+    <operator value="THEN" delay_units="s" delay_min="0" delay_max="10">
+      <event value="COMPUTE" event_id="1" 
+             description="TCP SYN to SSH port (connection attempt 1)"
+             boolean_expression="((tcp.flags == 2)&amp;&amp;(tcp.dest_port == 22))"/>
+      <event value="COMPUTE" event_id="2" 
+             description="TCP SYN to SSH port from same source to same destination (connection attempt 2)"
+             boolean_expression="((tcp.flags == 2)&amp;&amp;((tcp.dest_port == 22)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;(ip.dst == ip.dst.1))))"/>
+    </operator>
+    <operator value="THEN" delay_units="s" delay_min="0" delay_max="10">
+      <event value="COMPUTE" event_id="3" 
+             description="TCP SYN to SSH port from same source to same destination (connection attempt 3)"
+             boolean_expression="((tcp.flags == 2)&amp;&amp;((tcp.dest_port == 22)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(ip.dst == ip.dst.2)))))"/>
+      <event value="COMPUTE" event_id="4"
+             description="TCP SYN to SSH port from same source to same destination (connection attempt 4)"
+             boolean_expression="((tcp.flags == 2)&amp;&amp;((tcp.dest_port == 22)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;((ip.dst == ip.dst.2)&amp;&amp;(ip.dst == ip.dst.3))))))"/>
+    </operator>
+</property>
+</beginning>

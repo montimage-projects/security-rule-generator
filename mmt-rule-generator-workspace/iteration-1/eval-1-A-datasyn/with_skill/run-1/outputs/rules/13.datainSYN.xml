@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- MMT_Security Copyright (C) 2014-->
+<beginning>
+<!-- Property 13: Detect TCP SYN packets carrying payload data (IDS evasion / OS fingerprinting). Source: RFC 793; Nmap SYN data-length evasion. Evidence pcap: check/pcap/13.data_in_SYN.pcap -->
+<property value="THEN" delay_units="ms" delay_min="0" delay_max="0" property_id="13" type_property="EVASION" 
+    description="TCP SYN packet carrying payload data (IDS evasion / OS fingerprinting trick)">
+    <event value="COMPUTE" event_id="1" 
+           description="TCP SYN packet with payload data"
+           boolean_expression="((tcp.flags == 2)&amp;&amp;(tcp.payload_len &gt; 0))"/>
+    <event value="COMPUTE" event_id="2" 
+           description="IP source and destination"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

@@ -1,0 +1,94 @@
+{
+ "iteration-1": {
+  "A-datasyn": {
+   "pcap": "13.data_in_SYN.pcap",
+   "orig": 1,
+   "new": 1
+  },
+  "B-log4shell": {
+   "pcap": "77.log4shel_ldap_uri_params_ev0_1request.pcap",
+   "orig": 1,
+   "new": 1
+  },
+  "C-sshbrute": {
+   "pcap": "1.ssh_brute.pcap",
+   "orig": 4,
+   "new": 2
+  },
+  "D-arp": {
+   "pcap": "4.5.arp_spoof.pcap",
+   "orig": 4,
+   "new": 4
+  }
+ },
+ "iteration-2": {
+  "A-datasyn": {
+   "pcap": "13.data_in_SYN.pcap",
+   "orig": 1,
+   "new": 1,
+   "note": "run leaked into /tmp/mrg-addcheck and reused a rule there"
+  },
+  "B-log4shell": {
+   "pcap": "77.log4shel_ldap_uri_params_ev0_1request.pcap",
+   "orig": 1,
+   "new": 1
+  },
+  "C-sshbrute": {
+   "pcap": "1.ssh_brute.pcap",
+   "orig": 4,
+   "new": 3
+  },
+  "D-arp": {
+   "pcap": "4.5.arp_spoof.pcap",
+   "orig": 4,
+   "new": 4
+  }
+ },
+ "iteration-3": {
+  "A-datasyn": {
+   "pcap": "13.data_in_SYN.pcap",
+   "orig": 1,
+   "new": 1
+  },
+  "B-log4shell": {
+   "pcap": "77.log4shel_ldap_uri_params_ev0_1request.pcap",
+   "orig": 1,
+   "new": 1
+  }
+ },
+ "iteration-4": {
+  "G-h2rapidreset": {
+   "teardown_clean": true,
+   "real_capture": {
+    "attack": 0,
+    "benign": 0,
+    "note": "rule never passed; run ended without report"
+   }
+  },
+  "H-ftpbrute": {
+   "teardown_clean": false,
+   "teardown_note": "victim+capture left running",
+   "real_capture": {
+    "attack": 0,
+    "benign": 0,
+    "note": "5 failures within 3 s impossible on vsftpd"
+   }
+  }
+ },
+ "iteration-5": {
+  "G-h2rapidreset": {
+   "teardown_clean": true,
+   "real_capture": {
+    "attack": 201,
+    "benign": 0
+   }
+  },
+  "H-ftpbrute": {
+   "teardown_clean": true,
+   "real_capture": {
+    "attack": 5,
+    "benign": 0
+   }
+  }
+ }
+}

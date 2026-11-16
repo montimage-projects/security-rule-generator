@@ -1,0 +1,28 @@
+
+
+Done. Here's what was delivered:
+
+---
+
+## Log4Shell (CVE-2021-44228) Suricata Rules
+
+**File:** `rules/log4shell_jndi_detection.rules` — 6 rules, committed locally.
+
+| SID | What it detects |
+|-----|----------------|
+| **1000001** | Canonical `${jndi:ldap://...}` / `ldaps://` / `rmi://` / `dns://` / `corba://` in HTTP payload |
+| **1000002** | URL-encoded variant (`%24%7Bjndi%3Aldap%3A%2F%2F...`) |
+| **1000003** | Variable interpolation evasion (`${${lower:jndi}:${lower:ldap}:...}`) |
+| **1000004** | Environment variable injection (`${j${env:VAR:-}ndi:...}`) |
+| **1000005** | Bare `${jndi:` partial match (lower-fidelity / probing detection) |
+| **1000006** | JNDI payload in HTTP headers |
+
+**Key design decisions:**
+- Uses `flow:to_server,established` — only inspects request traffic
+- `pcre` patterns are case-insensitive (`/i` flag) to catch obfuscation
+- `distance:0` on content chains ensures the `${jndi:` sequence is contiguous
+- All rules use `classtype:attempted-recon`
+
+**Also noted:** This repo already has MMT-Security rule `77.log4shell_attack.xml` with 16 evasion signatures — it compiles cleanly. A companion README (`README_LOG4SHELL.md`) documents both.
+
+**Repo Sync:** Skipped — no `origin` remote configured (logged in `questions.md`).

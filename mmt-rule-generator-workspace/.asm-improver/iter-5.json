@@ -1,0 +1,518 @@
+{
+  "skillPath": "/home/montimage/workspace/montimage/mmt-security/skills/mmt-rule-generator",
+  "skillMdPath": "/home/montimage/workspace/montimage/mmt-security/skills/mmt-rule-generator/SKILL.md",
+  "evaluatedAt": "2026-11-16T11:46:32.437Z",
+  "categories": [
+    {
+      "id": "structure",
+      "name": "Structure & completeness",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "Has YAML frontmatter block.",
+        "Body has meaningful content.",
+        "Body uses markdown headings."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "description",
+      "name": "Description quality",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "Description is 34 words.",
+        "Starts with an action verb.",
+        "Mentions a trigger or use-case signal."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "prompt-engineering",
+      "name": "Prompt engineering",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "Progressive disclosure cues present: overview, instructions, steps.",
+        "Uses lists or numbered steps.",
+        "Includes example code block.",
+        "Uses imperative voice (16 cues).",
+        "Body length within healthy range (1508 words)."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "context-efficiency",
+      "name": "Context efficiency",
+      "score": 8,
+      "max": 10,
+      "findings": [
+        "Body is 1508 words.",
+        "References external files or links (reference, references, template).",
+        "No oversized code blocks.",
+        "Mentions tokens/budget/context window."
+      ],
+      "suggestions": [
+        "Consider moving large sections into referenced files (e.g. `references/*.md`) and linking them instead of inlining."
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "Safety & guardrails",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "Covers multiple safety cues (confirm, confirmation, error, fail).",
+        "Destructive actions paired with confirmation/dry-run.",
+        "Declares prerequisites or requirements."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "testability",
+      "name": "Testability",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "Many testability cues present (acceptance criteria, expected output, edge case, edge cases).",
+        "Describes expected output/result.",
+        "Mentions edge cases or limitations."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "license",
+      "name": "License verification",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "License declared: `Apache-2.0` (SPDX recognised).",
+        "LICENSE file present at skill root."
+      ],
+      "suggestions": [],
+      "licenseStatus": "recognised"
+    },
+    {
+      "id": "naming",
+      "name": "Naming & conventions",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "name \"mmt-rule-generator\" follows kebab-case convention.",
+        "Most headings use action/imperative labels.",
+        "Description looks clean (no TODO/FIXME/stray noise).",
+        "Directory name matches frontmatter `name`."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "pii",
+      "name": "PII detection",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "No PII detected in skill files."
+      ],
+      "suggestions": []
+    },
+    {
+      "id": "script-lint",
+      "name": "Script linting",
+      "score": 10,
+      "max": 10,
+      "findings": [
+        "[INFO] scripts/add_check.sh:26 — Note that A && B || C is not if-then-else. C may run when A is true.",
+        "[INFO] scripts/add_check.sh:32 — Note that A && B || C is not if-then-else. C may run when A is true.",
+        "[INFO] scripts/add_check.sh:34 — Use find instead of ls to better handle non-alphanumeric filenames.",
+        "[INFO] scripts/add_check.sh:69 — Check exit code directly with e.g. 'if ! mycmd;', not indirectly with $?.",
+        "[INFO] scripts/probe_attrs.sh:49 — Note that A && B || C is not if-then-else. C may run when A is true.",
+        "[INFO] scripts/test_rule.sh:54 — Note that A && B || C is not if-then-else. C may run when A is true.",
+        "[INFO] scripts/test_rule.sh:123 — Note that A && B || C is not if-then-else. C may run when A is true.",
+        "Found 0 error(s) and 0 warning(s) across 7 script(s)."
+      ],
+      "suggestions": [
+        "Fix lint errors in bundled scripts — quoting issues, undefined variables, and syntax errors can cause runtime failures."
+      ]
+    }
+  ],
+  "overallScore": 98,
+  "grade": "A",
+  "topSuggestions": [
+    "Consider moving large sections into referenced files (e.g. `references/*.md`) and linking them instead of inlining.",
+    "Fix lint errors in bundled scripts — quoting issues, undefined variables, and syntax errors can cause runtime failures."
+  ],
+  "frontmatter": {
+    "name": "mmt-rule-generator",
+    "description": "Generate a tested mmt-security XML rule from an attack description, CVE or ATT&CK id: research, MMT-DPI check, compile, pcap/lab test, PR. Run via /mmt-rule-generator. Not for Snort/Suricata/Sigma rules, DPI dissector code, or incident response.",
+    "license": "Apache-2.0",
+    "effort": "high",
+    "metadata.version": "1.2.0",
+    "metadata.author": "Luong NGUYEN <luongnv89@gmail.com>"
+  },
+  "providers": [
+    {
+      "id": "quality",
+      "version": "1.0.0",
+      "schemaVersion": 1,
+      "score": 98,
+      "passed": true,
+      "categories": [
+        {
+          "id": "structure",
+          "name": "Structure & completeness",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "description",
+          "name": "Description quality",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "prompt-engineering",
+          "name": "Prompt engineering",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "context-efficiency",
+          "name": "Context efficiency",
+          "score": 8,
+          "max": 10
+        },
+        {
+          "id": "safety",
+          "name": "Safety & guardrails",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "testability",
+          "name": "Testability",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "license",
+          "name": "License verification",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "naming",
+          "name": "Naming & conventions",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "pii",
+          "name": "PII detection",
+          "score": 10,
+          "max": 10
+        },
+        {
+          "id": "script-lint",
+          "name": "Script linting",
+          "score": 10,
+          "max": 10
+        }
+      ],
+      "findings": [
+        {
+          "severity": "info",
+          "message": "Consider moving large sections into referenced files (e.g. `references/*.md`) and linking them instead of inlining."
+        },
+        {
+          "severity": "info",
+          "message": "Fix lint errors in bundled scripts — quoting issues, undefined variables, and syntax errors can cause runtime failures."
+        }
+      ],
+      "raw": {
+        "skillPath": "/home/montimage/workspace/montimage/mmt-security/skills/mmt-rule-generator",
+        "skillMdPath": "/home/montimage/workspace/montimage/mmt-security/skills/mmt-rule-generator/SKILL.md",
+        "evaluatedAt": "2026-11-16T11:46:32.437Z",
+        "categories": [
+          {
+            "id": "structure",
+            "name": "Structure & completeness",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "Has YAML frontmatter block.",
+              "Body has meaningful content.",
+              "Body uses markdown headings."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "description",
+            "name": "Description quality",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "Description is 34 words.",
+              "Starts with an action verb.",
+              "Mentions a trigger or use-case signal."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "prompt-engineering",
+            "name": "Prompt engineering",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "Progressive disclosure cues present: overview, instructions, steps.",
+              "Uses lists or numbered steps.",
+              "Includes example code block.",
+              "Uses imperative voice (16 cues).",
+              "Body length within healthy range (1508 words)."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "context-efficiency",
+            "name": "Context efficiency",
+            "score": 8,
+            "max": 10,
+            "findings": [
+              "Body is 1508 words.",
+              "References external files or links (reference, references, template).",
+              "No oversized code blocks.",
+              "Mentions tokens/budget/context window."
+            ],
+            "suggestions": [
+              "Consider moving large sections into referenced files (e.g. `references/*.md`) and linking them instead of inlining."
+            ]
+          },
+          {
+            "id": "safety",
+            "name": "Safety & guardrails",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "Covers multiple safety cues (confirm, confirmation, error, fail).",
+              "Destructive actions paired with confirmation/dry-run.",
+              "Declares prerequisites or requirements."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "testability",
+            "name": "Testability",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "Many testability cues present (acceptance criteria, expected output, edge case, edge cases).",
+              "Describes expected output/result.",
+              "Mentions edge cases or limitations."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "license",
+            "name": "License verification",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "License declared: `Apache-2.0` (SPDX recognised).",
+              "LICENSE file present at skill root."
+            ],
+            "suggestions": [],
+            "licenseStatus": "recognised"
+          },
+          {
+            "id": "naming",
+            "name": "Naming & conventions",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "name \"mmt-rule-generator\" follows kebab-case convention.",
+              "Most headings use action/imperative labels.",
+              "Description looks clean (no TODO/FIXME/stray noise).",
+              "Directory name matches frontmatter `name`."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "pii",
+            "name": "PII detection",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "No PII detected in skill files."
+            ],
+            "suggestions": []
+          },
+          {
+            "id": "script-lint",
+            "name": "Script linting",
+            "score": 10,
+            "max": 10,
+            "findings": [
+              "[INFO] scripts/add_check.sh:26 — Note that A && B || C is not if-then-else. C may run when A is true.",
+              "[INFO] scripts/add_check.sh:32 — Note that A && B || C is not if-then-else. C may run when A is true.",
+              "[INFO] scripts/add_check.sh:34 — Use find instead of ls to better handle non-alphanumeric filenames.",
+              "[INFO] scripts/add_check.sh:69 — Check exit code directly with e.g. 'if ! mycmd;', not indirectly with $?.",
+              "[INFO] scripts/probe_attrs.sh:49 — Note that A && B || C is not if-then-else. C may run when A is true.",
+              "[INFO] scripts/test_rule.sh:54 — Note that A && B || C is not if-then-else. C may run when A is true.",
+              "[INFO] scripts/test_rule.sh:123 — Note that A && B || C is not if-then-else. C may run when A is true.",
+              "Found 0 error(s) and 0 warning(s) across 7 script(s)."
+            ],
+            "suggestions": [
+              "Fix lint errors in bundled scripts — quoting issues, undefined variables, and syntax errors can cause runtime failures."
+            ]
+          }
+        ],
+        "overallScore": 98,
+        "grade": "A",
+        "topSuggestions": [
+          "Consider moving large sections into referenced files (e.g. `references/*.md`) and linking them instead of inlining.",
+          "Fix lint errors in bundled scripts — quoting issues, undefined variables, and syntax errors can cause runtime failures."
+        ],
+        "frontmatter": {
+          "name": "mmt-rule-generator",
+          "description": "Generate a tested mmt-security XML rule from an attack description, CVE or ATT&CK id: research, MMT-DPI check, compile, pcap/lab test, PR. Run via /mmt-rule-generator. Not for Snort/Suricata/Sigma rules, DPI dissector code, or incident response.",
+          "license": "Apache-2.0",
+          "effort": "high",
+          "metadata.version": "1.2.0",
+          "metadata.author": "Luong NGUYEN <luongnv89@gmail.com>"
+        }
+      }
+    },
+    {
+      "id": "skill-best-practice",
+      "version": "1.2.0",
+      "schemaVersion": 1,
+      "score": 100,
+      "passed": true,
+      "categories": [
+        {
+          "id": "validation",
+          "name": "Deterministic validation",
+          "score": 14,
+          "max": 14
+        }
+      ],
+      "findings": [],
+      "raw": {
+        "skillPath": "/home/montimage/workspace/montimage/mmt-security/skills/mmt-rule-generator",
+        "skillMdPath": "/home/montimage/workspace/montimage/mmt-security/skills/mmt-rule-generator/SKILL.md",
+        "validatedAt": "2026-11-16T11:46:32.051Z",
+        "checkCount": 14,
+        "passedChecks": 14,
+        "checks": [
+          {
+            "id": "frontmatter-present",
+            "label": "Frontmatter exists",
+            "passed": true,
+            "severity": "error",
+            "message": "SKILL.md contains a YAML frontmatter block."
+          },
+          {
+            "id": "frontmatter-object",
+            "label": "Frontmatter is a mapping",
+            "passed": true,
+            "severity": "error",
+            "message": "Frontmatter parses to a YAML object."
+          },
+          {
+            "id": "allowed-keys",
+            "label": "Allowed top-level keys only",
+            "passed": true,
+            "severity": "error",
+            "message": "Frontmatter uses only the allowed top-level keys."
+          },
+          {
+            "id": "name-present",
+            "label": "Name is present and non-empty",
+            "passed": true,
+            "severity": "error",
+            "message": "Frontmatter includes a non-empty `name`."
+          },
+          {
+            "id": "name-kebab-case",
+            "label": "Name follows skill-best-practice naming rules",
+            "passed": true,
+            "severity": "error",
+            "message": "Name follows the skill-best-practice kebab-case naming rules."
+          },
+          {
+            "id": "description-present",
+            "label": "Description is present and non-empty",
+            "passed": true,
+            "severity": "error",
+            "message": "Frontmatter includes a non-empty `description`."
+          },
+          {
+            "id": "description-shape",
+            "label": "Description follows skill-best-practice formatting rules",
+            "passed": true,
+            "severity": "error",
+            "message": "Description is single-line, angle-bracket free, and within 1024 characters."
+          },
+          {
+            "id": "description-runtime-budget",
+            "label": "Description fits the runtime context budget",
+            "passed": true,
+            "severity": "warning",
+            "message": "Description is 245 chars (target ≤ 250)."
+          },
+          {
+            "id": "effort-enum",
+            "label": "Effort uses the supported enum",
+            "passed": true,
+            "severity": "error",
+            "message": "Effort is omitted or uses a supported value."
+          },
+          {
+            "id": "metadata-version-present",
+            "label": "metadata.version is present",
+            "passed": true,
+            "severity": "error",
+            "message": "Frontmatter declares `metadata.version`."
+          },
+          {
+            "id": "metadata-version-semver",
+            "label": "metadata.version follows MAJOR.MINOR.PATCH",
+            "passed": true,
+            "severity": "error",
+            "message": "`metadata.version` follows semantic versioning."
+          },
+          {
+            "id": "metadata-author-present",
+            "label": "metadata.author is present",
+            "passed": true,
+            "severity": "warning",
+            "message": "Frontmatter declares `metadata.author`."
+          },
+          {
+            "id": "name-matches-directory",
+            "label": "Name matches the parent directory",
+            "passed": true,
+            "severity": "error",
+            "message": "Frontmatter `name` matches the skill directory."
+          },
+          {
+            "id": "negative-trigger-clause",
+            "label": "Description includes a negative-trigger clause",
+            "passed": true,
+            "severity": "warning",
+            "message": "Description names adjacent cases that should not trigger the skill."
+          }
+        ],
+        "frontmatter": {
+          "name": "mmt-rule-generator",
+          "description": "Generate a tested mmt-security XML rule from an attack description, CVE or ATT&CK id: research, MMT-DPI check, compile, pcap/lab test, PR. Run via /mmt-rule-generator. Not for Snort/Suricata/Sigma rules, DPI dissector code, or incident response.",
+          "license": "Apache-2.0",
+          "effort": "high",
+          "metadata": {
+            "version": "1.2.0",
+            "author": "Luong NGUYEN <luongnv89@gmail.com>"
+          }
+        }
+      }
+    }
+  ]
+}

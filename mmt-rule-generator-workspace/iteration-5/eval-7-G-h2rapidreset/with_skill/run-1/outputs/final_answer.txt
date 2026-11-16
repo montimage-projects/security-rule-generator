@@ -1,0 +1,35 @@
+
+
+---
+
+## MMT Rule Generator Run Complete — CVE-2023-44487 (HTTP/2 Rapid Reset)
+
+### Summary
+
+| Step | Status |
+|------|--------|
+| **0 — Preflight** | ✅ Repo sync **SKIPPED** (no origin remote); binaries present; 1 pre-existing regression failure |
+| **1 — Intake** | ✅ Brief written; all decisions ASSUMED (unattended run) |
+| **2 — Context** | ✅ Intel fetched from cve.org; no repo pcap; lab plan adopted |
+| **3 — Design** | ✅ Attack explained; WORKAROUND design table documented |
+| **4 — DPI Feasibility** | ✅ **GAP** identified (http2.type only extracts first frame/segment); **WORKAROUND** accepted |
+| **5 — Rule Written** | ✅ `rules/230.http2_rapid_reset.xml` — C frame walker over `http2.p_payload` |
+| **6 — Test & Improve** | ✅ **PASS** — compile, lint, 200 attack alerts, 0 benign alerts, valgrind clean |
+| **7 — Integration** | ✅ Check registered in `check/expect/230.http2_rapid_reset.csv`; regression clean |
+| **8 — Final Report** | ✅ `$WORK/report.md` written |
+| **9 — PR** | ⏭️ **SKIPPED** — unattended run, no human to approve |
+
+### Key Findings
+
+- **DPI Gap**: MMT-DPI v1.10.1 only extracts the first HTTP/2 frame per TCP segment. A segment carrying HEADERS+RST_STREAM reports type 1 only (documented in `references/dpi-gap.md`).
+- **Workaround**: Embedded C function walks raw `http2.p_payload` to parse HTTP/2 frame headers directly, detecting RST_STREAM frames (type 0x03).
+- **Lab**: Docker lab with nginx 1.27 (h2c on port 80) + h2 Python client generating 100 HEADERS+RST_STREAM streams.
+- **Detection**: 200 alerts on attack traffic, 0 alerts on benign HTTP/2 traffic.
+- **Configurable**: Threshold via `MMT_SEC_HTTP2_RST_THRESHOLD` environment variable (default: 5).
+
+### Files Produced
+- `rules/230.http2_rapid_reset.xml` — Detection rule
+- `check/pcap/230.http2_rapid_reset.pcap` — Attack pcap (309 packets)
+- `check/expect/230.http2_rapid_reset.csv` — Regression check (200 lines)
+- `check/lab/230.http2_rapid_reset/` — Lab definition (docker-compose, h2client.py, nginx.conf)
+- `$WORK/report.md` — Full report

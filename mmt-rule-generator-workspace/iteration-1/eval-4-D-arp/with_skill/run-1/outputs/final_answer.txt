@@ -1,0 +1,40 @@
+
+
+---
+
+## Summary — Rule 230: ARP Spoofing Detection
+
+**Status: COMPLETE**
+
+The MMT security rule has been written, tested, and verified:
+
+### Rule
+**`rules/230.arp_spoofing.xml`** — Detects ARP reply spoofing where multiple ARP Reply packets claim different MAC addresses for the same claimed IP within a 5-second window.
+
+### Detection Logic
+- **Event 1**: First ARP Reply (`arp.ar_op == 2`)
+- **Event 2**: Second ARP Reply with the same claimed IP (`arp.ar_sip == arp.ar_sip.1`) but different sender MAC (`arp.ar_sha != arp.ar_sha.1`)
+- **Window**: 5 seconds
+
+### Test Results
+| Check | Result |
+|---|---|
+| Compile + lint | PASS |
+| Runtime | PASS |
+| Attack detection | PASS (1 alert on attack pcap) |
+| False positive | PASS (0 alerts on benign pcap) |
+| Valgrind | PASS |
+| Regression | PASS (no new failures) |
+
+### What was skipped (per user instructions)
+- **Repo sync**: Skipped — no `origin` remote
+- **PR/Issue**: Skipped — user explicitly forbade opening PRs, pushing, or filing issues
+
+### Key learning during development
+The initial pcap generation had a Scapy bug where ARP sender MACs were not set correctly (all packets showed the same MAC). Fixed by explicitly passing `hwsrc=` parameter to the `ARP()` constructor.
+
+### Files created (local only)
+- `rules/230.arp_spoofing.xml` — the detection rule
+- `check/pcap/230.arp_spoofing.pcap` — attack traffic
+- `check/pcap/230.arp_spoofing_benign.pcap` — benign traffic
+- `check/lab/230.arp_spoofing/` — lab generators and README

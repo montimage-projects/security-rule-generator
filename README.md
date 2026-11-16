@@ -1,0 +1,58 @@
+# mmt-security rule generator skill
+
+An agent skill (`/mmt-rule-generator`, v1.5.0) that turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab it builds), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+
+This repository holds the skill plus everything used to test it: eval prompts, run transcripts, generated rules, reports, grading, benchmarks, evidence and every generated trace file.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `mmt-rule-generator/` | **The skill.** Copy this directory into `<mmt-security>/skills/` (or `~/.agents/skills/`). Entry point `SKILL.md`; human docs in `docs/README.md`. |
+| `mmt-rule-generator/scripts/` | `test_rule.sh` (isolated `-Werror` compile, generated-C lint, runtime, attack/benign alert checks), `dpi_lookup.py`, `probe_attrs.sh`, `add_check.sh`, `regression.sh`, `run_lab.sh`, `fetch_intel.py`, `next_rule_id.sh` |
+| `mmt-rule-generator/references/` | rule syntax & patterns, research/evidence sources, lab rules, DPI gap process + known MMT-DPI limitations, integration/PR, report template |
+| `mmt-rule-generator/assets/lab-examples/` | two Docker labs validated end to end: FTP brute force (vsftpd) and HTTP/2 Rapid Reset (nginx h2c) |
+| `mmt-rule-generator/evals/evals.json` | the 8 eval prompts with assertions |
+| `mmt-rule-generator-workspace/iteration-N/` | per-iteration runs: `eval-*/with_skill/run-1/{outputs/,transcript.jsonl,grading.json,timing.json}`, `benchmark.{json,md}`; `iteration-3/` and `iteration-5/` also have `review.html` (open it in a browser) |
+| `mmt-rule-generator-workspace/evidence/` | independent evidence: real lab captures (`real-lab/`), Log4Shell variant pcap, h2c verification pcap, comparison scripts, the adversarial review |
+| `mmt-rule-generator-workspace/.asm-improver/` | skill-standard closing check (`report.md`, asm eval iterations) |
+| `mmt-rule-generator-workspace/grade.py`, `ground_truth.json` | the grader and the ground truth it uses |
+
+## How it was tested
+
+Each eval ran a fresh, unattended Pi agent with the skill in a sandbox copy of mmt-security. For evals A–D the original repo rule was removed from the sandbox, and the generated rule's alerts were compared with the original's on all 36 `check/` pcaps.
+
+| Iteration | Evals | Graded checks passed | Mean run time |
+|---|---|---|---|
+| 1 (v1.0) | A data-in-SYN, B Log4Shell, C SSH brute force, D ARP spoofing, E DPI gap (SSH-1), F Suricata (should not trigger) | 48/63 (80%) | 734 s |
+| 2 (v1.1) | A–E | 51/59 (84%) | 321 s |
+| 3 (v1.3) | A, B, E | 29/32 (90%) | 197 s |
+| 4 (v1.3.1) | G HTTP/2 Rapid Reset, H FTP brute force (Docker labs) | 25/36 (69%) | 845 s |
+| 5 (v1.4) | G, H | 33/36 (92%) | 342 s |
+
+Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on 4 pcaps; Log4Shell 1 = 1; ARP spoofing 4 = 4; SSH brute force 3 vs 4 (threshold 4 vs 3 attempts).
+
+## Main findings
+
+**About mmt-security / MMT-DPI**
+- An unparenthesised mixed boolean expression (`a == 2 || b == 18 && c > 0`) compiles silently into wrong C; `compile_rule` exits 0 even when gcc fails. `test_rule.sh` now catches both.
+- `make check` / `make _prepare` can delete `compile_rule` (relink needs `-l:libmmt_core.so`); the `check/` harness compares *all* alerts of *all* rules; `19.SQLI` already fails on a clean tree.
+- Rule 77 (Log4Shell) misses the canonical `${jndi:ldap://…}` form (`evidence/log4shell_variants.pcap`: 0 alerts).
+- MMT-DPI v1.10.1's `http2` dissector reports only the **first frame per TCP segment** and parses the connection preface as a frame: on a real nginx capture tshark sees 100 RST_STREAM, MMT 0. Crafted one-frame-per-segment pcaps hide this.
+
+**About the skill (fixed during testing)**
+- A test run filed a real GitHub issue in unattended mode → PR/issue actions now require `PR: yes` / `Issue: yes` from the user, checked with `grep`.
+- A run escaped its sandbox via `find /` → the repo is pinned to the cwd's git top-level.
+- Crafted pcaps compress timing (vsftpd waits ~1 s per failed login) → window/rate rules must be tested on real captures; every pcap is reported with its provenance.
+- Docker labs failed on TLS, runtime `pip` on internal networks, and empty captures (`up --abort-on-container-exit`, immediate tcpdump stop) → `run_lab.sh` and validated lab examples.
+
+## Not yet verified
+
+- The v1.5.0 fixes (id reserved in Step 1, WORKAROUND caps status at PARTIAL, stray-file check) have not had a fresh eval run.
+- The real PR path (push + `gh pr create`) — all evals ran without a git remote.
+- No baseline (without-skill) runs; ground truth was the original rules and independent captures.
+- Human review of the outputs (`review.html` feedback) has not been recorded.
+
+## Licence
+
+The skill is Apache-2.0 (`mmt-rule-generator/LICENSE`), matching mmt-security.

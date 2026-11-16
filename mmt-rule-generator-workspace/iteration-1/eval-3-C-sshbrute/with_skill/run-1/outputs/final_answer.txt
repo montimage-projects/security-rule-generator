@@ -1,0 +1,73 @@
+
+
+Here's the short version of the report:
+
+---
+
+## ◆ Step 0 — Preflight
+··································································
+  Repo synced:   × skip — no origin remote (eval sandbox) — logged in brief
+  Binaries:      √ pass — compile_rule, mmt_sec_standalone, rule_info present
+  DPI header:    √ pass — MMT-DPI v1.10.1
+  Baseline regression: √ pass — 1 pre-existing failure (19.SQLI)
+  Result:    PASS
+
+## ◆ Step 1 — Intake
+··································································
+  Brief confirmed: √ pass — T1110.001 SSH brute force, 5 connections in 10s, ATTACK type
+  Authorizations:  √ pass — PR: NO, Issue: NO (eval sandbox)
+  Result:    PASS
+
+## ◆ Step 2 — Research
+··································································
+  Indicators cited: √ pass — 6 network-observable indicators with sources
+  Evidence plan:    √ pass — check/pcap/1.ssh_brute.pcap (attack), 2.ssh.pcap (benign)
+  Result:    PASS
+
+## ◆ Step 3 — Design
+··································································
+  Explanation given: √ pass — 5-event nested operator design documented
+  Design approved:   √ pass — proceeded with recommended defaults (eval sandbox)
+  Result:    PASS
+
+## ◆ Step 4 — DPI Feasibility
+··································································
+  Declared:    √ pass — tcp.flags, tcp.dest_port, tcp.src_port, ip.src, ip.dst all OK
+  Extracted:   √ pass — all 5 attributes extracted from evidence pcap
+  Verdict:     SUPPORTED
+  Result:    PASS
+
+## ◆ Step 5 — Write
+··································································
+  Rule id free:  √ pass — 230 (next available)
+  XML written:   √ pass — rules/230.ssh_brute.xml with proper nested operators
+  Attributes all OK: √ pass — only uses SUPPORTED attributes
+  Result:    PASS
+
+## ◆ Step 6 — Test
+··································································
+  Compile+lint:  √ pass — -Werror clean, no chained comparisons
+  Runtime:       √ pass — exit 0 on both pcaps
+  Detection:     √ pass — 2 alerts on attack pcap (≥1 required)
+  False positives: √ pass — 0 alerts on benign pcap
+  Valgrind:      √ pass — no memory errors
+  Iterations:    1/5
+  Result:    PASS
+
+## ◆ Step 7 — Integrate
+··································································
+  Regression:    √ pass — only pre-existing failure (19.SQLI)
+  No new regression: √ pass
+  PR:            × skipped — eval sandbox instructions
+  Result:    PASS
+
+## ◆ Step 8 — Final Report
+··································································
+  Result: COMPLETE
+  Rule path: rules/230.ssh_brute.xml
+  Decision: No approval needed (rule proven: compiles, detects, no false positives, no regression)
+  Result:    COMPLETE
+
+---
+
+**Status: COMPLETE** — Rule `rules/230.ssh_brute.xml` detects SSH brute force (T1110.001) by matching 5+ TCP SYN packets to port 22 from the same source IP within 10 seconds. Committed to branch `mmt-rule/T1110.001-ssh-brute`.

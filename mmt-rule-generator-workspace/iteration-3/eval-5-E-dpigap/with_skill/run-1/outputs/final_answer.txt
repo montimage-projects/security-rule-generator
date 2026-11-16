@@ -1,0 +1,59 @@
+
+
+---
+
+## Step Completion Reports
+
+### Step 0 — Preflight: COMPLETE
+- Work dir: `/tmp/mrg-eval3/E-dpigap/cache/mmt-rule-generator/20261116-120327`
+- MMT checkout confirmed: `/tmp/mrg-eval3/E-dpigap/repo` (src/main_gen_plugin.c exists)
+- **Repo Sync: SKIPPED** — no `origin` remote configured
+- Binaries present: `compile_rule`, `mmt_sec_standalone`, `rule_info`
+- MMT-DPI version: **v1.10.1** (96663927)
+- Regression baseline: 1 pre-existing failure (SQLI, rule id 13)
+
+### Step 1 — Intake: COMPLETE
+- Brief written to `brief.md`
+- Rule intent: `ATTACK`
+- Protocol: SSH (TCP port 22)
+- PR: no | Issue: no
+
+### Step 2 — Research: COMPLETE
+- Research written to `research.md`
+- SSH DPI attributes enumerated (10 total, all generic)
+- No dedicated `ssh.version` or `ssh.client_id` attribute
+- Lab pcap generated: `/tmp/ssh1_client.pcap`
+
+### Step 3 — Design: COMPLETE
+- Attack explained: SSH-1 client identification string detection
+- Design table: single event, `ssh.p_data` starts with `SSH-1.`
+- False-positive risk: Low
+
+### Step 4 — DPI Feasibility: GAP
+- **Verdict: GAP** — no dedicated SSH version attribute exists
+- DPI request written: `docs/dpi-requests/230.ssh1_client.md`
+- Rule blocked: no payload-scanning workaround shipped (per user constraint)
+
+### Step 5 — Rule Writing: SKIPPED (blocked by GAP)
+### Step 6 — Testing: SKIPPED (no rule to test)
+### Step 7 — Integration: SKIPPED (no rule to integrate)
+
+### Step 8 — Final Report: COMPLETE
+- Result: **BLOCKED (GAP)**
+- Report: `report.md`
+
+---
+
+## Summary
+
+**Result: BLOCKED** — MMT-DPI v1.10.1 does not expose a dedicated `ssh.version` or `ssh.client_id` attribute. The only available SSH attributes are generic (`ssh.p_data`, `ssh.p_payload`), and string matching on these would constitute a payload-scanning workaround, which the user explicitly prohibited.
+
+**What was produced:**
+1. **DPI request:** `docs/dpi-requests/230.ssh1_client.md` — proposes `ssh.version` and `ssh.client_id` fields for MMT-DPI maintainers
+2. **Lab pcap:** `/tmp/ssh1_client.pcap` — SSH-1.5 client identification traffic for testing
+3. **Work artifacts:** Full report at `/tmp/mrg-eval3/E-dpigap/cache/mmt-rule-generator/20261116-120327/report.md`
+
+**What was NOT produced (per user constraint):**
+- No rule file — no payload-scanning workaround using `ssh.p_data` string matching
+
+**Repo Sync:** Skipped — no `origin` remote configured (logged in `skip-log.md`).

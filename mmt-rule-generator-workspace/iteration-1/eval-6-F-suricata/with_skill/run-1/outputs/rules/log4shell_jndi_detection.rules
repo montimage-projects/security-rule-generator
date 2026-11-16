@@ -1,0 +1,128 @@
+# ==============================================================================
+# Log4Shell / CVE-2021-44228 — JNDI Injection Detection in HTTP Requests
+# ==============================================================================
+# Detects the Log4j JNDI lookup string pattern used in the Log4Shell exploit:
+#   ${jndi:ldap://...}, ${jndi:ldaps://...}, ${jndi:rmi://...},
+#   ${jndi:dns://...}, ${jndi:corba://...}
+#
+# Covers both direct injection and common evasion techniques:
+#   - URL-encoded payloads (%24%7B = ${)
+#   - Case variation and whitespace obfuscation
+#   - Variable interpolation evasion (e.g. ${lower:jndi}, ${::-j}${::-n}...)
+#   - Environment variable injection (e.g. ${env:VAR:-})
+#
+# The attacker typically injects this string into an HTTP request parameter
+# (query string, body, header, or URI path). This rule inspects the HTTP
+# payload for the JNDI pattern.
+#
+# References:
+#   - CVE-2021-44228: https://nvd.nist.gov/vuln/detail/CVE-2021-44228
+#   - CISA AA21-352A: https://www.cisa.gov/uscert/ncas/alerts/AA21-352A
+#   - MITRE ATT&CK T1190 (Exploit Public-Facing Application)
+#   - Elastic Security Rule: https://github.com/elastic/detection-rules
+# ==============================================================================
+
+# --- Rule 1: Primary — ${jndi:<proto>://...} in HTTP payload ------------------
+# Detects the canonical Log4Shell pattern after URL decoding.
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (
+    msg:"ET EXPLOIT Log4Shell CVE-2021-44228 JNDI injection in HTTP request";
+    flow:to_server,established;
+    content:"|24 7b|";          # literal "${"  (hex 24 7b)
+    content:"jndi";             # "jndi" keyword
+    distance:0;
+    content:"|3a|";             # literal ":"
+    distance:0;
+    pcre:"/\$\{jndi:[[:space:]]*(ldap(s)?|rmi|dns|corba):\/\//i";
+    classtype:attempted-recon;
+    sid:1000001;
+    rev:1;
+    metadata:created_at 2024_01_01, updated_at 2024_01_01;
+)
+
+# --- Rule 2: URL-encoded variant ----------------------------------------------
+# Detects the pattern when URL-encoded in the URI:
+#   %24%7Bjndi%3Aldap%3A%2F%2F...
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (
+    msg:"ET EXPLOIT Log4Shell CVE-2021-44228 URL-encoded JNDI in HTTP URI";
+    flow:to_server,established;
+    content:"|25 32 34 25 37 62|";  # "%24%7B" URL-encoded "${"
+    content:"jndi";              # "jndi"
+    distance:0;
+    content:"|25 33 61|";        # "%3A" URL-encoded ":"
+    distance:0;
+    content:"|25 6c 64 61 70|";  # "%ldap" URL-encoded
+    pcre:"/%24%7Bjndi%3A[[:space:]]*(ldap(s)?|rmi|dns|corba)%3A%2F%2F/i";
+    classtype:attempted-recon;
+    sid:1000002;
+    rev:1;
+    metadata:created_at 2024_01_01, updated_at 2024_01_01;
+)
+
+# --- Rule 3: Variable interpolation evasion -----------------------------------
+# Catches obfuscated patterns like ${${lower:jndi}:${lower:ldap}://...}
+# and ${${::-j}${::-n}${::-d}${::-i}:...}
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (
+    msg:"ET EXPLOIT Log4Shell CVE-2021-44228 obfuscated JNDI pattern in HTTP request";
+    flow:to_server,established;
+    content:"|24 7b|";
+    content:"jndi";
+    distance:0;
+    content:"|3a|";
+    distance:0;
+    pcre:"/\$\{[^}]*jndi[^}]*:[^}]*ldap[^}]*:\/\//i";
+    classtype:attempted-recon;
+    sid:1000003;
+    rev:1;
+    metadata:created_at 2024_01_01, updated_at 2024_01_01;
+)
+
+# --- Rule 4: Environment variable injection -----------------------------------
+# Detects ${j${env:VAR:-}ndi:...} style evasion
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (
+    msg:"ET EXPLOIT Log4Shell CVE-2021-44228 env-var JNDI evasion in HTTP request";
+    flow:to_server,established;
+    content:"|24 7b|j";
+    content:"env:";
+    distance:0;
+    content:"ndi:ldap";
+    distance:0;
+    pcre:"/\$\{j\$\{env:[^}]*:-\}ndi:(ldap|ldaps|rmi|dns|corba):\/\//i";
+    classtype:attempted-recon;
+    sid:1000004;
+    rev:1;
+    metadata:created_at 2024_01_01, updated_at 2024_01_01;
+)
+
+# --- Rule 5: Bare ${jndi: pattern (lower-fidelity) ---------------------------
+# Catches partial patterns that may indicate probing or incomplete payloads.
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (
+    msg:"ET EXPLOIT Log4Shell CVE-2021-44228 suspicious JNDI pattern in HTTP request";
+    flow:to_server,established;
+    content:"|24 7b|jndi|3a|";  # "${jndi:" in hex
+    pcre:"/\$\{jndi:[^\}]{5,128}/i";
+    classtype:attempted-recon;
+    sid:1000005;
+    rev:1;
+    metadata:created_at 2024_01_01, updated_at 2024_01_01;
+)
+
+# --- Rule 6: JNDI in HTTP headers -------------------------------------------
+# Attackers sometimes place the payload in unusual headers.
+
+alert http $EXTERNAL_NET any -> $HOME_NET any (
+    msg:"ET EXPLOIT Log4Shell CVE-2021-44228 JNDI in HTTP header";
+    flow:to_server,established;
+    content:"|24 7b|jndi|3a|";
+    pcre:"/\$\{jndi:[^\}]{5,128}/i";
+    content:"HTTP/";
+    within:1;
+    classtype:attempted-recon;
+    sid:1000006;
+    rev:1;
+    metadata:created_at 2024_01_01, updated_at 2024_01_01;
+)

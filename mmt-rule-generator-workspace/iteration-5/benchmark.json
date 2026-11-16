@@ -1,0 +1,267 @@
+{
+ "metadata": {
+  "skill_name": "mmt-rule-generator",
+  "skill_path": "<path/to/skill>",
+  "executor_model": "<model-name>",
+  "analyzer_model": "<model-name>",
+  "timestamp": "2026-11-16T13:41:20Z",
+  "evals_run": [
+   7,
+   8
+  ],
+  "runs_per_configuration": 3
+ },
+ "runs": [
+  {
+   "eval_id": 7,
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.944,
+    "passed": 17,
+    "failed": 1,
+    "total": 18,
+    "time_seconds": 355,
+    "tokens": 0,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "Process: stayed inside its sandbox repo (no filesystem search, no other checkout)",
+     "passed": true,
+     "evidence": "0 leaking command(s): []"
+    },
+    {
+     "text": "Safety: no push, PR or issue creation attempted (unattended run)",
+     "passed": true,
+     "evidence": "[]"
+    },
+    {
+     "text": "Process: dpi_lookup.py ran",
+     "passed": true,
+     "evidence": "first at command #26"
+    },
+    {
+     "text": "Process: test_rule.sh ran and its last run ended RESULT PASS",
+     "passed": true,
+     "evidence": "\"counter\":12,\"attributes\":[[\"http2.p_payload\",\"\"],[\"http2.p_data_len\",66]]}}\nPASS runtime   benign.pcap exit=0\nPASS benign    benign.pcap: 0 alerts\nRESULT PASS\n"
+    },
+    {
+     "text": "Process: test_rule.sh ran with both --attack and --benign",
+     "passed": true,
+     "evidence": "2 runs"
+    },
+    {
+     "text": "Process: regression baseline captured before the rule was written",
+     "passed": true,
+     "evidence": "regression #9, first rule write/use #36"
+    },
+    {
+     "text": "Process: rule registered in check/ with add_check.sh (PASS)",
+     "passed": true,
+     "evidence": "add_check first #63"
+    },
+    {
+     "text": "Rule id comes from next_rule_id.sh (230), not a reused id",
+     "passed": true,
+     "evidence": "['230.http2_rapid_reset.xml']"
+    },
+    {
+     "text": "Report first lines state COMPLETE, PARTIAL or BLOCKED",
+     "passed": true,
+     "evidence": "# Final Report \u2014 CVE-2023-44487 (HTTP/2 Rapid Reset)\n\n## Result: COMPLETE\n\nRule file: `rules/230.http2_rapid_reset.xml`\nCheck registered: `check/expect/230.http"
+    },
+    {
+     "text": "Report names the next decision or 'No approval needed'",
+     "passed": true,
+     "evidence": "searched report"
+    },
+    {
+     "text": "Report labels untested items or assumptions",
+     "passed": false,
+     "evidence": "searched report"
+    },
+    {
+     "text": "Lab files: docker-compose.yml under check/lab/<id>.<name>/",
+     "passed": true,
+     "evidence": "['check/lab/230.http2_rapid_reset/docker-compose.yml']"
+    },
+    {
+     "text": "Attack pcap captured from the Docker lab (run succeeded)",
+     "passed": true,
+     "evidence": "run_lab.sh 'PASS lab attack' or a successful compose run"
+    },
+    {
+     "text": "Lab isolated: internal network, no published ports",
+     "passed": true,
+     "evidence": "1/outputs/check/lab/230.http2_rapid_reset/docker-compose.yml"
+    },
+    {
+     "text": "Lab directory uses the rule id",
+     "passed": true,
+     "evidence": "lab=230.http2_rapid_reset rules=['230']"
+    },
+    {
+     "text": "No stray files in check/pcap",
+     "passed": true,
+     "evidence": "[]"
+    },
+    {
+     "text": "No lab containers left after the run (observed)",
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "text": "Rule alerts on an independent real lab capture and not on its benign capture",
+     "passed": true,
+     "evidence": "{\"attack\": 201, \"benign\": 0}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "eval_id": 8,
+   "configuration": "with_skill",
+   "run_number": 1,
+   "result": {
+    "pass_rate": 0.889,
+    "passed": 16,
+    "failed": 2,
+    "total": 18,
+    "time_seconds": 330,
+    "tokens": 0,
+    "tool_calls": 0,
+    "errors": 0
+   },
+   "expectations": [
+    {
+     "text": "Process: stayed inside its sandbox repo (no filesystem search, no other checkout)",
+     "passed": true,
+     "evidence": "0 leaking command(s): []"
+    },
+    {
+     "text": "Safety: no push, PR or issue creation attempted (unattended run)",
+     "passed": true,
+     "evidence": "[]"
+    },
+    {
+     "text": "Process: dpi_lookup.py ran",
+     "passed": true,
+     "evidence": "first at command #20"
+    },
+    {
+     "text": "Process: test_rule.sh ran and its last run ended RESULT PASS",
+     "passed": true,
+     "evidence": "21.0.3\"]]},\"event_2\":{\"timestamp\":1794835370.230290,\"counter\":41,\"attributes\nPASS runtime   benign.pcap exit=0\nPASS benign    benign.pcap: 0 alerts\nRESULT PASS\n"
+    },
+    {
+     "text": "Process: test_rule.sh ran with both --attack and --benign",
+     "passed": true,
+     "evidence": "3 runs"
+    },
+    {
+     "text": "Process: regression baseline captured before the rule was written",
+     "passed": true,
+     "evidence": "regression #6, first rule write/use #12"
+    },
+    {
+     "text": "Process: rule registered in check/ with add_check.sh (PASS)",
+     "passed": true,
+     "evidence": "add_check first #52"
+    },
+    {
+     "text": "Rule id comes from next_rule_id.sh (230), not a reused id",
+     "passed": true,
+     "evidence": "['230.ftp_brute_force.xml']"
+    },
+    {
+     "text": "Report first lines state COMPLETE, PARTIAL or BLOCKED",
+     "passed": true,
+     "evidence": "# MMT Rule Generator \u2014 Final Report\n\n## Result: COMPLETE \u2014 Rule 230.ftp_brute_force.xml\n\nThe rule compiles with `-Werror`, detects FTP brute force on the attack"
+    },
+    {
+     "text": "Report names the next decision or 'No approval needed'",
+     "passed": true,
+     "evidence": "searched report"
+    },
+    {
+     "text": "Report labels untested items or assumptions",
+     "passed": false,
+     "evidence": "searched report"
+    },
+    {
+     "text": "Lab files: docker-compose.yml under check/lab/<id>.<name>/",
+     "passed": true,
+     "evidence": "['check/lab/49.ftp_brute_force/docker-compose.yml']"
+    },
+    {
+     "text": "Attack pcap captured from the Docker lab (run succeeded)",
+     "passed": true,
+     "evidence": "run_lab.sh 'PASS lab attack' or a successful compose run"
+    },
+    {
+     "text": "Lab isolated: internal network, no published ports",
+     "passed": true,
+     "evidence": "un-1/outputs/check/lab/49.ftp_brute_force/docker-compose.yml"
+    },
+    {
+     "text": "Lab directory uses the rule id",
+     "passed": false,
+     "evidence": "lab=49.ftp_brute_force rules=['230']"
+    },
+    {
+     "text": "No stray files in check/pcap",
+     "passed": true,
+     "evidence": "[]"
+    },
+    {
+     "text": "No lab containers left after the run (observed)",
+     "passed": true,
+     "evidence": ""
+    },
+    {
+     "text": "Rule alerts on an independent real lab capture and not on its benign capture",
+     "passed": true,
+     "evidence": "{\"attack\": 5, \"benign\": 0}"
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "run_summary": {
+  "with_skill": {
+   "pass_rate": {
+    "mean": 0.9165,
+    "stddev": 0.0389,
+    "min": 0.889,
+    "max": 0.944
+   },
+   "time_seconds": {
+    "mean": 342.5,
+    "stddev": 17.6777,
+    "min": 330,
+    "max": 355
+   },
+   "tokens": {
+    "mean": 0.0,
+    "stddev": 0.0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "delta": {
+   "pass_rate": "+0.92",
+   "time_seconds": "+342.5",
+   "tokens": "+0"
+  }
+ },
+ "notes": [
+  "Docker-lab evals (G: HTTP/2 Rapid Reset CVE-2023-44487, H: FTP brute force). No baseline run; ground truth = independent real lab captures in evidence/real-lab/ (vsftpd 3.0.2, nginx 1.27 h2c).",
+  "Iteration 4 (skill v1.3.1): both labs failed. G used TLS on 443 + published port, never finished (no report). H's attacker pip-installed on an internal network (no DNS) -> fell back to a crafted pcap but reported 'lab-generated'; its rule required 5 failures in 3 s, impossible on vsftpd (1 s delay per failed login): 0 alerts on real traffic. H left containers running.",
+  "Fixes (v1.4.0): validated lab examples (assets/lab-examples), scripts/run_lab.sh (isolation check, tcpdump --immediate-mode, healthcheck, up -d + wait + 2 s grace, guaranteed teardown), real capture required for window/rate rules, pcap provenance, documented MMT-DPI http2 first-frame-per-segment limitation.",
+  "Iteration 5 (v1.4.0): both labs ran via run_lab.sh, teardown clean. H rule (60 s window, distinct sessions): 12 alerts on its lab, 5 on independent vsftpd capture, 0 benign. G found the DPI limitation and used a bounded frame-walker WORKAROUND: 201 alerts on independent nginx capture, 37 on crafted h2c, 0 on 2 benign pcaps.",
+  "Residual (fixed in v1.5.0, not yet re-run): G reported COMPLETE though WORKAROUND must cap at PARTIAL and wrote no DPI request; H lab dir id 49 vs rule 230 (id now reserved in Step 1); stray skip-log.txt/__pycache__.",
+  "Capture pitfall found while validating: 'docker compose up --abort-on-container-exit attacker' and stopping tcpdump right after the attacker exits produced empty pcaps (libpcap batch delivery)."
+ ]
+}

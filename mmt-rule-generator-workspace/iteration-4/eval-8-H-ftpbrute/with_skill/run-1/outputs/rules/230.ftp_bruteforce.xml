@@ -1,0 +1,30 @@
+<!-- Property 230: FTP brute force authentication attack — multiple 530 responses from the same client.
+     Source: FTP RFC 959 (reply code 530 = Login incorrect).
+     Evidence pcap: check/pcap/230.ftp_bruteforce.pcap (lab-generated).
+-->
+<beginning>
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="3" property_id="230" type_property="ATTACK"
+    description="FTP brute force authentication attack — multiple failed logins (530 responses) from the same client.">
+    <event value="COMPUTE" event_id="1"
+           description="1st failed login (530 response)"
+           boolean_expression="((ftp.packet_response_code == 530)&amp;&amp;(ip.src != ip.dst))"/>
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="3">
+      <event value="COMPUTE" event_id="2"
+             description="2nd failed login"
+             boolean_expression="((ftp.packet_response_code == 530)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(ip.src != ip.dst)))"/>
+      <operator value="THEN" delay_units="s" delay_min="0+" delay_max="3">
+        <event value="COMPUTE" event_id="3"
+               description="3rd failed login"
+               boolean_expression="((ftp.packet_response_code == 530)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(ip.src != ip.dst)))"/>
+        <operator value="THEN" delay_units="s" delay_min="0+" delay_max="3">
+          <event value="COMPUTE" event_id="4"
+                 description="4th failed login"
+                 boolean_expression="((ftp.packet_response_code == 530)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(ip.src != ip.dst)))"/>
+          <event value="COMPUTE" event_id="5"
+                 description="5th failed login"
+                 boolean_expression="((ftp.packet_response_code == 530)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(ip.src != ip.dst)))"/>
+        </operator>
+      </operator>
+    </operator>
+</property>
+</beginning>
