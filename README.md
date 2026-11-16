@@ -17,6 +17,7 @@ This repository holds the skill plus everything used to test it: eval prompts, r
 | `mmt-rule-generator-workspace/evidence/` | independent evidence: real lab captures (`real-lab/`), Log4Shell variant pcap, h2c verification pcap, comparison scripts, the adversarial review |
 | `mmt-rule-generator-workspace/.asm-improver/` | skill-standard closing check (`report.md`, asm eval iterations) |
 | `mmt-rule-generator-workspace/grade.py`, `ground_truth.json` | the grader and the ground truth it uses |
+| `experiments/` | One dated folder per rule-generator run: brief, research, report, generated rule, evidence pcap/expect, lab generator and variant pcaps. |
 
 ## How it was tested
 

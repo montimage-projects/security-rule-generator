@@ -1,0 +1,36 @@
+# Experiments
+
+Permanent home for mmt-security rule-generator experiment bundles. One dated
+folder per run:
+
+```
+experiments/YYYY-MM-DD-<short-name>/
+```
+
+Each bundle contains:
+
+| Path | Contents |
+|---|---|
+| `brief.md` | Intake: target, intent, thresholds, authorizations, assumptions |
+| `research.md` | Sources, network-observable indicators, evidence plan |
+| `report.md` | Final result, checks, artifacts, limits, decision |
+| `rules/` | Generated rule XML (`<id>.<short_name>.xml`) |
+| `check/pcap/` | Evidence pcap registered in mmt-security's `check/` suite |
+| `check/expect/` | Expected-alert CSV for the harness |
+| `lab/` | Pcap generator and every variant pcap used in testing |
+| `regression-*.txt` | Baseline and after-regression failure summaries |
+
+The bundle mirrors the mmt-security tree, so its files can be copied directly
+into a checkout:
+
+```bash
+cp rules/<id>.<short_name>.xml              <mmt-security>/rules/
+cp check/pcap/<id>.<short_name>.pcap        <mmt-security>/check/pcap/
+cp check/expect/<id>.<short_name>.csv       <mmt-security>/check/expect/
+```
+
+## Runs
+
+| Date | Run | Result | Rule |
+|---|---|---|---|
+| 2026-11-16 | [Danfoss StoreView XML auth bypass](2026-11-16-danfoss-storeview-auth-bypass/) | COMPLETE | 230 |

@@ -1,0 +1,42 @@
+<beginning>
+<!-- Property 230: Detect Danfoss StoreView XML auth-bypass attempts used in the 2026 European cold-chain attacks.
+Source: CERTFR-2026-ALE-012, CVE-2025-41450, https://ironhackers.es/en/danfoss-ak-sm-800a-cve-2025-41450/
+Evidence pcap: check/pcap/230.danfoss_storeview_auth_bypass.pcap (synthetic, crafted from the published PoC request) -->
+<property value="THEN" delay_units="ms" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="Danfoss StoreView XML authentication bypass attempt using getauth with eds_only or quantum_only">
+    <event value="COMPUTE" event_id="1"
+           description="POST /xml.cgi carrying getauth plus the hidden service-path attribute"
+           boolean_expression="((http.method == 'POST') &amp;&amp; ((http.uri == '/xml.cgi') &amp;&amp; (#em_danfoss_getauth_bypass(http.p_payload, http.payload_count) == 1)))"/>
+    <event value="COMPUTE" event_id="2"
+           description="IP addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+// Bounded byte search: p_payload is not NUL-terminated.
+static inline int em_danfoss_contains(const void *haystack, size_t haystack_len, const char *needle) {
+    size_t needle_len = 0;
+    const char *h = (const char *)haystack;
+
+    if (haystack == NULL || needle == NULL) return 0;
+    while (needle[needle_len] != '\0') needle_len++;
+    if (needle_len == 0 || haystack_len < needle_len) return 0;
+
+    for (size_t i = 0; i + needle_len <= haystack_len; i++) {
+        if (memcmp(h + i, needle, needle_len) == 0) return 1;
+    }
+    return 0;
+}
+
+// The hidden code-of-the-day path is selected by eds_only or quantum_only on getauth.
+static inline int em_danfoss_getauth_bypass(const void *payload, double len) {
+    if (payload == NULL || len <= 0) return 0;
+
+    size_t n = (size_t)len;
+    if (!em_danfoss_contains(payload, n, "getauth")) return 0;
+    if (em_danfoss_contains(payload, n, "eds_only")) return 1;
+    if (em_danfoss_contains(payload, n, "quantum_only")) return 1;
+
+    return 0;
+}
+]]></embedded_functions>
+</beginning>
