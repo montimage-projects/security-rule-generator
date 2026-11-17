@@ -34,3 +34,4 @@ cp check/expect/<id>.<short_name>.csv       <mmt-security>/check/expect/
 | Date | Run | Result | Rule |
 |---|---|---|---|
 | 2026-11-16 | [Danfoss StoreView XML auth bypass](2026-11-16-danfoss-storeview-auth-bypass/) | COMPLETE | 230 |
+| 2026-11-17 | [Cisco BroadWorks OCI-P XXE (CVE-2026-20320, Operation Snowball)](2026-11-17-broadworks-oci-xxe/) | PARTIAL | 231 |

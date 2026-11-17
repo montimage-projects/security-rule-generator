@@ -4,7 +4,7 @@ description: "Generate a tested mmt-security XML rule from an attack description
 license: Apache-2.0
 effort: high
 metadata:
-  version: 1.5.0
+  version: 1.5.1
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -22,6 +22,8 @@ The user ran `/mmt-rule-generator` with an attack to detect. Deliver one **prove
 ## Prerequisites
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`; optional `gh`, `docker`, `tshark`, `valgrind`.
+
+On macOS, where MMT does not build: clone the mmt-security checkout into `$WORK/mmt-security`, set its `origin` to the upstream URL before the repo sync, and run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`. Mount `$WORK` and this skill, and set `MMT_SEC_REPO`.
 
 ## Repo Sync Before Edits (mandatory)
 
