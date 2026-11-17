@@ -1,0 +1,43 @@
+# /* This code is generated automatically on 2026-11-17 15:32:52 using MMT-DPI v1.10.2 (). */
+OK             OCIP.has_dtd                             proto_id=960 att_id=1 type=MMT_U8_DATA
+OK             OCIP.dtd                                 proto_id=960 att_id=2 type=MMT_STRING_DATA
+OK             OCIP.command_type                        proto_id=960 att_id=3 type=MMT_STRING_DATA
+OK             OCIP.session_id                          proto_id=960 att_id=4 type=MMT_STRING_DATA
+OK             OCIP.is_request                          proto_id=960 att_id=5 type=MMT_U8_DATA
+--
+5/5 found
+# /* This code is generated automatically on 2026-11-17 15:32:52 using MMT-DPI v1.10.2 (). */
+MISSING-PROTO  ocip.has_dtd                             protocol 'ocip' unknown; similar: ['ip', 'iso_ip']
+--
+0/1 found
+=== check/pcap/231.broadworks_oci_xxe.pcap
+     2 packets  OCIP.has_dtd                        sample=["OCIP.has_dtd",1]
+     1 packets  OCIP.dtd                            sample=["OCIP.dtd","<!DOCTYPE BroadsoftDocument [<!ENTITY % ext SYSTEM .http://203."]
+     2 packets  OCIP.command_type                   sample=["OCIP.command_type","AuthenticationRequest"]
+     2 packets  OCIP.session_id                     sample=["OCIP.session_id","a1b2c3d4e5f6"]
+     2 packets  OCIP.is_request                     sample=["OCIP.is_request",1]
+=== check/lab/231.broadworks_oci_xxe/pcaps/attack_v7_split.pcap
+     3 packets  OCIP.has_dtd                        sample=["OCIP.has_dtd",0]
+     1 packets  OCIP.dtd                            sample=["OCIP.dtd","<!DOCTYPE BroadsoftDocument SYSTEM .http://203.0.113.50/oci.dtd"]
+     2 packets  OCIP.command_type                   sample=["OCIP.command_type","AuthenticationRequest"]
+     2 packets  OCIP.session_id                     sample=["OCIP.session_id","a1b2c3d4e5f6"]
+     3 packets  OCIP.is_request                     sample=["OCIP.is_request",1]
+=== check/lab/231.broadworks_oci_xxe/pcaps/attack_v6_utf16.pcap
+     2 packets  OCIP.has_dtd                        sample=["OCIP.has_dtd",1]
+     1 packets  OCIP.dtd                            sample=["OCIP.dtd","<!DOCTYPE BroadsoftDocument SYSTEM .http://203.0.113.50/oci.dtd"]
+     2 packets  OCIP.command_type                   sample=["OCIP.command_type","AuthenticationRequest"]
+     2 packets  OCIP.session_id                     sample=["OCIP.session_id","s1"]
+     2 packets  OCIP.is_request                     sample=["OCIP.is_request",1]
+=== check/lab/231.broadworks_oci_xxe/pcaps/benign_ocip.pcap
+     6 packets  OCIP.has_dtd                        sample=["OCIP.has_dtd",0]
+     0 packets  OCIP.dtd                            sample=none
+     6 packets  OCIP.command_type                   sample=["OCIP.command_type","AuthenticationRequest"]
+     6 packets  OCIP.session_id                     sample=["OCIP.session_id","a1b2c3d4e5f6"]
+     6 packets  OCIP.is_request                     sample=["OCIP.is_request",1]
+-- some attributes were never extracted from this pcap (count 0)
+=== check/lab/231.broadworks_oci_xxe/pcaps/benign_html_doctype.pcap
+     2 packets  OCIP.has_dtd                        sample=["OCIP.has_dtd",0]
+     1 packets  OCIP.dtd                            sample=["OCIP.dtd","<!DOCTYPE BroadsoftDocument SYSTEM .oci.dtd.>"]
+     2 packets  OCIP.command_type                   sample=["OCIP.command_type","AuthenticationRequest"]
+     2 packets  OCIP.session_id                     sample=["OCIP.session_id","a1b2c3d4e5f6"]
+     2 packets  OCIP.is_request                     sample=["OCIP.is_request",1]
