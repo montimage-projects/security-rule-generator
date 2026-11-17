@@ -1,6 +1,6 @@
 # mmt-security rule generator skill
 
-An agent skill (`/mmt-rule-generator`, v1.5.0) that turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab it builds), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+An agent skill (`/mmt-rule-generator`, v1.5.1) that turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab it builds), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
 
 This repository holds the skill plus everything used to test it: eval prompts, run transcripts, generated rules, reports, grading, benchmarks, evidence and every generated trace file.
 
