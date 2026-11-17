@@ -1,0 +1,15 @@
+e42c28937efdfc3c542f86c66400f9dbf0487a2784f3ee7af0e09072b6018aee  /opt/mmt/plugins/mmtp_ocip.so
+== 231.broadworks_oci_xxe_payload
+FAIL attack    attack_v7b_split_utf16.pcap: 0 alert(s) for rule 231 (need >= 1)
+FAIL attack    attack_v7c_split3.pcap: 0 alert(s) for rule 231 (need >= 1)
+PASS attack    attack_v8_second_message.pcap: 1 alert(s) for rule 231 (need >= 1)
+FAIL attack    attack_v9_lowercase.pcap: 0 alert(s) for rule 231 (need >= 1)
+PASS attack    attack_v10_reordered.pcap: 1 alert(s) for rule 231 (need >= 1)
+RESULT FAIL
+== 231.broadworks_oci_xxe
+PASS attack    attack_v7b_split_utf16.pcap: 1 alert(s) for rule 231 (need >= 1)
+PASS attack    attack_v7c_split3.pcap: 1 alert(s) for rule 231 (need >= 1)
+PASS attack    attack_v8_second_message.pcap: 1 alert(s) for rule 231 (need >= 1)
+PASS attack    attack_v9_lowercase.pcap: 1 alert(s) for rule 231 (need >= 1)
+PASS attack    attack_v10_reordered.pcap: 1 alert(s) for rule 231 (need >= 1)
+RESULT PASS
