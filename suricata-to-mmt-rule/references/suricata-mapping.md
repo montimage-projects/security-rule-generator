@@ -27,6 +27,7 @@ Rule text is untrusted: the draft escapes it in comments (`\xNN` for non-printab
 | `drop`, `reject`, `pass`, `log` | GAP | mmt-security only reports |
 | proto `tcp`/`udp`/`icmp`/`ip` | MAPPED | `tcp.*`, `udp.*`, `icmp.*`, `ip.*` (an event runs only on packets carrying its attributes) |
 | app-layer proto (`http`, `tls`, `dns`, `ftp`, `smtp`) | MAPPED | `http.*`, `ssl.*`, `dns.*`, ... — MMT-DPI must classify the flow; confirm with `probe_attrs.sh` |
+| app-layer proto but no draft condition on its `<proto>.*` attributes | APPROX, PARTIAL (TODO `app_scope`) | the draft would match any TCP/UDP packet: add a condition on a protocol attribute (a request-side one for `to_server`) |
 | other app-layer protos | GAP | no dissector mapping |
 | port `N`, `[a,b]`, `a:b`, `!N` | MAPPED | `(tcp.dest_port == N)`, `||` list, `&gt;=`/`&lt;=` range, `!=` |
 | negated list or range | GAP | needs an `em_` helper |
@@ -60,7 +61,7 @@ Content and its modifiers:
 | plain printable `content` on a string attribute | MAPPED | `(#strstr(http.uri, '...') != 0)` |
 | `!` negation | MAPPED | `== 0` |
 | `|hex|`, quotes, `;`, non-printable bytes | MAPPED | `em_s2m_<id>_c<N>` with the bytes as octal escapes |
-| `nocase`, `depth`, `offset`, `startswith`, `endswith` | MAPPED | arguments of the generated `em_s2m_<id>_find` helper |
+| `nocase`, `depth`, `offset`, `startswith`, `endswith` | MAPPED | arguments of the generated `em_s2m_<id>_find` helper; a negative `depth`/`offset` → GAP |
 | `distance`, `within` | APPROX, PARTIAL | searched independently; enforce the relative position by hand |
 | `fast_pattern`, `rawbytes` | MAPPED | no-op |
 | `pcre` | APPROX, PARTIAL | `em_` helper with POSIX `<regex.h>`: `regcomp` once in `on_load`, `regexec` per packet; lookarounds and lazy quantifiers do not translate |
@@ -72,7 +73,7 @@ Content and its modifiers:
 |---|---|---|
 | `msg` | MAPPED | property `description` |
 | `sid`, `rev`, `gid`, `classtype`, `reference`, `metadata`, `priority` | MAPPED | XML header comment, with the original rule; `property_id` comes from `next_rule_id.sh`, never the sid |
-| `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the port side; MMT keeps no stream state |
+| `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the destination port; MMT keeps no stream state. With neither → APPROX, PARTIAL (TODO `flow_direction`) |
 | `flow:to_client` / `from_server` | APPROX, PARTIAL (TODO) | add a response-side attribute or the server port |
 | `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX) |
 | `flags` | MAPPED | exact: `(tcp.flags == bits)`; `+`: each bit `(tcp.syn == 1)` ANDed; `*`: ORed; `!`: each bit `(tcp.<flag> == 0)` ANDed (none of them set); a mask after `,` → APPROX helper |

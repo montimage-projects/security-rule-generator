@@ -63,7 +63,7 @@ All commands ran on macOS arm64. MMT and Suricata ran only in Linux containers, 
 | Regression | `regression.sh` before / after | 1 failing of 36 → 1 failing of 37, both `19.SQLI` (pre-existing) | PASS |
 | Sensitivity | the same rule with the `nocase` flag set to 0 | with `--min-alerts 3`: `FAIL mmt-attack 1 alert(s)`, `FAIL equiv`, `RESULT FAIL`; re-run with the default `--min-alerts 1` after the review fix: `FAIL equiv … MMT alerted less often than Suricata`, `RESULT FAIL` | the check catches a wrong conversion |
 
-Full output: `evidence.txt`, which has the SHA256 of the original rule, the converted rule and both pcaps, every check line and `RESULT PASS`. It was regenerated at 2026-11-18T14:05:23Z from this bundle's own files (repo-relative paths, `--min-alerts 3 --valgrind`; the command line is the second line of the file) with the final `verify_conversion.sh`: `verify.json` check in the provenance gate, Suricata pinned by digest, hardened MMT container, TODO check, MMT ≥ Suricata in `equiv`. The alert counts did not change.
+Full output: `evidence.txt`, which has the SHA256 of the original rule, the converted rule and both pcaps, every check line and `RESULT PASS`. It was regenerated at 2026-11-18T14:41:19Z from this bundle's own files (repo-relative paths, `--min-alerts 3 --valgrind`; the command line is the second line of the file) with the final `verify_conversion.sh`: `verify.json` check in the provenance gate, Suricata pinned by digest, hardened MMT container, TODO check, status-cap check (`PASS cap … COMPLETE`), MMT ≥ Suricata in `equiv`. The alert counts did not change.
 
 ## Engines
 

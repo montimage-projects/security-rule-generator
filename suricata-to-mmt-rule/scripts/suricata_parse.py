@@ -318,6 +318,7 @@ class Rule:
                     raise ParseError(f"'{key}' before any content")
                 self.add_modifier(last, key, val)
             elif key == "flow":
+                self.flow = val
                 if re.search(r"\b(to_client|from_server)\b", val):
                     self.row("flow", val, APPROX, "server-side attributes or src port",
                              "response direction: the draft adds no direction condition; bind it with a "
@@ -385,6 +386,7 @@ class Rule:
                 self.row(key, val, GAP, "-", "no mmt-security equivalent")
             else:
                 self.row(key, val, GAP, "-", "keyword not supported by the converter")
+        self.check_app_scope()
         if "msg" not in self.meta:
             raise ParseError("rule has no msg")
         if "sid" not in self.meta:
@@ -396,6 +398,33 @@ class Rule:
                 self.meta[k] = self.meta[k].strip()
         if "classtype" in self.meta and not re.fullmatch(r"[A-Za-z0-9_.-]+", self.meta["classtype"].strip()):
             raise ParseError(f"classtype must match [A-Za-z0-9_.-]+, got {self.meta['classtype']!r}")
+
+    def check_app_scope(self):
+        """An app-layer rule (header protocol or service) must keep a condition on that protocol's MMT
+        attributes; a draft made only of payload/port conditions would match any packet of the L4."""
+        wanted = set()
+        p = self.proto.lower()
+        if p in APP_PROTOS:
+            wanted.add(APP_PROTOS[p][0])
+        for svc in getattr(self, "services", []):
+            if svc in APP_PROTOS:
+                wanted.add(APP_PROTOS[svc][0])
+        used = " ".join(self.conds) + " " + " ".join(
+            self.buf_attr(c["buffer"]) for c in self.contents if c["row"]["verdict"] != GAP)
+        fl = getattr(self, "flow", "")
+        if re.search(r"\b(to_server|from_client)\b", fl) and "dest_port" not in " ".join(self.conds) \
+                and not re.search(r"\b(http|ssl|dns|ftp|smtp)\.", used):
+            self.row("flow_direction", fl, APPROX, "(no direction condition in the draft)",
+                     "to_server with no destination port and no request-side attribute: the draft matches "
+                     "both directions", cap="PARTIAL")
+            self.todo.append(f"flow:{fl}: bind the direction (destination port or a request-side attribute)")
+        for d in sorted(wanted):
+            if not re.search(r"\b%s\." % re.escape(d), used):
+                self.row("app_scope", d, APPROX, f"{d}.* (no such condition in the draft)",
+                         f"the rule is limited to {d} traffic but no draft condition uses a {d}.* attribute: "
+                         f"it would match any {self.l4} packet", cap="PARTIAL")
+                self.todo.append(f"limit the rule to {d} traffic: add a condition on a {d}.* attribute "
+                                 "(for flow:to_server, a request-side one such as http.method)")
 
     def buf_attr(self, buf):
         mmt = BUFFERS.get(buf, ("payload",))[0]
@@ -428,6 +457,10 @@ class Rule:
         if key in ("depth", "offset", "distance", "within"):
             if not re.fullmatch(r"-?\d+", val or ""):
                 self.row(key, val, GAP, "-", f"{key} with a byte_extract variable is not supported")
+                return
+            if key in ("depth", "offset") and int(val) < 0:
+                self.row(key, val, GAP, "-", f"negative {key} is not supported (the draft helper takes a byte "
+                         "position from the start of the buffer)")
                 return
             c["mods"][key] = int(val)
         else:

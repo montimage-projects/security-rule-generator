@@ -1,4 +1,4 @@
-# verify_conversion.sh evidence, 2026-11-18T14:05:23Z
+# verify_conversion.sh evidence, 2026-11-18T14:41:19Z
 # command: verify_conversion.sh --suricata-rule experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/2010954.suricata.rules --sid 2010954 --rule experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/230.et_crimscanner_ua.xml --id 230 --attack experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/lab/attack.pcap --benign experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/lab/benign.pcap --min-alerts 3 --valgrind --evidence experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/evidence.txt
 SHA256 b37d51c36042e51f1f53c2f00b8e24b1b0691e2be63a911350fdf2ec407d0eee experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/2010954.suricata.rules
 SHA256 8f6e5388e97a0bc4b4848b23a1ffcebef8221ead7ea6bd17f8c2a673da282701 experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/230.et_crimscanner_ua.xml
@@ -7,6 +7,7 @@ SHA256 6990892d6cc20b20aa3b305052070040fa71c91585612b0bac876cff04063707 experime
 PASS provenance attack.pcap: lab capture, sha256 ba98e39cff63 matches, cyberlab verify 9 check(s) ok, lab 230.et_crimscanner_ua, 30 frames, created 2026-11-18T12:57:46Z
 PASS provenance benign.pcap: lab capture, sha256 6990892d6cc2 matches, cyberlab verify 8 check(s) ok, lab 230.et_crimscanner_ua, 52 frames, created 2026-11-18T12:58:03Z
 PASS todo      230.et_crimscanner_ua.xml: no TODO marker left
+PASS cap       suricata_parse.py: status cap COMPLETE
 INFO mmt       image mmt-rulegen-dev:local (sha256:51c2f352cfe2)
 PASS mmt-compile   230.so built with -Werror
 PASS mmt-lint      generated C has no chained comparisons

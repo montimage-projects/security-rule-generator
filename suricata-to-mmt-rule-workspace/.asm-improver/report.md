@@ -61,7 +61,7 @@ A separate reviewer agent read the branch diff (not this report) and ran the par
 | S3 | `--var` never reached the parser; unbound `$*_PORTS` kept Suricata's yaml value | fixed: Step 1 builds `$VARS` and passes it to every `$S` call; `verify_conversion.sh` sets every unbound header variable to `any` |
 | S4 | `--gate-only` wrote `RESULT PASS` | fixed: `RESULT GATE-PASS`; cases `gate-lines`, `gate-evidence` |
 | S5 | GAP rules contradictory for the action | fixed: Step 3 says an `action` GAP is always BLOCKED |
-| S6 | selftest gaps | fixed by the cases above (49 → 74) |
+| S6 | selftest gaps | fixed by the cases above (49 → 80) |
 | N1 | `ttl:1-3` traceback | fixed: GAP row, exit 0; case `ttl-range-gap` |
 | N2 | `$SID` used before set, clashing with the Suricata sid | fixed: `$ASMS` |
 | N3 | `dns_query`, `tls_sni`, `http_request_line` not aliased | fixed; case `alias-dns-query` |
@@ -69,12 +69,16 @@ A separate reviewer agent read the branch diff (not this report) and ran the par
 | N5 | Suricata uid fallback 0, gid = uid | fixed: `id -u`/`id -g suricata`, fallback 65534 |
 | N6 | (found later, while porting the parser to #11) `http.header; bsize:10` → `(tcp.payload_len == 10)` MAPPED | fixed: `bsize` maps only on a MAPPED buffer, else GAP; case `bsize-approx-gap` |
 | N7 | (found later, compiling 60 Snort community drafts for #11) an ICMP content drafted `(icmp.len - 8)`; MMT-DPI has no `icmp.len`, so the rule did not compile | fixed: ICMP/`ip` payload contents are APPROX, PARTIAL with a TODO and a never-matching length-0 call; cases `icmp-payload`, `icmp-no-len` |
+| N8 | (from the #11 review, same shared code) an `http` rule whose only content is on the payload drafted a bare `tcp.p_payload` match: any TCP packet, any port, either direction, graded COMPLETE | fixed: `app_scope` row (APPROX, PARTIAL) + TODO when an app-layer rule has no condition on its protocol's attributes; `flow_direction` row when `to_server` has no destination port and no request-side attribute; cases `app-scope`, `flow-direction` |
+| N9 | (from the #11 review) a negative `offset`/`depth` reached the C helper as a `size_t` (read before the buffer) | fixed: GAP; case `negative-offset` |
+| N10 | (from the #11 review) `verify_conversion.sh` never checked the parser's status cap: an APPROX-PARTIAL draft could end `RESULT PASS` | fixed: `cap` check re-runs the parser on the original rule (same `--var`) before Docker; not COMPLETE → NOTE and at most PARTIAL; cases `cap-line`, `cap-partial` |
+| N11 | (from the #11 review) `--var '$HOME_NET=…'` rejected by the verifier but accepted by the parser; a `\`-continued rule broke the header-variable extraction | fixed: leading `$` stripped; continuation lines joined; case `var-dollar` |
 | E1 | `evidence.txt` did not record the command line | fixed: second line `# command: …`; bundle evidence regenerated |
 | E2 | Bundle rows for valgrind, regression, `probe_attrs`, `check/` registration have no file in the bundle | kept as is: they come from the implementing run's work dir; `--valgrind` is now visible in the recorded command |
 
 ## Harness evidence (separate from the gates)
 
-- `scripts/selftest.sh` (host only, no Docker) → `RESULT PASS (74 cases)`, the review cases above included: parser fixtures (content modifiers, sticky and legacy buffers, `|hex|`, escaped `;` and `"`, port lists and negation, `flags`, `dsize`, `pcre` → APPROX, unknown keyword → GAP/BLOCKED, `drop` → GAP, `--file --sid`, parse and usage errors), draft XML (well-formed, header, `em_` helper, octal escapes, single CDATA end), `bash -n`, and the provenance gate on throwaway files (missing sidecar → 3; sha256, trace or origin mismatch → 2 before Docker; missing, failed, stale or malformed `verify.json` → 2).
+- `scripts/selftest.sh` (host only, no Docker) → `RESULT PASS (80 cases)`, the review cases above included: parser fixtures (content modifiers, sticky and legacy buffers, `|hex|`, escaped `;` and `"`, port lists and negation, `flags`, `dsize`, `pcre` → APPROX, unknown keyword → GAP/BLOCKED, `drop` → GAP, `--file --sid`, parse and usage errors), draft XML (well-formed, header, `em_` helper, octal escapes, single CDATA end), `bash -n`, and the provenance gate on throwaway files (missing sidecar → 3; sha256, trace or origin mismatch → 2 before Docker; missing, failed, stale or malformed `verify.json` → 2).
 - The new cases bite: against the pre-review scripts, the parser and gate cases above go red; the four `verify.json` cases go red against the scripts before that fix: run against the previous commit's `verify_conversion.sh` (copied to a scratch dir), `verify-missing`, `verify-failed`, `verify-stale` and `verify-notobject` go red.
 - `scripts/verify_conversion.sh` on the committed bundle `experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/` (MMT in `mmt-rulegen-dev:local`, hardened, Suricata `jasonish/suricata:7.0.17@sha256:6f915ca6…`, `--min-alerts 3 --valgrind`): `PASS todo`, `RESULT PASS`, MMT 3 / Suricata 3 alerts on the attack trace, 0 / 0 on the benign trace, both cyberlab `verify.json` entries ok (9 and 8 checks).
 - Sensitivity (from the e2e run): the same rule with `nocase` turned off → `FAIL mmt-attack 1 alert(s)`, `FAIL equiv`, `RESULT FAIL`.

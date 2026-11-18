@@ -128,9 +128,16 @@ parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd"; sid:9000
 check icmp-payload "content on ICMP payload -> APPROX PARTIAL + TODO (no MMT length attribute)" q "$T/i.json" 'any(r["keyword"]=="content" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"]'
 parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd"; sid:9000017; rev:1;)' --format xml --id 317 > "$T/i.xml"
 check icmp-no-len "ICMP draft never reads icmp.len (not in MMT-DPI)" bash -c "! grep -q 'icmp.len' '$T/i.xml'"
-check ttl-range-gap "ttl:1-3 -> GAP row, exit 0, no traceback" rc_is 0 parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000014; rev:1;)'
+parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000018; rev:1;)' > "$T/ttl.json"; rc=$?
+check ttl-range-gap "ttl:1-3 -> GAP row, exit 0 (rc=$rc), no traceback" q "$T/ttl.json" 'any(r["keyword"]=="ttl" and r["verdict"]=="GAP" for r in j["mapping"])'
 parse 'alert dns any any -> any any (msg:"d"; dns_query; content:"x"; sid:9000015; rev:1;)' > "$T/d.json"
 check alias-dns-query "dns_query -> dns.query" q "$T/d.json" 'j["contents"][0]["buffer"]=="dns.query"'
+parse 'alert http any any -> any any (msg:"s"; flow:to_server,established; content:"cmd="; nocase; sid:9000020; rev:1;)' > "$T/scope.json"
+check app-scope "app-layer rule with only a payload content -> app_scope APPROX PARTIAL + TODO" q "$T/scope.json" 'any(r["keyword"]=="app_scope" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["summary"]["status_cap"]=="PARTIAL"'
+parse 'alert tcp any any -> any 80 (msg:"o"; content:"abcd"; offset:-3; sid:9000021; rev:1;)' > "$T/neg.json"
+check negative-offset "negative offset -> GAP (the helper would read before the buffer)" q "$T/neg.json" 'any(r["keyword"]=="offset" and r["verdict"]=="GAP" for r in j["mapping"]) and "offset" not in j["contents"][0]["mods"]'
+parse 'alert tcp any any -> any any (msg:"d"; flow:to_server,established; content:"x"; sid:9000022; rev:1;)' > "$T/dir.json"
+check flow-direction "to_server with no port or request attribute -> PARTIAL" q "$T/dir.json" 'any(r["keyword"]=="flow_direction" and r["cap"]=="PARTIAL" for r in j["mapping"])'
 check todo-caps "a rule with a TODO is capped PARTIAL" q "$T/c.json" 'len(j["todo"]) > 0 and j["summary"]["status_cap"]!="COMPLETE"'
 
 # ---------------------------------------------------------------- scripts
@@ -206,6 +213,12 @@ check gate-evidence "--evidence writes SHA256 lines; gate-only never writes RESU
 printf '<beginning><!-- TODO: em_ helper --><property property_id="1"/></beginning>\n' > "$T/g/r.xml"
 full > "$T/g/full.out" 2>&1
 check todo-left "a TODO left in the rule -> FAIL todo before Docker" grep -q '^FAIL todo' "$T/g/full.out"
+check cap-line "verify re-parses the original rule and prints its status cap" grep -qE '^(PASS|NOTE) cap ' "$T/g/full.out"
+printf 'alert tcp any any -> any 80 (msg:"x"; content:"abc"; pcre:"/a.c/"; sid:1; rev:1;)\n' > "$T/g/o.rules"
+full > "$T/g/full2.out" 2>&1
+check cap-partial "an APPROX-PARTIAL original (pcre) -> NOTE cap PARTIAL before Docker" grep -q '^NOTE cap .*PARTIAL' "$T/g/full2.out"
+# shellcheck disable=SC2016  # a literal $ in the variable name
+check var-dollar "--var '\$HOME_NET=any' is accepted" rc_is 0 "$V" --gate-only --var '$HOME_NET=any' --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2

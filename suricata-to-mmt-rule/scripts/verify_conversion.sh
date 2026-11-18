@@ -15,6 +15,8 @@
 #               the pcap must also hold an entry for it with the same sha256 and every check ok;
 #               a missing, stale or failed entry -> FAIL.
 #   todo        the converted rule has no "TODO:" marker left from the draft -> else FAIL.
+#   cap         suricata_parse.py re-run on the original rule: status cap COMPLETE, else NOTE and the
+#               result is at most PARTIAL (an APPROX row capped PARTIAL, a TODO, a dropped GAP).
 #   mmt         mmt-rule-generator's test_rule.sh (compile -Werror, generated-C lint, rule_info,
 #               runtime, attack >= N alerts, benign 0) in ${MMT_IMAGE} (--network none --cap-drop ALL
 #               --read-only, no-new-privileges, your uid, inputs read-only), or directly when this
@@ -52,7 +54,7 @@ while [ $# -gt 0 ]; do
       case "$1" in
         --suricata-rule) SRULE="$2";; --sid) SID="$2";; --rule) RULE="$2";; --id) ID="$2";;
         --attack) ATTACK="$2";; --benign) BENIGN="$2";; --min-alerts) MIN="$2";;
-        --var) VARS+=("$2");; --evidence) EVID="$2";;
+        --var) VARS+=("${2#\$}");; --evidence) EVID="$2";;
       esac
       shift 2;;
     --valgrind) VG=(--valgrind); shift;;
@@ -173,6 +175,15 @@ if grep -n 'TODO:' "$RULE" >/dev/null; then
 else
   say "PASS todo      $(basename "$RULE"): no TODO marker left"
 fi
+# status cap of the original rule (parse.json): a conversion is never better than its mapping
+PV=(); for v in ${VARS[@]+"${VARS[@]}"}; do PV+=(--var "$v"); done
+CAP="$(python3 -I "$S/suricata_parse.py" --file "$SRULE" --sid "$SID" ${PV[@]+"${PV[@]}"} 2>/dev/null \
+  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["rules"][0]["summary"]["status_cap"])' 2>/dev/null)"
+case "$CAP" in
+  COMPLETE) say "PASS cap       suricata_parse.py: status cap COMPLETE";;
+  PARTIAL|BLOCKED) say "NOTE cap       suricata_parse.py: status cap $CAP (APPROX rows capped PARTIAL, a TODO or a dropped GAP): result at most PARTIAL"; PARTIAL=1;;
+  *) say "FAIL cap       suricata_parse.py could not parse sid $SID in $SRULE"; FAILED=1;;
+esac
 
 # resolve mmt-rule-generator
 if [ -z "${MRG:-}" ]; then
@@ -221,7 +232,7 @@ SGID="$(docker run --rm --network none --entrypoint id "$SIMG" -g suricata 2>/de
 # every $VAR of the rule header: --var binding if given, else any (what suricata_parse.py assumes)
 HVARS="$(python3 -I - "$SRULE_ABS" "$SID" <<'PY'
 import re, sys
-for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
+for line in re.sub(r"\\\n", " ", open(sys.argv[1], encoding="utf-8", errors="replace").read()).splitlines():
     if re.search(r"\bsid\s*:\s*%s\s*;" % re.escape(sys.argv[2]), line):
         print("\n".join(sorted(set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", line.split("(", 1)[0])))))
         break
