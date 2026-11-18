@@ -31,21 +31,25 @@
 # Ends with "RESULT PASS|FAIL|PARTIAL". --gate-only stops after the provenance check and ends with
 # "RESULT GATE-PASS" instead of PASS: a gate-only evidence file never reads as a verified rule.
 # Pass --min-alerts = the number of attack requests/variants in the mission.
-# Variables: every $VAR in the rule header that --var does not bind is set to any in Suricata, the
-# same as suricata_parse.py assumes (HOME_NET/EXTERNAL_NET: lab traffic is RFC 1918 on both
-# sides). Pass the same --var list to suricata_parse.py and here (NAME ending in _PORTS -> port group).
+# Variables: HOME_NET, EXTERNAL_NET and every $VAR in the rule header that --var does not bind are
+# set to any in Suricata, the same as suricata_parse.py assumes (lab traffic is RFC 1918 on both
+# sides). Both nets are always bound: with HOME_NET=any alone, the yaml default
+# EXTERNAL_NET = !$HOME_NET negates the whole address space and Suricata refuses to start. Pass the same --var list to suricata_parse.py and here (NAME ending in _PORTS -> port group).
 # Env: MMT_IMAGE (required outside a Linux MMT container), SURICATA_IMAGE, MMT_SEC_REPO
 #      (mmt-security checkout, default: git top-level of the cwd), MRG (mmt-rule-generator
 #      skill dir, default: ../mmt-rule-generator next to this skill, then ~/.agents/skills/).
 # Exit: 0 pass (or gate pass), 1 usage/environment error, 2 a check failed, 3 PARTIAL.
 # Test hook (selftest.sh): --decide MMT_ATTACK SURICATA_ATTACK MMT_BENIGN SURICATA_BENIGN [--min-alerts N]
 #      prints the equiv line for those counts and exits 0 (PASS) or 2 (FAIL); nothing else runs.
+#            --print-vars --suricata-rule FILE --sid SID [--var NAME=VALUE]...
+#      prints the "NOTE suricata variable" lines (the Suricata bindings) and exits 0; nothing else runs.
 set -u
 
 die() { echo "Error: $*" >&2; exit 1; }
 S="$(cd "$(dirname "$0")" && pwd)"
 CMDLINE="$(basename "$0")$(printf ' %q' "$@")"
 SRULE=""; SID=""; RULE=""; ID=""; ATTACK=""; BENIGN=""; MIN=1; EVID=""; GATE_ONLY=0; VG=(); DECIDE=()
+PRINT_VARS=0
 VARS=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -59,6 +63,7 @@ while [ $# -gt 0 ]; do
       shift 2;;
     --valgrind) VG=(--valgrind); shift;;
     --gate-only) GATE_ONLY=1; shift;;
+    --print-vars) PRINT_VARS=1; shift;;
     --decide) [ $# -ge 5 ] || die "--decide needs 4 counts"; DECIDE=("$2" "$3" "$4" "$5"); shift 5;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
@@ -80,12 +85,16 @@ equiv() {
 }
 case "$MIN" in ''|*[!0-9]*|0) die "--min-alerts must be a positive integer, got '$MIN'";; esac
 if [ ${#DECIDE[@]} -eq 4 ]; then equiv "${DECIDE[@]}"; exit $?; fi
-if [ -z "$ATTACK" ] || [ -z "$BENIGN" ]; then die "missing --attack/--benign. Pass the cyberlab traces, e.g. --attack <lab>/out/attack.pcap --benign <lab>/out/benign.pcap"; fi
-for p in "$ATTACK" "$BENIGN"; do [ -f "$p" ] || die "pcap not found: $p. Run the cyberlab mission first (references/verification.md)."; done
+if [ "$PRINT_VARS" = 0 ]; then
+  if [ -z "$ATTACK" ] || [ -z "$BENIGN" ]; then die "missing --attack/--benign. Pass the cyberlab traces, e.g. --attack <lab>/out/attack.pcap --benign <lab>/out/benign.pcap"; fi
+  for p in "$ATTACK" "$BENIGN"; do [ -f "$p" ] || die "pcap not found: $p. Run the cyberlab mission first (references/verification.md)."; done
+fi
 if [ "$GATE_ONLY" = 0 ]; then
   [ -f "$SRULE" ] || die "missing or unreadable --suricata-rule '${SRULE}'. Save the original Suricata rule to a file and pass it."
   case "$SID" in ''|*[!0-9]*) die "--sid must be the numeric sid of the original rule, got '${SID}'";; esac
   grep -Eq "sid:[[:space:]]*${SID}[[:space:]]*;" "$SRULE" || die "sid:${SID}; not found in $SRULE. Pass the sid written in the Suricata rule."
+fi
+if [ "$GATE_ONLY" = 0 ] && [ "$PRINT_VARS" = 0 ]; then
   [ -f "$RULE" ] || die "missing or unreadable --rule '${RULE}'. Pass the converted rules/<id>.<name>.xml."
   case "$ID" in ''|*[!0-9]*) die "--id must be the numeric property_id of the converted rule, got '${ID}'";; esac
 fi
@@ -93,6 +102,33 @@ for v in ${VARS[@]+"${VARS[@]}"}; do
   case "$v" in [A-Za-z_]*=*) ;; *) die "--var needs NAME=VALUE, got '$v'";; esac
 done
 command -v python3 >/dev/null 2>&1 || die "python3 not found; it reads the provenance and eve.json (stdlib only)."
+
+# Suricata variables: --var binding if given, else any (what suricata_parse.py assumes), for HOME_NET,
+# EXTERNAL_NET and every $VAR of the rule header. Both nets are always bound: once HOME_NET=any the
+# yaml default EXTERNAL_NET = !$HOME_NET negates the whole address space and Suricata aborts at startup.
+SETS=()
+bind_vars() {
+  local hvars n v bound
+  hvars="$(python3 -I - "$SRULE" "$SID" <<'PY'
+import re, sys
+names = set()
+for line in re.sub(r"\\\n", " ", open(sys.argv[1], encoding="utf-8", errors="replace").read()).splitlines():
+    if re.search(r"\bsid\s*:\s*%s\s*;" % re.escape(sys.argv[2]), line):
+        names = set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", line.split("(", 1)[0]))
+        break
+print("\n".join(sorted(names | {"HOME_NET", "EXTERNAL_NET"})))
+PY
+)"
+  for n in $hvars; do
+    bound=0; for v in ${VARS[@]+"${VARS[@]}"}; do [ "${v%%=*}" = "$n" ] && bound=1; done
+    [ "$bound" = 1 ] || VARS+=("$n=any")
+  done
+  for v in ${VARS[@]+"${VARS[@]}"}; do
+    case "${v%%=*}" in *_PORTS) SETS+=(--set "vars.port-groups.$v");; *) SETS+=(--set "vars.address-groups.$v");; esac
+    say "NOTE suricata  variable ${v} (assumption, also recorded in the report)"
+  done
+}
+if [ "$PRINT_VARS" = 1 ]; then say() { printf '%s\n' "$*"; }; bind_vars; exit 0; fi
 
 OUT=""; FAILED=0; PARTIAL=0
 LOG="$(mktemp "${TMPDIR:-/tmp}/verify-conversion.XXXXXX")" || die "cannot create a temp file"
@@ -229,24 +265,7 @@ command -v docker >/dev/null 2>&1 || die "docker not found; Suricata runs only i
 docker image inspect "$SIMG" >/dev/null 2>&1 || die "image $SIMG not found locally. Run 'docker pull $SIMG' or set SURICATA_IMAGE."
 SUID="$(docker run --rm --network none --entrypoint id "$SIMG" -u suricata 2>/dev/null)" || SUID=65534
 SGID="$(docker run --rm --network none --entrypoint id "$SIMG" -g suricata 2>/dev/null)" || SGID=65534
-# every $VAR of the rule header: --var binding if given, else any (what suricata_parse.py assumes)
-HVARS="$(python3 -I - "$SRULE_ABS" "$SID" <<'PY'
-import re, sys
-for line in re.sub(r"\\\n", " ", open(sys.argv[1], encoding="utf-8", errors="replace").read()).splitlines():
-    if re.search(r"\bsid\s*:\s*%s\s*;" % re.escape(sys.argv[2]), line):
-        print("\n".join(sorted(set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", line.split("(", 1)[0])))))
-        break
-PY
-)"
-for n in $HVARS; do
-  bound=0; for v in ${VARS[@]+"${VARS[@]}"}; do [ "${v%%=*}" = "$n" ] && bound=1; done
-  [ "$bound" = 1 ] || VARS+=("$n=any")
-done
-SETS=()
-for v in ${VARS[@]+"${VARS[@]}"}; do
-  case "${v%%=*}" in *_PORTS) SETS+=(--set "vars.port-groups.$v");; *) SETS+=(--set "vars.address-groups.$v");; esac
-  say "NOTE suricata  variable ${v} (assumption, also recorded in the report)"
-done
+bind_vars
 say "INFO suricata  image $SIMG ($(docker image inspect --format '{{.Id}}' "$SIMG" | cut -c1-19))"
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/verify-suricata.XXXXXX")" || die "cannot create a temp dir"
 suri() { # $1 role, $2 pcap -> echo alert count, or "LOADFAIL"

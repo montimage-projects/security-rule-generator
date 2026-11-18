@@ -145,6 +145,14 @@ parse 'alert tcp any any -> any 443 (msg:"n"; app-layer-protocol:!tls; content:"
 check alp-negated "app-layer-protocol:!tls -> PARTIAL + TODO, never COMPLETE" q "$T/alpn.json" 'any(r["keyword"]=="app-layer-protocol" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
 parse 'alert tcp any any -> any 80 (msg:"u"; app-layer-protocol:http; http.uri; content:"/x"; sid:9000025; rev:1;)' > "$T/alpu.json"
 check alp-scoped "app-layer-protocol:http with an http.uri content -> no app_scope row, COMPLETE" q "$T/alpu.json" 'not any(r["keyword"]=="app_scope" for r in j["mapping"]) and j["summary"]["status_cap"]=="COMPLETE"'
+# endswith with startswith/offset/depth: the helper must keep the start bound and the depth window
+GUARD='if( len - plen < offset || ( depth > 0'
+parse 'alert http any any -> any any (msg:"e"; http.method; content:"PUT"; startswith; endswith; sid:9000026; rev:1;)' --format xml --id 326 > "$T/ee.xml"
+check endswith-exact "startswith+endswith -> depth plen, anchor_end, helper keeps the offset/depth guard" bash -c "grep -q '\"PUT\", 3, 0, 0, 3, 1 )' '$T/ee.xml' && grep -qF \"$GUARD\" '$T/ee.xml'"
+parse 'alert tcp any any -> any 80 (msg:"e"; content:"abc"; offset:2; endswith; sid:9000027; rev:1;)' --format xml --id 327 > "$T/eo.xml"
+check endswith-offset "offset+endswith -> helper honours the offset (guard)" bash -c "grep -q '\"abc\", 3, 0, 2, 0, 1 )' '$T/eo.xml' && grep -qF \"$GUARD\" '$T/eo.xml'"
+parse 'alert tcp any any -> any 80 (msg:"e"; content:"abc"; depth:10; endswith; sid:9000028; rev:1;)' --format xml --id 328 > "$T/ed.xml"
+check endswith-depth "depth+endswith -> helper honours the depth (guard)" bash -c "grep -q '\"abc\", 3, 0, 0, 10, 1 )' '$T/ed.xml' && grep -qF \"$GUARD\" '$T/ed.xml'"
 
 # ---------------------------------------------------------------- scripts
 for f in "$S"/*.sh; do check "bash-n-$(basename "$f" .sh)" "syntax" bash -n "$f"; done
@@ -225,6 +233,12 @@ full > "$T/g/full2.out" 2>&1
 check cap-partial "an APPROX-PARTIAL original (pcre) -> NOTE cap PARTIAL before Docker" grep -q '^NOTE cap .*PARTIAL' "$T/g/full2.out"
 # shellcheck disable=SC2016  # a literal $ in the variable name
 check var-dollar "--var '\$HOME_NET=any' is accepted" rc_is 0 "$V" --gate-only --var '$HOME_NET=any' --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"
+# shellcheck disable=SC2016  # literal Suricata variables
+printf 'alert dns $HOME_NET any -> any any (msg:"v"; dns.query; content:"x"; sid:7;)\n' > "$T/g/hv.rules"
+"$V" --print-vars --suricata-rule "$T/g/hv.rules" --sid 7 > "$T/g/hv.out" 2>&1
+check vars-both-nets "\$HOME_NET-only rule -> HOME_NET and EXTERNAL_NET both bound to any (no !any)" bash -c "grep -qx 'NOTE suricata  variable HOME_NET=any .*' '$T/g/hv.out' && grep -qx 'NOTE suricata  variable EXTERNAL_NET=any .*' '$T/g/hv.out'"
+"$V" --print-vars --suricata-rule "$T/g/hv.rules" --sid 7 --var 'HOME_NET=10.0.0.0/8' > "$T/g/hv2.out" 2>&1
+check vars-bound "--var HOME_NET=... kept, EXTERNAL_NET still any" bash -c "grep -q 'variable HOME_NET=10.0.0.0/8 ' '$T/g/hv2.out' && ! grep -q 'HOME_NET=any' '$T/g/hv2.out' && grep -q 'variable EXTERNAL_NET=any ' '$T/g/hv2.out'"
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2

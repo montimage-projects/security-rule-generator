@@ -689,11 +689,20 @@ def draft_xml(rule, pid, name):
               f"     Original rule:\n     {xml_comment(j['rule'])} -->")
     body = ""
     if helpers:
+        if any(c["mods"].get("endswith") for c in rule.contents if c["row"]["verdict"] != GAP):
+            # endswith: the one candidate start is len - plen; it must still lie at or after offset and the
+            # match must end within offset + depth (startswith + endswith -> len == plen, an exact match)
+            anchor = (f"\tif( anchor_end ){{\n"
+                      f"\t\tif( len - plen < offset || ( depth > 0 && len > offset + depth ) ) return 0;\n"
+                      f"\t\toffset = len - plen;\n"
+                      f"\t}}\n")
+        else:  # anchor_end is 0 in every call: keep the line byte-identical to earlier drafts
+            anchor = "\tif( anchor_end ) offset = len - plen;\n"
         find = (f"static inline int {pref}_find( const char *buf, size_t len, const char *pat, size_t plen,\n"
                 f"\t\tint nocase, size_t offset, size_t depth, int anchor_end ){{\n"
                 f"\tsize_t i, j, end = len;\n"
                 f"\tif( buf == NULL || plen == 0 || len < plen ) return 0;\n"
-                f"\tif( anchor_end ) offset = len - plen;\n"
+                + anchor +
                 f"\tif( depth > 0 && offset + depth < end ) end = offset + depth;\n"
                 f"\tfor( i = offset; i + plen <= end; i++ ){{\n"
                 f"\t\tfor( j = 0; j < plen; j++ ){{\n"

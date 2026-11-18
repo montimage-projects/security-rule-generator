@@ -61,7 +61,7 @@ Content and its modifiers:
 | plain printable `content` on a string attribute | MAPPED | `(#strstr(http.uri, '...') != 0)` |
 | `!` negation | MAPPED | `== 0` |
 | `|hex|`, quotes, `;`, non-printable bytes | MAPPED | `em_s2m_<id>_c<N>` with the bytes as octal escapes |
-| `nocase`, `depth`, `offset`, `startswith`, `endswith` | MAPPED | arguments of the generated `em_s2m_<id>_find` helper; a negative `depth`/`offset` → GAP |
+| `nocase`, `depth`, `offset`, `startswith`, `endswith` | MAPPED | arguments of the generated `em_s2m_<id>_find` helper (`endswith` still honours `offset`/`depth`: `startswith; endswith;` is an exact match); a negative `depth`/`offset` → GAP |
 | `distance`, `within` | APPROX, PARTIAL | searched independently; enforce the relative position by hand |
 | `fast_pattern`, `rawbytes` | MAPPED | no-op |
 | `pcre` | APPROX, PARTIAL | `em_` helper with POSIX `<regex.h>`: `regcomp` once in `on_load`, `regexec` per packet; lookarounds and lazy quantifiers do not translate |
