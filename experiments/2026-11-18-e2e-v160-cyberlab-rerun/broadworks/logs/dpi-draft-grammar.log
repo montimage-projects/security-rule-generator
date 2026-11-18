@@ -1,0 +1,6 @@
+PASS compile   231.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.src_port (354.1)
+NOTE attack    no --attack pcap given: detection is UNTESTED
+NOTE benign    no --benign pcap given: false positives are UNTESTED
+RESULT PASS

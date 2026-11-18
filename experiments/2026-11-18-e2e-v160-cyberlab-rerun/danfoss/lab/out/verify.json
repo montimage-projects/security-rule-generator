@@ -1,0 +1,102 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "84 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 7 frame(s), expected 7..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/html/xml.cgi\" && tcp.dstport == 80' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/xml.cgi\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/html/xml.cgi\" && tcp.dstport == 8080' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/HTML/XML.CGI\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"xml.cgi?\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"xml%2Ecgi\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"http://victim/xml.cgi\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http contains \"<cmd action=\"' matches 7 frame(s), expected 7..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response' matches 7 frame(s), expected 7..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 84,
+  "linktype": "ether",
+  "duration": "1.305356 second",
+  "sha256": "602189e9aa6b865b594f34d0c1a39f1e14c82e0fae6ed95c2bb364034c8950ea"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "68 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 6 frame(s), expected 6..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 12 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"(?i)/xml(\\\\.|%2e)cgi($|\\\\?)\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'http contains \"<cmd action=\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 8080 && http.request' matches 2 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 6 frame(s), expected 6..\u221e"
+   }
+  ],
+  "frames": 68,
+  "linktype": "ether",
+  "duration": "1.007759 second",
+  "sha256": "82fd05a7b7fbcdb709ac7e9d817fbf8b5389d400f34bc94e1c324a9fa67da42c"
+ }
+}

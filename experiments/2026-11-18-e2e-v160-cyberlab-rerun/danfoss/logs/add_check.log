@@ -1,0 +1,9 @@
+PASS check/expect/230.danfoss_xml_api.csv: 6 line(s) for rule 230 added, other rules unchanged; make _check.230.danfoss_xml_api => OK
+exit=0
+FAIL rule 230 raised 0 alerts on check/pcap/230.danfoss_xml_api_benign.pcap; nothing to register.
+exit=2
+0
+0 /tmp/mmt-security-expect.csv
+0 /tmp/mmt-security-result.csv
+  => OK
+PASS check/expect/230.danfoss_xml_api.csv: 7 line(s) for rule 230 added, other rules unchanged; make _check.230.danfoss_xml_api => OK

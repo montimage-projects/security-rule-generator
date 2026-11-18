@@ -1,0 +1,15 @@
+PASS compile   230.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.method (153.1), http.uri (153.4), ip.dst (178.14), ip.src (178.13)
+PASS runtime   230.danfoss_xml_api.pcap exit=0
+PASS attack    230.danfoss_xml_api.pcap: 6 alert(s) for rule 230 (need >= 6)
+PASS runtime   230.danfoss_xml_api_benign.pcap exit=0
+PASS benign    230.danfoss_xml_api_benign.pcap: 0 alerts
+PASS runtime   http_1flow_p30.pcap exit=0
+PASS benign    http_1flow_p30.pcap: 0 alerts
+PASS runtime   http_mal.pcap exit=0
+PASS benign    http_mal.pcap: 0 alerts
+PASS runtime   12.uri_invalid.pcap exit=0
+PASS benign    12.uri_invalid.pcap: 0 alerts
+RESULT PASS
+work dir kept: /tmp/mmt-rule-test.NZt9At

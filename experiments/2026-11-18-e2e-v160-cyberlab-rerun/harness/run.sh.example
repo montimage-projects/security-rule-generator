@@ -1,0 +1,7 @@
+#!/bin/sh
+cd /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/work/mmt-security
+export PATH=/Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/bin:$PATH
+date -u +%s > /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/start.epoch
+claude -p "$(cat /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/full-prompt.md)" --model claude-opus-5-5 --output-format stream-json --verbose --dangerously-skip-permissions --add-dir /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118 --add-dir /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/skill/mmt-rule-generator > /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/transcript.jsonl 2> /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/claude.err
+echo "exit=$?" > /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/exit.txt
+date -u +%s > /Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/end.epoch

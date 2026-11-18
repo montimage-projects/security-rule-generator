@@ -1,0 +1,11 @@
+# Rule 230 attack trace: XML-interface commands POSTed with no credentials (read-only commands; detection strings only).
+# Documented shapes (Danfoss "SC/SM XML Interface" AU342138209420en p.10, p.18): POST /html/xml.cgi or /xml.cgi, body <cmd action="...">.
+{"name": "doc-html-xml-cgi-80", "method": "POST", "path": "/html/xml.cgi", "headers": {"Content-Type": "text/xml", "Accept": "text/xml"}, "body": "<cmd action=\"read_units\"/>"}
+{"name": "doc-xml-cgi-80", "method": "POST", "path": "/xml.cgi", "headers": {"Content-Type": "text/plain"}, "body": "<cmd action=\"read_date_time\"/>"}
+{"name": "doc-html-xml-cgi-8080", "method": "POST", "path": "/html/xml.cgi", "port": 8080, "headers": {"Content-Type": "text/xml"}, "body": "<cmd action=\"read_units\"/>"}
+# Speculative variants (not documented as used by attackers): case, query string, percent-encoded dot.
+{"name": "spec-upper-case", "method": "POST", "path": "/HTML/XML.CGI", "headers": {"Content-Type": "text/xml"}, "body": "<cmd action=\"read_units\"/>"}
+{"name": "spec-query-string", "method": "POST", "path": "/html/xml.cgi?lang=en", "port": 8080, "headers": {"Content-Type": "text/xml"}, "body": "<cmd action=\"read_date_time\"/>"}
+{"name": "spec-pct-encoded-dot", "method": "POST", "path": "/html/xml%2Ecgi", "headers": {"Content-Type": "text/xml"}, "body": "<cmd action=\"read_units\"/>"}
+# Documented absolute-form request target (Danfoss AU342138209420en p.10: "POST http://10.38.25.31/xml.cgi HTTP/1.1").
+{"name": "doc-absolute-form", "method": "POST", "path": "http://victim/xml.cgi", "headers": {"Content-Type": "text/xml"}, "body": "<cmd action=\"read_units\"/>"}

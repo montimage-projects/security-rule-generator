@@ -1,0 +1,9 @@
+{
+ "wall_s": 1249,
+ "turns": 58,
+ "cost_usd": 9.11,
+ "model": "claude-opus-5-5",
+ "skill": "mmt-rule-generator 1.6.0 (repo 75f79ad)",
+ "mmt_security": "a78a4fd",
+ "image": "mmt-rulegen-dev:local (MMT-DPI 1.10.2)"
+}

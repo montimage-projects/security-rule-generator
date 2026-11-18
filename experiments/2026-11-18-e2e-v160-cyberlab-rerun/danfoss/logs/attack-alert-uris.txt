@@ -1,0 +1,9 @@
+["http.uri","/html/xml.cgi"]
+["http.uri","/xml.cgi"]
+["http.uri","/html/xml.cgi"]
+["http.uri","/HTML/XML.CGI"]
+["http.uri","/html/xml.cgi?lang=en"]
+["http.uri","/html/xml%2Ecgi"]
+          72 messages received
+           6 alerts generated
+INFO_SEC: update "input.max_message_size" from 3000 to 32824
