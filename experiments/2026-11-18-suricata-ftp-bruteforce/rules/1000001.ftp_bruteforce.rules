@@ -1,0 +1,1 @@
+alert tcp any 21 -> any any (msg:"LOCAL FTP brute force - 5 failed logins (530) to one client within 60 s"; flow:to_client,established; content:"530 "; depth:4; detection_filter:track by_dst, count 5, seconds 60; classtype:attempted-user; sid:1000001; rev:1;)

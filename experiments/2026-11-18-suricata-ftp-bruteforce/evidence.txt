@@ -1,0 +1,15 @@
+# test_rule.sh --rule experiments/2026-11-18-suricata-ftp-bruteforce/rules/1000001.ftp_bruteforce.rules --sid 1000001 --attack experiments/2026-11-18-suricata-ftp-bruteforce/lab/attack.pcap --benign experiments/2026-11-18-suricata-ftp-bruteforce/lab/benign.pcap --min-alerts 3 --evidence experiments/2026-11-18-suricata-ftp-bruteforce/evidence, 2026-11-18T14:37:46Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1000001 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 8e48bf63931b matches, cyberlab verify 5 check(s) ok, lab 1000001.ftp_bruteforce, 110 frames
+PASS provenance benign.pcap: lab capture, sha256 86a263c8913e matches, cyberlab verify 5 check(s) ok, lab 1000001.ftp_bruteforce, 51 frames
+PASS runtime   attack.pcap: exit 0, 110 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 3 alert(s) for sid 1000001 (need >= 3)
+PASS runtime   benign.pcap: exit 0, 51 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1000001
+SHA256 fe14023efba3ceb6bfd7d71c6e4c694407e044a530f1d055d1bcf53be04724f2 experiments/2026-11-18-suricata-ftp-bruteforce/rules/1000001.ftp_bruteforce.rules
+SHA256 8e48bf63931b13e7a9892320b4ee2fca0eb636ecda513b70d76c135a0a8a3592 experiments/2026-11-18-suricata-ftp-bruteforce/lab/attack.pcap
+SHA256 86a263c8913e0d095f84986bc272ae473fb7657853733945a8989f2b933a5fd3 experiments/2026-11-18-suricata-ftp-bruteforce/lab/benign.pcap
+RESULT PASS
