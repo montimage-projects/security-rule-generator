@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecRulgen Brand Identity</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0A; --surface: #111111; --border: #262626; --muted: #A1A1A1;
+    --text: #FAFAFA; --accent: #00FF41; --light: #FAFAFA; --ink: #0A0A0A; --ink-muted: #5C5C5C;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--light); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 96px 0; }
+  .label { font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #00A82D; margin-bottom: 16px; }
+  .dark .label { color: var(--accent); }
+  h2 { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 40px; }
+  code, .mono { font-family: var(--mono); }
+
+  /* Hero */
+  .hero { background: var(--bg); color: var(--text); text-align: center; padding: 120px 0 112px; border-bottom: 1px solid var(--border); }
+  .hero svg { width: 136px; height: 136px; filter: drop-shadow(0 0 28px rgba(0,255,65,.18)); }
+  .hero h1 { font-size: 64px; font-weight: 700; letter-spacing: -.035em; margin: 32px 0 8px; }
+  .hero h1 span { font-weight: 500; color: var(--muted); }
+  .hero p { color: var(--muted); font-size: 18px; max-width: 560px; margin: 0 auto; }
+  .hero .label { margin-bottom: 0; }
+
+  /* Concept */
+  .concept { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .annot { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
+  .annot svg { width: 100%; height: auto; display: block; }
+  .prose p { color: #3A3A3A; margin-bottom: 16px; }
+  .prose strong { color: var(--ink); }
+
+  /* Variants */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { position: relative; border-radius: 16px; min-height: 240px; display: flex; align-items: center; justify-content: center; padding: 56px 32px; transition: transform .2s ease; }
+  .card:hover { transform: translateY(-3px); }
+  .card.full { grid-column: 1 / -1; }
+  .card.on-light { background: #fff; border: 1px solid #EAEAEA; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+  .card.on-dark { background: var(--bg); border: 1px solid var(--border); }
+  .card .tag { position: absolute; top: 16px; left: 20px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #8A8A8A; }
+  .card .file { position: absolute; bottom: 14px; right: 20px; font-family: var(--mono); font-size: 12px; color: #8A8A8A; }
+  .card.on-dark .tag, .card.on-dark .file { color: #6B6B6B; }
+  .card img { display: block; max-width: 100%; }
+  .card .cap { position: absolute; bottom: 14px; left: 20px; font-size: 12px; color: #6B6B6B; }
+
+  /* Palette */
+  .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .chip { border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #EAEAEA; }
+  .chip .sw { height: 112px; display: flex; align-items: flex-end; padding: 12px; font-family: var(--mono); font-size: 13px; }
+  .chip .meta { padding: 14px 16px 16px; }
+  .chip .name { font-weight: 700; font-size: 14px; }
+  .chip .role { font-size: 13px; color: #6B6B6B; line-height: 1.45; }
+
+  /* Typography */
+  .type { background: #fff; border: 1px solid #EAEAEA; border-radius: 16px; padding: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .type .big { font-size: 88px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .type .row { margin-bottom: 24px; }
+  .type .row small { display: block; font-family: var(--mono); font-size: 12px; color: #8A8A8A; margin-bottom: 4px; }
+  .type .h { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .type .m { font-size: 20px; font-weight: 500; }
+  .type .b { font-size: 16px; font-weight: 400; color: #3A3A3A; }
+  .type .c { font-family: var(--mono); font-size: 15px; }
+
+  /* Dev */
+  .dev { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  pre { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 28px; font-family: var(--mono); font-size: 13px; line-height: 1.7; overflow-x: auto; }
+  .k { color: #A1A1A1; } .s { color: var(--accent); } .p { color: #6B6B6B; }
+
+  footer { background: var(--bg); color: var(--muted); padding: 48px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer strong { color: var(--text); font-weight: 700; }
+
+  @media (max-width: 760px) {
+    section { padding: 64px 0; }
+    .wrap { padding: 0 16px; }
+    .hero h1 { font-size: 44px; }
+    .concept, .grid, .type, .dev { grid-template-columns: 1fr; }
+    .palette { grid-template-columns: 1fr 1fr; }
+    .type { padding: 28px; } .type .big { font-size: 64px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero dark">
+  <div class="wrap">
+    <svg viewBox="0 0 64 64" aria-label="SecRulgen mark">
+      <path d="M14,2 H50 A12,12 0 0 1 62,14 V50 A12,12 0 0 1 50,62 H14 A12,12 0 0 1 2,50 V14 A12,12 0 0 1 14,2 Z" fill="#0A0A0A" stroke="#262626" stroke-width="1.5"/>
+      <path d="M12,19 H22 L32,32 M12,32 H32 M12,45 H22 L32,32" fill="none" stroke="#A1A1A1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M27.5,32 A4.5,4.5 0 1 0 36.5,32 A4.5,4.5 0 1 0 27.5,32 Z" fill="#FAFAFA"/>
+      <path d="M40,32 H52 M46.5,26.5 L52,32 L46.5,37.5" fill="none" stroke="#00FF41" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1><span>Sec</span>Rulgen</h1>
+    <div class="label">Brand Identity</div>
+    <p style="margin-top:20px">Traffic in. One tested rule. One alert out.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="label">Design Concept</div>
+    <h2>Packet flow through a filter</h2>
+    <div class="concept">
+      <div class="annot">
+        <svg viewBox="0 0 400 260" aria-label="Annotated mark">
+          <g transform="translate(104,34) scale(3)">
+            <path d="M14,2 H50 A12,12 0 0 1 62,14 V50 A12,12 0 0 1 50,62 H14 A12,12 0 0 1 2,50 V14 A12,12 0 0 1 14,2 Z" fill="#0A0A0A" stroke="#262626" stroke-width="1"/>
+            <path d="M12,19 H22 L32,32 M12,32 H32 M12,45 H22 L32,32" fill="none" stroke="#A1A1A1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27.5,32 A4.5,4.5 0 1 0 36.5,32 A4.5,4.5 0 1 0 27.5,32 Z" fill="#FAFAFA"/>
+            <path d="M40,32 H52 M46.5,26.5 L52,32 L46.5,37.5" fill="none" stroke="#00FF41" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g font-family="Inter, system-ui, sans-serif" font-size="12" fill="#A1A1A1">
+            <path d="M140,91 L92,40 H20" stroke="#525252" fill="none"/><text x="20" y="32">Traffic in</text>
+            <path d="M200,130 L200,230 H130" stroke="#525252" fill="none"/><text x="20" y="234">Rule engine</text>
+            <path d="M260,130 L330,60 H380" stroke="#525252" fill="none"/><text x="318" y="52" fill="#00FF41">Alert out</text>
+          </g>
+        </svg>
+      </div>
+      <div class="prose">
+        <p><strong>The symbol.</strong> Three gray lines are network traffic: the attack and benign pcaps every SecRulgen rule is replayed against. They meet at a single light node, the rule (mmt-security, Snort 3 or Suricata 7). One neon-green arrow leaves it: the alert that fires only when the rule is right.</p>
+        <p><strong>The tile.</strong> The mark sits on its own dark rounded tile, so one color scheme works on light pages, dark terminals and GitHub READMEs without swapping assets. The tile also frames the mark as an app icon.</p>
+        <p><strong>Color.</strong> A near-black base keeps the mark technical and calm. Neon green <code>#00FF41</code> appears once, on the alert, because it is the outcome the skills exist to produce. On light surfaces, green text uses the darker <code>#00A82D</code> for contrast.</p>
+        <p><strong>Type.</strong> Inter Bold for “Rulgen” and Inter Medium in gray for “Sec” split the compound name into two readable halves while keeping it one word.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="label">Logo Variants</div>
+    <h2>Seven files, one geometry</h2>
+    <div class="grid">
+      <div class="card on-light full"><span class="tag">Primary</span><img src="logo-full.svg" alt="SecRulgen full logo" width="420"><span class="file">logo-full.svg</span></div>
+      <div class="card on-dark full"><span class="tag">Reversed</span><img src="logo-white.svg" alt="SecRulgen white logo" width="420"><span class="file">logo-white.svg</span></div>
+      <div class="card on-dark"><span class="tag">Mark</span><img src="logo-mark.svg" alt="SecRulgen mark" width="112"><span class="file">logo-mark.svg</span></div>
+      <div class="card on-light"><span class="tag">App Icon</span><img src="logo-icon.svg" alt="SecRulgen app icon" width="128"><span class="file">logo-icon.svg</span></div>
+      <div class="card on-light"><span class="tag">Wordmark</span><img src="logo-wordmark.svg" alt="SecRulgen wordmark" width="270"><span class="file">logo-wordmark.svg</span></div>
+      <div class="card on-dark"><span class="tag">Favicon</span><img src="favicon.svg" alt="SecRulgen favicon" width="64"><span class="cap">16×16px</span><span class="file">favicon.svg</span></div>
+      <div class="card on-light full"><span class="tag">Monochrome</span><img src="logo-black.svg" alt="SecRulgen black logo" width="420"><span class="file">logo-black.svg</span></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="label">Color Palette</div>
+    <h2>Dark base, one signal color</h2>
+    <div class="palette">
+      <div class="chip"><div class="sw" style="background:#0A0A0A;color:#FAFAFA">#0A0A0A</div><div class="meta"><div class="name">Base</div><div class="role">Mark tile, dark backgrounds, primary text on light</div></div></div>
+      <div class="chip"><div class="sw" style="background:#111111;color:#FAFAFA">#111111</div><div class="meta"><div class="name">Surface</div><div class="role">Cards and elevated panels on dark</div></div></div>
+      <div class="chip"><div class="sw" style="background:#262626;color:#FAFAFA">#262626</div><div class="meta"><div class="name">Border</div><div class="role">Tile outline, dividers</div></div></div>
+      <div class="chip"><div class="sw" style="background:#A1A1A1;color:#0A0A0A">#A1A1A1</div><div class="meta"><div class="name">Muted</div><div class="role">Traffic lines, secondary text on dark</div></div></div>
+      <div class="chip"><div class="sw" style="background:#FAFAFA;color:#0A0A0A;border-bottom:1px solid #EAEAEA">#FAFAFA</div><div class="meta"><div class="name">Text</div><div class="role">Rule node, text on dark, light background</div></div></div>
+      <div class="chip"><div class="sw" style="background:#5C5C5C;color:#FAFAFA">#5C5C5C</div><div class="meta"><div class="name">Ink Muted</div><div class="role">“Sec” in the wordmark on light</div></div></div>
+      <div class="chip"><div class="sw" style="background:#0A0A0A;color:#00FF41;border-bottom:4px solid #00FF41">#00FF41</div><div class="meta"><div class="name">Signal Green</div><div class="role">The alert. Highlights, lines and borders only, never a fill</div></div></div>
+      <div class="chip"><div class="sw" style="background:#FAFAFA;color:#00A82D;border-bottom:4px solid #00A82D">#00A82D</div><div class="meta"><div class="name">Signal Green (Light)</div><div class="role">Green text on light surfaces</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="label">Typography</div>
+    <h2>Inter, with a mono companion</h2>
+    <div class="type">
+      <div>
+        <div class="big">Aa</div>
+        <p style="margin-top:20px;color:#6B6B6B">Inter: 500 Medium and 700 Bold for the wordmark and headings, 400 Regular for body. JetBrains Mono for rules, paths and code.</p>
+      </div>
+      <div>
+        <div class="row"><small>Inter Bold 700</small><div class="h">Tested detection rules</div></div>
+        <div class="row"><small>Inter Medium 500</small><div class="m">mmt-security · Snort 3 · Suricata 7</div></div>
+        <div class="row"><small>Inter Regular 400</small><div class="b">Every rule is replayed on attack and benign traffic before it ships.</div></div>
+        <div class="row" style="margin-bottom:0"><small>JetBrains Mono 400</small><div class="c">/mmt-rule-generator CVE-2021-44228</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="label">Developer Reference</div>
+    <h2>Drop-in tokens and files</h2>
+    <div class="dev">
+<pre><span class="p">// tailwind.config.js</span>
+<span class="k">theme</span>: { <span class="k">extend</span>: { <span class="k">colors</span>: {
+  <span class="k">brand</span>: {
+    <span class="k">base</span>:        <span class="s">'#0A0A0A'</span>,
+    <span class="k">surface</span>:     <span class="s">'#111111'</span>,
+    <span class="k">border</span>:      <span class="s">'#262626'</span>,
+    <span class="k">muted</span>:       <span class="s">'#A1A1A1'</span>,
+    <span class="k">text</span>:        <span class="s">'#FAFAFA'</span>,
+    <span class="k">inkMuted</span>:    <span class="s">'#5C5C5C'</span>,
+    <span class="k">accent</span>:      <span class="s">'#00FF41'</span>,
+    <span class="k">accentLight</span>: <span class="s">'#00A82D'</span>,
+  },
+}}}</pre>
+<pre><span class="p">assets/logo/</span>
+├── <span class="s">logo-mark.svg</span>       <span class="p">64×64 canonical mark</span>
+├── <span class="s">logo-full.svg</span>       <span class="p">320×72 mark + wordmark</span>
+├── <span class="s">logo-wordmark.svg</span>   <span class="p">180×40 text only</span>
+├── <span class="s">logo-icon.svg</span>       <span class="p">512×512 app icon</span>
+├── <span class="s">favicon.svg</span>         <span class="p">16×16 simplified</span>
+├── <span class="s">logo-white.svg</span>      <span class="p">for dark backgrounds</span>
+├── <span class="s">logo-black.svg</span>      <span class="p">for light backgrounds</span>
+└── <span class="s">brand-showcase.html</span> <span class="p">this page</span></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="dark">
+  <div class="wrap">
+    <div><strong>SecRulgen</strong> · Brand Identity</div>
+    <div>Montimage · security-rule-generator</div>
+  </div>
+</footer>
+</body>
+</html>
