@@ -32,7 +32,7 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 | Runtime | `test_rule.sh` | exit 0, packets analyzed per trace | PASS |
 | Detection | `<lab>/out/attack.pcap` (lab capture) | N alerts for sid <sid> | PASS / FAIL / UNTESTED |
 | False positives | `<lab>/out/benign.pcap` (same protocol) | 0 alerts | PASS / FAIL / UNTESTED |
-| Regression | `regression.sh` vs baseline | 0 unexplained new failures; also-detects: <tests>; pre-existing: <names> | PASS |
+| Regression | `regression.sh` vs baseline (per-test tokens) | 0 unexplained new tokens; also-detects: <tests>; pre-existing: <test tokens> | PASS |
 | `tests/` registration | `register_test.sh` | `PASS tests/<sid>.<name>/expect.json` | PASS |
 
 ## Artifacts

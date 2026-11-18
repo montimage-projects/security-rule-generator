@@ -8,7 +8,8 @@
 # differ, so a new rule's hits can be told apart from other breakage.
 #
 # Usage: regression.sh [--repo DIR] [--out FILE]   (FILE gets "<test> <sids...>" per failing test)
-# Compare a baseline run (before the new rule) with a run after it: only NEW names are regressions.
+# Compare a baseline run (before the new rule) with a run after it, per test and token: a new test
+# or a new token on a test already failing is a regression (references/integration-and-pr.md part 2).
 # Rules repo: --repo, else $SNORT_RULES_REPO, else the git top-level of the cwd; it must hold a
 # .snort-rule-generator marker or rules/*.rules (SKILL.md Step 0).
 # Exit: 0 no failures, 2 at least one failure, 1 usage/environment error.

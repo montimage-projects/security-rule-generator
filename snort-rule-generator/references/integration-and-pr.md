@@ -61,17 +61,19 @@ Done when it prints `PASS tests/<sid>.<short_name>/expect.json: ...`.
 
 ```bash
 $S/regression.sh --repo "$R" --out "$WORK/regression-after.txt"
-comm -13 <(cut -d' ' -f1 "$WORK/regression-baseline.txt" | sort) <(cut -d' ' -f1 "$WORK/regression-after.txt" | sort)
+awk 'FILENAME == ARGV[1] { for (i = 2; i <= NF; i++) old[$1 SUBSEP $i] = 1; next }
+     { n = ""; for (i = 2; i <= NF; i++) if (!(($1 SUBSEP $i) in old)) n = n " " $i; if (n != "") print $1 n }' \
+  "$WORK/regression-baseline.txt" "$WORK/regression-after.txt"
 ```
 
-Each line of the `--out` file is `<test> <gid:sid ...>` (the sids whose counts differ, plus any `unreadable:expect.json`, `missing:<pcap>` or `runtime:<pcap>` token). For every **new** failing test:
+Each line of the `--out` file is `<test> <gid:sid ...>` (the sids whose counts differ, plus any `unreadable:expect.json`, `missing:<pcap>` or `runtime:<pcap>` token). The `awk` compares whole lines, token by token: it prints `<test> <new tokens...>` for every test whose after-line carries a token its baseline line does not (a test absent from the baseline prints all its tokens). A test that was already failing in the baseline still prints when it gains a token, e.g. `1:<sid>` from a false positive on its `benign.pcap`. For every printed line:
 
-1. If the sids are exactly `1:<sid>` (only the new rule differs), look at its alerts on that test's pcaps: `$S/snort.sh replay --rules "$R/rules" --pcap "$R/tests/<test>/<pcap>" --out "$WORK/check-<test>"` then `$S/snort.sh count --alerts "$WORK/check-<test>/alert_json.txt"`.
+1. If the new tokens are exactly `1:<sid>` (only the new rule differs), even on a test already failing in the baseline, look at its alerts on that test's pcaps: `$S/snort.sh replay --rules "$R/rules" --pcap "$R/tests/<test>/<pcap>" --out "$WORK/check-<test>"` then `$S/snort.sh count --alerts "$WORK/check-<test>/alert_json.txt"`.
 2. A true detection of the attack class (that test's attack trace shows the same behaviour): list it in the report as "also detects in <test>" and put the refresh of that test's `expect.json` under Decision. This run never rewrites another rule's test.
 3. A false positive (a benign pcap, or an unrelated attack): fix the rule (Step 6 loop) and re-run Step 7 from part 1.
-4. If other sids or an `unreadable:`/`missing:`/`runtime:` token appear, something else broke: stop and report it.
+4. If any other new token appears (another sid, or `unreadable:`/`missing:`/`runtime:`), something else broke: stop and report it.
 
-Done when `comm` prints nothing, or every remaining name is explained in the report, and `git -C "$R" status --short` lists only this run's `rules/`, `tests/` and `labs/` files. Failures present in the baseline are pre-existing: list them, do not fix them in this PR.
+Done when the `awk` prints nothing, or every new token it prints is explained in the report, and `git -C "$R" status --short` lists only this run's `rules/`, `tests/` and `labs/` files. A baseline token still present, unchanged, on the same test is pre-existing: list it, do not fix it in this PR. A new token on a test that was already failing is not pre-existing.
 
 ## 3. Branch, commit, pull request
 
