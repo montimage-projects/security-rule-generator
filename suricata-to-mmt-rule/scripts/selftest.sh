@@ -4,7 +4,8 @@
 # Usage: selftest.sh [--keep]
 #
 # Runs suricata_parse.py on inline rule fixtures (content modifiers, port lists, |hex|,
-# escaped ';' and '"', pcre -> APPROX, unknown keyword -> GAP, sid/rev in the XML header,
+# escaped ';' and '"', pcre -> APPROX, unknown keyword -> GAP, dsize/payload bsize/ports graded
+# per protocol (tcp, udp, icmp, ip/pkthdr), sid/rev in the XML header,
 # parse and usage errors), 'bash -n' on every script, and the verify_conversion.sh usage
 # and provenance-gate cases on throwaway temp files (missing sidecar -> 3, sha256 or trace
 # mismatch -> 2, crafted origin -> 2, missing/failed/stale cyberlab verify.json -> 2, decided
@@ -130,6 +131,40 @@ parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd"; sid:9000
 check icmp-no-len "ICMP draft never reads icmp.len (not in MMT-DPI)" bash -c "! grep -q 'icmp.len' '$T/i.xml'"
 parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000018; rev:1;)' > "$T/ttl.json"; rc=$?
 check ttl-range-gap "ttl:1-3 -> GAP row, exit 0 (rc=$rc), no traceback" q "$T/ttl.json" 'any(r["keyword"]=="ttl" and r["verdict"]=="GAP" for r in j["mapping"])'
+# payload length (dsize, payload bsize) and ports are graded per protocol: tcp, udp, icmp, ip/pkthdr
+parse 'alert tcp any any -> any 80 (msg:"dt"; dsize:>800; sid:9000029; rev:1;)' > "$T/dt.json"
+check dsize-tcp "tcp dsize -> tcp.payload_len MAPPED, COMPLETE" q "$T/dt.json" '[(r["verdict"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("MAPPED","(tcp.payload_len &gt; 800)")] and j["summary"]["status_cap"]=="COMPLETE"'
+parse 'alert tcp any any -> any 80 (msg:"bt"; bsize:>100; sid:9000030; rev:1;)' > "$T/bt.json"
+check bsize-tcp "payload bsize on tcp -> tcp.payload_len MAPPED, COMPLETE" q "$T/bt.json" '[(r["verdict"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="bsize"]==[("MAPPED","(tcp.payload_len &gt; 100)")] and j["summary"]["status_cap"]=="COMPLETE"'
+parse 'alert udp any any -> any 53 (msg:"du"; dsize:>800; sid:9000031; rev:1;)' > "$T/du.json"
+check dsize-udp "udp dsize -> (udp.len - 8) APPROX, cap none" q "$T/du.json" '[(r["verdict"],r["cap"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("APPROX","none","((udp.len - 8) &gt; 800)")]'
+parse 'alert udp any any -> any 53 (msg:"bu"; bsize:>100; sid:9000032; rev:1;)' > "$T/bu.json"
+check bsize-udp "payload bsize on udp -> (udp.len - 8) APPROX, never udp.payload_len" q "$T/bu.json" '[(r["verdict"],r["cap"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="bsize"]==[("APPROX","none","((udp.len - 8) &gt; 100)")] and "udp.payload_len" not in json.dumps(j)'
+DI='alert icmp any any -> any any (msg:"di"; itype:8; dsize:>800; sid:9000033; rev:1;)'
+parse "$DI" > "$T/di.json"; parse "$DI" --format xml --id 333 > "$T/di.xml"
+check dsize-icmp "icmp dsize -> APPROX PARTIAL + TODO, not COMPLETE" q "$T/di.json" 'any(r["keyword"]=="dsize" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+check dsize-icmp-no-len "icmp dsize never emits icmp.len / icmp.payload_len (JSON and XML)" bash -c "! grep -qF -e 'icmp.len' -e 'icmp.payload_len' '$T/di.json' '$T/di.xml'"
+check dsize-icmp-xml "icmp dsize draft XML parses" python3 -I -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' "$T/di.xml"
+BI='alert icmp any any -> any any (msg:"bi"; itype:8; bsize:>100; sid:9000034; rev:1;)'
+parse "$BI" > "$T/bi.json"; parse "$BI" --format xml --id 334 > "$T/bi.xml"
+check bsize-icmp "payload bsize on icmp -> APPROX PARTIAL + TODO, not COMPLETE" q "$T/bi.json" 'any(r["keyword"]=="bsize" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+check bsize-icmp-no-len "icmp bsize never emits icmp.len / icmp.payload_len (JSON and XML)" bash -c "! grep -qF -e 'icmp.len' -e 'icmp.payload_len' '$T/bi.json' '$T/bi.xml'"
+check bsize-icmp-xml "icmp bsize draft XML parses" python3 -I -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' "$T/bi.xml"
+DO='alert icmp any any -> any any (msg:"do"; dsize:>800; sid:9000035; rev:1;)'
+parse "$DO" > "$T/do.json"; parse "$DO" --format xml --id 335 > "$T/do.xml" 2> "$T/do.err"; rc=$?
+check dsize-icmp-only "icmp rule with only dsize -> not COMPLETE; XML refused cleanly (rc=$rc), no icmp.len" bash -c "python3 -I -c 'import json,sys; j=json.load(open(sys.argv[1]))[\"rules\"][0]; sys.exit(0 if j[\"summary\"][\"status_cap\"]!=\"COMPLETE\" else 1)' '$T/do.json' && [ $rc = 2 ] && ! grep -q Traceback '$T/do.err' && ! grep -qF -e 'icmp.len' -e 'icmp.payload_len' '$T/do.json' '$T/do.xml'"
+# tcponly <todo prefix>: a TODO for that keyword says the draft covers TCP only, and the rule is not COMPLETE
+tcponly() { printf 'any(t.startswith("%s") and "the draft covers" in t and "TCP" in t and "only" in t for t in j["todo"]) and j["summary"]["status_cap"]!="COMPLETE"' "$1"; }
+parse 'alert ip any any -> any any (msg:"dp"; dsize:>800; sid:9000036; rev:1;)' > "$T/dp.json"
+check dsize-ip "ip dsize -> APPROX PARTIAL + TODO (TCP only)" q "$T/dp.json" '[(r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("APPROX","PARTIAL")] and '"$(tcponly 'dsize:')"
+parse 'alert ip any any -> any any (msg:"bp"; bsize:>100; sid:9000037; rev:1;)' > "$T/bp.json"
+check bsize-ip "payload bsize on ip -> APPROX PARTIAL + TODO (TCP only)" q "$T/bp.json" '[(r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="bsize"]==[("APPROX","PARTIAL")] and '"$(tcponly 'bsize:')"
+parse 'alert ip any any -> any 80 (msg:"pp"; ttl:<5; sid:9000038; rev:1;)' > "$T/pp.json"
+check ip-port "port on an ip rule -> tcp.dest_port APPROX PARTIAL + TODO (TCP only)" q "$T/pp.json" '[(r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="dst_port"]==[("APPROX","PARTIAL")] and '"$(tcponly 'dst port')"
+parse 'alert pkthdr any any -> any 80 (msg:"ph"; content:"abc"; dsize:>8; sid:9000039; rev:1;)' > "$T/ph.json"
+check pkthdr-dsize "pkthdr dsize -> APPROX PARTIAL + TODO (TCP only)" q "$T/ph.json" '[(r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("APPROX","PARTIAL")] and '"$(tcponly 'dsize:')"
+check pkthdr-port "port on a pkthdr rule -> APPROX PARTIAL (TCP only)" q "$T/ph.json" '[(r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="dst_port"]==[("APPROX","PARTIAL")]'
+check pkthdr-content "content on a pkthdr rule -> APPROX PARTIAL, note names pkthdr" q "$T/ph.json" '[(r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="content"]==[("APPROX","PARTIAL")] and any(r["keyword"]=="content" and "pkthdr" in r["reason"] for r in j["mapping"])'
 parse 'alert dns any any -> any any (msg:"d"; dns_query; content:"x"; sid:9000015; rev:1;)' > "$T/d.json"
 check alias-dns-query "dns_query -> dns.query" q "$T/d.json" 'j["contents"][0]["buffer"]=="dns.query"'
 parse 'alert http any any -> any any (msg:"s"; flow:to_server,established; content:"cmd="; nocase; sid:9000020; rev:1;)' > "$T/scope.json"
