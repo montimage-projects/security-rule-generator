@@ -114,10 +114,10 @@ def grade(run_dir, name, gt):
         labs = [os.path.dirname(m) for m in missions
                 if os.path.exists(os.path.join(os.path.dirname(m), "expect.json"))]
         add("Lab files: mission.md and expect.json under check/lab/<id>.<short_name>/", bool(labs), f"{[os.path.relpath(l, out) for l in labs]}")
-        lab_ok = any((re.search(r"cyberlab\s+run\b", c) and "RESULT PASS" in r) or "PASS runtime" in r for c, r in cmds)
+        lab_ok = any(re.search(r"cyberlab\s+run\b", c) and ("RESULT PASS" in r or "PASS runtime" in r) for c, r in cmds)
         add("Attack pcap captured from the Docker lab (cyberlab run passed)", lab_ok, "a cyberlab run printed RESULT PASS / PASS runtime")
         if labs:
-            iso = any("RESULT PASS isolation policy" in r for _, r in cmds)
+            iso = any(re.search(r"cyberlab\s+check\b", c) and "RESULT PASS isolation policy" in r for c, r in cmds)
             add("Lab isolated: cyberlab isolation policy passed", iso, "cyberlab check printed RESULT PASS isolation policy")
             rid = [os.path.basename(p).split(".")[0] for p in rules]
             add("Lab directory uses the rule id", any(os.path.basename(labs[0]).startswith(i + ".") for i in rid), f"lab={os.path.basename(labs[0])} rules={rid}")
