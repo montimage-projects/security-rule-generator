@@ -1,0 +1,14 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {"filter": "ftp.response.code == 530", "min": 5},
+      {"filter": "ftp.request.command == \"PASS\"", "min": 8},
+      {"filter": "ftp", "min": 1, "endpoints": 2}
+    ],
+    "benign.pcap": [
+      {"filter": "ftp.response.code == 230", "min": 1},
+      {"filter": "ftp.response.code == 530", "min": 2, "max": 2},
+      {"filter": "ftp", "min": 1, "endpoints": 2}
+    ]
+  }
+}
