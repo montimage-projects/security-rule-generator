@@ -1,0 +1,4 @@
+# One request per line. Detection strings only (a scanner User-Agent); no exploit.
+{"name": "ua-lower", "method": "GET", "path": "/", "headers": {"User-Agent": "crimscanner/1.0"}}
+{"name": "ua-mixed", "method": "GET", "path": "/admin/", "headers": {"User-Agent": "CrimScanner/2.1 (+scan)"}}
+{"name": "ua-embedded-upper", "method": "GET", "path": "/index.php?id=1", "headers": {"User-Agent": "Mozilla/5.0 (compatible; CRIMSCANNER/0.9)"}}

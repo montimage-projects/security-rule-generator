@@ -1,0 +1,6 @@
+# Normal traffic and near misses to the same server: the rule must stay silent on it.
+{"name": "home", "method": "GET", "path": "/", "headers": {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0"}}
+{"name": "curl", "method": "GET", "path": "/static/app.js", "headers": {"User-Agent": "curl/8.5.0"}}
+{"name": "post-same-ua", "method": "POST", "path": "/api", "headers": {"User-Agent": "crimscanner/1.0", "Content-Type": "application/json"}, "body": "{\"q\": 1}"}
+{"name": "ua-no-slash", "method": "GET", "path": "/docs", "headers": {"User-Agent": "crimscanner-docs"}}
+{"name": "ua-suffix", "method": "GET", "path": "/about", "headers": {"User-Agent": "notcrimscanner"}}
