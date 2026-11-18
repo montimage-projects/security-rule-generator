@@ -280,6 +280,12 @@ class Rule:
             self.row(f"{side}_port", port, GAP, "-", str(e))
             return
         self.conds.append(cond)
+        if self.tcp_only():
+            self.row(f"{side}_port", port, APPROX, cond, f"'{self.proto}' rule: the draft checks the TCP port only",
+                     cap="PARTIAL")
+            self.todo.append(f"{side} port {val} on an '{self.proto}' rule: the draft covers TCP only; "
+                             "add a UDP variant")
+            return
         self.row(f"{side}_port", port, MAPPED, cond, "")
 
     # options -----------------------------------------------------------
@@ -329,14 +335,7 @@ class Rule:
                              "MMT works per packet: to_server/established are implied by request-side attributes "
                              "(http.method, http.uri, ...) or by the port side; no stream state", cap="none")
             elif key == "dsize":
-                attr = f"{self.l4}.payload_len" if self.l4 == "tcp" else f"({self.l4}.len - 8)"
-                try:
-                    cond = range_expr(attr, val)
-                except ValueError as e:
-                    self.row("dsize", val, GAP, "-", str(e))
-                    continue
-                self.conds.append(cond)
-                self.row("dsize", val, MAPPED if self.l4 == "tcp" else APPROX, cond, "payload size of the packet")
+                self.map_payload_len("dsize", val)
             elif key == "flags":
                 self.map_flags(val)
             elif key == "bsize" and (buf not in BUFFERS or BUFFERS[buf][1] != MAPPED):
@@ -344,9 +343,9 @@ class Rule:
             elif key in ("urilen", "bsize"):
                 target = "http.uri" if key == "urilen" else self.buf_attr(buf)
                 if target.endswith("p_payload"):
-                    target_len = f"{self.l4}.payload_len"
-                else:
-                    target_len = f"#strlen({target})"
+                    self.map_payload_len(key, val)
+                    continue
+                target_len = f"#strlen({target})"
                 try:
                     cond = range_expr(target_len, val)
                 except ValueError as e:
@@ -454,6 +453,34 @@ class Rule:
                 self.todo.append(f"limit the rule to {d} traffic: add a condition on a {d}.* attribute "
                                  "(for flow:to_server, a request-side one such as http.method)")
 
+    def tcp_only(self):
+        """An 'ip' (or 'pkthdr') rule: Suricata matches every IP packet, the draft reads TCP attributes."""
+        return L4.get(self.proto.lower(), "") is None
+
+    def map_payload_len(self, key, val):
+        """dsize, and bsize on the packet payload: the <l4>.p_payload length, per protocol."""
+        if self.l4 not in ("tcp", "udp"):  # icmp: MMT-DPI has no ICMP payload length attribute
+            self.row(key, val, APPROX, f"em_ helper over {self.l4}.p_payload",
+                     f"payload size of the '{self.proto}' rule: MMT-DPI has no length attribute for this "
+                     "payload, so the draft has no size condition", cap="PARTIAL")
+            self.todo.append(f"{key}:{val} on the {self.proto} payload: write an em_ helper that bounds "
+                             "the payload size from a verified length (ip.tot_len minus headers)")
+            return
+        attr = "tcp.payload_len" if self.l4 == "tcp" else "(udp.len - 8)"
+        try:
+            cond = range_expr(attr, val)
+        except ValueError as e:
+            self.row(key, val, GAP, "-", str(e))
+            return
+        self.conds.append(cond)
+        if self.tcp_only():
+            self.row(key, val, APPROX, cond, f"'{self.proto}' rule: the draft checks the TCP payload size only",
+                     cap="PARTIAL")
+            self.todo.append(f"{key}:{val} on an '{self.proto}' rule: the draft covers the TCP payload only; "
+                             "add UDP/ICMP variants or an em_ helper bounded by a verified length")
+        else:
+            self.row(key, val, MAPPED if self.l4 == "tcp" else APPROX, cond, "payload size of the packet")
+
     def buf_attr(self, buf):
         mmt = BUFFERS.get(buf, ("payload",))[0]
         return f"{self.l4}.p_payload" if mmt == "payload" else mmt
@@ -470,11 +497,11 @@ class Rule:
         else:
             verdict, cap, note = GAP, "BLOCKED", f"buffer {buf} has no MMT attribute"
         if verdict != GAP and self.buf_attr(buf).endswith("p_payload") and \
-                (self.l4 not in ("tcp", "udp") or self.proto.lower() == "ip"):
+                (self.l4 not in ("tcp", "udp") or self.tcp_only()):
             verdict, cap = APPROX, "PARTIAL"
             note = (f"payload of a '{self.proto}' rule: MMT-DPI has no payload length for it (the draft reads "
                     f"{self.buf_attr(buf)} with length 0, i.e. never matches)" if self.l4 not in ("tcp", "udp")
-                    else "'ip' rule: the draft matches the TCP payload only")
+                    else f"'{self.proto}' rule: the draft matches the TCP payload only")
             self.todo.append(f"content {raw} on the {self.proto} payload: write an em_ helper bounded by a "
                              "verified length (ip.tot_len minus headers), or add UDP/ICMP variants")
         self.row("content", raw, verdict, self.buf_attr(buf) if verdict != GAP else "-", note, cap=cap)
@@ -678,8 +705,9 @@ def draft_xml(rule, pid, name):
                        f"\treturn {pref}_find( {call}, {c_literal(data)}, {len(data)}, {nocase}, {off}, {depth}, {anchor_end} );\n}}")
         conds.append(f"({use} == {0 if c['negated'] else 1})")
     if not conds:
-        raise ParseError("no MAPPED or APPROX condition to convert (every match keyword is a GAP): "
-                         "status BLOCKED, write the DPI request instead of a rule")
+        raise ParseError("no MAPPED or APPROX condition to convert (every match keyword is a GAP or needs a "
+                         "hand-written em_ helper): status BLOCKED, write the DPI request or the em_ helper "
+                         "instead of a draft")
     expr = join(conds, "&amp;&amp;")
     todos = "".join(f"\n     TODO: {xml_comment(t)}" for t in rule.todo)
     refs = ", ".join(j["reference"]) or "-"
