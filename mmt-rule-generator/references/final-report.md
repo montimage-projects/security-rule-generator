@@ -37,13 +37,13 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 ## Artifacts
 - Rule: `rules/<id>.<short_name>.xml`
 - Test: `check/pcap/<id>.<short_name>.pcap`, `check/expect/<id>.<short_name>.csv`
-- Lab: `check/lab/<id>.<short_name>/` (if any)
+- Lab: `check/lab/<id>.<short_name>/` (cyberlab mission, expectations, provenance; if any)
 - DPI request: `docs/dpi-requests/<id>.<short_name>.md`, issue <URL | NOT FILED: reason> (if any)
 - PR: <URL | not opened: reason>
 
 ## Sources
 - <CVE/ATT&CK/advisory URLs>
-- Each pcap with its provenance: `repo` (path) | `public` (URL + SHA-256) | `lab capture` (lab dir, server image:version) | `crafted` (generator script). Never call a crafted pcap a lab capture.
+- Each pcap with its provenance: `repo` (path) | `public` (URL + SHA-256) | `lab capture` (lab dir, server image:version, sha256 from cyberlab's `out/<trace>.provenance.json`) | `crafted` (generator script; cyberlab origin `crafted (synthetic)`). Never call a crafted pcap a lab capture.
 
 ## Limits and assumptions
 - <evasions the rule misses (encoding, fragmentation, TLS), thresholds chosen and why, assumptions labelled as such, untested items>

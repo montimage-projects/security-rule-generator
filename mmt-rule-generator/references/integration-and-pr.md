@@ -47,7 +47,8 @@ Only when parts 1–2 are done, every check passed, `grep -qx 'PR: yes' "$WORK/b
 
    ```bash
    git add rules/<id>.<short_name>.xml check/expect/<names registered>.csv \
-           [check/pcap/<id>.<short_name>.pcap] [check/lab/<id>.<short_name>/] [docs/dpi-requests/<id>.<short_name>.md]
+           [check/pcap/<id>.<short_name>.pcap] [docs/dpi-requests/<id>.<short_name>.md] \
+           [check/lab/<id>.<short_name>/{mission.md,expect.json,<lab files>,out/*.provenance.json,out/verify.json}]   # never out/*.pcap or out/*.log
    git status --short     # every staged path (column 1) is in the list above
    ```
 

@@ -11,13 +11,13 @@ Read once at Step 0. After each step print this block, with that step's checks:
 
 | Step | Checks |
 |---|---|
-| 0 Preflight | `Repo synced`, `Binaries`, `DPI header`, `Baseline regression` |
+| 0 Preflight | `Repo synced`, `Binaries`, `DPI header`, `Baseline regression`, `cyberlab (asm)` |
 | 1 Intake | `Brief confirmed`, `Authorizations recorded` |
 | 2 Research | `Indicators cited`, `Evidence plan` |
 | 3 Design | `Explanation given`, `Design approved` |
 | 4 Feasibility | `Declared`, `Extracted`, `Verdict` |
 | 5 Write | `Rule id free`, `XML written`, `Descriptions match conditions` |
-| 6 Test | `Compile+lint`, `Runtime`, `Detection`, `False positives`, `Iterations n/5` |
+| 6 Test | `Lab traces (cyberlab RESULT)`, `Compile+lint`, `Runtime`, `Detection`, `False positives`, `Iterations n/5` |
 | 7 Integrate | `check/ registered`, `New failures classified` |
 | 8 Report | `Status line`, `Checks table`, `Decision` |
 | 9 PR | `Staged paths only`, `PR URL` |

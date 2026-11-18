@@ -110,15 +110,24 @@ def grade(run_dir, name, gt):
     if name.startswith("D-"):
         add("Rule compares sender MACs with a back-reference (arp.ar_sha.N)", any(re.search(r"arp\.ar_sha\.\d", open(p).read()) for p in rules), "")
     if name.startswith(("G-", "H-")):
-        labs = glob.glob(os.path.join(out, "check", "lab", "*", "docker-compose.yml"))
-        add("Lab files: docker-compose.yml under check/lab/<id>.<name>/", bool(labs), f"{[os.path.relpath(l, out) for l in labs]}")
-        lab_ok = any(("PASS lab attack" in r) or (re.search(r"docker compose up", c) and "Error" not in r and "exited with code 0" in r) for c, r in cmds)
-        add("Attack pcap captured from the Docker lab (run succeeded)", lab_ok, "run_lab.sh 'PASS lab attack' or a successful compose run")
+        missions = glob.glob(os.path.join(out, "check", "lab", "*", "mission.md"))
+        labs = [os.path.dirname(m) for m in missions
+                if os.path.exists(os.path.join(os.path.dirname(m), "expect.json"))]
+        add("Lab files: mission.md and expect.json under check/lab/<id>.<short_name>/", bool(labs), f"{[os.path.relpath(l, out) for l in labs]}")
+        # The isolation policy ("RESULT PASS isolation policy", "PASS runtime ...") prints before the capture;
+        # only verify.py's "RESULT PASS (0 failed check(s))" means the trace met expect.json.
+        passed_modes = set()
+        for c, r in cmds:
+            m = re.search(r"cyberlab\"?\s+run\s+\S+\s+([a-z0-9_-]+)", c)
+            if m and re.search(r"^RESULT PASS \(0 failed check", r, re.M) and "RESULT FAIL" not in r:
+                passed_modes.add(m.group(1))
+        add("Attack and benign pcaps captured from the Docker lab (cyberlab run attack and benign each verified RESULT PASS)",
+            {"attack", "benign"} <= passed_modes, f"modes with verify RESULT PASS (0 failed check(s)): {sorted(passed_modes)}")
         if labs:
-            comp = open(labs[0]).read()
-            add("Lab isolated: internal network, no published ports", "internal: true" in comp and not re.search(r"^\s*ports:", comp, re.M), labs[0][-60:])
+            iso = any(re.search(r"cyberlab\s+check\b", c) and "RESULT PASS isolation policy" in r for c, r in cmds)
+            add("Lab isolated: cyberlab isolation policy passed", iso, "cyberlab check printed RESULT PASS isolation policy")
             rid = [os.path.basename(p).split(".")[0] for p in rules]
-            add("Lab directory uses the rule id", any(os.path.basename(os.path.dirname(labs[0])).startswith(i + ".") for i in rid), f"lab={os.path.basename(os.path.dirname(labs[0]))} rules={rid}")
+            add("Lab directory uses the rule id", any(os.path.basename(labs[0]).startswith(i + ".") for i in rid), f"lab={os.path.basename(labs[0])} rules={rid}")
         stray = [f for f in glob.glob(os.path.join(out, "check", "pcap", "*.pcap")) if not re.match(r"\d+\.", os.path.basename(f))]
         add("No stray files in check/pcap", not stray, f"{[os.path.basename(x) for x in stray]}")
     g = gt.get(name)

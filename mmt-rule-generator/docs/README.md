@@ -14,7 +14,7 @@
 - Accepts plain text, CVE ids, ATT&CK techniques, CAPEC ids or URLs; clarifies scope with the user before writing anything
 - Checks that MMT-DPI both **declares** and **actually extracts** every attribute the rule needs; drafts an mmt-dpi feature request (and optionally an issue on `montimage-projects/mmt-dpi`) when it does not
 - Proves the rule: `-Werror` compile, generated-C lint, runtime run, ≥1 alert on attack traffic, 0 alerts on benign traffic, no new `check/` regression
-- Finds evidence pcaps (repo, public sources) or builds a Docker/Scapy lab to generate them
+- Finds evidence pcaps (repo, public sources) or gets attack/benign traces from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance); without cyberlab, a crafted pcap labelled synthetic
 - Adds the `check/` regression test and opens a PR when everything passes
 
 ## When to Use
@@ -62,10 +62,14 @@ graph TD
 | `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
 | `scripts/next_rule_id.sh` | next free `property_id` |
 | `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` |
-| `references/` | rule syntax & patterns, research sources, lab recipes, DPI gap process, integration/PR, report template |
+| `references/` | rule syntax & patterns, research sources, the cyberlab request and provenance mapping, DPI gap process, integration/PR, report template |
 | `assets/dpi-request-template.md` | mmt-dpi feature request template |
-| `scripts/run_lab.sh` | run one Docker lab capture (isolation check, reliable capture, guaranteed teardown) |
-| `assets/lab-examples/` | two validated Docker labs: FTP brute force (vsftpd, stdlib client) and HTTP/2 Rapid Reset (nginx h2c, built client) |
+
+## Dependencies
+
+| Skill | Used for | Without it |
+|---|---|---|
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures when no pcap exists (acquired with `asm deps acquire` at first use, released at the end) | crafted pcap only, labelled `crafted`; window/rate/order detection UNTESTED, status at most PARTIAL |
 
 ## Output
 

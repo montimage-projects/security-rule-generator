@@ -1,6 +1,6 @@
 # mmt-security rule generator skill
 
-An agent skill (`/mmt-rule-generator`, v1.5.1) that turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab it builds), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+An agent skill (`/mmt-rule-generator`, v1.6.0) that turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through the [cyberlab](https://github.com/montimage-projects/cyberlab) skill), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
 
 This repository holds the skill plus everything used to test it: eval prompts, run transcripts, generated rules, reports, grading, benchmarks, evidence and every generated trace file.
 
@@ -9,9 +9,8 @@ This repository holds the skill plus everything used to test it: eval prompts, r
 | Path | Contents |
 |---|---|
 | `mmt-rule-generator/` | **The skill.** Copy this directory into `<mmt-security>/skills/` (or `~/.agents/skills/`). Entry point `SKILL.md`; human docs in `docs/README.md`. |
-| `mmt-rule-generator/scripts/` | `test_rule.sh` (isolated `-Werror` compile, generated-C lint, runtime, attack/benign alert checks), `dpi_lookup.py`, `probe_attrs.sh`, `add_check.sh`, `regression.sh`, `run_lab.sh`, `fetch_intel.py`, `next_rule_id.sh` |
-| `mmt-rule-generator/references/` | rule syntax & patterns, research/evidence sources, lab rules, DPI gap process + known MMT-DPI limitations, integration/PR, report template |
-| `mmt-rule-generator/assets/lab-examples/` | two Docker labs validated end to end: FTP brute force (vsftpd) and HTTP/2 Rapid Reset (nginx h2c) |
+| `mmt-rule-generator/scripts/` | `test_rule.sh` (isolated `-Werror` compile, generated-C lint, runtime, attack/benign alert checks), `dpi_lookup.py`, `probe_attrs.sh`, `add_check.sh`, `regression.sh`, `fetch_intel.py`, `next_rule_id.sh` |
+| `mmt-rule-generator/references/` | rule syntax & patterns, research/evidence sources, the cyberlab mission request, DPI gap process + known MMT-DPI limitations, integration/PR, report template |
 | `mmt-rule-generator/evals/evals.json` | the 8 eval prompts with assertions |
 | `mmt-rule-generator-workspace/iteration-N/` | per-iteration runs: `eval-*/with_skill/run-1/{outputs/,transcript.jsonl,grading.json,timing.json}`, `benchmark.{json,md}`; `iteration-3/` and `iteration-5/` also have `review.html` (open it in a browser) |
 | `mmt-rule-generator-workspace/evidence/` | independent evidence: real lab captures (`real-lab/`), Log4Shell variant pcap, h2c verification pcap, comparison scripts, the adversarial review |
