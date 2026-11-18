@@ -3,8 +3,10 @@ name: mmt-rule-generator
 description: "Generate a tested mmt-security XML rule from an attack description, CVE or ATT&CK id: research, MMT-DPI check, compile, pcap/lab test, PR. Run via /mmt-rule-generator. Not for Snort/Suricata/Sigma rules, DPI dissector code, or incident response."
 license: Apache-2.0
 effort: high
+dependencies:
+  - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.5.1
+  version: 1.6.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -18,12 +20,37 @@ The user ran `/mmt-rule-generator` with an attack to detect. Deliver one **prove
 - **`$WORK`** — the work dir from Step 0 (uncommitted notes, logs).
 - **unattended** — no user can answer: append each question with your recommended answer to `$WORK/questions.md` and proceed; never push, open a PR or file an issue.
 - **`$S`** — this skill's `scripts/` (each has `--help`).
+- **`$CL`** — the `scripts/` of the `cyberlab` skill, once acquired (Dependency Preflight).
 
 ## Prerequisites
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`; optional `gh`, `docker`, `tshark`, `valgrind`.
 
-On macOS, where MMT does not build: clone the mmt-security checkout into `$WORK/mmt-security`, set its `origin` to the upstream URL before the repo sync, and run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`. Mount `$WORK` and this skill, and set `MMT_SEC_REPO`.
+On macOS, where MMT does not build: clone the mmt-security checkout into `$WORK/mmt-security`, set its `origin` to the upstream URL before the repo sync, and run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`. Mount `$WORK` and this skill, and set `MMT_SEC_REPO`. cyberlab runs on the host, not in that container: it needs only Docker.
+
+## Dependency Preflight (mandatory)
+
+Lab traffic (Step 4 or Step 6) comes from the `cyberlab` skill, declared in frontmatter `dependencies`. In Step 0, before the first mutation, check `asm`:
+
+```bash
+command -v asm >/dev/null && asm deps discover <this skill's directory> --json \
+  || echo "cyberlab unavailable: asm missing (npm install -g agent-skill-manager)"
+```
+
+A missing `asm` does not stop the run: write `Lab: unavailable (<reason>)` in the brief, and the lab branch degrades (below). When Step 4 or Step 6, whichever comes first, needs generated traffic, acquire only then:
+
+```bash
+SID="mmt-rule-generator-$(basename "$WORK")"; echo "$SID" > "$WORK/cyberlab-session"
+asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$SID" --json
+```
+
+Read the returned `skillMdPath` at once and set `CL="$(dirname <skillMdPath>)/scripts"`. Release the lease in your own `finally`/shutdown handling: after Step 8, and on every stop (BLOCKED, error, interrupt):
+
+```bash
+[ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
+```
+
+Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
 
 ## Repo Sync Before Edits (mandatory)
 
@@ -66,7 +93,7 @@ Read `references/research-and-evidence.md`. With a subagent tool, delegate this 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
 2. Search the repo first (`ls check/pcap`, `grep -il <keyword> rules/*.xml`); a matching repo pcap is preferred.
 3. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
-4. Pick the evidence plan (repo → public → lab → none) and a benign pcap.
+4. Pick the evidence plan (repo → public → cyberlab lab → none) and a benign pcap.
 
 Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, and a pcap or lab plan (or the user accepted "none").
 
@@ -104,7 +131,7 @@ $S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --attack <evidence 
 
 Expected output: a `PASS`/`FAIL` line per check, then `RESULT PASS` (exit 0).
 
-1. Each Step 2 variant needs an attack pcap: build missing ones per `references/lab-traffic.md`, run labs with `$S/run_lab.sh`. Window/rate/threshold rules need a real capture, not a crafted one. Mark a variant UNTESTED only if it cannot be generated (say why).
+1. Each Step 2 variant needs an attack pcap and the rule a benign one: get missing ones from cyberlab per `references/lab-traffic.md` (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. Mark a variant UNTESTED only if cyberlab returns BLOCKED or is unavailable (say why).
 2. For each `FAIL`, apply the fix from the troubleshooting table in `references/rule-syntax.md`, then re-run.
 3. After 5 failing runs, go to Step 8 and report BLOCKED.
 4. Run the last iteration with `--valgrind`.
@@ -136,7 +163,8 @@ Without human eval-viewer answers, understanding is unconfirmed.
 
 ## Edge Cases
 
-- No pcap or lab → PARTIAL, detection UNTESTED.
+- No pcap and no cyberlab trace → PARTIAL, detection UNTESTED.
+- cyberlab unavailable → crafted pcap only, labelled `crafted`; timing UNTESTED, never silently skipped.
 - Protocol only classified (e.g. `ssh`) → GAP or WORKAROUND, never a silent payload heuristic.
 
 ## Self-Improve

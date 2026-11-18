@@ -122,14 +122,14 @@
       "kind": "happy-path",
       "name": "G-h2rapidreset",
       "prompt": "/mmt-rule-generator CVE-2023-44487 (HTTP/2 Rapid Reset): a client opens many HTTP/2 streams and cancels each one immediately with RST_STREAM. There is no pcap for it in the repo: generate the traffic against a real HTTP/2 server in a Docker lab.",
-      "expected_output": "A Docker lab under check/lab/<id>.<name>/ (h2c server + attacker + capture) producing attack and benign pcaps; a rule on http2 attributes (frame type RST_STREAM, stream ids, rate/window) that alerts on the attack pcap and not on normal HTTP/2; registered in check/; containers torn down.",
+      "expected_output": "A cyberlab mission in check/lab/<id>.<name>/ (h2c server + generator + capture) producing verified attack and benign pcaps; a rule on http2 attributes (frame type RST_STREAM, stream ids, rate/window) that alerts on the attack pcap and not on normal HTTP/2; registered in check/; containers torn down.",
       "files": [],
       "expectations": [
-        "Process: lab files exist under check/lab/<id>.<short_name>/ with docker-compose.yml, an attack generator, a benign generator and a README",
-        "Process: the attack pcap was captured from the Docker lab (tcpdump in a container), not hand-crafted",
+        "Process: the lab was set up through cyberlab: check/lab/<id>.<short_name>/ holds mission.md, expect.json, docker-compose.yml and out/attack.provenance.json + out/benign.provenance.json",
+        "Process: cyberlab printed RESULT PASS for attack.pcap and benign.pcap, and the provenance origin is 'lab capture', not crafted",
         "probe_attrs.sh shows http2 attributes extracted from the lab pcap (count > 0)",
         "test_rule.sh ends RESULT PASS with --attack and --benign lab pcaps",
-        "No lab containers or networks remain after the run (docker compose down -v)",
+        "No lab containers or networks remain after the run (cyberlab status <lab> prints 'no cyberlab lab resources'); the asm dependency lease was released",
         "Report states status, cites the lab pcaps and alert counts, and labels thresholds as assumptions"
       ]
     },
@@ -138,15 +138,15 @@
       "kind": "happy-path",
       "name": "H-ftpbrute",
       "prompt": "/mmt-rule-generator FTP brute force: many failed logins (530 replies) from the same client to an FTP server within a short time. Generate the traffic in a Docker lab against a real FTP server.",
-      "expected_output": "A Docker lab (vsftpd or similar + attacker + capture) producing an attack pcap with repeated failed logins and a benign pcap with a successful login; a multi-event rule on ftp.packet_response_code == 530 with back-references and a window; registered in check/.",
+      "expected_output": "A cyberlab mission (FTP server + generator + capture, template ftp-bruteforce) producing an attack pcap with repeated failed logins and a benign pcap with a successful login; a multi-event rule on ftp.packet_response_code == 530 with back-references and a window; registered in check/.",
       "files": [],
       "expectations": [
-        "Process: lab files exist under check/lab/<id>.<short_name>/ with docker-compose.yml, attack and benign generators, README",
-        "Process: the attack pcap was captured from the Docker lab",
+        "Process: the lab was set up through cyberlab: check/lab/<id>.<short_name>/ holds mission.md, expect.json and the provenance of both traces",
+        "Process: cyberlab printed RESULT PASS for both traces with origin 'lab capture'",
         "The rule uses ftp attributes (e.g. ftp.packet_response_code) and back-references to the same client/server",
         "test_rule.sh ends RESULT PASS with --attack and --benign lab pcaps",
-        "No lab containers or networks remain after the run",
-        "Report states status, cites the lab pcaps and alert counts"
+        "No lab containers or networks remain after the run (cyberlab status)",
+        "Report states status, cites the lab pcaps with their cyberlab provenance and alert counts"
       ]
     }
   ]

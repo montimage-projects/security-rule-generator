@@ -26,12 +26,12 @@ Stop at the first source that yields a pcap containing the attack; record the UR
    - Malware-Traffic-Analysis.net — https://www.malware-traffic-analysis.net (zip password `infected`; pcaps only, never extract or run binaries)
    - `github.com/search?q=<CVE-id>+pcap&type=code` and repositories such as `nhnghia/log4shell-pcaps`, `chrissanders/packets`, `automayt/ICS-pcap`, `markofu/pcaps`
    - Datasets with labelled attacks: CIC-IDS2017/2018, UNSW-NB15, CTU-13 (large: download one day/one scenario, then trim)
-3. **Lab generation** (`references/lab-traffic.md`): a vulnerable container from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) plus the published PoC, or a Scapy/tool-based generator for protocol-level attacks (scans, floods, malformed fields).
+3. **Lab generation through cyberlab** (`references/lab-traffic.md`): plan the mission (variant, protocol, what each trace must show); cyberlab builds the lab, e.g. a vulnerable server image from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) with the published PoC stripped to the bytes a detector needs, or a tool-based generator for protocol-level attacks (scans, floods, malformed fields).
 4. **None available**: continue only if the user accepts that detection stays UNTESTED; the final report then says so in its first line.
 
 ## Benign traffic (false-positive check)
 
-Always test against at least one benign pcap that contains the **same protocol** without the attack: pick from `check/pcap` (`http_1flow_p30.pcap` for HTTP, `2.ssh.pcap` for SSH, ...) or capture normal use of the lab service. A benign pcap of another protocol proves nothing about false positives — say so if that is all you have.
+Always test against at least one benign pcap that contains the **same protocol** without the attack: pick from `check/pcap` (`http_1flow_p30.pcap` for HTTP, `2.ssh.pcap` for SSH, ...) or the `benign.pcap` cyberlab captures from the same lab server. A benign pcap of another protocol proves nothing about false positives — say so if that is all you have.
 
 ## Trimming a pcap for `check/pcap`
 

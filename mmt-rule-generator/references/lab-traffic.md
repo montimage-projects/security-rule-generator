@@ -1,65 +1,78 @@
-# Lab: generate attack traffic
+# Lab traffic through cyberlab
 
-Read this in Step 6 when an attack variant has no evidence pcap. Goal: a **reproducible** attack pcap plus a benign pcap of the same protocol. Lab files live in `check/lab/<id>.<short_name>/` and are committed with the rule.
+Read this in Step 6 when an attack variant (or the benign side) has no pcap, or in Step 4 when a DPI request needs one. The `cyberlab` skill owns the lab: it picks the generator, builds an isolated Docker lab, captures, verifies the traces against expectations, and tears the lab down. This skill writes the request, then consumes the traces and their provenance. Never build a Docker lab by hand.
 
-Contents: [Choose the generator](#choose-the-generator) · [Docker lab rules](#docker-lab-rules) · [Validated examples](#validated-examples) · [Run, verify, tear down](#run-verify-tear-down) · [Scapy offline](#scapy-offline-pcaps) · [Provenance](#provenance-in-the-report)
+Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Provenance](#provenance-in-the-report) · [Without cyberlab](#without-cyberlab)
 
-## Choose the generator
+## What the rule needs
 
-| The rule depends on… | Generator | Why |
+| The rule depends on… | Trace cyberlab must return | Why |
 |---|---|---|
-| a time window, rate, threshold, or request/response order | **Docker lab with the real server** (required) | real servers add delays (vsftpd waits ~1 s per failed login) and real stacks pack several frames into one TCP segment; crafted pcaps hide both |
-| a field value or payload pattern in single packets | Scapy offline is enough; a lab capture is better | deterministic, no network |
-| protocol framing (several messages per segment: HTTP/2, SCTP chunks, TLS records) | Docker lab | DPI may report only the first message per segment — only real packing reveals it |
+| a time window, rate, threshold, or request/response order | **lab capture** from a real server (required) | real servers add delays (an FTP server pauses after each failed login) and real stacks pack frames; crafted pcaps hide both |
+| protocol framing (several messages per segment: HTTP/2, SCTP chunks, pipelined requests) | **lab capture** | DPI may report only the first message per segment; only real packing reveals it |
+| a field value or payload pattern in single packets | lab capture, or **crafted** when no runnable implementation exists | deterministic; timing is not real |
 
-A rule whose window/threshold was tested only on crafted pcaps is not COMPLETE: report the timing as UNTESTED.
+State this dependency in the request: cyberlab picks lab or crafted from it. A rule whose window, rate, order or framing was tested only on a crafted pcap is not COMPLETE: report that part UNTESTED.
 
-## Docker lab rules
+## Request a mission
 
-Each rule exists because a test run broke it:
+Acquire cyberlab first (SKILL.md, Dependency Preflight), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
 
-1. **Cleartext only.** MMT-DPI cannot see inside TLS. Use HTTP or h2c on port 80, FTP not FTPS, etc. (A run using nginx on 443 with a certificate produced no usable HTTP/2 attributes.)
-2. **Isolated network, nothing published:** `networks: { lab: { driver: bridge, internal: true } }`, no `ports:`. Check: `grep -nE 'ports:|internal: false' docker-compose.yml` prints nothing.
-3. **No package install at run time.** `internal: true` has no DNS, so `pip install` inside `command:` fails and the attack never runs. Either use the standard library (`ftplib`, `http.client`, `smtplib`, `socket`) on `python:3.12-slim`, or install in an image built from a Dockerfile (`build: ./attacker`) — the build step has network access.
-4. **Name the project** (`name: lab-<short_name>`) so teardown targets only this lab.
-5. **Capture reliably:** `tcpdump --immediate-mode -U -w /out/${PCAP:-attack}.pcap`, a capture healthcheck (`test -s /out/${PCAP:-attack}.pcap`) and `depends_on: capture: {condition: service_healthy}` for the attacker — copy them from the examples.
-6. **Harmless payloads, lab hosts only:** never target an external host; strip reverse shells, persistence and exfiltration from PoCs.
+- **Lab directory:** `check/lab/<id>.<short_name>/` (unique per rule, so labs never collide). On macOS put it under the mounted `$WORK/mmt-security` checkout: cyberlab runs on the host (it needs only Docker), the `$S` scripts run in the MMT container and must see the pcaps.
+- **One mission = one goal = at most two traces:** `attack.pcap` and `benign.pcap` of one variant against the same server. Several variants that one generator can emit go in one mission with cyberlab's *variant set* shape (`attack.pcap` holds every variant, one expectation per variant marker). Variants that need another server or tool get their own mission in `check/lab/<id>.<short_name>-<variant>/`.
 
-## Validated examples
+Write `<lab>/mission.md` and `<lab>/expect.json` before cyberlab builds anything; cyberlab's `references/mission.md` gives the format. What this skill puts in them:
 
-Copy the closest one into `check/lab/<id>.<short_name>/` and adapt. Both were run end-to-end and produced the traffic described.
+| Brief line | From |
+|---|---|
+| Goal | the attack variant, and what the benign trace shows (same protocol, no attack) |
+| Consumer | `mmt-rule-generator: test_rule.sh --attack/--benign for rule <id>, probe_attrs.sh on <attributes>` |
+| Protocol | the **cleartext** variant and port (MMT-DPI cannot see inside TLS: HTTP or h2c on 80, FTP not FTPS) |
+| Traces | each indicator of `research.md` with a count above the rule's threshold for `attack.pcap`; the protocol present with both endpoints and the attack marker `max: 0` for `benign.pcap` |
+| Generator need | the row of [What the rule needs](#what-the-rule-needs) |
+| Destination | the lab directory; the pcaps are copied to `check/pcap/` |
 
-| Example | Pattern | Produced |
+Example (validated): FTP brute force, rule `<id>.ftp_bruteforce` → cyberlab template `ftp-bruteforce`, `attack.pcap` with `ftp.response.code == 530` `min: 5` and `ftp` `endpoints: 2`; `benign.pcap` with `ftp.response.code == 230` `min: 1`, `530` `max: 0`. Result: 8 real `530` replies, 111 frames; benign one `230` login, 23 frames, both `RESULT PASS`.
+
+Then run cyberlab's Steps 0–6. Harmful PoC parts (reverse shells, persistence, exfiltration) are stripped by cyberlab's safety rules; target lab hosts only.
+
+## Consume the result
+
+Read cyberlab's hand-off report and `<lab>/out/`:
+
+| cyberlab `Result:` | This skill |
+|---|---|
+| COMPLETE | use the traces |
+| PARTIAL | use them; copy its Uncertainty lines (ASSUMED values, synthetic traces) into the report |
+| BLOCKED | the variant is UNTESTED with cyberlab's reason. Accept a crafted replacement only for a field-level rule, and then it is labelled crafted |
+
+Then this skill's own checks, before writing or testing the rule:
+
+1. `$S/probe_attrs.sh <lab>/out/attack.pcap <attributes>`: MMT-DPI must extract them **with the counts tshark shows** in `<lab>/out/verify.json`. A smaller count (tshark 100 RST_STREAM, MMT 0) means DPI misses messages: WORKAROUND/GAP (`dpi-gap.md`), not a rule bug.
+2. Copy the traces to `check/pcap/<id>.<short_name>.pcap` (and `<id>.<short_name>_benign.pcap` if registered). No other files go into `check/pcap/`.
+3. Run `$S/test_rule.sh` with them (SKILL.md, Step 6).
+
+Commit with the rule: the lab directory's `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.pcap` (they are in `check/pcap/`) or `out/*.log`. Tear down with `$CL/cyberlab down <lab>` only; `cyberlab nuke` removes other missions' labs.
+
+## Provenance in the report
+
+For every pcap the report names its origin: `repo` (path), `public` (URL + SHA-256), `lab capture`, or `crafted`. Map cyberlab's `out/<trace>.provenance.json` `origin`:
+
+| cyberlab `origin` | Report provenance | Cite |
 |---|---|---|
-| `assets/lab-examples/ftp-stdlib-client/` | vsftpd victim, `ftplib` attacker (no install), tcpdump sidecar, `MODE=attack\|benign` | attack: 8 real `530 Login incorrect` replies, 1 s apart; benign: one `230` login |
-| `assets/lab-examples/h2c-built-client/` | nginx `http2 on` on port 80 (h2c), attacker image built with `h2`, `MODE=attack|benign` env switch | 100 HEADERS+RST_STREAM streams; benign 10 normal streams |
+| `lab capture` | `lab capture` | lab dir, `images` (server image and digest), `sha256`, `frames`, the trace's `RESULT PASS` line |
+| `crafted (synthetic)` | `crafted` | `generator` (the `craft_pcap.py` command or `gen.py`), `sha256`; timing, rate and framing UNTESTED |
 
-## Run, verify, tear down
+Calling a crafted pcap a lab capture is a false claim.
 
-Run each mode with the script — it encodes the procedure that proved reliable (isolation check, build, `up -d`, wait for the attacker, 2 s grace so libpcap flushes, stop capture, `down -v`, verify nothing is left):
+## Without cyberlab
 
-```bash
-scripts/run_lab.sh check/lab/<id>.<short_name> attack    # -> out/attack.pcap
-scripts/run_lab.sh check/lab/<id>.<short_name> benign    # -> out/benign.pcap
-```
+When `asm` is missing, the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently:
 
-It must print `PASS lab <mode>: ..., N packets, teardown clean`. Two failures it prevents, both seen in test runs: `docker compose up --abort-on-container-exit attacker` and stopping the capture right after the attacker exits produced **empty pcaps**; a lab left running after the run.
+- Field-level rules: write an offline crafted pcap (below), provenance `crafted`.
+- Window, rate, order or framing rules: the same crafted pcap only proves the fields; detection timing is UNTESTED and the status is at most PARTIAL.
 
-Then verify the capture **before** writing or testing a rule:
-
-1. `capinfos -c out/attack.pcap` — more than the handshake.
-2. `tshark -r out/attack.pcap -Y '<attack filter>'` — the attack messages are there (e.g. `ftp.response.code==530`, `http2.type==3`) and come from the lab addresses.
-3. `scripts/probe_attrs.sh out/attack.pcap <attributes>` — MMT-DPI extracts them **with the same counts and values tshark shows**. A smaller count (e.g. tshark 100 RST_STREAM, MMT 0) means DPI misses messages: treat as WORKAROUND/GAP (`dpi-gap.md`), not as a rule bug.
-4. If `docker compose up` printed an error or the attacker exited non-zero, fix the lab; never fall back silently to a crafted pcap.
-
-Copy the verified pcaps to `check/pcap/<id>.<short_name>.pcap` (and `<id>.<short_name>_benign.pcap` if registered). No other files go into `check/pcap/`.
-
-## Scapy offline pcaps
-
-For field-level and payload-variant tests. Install Scapy in a throwaway venv when missing: `python3 -m venv /tmp/scapy-venv && /tmp/scapy-venv/bin/pip install -q scapy`.
-
-- **Always add an `Ether()` layer** — without it the pcap is raw-IP link type and MMT-DPI extracts nothing.
-- **Send a full TCP handshake before application payloads**, on the protocol's standard port, or the dissector never classifies the flow.
+Offline Scapy pcap (install Scapy in a throwaway venv when missing: `python3 -m venv "$WORK/scapy-venv" && "$WORK/scapy-venv/bin/pip" install -q scapy`). Always an `Ether()` layer (raw-IP pcaps give MMT-DPI nothing) and a full TCP handshake on the protocol's standard port before the payload:
 
 ```python
 from scapy.all import Ether, IP, TCP, Raw, wrpcap
@@ -76,6 +89,4 @@ pkts += flow(40002, b"GET /?q=<variant 2, url-encoded> HTTP/1.1\r\nHost: v\r\n\r
 wrpcap("variants.pcap", pkts)
 ```
 
-## Provenance in the report
-
-For every pcap the report names its origin: `repo` (path), `public` (URL + SHA-256), `lab capture` (lab dir, server image and version), or `crafted` (generator script). Calling a crafted pcap a lab capture is a false claim.
+Save the generator script in `check/lab/<id>.<short_name>/` next to the pcap it wrote.
