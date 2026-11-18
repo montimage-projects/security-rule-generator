@@ -6,7 +6,7 @@ Usage:
   fetch_intel.py T1046            # or T1499.002, or a CAPEC id like CAPEC-469
 
 Sources: CVE -> cveawg.mitre.org (fallback: NVD API 2.0); ATT&CK -> attack.mitre.org page;
-CAPEC -> capec.mitre.org page. Prints Markdown to stdout. Exit 0 on success, 1 on
+CAPEC -> capec.mitre.org page. Prints Markdown to stdout. Exit 0 on success or --help, 1 on
 usage error, 3 when every source failed (network down or unknown id).
 """
 import html
@@ -98,7 +98,10 @@ def fail(ident, errors):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+    if len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(0)
+    if len(sys.argv) != 2:
         print(__doc__, file=sys.stderr)
         sys.exit(1)
     ident = sys.argv[1].strip().upper()

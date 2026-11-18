@@ -17,6 +17,7 @@
 #   snort.sh buffers [pattern]           list the rule buffers (sticky buffers) Snort knows, e.g. http_
 #   snort.sh module <name>               help for an inspector or rule option, e.g. ftp_server, content
 #   snort.sh next-sid [--repo DIR] [--check SID]   next free local sid (>= 1000001) in rules/*.rules
+#   snort.sh <subcommand> --help         print this usage
 #
 # Container hardening (every run): --rm --network none --cap-drop ALL --security-opt no-new-privileges
 # --read-only --tmpfs /tmp --user <uid>:<gid>; inputs mounted :ro, only the replay out dir writable.
@@ -138,7 +139,7 @@ cmd_lint() {
   while [ $# -gt 0 ]; do
     case "$1" in
       --rules) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do rules+=("$1"); shift; done;;
-      --log) log="${2:-}"; [ -n "$log" ] || die "--log needs a file path"; shift 2;;
+      --log) [ $# -ge 2 ] || die "$1 needs a value (a file path)"; log="$2"; [ -n "$log" ] || die "--log needs a file path"; shift 2;;
       *) die "lint: unknown option '$1'. Usage: snort.sh lint --rules F|DIR... [--log FILE]";;
     esac
   done
@@ -174,8 +175,8 @@ cmd_replay() {
   while [ $# -gt 0 ]; do
     case "$1" in
       --rules) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do rules+=("$1"); shift; done;;
-      --pcap) pcap="${2:-}"; shift 2;;
-      --out) out="${2:-}"; shift 2;;
+      --pcap) [ $# -ge 2 ] || die "$1 needs a value (a pcap file)"; pcap="$2"; shift 2;;
+      --out) [ $# -ge 2 ] || die "$1 needs a value (an out dir)"; out="$2"; shift 2;;
       *) die "replay: unknown option '$1'. Usage: snort.sh replay --rules F|DIR... --pcap P --out DIR";;
     esac
   done
@@ -212,8 +213,8 @@ cmd_count() {
   local alerts="" sid=""
   while [ $# -gt 0 ]; do
     case "$1" in
-      --alerts) alerts="${2:-}"; shift 2;;
-      --sid) sid="${2:-}"; shift 2;;
+      --alerts) [ $# -ge 2 ] || die "$1 needs a value (an alert_json.txt file)"; alerts="$2"; shift 2;;
+      --sid) [ $# -ge 2 ] || die "$1 needs a value (a sid)"; sid="$2"; shift 2;;
       *) die "count: unknown option '$1'. Usage: snort.sh count --alerts FILE [--sid N]";;
     esac
   done
@@ -264,8 +265,8 @@ cmd_next_sid() {
   local repo="" check=""
   while [ $# -gt 0 ]; do
     case "$1" in
-      --repo) repo="${2:-}"; shift 2;;
-      --check) check="${2:-}"; [ -n "$check" ] || die "--check needs a sid, e.g. --check 1000001"; shift 2;;
+      --repo) [ $# -ge 2 ] || die "$1 needs a value (the rules repo dir)"; repo="$2"; shift 2;;
+      --check) [ $# -ge 2 ] || die "$1 needs a value (a sid)"; check="$2"; [ -n "$check" ] || die "--check needs a sid, e.g. --check 1000001"; shift 2;;
       *) die "next-sid: unknown option '$1'. Usage: snort.sh next-sid [--repo DIR] [--check SID]";;
     esac
   done
@@ -282,6 +283,9 @@ cmd_next_sid() {
   echo $(( ${max:-1000000} + 1 ))
 }
 
+usage() { awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; }
+# "snort.sh <subcommand> --help" prints the usage instead of running the subcommand
+case "${2:-}" in -h|--help) usage; exit 0;; esac
 case "${1:-}" in
   image) ensure_image; echo "OK image $IMAGE";;
   info) ensure_image; image_line;;
@@ -292,7 +296,7 @@ case "${1:-}" in
   buffers) shift; cmd_buffers "$@";;
   module) shift; cmd_module "$@";;
   next-sid) shift; cmd_next_sid "$@";;
-  -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0";;
+  -h|--help) usage;;
   "") die "missing subcommand. Run '$0 --help' for usage.";;
   *) die "unknown subcommand '$1'. Run '$0 --help' for usage.";;
 esac

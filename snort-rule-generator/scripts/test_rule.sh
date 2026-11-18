@@ -2,8 +2,9 @@
 # Test one Snort 3 rule file: shape, lint, cyberlab provenance, runtime, attack and benign alert counts.
 #
 # Usage:
-#   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack a.pcap... --benign b.pcap...
-#                [--min-alerts N] [--extra x.pcap]... [--evidence DIR] [--keep]
+#   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack A [--attack A2]... --benign B [--benign B2]...
+#                [--min-alerts N] [--extra X]... [--evidence DIR] [--keep]
+#   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap).
 #
 # Checks, one "PASS|FAIL|NOTE <check> <detail>" line each, after an "INFO image ..." line:
 #   rule        one alerting rule with sid:<sid>; and rev:, plus only flowbits:noalert helper rules
@@ -30,13 +31,13 @@ RULE=""; SID=""; MIN=1; EVID=""; KEEP=0
 ATTACKS=(); BENIGNS=(); EXTRAS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --rule) RULE="${2:-}"; shift 2;;
-    --sid) SID="${2:-}"; shift 2;;
-    --attack) ATTACKS+=("${2:-}"); shift 2;;
-    --benign) BENIGNS+=("${2:-}"); shift 2;;
-    --extra) EXTRAS+=("${2:-}"); shift 2;;
-    --min-alerts) MIN="${2:-}"; shift 2;;
-    --evidence) EVID="${2:-}"; shift 2;;
+    --rule|--sid|--attack|--benign|--extra|--min-alerts|--evidence)
+      [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
+      case "$1" in
+        --rule) RULE="$2";; --sid) SID="$2";; --attack) ATTACKS+=("$2");; --benign) BENIGNS+=("$2");;
+        --extra) EXTRAS+=("$2");; --min-alerts) MIN="$2";; --evidence) EVID="$2";;
+      esac
+      shift 2;;
     --keep) KEEP=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;

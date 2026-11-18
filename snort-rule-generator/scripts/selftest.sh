@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Self-test of the test harness: prove that test_rule.sh fails each kind of bad rule or trace for
-# the stated reason and passes a good rule. Run it after editing any script of this skill.
+# the stated reason and passes a good rule, that register_test.sh / regression.sh catch regressions
+# in a scratch rules repo, and that every script stops on a missing option value. Run it after
+# editing any script of this skill.
 #
 # Usage: selftest.sh --lab DIR [--keep]
 #   DIR is a cyberlab FTP brute-force mission (template ftp-bruteforce) holding out/attack.pcap,
@@ -24,6 +26,18 @@
 #   crafted         origin "crafted (synthetic)"              -> RESULT PASS + NOTE crafted
 #   no-lab          only --extra                              -> RESULT PARTIAL, exit 3
 #   usage           --attack without --benign                 -> exit 1
+# Scratch rules repo under the temp dir (marker, rules/, labs/<name>/out/ copies of the lab traces):
+#   register                register_test.sh on the good rule      -> PASS tests/<name>/expect.json
+#   register-variant        --variant v2 from labs/<name>-v2       -> PASS ... on v2-attack.pcap, 4 pcap(s)
+#   variant-sidecar         v2-attack.provenance.json              -> trace renamed, original_trace kept
+#   variant-provenance      test_rule.sh on the tests/ v2 copies   -> PASS provenance, RESULT PASS
+#   regression-ok           regression.sh                          -> OK, 0 failing
+#   regression-new-sid      a 2nd rule fires on attack.pcap        -> FAIL (differs: 1:1000002)
+#   reregister-preexisting  register_test.sh again with that rule  -> FAIL pre-existing
+#   regression-unreadable   expect.json with merge markers         -> FAIL (differs: unreadable:expect.json)
+#   regression-empty        empty expect.json                      -> FAIL (differs: unreadable:expect.json)
+# Missing option value (each run under a 20 s watchdog, so a parser loop cannot hang the selftest):
+#   novalue-<script>        a value-taking flag given last         -> exit 1, "needs a value"
 #   hardening       only snort.sh starts containers, with every hardening flag and :ro inputs
 # Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
 set -u
@@ -33,7 +47,7 @@ S="$(cd "$(dirname "$0")" && pwd)"
 LAB=""; KEEP=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --lab) LAB="${2:-}"; shift 2;;
+    --lab) [ $# -ge 2 ] || die "$1 needs a value (a cyberlab FTP brute-force mission dir)"; LAB="$2"; shift 2;;
     --keep) KEEP=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
@@ -84,13 +98,24 @@ alert tcp any 21 -> any any (msg:"selftest target never"; flow:to_client,establi
 alert tcp any 21 -> any any (msg:"selftest other sid fires"; flow:to_client,established; content:"530 ",depth 4; sid:10000011; rev:1;)
 EOF
 
-FAILS=0
-# case_run NAME EXPECTED_EXIT REGEX... -- test_rule.sh ARGS...
-case_run() {
+FAILS=0; LIMIT=0
+# guard SECS CMD...: run CMD; with SECS > 0, kill it after SECS seconds (exit 143). bash 3.2-safe,
+# no coreutils timeout needed.
+guard() {
+  local secs="$1" pid w rc; shift
+  [ "$secs" -gt 0 ] || { "$@"; return; }
+  "$@" & pid=$!
+  ( sleep "$secs"; kill -TERM "$pid" ) >/dev/null 2>&1 & w=$!
+  wait "$pid"; rc=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return "$rc"
+}
+# run_case NAME EXPECTED_EXIT REGEX... -- CMD ARGS...   (output in $T/NAME.out; $LIMIT = watchdog secs)
+run_case() {
   local name="$1" want="$2" res=() rc re miss=""; shift 2
   while [ $# -gt 0 ] && [ "$1" != "--" ]; do res+=("$1"); shift; done
   shift
-  "$S/test_rule.sh" "$@" > "$T/$name.out" 2>&1; rc=$?
+  guard "$LIMIT" "$@" > "$T/$name.out" 2>&1; rc=$?
   for re in ${res[@]+"${res[@]}"}; do grep -qE -- "$re" "$T/$name.out" || miss="$miss [$re]"; done
   if [ "$rc" = "$want" ] && [ -z "$miss" ]; then
     printf 'PASS case %-15s exit %s; %s\n' "$name" "$rc" "$(grep -E -- "${res[0]}" "$T/$name.out" | head -1)"
@@ -99,6 +124,13 @@ case_run() {
     sed 's/^/     | /' "$T/$name.out" | tail -15
     FAILS=$((FAILS + 1))
   fi
+}
+# case_run NAME EXPECTED_EXIT REGEX... -- test_rule.sh ARGS...
+case_run() {
+  local pre=()
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do pre+=("$1"); shift; done
+  shift
+  run_case "${pre[@]}" -- "$S/test_rule.sh" "$@"
 }
 LABARGS=(--attack "$A" --benign "$B")
 case_run good 0 '^PASS attack +attack\.pcap: [1-9][0-9]* alert' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 "${LABARGS[@]}"
@@ -117,6 +149,38 @@ case_run no-packets 2 '^FAIL runtime +nopackets\.pcap: no packets analyzed' '^PA
 case_run crafted 0 '^NOTE crafted +crafted\.pcap' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/crafted.pcap" --benign "$B"
 case_run no-lab 3 '^NOTE attack +UNTESTED' '^RESULT PARTIAL$' -- --rule "$T/r/good.rules" --sid 1000001 --extra "$A"
 case_run usage 1 'without --benign' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$A"
+
+# scratch rules repo: register_test.sh and regression.sh
+R="$T/repo"; NM=1000001.ftp_bruteforce; TD="$R/tests/$NM"
+{ mkdir -p "$R/rules" "$R/labs/$NM/out" "$R/labs/$NM-v2/out" && : > "$R/.snort-rule-generator"; } || die "cannot create the scratch rules repo in $T"
+cp "$T/r/good.rules" "$R/rules/$NM.rules"
+cp "$T/lab/"* "$R/labs/$NM/out/"; cp "$T/lab/"* "$R/labs/$NM-v2/out/"
+REG=("$S/register_test.sh" --sid 1000001 --name "$NM" --repo "$R")
+run_case register 0 "^PASS tests/$NM/expect\.json: sid 1000001 [1-9][0-9]* alert\(s\) on attack\.pcap, 0 on benign\.pcap; 2 pcap" -- "${REG[@]}" --lab "$R/labs/$NM"
+run_case register-variant 0 "^PASS tests/$NM/expect\.json: sid 1000001 [1-9][0-9]* alert\(s\) on v2-attack\.pcap, 0 on v2-benign\.pcap; 4 pcap" -- "${REG[@]}" --lab "$R/labs/$NM-v2" --variant v2
+run_case variant-sidecar 0 '"trace": "v2-attack\.pcap"' '"original_trace": "attack\.pcap"' -- cat "$TD/v2-attack.provenance.json"
+case_run variant-provenance 0 '^PASS provenance v2-attack\.pcap: lab capture' '^PASS provenance v2-benign\.pcap' '^RESULT PASS$' -- --rule "$R/rules/$NM.rules" --sid 1000001 --attack "$TD/v2-attack.pcap" --benign "$TD/v2-benign.pcap"
+run_case regression-ok 0 "^OK +$NM\$" '^-- 0 failing of 1$' -- "$S/regression.sh" --repo "$R"
+echo 'alert tcp any 21 -> any any (msg:"selftest second rule"; flow:to_client,established; content:"530 ",depth 4; sid:1000002; rev:1;)' > "$R/rules/1000002.second.rules"
+run_case regression-new-sid 2 "^FAIL $NM \(differs: 1:1000002\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
+run_case reregister-preexisting 2 "^FAIL pre-existing: other sids on tests/$NM/attack\.pcap differ from expect\.json: 1:1000002" -- "${REG[@]}" --lab "$R/labs/$NM"
+rm -f "$R/rules/1000002.second.rules"
+printf '<<<<<<< HEAD\n{"attack.pcap": {}}\n=======\n{}\n>>>>>>> other\n' > "$TD/expect.json"
+run_case regression-unreadable 2 "^FAIL $NM \(differs: unreadable:expect\.json\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
+: > "$TD/expect.json"
+run_case regression-empty 2 "^FAIL $NM \(differs: unreadable:expect\.json\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
+
+# a value-taking flag given last must exit 1 at once, never loop (watchdog: 20 s each)
+LIMIT=20
+run_case novalue-test_rule 1 '--sid needs a value' -- "$S/test_rule.sh" --rule "$T/r/good.rules" --sid
+run_case novalue-snort-lint 1 '--log needs a value' -- "$S/snort.sh" lint --rules "$T/r/good.rules" --log
+run_case novalue-snort-replay 1 '--pcap needs a value' -- "$S/snort.sh" replay --rules "$T/r/good.rules" --pcap
+run_case novalue-snort-count 1 '--alerts needs a value' -- "$S/snort.sh" count --alerts
+run_case novalue-snort-nextsid 1 '--repo needs a value' -- "$S/snort.sh" next-sid --repo
+run_case novalue-register 1 '--lab needs a value' -- "$S/register_test.sh" --sid 1000001 --lab
+run_case novalue-regression 1 '--repo needs a value' -- "$S/regression.sh" --repo
+run_case novalue-selftest 1 '--lab needs a value' -- "$S/selftest.sh" --lab
+LIMIT=0
 
 # hardening: containers start only in snort.sh, on one line carrying every flag; inputs mounted :ro
 DR="docker"; DR="$DR run"
