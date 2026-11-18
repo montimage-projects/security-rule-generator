@@ -7,7 +7,7 @@
 
 # Snort Rule Generator
 
-> Generate a tested Snort 3 rule from an attack description, CVE or ATT&CK id: research, Docker lint, cyberlab lab traces, attack/benign replay, PR.
+> Generate a tested Snort 3 rule from an attack description, CVE or ATT&CK id, proven on cyberlab traces.
 
 ## Highlights
 
@@ -25,7 +25,7 @@
 | "/snort-rule-generator CVE-2021-44228" | research the CVE, write an `http_uri`/`http_header` rule, test it on a cyberlab HTTP lab, open a PR |
 | "/snort-rule-generator detect the payload of HTTPS requests to /admin" | find that the payload is inside TLS and report a GAP instead of a rule that cannot fire |
 
-Not for mmt-security, Suricata or Sigma rules, or incident response.
+Not for fixing or converting existing rules, snort.lua tuning, Snort 2, Suricata, Sigma or mmt-security rules.
 
 ## How It Works
 
@@ -47,7 +47,7 @@ graph TD
 ## Usage
 
 ```
-/snort-rule-generator <attack description | CVE-id | ATT&CK id | URL>
+/snort-rule-generator <attack description | CVE-… | T…>
 ```
 
 Run it inside a rules repo: a git repo with a `.snort-rule-generator` marker or `rules/*.rules`. Layout: `rules/<sid>.<name>.rules`, `tests/<sid>.<name>/` (traces, provenance, `expect.json`), `labs/<sid>.<name>/` (cyberlab missions).
@@ -58,9 +58,9 @@ Run it inside a rules repo: a git repo with a `.snort-rule-generator` marker or 
 |---|---|
 | `scripts/snort.sh` | the only Docker entry point: `image`, `info`, `lint`, `replay`, `count`, `probe`, `buffers`, `module`, `next-sid` |
 | `scripts/test_rule.sh` | rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR` |
-| `scripts/register_test.sh` | copy cyberlab traces into `tests/<sid>.<name>/` and write `expect.json` |
-| `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after) |
-| `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule (`--lab <ftp-bruteforce lab>`) |
+| `scripts/register_test.sh` | copy cyberlab traces into `tests/<sid>.<name>/` (`--variant <tag>` for another server's lab) and write `expect.json` atomically |
+| `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after); an unreadable `expect.json` fails |
+| `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule, register/regression catch regressions in a scratch repo, and no script hangs on a missing option value (`--lab <ftp-bruteforce lab>`) |
 | `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
 | `references/` | Snort 3 rule syntax & patterns, feasibility, research/evidence, the cyberlab request and provenance, integration/PR, report template |
 | `assets/snort.Dockerfile` | pinned image (alpine 3.22 digest, snort 3.7.3.0-r0, daq 3.0.19-r0) |

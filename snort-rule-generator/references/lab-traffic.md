@@ -19,7 +19,7 @@ State this dependency in the request: cyberlab picks lab or crafted from it. A r
 Acquire cyberlab first (SKILL.md, Dependency Preflight), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
 
 - **Lab directory:** `labs/<sid>.<short_name>/` in the rules repo (unique per rule, so labs never collide). cyberlab runs on the host; it needs only Docker.
-- **One mission = one goal = at most two traces:** `attack.pcap` and `benign.pcap` of one variant against the same server. Variants one generator can emit go in one mission with cyberlab's *variant set* shape; variants that need another server get `labs/<sid>.<short_name>-<variant>/`.
+- **One mission per server:** `attack.pcap` and `benign.pcap` against one server. Variants one generator can emit are extra traces in the same mission (cyberlab's *variant set* shape). A variant that needs another server gets its own mission in `labs/<sid>.<short_name>-<tag>/` (`<tag>`: letters, digits, `_`, `-`), registered with `register_test.sh --variant <tag>` (`integration-and-pr.md` part 1), which stores its traces as `tests/<sid>.<short_name>/<tag>-attack.pcap` / `<tag>-benign.pcap` so they never overwrite the main ones.
 
 Write `<lab>/mission.md` and `<lab>/expect.json` before cyberlab builds anything; cyberlab's `references/mission.md` gives the format. What this skill puts in them:
 
@@ -30,7 +30,7 @@ Write `<lab>/mission.md` and `<lab>/expect.json` before cyberlab builds anything
 | Protocol | the **cleartext** variant and port (Snort cannot read inside TLS: HTTP on 80, FTP not FTPS) |
 | Traces | each indicator of `research.md` with a count above the rule's threshold for `attack.pcap`; the protocol with both endpoints and the attack marker `max: 0` for `benign.pcap` |
 | Generator need | the row of [What the rule needs](#what-the-rule-needs) |
-| Destination | the lab directory; traces are copied to `tests/<sid>.<short_name>/` by `register_test.sh` |
+| Destination | the lab directory; traces are copied to `tests/<sid>.<short_name>/` by `register_test.sh` (as `<tag>-<trace>.pcap` for a `-<tag>` lab) |
 
 Example (validated, 2026-11-18): FTP brute force, rule `1000001.ftp_bruteforce` → cyberlab template `ftp-bruteforce` (ProFTPD), `attack.pcap` with `ftp.response.code == 530` `min: 5` and `ftp` `endpoints: 2`; `benign.pcap` with `ftp.response.code == 230` `min: 1`, `530` `max: 0`. Result: 110 frames with 8 real `530` replies; benign 24 frames, one `230` login; both `RESULT PASS`.
 
@@ -71,6 +71,7 @@ Calling a crafted trace a lab capture is a false claim.
 | Docker missing, or `snort.sh image` fails | nothing can run; report the error | BLOCKED |
 | Docker OK, `asm` missing or the cyberlab acquire fails | `test_rule.sh` without `--attack`/`--benign` (no-lab mode: rule + lint, runtime on any `--extra` public pcap) → `RESULT PARTIAL`; detection and false positives UNTESTED; Step 7 skipped | PARTIAL |
 | cyberlab available, lab BLOCKED for a variant | `$CL/cyberlab craft <lab> <trace.pcap> -- <craft_pcap.py args>` for a field-level rule only, labelled crafted; window/rate/order/framing UNTESTED | PARTIAL |
+| The user supplied a pcap | tell the user up front that it alone cannot make the run COMPLETE; pass it to `test_rule.sh` as `--extra` and report its alert count as user evidence (`NOTE extra`, never a PASS); derive the cyberlab mission's indicators and expectations from what the pcap shows | per the cyberlab traces |
 | All checks pass on cyberlab lab captures | — | COMPLETE |
 
 Write the reason in the report's Uncertainty (`cyberlab unavailable: <reason>`); never skip silently.

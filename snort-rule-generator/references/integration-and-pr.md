@@ -1,6 +1,29 @@
 # Integration, regression and pull request
 
-Read parts 1–2 in Step 7 and part 3 in Step 9. Integration starts only after Step 6 ended with `RESULT PASS` from `scripts/test_rule.sh` (a `RESULT PARTIAL` no-lab run skips Step 7: say so in the report). Parts 1 and 2 always run; part 3 (PR) runs only when authorized.
+Read part 0 in Step 0, parts 1–2 in Step 7 and part 3 in Step 9. Integration starts only after Step 6 ended with `RESULT PASS` from `scripts/test_rule.sh` (a `RESULT PARTIAL` no-lab run skips Step 7: say so in the report). Parts 1 and 2 always run; part 3 (PR) runs only when authorized. Every command below starts with `. <absolute $WORK>/paths.env` (shell state does not persist between tool calls) and uses `$R`, the rules repo.
+
+## 0. Repo sync and layout (Step 0)
+
+Work only in `$R` (pinned in Step 0) and `$WORK`; never search the filesystem for another rules repo. Run SKILL.md's Repo Sync snippet. Each guard that fails skips the sync; it is not an error. Note the skip in the brief and in the report's Uncertainty:
+
+| State | Guard that fails | Action and note |
+|---|---|---|
+| Detached HEAD | `git symbolic-ref -q HEAD` | skip; `ASSUMED: detached HEAD, not synced` |
+| Unborn HEAD (no commit yet) | `git rev-parse -q --verify HEAD` | skip; `ASSUMED: unborn branch, not synced` |
+| No `origin` remote | `git remote get-url origin` | skip; `ASSUMED: local-only repo` |
+| Branch has no upstream | `git rev-parse -q --verify '@{u}'` | skip; `ASSUMED: local-only repo` |
+| Tracked files modified (`git status --porcelain --untracked-files=no` prints lines) | — | `git stash push` (no `-u`), sync, `git stash pop` |
+| `git pull --rebase` stops on a conflict | — | `git rebase --abort`; stop the run and ask the user (unattended: BLOCKED). The only sync state that stops the run |
+| `git fetch` fails (network) | — | skip; note `ASSUMED: not synced (fetch failed: <error>)` |
+
+**Creating the layout** (only with the user's permission, never unattended): in the repo root the user named,
+
+```bash
+touch .snort-rule-generator; mkdir -p rules tests labs
+printf '%s\n' 'labs/*/out/*.pcap' 'labs/*/out/*.log' >> .gitignore
+```
+
+The `.gitignore` lines keep raw lab captures and logs out of commits (`register_test.sh` copies the traces into `tests/`).
 
 ## How the `tests/` suite compares
 
@@ -10,7 +33,7 @@ Each registered test is `tests/<sid>.<short_name>/` in the rules repo: the cyber
 { "attack.pcap": { "1:1000001": 3 }, "benign.pcap": {} }
 ```
 
-`scripts/regression.sh` replays every pcap of every test with **all** `rules/*.rules` loaded (one container per pcap, `snort.sh replay`) and compares the alert count of every `gid:sid` with `expect.json`. Consequences:
+`scripts/regression.sh` replays every pcap of every test with **all** `rules/*.rules` loaded (one container per pcap, `snort.sh replay`) and compares the alert count of every `gid:sid` with `expect.json`. An `expect.json` that is empty, not JSON (e.g. merge markers) or not `{"<pcap>": {"<gid>:<sid>": count}}` fails closed as `unreadable:expect.json`; a listed pcap that is gone is `missing:<pcap>`; a Snort error is `runtime:<pcap>`. Consequences:
 
 - An expect file holds the counts of every rule for that pcap. Never hand-edit it; `register_test.sh` writes it.
 - A new rule that fires on **any** existing test pcap makes that test fail until its hits are registered or the rule is fixed.
@@ -19,34 +42,42 @@ Each registered test is `tests/<sid>.<short_name>/` in the rules repo: the cyber
 ## 1. Register the rule's traces
 
 ```bash
-$S/register_test.sh --sid <sid> --name <sid>.<short_name> --lab labs/<sid>.<short_name>
+$S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/<sid>.<short_name>"
 ```
 
-It copies the traces that carry a valid cyberlab sidecar into `tests/<sid>.<short_name>/`, replays them with all rules, requires ≥1 alert for the sid on `attack.pcap` and 0 on `benign.pcap`, and writes `expect.json`. If an `expect.json` already exists and another sid's counts changed, it prints `FAIL pre-existing` and stops instead of hiding that failure: list it in the report.
+It copies the traces that carry a valid cyberlab sidecar into `tests/<sid>.<short_name>/`, replays them with all rules, requires ≥1 alert for the sid on `attack.pcap` and 0 on `benign.pcap`, and writes `expect.json` atomically (temp file + rename). If an `expect.json` already exists and another sid's counts changed, or it is unreadable, it prints `FAIL pre-existing` and stops instead of hiding that failure: list it in the report.
+
+**Variants on another server** (`labs/<sid>.<short_name>-<tag>/`, see `lab-traffic.md`): register each after the main lab with `--variant <tag>`:
+
+```bash
+$S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/<sid>.<short_name>-<tag>" --variant <tag>
+```
+
+Its traces land in the same `tests/<sid>.<short_name>/` as `<tag>-attack.pcap` and `<tag>-benign.pcap` (so the main `attack.pcap` is never overwritten), and it checks the sid on those two. Each sidecar is copied as `<tag>-<trace>.provenance.json` with `trace` rewritten to the new file name and the cyberlab name kept in `original_trace`; the bytes, `sha256` and `origin` are unchanged, so `test_rule.sh` still verifies the copy (`trace` = file name, `sha256` = file's). Rewriting only the file name was chosen over a name map in `expect.json`, because `regression.sh` reads every `expect.json` key as a pcap. Cite both names in the report.
 
 Done when it prints `PASS tests/<sid>.<short_name>/expect.json: ...`.
 
 ## 2. Regression against the baseline, and classify new failures
 
 ```bash
-$S/regression.sh --out "$WORK/regression-after.txt"
+$S/regression.sh --repo "$R" --out "$WORK/regression-after.txt"
 comm -13 <(cut -d' ' -f1 "$WORK/regression-baseline.txt" | sort) <(cut -d' ' -f1 "$WORK/regression-after.txt" | sort)
 ```
 
-Each line of the `--out` file is `<test> <gid:sid ...>` (the sids whose counts differ). For every **new** failing test:
+Each line of the `--out` file is `<test> <gid:sid ...>` (the sids whose counts differ, plus any `unreadable:expect.json`, `missing:<pcap>` or `runtime:<pcap>` token). For every **new** failing test:
 
-1. If the sids are exactly `1:<sid>` (only the new rule differs), look at its alerts on that test's pcaps: `$S/snort.sh replay --rules rules/ --pcap tests/<test>/<pcap> --out "$WORK/check-<test>"` then `$S/snort.sh count --alerts "$WORK/check-<test>/alert_json.txt"`.
+1. If the sids are exactly `1:<sid>` (only the new rule differs), look at its alerts on that test's pcaps: `$S/snort.sh replay --rules "$R/rules" --pcap "$R/tests/<test>/<pcap>" --out "$WORK/check-<test>"` then `$S/snort.sh count --alerts "$WORK/check-<test>/alert_json.txt"`.
 2. A true detection of the attack class (that test's attack trace shows the same behaviour): list it in the report as "also detects in <test>" and put the refresh of that test's `expect.json` under Decision. This run never rewrites another rule's test.
 3. A false positive (a benign pcap, or an unrelated attack): fix the rule (Step 6 loop) and re-run Step 7 from part 1.
-4. If other sids appear, the change broke something else: stop and report it.
+4. If other sids or an `unreadable:`/`missing:`/`runtime:` token appear, something else broke: stop and report it.
 
-Done when `comm` prints nothing, or every remaining name is explained in the report. Failures present in the baseline are pre-existing: list them, do not fix them in this PR.
+Done when `comm` prints nothing, or every remaining name is explained in the report, and `git -C "$R" status --short` lists only this run's `rules/`, `tests/` and `labs/` files. Failures present in the baseline are pre-existing: list them, do not fix them in this PR.
 
 ## 3. Branch, commit, pull request
 
 Only when parts 1–2 are done, every check passed, `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds (never in an unattended run), and `gh auth status` succeeds.
 
-1. Create the branch: `git switch -c rule/<sid>-<short-name-with-dashes>`.
+1. Create the branch: `cd "$R" && git switch -c rule/<sid>-<short-name-with-dashes>`.
 2. Stage **only the files this run created or changed**, by explicit path — never `git add -A` or `git add .`:
 
    ```bash

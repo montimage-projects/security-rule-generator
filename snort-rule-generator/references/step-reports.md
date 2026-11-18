@@ -11,12 +11,12 @@ Read once at Step 0. After each step print this block, with that step's checks:
 
 | Step | Checks |
 |---|---|
-| 0 Preflight | `Rules repo pinned`, `Repo synced`, `Snort image (INFO line)`, `Baseline regression`, `cyberlab (asm)` |
+| 0 Preflight | `Rules repo pinned`, `paths.env written`, `cyberlab (asm)`, `Repo synced` (or the skip note), `Snort image (INFO line)`, `Baseline regression` |
 | 1 Intake | `Brief confirmed`, `SID reserved`, `PR authorization recorded` |
 | 2 Research | `Indicators cited`, `Prior art`, `Lab plan` |
 | 3 Design | `Explanation given`, `Design approved` |
 | 4 Feasibility | `Lab traces (cyberlab RESULT)`, `Declared (buffers/module)`, `Seen (probe)`, `Verdict` |
-| 5 Write | `SID free`, `Rule file written`, `msg matches the condition` |
+| 5 Write | `SID free (next-sid --check before the first write)`, `Rule file written`, `msg matches the condition` |
 | 6 Test | `Provenance`, `Lint`, `Runtime`, `Detection`, `False positives`, `Iterations n/5` |
 | 7 Integrate | `tests/ registered`, `New failures classified` |
 | 8 Report | `Status line`, `Checks table`, `Decision` |

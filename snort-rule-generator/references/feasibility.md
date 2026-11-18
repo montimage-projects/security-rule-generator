@@ -11,11 +11,11 @@ Useful probe modules: the service inspector (`http_inspect`, `ftp_server`, `dns`
 
 | Verdict | Condition | Next |
 |---|---|---|
-| SUPPORTED | every buffer/option declared, and the inspector shows the traffic in `probe` (peg counts > 0) | Step 5 |
-| WORKAROUND | no inspector or sticky buffer for the field, but the indicator is in raw bytes: `pkt_data`/`raw_data` `content` with `depth`/`offset`, `byte_test`, `pcre`, or a header-only rule | ask the user: accept it (state its false-positive/negative cost: misses segmented, compressed or re-encoded data) or treat it as GAP. Caps the status at PARTIAL |
+| SUPPORTED | every buffer/option declared, and an inspector shows the traffic in `probe` (peg counts > 0). This includes `pkt_data`/`content` on a **cleartext protocol** whose service inspector or `stream_tcp` shows the flow, even when Snort has no parsed buffer for that field (e.g. FTP replies: no ftp reply buffer, but `probe attack.pcap ftp_server stream_tcp` printed `ftp_server total_packets=40` and `stream_tcp rebuilt_packets=40`, so `content:"530 ",depth 4` on `flow:to_client` is SUPPORTED) | Step 5 |
+| WORKAROUND | only when a parsed buffer for the field exists but the rule cannot use it (e.g. the inspector does not fire on this port or flow, so the rule falls back to raw bytes), or no inspector sees the traffic at all (`NOTE <module> 0` for the service inspector and `stream_tcp`) and the indicator is in raw packet bytes: `pkt_data`/`raw_data` `content` with `depth`/`offset`, `byte_test`, `pcre`, or a header-only rule | ask the user: accept it (state its false-positive/negative cost: misses segmented, compressed or re-encoded data) or treat it as GAP; unattended → accept (logged in `questions.md`). Caps the status at PARTIAL |
 | GAP | the indicator is not on the wire in a form Snort can read: payload inside TLS, a protocol neither parsed nor visible in raw bytes, or a host-only indicator | stop the rule and go to Step 8 as BLOCKED, unless the user accepts a partial rule |
 
-Prefer a parsed buffer to raw bytes: it is normalized (URI decoding, header folding, chunking, gzip for `file_data`) and survives segmentation. Never silently replace a missing buffer with a weaker raw-byte heuristic.
+Prefer a parsed buffer to raw bytes: it is normalized (URI decoding, header folding, chunking, gzip for `file_data`) and survives segmentation. When a parsed buffer for the field exists, never silently replace it with a raw-byte match: that is a WORKAROUND and must be stated.
 
 ## Known limits of the pinned image (Snort 3.7.3.0, stock `snort.lua`)
 

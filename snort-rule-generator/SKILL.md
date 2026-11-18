@@ -1,6 +1,6 @@
 ---
 name: snort-rule-generator
-description: "Generate a tested Snort 3 rule from an attack description, CVE or ATT&CK id: research, Docker lint, cyberlab lab traces, attack/benign replay, PR. Run via /snort-rule-generator. Not for mmt-security, Suricata or Sigma rules, or incident response."
+description: "Generate a tested Snort 3 rule from an attack description, CVE or ATT&CK id, proven on cyberlab traces. Run via /snort-rule-generator. Not for fixing or converting existing rules, snort.lua tuning, Snort 2, Suricata, Sigma or mmt-security rules."
 license: Apache-2.0
 effort: high
 dependencies:
@@ -14,13 +14,12 @@ metadata:
 
 ## Overview
 
-The user ran `/snort-rule-generator` with an attack to detect. Deliver one **proven** Snort 3 rule: it loads, runs cleanly, alerts on a cyberlab attack trace, stays silent on a same-protocol cyberlab benign trace, and is registered in `tests/` with no unexplained regression. A rule that only loads is a draft. Read each reference only at its step.
+Deliver one **proven** Snort 3 rule: it loads, alerts on a cyberlab attack trace, stays silent on a cyberlab benign trace, and is registered in `tests/`.
 
-- **`$WORK`** — the Step 0 work dir (notes, logs, evidence).
-- **rules repo** — the git repo holding `rules/`, `tests/` and `labs/`, one `<sid>.<short_name>` entry per rule.
-- **unattended** — no user can answer: log each question with your recommended answer in `$WORK/questions.md`; never push or open a PR.
-- **`$S`** — this skill's `scripts/` (each has `--help`).
-- **`$CL`** — the `cyberlab` skill's `scripts/`, once acquired.
+- **`$WORK`** — the Step 0 work dir; **`$R`** — the rules repo (`rules/`, `tests/`, `labs/`, one `<Name>` = `<sid>.<snake_case>` entry per rule).
+- **`$S`** — this skill's `scripts/` (each has `--help`); **`$CL`** — cyberlab's `scripts/`, once acquired.
+- Shell state does not persist between tool calls: start each command with `. <absolute $WORK>/paths.env`, written literally; pass `--repo "$R"` to scripts.
+- **unattended** — a subagent, `claude -p` or eval run: each confirm/approve/accept gate takes the recommended answer, logged in `$WORK/questions.md` (WORKAROUND: accept); never push or open a PR.
 
 ## Prerequisites
 
@@ -28,69 +27,74 @@ Docker (Snort runs only in the `$S/snort.sh` container, never on the host), `pyt
 
 ## Dependency Preflight (mandatory)
 
-Test traces come from the `cyberlab` skill (frontmatter `dependencies`). In Step 0, before the first mutation, check `asm`:
+Test traces come from the `cyberlab` skill. In Step 0, before the first mutation:
 
 ```bash
-command -v asm >/dev/null && asm deps discover <this skill's directory> --json \
-  || echo "cyberlab unavailable: asm missing (npm install -g agent-skill-manager)"
+if command -v asm >/dev/null; then asm deps discover <this skill's directory> --json || echo "discover failed"
+else echo "asm missing (npm install -g agent-skill-manager)"; fi
 ```
 
-A missing `asm` does not stop the run: write `Lab: unavailable (<reason>)` in the brief and degrade (below). Acquire only when Step 4 needs a trace:
+Either message: write `Lab: unavailable (<reason>)` in the brief; degrade (below). Acquire only when Step 4 needs a trace:
 
 ```bash
 SESSION="snort-rule-generator-$(basename "$WORK")"; echo "$SESSION" > "$WORK/cyberlab-session"
 asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$SESSION" --json
 ```
 
-Read the returned `skillMdPath`; set `CL="$(dirname <skillMdPath>)/scripts"`. Release the lease in your `finally`/shutdown handling, after Step 8 and on every stop:
+Read the returned `skillMdPath`; append `CL=<its dir>/scripts` to `$WORK/paths.env`. Release in your `finally`/shutdown handling, after Step 8 and on every stop:
 
 ```bash
 [ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
 ```
 
-Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): no hand-built lab or pcap; run `test_rule.sh` in no-lab mode, detection UNTESTED, status at most PARTIAL, reason in Uncertainty.
+Without cyberlab (no `asm`, failed acquire, `$CL/cyberlab doctor` finds no Docker): `test_rule.sh` no-lab mode, at most PARTIAL.
 
 ## Repo Sync Before Edits (mandatory)
 
 ```bash
-branch="$(git rev-parse --abbrev-ref HEAD)"; git fetch origin && git pull --rebase origin "$branch"
+cd "$R" && git symbolic-ref -q HEAD && git rev-parse -q --verify HEAD && git remote get-url origin \
+  && git rev-parse -q --verify '@{u}' && git fetch origin && git pull --rebase
 ```
 
-If `git status --porcelain --untracked-files=no` prints anything, `git stash push` (no `-u`), sync, `git stash pop`. If `origin` is missing or the rebase conflicts, stop and ask the user.
+A failing guard skips the sync with a note; dirty tracked files are stashed (`references/integration-and-pr.md` part 0). Only a rebase conflict stops the run (unattended: BLOCKED).
 
 ## Workflow
 
-Example: `/snort-rule-generator CVE-2021-44228` runs Steps 0–9. Print a Step Completion Report after each step (format and checks: `references/step-reports.md`).
+Example: `/snort-rule-generator CVE-2021-44228` runs Steps 0–9. Empty input → print `Usage: /snort-rule-generator <attack description | CVE-… | T…>` and stop. After each step print a Step Completion Report (`references/step-reports.md`).
 
 ## Step 0 — Preflight
 
-1. Create the work dir: `WORK="${XDG_CACHE_HOME:-$HOME/.cache}/snort-rule-generator/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$WORK"; echo "$WORK"`.
-2. Pin the rules repo: `cd "$(git rev-parse --show-toplevel)"`, accepted only with a `.snort-rule-generator` marker or `rules/*.rules`. Otherwise ask for its path, or for permission to create the layout (`touch .snort-rule-generator; mkdir rules tests labs`); unattended → BLOCKED. Never search the filesystem for another repo; work only there and in `$WORK`.
-3. Run the repo sync.
-4. Run `$S/snort.sh image`; a build failure is BLOCKED.
-5. Run `$S/snort.sh info`; keep its `INFO image` line.
-6. Run `$S/regression.sh --out "$WORK/regression-baseline.txt"` (pre-existing failures).
+1. `WORK="${XDG_CACHE_HOME:-$HOME/.cache}/snort-rule-generator/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$WORK"`.
+2. Pin `R="$(git rev-parse --show-toplevel)"`, accepted only with a `.snort-rule-generator` marker or `rules/*.rules`; else ask for its path or to create the layout (`references/integration-and-pr.md` part 0); unattended → BLOCKED.
+3. In the same command as items 1–2, write absolute `WORK=`, `R=`, `S=` to `$WORK/paths.env`; print it.
+4. Run the dependency check, then the repo sync.
+5. `$S/snort.sh image` (failure: BLOCKED), then `$S/snort.sh info`; keep its `INFO image` line.
+6. `$S/regression.sh --repo "$R" --out "$WORK/regression-baseline.txt"`.
 
 ## Step 1 — Intake and clarify
 
-Empty input → print usage and stop. Ask in **one** message only what the input leaves open:
+Ask in **one** message only what the input leaves open: variant and protocol/port; thresholds (count, window, tracked side) or "let the skill propose"; may the run open a PR (`yes` only if explicit).
 
-- the variant to detect, and the protocol/port if not stated;
-- thresholds (count, window, tracked side), or "let the skill propose";
-- may the run open a PR? Record `PR: yes|no` from the user's explicit answer only; unattended or unanswered → `no`.
+Start `$WORK/brief.md` with exactly these lines (Step 9 greps `PR: yes`):
 
-Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `SID: <n>` from `$S/snort.sh next-sid` (or the user's, checked with `--check`). Done when confirmed.
+```
+SID: <n>
+Name: <sid>.<snake_case>
+PR: yes|no
+```
+
+`SID` from `$S/snort.sh next-sid --repo "$R"` (or the user's, checked with `--check`). Label unanswered points `ASSUMED: <value>`. Done when confirmed.
 
 ## Step 2 — Gather context
 
-Read `references/research-and-evidence.md`. With a subagent tool, delegate this step (Input: brief + that file; Output: `research.md`).
+Read `references/research-and-evidence.md`; delegate this step to a subagent if available.
 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
-2. Prior art: `grep -ril <keyword> rules/` and any ruleset the user names; cite, never copy.
-3. List each network-observable indicator (protocol, direction, buffer, pattern, order, count, window) with a source, and each attack **variant**.
-4. Plan one cyberlab mission (attack + benign trace) per variant.
+2. Prior art: `grep -ril <keyword> "$R/rules/"` and any ruleset the user names; cite, never copy.
+3. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**.
+4. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output, a source per indicator, and a lab plan.
+Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator and a lab plan.
 
 ## Step 3 — Explain and design
 
@@ -100,63 +104,58 @@ Explain the attack in 3–5 plain sentences; show a design table (header, `flow`
 
 Read `references/feasibility.md` and `references/lab-traffic.md`.
 
-1. Get the traces: mission in `labs/<sid>.<short_name>/`; cyberlab writes `out/attack.pcap`, `out/benign.pcap`.
-2. Run `$S/snort.sh buffers <proto>` and `$S/snort.sh module <name>` for each buffer and option designed.
-3. Run `$S/snort.sh probe <lab>/out/attack.pcap <inspector>`; `NOTE <module> 0` = inspector never saw it.
-4. Verdict: SUPPORTED, WORKAROUND (raw bytes; caps status at PARTIAL) or GAP (Step 8, BLOCKED, unless the user accepts a partial rule).
+1. Get traces: the cyberlab mission in `$R/labs/<Name>/` writes `out/attack.pcap`, `out/benign.pcap`.
+2. Run `$S/snort.sh buffers <proto>` and `$S/snort.sh module <name>` per buffer and option.
+3. Run `$S/snort.sh probe <lab>/out/attack.pcap <inspector> stream_tcp`; `NOTE <module> 0` = never saw it.
+4. Verdict: SUPPORTED (incl. cleartext `pkt_data` the probe shows), WORKAROUND (at most PARTIAL) or GAP (Step 8, BLOCKED, unless the user accepts a partial rule).
 
 ## Step 5 — Write the rule
 
-Copy a `references/rule-syntax.md` pattern.
-
-1. Write `rules/<sid>.<short_name>.rules`: the brief's `SID:`, `rev:1`, one rule per line, a `#` header naming source and lab.
-2. Only flowbits helpers (`flowbits:noalert`, own local sid) may share the file.
-3. Use only buffers and options Step 4 confirmed; anchor every `content`.
+1. Before the first write, `$S/snort.sh next-sid --repo "$R" --check <sid>`; `TAKEN` → a free sid, brief updated.
+2. Copy a `references/rule-syntax.md` pattern into `$R/rules/<Name>.rules`: `sid:<SID>`, `rev:1`, one rule per line, a `#` header naming source and lab; only `flowbits:noalert` helpers (own local sid) may share it.
+3. Use only what Step 4 confirmed. Anchor with `depth`/`offset`/`distance`/`within` when the position is fixed; otherwise bind each `content` to a sticky buffer.
 
 ## Step 6 — Test and improve (max 5 iterations)
 
 ```bash
-$S/test_rule.sh --rule rules/<sid>.<short_name>.rules --sid <sid> \
-  --attack labs/<sid>.<short_name>/out/attack.pcap --benign labs/<sid>.<short_name>/out/benign.pcap \
+$S/test_rule.sh --rule "$R/rules/<Name>.rules" --sid <sid> \
+  --attack "$R/labs/<Name>/out/attack.pcap" --benign "$R/labs/<Name>/out/benign.pcap" \
   --evidence "$WORK/evidence/iter-<n>"
 ```
 
-Expected output: `INFO image`, one `PASS`/`FAIL`/`NOTE` line per check, `RESULT PASS` (exit 0).
+Repeat `--attack`/`--benign` once per trace. Expected output: `INFO image`, a `PASS`/`FAIL`/`NOTE` line per check, `RESULT PASS`.
 
 1. Each Step 2 variant needs cyberlab traces; window/rate/order rules need a `lab capture`.
-2. For each `FAIL`, apply the fix from the troubleshooting table in `references/rule-syntax.md`; re-run.
-3. After 5 failing runs, go to Step 8: BLOCKED.
-4. Exit 3 (`RESULT PARTIAL`, no-lab mode) is not a failing iteration: skip Step 7 (say why); status at most PARTIAL.
-
-A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
+2. Exit 2: fix each `FAIL` per `references/rule-syntax.md` troubleshooting; re-run. After 5 failing runs: Step 8, BLOCKED.
+3. Exit 1 is an environment error, not an iteration; a Docker or image failure is BLOCKED.
+4. Exit 3 (no-lab `RESULT PARTIAL`): skip Step 7 (say why). `NOTE ... UNTESTED` is never PASS.
 
 ## Step 7 — Integrate into `tests/`
 
-Follow `references/integration-and-pr.md` parts 1–2: `$S/register_test.sh`, then `$S/regression.sh`; `git status --short` lists only this run's `rules/`, `tests/`, `labs/` files. Done when each new failure is fixed or explained.
+Follow `references/integration-and-pr.md` parts 1–2: `$S/register_test.sh` (`--variant <tag>` for another server's lab), then `$S/regression.sh`. Done when each new failure is fixed or explained.
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence**, **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (or "No approval needed."). Print the short version.
+Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence**, **Uncertainty**, **Decision** (the PR; with `PR: no`, "files left uncommitted in <$R>"; or "No approval needed."). Print the short version.
 
 ## Step 9 — Pull request
 
-Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"`, every check passed, and `gh auth status` succeed. Then follow `references/integration-and-pr.md` part 3: stage explicit paths, push, `gh pr create --body-file "$WORK/report.md"`, record the PR URL.
+Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"`, every check passed, and `gh auth status` succeed. Then follow `references/integration-and-pr.md` part 3.
 
 ## Acceptance Criteria
 
-A COMPLETE run leaves the rule file, `tests/<sid>.<short_name>/expect.json`, `RESULT PASS`, an evidence dir, and a report where:
+A COMPLETE run leaves the rule, `tests/<Name>/expect.json`, `RESULT PASS`, an evidence dir, and a report where:
 
 - the first line gives status and rule path; each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a cyberlab trace (provenance, sha256) and an alert count;
-- the end names the PR to review, or "No approval needed".
-
-Without human eval-viewer answers, understanding is unconfirmed.
+- the end names the PR, or "No approval needed".
 
 ## Edge Cases
 
 - cyberlab unavailable → no-lab mode, PARTIAL; never a hand-made pcap.
+- User-supplied pcap → say up front it alone cannot make the run COMPLETE; pass it as `--extra`, report its alert count as user evidence; derive the cyberlab mission from its indicators.
 - Payload inside TLS → GAP.
-- After editing a `$S` script, `$S/selftest.sh --lab <ftp-bruteforce lab>` must end `RESULT PASS`.
+- After editing a script, `$S/selftest.sh --lab <ftp-bruteforce lab>` must end `RESULT PASS`.
 
 ## Self-Improve
 

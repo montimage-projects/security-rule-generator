@@ -50,7 +50,7 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 - <evasions the rule misses (encoding, TLS, segmentation the buffer does not cover), thresholds chosen and why, NOTE lint-perf, assumptions labelled as such, untested items>
 
 ## Decision
-<the action the user must approve (e.g. merge PR <URL>), or "No approval needed.">
+<the action the user must approve (e.g. merge PR <URL>); with `PR: no`, "Files left uncommitted in <rules repo>: <paths>. Review and commit them."; or "No approval needed.">
 ```
 
 ## Run summary
