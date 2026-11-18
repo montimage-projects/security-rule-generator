@@ -72,3 +72,5 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 ## Licence
 
 All three skills are Apache-2.0 (`mmt-rule-generator/LICENSE`, `snort-rule-generator/LICENSE`, `suricata-to-mmt-rule/LICENSE`).
+
+Third-party rules used as test data keep their own licence: `experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/` holds an Emerging Threats Open rule (BSD) and its mmt-security conversion, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-ET-Open-BSD.txt`.

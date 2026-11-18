@@ -6,7 +6,7 @@ This is the end-to-end test of the `suricata-to-mmt-rule` skill v1.0.0 (issue #1
 
 ## Original rule
 
-ET Open ruleset in `ids-compare/suricata:7.0.17-etopen` (`/var/lib/suricata/rules/suricata.rules`, line 58677; `BUILD_INFO` 53581, 2026-11-18T09:18:35Z), copied verbatim (also in `rules/2010954.suricata.rules`):
+ET Open ruleset in `ids-compare/suricata:7.0.17-etopen` (`/var/lib/suricata/rules/suricata.rules`, line 58677; `BUILD_INFO` 53581, 2026-11-18T09:18:35Z), copied verbatim (also in `rules/2010954.suricata.rules`). ET Open sids 2000000–2799999 are BSD-licensed (Copyright (c) 2003-2026, Emerging Threats); the rule and its conversion keep that licence, see `rules/NOTICE.md`:
 
 ```
 alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"ET SCAN crimscanner User-Agent detected"; flow:established,to_server; http.method; content:"GET"; http.user_agent; content:"crimscanner/"; nocase; classtype:network-scan; sid:2010954; rev:6; metadata:created_at 2010_07_30, confidence High, signature_severity Informational, tag Description_Generated_By_Proofpoint_Nexus, updated_at 2020_05_04;)
