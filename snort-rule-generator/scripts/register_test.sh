@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Register a rule's cyberlab traces as a regression test of the rules repo.
+#
+# Usage: register_test.sh --sid <sid> --name <sid>.<short_name> --lab <labs/<sid>.<short_name>> [--repo DIR]
+#
+# What it does:
+#   1. copies <lab>/out/*.pcap that have a valid cyberlab sidecar (<trace>.provenance.json: trace,
+#      sha256 and origin match) plus the sidecars into tests/<name>/; attack.pcap and benign.pcap required
+#   2. replays every tests/<name>/*.pcap with ALL rules/*.rules loaded (snort.sh replay)
+#   3. requires >= 1 alert for sid <sid> on attack.pcap and 0 on benign.pcap
+#   4. writes tests/<name>/expect.json = {"<pcap>": {"<gid>:<sid>": count, ...}, ...}. If an
+#      expect.json already exists, the counts of every OTHER sid must be unchanged; otherwise the test
+#      has a pre-existing failure and the script stops instead of hiding it.
+# Rules repo: --repo, else $SNORT_RULES_REPO, else the git top-level of the cwd; it must hold a
+# .snort-rule-generator marker or rules/*.rules (SKILL.md Step 0).
+# Exit: 0 registered, 2 a check failed, 1 usage/environment error.
+set -u
+
+die() { echo "Error: $*" >&2; exit 1; }
+S="$(cd "$(dirname "$0")" && pwd)"
+SID=""; NAME=""; LAB=""; REPO=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sid) SID="${2:-}"; shift 2;;
+    --name) NAME="${2:-}"; shift 2;;
+    --lab) LAB="${2:-}"; shift 2;;
+    --repo) REPO="${2:-}"; shift 2;;
+    -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
+    *) die "unknown option '$1'. Run '$0 --help' for usage.";;
+  esac
+done
+[ -n "$SID" ] && [ -n "$NAME" ] && [ -n "$LAB" ] || die "need --sid, --name and --lab. Example: $0 --sid 1000001 --name 1000001.ftp_bruteforce --lab labs/1000001.ftp_bruteforce"
+case "$SID" in *[!0-9]*) die "--sid must be numeric, got '$SID'";; esac
+case "$NAME" in "$SID".*) ;; *) die "--name must be <sid>.<short_name> (e.g. $SID.ftp_bruteforce), got '$NAME'";; esac
+[ -d "$LAB/out" ] || die "$LAB/out not found; run the cyberlab mission first (references/lab-traffic.md)."
+LAB="$(cd "$LAB" && pwd)"
+REPO="${REPO:-${SNORT_RULES_REPO:-$(git rev-parse --show-toplevel 2>/dev/null || true)}}"
+[ -n "$REPO" ] && [ -d "$REPO" ] || die "no rules repo: run inside it, or pass --repo DIR / set SNORT_RULES_REPO."
+REPO="$(cd "$REPO" && pwd)"
+[ -f "$REPO/.snort-rule-generator" ] || ls "$REPO"/rules/*.rules >/dev/null 2>&1 \
+  || die "$REPO has no .snort-rule-generator marker and no rules/*.rules; it is not a rules repo (SKILL.md Step 0)."
+[ -f "$REPO/rules/$NAME.rules" ] || die "rules/$NAME.rules not found in $REPO. Write the rule first (Step 5)."
+command -v python3 >/dev/null 2>&1 || die "python3 not found on the host (needed for the provenance and expect JSON)."
+
+DEST="$REPO/tests/$NAME"; mkdir -p "$DEST" || die "cannot create $DEST"
+copied="$(python3 -I - "$LAB/out" "$DEST" <<'PY'
+import glob, hashlib, json, os, shutil, sys
+src, dest = sys.argv[1:3]
+for p in sorted(glob.glob(os.path.join(src, "*.pcap"))):
+    side = p[:-5] + ".provenance.json"
+    try:
+        d = json.load(open(side))
+    except Exception:
+        print(f"skip {os.path.basename(p)}: no valid provenance sidecar", file=sys.stderr); continue
+    h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+    if d.get("trace") != os.path.basename(p) or d.get("sha256") != h or d.get("origin") not in ("lab capture", "crafted (synthetic)"):
+        print(f"skip {os.path.basename(p)}: sidecar does not match the pcap", file=sys.stderr); continue
+    shutil.copyfile(p, os.path.join(dest, os.path.basename(p)))
+    shutil.copyfile(side, os.path.join(dest, os.path.basename(side)))
+    print(os.path.basename(p))
+PY
+)" || die "copying traces from $LAB/out failed"
+grep -qx attack.pcap <<<"$copied" && grep -qx benign.pcap <<<"$copied" \
+  || die "$LAB/out must hold attack.pcap and benign.pcap with valid cyberlab provenance; copied: $(echo $copied)"
+
+W="$(mktemp -d "${TMPDIR:-/tmp}/snort-register.XXXXXX")" || die "cannot create a temp dir"
+trap 'rm -rf "$W"' EXIT
+: > "$W/counts"
+for p in "$DEST"/*.pcap; do
+  b="$(basename "$p")"
+  "$S/snort.sh" replay --rules "$REPO/rules" --pcap "$p" --out "$W/$b" >"$W/$b.line"; rc=$?
+  cat "$W/$b.line"
+  [ "$rc" = 1 ] && die "snort.sh replay failed on $b (environment)."
+  [ "$rc" = 0 ] || { echo "FAIL runtime on tests/$NAME/$b; fix the trace or rerun the cyberlab mission." >&2; exit 2; }
+  "$S/snort.sh" count --alerts "$W/$b/alert_json.txt" | sed "s|^|$b |" >> "$W/counts"
+done
+python3 -I - "$W/counts" "$DEST/expect.json" "$SID" "$NAME" <<'PY'
+import json, os, sys
+counts, expect, sid, name = sys.argv[1:5]
+key = f"1:{sid}"
+new = {}
+for line in open(counts):
+    pcap, k, c = line.split()
+    new.setdefault(pcap, {})[k] = int(c)
+for pcap in os.listdir(os.path.dirname(expect)):
+    if pcap.endswith(".pcap"):
+        new.setdefault(pcap, {})
+if new["attack.pcap"].get(key, 0) < 1:
+    print(f"FAIL sid {sid} raised 0 alerts on tests/{name}/attack.pcap; nothing to register (run test_rule.sh first)", file=sys.stderr); sys.exit(2)
+if new["benign.pcap"].get(key, 0) != 0:
+    print(f"FAIL sid {sid} raised {new['benign.pcap'][key]} alert(s) on tests/{name}/benign.pcap; fix the rule (Step 6)", file=sys.stderr); sys.exit(2)
+if os.path.isfile(expect):
+    old = json.load(open(expect))
+    for pcap in sorted(set(old) & set(new)):
+        a = {k: v for k, v in old[pcap].items() if k != key}
+        b = {k: v for k, v in new[pcap].items() if k != key}
+        if a != b:
+            diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+            print(f"FAIL pre-existing: other sids on tests/{name}/{pcap} differ from expect.json: {' '.join(diff)}; not rewriting it. Report it as pre-existing.", file=sys.stderr)
+            sys.exit(2)
+json.dump({p: dict(sorted(new[p].items())) for p in sorted(new)}, open(expect, "w"), indent=2)
+open(expect, "a").write("\n")
+print(f"PASS tests/{name}/expect.json: sid {sid} {new['attack.pcap'][key]} alert(s) on attack.pcap, 0 on benign.pcap; {len(new)} pcap(s) registered")
+PY

@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Test one Snort 3 rule file: shape, lint, cyberlab provenance, runtime, attack and benign alert counts.
+#
+# Usage:
+#   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack a.pcap... --benign b.pcap...
+#                [--min-alerts N] [--extra x.pcap]... [--evidence DIR] [--keep]
+#
+# Checks, one "PASS|FAIL|NOTE <check> <detail>" line each, after an "INFO image ..." line:
+#   rule        one alerting rule with sid:<sid>; and rev:, plus only flowbits:noalert helper rules
+#               with local sids (>= 1000000); NOTE when <sid> is below 1000000
+#   lint        snort.sh lint (exit 0, no duplicate-sid or flowbits warning, text rules = baseline + N)
+#   provenance  every --attack/--benign pcap has <pcap without .pcap>.provenance.json from cyberlab:
+#               trace = basename, sha256 = the pcap's, origin "lab capture" or "crafted (synthetic)"
+#               (crafted adds NOTE crafted: timing/rate/order/framing UNTESTED). --extra pcaps never count.
+#   runtime     snort.sh replay: exit 0, packets analyzed > 0, no DAQ read error (one container per pcap)
+#   attack      every --attack pcap: alerts with gid 1 and exactly sid <sid> >= N (default 1)
+#   benign      every --benign pcap: 0 such alerts
+# No-lab mode: no --attack and no --benign (cyberlab unavailable) runs rule + lint (+ runtime on
+# --extra pcaps), prints NOTE provenance/attack/benign UNTESTED and RESULT PARTIAL (exit 3).
+# Giving only one of --attack / --benign is a usage error.
+# --evidence DIR writes lint.log, <label>.alerts.json, <label>.stdout.log and summary.txt (every
+# line above plus the sha256 of the rule and each pcap); <label> = <role><n>_<pcap basename>.
+# Exit: 0 all pass, 1 usage/environment error (Docker, image build, python3), 2 a check failed,
+#       3 PARTIAL (no-lab mode, nothing failed).
+set -u
+
+die() { echo "Error: $*" >&2; exit 1; }
+S="$(cd "$(dirname "$0")" && pwd)"
+RULE=""; SID=""; MIN=1; EVID=""; KEEP=0
+ATTACKS=(); BENIGNS=(); EXTRAS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --rule) RULE="${2:-}"; shift 2;;
+    --sid) SID="${2:-}"; shift 2;;
+    --attack) ATTACKS+=("${2:-}"); shift 2;;
+    --benign) BENIGNS+=("${2:-}"); shift 2;;
+    --extra) EXTRAS+=("${2:-}"); shift 2;;
+    --min-alerts) MIN="${2:-}"; shift 2;;
+    --evidence) EVID="${2:-}"; shift 2;;
+    --keep) KEEP=1; shift;;
+    -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
+    *) die "unknown option '$1'. Run '$0 --help' for usage.";;
+  esac
+done
+[ -n "$RULE" ] || die "missing --rule <file.rules>. Example: $0 --rule rules/1000001.ftp_bruteforce.rules --sid 1000001 --attack labs/1000001.ftp_bruteforce/out/attack.pcap --benign labs/1000001.ftp_bruteforce/out/benign.pcap"
+[ -f "$RULE" ] || die "rule file not found: $RULE"
+case "$SID" in ''|*[!0-9]*) die "--sid must be the numeric sid written in $RULE, got '${SID}'";; esac
+case "$MIN" in ''|*[!0-9]*|0) die "--min-alerts must be a positive integer, got '$MIN'";; esac
+NA=${#ATTACKS[@]}; NB=${#BENIGNS[@]}; NX=${#EXTRAS[@]}
+if [ "$NA" -gt 0 ] && [ "$NB" -eq 0 ]; then die "--attack given without --benign: pass both (cyberlab attack.pcap and benign.pcap), or neither for no-lab mode."; fi
+if [ "$NB" -gt 0 ] && [ "$NA" -eq 0 ]; then die "--benign given without --attack: pass both, or neither for no-lab mode."; fi
+for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
+  [ -f "$p" ] || die "pcap not found: $p"
+done
+command -v python3 >/dev/null 2>&1 || die "python3 not found on the host; it parses the cyberlab provenance JSON (stdlib only)."
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/snort-test-rule.XXXXXX")" || die "cannot create a temp dir"
+cleanup() { if [ "$KEEP" = 1 ]; then echo "work dir kept: $WORK"; else rm -rf "$WORK"; fi; }
+trap cleanup EXIT
+SUM="$WORK/summary.txt"; : > "$SUM"
+FAILED=0
+say() { printf '%s\n' "$*" | tee -a "$SUM"; }
+fail() { say "$(printf 'FAIL %-9s %s' "$1" "$2")"; FAILED=1; }
+pass() { say "$(printf 'PASS %-9s %s' "$1" "$2")"; }
+note() { say "$(printf 'NOTE %-9s %s' "$1" "$2")"; }
+# relay snort.sh output (exit 1 = environment error, stop; exit 2 = a check failed)
+relay() { local out rc; out="$("$@")"; rc=$?; [ -n "$out" ] && say "$out"; [ "$rc" = 1 ] && die "snort.sh failed (see the error above); fix the environment and re-run."; return "$rc"; }
+
+relay "$S/snort.sh" info || exit 1
+
+# 1. rule shape
+SHAPE="$(awk -v sid="$SID" '
+  /^[[:space:]]*(#|$)/ { next }
+  { n++; if ($0 ~ /\\[[:space:]]*$/) cont=1
+    if ($0 ~ ("sid:[[:space:]]*" sid "[[:space:]]*;")) { t++; if ($0 !~ /rev:[[:space:]]*[0-9]+/) norev=1; if ($0 ~ /flowbits:[[:space:]]*noalert/) tnoalert=1; next }
+    if ($0 !~ /flowbits:[[:space:]]*noalert/) other++
+    if (match($0, /sid:[[:space:]]*[0-9]+/)) { s=substr($0, RSTART, RLENGTH); gsub(/[^0-9]/, "", s); if (s+0 < 1000000) lowhelper=s }
+    else nosid++ }
+  END {
+    if (n == 0) { print "FAIL no rule in the file"; exit }
+    if (cont) { print "FAIL a line ends with \\ : write each rule on one line"; exit }
+    if (t != 1) { print "FAIL " t+0 " rule(s) with sid:" sid "; need exactly one"; exit }
+    if (norev) { print "FAIL the sid:" sid " rule has no rev:"; exit }
+    if (tnoalert) { print "FAIL the sid:" sid " rule has flowbits:noalert, so it can never alert"; exit }
+    if (other) { print "FAIL " other " other alerting rule(s); extra rules must be flowbits:noalert helpers"; exit }
+    if (nosid) { print "FAIL " nosid " helper rule(s) without sid"; exit }
+    if (lowhelper != "") { print "FAIL helper sid " lowhelper " is below 1000000; use local sids"; exit }
+    print "PASS 1 detection rule sid:" sid " + " n-1 " flowbits:noalert helper(s)" }' "$RULE")"
+case "$SHAPE" in
+  PASS*) pass rule "${SHAPE#PASS }";;
+  *) fail rule "${SHAPE#FAIL }";;
+esac
+[ "$SID" -lt 1000000 ] && note rule "sid $SID is below 1000000 (reserved for Snort/Talos rules); use a local sid from snort.sh next-sid"
+
+# 2. lint
+LINT_OK=1
+relay "$S/snort.sh" lint --rules "$RULE" --log "$WORK/lint.log"; rc=$?
+[ "$rc" = 0 ] || { LINT_OK=0; FAILED=1; }
+
+# 3. provenance (cyberlab sidecar)
+prov() { # $1 pcap -> one PASS/FAIL line (+ NOTE crafted)
+  python3 -I - "$1" <<'PY'
+import hashlib, json, os, sys
+p = sys.argv[1]; name = os.path.basename(p)
+side = (p[:-5] if p.endswith(".pcap") else p) + ".provenance.json"
+def out(s): print(s); sys.exit(0)
+if not os.path.isfile(side):
+    out(f"FAIL provenance {name}: no {os.path.basename(side)} next to it; get the trace from cyberlab (references/lab-traffic.md)")
+try:
+    d = json.load(open(side))
+except Exception as e:
+    out(f"FAIL provenance {name}: {os.path.basename(side)} is not valid JSON ({e})")
+h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+origin = d.get("origin")
+if d.get("trace") != name:
+    out(f"FAIL provenance {name}: sidecar trace is {d.get('trace')!r}, not {name!r}")
+if d.get("sha256") != h:
+    out(f"FAIL provenance {name}: sha256 {h[:12]} differs from the sidecar's {str(d.get('sha256'))[:12]} (pcap changed after capture)")
+if origin not in ("lab capture", "crafted (synthetic)"):
+    out(f"FAIL provenance {name}: origin {origin!r} is not a cyberlab origin")
+print(f"PASS provenance {name}: {origin}, sha256 {h[:12]} matches, lab {d.get('lab', '?')}, {d.get('frames', '?')} frames")
+if origin == "crafted (synthetic)":
+    print(f"NOTE crafted    {name}: synthetic trace; timing/rate/order/framing UNTESTED")
+PY
+}
+for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"}; do
+  line="$(prov "$p")" || die "python3 failed while reading the provenance of $p"
+  say "$line"; grep -q '^FAIL' <<<"$line" && FAILED=1
+done
+for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do note provenance "$(basename "$p"): none (--extra; never counts as cyberlab evidence)"; done
+
+# 4-6. runtime, attack, benign
+mkdir -p "$WORK/run"
+run_one() { # $1 role, $2 index, $3 pcap
+  local role="$1" label="$1$2_$(basename "$3" .pcap)" name; name="$(basename "$3")"
+  if [ "$LINT_OK" = 0 ]; then note "$role" "$name: not replayed (lint failed)"; return; fi
+  relay "$S/snort.sh" replay --rules "$RULE" --pcap "$3" --out "$WORK/run/$label" || { FAILED=1; return; }
+  local n; n="$("$S/snort.sh" count --alerts "$WORK/run/$label/alert_json.txt" --sid "$SID")" || die "counting alerts failed for $name"
+  case "$role" in
+    attack) if [ "$n" -ge "$MIN" ]; then pass attack "$name: $n alert(s) for sid $SID (need >= $MIN)"
+            else fail attack "$name: $n alert(s) for sid $SID (need >= $MIN)"
+                 "$S/snort.sh" count --alerts "$WORK/run/$label/alert_json.txt" | sed 's/^/     alerts by gid:sid: /'; fi;;
+    benign) if [ "$n" -eq 0 ]; then pass benign "$name: 0 alerts for sid $SID"
+            else fail benign "$name: $n false-positive alert(s) for sid $SID"; head -n 2 "$WORK/run/$label/alert_json.txt" | cut -c1-300 | sed 's/^/     sample: /'; fi;;
+    extra)  note extra "$name: $n alert(s) for sid $SID (not cyberlab evidence)";;
+  esac
+}
+i=0; for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do i=$((i+1)); run_one attack "$i" "$p"; done
+i=0; for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do i=$((i+1)); run_one benign "$i" "$p"; done
+i=0; for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do i=$((i+1)); run_one extra "$i" "$p"; done
+
+PARTIAL=0
+if [ "$NA" -eq 0 ] && [ "$NB" -eq 0 ]; then
+  note provenance "UNTESTED: no cyberlab trace given (no-lab mode)"
+  note attack "UNTESTED: no --attack pcap"
+  note benign "UNTESTED: no --benign pcap"
+  PARTIAL=1
+fi
+
+if [ -n "$EVID" ]; then
+  mkdir -p "$EVID" || die "cannot create evidence dir $EVID"
+  { echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$RULE") $RULE"
+    for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
+      echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$p") $p"
+    done; } >> "$SUM"
+  [ -f "$WORK/lint.log" ] && cp "$WORK/lint.log" "$EVID/lint.log"
+  for d in "$WORK"/run/*/; do
+    [ -d "$d" ] || continue
+    l="$(basename "$d")"
+    [ -f "$d/alert_json.txt" ] && cp "$d/alert_json.txt" "$EVID/$l.alerts.json"
+    [ -f "$d/snort.log" ] && cp "$d/snort.log" "$EVID/$l.stdout.log"
+  done
+fi
+if [ "$FAILED" != 0 ]; then say "RESULT FAIL"; R=2
+elif [ "$PARTIAL" = 1 ]; then say "RESULT PARTIAL"; R=3
+else say "RESULT PASS"; R=0; fi
+[ -n "$EVID" ] && cp "$SUM" "$EVID/summary.txt"
+exit "$R"
