@@ -12,7 +12,10 @@
 #   lint        snort.sh lint (exit 0, no duplicate-sid or flowbits warning, text rules = baseline + N)
 #   provenance  every --attack/--benign pcap has <pcap without .pcap>.provenance.json from cyberlab:
 #               trace = basename, sha256 = the pcap's, origin "lab capture" or "crafted (synthetic)"
-#               (crafted adds NOTE crafted: timing/rate/order/framing UNTESTED). --extra pcaps never count.
+#               (crafted adds NOTE crafted: timing/rate/order/framing UNTESTED), and passed cyberlab's
+#               verify: a verify.json next to the pcap (cyberlab out/ dir) must hold an entry for it with
+#               sha256 = the pcap's and every check ok; without one, the sidecar must carry
+#               "cyberlab_verify": "pass" (written by register_test.sh on tests/ copies). --extra pcaps never count.
 #   runtime     snort.sh replay: exit 0, packets analyzed > 0, no DAQ read error (one container per pcap)
 #   attack      every --attack pcap: alerts with gid 1 and exactly sid <sid> >= N (default 1)
 #   benign      every --benign pcap: 0 such alerts
@@ -118,7 +121,32 @@ if d.get("sha256") != h:
     out(f"FAIL provenance {name}: sha256 {h[:12]} differs from the sidecar's {str(d.get('sha256'))[:12]} (pcap changed after capture)")
 if origin not in ("lab capture", "crafted (synthetic)"):
     out(f"FAIL provenance {name}: origin {origin!r} is not a cyberlab origin")
-print(f"PASS provenance {name}: {origin}, sha256 {h[:12]} matches, lab {d.get('lab', '?')}, {d.get('frames', '?')} frames")
+# cyberlab writes the sidecar BEFORE it verifies the trace, and keeps a trace that failed verify:
+# the sidecar alone does not prove the trace met its expectations.
+vj = os.path.join(os.path.dirname(p) or ".", "verify.json")
+if os.path.isfile(vj):
+    key = d.get("original_trace") or name
+    try:
+        e = json.load(open(vj)).get(key)
+    except Exception as x:
+        out(f"FAIL provenance {name}: cyberlab verify: verify.json is not valid JSON ({x})")
+    if not isinstance(e, dict):
+        out(f"FAIL provenance {name}: cyberlab verify: no {key!r} entry in verify.json; run `cyberlab verify <lab> {key}`")
+    if e.get("sha256") != h:
+        out(f"FAIL provenance {name}: cyberlab verify: verify.json sha256 {str(e.get('sha256'))[:12]} is not the pcap's {h[:12]} (stale entry); run `cyberlab verify <lab> {key}`")
+    checks = e.get("checks")
+    if not isinstance(checks, list) or not checks:
+        out(f"FAIL provenance {name}: cyberlab verify: no checks recorded in verify.json")
+    bad = [c for c in checks if not isinstance(c, dict) or c.get("ok") is not True]
+    if bad:
+        first = bad[0].get("check", "?") if isinstance(bad[0], dict) else bad[0]
+        out(f"FAIL provenance {name}: cyberlab verify failed {len(bad)} of {len(checks)} check(s), first: {first}; fix the lab and re-run the mission")
+    ver = f"cyberlab verify {len(checks)} check(s) ok"
+elif d.get("cyberlab_verify") == "pass":
+    ver = f"cyberlab verify pass ({d.get('cyberlab_verify_checks', '?')} check(s), recorded at registration)"
+else:
+    out(f"FAIL provenance {name}: cyberlab verify: no verify.json next to it and no cyberlab_verify in the sidecar; use the trace from the cyberlab out/ dir")
+print(f"PASS provenance {name}: {origin}, sha256 {h[:12]} matches, {ver}, lab {d.get('lab', '?')}, {d.get('frames', '?')} frames")
 if origin == "crafted (synthetic)":
     print(f"NOTE crafted    {name}: synthetic trace; timing/rate/order/framing UNTESTED")
 PY

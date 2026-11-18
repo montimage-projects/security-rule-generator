@@ -27,7 +27,7 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 |---|---|---|---|
 | Image | `snort.sh info` | `INFO image <ref> <id> <version> [override]` | — |
 | Feasibility | `snort.sh buffers` / `module` / `probe <trace> <inspector>` | buffers found; peg counts | SUPPORTED / WORKAROUND / GAP |
-| Provenance | `test_rule.sh` | origin + sha256 per trace | PASS |
+| Provenance | `test_rule.sh` | origin + sha256 + cyberlab verify per trace | PASS |
 | Lint | `test_rule.sh` (`snort -T --warn-rules --warn-vars --warn-flowbits`) | text rules = baseline + N, 0 errors | PASS (+ NOTE lint-perf) |
 | Runtime | `test_rule.sh` | exit 0, packets analyzed per trace | PASS |
 | Detection | `<lab>/out/attack.pcap` (lab capture) | N alerts for sid <sid> | PASS / FAIL / UNTESTED |

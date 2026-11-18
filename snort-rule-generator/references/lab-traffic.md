@@ -49,13 +49,13 @@ Read cyberlab's hand-off report and `<lab>/out/`:
 Then this skill's own checks, before writing or testing the rule:
 
 1. `$S/snort.sh probe <lab>/out/attack.pcap <inspector>`: the inspector must show the traffic; compare with the counts in `<lab>/out/verify.json` (tshark). An inspector at 0 is a feasibility finding (`feasibility.md`), not a rule bug.
-2. Run `$S/test_rule.sh` with `<lab>/out/attack.pcap` and `<lab>/out/benign.pcap` (SKILL.md, Step 6). Never copy, trim or edit a trace: the sidecar's sha256 must still match.
+2. Run `$S/test_rule.sh` with `<lab>/out/attack.pcap` and `<lab>/out/benign.pcap` (SKILL.md, Step 6). Never copy, trim or edit a trace: the sidecar's sha256 and `out/verify.json` must still match.
 
 Commit with the rule: the lab directory's `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.pcap` (`register_test.sh` copies them to `tests/`) or `out/*.log`. Tear down with `$CL/cyberlab down <lab>` only; `cyberlab nuke` removes other missions' labs.
 
 ## Provenance in the report
 
-`test_rule.sh` reads `<trace>.provenance.json` next to each trace (`out/attack.pcap` → `out/attack.provenance.json`) and requires `trace` = the file name, `sha256` = the file's, `origin` in the table below.
+`test_rule.sh` reads `<trace>.provenance.json` next to each trace (`out/attack.pcap` → `out/attack.provenance.json`) and requires `trace` = the file name, `sha256` = the file's, `origin` in the table below. cyberlab writes the sidecar before it verifies the trace and keeps a trace that failed verify, so `test_rule.sh` also requires the trace's entry in `out/verify.json` to carry the file's `sha256` and every check `ok` (`FAIL provenance <trace>: cyberlab verify ...` names the failed check). A `tests/` copy has no `verify.json`: `register_test.sh` records `"cyberlab_verify": "pass"` in its sidecar instead, and refuses to copy a trace that failed verify.
 
 | cyberlab `origin` | Report provenance | Cite |
 |---|---|---|

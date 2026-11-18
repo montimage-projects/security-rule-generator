@@ -13,7 +13,7 @@
 
 - Accepts plain text, CVE ids, ATT&CK techniques, CAPEC ids or URLs; clarifies scope with the user before writing anything
 - Runs Snort 3.7.3.0 only inside a pinned, hardened Docker container (no network, no capabilities, read-only, your uid); never on the host
-- Proves the rule: it loads (`snort -T`, exact rule count), runs, alerts on a cyberlab attack trace and stays silent on a cyberlab benign trace, each trace checked against its cyberlab provenance (sha256)
+- Proves the rule: it loads (`snort -T`, exact rule count), runs, alerts on a cyberlab attack trace and stays silent on a cyberlab benign trace, each trace checked against its cyberlab provenance (sha256) and cyberlab's own verify result
 - Gets every test trace from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance); without cyberlab it stops at PARTIAL instead of faking traffic
 - Registers the rule in the rules repo's `tests/` suite, checks regressions, and opens a PR when everything passes
 

@@ -109,5 +109,5 @@ The setter carries `flowbits:noalert` and its own local sid; only the checker (t
 | `FAIL runtime ... DAQ read error` / `no packets analyzed` | corrupt, truncated or empty trace | rerun the cyberlab mission; never edit a trace |
 | `FAIL attack ... 0 alert(s)` | wrong direction/port, `flow` side, `depth` too small, threshold above the attack count, inspector did not parse the protocol (port) | check `alerts by gid:sid` lines and `snort.sh probe`; compare with `out/verify.json` counts |
 | `FAIL benign ... false-positive` | condition too loose (matches normal protocol use) | anchor (`depth`), add the discriminating field, use a flowbits context, or raise the threshold |
-| `FAIL provenance` | trace not from cyberlab, or changed after capture | use `labs/<sid>.<short_name>/out/*.pcap` as written by cyberlab |
+| `FAIL provenance` | trace not from cyberlab, changed after capture, or failed cyberlab's verify (`cyberlab verify ...`) | use `labs/<sid>.<short_name>/out/*.pcap` as written by cyberlab; on a verify failure fix the lab and re-run the mission |
 | `NOTE lint-perf ... no fast pattern` | no `content` | add one, or accept for header-only rules (Limits) |

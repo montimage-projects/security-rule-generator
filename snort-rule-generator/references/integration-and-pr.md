@@ -45,7 +45,7 @@ Each registered test is `tests/<sid>.<short_name>/` in the rules repo: the cyber
 $S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/<sid>.<short_name>"
 ```
 
-It copies the traces that carry a valid cyberlab sidecar into `tests/<sid>.<short_name>/`, replays them with all rules, requires ≥1 alert for the sid on `attack.pcap` and 0 on `benign.pcap`, and writes `expect.json` atomically (temp file + rename). If an `expect.json` already exists and another sid's counts changed, or it is unreadable, it prints `FAIL pre-existing` and stops instead of hiding that failure: list it in the report.
+It copies the traces that carry a valid cyberlab sidecar and passed cyberlab's verify (`out/verify.json` entry with the pcap's sha256, every check ok) into `tests/<sid>.<short_name>/`, recording `"cyberlab_verify": "pass"` in each copied sidecar, replays them with all rules, requires ≥1 alert for the sid on `attack.pcap` and 0 on `benign.pcap`, and writes `expect.json` atomically (temp file + rename). If an `expect.json` already exists and another sid's counts changed, or it is unreadable, it prints `FAIL pre-existing` and stops instead of hiding that failure: list it in the report. A trace that failed or lacks verify prints `FAIL cyberlab verify <trace>: ...` and stops (exit 2) before anything is copied: fix the lab and re-run the mission.
 
 **Variants on another server** (`labs/<sid>.<short_name>-<tag>/`, see `lab-traffic.md`): register each after the main lab with `--variant <tag>`:
 
