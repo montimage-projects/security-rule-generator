@@ -39,7 +39,7 @@ The parser reads Snort 3 only. Snort 2 syntax exits 2 with a pointer to `scripts
 | proto `http`, `ssl`, `dns`, `ftp`, `smtp` | MAPPED | `http.*`, `ssl.*`, `dns.*`, ... — MMT-DPI must classify the flow; confirm with `probe_attrs.sh` |
 | app protocol (header or `service:`) but no draft condition on its `<proto>.*` attributes | APPROX, PARTIAL (TODO `app_scope`) | the draft would match any TCP/UDP packet: add a condition on a protocol attribute (a request-side one for `flow:to_server`) |
 | proto `file`, other services | GAP | no dissector mapping |
-| port `N`, `[a,b]`, `a:b`, `!N` | MAPPED | `(tcp.dest_port == N)`, `||` list, `&gt;=`/`&lt;=` range, `!=` |
+| port `N`, `[a,b]`, `a:b`, `!N` | MAPPED | `(tcp.dest_port == N)`, `||` list, `&gt;=`/`&lt;=` range, `!=`. On an `ip` (or `pkthdr`) rule → APPROX, PARTIAL (TODO): the draft checks the TCP port only |
 | negated list or range | GAP | needs an `em_` helper |
 | `any` address | MAPPED | no condition |
 | `$HOME_NET`, `$EXTERNAL_NET`, `$*_PORTS` | APPROX | bound with `--var`, else `any` and an ASSUMED line; `verify_conversion.sh` replays Snort with the same values |
@@ -54,7 +54,7 @@ A `content` belongs to the sticky buffer before it. Default buffer: `pkt_data`.
 | Buffer | Verdict | MMT attribute |
 |---|---|---|
 | `pkt_data` (default), `raw_data` | MAPPED | `<l4>.p_payload`, bounded by `tcp.payload_len` (`udp.len - 8` for UDP) |
-| payload of an `icmp` or `ip` rule | APPROX, PARTIAL (TODO) | MMT-DPI has no ICMP payload length (`icmp.len` does not exist): the draft never matches until an `em_` helper bounds `icmp.p_payload` by a verified length; an `ip` rule's draft reads the TCP payload only |
+| payload of an `icmp` or `ip` rule | APPROX, PARTIAL (TODO) | MMT-DPI has no ICMP payload length (`icmp.len` does not exist): the draft never matches until an `em_` helper bounds `icmp.p_payload` by a verified length; an `ip` (or `pkthdr`) rule's draft reads the TCP payload only |
 | `http_uri`, `http_raw_uri` | MAPPED | `http.uri` (raw, see divergence) |
 | `http_uri:<part>` (path, query, ...) | APPROX, PARTIAL | whole `http.uri` |
 | `http_method`, `http_cookie`, `http_raw_cookie` | MAPPED | `http.method`, `http.cookie` |
@@ -87,9 +87,9 @@ Content and its modifiers (inside the content option):
 | `service:<other>` | APPROX, PARTIAL (TODO) | no restriction in the draft |
 | `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the destination port; MMT keeps no stream state. With neither → APPROX, PARTIAL (TODO `flow_direction`) |
 | `flow:to_client` / `from_server` | APPROX, PARTIAL (TODO) | add a response-side attribute or the server port |
-| `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX). `icmp` rule → APPROX, PARTIAL (TODO): no size condition in the draft (`icmp.len` does not exist), bound the payload with an `em_` helper from a verified length. `ip` rule → APPROX, PARTIAL (TODO): the draft checks `tcp.payload_len`, i.e. the TCP payload only |
+| `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX). `icmp` rule → APPROX, PARTIAL (TODO): no size condition in the draft (`icmp.len` does not exist), bound the payload with an `em_` helper from a verified length. `ip` (or `pkthdr`) rule → APPROX, PARTIAL (TODO): the draft checks `tcp.payload_len`, i.e. the TCP payload only |
 | `flags` | MAPPED | exact: `(tcp.flags == bits)`; `+`: each bit `(tcp.syn == 1)` ANDed; `*`: ORed; `!`: each bit `(tcp.<flag> == 0)` ANDed; a mask after `,` → APPROX helper |
-| `bufferlen` | MAPPED | `#strlen(<attribute>)` comparison (`tcp.payload_len` on pkt_data); on a buffer without a MAPPED attribute, or with `relative` → GAP |
+| `bufferlen` | MAPPED | `#strlen(<attribute>)` comparison; on pkt_data/raw_data the same per-protocol length as `dsize` (`tcp.payload_len` MAPPED; UDP `udp.len - 8` APPROX; `icmp` → APPROX, PARTIAL (TODO), no condition; `ip` → APPROX, PARTIAL (TODO), TCP payload only); on a buffer without a MAPPED attribute, or with `relative` → GAP |
 | `itype`, `icode`, `ttl` | MAPPED | `icmp.type`, `icmp.code`, `ip.proto_ttl` |
 | `detection_filter` | APPROX, PARTIAL | THEN chain with back-references and a `delay_max` window, or an `em_` counter; needs a lab capture (real timing) |
 | `flowbits` | APPROX, PARTIAL | the rule that sets the bit becomes event 1 and the rule that tests it event 2 of one THEN/BEFORE property: convert the whole set |

@@ -308,6 +308,12 @@ class Rule:
             self.row(f"{side}_port", port, GAP, "-", str(e))
             return
         self.conds.append(cond)
+        if self.tcp_only():
+            self.row(f"{side}_port", port, APPROX, cond, f"'{self.proto}' rule: the draft checks the TCP port only",
+                     cap="PARTIAL")
+            self.todo.append(f"{side} port {val} on an '{self.proto}' rule: the draft covers TCP only; "
+                             "add a UDP variant")
+            return
         self.row(f"{side}_port", port, MAPPED, cond, "")
 
     # options -----------------------------------------------------------
@@ -390,28 +396,7 @@ class Rule:
                              "MMT works per packet: to_server/established are implied by request-side attributes "
                              "(http.method, http.uri, ...) or by the port side; no stream state", cap="none")
             elif key == "dsize":
-                if self.l4 not in ("tcp", "udp"):  # icmp: MMT-DPI has no ICMP payload length attribute
-                    self.row("dsize", val, APPROX, f"em_ helper over {self.l4}.p_payload",
-                             f"payload size of the '{self.proto}' rule: MMT-DPI has no length attribute for this "
-                             "payload, so the draft has no size condition", cap="PARTIAL")
-                    self.todo.append(f"dsize:{val} on the {self.proto} payload: write an em_ helper that bounds "
-                                     "the payload size from a verified length (ip.tot_len minus headers)")
-                    continue
-                attr = f"{self.l4}.payload_len" if self.l4 == "tcp" else f"({self.l4}.len - 8)"
-                try:
-                    cond = range_expr(attr, val)
-                except ValueError as e:
-                    self.row("dsize", val, GAP, "-", str(e))
-                    continue
-                self.conds.append(cond)
-                if self.proto.lower() == "ip":
-                    self.row("dsize", val, APPROX, cond, "'ip' rule: the draft checks the TCP payload size only",
-                             cap="PARTIAL")
-                    self.todo.append(f"dsize:{val} on an 'ip' rule: the draft covers the TCP payload only; "
-                                     "add UDP/ICMP variants or an em_ helper bounded by a verified length")
-                else:
-                    self.row("dsize", val, MAPPED if self.l4 == "tcp" else APPROX, cond,
-                             "payload size of the packet")
+                self.map_payload_len("dsize", val)
             elif key == "flags":
                 self.map_flags(val)
             elif key == "bufferlen" and (buf not in BUFFERS or BUFFERS[buf][1] != MAPPED or "," in val):
@@ -420,11 +405,10 @@ class Rule:
             elif key == "bufferlen":
                 target = self.buf_attr(buf)
                 if target.endswith("p_payload"):
-                    target_len = f"{self.l4}.payload_len"
-                else:
-                    target_len = f"#strlen({target})"
+                    self.map_payload_len(key, val)
+                    continue
                 try:
-                    cond = range_expr(target_len, val)
+                    cond = range_expr(f"#strlen({target})", val)
                 except ValueError as e:
                     self.row(key, val, GAP, "-", str(e))
                     continue
@@ -517,6 +501,34 @@ class Rule:
                 self.todo.append(f"limit the rule to {d} traffic: add a condition on a {d}.* attribute "
                                  "(for flow:to_server, a request-side one such as http.method)")
 
+    def tcp_only(self):
+        """An 'ip' (or 'pkthdr') rule: Snort matches every IP packet, the draft reads TCP attributes."""
+        return L4.get(self.proto.lower(), "") is None
+
+    def map_payload_len(self, key, val):
+        """dsize, and bufferlen on pkt_data/raw_data: the <l4>.p_payload length, per protocol."""
+        if self.l4 not in ("tcp", "udp"):  # icmp: MMT-DPI has no ICMP payload length attribute
+            self.row(key, val, APPROX, f"em_ helper over {self.l4}.p_payload",
+                     f"payload size of the '{self.proto}' rule: MMT-DPI has no length attribute for this "
+                     "payload, so the draft has no size condition", cap="PARTIAL")
+            self.todo.append(f"{key}:{val} on the {self.proto} payload: write an em_ helper that bounds "
+                             "the payload size from a verified length (ip.tot_len minus headers)")
+            return
+        attr = "tcp.payload_len" if self.l4 == "tcp" else "(udp.len - 8)"
+        try:
+            cond = range_expr(attr, val)
+        except ValueError as e:
+            self.row(key, val, GAP, "-", str(e))
+            return
+        self.conds.append(cond)
+        if self.tcp_only():
+            self.row(key, val, APPROX, cond, f"'{self.proto}' rule: the draft checks the TCP payload size only",
+                     cap="PARTIAL")
+            self.todo.append(f"{key}:{val} on an '{self.proto}' rule: the draft covers the TCP payload only; "
+                             "add UDP/ICMP variants or an em_ helper bounded by a verified length")
+        else:
+            self.row(key, val, MAPPED if self.l4 == "tcp" else APPROX, cond, "payload size of the packet")
+
     def buf_attr(self, buf):
         mmt = BUFFERS.get(buf, ("payload",))[0]
         return f"{self.l4}.p_payload" if mmt == "payload" else mmt
@@ -533,11 +545,11 @@ class Rule:
         else:
             verdict, cap, note = GAP, "BLOCKED", f"buffer {buf} has no MMT attribute"
         if verdict != GAP and self.buf_attr(buf).endswith("p_payload") and \
-                (self.l4 not in ("tcp", "udp") or self.proto.lower() == "ip"):
+                (self.l4 not in ("tcp", "udp") or self.tcp_only()):
             verdict, cap = APPROX, "PARTIAL"
             note = (f"payload of a '{self.proto}' rule: MMT-DPI has no payload length for it (the draft reads "
                     f"{self.buf_attr(buf)} with length 0, i.e. never matches)" if self.l4 not in ("tcp", "udp")
-                    else "'ip' rule: the draft matches the TCP payload only")
+                    else f"'{self.proto}' rule: the draft matches the TCP payload only")
             self.todo.append(f"content {raw} on the {self.proto} payload: write an em_ helper bounded by a "
                              "verified length (ip.tot_len minus headers), or add UDP/ICMP variants")
         self.row("content", raw, verdict, self.buf_attr(buf) if verdict != GAP else "-", note, cap=cap)

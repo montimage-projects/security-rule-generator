@@ -116,6 +116,20 @@ parse --snort3 'alert udp any any -> any 53 (msg:"du"; dsize:>800; sid:9000042; 
 check dsize-udp "udp dsize -> (udp.len - 8) APPROX, cap none" q "$T/du.json" '[(r["verdict"],r["cap"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("APPROX","none","((udp.len - 8) &gt; 800)")]'
 parse --snort3 'alert tcp any any -> any 80 (msg:"dt"; dsize:>800; sid:9000043; rev:1;)' > "$T/dt.json"
 check dsize-tcp "tcp dsize -> tcp.payload_len MAPPED, COMPLETE" q "$T/dt.json" '[(r["verdict"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("MAPPED","(tcp.payload_len &gt; 800)")] and j["summary"]["status_cap"]=="COMPLETE"'
+parse --snort3 'alert tcp any any -> any 80 (msg:"bt"; bufferlen:>100; sid:9000044; rev:1;)' > "$T/bt.json"
+check bufferlen-tcp "pkt_data bufferlen on tcp -> tcp.payload_len MAPPED, COMPLETE" q "$T/bt.json" '[(r["verdict"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="bufferlen"]==[("MAPPED","(tcp.payload_len &gt; 100)")] and j["summary"]["status_cap"]=="COMPLETE"'
+parse --snort3 'alert udp any any -> any 53 (msg:"bu"; raw_data; bufferlen:>100; sid:9000045; rev:1;)' > "$T/bud.json"
+check bufferlen-udp "raw_data bufferlen on udp -> (udp.len - 8) APPROX, never udp.payload_len" q "$T/bud.json" '[(r["verdict"],r["cap"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="bufferlen"]==[("APPROX","none","((udp.len - 8) &gt; 100)")] and "udp.payload_len" not in json.dumps(j)'
+BI='alert icmp any any -> any any (msg:"bi"; itype:8; bufferlen:>100; sid:9000046; rev:1;)'
+parse --snort3 "$BI" > "$T/bi.json"; parse --snort3 "$BI" --format xml --id 346 > "$T/bi.xml"
+check bufferlen-icmp "pkt_data bufferlen on icmp -> APPROX PARTIAL + TODO, not COMPLETE" q "$T/bi.json" 'any(r["keyword"]=="bufferlen" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+check bufferlen-icmp-no-len "icmp bufferlen never emits icmp.len / icmp.payload_len (JSON and XML)" bash -c "! grep -qE 'icmp\.(len|payload_len)' '$T/bi.json' '$T/bi.xml'"
+parse --snort3 'alert ip any any -> any any (msg:"bp"; bufferlen:>100; sid:9000047; rev:1;)' > "$T/bp.json"
+check bufferlen-ip "pkt_data bufferlen on ip -> APPROX PARTIAL + TODO (TCP payload only)" q "$T/bp.json" 'any(r["keyword"]=="bufferlen" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+parse --snort3 'alert ip any any -> any 80 (msg:"pp"; ttl:<5; sid:9000048; rev:1;)' > "$T/pp.json"
+check ip-port "port on an ip rule -> tcp.dest_port APPROX PARTIAL + TODO (TCP only)" q "$T/pp.json" 'any(r["keyword"]=="dst_port" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+parse --snort3 'alert pkthdr any any -> any any (msg:"ph"; content:"abc"; dsize:>8; sid:9000049; rev:1;)' > "$T/ph.json"
+check pkthdr-tcp-only "pkthdr content/dsize read TCP only -> APPROX PARTIAL, not COMPLETE" q "$T/ph.json" '[r["cap"] for r in j["mapping"] if r["keyword"] in ("content","dsize")]==["PARTIAL","PARTIAL"] and j["summary"]["status_cap"]!="COMPLETE"'
 parse 'alert tcp any any -> any any (msg:"u"; content:"x"; sd_pattern:"credit_card"; sid:9000014; rev:1;)' > "$T/u.json"
 check unknown-keyword "sd_pattern (unsupported) -> GAP" q "$T/u.json" 'any(r["keyword"]=="sd_pattern" and r["verdict"]=="GAP" for r in j["mapping"])'
 check block-gap "action block -> GAP" bash -c "python3 -I '$P' 'block tcp any any -> any any (msg:\"d\"; content:\"x\"; sid:1;)' | grep -q '\"verdict\": \"GAP\"'"
