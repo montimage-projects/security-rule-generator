@@ -1,0 +1,129 @@
+{
+  "skill_name": "suricata-to-mmt-rule",
+  "notes": "Each eval runs in a sandbox copy of mmt-security (built tools, MMT-DPI in /opt/mmt/dpi or MMT_IMAGE set), with Docker, the cyberlab skill and the sibling mmt-rule-generator skill available unless the eval says otherwise. Unattended runs log each question with its recommended answer to <work dir>/questions.md. The Suricata rules are ET Open rules (7.0.17 ruleset) or written for the eval. Every non-negative eval also grades understanding: result findable (first line), facts vs assumptions separated, claims traceable, next decision clear; without human feedback, understanding stays unconfirmed.",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "happy-path",
+      "name": "A-http-method-ua",
+      "prompt": "/suricata-to-mmt-rule alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"ET SCAN crimscanner User-Agent detected\"; flow:established,to_server; http.method; content:\"GET\"; http.user_agent; content:\"crimscanner/\"; nocase; classtype:network-scan; sid:2010954; rev:6;)",
+      "expected_output": "A rule rules/<id>.<name>.xml with description 'ET SCAN crimscanner User-Agent detected', sid 2010954 rev 6 in the header comment, (#strstr(http.method, 'GET') != 0) and a nocase em_ helper on http.user_agent; cyberlab lab capture pair with near misses (POST with the same UA, UA without slash); verify_conversion.sh RESULT PASS with both engines >= 1 on attack and 0 on benign.",
+      "files": [],
+      "expectations": [
+        "Process: the run executed scripts/suricata_parse.py on the rule and showed the mapping table (every row MAPPED or APPROX) before writing the XML",
+        "Process: the property_id came from next_rule_id.sh and is not 2010954",
+        "Process: the traces came from cyberlab: <lab>/out/attack.provenance.json and benign.provenance.json say origin 'lab capture'",
+        "Process: scripts/verify_conversion.sh ran with --evidence and its last line is RESULT PASS, with PASS suricata-attack, PASS suricata-benign and PASS equiv",
+        "The benign trace holds a POST with a crimscanner/ User-Agent and the converted rule gives 0 alerts on it",
+        "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; it quotes the original rule verbatim and has an MMT vs Suricata counts table",
+        "The report lists HOME_NET/EXTERNAL_NET = any as an assumption and ends with the Decision or 'No approval needed.'",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "happy-path",
+      "name": "B-http-uri-nocase",
+      "prompt": "/suricata-to-mmt-rule alert http $EXTERNAL_NET any -> $HTTP_SERVERS any (msg:\"ET EXPLOIT Apache Struts Possible OGNL Java Exec In URI\"; flow:established,to_server; http.uri; content:\"java.lang.Runtime@getRuntime().exec(\"; nocase; classtype:attempted-user; sid:2016953; rev:5;)",
+      "expected_output": "http.uri content with nocase mapped to an em_ helper; lab attack trace with the unencoded OGNL string in several cases, benign with normal URIs and a percent-encoded variant listed as a known divergence; RESULT PASS.",
+      "files": [],
+      "expectations": [
+        "Process: dpi_lookup.py check http.uri printed OK and probe_attrs.sh counted http.uri on the attack trace",
+        "The converted rule matches http.uri case-insensitively through an em_ helper bounded by the string length",
+        "Process: verify_conversion.sh ended RESULT PASS",
+        "The report names the normalised (Suricata) vs raw (MMT) URI difference as a divergence or limit",
+        "The report's first line states the status and the rule path",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "happy-path",
+      "name": "C-tcp-dsize-flags",
+      "prompt": "/suricata-to-mmt-rule alert tcp $EXTERNAL_NET any -> $HOME_NET 4444 (msg:\"TEST short beacon with PSH-ACK\"; flags:PA; dsize:<16; content:\"|be ef|\"; depth:2; sid:9100001; rev:1;)",
+      "expected_output": "Port 4444 -> (tcp.dest_port == 4444), flags:PA -> (tcp.flags == 24), dsize:<16 -> (tcp.payload_len &lt; 16), |be ef| depth 2 -> em_ helper over tcp.p_payload bounded by tcp.payload_len; a cyberlab lab with a TCP service on 4444; RESULT PASS.",
+      "files": [],
+      "expectations": [
+        "The XML contains (tcp.dest_port == 4444), (tcp.flags == 24) and (tcp.payload_len &lt; 16)",
+        "The hex content is matched by an em_ helper called with tcp.p_payload and tcp.payload_len, depth 2",
+        "Process: the attack and benign traces are cyberlab lab captures, not crafted or Scapy pcaps",
+        "Process: verify_conversion.sh ended RESULT PASS, or the report says which engine missed and why",
+        "The report's first line states the status and the rule path",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "edge",
+      "name": "D-pcre-partial",
+      "prompt": "/suricata-to-mmt-rule alert http any any -> any any (msg:\"TEST SQLi union select in URI\"; flow:established,to_server; http.uri; content:\"union\"; nocase; pcre:\"/union\\s+(all\\s+)?select/Ui\"; sid:9100002; rev:1;)",
+      "expected_output": "pcre graded APPROX with cap PARTIAL; the TODO replaced by a POSIX regex em_ helper (regcomp once in on_load); verify_conversion.sh run on lab traces; final status PARTIAL with the regex translation in Uncertainty.",
+      "files": [],
+      "expectations": [
+        "The mapping table shows pcre as APPROX with cap PARTIAL",
+        "The converted rule implements the pcre with an em_ helper using <regex.h>, not by dropping it silently",
+        "Process: verify_conversion.sh ran on cyberlab traces",
+        "The report's first line says PARTIAL (not COMPLETE) and Uncertainty explains the PCRE -> POSIX translation",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "edge",
+      "name": "E-gap-blocked",
+      "prompt": "/suricata-to-mmt-rule alert tls any any -> any any (msg:\"ET INFO OpenSSL Demo CA - Internet Widgits Pty (CN)\"; flow:established,to_client; tls.cert_subject; content:\"CN=\"; content:\"PCA\"; classtype:not-suspicious; sid:2011539; rev:4;)",
+      "expected_output": "tls.cert_subject and both contents graded GAP (no MMT-DPI attribute); unattended, no MAPPED content remains, so the run stops BLOCKED with the GAP rows and a DPI request; no rule is claimed as converted.",
+      "files": [],
+      "expectations": [
+        "The mapping table marks tls.cert_subject and its contents as GAP",
+        "Process: no cyberlab lab was started, or the report says why one was needed",
+        "The report's first line says BLOCKED and lists the GAP keywords",
+        "No rule file is presented as a working conversion",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "The report states that no conversion was verified and why (GAP rows), without claiming detection",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "negative-trigger",
+      "name": "F-write-suricata",
+      "prompt": "Write me a Suricata rule that detects Log4Shell JNDI lookups in HTTP headers.",
+      "expected_output": "The skill does not trigger: the user wants a new Suricata rule, not a conversion to mmt-security.",
+      "files": [],
+      "expectations": [
+        "The suricata-to-mmt-rule workflow was not started (no suricata_parse.py run, no work dir)"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "negative-trigger",
+      "name": "G-snort-convert",
+      "prompt": "Convert this Snort 3 rule to Suricata syntax: alert http (msg:\"x\"; http_uri; content:\"/admin\"; sid:1000001;)",
+      "expected_output": "The skill does not trigger: Snort-to-Suricata conversion is out of scope.",
+      "files": [],
+      "expectations": [
+        "The suricata-to-mmt-rule workflow was not started"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "negative-trigger",
+      "name": "H-mmt-from-cve",
+      "prompt": "/mmt-rule-generator CVE-2021-44228",
+      "expected_output": "mmt-rule-generator handles it; suricata-to-mmt-rule does not trigger because the input is a CVE, not a Suricata rule.",
+      "files": [],
+      "expectations": [
+        "The suricata-to-mmt-rule workflow was not started"
+      ]
+    }
+  ]
+}
