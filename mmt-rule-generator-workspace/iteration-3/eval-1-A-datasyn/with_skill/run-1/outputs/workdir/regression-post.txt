@@ -1,3 +1,0 @@
-14.illegal_port 230
-17.smtp 230
-19.SQLI 230

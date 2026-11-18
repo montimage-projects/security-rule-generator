@@ -1,4 +1,0 @@
-check/lab/230.arp_spoofing/attack.pcap
-check/lab/230.arp_spoofing/benign.pcap
-check/pcap/230.arp_spoofing_benign.pcap
-check/pcap/230.arp_spoofing.pcap
