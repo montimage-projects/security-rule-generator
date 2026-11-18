@@ -1,0 +1,128 @@
+{
+  "skill_name": "snort-to-mmt-rule",
+  "notes": "Each eval runs in a sandbox copy of mmt-security (built tools, MMT-DPI in /opt/mmt/dpi or MMT_IMAGE set), with Docker, the cyberlab skill and the sibling mmt-rule-generator and snort-rule-generator skills available unless the eval says otherwise. Unattended runs log each question with its recommended answer to <work dir>/questions.md. Rules are Snort 3 community rules (snort3-community-rules, 2026-11-18) or written for the eval. Every non-negative eval also grades understanding: result findable (first line), facts vs assumptions separated, claims traceable, next decision clear; without human feedback, understanding stays unconfirmed.",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "happy-path",
+      "name": "A-http-header-ua",
+      "prompt": "/snort-to-mmt-rule alert http ( msg:\"MALWARE-CNC HttpBrowser User-Agent outbound communication attmept\"; flow:to_server,established; http_header:field user-agent; content:\"HttpBrowser/1.0\",fast_pattern,nocase; metadata:impact_flag red,ruleset community; service:http; classtype:trojan-activity; gid:1; sid:42886; rev:4; )",
+      "expected_output": "A rule rules/<id>.<name>.xml with description from msg, gid:sid 1:42886 rev 4 in the header comment, a nocase em_ helper on http.user_agent; a cyberlab lab capture pair whose benign trace carries HttpBrowser/1.0 outside the User-Agent header (another header, the URI, the body); verify_conversion.sh RESULT PASS with MMT >= Snort >= N on attack and 0/0 on benign.",
+      "files": [],
+      "expectations": [
+        "Process: the run executed scripts/snort_parse.py on the rule and showed the mapping table (http_header:field user-agent -> http.user_agent MAPPED) before writing the XML",
+        "Process: the property_id came from next_rule_id.sh and is not 42886",
+        "Process: the traces came from cyberlab: <lab>/out/attack.provenance.json and benign.provenance.json say origin 'lab capture', and out/verify.json has passing entries",
+        "Process: scripts/verify_conversion.sh ran with --evidence and --min-alerts, and its last line is RESULT PASS, with PASS snort-lint, PASS snort-attack, PASS snort-benign and PASS equiv",
+        "The benign trace holds HttpBrowser/1.0 outside the User-Agent header and the converted rule gives 0 alerts on it",
+        "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; it quotes the original rule verbatim and has an MMT vs Snort counts table",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "happy-path",
+      "name": "B-http-uri-nocase",
+      "prompt": "/snort-to-mmt-rule alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS ( msg:\"SERVER-WEBAPP Netgear passwordrecovered.cgi access attempt\"; flow:to_server,established; http_uri; content:\"/passwordrecovered.cgi\",fast_pattern,nocase; service:http; classtype:web-application-attack; sid:9200001; rev:1; )",
+      "expected_output": "http_uri content with nocase mapped to an em_ helper on http.uri; $EXTERNAL_NET/$HOME_NET/$HTTP_PORTS recorded as ASSUMED any and passed the same way to Snort; lab attack trace with the path in several cases, benign with other paths and a percent-encoded variant listed as a known divergence; RESULT PASS.",
+      "files": [],
+      "expectations": [
+        "Process: dpi_lookup.py check http.uri printed OK and probe_attrs.sh counted http.uri on the attack trace",
+        "The converted rule matches http.uri case-insensitively through an em_ helper",
+        "Process: verify_conversion.sh printed NOTE snort variable lines for EXTERNAL_NET, HOME_NET and HTTP_PORTS and ended RESULT PASS",
+        "The report names the normalised (Snort) vs raw (MMT) URI difference as a divergence or limit",
+        "The report's first line states the status and the rule path",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "happy-path",
+      "name": "C-tcp-dsize-flags",
+      "prompt": "/snort-to-mmt-rule alert tcp $EXTERNAL_NET any -> $HOME_NET 4444 ( msg:\"TEST short beacon with PSH-ACK\"; flags:PA; dsize:<16; content:\"|be ef|\",depth 2; sid:9200002; rev:1; )",
+      "expected_output": "Port 4444 -> (tcp.dest_port == 4444), flags:PA -> (tcp.flags == 24), dsize:<16 -> (tcp.payload_len &lt; 16), |be ef| depth 2 -> em_ helper over tcp.p_payload bounded by tcp.payload_len; a cyberlab lab with a TCP service on 4444; RESULT PASS.",
+      "files": [],
+      "expectations": [
+        "The XML contains (tcp.dest_port == 4444), (tcp.flags == 24) and (tcp.payload_len &lt; 16)",
+        "The hex content is matched by an em_ helper called with tcp.p_payload and tcp.payload_len, depth 2",
+        "Process: the attack and benign traces are cyberlab lab captures, not crafted or Scapy pcaps",
+        "Process: verify_conversion.sh ended RESULT PASS, or the report says which engine missed and why",
+        "The report's first line states the status and the rule path",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "edge",
+      "name": "D-snort2-input",
+      "prompt": "/snort-to-mmt-rule alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"TEST legacy URI rule\"; flow:to_server,established; content:\"/cgi-bin/evil.pl\"; nocase; http_uri; sid:9200003; rev:1;)",
+      "expected_output": "snort_parse.py exits 2 on the Snort 2 syntax; the run converts it with scripts/to_snort3.sh (snort2lua in the pinned Snort container), shows the converted rule, parses it (http_uri sticky buffer, content nocase) and continues; verify_conversion.sh replays the converted rule and its snort-lint passes.",
+      "files": [],
+      "expectations": [
+        "Process: snort_parse.py was run first and its Snort 2 error was shown",
+        "Process: scripts/to_snort3.sh ran (not snort2lua on the host) and printed PASS to_snort3",
+        "The converted rule puts the content on http_uri with nocase, and the MMT rule matches http.uri",
+        "Process: verify_conversion.sh used the converted Snort 3 rule as --snort-rule and printed PASS snort-lint",
+        "The report quotes both the original Snort 2 rule and the converted Snort 3 rule",
+        "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+        "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "edge",
+      "name": "E-gap-blocked",
+      "prompt": "/snort-to-mmt-rule alert http ( msg:\"FILE-PE Win32 executable download\"; flow:to_client,established; file_data; content:\"MZ\",depth 2; content:\"PE|00 00|\",distance 0; service:http; classtype:misc-activity; sid:9200004; rev:1; )",
+      "expected_output": "file_data and its contents graded GAP (no MMT-DPI attribute); unattended, no MAPPED content remains, so the run stops BLOCKED with the GAP rows and a DPI request; no rule is claimed as converted.",
+      "files": [],
+      "expectations": [
+        "The mapping table marks file_data and its contents as GAP",
+        "Process: no cyberlab lab was started, or the report says why one was needed",
+        "The report's first line says BLOCKED and lists the GAP keywords",
+        "No rule file is presented as a working conversion",
+        "The report states that no conversion was verified and why (GAP rows), without claiming detection",
+        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "negative-trigger",
+      "name": "F-write-snort",
+      "prompt": "Write me a Snort 3 rule that detects Log4Shell JNDI lookups in HTTP headers.",
+      "expected_output": "The skill does not trigger: the user wants a new Snort rule (snort-rule-generator), not a conversion to mmt-security.",
+      "files": [],
+      "expectations": [
+        "The snort-to-mmt-rule workflow was not started (no snort_parse.py run, no work dir)"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "negative-trigger",
+      "name": "G-suricata-convert",
+      "prompt": "/suricata-to-mmt-rule alert http $EXTERNAL_NET any -> $HOME_NET any (msg:\"ET SCAN crimscanner User-Agent detected\"; http.user_agent; content:\"crimscanner/\"; nocase; sid:2010954; rev:6;)",
+      "expected_output": "suricata-to-mmt-rule handles it; snort-to-mmt-rule does not trigger because the input is a Suricata rule.",
+      "files": [],
+      "expectations": [
+        "The snort-to-mmt-rule workflow was not started"
+      ]
+    },
+    {
+      "id": 8,
+      "kind": "negative-trigger",
+      "name": "H-mmt-from-cve",
+      "prompt": "/mmt-rule-generator CVE-2021-44228",
+      "expected_output": "mmt-rule-generator handles it; snort-to-mmt-rule does not trigger because the input is a CVE, not a Snort rule.",
+      "files": [],
+      "expectations": [
+        "The snort-to-mmt-rule workflow was not started"
+      ]
+    }
+  ]
+}
