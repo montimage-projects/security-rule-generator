@@ -44,6 +44,7 @@ A `content` belongs to the sticky buffer before it (or to the buffer named by a 
 | Buffer | Verdict | MMT attribute |
 |---|---|---|
 | `pkt_data` (default) | MAPPED | `<l4>.p_payload`, bounded by `tcp.payload_len` (`udp.len - 8` for UDP) |
+| payload of an `icmp` or `ip` rule | APPROX, PARTIAL (TODO) | MMT-DPI has no ICMP payload length (`icmp.len` does not exist): the draft never matches until an `em_` helper bounds `icmp.p_payload` by a verified length; an `ip` rule's draft reads the TCP payload only |
 | `http.uri`, `http.uri.raw`, `http_uri` | MAPPED | `http.uri` (raw, see divergence) |
 | `http.method`, `http.user_agent`, `http.host` (always matched `nocase`: Suricata lower-cases it), `http.cookie`, `http.content_type`, `http.referer`, `http.server` | MAPPED | same name under `http.` |
 | `http.request_body`, `http_client_body` | APPROX, PARTIAL | `http.data`: missed when headers and body arrive in separate segments |

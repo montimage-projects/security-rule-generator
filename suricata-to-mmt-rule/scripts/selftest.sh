@@ -124,6 +124,10 @@ parse 'alert http any any -> any any (msg:"b"; http.stat_code; bsize:3; content:
 check bsize-gap "bsize on a GAP buffer -> GAP" q "$T/b.json" 'any(r["keyword"]=="bsize" and r["verdict"]=="GAP" for r in j["mapping"])'
 parse 'alert http any any -> any any (msg:"b"; http.header; bsize:10; content:"x"; sid:9000016; rev:1;)' > "$T/bh.json"
 check bsize-approx-gap "bsize on http.header (payload scan) -> GAP, not tcp.payload_len" q "$T/bh.json" 'any(r["keyword"]=="bsize" and r["verdict"]=="GAP" for r in j["mapping"])'
+parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd"; sid:9000017; rev:1;)' > "$T/i.json"
+check icmp-payload "content on ICMP payload -> APPROX PARTIAL + TODO (no MMT length attribute)" q "$T/i.json" 'any(r["keyword"]=="content" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"]'
+parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd"; sid:9000017; rev:1;)' --format xml --id 317 > "$T/i.xml"
+check icmp-no-len "ICMP draft never reads icmp.len (not in MMT-DPI)" bash -c "! grep -q 'icmp.len' '$T/i.xml'"
 check ttl-range-gap "ttl:1-3 -> GAP row, exit 0, no traceback" rc_is 0 parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000014; rev:1;)'
 parse 'alert dns any any -> any any (msg:"d"; dns_query; content:"x"; sid:9000015; rev:1;)' > "$T/d.json"
 check alias-dns-query "dns_query -> dns.query" q "$T/d.json" 'j["contents"][0]["buffer"]=="dns.query"'

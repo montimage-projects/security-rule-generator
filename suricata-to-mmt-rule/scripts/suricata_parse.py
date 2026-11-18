@@ -412,6 +412,14 @@ class Rule:
             mmt, verdict, cap, note = BUFFERS[buf]
         else:
             verdict, cap, note = GAP, "BLOCKED", f"buffer {buf} has no MMT attribute"
+        if verdict != GAP and self.buf_attr(buf).endswith("p_payload") and \
+                (self.l4 not in ("tcp", "udp") or self.proto.lower() == "ip"):
+            verdict, cap = APPROX, "PARTIAL"
+            note = (f"payload of a '{self.proto}' rule: MMT-DPI has no payload length for it (the draft reads "
+                    f"{self.buf_attr(buf)} with length 0, i.e. never matches)" if self.l4 not in ("tcp", "udp")
+                    else "'ip' rule: the draft matches the TCP payload only")
+            self.todo.append(f"content {raw} on the {self.proto} payload: write an em_ helper bounded by a "
+                             "verified length (ip.tot_len minus headers), or add UDP/ICMP variants")
         self.row("content", raw, verdict, self.buf_attr(buf) if verdict != GAP else "-", note, cap=cap)
         c["row"] = self.mapping[-1]
         return c
@@ -595,7 +603,12 @@ def draft_xml(rule, pid, name):
         if attr.endswith("p_payload"):
             sig = f"const void *buf, double len"
             call = f"(const char *) buf, len > 0 ? (size_t) len : 0"
-            use = f"#{fn}({attr}, {rule.l4}.payload_len)" if rule.l4 == "tcp" else f"#{fn}({attr}, ({rule.l4}.len - 8))"
+            if rule.l4 == "tcp":
+                use = f"#{fn}({attr}, tcp.payload_len)"
+            elif rule.l4 == "udp":
+                use = f"#{fn}({attr}, (udp.len - 8))"
+            else:  # no payload length attribute in MMT-DPI: never matches until the TODO is resolved
+                use = f"#{fn}({attr}, 0)"
         else:
             sig = "const char *buf"
             call = "buf, buf ? strlen( buf ) : 0"
