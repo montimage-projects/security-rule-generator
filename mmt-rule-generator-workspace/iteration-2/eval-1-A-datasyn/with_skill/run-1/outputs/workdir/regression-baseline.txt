@@ -1,4 +1,0 @@
-13.data_in_SYN
-14.illegal_port
-17.smtp
-19.SQLI

@@ -1,3 +1,0 @@
-check/lab/230.arp_spoof_dup_mac/attack.pcap
-check/lab/230.arp_spoof_dup_mac/benign.pcap
-check/pcap/230.arp_spoof_dup_mac.pcap
