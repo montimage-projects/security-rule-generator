@@ -15,7 +15,9 @@ Contents: [Verdicts and caps](#verdicts-and-caps) · [Header](#header) · [Paylo
 | APPROX, cap `PARTIAL` | a hand-written helper or a looser match | PARTIAL until a lab trace exercises it and the user accepts it |
 | GAP | no MMT equivalent | BLOCKED, or PARTIAL if the user accepts dropping it |
 
-`summary.status_cap` in `parse.json` is the lowest cap of the rule; the final status is never better.
+`summary.status_cap` in `parse.json` is the lowest cap of the rule; the final status is never better. A draft that still has a TODO is capped at PARTIAL too.
+
+Rule text is untrusted: the draft escapes it in comments (`\xNN` for non-printable bytes, `--`, `*/`, `/*`, `]]>`), writes content bytes as octal C escapes, and replaces every character of `msg` outside a safe set with `_` in `description` (mmt-security copies it raw into generated C). `sid`, `rev`, `gid`, `priority` must be numbers and `classtype` must match `[A-Za-z0-9_.-]+`, else exit 2. Keep these protections when you edit the draft by hand.
 
 ## Header
 
@@ -30,9 +32,10 @@ Contents: [Verdicts and caps](#verdicts-and-caps) · [Header](#header) · [Paylo
 | negated list or range | GAP | needs an `em_` helper |
 | `any` address | MAPPED | no condition |
 | `$HOME_NET`, `$EXTERNAL_NET`, `$*_PORTS` | APPROX | bound with `--var`, else `any` and an ASSUMED line |
-| IP / CIDR | APPROX (TODO) | `em_` helper on the 4-byte `ip.src`/`ip.dst` (`rules/39.tor.ip.xml`) |
+| IP / CIDR | APPROX, PARTIAL (TODO) | `em_` helper on the 4-byte `ip.src`/`ip.dst` (`rules/39.tor.ip.xml`) |
 | `->` | MAPPED | attribute order |
-| `<>` | APPROX | add the swapped order with `||` |
+| `<>` | APPROX, PARTIAL (TODO) | add the swapped order with `||` |
+| `=>` | APPROX, PARTIAL | transactional direction; MMT matches one packet at a time |
 
 ## Payload and buffers
 
@@ -42,7 +45,7 @@ A `content` belongs to the sticky buffer before it (or to the buffer named by a 
 |---|---|---|
 | `pkt_data` (default) | MAPPED | `<l4>.p_payload`, bounded by `tcp.payload_len` (`udp.len - 8` for UDP) |
 | `http.uri`, `http.uri.raw`, `http_uri` | MAPPED | `http.uri` (raw, see divergence) |
-| `http.method`, `http.user_agent`, `http.host`, `http.cookie`, `http.content_type`, `http.referer`, `http.server` | MAPPED | same name under `http.` |
+| `http.method`, `http.user_agent`, `http.host` (always matched `nocase`: Suricata lower-cases it), `http.cookie`, `http.content_type`, `http.referer`, `http.server` | MAPPED | same name under `http.` |
 | `http.request_body`, `http_client_body` | APPROX, PARTIAL | `http.data`: missed when headers and body arrive in separate segments |
 | `http.header`, `http_raw_header` | APPROX, PARTIAL | no all-headers attribute: scan `tcp.p_payload` of the request |
 | `tls.sni` | MAPPED | `ssl.server_name` |
@@ -69,9 +72,10 @@ Content and its modifiers:
 | `msg` | MAPPED | property `description` |
 | `sid`, `rev`, `gid`, `classtype`, `reference`, `metadata`, `priority` | MAPPED | XML header comment, with the original rule; `property_id` comes from `next_rule_id.sh`, never the sid |
 | `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the port side; MMT keeps no stream state |
+| `flow:to_client` / `from_server` | APPROX, PARTIAL (TODO) | add a response-side attribute or the server port |
 | `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX) |
-| `flags` | MAPPED | exact: `(tcp.flags == bits)`; `+`: each bit `(tcp.syn == 1)` ANDed; `*`: ORed; `!`: `!=`; a mask after `,` → APPROX helper |
-| `urilen`, `bsize` | MAPPED | `#strlen(<attribute>)` comparison |
+| `flags` | MAPPED | exact: `(tcp.flags == bits)`; `+`: each bit `(tcp.syn == 1)` ANDed; `*`: ORed; `!`: each bit `(tcp.<flag> == 0)` ANDed (none of them set); a mask after `,` → APPROX helper |
+| `urilen`, `bsize` | MAPPED | `#strlen(<attribute>)` comparison; `bsize` on a buffer with no MMT attribute → GAP |
 | `itype`, `icode`, `ttl` | MAPPED | `icmp.type`, `icmp.code`, `ip.proto_ttl` |
 | `threshold`, `detection_filter` | APPROX, PARTIAL | THEN chain with back-references and a `delay_max` window, or an `em_` counter; needs a lab capture (real timing) |
 | `flowbits`, `xbits` | APPROX, PARTIAL | the rule that sets the bit becomes event 1 and the rule that tests it event 2 of one THEN/BEFORE property: convert the whole set |

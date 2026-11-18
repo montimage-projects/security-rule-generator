@@ -28,14 +28,15 @@ cyberlab BLOCKED, or `RESULT FAIL` after 3 attempts → detection UNTESTED, stat
 | Check | Pass condition | On failure |
 |---|---|---|
 | `provenance` | `<trace>.provenance.json` next to each pcap, `trace` = basename, `sha256` = the pcap's, `origin` = `lab capture`; and cyberlab's `verify.json` next to it holds an entry for the trace with the same `sha256` and every check `ok` (cyberlab writes the sidecar before it verifies, and keeps a trace that failed verify) | sha256/trace mismatch, crafted origin, bad JSON, or a missing, stale or failed `verify.json` entry → FAIL, stop before Docker (exit 2); missing sidecar → NOTE, result at most PARTIAL (exit 3) |
+| `todo` | no `TODO:` marker left in the converted rule | resolve it (Step 5) |
 | `mmt-compile` … `mmt-benign` | `$MRG/scripts/test_rule.sh`: `-Werror` compile, generated-C lint, `rule_info`, runtime exit 0, attack ≥ N alerts, benign 0 | fix the rule |
 | `suricata-attack` | the original rule loads (`N rules successfully loaded, 0 rules failed`) and alerts ≥ N times with its sid | fix the trace or the variables, not the conversion |
 | `suricata-benign` | 0 alerts with the sid | the benign trace is wrong: fix the mission |
-| `equiv` | MMT ≥ N and Suricata ≥ N on the attack, both 0 on the benign | the conversion diverges: see `suricata-mapping.md` → *Expected divergence* |
+| `equiv` | MMT ≥ N and Suricata ≥ N on the attack, MMT ≥ Suricata there (MMT alerts per packet, so fewer MMT alerts means a missed match), both 0 on the benign; N = `--min-alerts`, the number of attack variants | the conversion diverges: see `suricata-mapping.md` → *Expected divergence* |
 
-Suricata runs as its own user in `${SURICATA_IMAGE}`, by default `jasonish/suricata:7.0.17` pinned by digest (`@sha256:6f915ca6…`, `SURICATA_DEFAULT` in the script), with `--network none --cap-drop ALL --security-opt no-new-privileges --read-only`, the rule and pcap mounted read-only, tmpfs for its run and log dirs, `-k none`, `-S <original rule file>` only, `--init-errors-fatal`. `HOME_NET` and `EXTERNAL_NET` default to `any`; `--var NAME=VALUE` overrides them.
+Suricata runs as its own user in `${SURICATA_IMAGE}`, by default `jasonish/suricata:7.0.17` pinned by digest (`@sha256:6f915ca6…`, `SURICATA_DEFAULT` in the script), with `--network none --cap-drop ALL --security-opt no-new-privileges --read-only`, the rule and pcap mounted read-only, tmpfs for its run and log dirs, `-k none`, `-S <original rule file>` only, `--init-errors-fatal`. Every `$VAR` in the rule header is set to `any` unless `--var NAME=VALUE` binds it, the same assumption `suricata_parse.py` makes; pass both scripts the same `--var` list. The MMT container runs with `--network none --cap-drop ALL --security-opt no-new-privileges --read-only`, your uid and an exec tmpfs `/tmp`.
 
-`--gate-only` runs only the provenance check: use it in Step 4 right after cyberlab hands off.
+`--gate-only` runs only the provenance check and ends `RESULT GATE-PASS`, never `RESULT PASS`: use it in Step 4 right after cyberlab hands off.
 
 ## MMT image
 

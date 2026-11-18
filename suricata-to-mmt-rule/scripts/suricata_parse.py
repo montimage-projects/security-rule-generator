@@ -54,7 +54,8 @@ LEGACY = {  # content modifiers that pick the buffer of the previous content
     "http_cookie": "http.cookie", "http_client_body": "http.client_body", "http_header": "http.header",
     "http_raw_header": "http.header.raw",
 }
-ALIASES = {"file_data": "file.data", "http_request_body": "http.request_body"}
+ALIASES = {"file_data": "file.data", "http_request_body": "http.request_body", "dns_query": "dns.query",
+           "tls_sni": "tls.sni", "http_request_line": "http.request_line"}
 CONTENT_MODS = {"nocase", "depth", "offset", "distance", "within", "fast_pattern", "startswith",
                 "endswith", "rawbytes"}
 META = {"msg", "sid", "rev", "gid", "classtype", "reference", "metadata", "priority", "target"}
@@ -238,7 +239,11 @@ class Rule:
             self.map_port(side, port)
         if self.direction == "<>":
             self.row("direction", "<>", APPROX, "both orders of the address/port conditions",
-                     "bidirectional: the draft keeps the -> order; add the swapped order with ||", cap="none")
+                     "bidirectional: the draft keeps the -> order; add the swapped order with ||", cap="PARTIAL")
+            self.todo.append("direction <>: add the swapped address/port order with ||")
+        elif self.direction == "=>":
+            self.row("direction", "=>", APPROX, "src/dst attribute order",
+                     "transactional (request and response) direction: MMT matches one packet at a time", cap="PARTIAL")
         else:
             self.row("direction", "->", MAPPED, "src/dst attribute order", "")
 
@@ -252,7 +257,8 @@ class Rule:
             self.row(f"{side}_addr", addr, GAP, "-", "negated any never matches")
         else:
             self.row(f"{side}_addr", addr, APPROX, f"em_ helper on {attr}",
-                     f"IP/CIDR {val}: write an em_ helper comparing the 4-byte {attr} (see rules/39.tor.ip.xml)")
+                     f"IP/CIDR {val}: write an em_ helper comparing the 4-byte {attr} (see rules/39.tor.ip.xml)",
+                     cap="PARTIAL")
             self.todo.append(f"{side} address {val}: em_ helper on {attr}")
 
     def map_port(self, side, port):
@@ -312,9 +318,15 @@ class Rule:
                     raise ParseError(f"'{key}' before any content")
                 self.add_modifier(last, key, val)
             elif key == "flow":
-                self.row("flow", val, APPROX, "(implied)",
-                         "MMT works per packet: to_server/established are implied by request-side attributes "
-                         "(http.method, http.uri, ...) or by the port side; no stream state", cap="none")
+                if re.search(r"\b(to_client|from_server)\b", val):
+                    self.row("flow", val, APPROX, "server-side attributes or src port",
+                             "response direction: the draft adds no direction condition; bind it with a "
+                             "response-side attribute or the server port", cap="PARTIAL")
+                    self.todo.append(f"flow:{val}: add a response-direction condition")
+                else:
+                    self.row("flow", val, APPROX, "(implied)",
+                             "MMT works per packet: to_server/established are implied by request-side attributes "
+                             "(http.method, http.uri, ...) or by the port side; no stream state", cap="none")
             elif key == "dsize":
                 attr = f"{self.l4}.payload_len" if self.l4 == "tcp" else f"({self.l4}.len - 8)"
                 try:
@@ -326,6 +338,8 @@ class Rule:
                 self.row("dsize", val, MAPPED if self.l4 == "tcp" else APPROX, cond, "payload size of the packet")
             elif key == "flags":
                 self.map_flags(val)
+            elif key == "bsize" and buf not in BUFFERS:
+                self.row(key, val, GAP, "-", f"bsize on buffer {buf}, which has no MMT attribute")
             elif key in ("urilen", "bsize"):
                 target = "http.uri" if key == "urilen" else self.buf_attr(buf)
                 if target.endswith("p_payload"):
@@ -339,13 +353,13 @@ class Rule:
                     continue
                 self.conds.append(cond)
                 self.row(key, val, MAPPED, cond, "")
-            elif key in ("itype", "icode"):
-                attr = "icmp.type" if key == "itype" else "icmp.code"
-                cond = range_expr(attr, val)
-                self.conds.append(cond)
-                self.row(key, val, MAPPED, cond, "")
-            elif key == "ttl":
-                cond = range_expr("ip.proto_ttl", val)
+            elif key in ("itype", "icode", "ttl"):
+                attr = {"itype": "icmp.type", "icode": "icmp.code", "ttl": "ip.proto_ttl"}[key]
+                try:
+                    cond = range_expr(attr, val)
+                except ValueError as e:
+                    self.row(key, val, GAP, "-", str(e))
+                    continue
                 self.conds.append(cond)
                 self.row(key, val, MAPPED, cond, "")
             elif key == "pcre":
@@ -375,6 +389,13 @@ class Rule:
             raise ParseError("rule has no msg")
         if "sid" not in self.meta:
             raise ParseError("rule has no sid")
+        for k in ("sid", "rev", "gid", "priority"):
+            if k in self.meta and not re.fullmatch(r"\d+", self.meta[k].strip()):
+                raise ParseError(f"{k} must be a number, got {self.meta[k]!r}")
+            if k in self.meta:
+                self.meta[k] = self.meta[k].strip()
+        if "classtype" in self.meta and not re.fullmatch(r"[A-Za-z0-9_.-]+", self.meta["classtype"].strip()):
+            raise ParseError(f"classtype must match [A-Za-z0-9_.-]+, got {self.meta['classtype']!r}")
 
     def buf_attr(self, buf):
         mmt = BUFFERS.get(buf, ("payload",))[0]
@@ -430,7 +451,11 @@ class Rule:
         if mod == "":
             cond = f"(tcp.flags == {bits})"
         elif mod == "!":
-            cond = f"(tcp.flags != {bits})"
+            parts = [f"(tcp.{TCP_FLAG_ATTR[ch]} == 0)" for ch in letters if ch != "0"]
+            if not parts:
+                self.row("flags", val, GAP, "-", "!0 (some flag set) needs an em_ helper")
+                return
+            cond = join(parts, "&amp;&amp;")
         else:
             parts = [f"(tcp.{TCP_FLAG_ATTR[ch]} == 1)" for ch in letters if ch != "0"]
             cond = join(parts, "&amp;&amp;" if mod == "+" else "||")
@@ -444,6 +469,8 @@ class Rule:
             counts[r["verdict"]] += 1
             if CAP_ORDER[r["cap"]] > CAP_ORDER[cap]:
                 cap = r["cap"]
+        if self.todo and cap == "none":
+            cap = "PARTIAL"  # a TODO left in the draft: never COMPLETE until resolved
         status = {"none": "COMPLETE", "PARTIAL": "PARTIAL", "BLOCKED": "BLOCKED"}[cap]
         return dict(counts, status_cap=status)
 
@@ -527,7 +554,18 @@ def xml_attr(text):
 
 
 def xml_comment(text):
-    return text.replace("--", "- -")
+    """Make rule text safe inside an XML comment AND inside a C comment within CDATA: printable ASCII
+    only (others as \\xNN), no run of '-' (XML forbids '--'), no '*/' or '/*', no ']]>'. Every caller
+    follows the text with whitespace, so a trailing '-' cannot meet the closing '-->'."""
+    out = "".join(ch if 32 <= ord(ch) < 127 else f"\\x{ord(ch):02x}" for ch in text)
+    out = re.sub(r"-{2,}", lambda m: "\\x2d" * len(m.group()), out)
+    return out.replace("*/", "\\x2a/").replace("/*", "/\\x2a").replace("]]>", "]]\\x3e")
+
+
+def safe_description(text):
+    """mmt-security's compile_rule copies a property description raw into a C string literal and a
+    C comment (src/lib/gen_code.c): keep only characters that cannot end either."""
+    return re.sub(r"[^A-Za-z0-9 _.,:;=@#%()\[\]{}'!+|$^~/<>&-]", "_", text)  # no " \\ * ? (trigraphs)
 
 
 def draft_xml(rule, pid, name):
@@ -541,6 +579,8 @@ def draft_xml(rule, pid, name):
         attr = rule.buf_attr(c["buffer"])
         data = bytes.fromhex(c["bytes_hex"])
         mods = c["mods"]
+        if c["buffer"] == "http.host":
+            mods = dict(mods, nocase=True)  # Suricata lower-cases http.host; MMT gives it as sent
         simple = (not mods.get("nocase") and not any(k in mods for k in ("depth", "offset", "startswith", "endswith"))
                   and re.fullmatch(r"[A-Za-z0-9 _./:=@,-]+", c["text"] or "") and not attr.endswith("p_payload"))
         if simple:
@@ -570,7 +610,7 @@ def draft_xml(rule, pid, name):
     todos = "".join(f"\n     TODO: {xml_comment(t)}" for t in rule.todo)
     refs = ", ".join(j["reference"]) or "-"
     header = (f"<!-- Property {pid}: converted from Suricata sid {j['sid']} rev {j['rev']}: {xml_comment(j['msg'])}\n"
-              f"     classtype: {j['classtype'] or '-'}; reference: {xml_comment(refs)}\n"
+              f"     classtype: {xml_comment(j['classtype'] or 'none')}; reference: {xml_comment(refs)}\n"
               f"     Converted by suricata-to-mmt-rule; status cap {j['summary']['status_cap']}.{todos}\n"
               f"     Original rule:\n     {xml_comment(j['rule'])} -->")
     body = ""
@@ -593,7 +633,7 @@ def draft_xml(rule, pid, name):
         body = "<embedded_functions><![CDATA[\n#include <ctype.h>\n\n" + find + "\n\n" + "\n\n".join(helpers) + "\n]]></embedded_functions>\n"
     return (f"<beginning>\n{header}\n"
             f'<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="{pid}" type_property="ATTACK"\n'
-            f'    description="{xml_attr(j["msg"])}">\n'
+            f'    description="{xml_attr(safe_description(j["msg"]))}">\n'
             f'    <event value="COMPUTE" event_id="1" description="{xml_attr(name)}: Suricata sid {j["sid"]} match"\n'
             f'           boolean_expression="{expr}"/>\n'
             f'    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"\n'
@@ -638,6 +678,8 @@ def main(argv):
         if not sep or not k:
             usage_error(f"--var needs NAME=VALUE, got {v!r}")
         variables[k.lstrip("$")] = val
+    if not re.fullmatch(r"[a-z0-9_]+", a.name):
+        usage_error(f"--name must match [a-z0-9_]+, got {a.name!r}")
     if a.format == "xml" and not (a.id or "").isdigit():
         usage_error("--format xml needs --id <property_id> (scripts/next_rule_id.sh in mmt-rule-generator)")
     if a.file:

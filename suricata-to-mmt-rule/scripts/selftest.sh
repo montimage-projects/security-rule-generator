@@ -8,7 +8,8 @@
 # parse and usage errors), 'bash -n' on every script, and the verify_conversion.sh usage
 # and provenance-gate cases on throwaway temp files (missing sidecar -> 3, sha256 or trace
 # mismatch -> 2, crafted origin -> 2, missing/failed/stale cyberlab verify.json -> 2, decided
-# before any Docker call).
+# before any Docker call), hostile rule text (comment/CDATA/description escaping), the equivalence
+# decision (--decide) and the TODO check.
 # Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
 # Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
 set -u
@@ -89,6 +90,43 @@ check usage-noargs "no input -> exit 1" rc_is 1 parse
 check usage-xml-id "--format xml without --id -> exit 1" rc_is 1 parse "$R1" --format xml
 check usage-help "--help -> exit 0" rc_is 0 parse --help
 
+# hostile rule text: nothing may leave a comment, the CDATA block or the description string
+# shellcheck disable=SC2016
+H='alert tcp any any -> any 80 (msg:"a--->x \"q\" */ ??/ end-"; content:"*/ __attribute__((constructor)) static void em_p(void){ if(system((char[]){116,0})){} } /*"; content:"]]>"; content:"-----BEGIN RSA"; nocase; reference:url,x--y; sid:9000009; rev:1;)'
+parse "$H" --format xml --id 309 --name h > "$T/h.xml"
+check hostile-xml "rule text with --, -->, */, ]]> -> XML still well-formed" python3 -I -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' "$T/h.xml"
+# shellcheck disable=SC2329  # called through check()
+cdata_ok() { python3 -I - "$T/h.xml" <<'PY'
+import re, sys
+s = open(sys.argv[1]).read()
+c = re.search(r"<!\[CDATA\[(.*?)\]\]>", s, re.S).group(1)
+code = re.sub(r"/\*.*?\*/", "", c, flags=re.S)        # strip C comments as the compiler does
+code = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)          # and string literals
+sys.exit(0 if s.count("]]>") == 1 and "system" not in code and "constructor" not in code else 1)
+PY
+}
+check hostile-c "injected C stays inside a comment or a string literal" cdata_ok
+check hostile-desc "description keeps no \" \\ * ?" python3 -I -c 'import sys,xml.dom.minidom as m; d=m.parse(sys.argv[1]).getElementsByTagName("property")[0].getAttribute("description"); sys.exit(0 if not any(ch in d for ch in "\"\\*?") else 1)' "$T/h.xml"
+check bad-classtype "classtype with markup -> exit 2" rc_is 2 parse 'alert tcp any any -> any any (msg:"x"; classtype:x --><evil/><!-- ; sid:1; rev:1;)'
+check bad-sid "non-numeric sid -> exit 2" rc_is 2 parse 'alert tcp any any -> any any (msg:"x"; sid:1 --><a/>; rev:1;)'
+check bad-name "--name outside [a-z0-9_] -> exit 1" rc_is 1 parse "$R1" --format xml --id 300 --name 'a"b'
+
+# semantics fixes
+parse 'alert tcp any any -> any any (msg:"f"; flags:!R; sid:9000010; rev:1;)' > "$T/f.json"
+check flags-not "flags:!R -> (tcp.rst == 0), not tcp.flags != 4" q "$T/f.json" 'any(r["keyword"]=="flags" and r["mmt"]=="(tcp.rst == 0)" for r in j["mapping"])'
+parse 'alert tcp 10.0.0.0/8 any <> any any (msg:"c"; flow:to_client; content:"x"; sid:9000011; rev:1;)' > "$T/c.json"
+check cidr-partial "CIDR address -> cap PARTIAL" q "$T/c.json" 'any(r["keyword"]=="src_addr" and r["cap"]=="PARTIAL" for r in j["mapping"])'
+check bidir-partial "<> -> cap PARTIAL" q "$T/c.json" 'any(r["keyword"]=="direction" and r["cap"]=="PARTIAL" for r in j["mapping"])'
+check toclient-partial "flow:to_client -> cap PARTIAL" q "$T/c.json" 'any(r["keyword"]=="flow" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["summary"]["status_cap"]=="PARTIAL"'
+parse 'alert http any any -> any any (msg:"h"; http.host; content:"evil.example"; sid:9000012; rev:1;)' --format xml --id 312 > "$T/host.xml"
+check host-nocase "http.host content matched nocase" grep -q '"evil.example", 12, 1,' "$T/host.xml"
+parse 'alert http any any -> any any (msg:"b"; http.stat_code; bsize:3; content:"x"; http.uri; content:"y"; sid:9000013; rev:1;)' > "$T/b.json"
+check bsize-gap "bsize on a GAP buffer -> GAP" q "$T/b.json" 'any(r["keyword"]=="bsize" and r["verdict"]=="GAP" for r in j["mapping"])'
+check ttl-range-gap "ttl:1-3 -> GAP row, exit 0, no traceback" rc_is 0 parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000014; rev:1;)'
+parse 'alert dns any any -> any any (msg:"d"; dns_query; content:"x"; sid:9000015; rev:1;)' > "$T/d.json"
+check alias-dns-query "dns_query -> dns.query" q "$T/d.json" 'j["contents"][0]["buffer"]=="dns.query"'
+check todo-caps "a rule with a TODO is capped PARTIAL" q "$T/c.json" 'len(j["todo"]) > 0 and j["summary"]["status_cap"]!="COMPLETE"'
+
 # ---------------------------------------------------------------- scripts
 for f in "$S"/*.sh; do check "bash-n-$(basename "$f" .sh)" "syntax" bash -n "$f"; done
 V="$S/verify_conversion.sh"
@@ -96,6 +134,14 @@ check verify-help "--help -> exit 0" rc_is 0 "$V" --help
 check verify-noargs "no args -> exit 1" rc_is 1 "$V"
 check verify-badopt "unknown option -> exit 1" rc_is 1 "$V" --bogus
 check verify-novalue "flag without value -> exit 1" rc_is 1 "$V" --attack
+
+# equivalence decision (counts as test_rule.sh and eve.json give them)
+check equiv-pass "mmt 3 / suricata 3, benign 0/0, N 3 -> PASS" rc_is 0 "$V" --decide 3 3 0 0 --min-alerts 3
+check equiv-more "mmt 4 / suricata 3 (per packet) -> PASS" rc_is 0 "$V" --decide 4 3 0 0 --min-alerts 3
+check equiv-fewer "mmt 1 / suricata 3 with N 1 (nocase dropped) -> FAIL" rc_is 2 "$V" --decide 1 3 0 0 --min-alerts 1
+check equiv-below-n "both 2 with N 3 -> FAIL" rc_is 2 "$V" --decide 2 2 0 0 --min-alerts 3
+check equiv-benign "mmt 1 on benign -> FAIL" rc_is 2 "$V" --decide 3 3 1 0 --min-alerts 3
+check equiv-unmeasured "count not measured -> FAIL" rc_is 2 "$V" --decide x 3 0 0 --min-alerts 1
 
 # provenance gate on throwaway temp files (not evidence): A/B are random bytes
 mkdir -p "$T/g"
@@ -149,8 +195,11 @@ sc "$T/g/attack.pcap" "lab capture" "" "other.pcap"
 check gate-trace "trace name mismatch -> exit 2" rc_is 2 gate
 sc "$T/g/attack.pcap" "lab capture" "" ""
 gate > "$T/g/gate.out" 2>&1
-check gate-lines "gate prints PASS provenance x2 and RESULT PASS" bash -c "[ \$(grep -c '^PASS provenance' '$T/g/gate.out') = 2 ] && tail -1 '$T/g/gate.out' | grep -qx 'RESULT PASS'"
-check gate-evidence "--evidence writes SHA256 lines and the RESULT" bash -c "'$V' --gate-only --attack '$T/g/attack.pcap' --benign '$T/g/benign.pcap' --evidence '$T/g/ev.txt' >/dev/null && grep -q '^SHA256 ' '$T/g/ev.txt' && grep -qx 'RESULT PASS' '$T/g/ev.txt'"
+check gate-lines "gate prints PASS provenance x2 and RESULT GATE-PASS" bash -c "[ \$(grep -c '^PASS provenance' '$T/g/gate.out') = 2 ] && tail -1 '$T/g/gate.out' | grep -qx 'RESULT GATE-PASS'"
+check gate-evidence "--evidence writes SHA256 lines; gate-only never writes RESULT PASS" bash -c "'$V' --gate-only --attack '$T/g/attack.pcap' --benign '$T/g/benign.pcap' --evidence '$T/g/ev.txt' >/dev/null && grep -q '^SHA256 ' '$T/g/ev.txt' && grep -qx 'RESULT GATE-PASS' '$T/g/ev.txt' && ! grep -qx 'RESULT PASS' '$T/g/ev.txt'"
+printf '<beginning><!-- TODO: em_ helper --><property property_id="1"/></beginning>\n' > "$T/g/r.xml"
+full > "$T/g/full.out" 2>&1
+check todo-left "a TODO left in the rule -> FAIL todo before Docker" grep -q '^FAIL todo' "$T/g/full.out"
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2

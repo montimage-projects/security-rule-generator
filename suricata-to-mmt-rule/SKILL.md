@@ -15,10 +15,10 @@ metadata:
 
 ## Overview
 
-The user ran `/suricata-to-mmt-rule` with a Suricata rule. Deliver one **proven conversion**: the mmt-security rule compiles with `-Werror`, and on the same cyberlab attack/benign traces both engines alert on the attack and stay silent on the benign. A rule that only compiles is a draft. Read each reference only at its step.
+Deliver one **proven conversion** of a Suricata rule: the mmt-security rule compiles with `-Werror`, and on the same cyberlab traces both engines alert on the attack and stay silent on the benign. A rule that only compiles is a draft. Read each reference only at its step.
 
 - **`$WORK`** — the Step 0 work dir; **`$S`** — this skill's `scripts/` (each has `--help`); **`$CL`** — cyberlab's `scripts/`, once acquired.
-- **`$MRG`** — the `mmt-rule-generator` skill directory, whose scripts and references this skill reuses.
+- **`$MRG`** — the `mmt-rule-generator` skill directory (scripts and references reused here).
 - **verdict** — per keyword, from `$S/suricata_parse.py`: MAPPED (same semantics), APPROX (documented divergence) or GAP (no MMT equivalent).
 - **unattended** — subagent, `claude -p` or eval: each question takes the recommended answer, logged in `$WORK/questions.md`; never push or open a PR.
 
@@ -26,7 +26,7 @@ The user ran `/suricata-to-mmt-rule` with a Suricata rule. Deliver one **proven 
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`, Docker (for Suricata and cyberlab); optional `gh`, `valgrind`.
 
-On macOS (MMT does not build there): clone mmt-security into `$WORK/mmt-security`, build an image (`references/verification.md` → *MMT image*), run `$MRG/scripts` in it with `$WORK` and `$MRG` mounted, and export `MMT_IMAGE=<tag>` for `$S/verify_conversion.sh`.
+On macOS (MMT does not build there): clone mmt-security into `$WORK/mmt-security`, build an image (`references/verification.md` → *MMT image*), run `$MRG/scripts` in it, and export `MMT_IMAGE=<tag>`.
 
 ## Dependency Preflight (mandatory)
 
@@ -37,13 +37,13 @@ if command -v asm >/dev/null; then asm deps discover <this skill's directory> --
 else echo "asm missing (npm install -g agent-skill-manager)"; fi
 ```
 
-**mmt-rule-generator (required).** `$MRG` = first hit of `<this skill's directory>/../mmt-rule-generator`, `~/.agents/skills/mmt-rule-generator`, else the directory of the `skillMdPath` returned by `asm deps acquire github:luongnv89/mmt-security-rule-generator-skill:mmt-rule-generator --session "$SID" --json`. None → stop: `Error: mmt-rule-generator not found. Install it next to this skill or install asm, then re-run.`
+**mmt-rule-generator (required).** `$MRG` = first hit of `<this skill's directory>/../mmt-rule-generator`, `~/.agents/skills/mmt-rule-generator`, else the directory of the `skillMdPath` returned by `asm deps acquire github:luongnv89/mmt-security-rule-generator-skill:mmt-rule-generator --session "$ASMS" --json` (`$ASMS` as below). None → stop: `Error: mmt-rule-generator not found. Install it next to this skill or install asm, then re-run.`
 
 **cyberlab (required for verification).** Acquire only when Step 4 needs traces:
 
 ```bash
-SID="suricata-to-mmt-rule-$(basename "$WORK")"; echo "$SID" > "$WORK/asm-session"
-asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$SID" --json
+ASMS="suricata-to-mmt-rule-$(basename "$WORK")"; echo "$ASMS" > "$WORK/asm-session"
+asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$ASMS" --json
 ```
 
 Set `CL="$(dirname <skillMdPath>)/scripts"` at once. Release in your own `finally`/shutdown handling, after Step 8 and on every stop:
@@ -77,8 +77,8 @@ Example: `/suricata-to-mmt-rule 'alert http ... (msg:"ET SCAN ..."; ... sid:2010
 ## Step 1 — Intake
 
 1. Save the input unchanged to `$WORK/original.rules`.
-2. `python3 -I $S/suricata_parse.py --file "$WORK/original.rules" [--sid N] > "$WORK/parse.json"`. Exit 2 → show the `Error:` line, ask for a corrected rule. Rules joined by `flowbits` are one conversion.
-3. Ask in **one** message: values of `$HOME_NET`/`$EXTERNAL_NET`/`$*_PORTS` (default `any`, ASSUMED) and `PR: yes|no` (unattended → `no`).
+2. Ask in **one** message: values of `$HOME_NET`/`$EXTERNAL_NET`/`$*_PORTS` (default `any`, ASSUMED) and `PR: yes|no` (unattended → `no`). `$VARS` = `--var NAME=VALUE` per bound variable, passed to every `$S` script call.
+3. `python3 -I $S/suricata_parse.py --file "$WORK/original.rules" [--sid N] $VARS > "$WORK/parse.json"`. Exit 2 → show the `Error:` line, ask for a corrected rule. Rules joined by `flowbits` are one conversion.
 4. Write `$WORK/brief.md`: sid, rev, msg, `ID:` from `$MRG/scripts/next_rule_id.sh` (never the sid), `Name: <id>.<snake_case>`, variables, `PR:`.
 
 Done when `brief.md` exists and `parse.json` holds the rule(s) to convert.
@@ -86,26 +86,26 @@ Done when `brief.md` exists and `parse.json` holds the rule(s) to convert.
 ## Step 2 — Research
 
 1. Read `msg`, `classtype` and every `reference`; for each `reference:cve,<id>` run `$MRG/scripts/fetch_intel.py CVE-<id>`.
-2. Write `$WORK/research.md`: what the rule detects (2–3 sentences), the indicator of each content, and its near misses (same protocol, must not match).
+2. Write `$WORK/research.md`: what the rule detects, each content's indicator and near misses (same protocol, must not match).
 
 Done when every content has an indicator line and a near-miss line.
 
 ## Step 3 — Design the mapping
 
-Read `references/suricata-mapping.md`. Show the `parse.json` mapping table (keyword, value, verdict, MMT target, cap) and the expected divergences. For each GAP ask the user to confirm: drop it (status at most PARTIAL) or stop (BLOCKED). Unattended: drop when a MAPPED content remains, else BLOCKED. Done when every row is MAPPED, APPROX or a confirmed GAP.
+Read `references/suricata-mapping.md`. Show the `parse.json` mapping table (keyword, value, verdict, MMT target, cap) and the expected divergences. For each GAP ask the user to confirm: drop it (status at most PARTIAL) or stop (BLOCKED). Unattended: drop when a MAPPED content remains, else BLOCKED. An `action` GAP is always BLOCKED. Done when every row is MAPPED, APPROX or a confirmed GAP.
 
 ## Step 4 — Feasibility and traces
 
 1. `$MRG/scripts/dpi_lookup.py check <every proto.att in the mapping>`; not `OK` → GAP (`$MRG/references/dpi-gap.md`).
 2. Acquire cyberlab; follow `references/verification.md` → *Mission* (lab `check/lab/<id>.<name>/`, `out/attack.pcap` and `out/benign.pcap`, each `RESULT PASS`), then `$CL/cyberlab down <lab>`.
-3. `$MRG/scripts/probe_attrs.sh <lab>/out/attack.pcap <attributes>`: count 0 → WORKAROUND or GAP (at most PARTIAL).
+3. `$MRG/scripts/probe_attrs.sh <lab>/out/attack.pcap <attributes>`: count 0 → WORKAROUND or GAP (PARTIAL at best).
 
 Done when both traces passed cyberlab verification and every attribute printed a count.
 
 ## Step 5 — Write the rule
 
-1. `python3 -I $S/suricata_parse.py --file "$WORK/original.rules" [--sid N] --format xml --id <ID> --name <short_name> > rules/<id>.<short_name>.xml`.
-2. Replace each TODO with an `em_` helper or THEN/BEFORE events (`$MRG/references/rule-syntax.md`).
+1. `python3 -I $S/suricata_parse.py --file "$WORK/original.rules" [--sid N] $VARS --format xml --id <ID> --name <short_name> > rules/<id>.<short_name>.xml`.
+2. Replace each `TODO:` with an `em_` helper or THEN/BEFORE events (`$MRG/references/rule-syntax.md`), or remove it and record the divergence (PARTIAL).
 3. Add `Evidence: cyberlab lab capture, check/lab/<id>.<short_name>/` to the header comment.
 4. Check each event's `description` against its `boolean_expression`.
 
@@ -114,15 +114,15 @@ Done when both traces passed cyberlab verification and every attribute printed a
 ```bash
 MMT_IMAGE=<tag> $S/verify_conversion.sh --suricata-rule "$WORK/original.rules" --sid <sid> \
   --rule rules/<id>.<short_name>.xml --id <id> --attack <lab>/out/attack.pcap --benign <lab>/out/benign.pcap \
-  [--var HOME_NET=<v>]... --evidence "$WORK/evidence.txt" [--valgrind]
+  --min-alerts <attack variants in the mission> $VARS --evidence "$WORK/evidence.txt" [--valgrind]
 ```
 
-Expected output: `PASS provenance` ×2, the `mmt-*` checks, `PASS suricata-attack`, `PASS suricata-benign`, `PASS equiv`, then `RESULT PASS` (exit 0).
+Expected output: `PASS provenance` ×2, `PASS todo`, the `mmt-*` checks, `PASS suricata-attack`, `PASS suricata-benign`, `PASS equiv`, then `RESULT PASS` (exit 0).
 
 1. `FAIL provenance` → re-run the cyberlab mission (`run`, `verify`); never edit a pcap, sidecar or `verify.json`.
 2. `FAIL suricata-*` → fix the mission or `--var`, not the conversion.
 3. `FAIL mmt-*` or `FAIL equiv` → fix the rule (`$MRG/references/rule-syntax.md` → *Troubleshooting*).
-4. Exit 1 is an environment error, not an iteration. After 5 failing runs: Step 8, BLOCKED. Run the last iteration with `--valgrind`.
+4. Exit 1 is an environment error, not an iteration. After 5 failing runs: Step 8, BLOCKED. Run the last with `--valgrind`.
 
 ## Step 7 — Integrate into `check/`
 
@@ -130,7 +130,7 @@ Per `$MRG/references/integration-and-pr.md` parts 1–2: `$MRG/scripts/add_check
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/verification.md` → *Report* (status and rule path first, original rule, mapping, checks, MMT vs Suricata counts, Uncertainty, Decision). Print the short version.
+Write `$WORK/report.md` per `references/verification.md` → *Report*. Print the short version.
 
 ## Step 9 — Pull request
 
@@ -142,9 +142,9 @@ A COMPLETE run leaves `rules/<id>.<short_name>.xml`, its `check/` registration, 
 
 ## Edge Cases
 
-- Action other than `alert`, or a GAP the user will not drop → BLOCKED, with the GAP rows.
+- Action other than `alert`, or an undropped GAP → BLOCKED, with the GAP rows.
 - `pcre`, `distance`/`within`, `threshold`, `flowbits` → APPROX, at most PARTIAL.
-- Only Suricata alerts (reassembled stream, split HTTP body) → expected divergence: record it, PARTIAL.
+- Only Suricata alerts (reassembled stream, split HTTP body) → expected divergence, PARTIAL.
 - TLS traffic → MMT sees only `ssl.server_name`; anything inside TLS is a GAP.
 
 ## Self-Improve

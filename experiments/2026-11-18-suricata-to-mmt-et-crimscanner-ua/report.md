@@ -51,6 +51,7 @@ All commands ran on macOS arm64. MMT and Suricata ran only in Linux containers, 
 | DPI declared | `dpi_lookup.py check http.method http.user_agent ip.src ip.dst` | 4/4 OK | PASS |
 | DPI extracted | `probe_attrs.sh <lab>/out/attack.pcap http.method http.user_agent` | 3 / 3 packets (benign: 5 / 5) | PASS |
 | Provenance | `verify_conversion.sh` (gate) | both `lab capture`, sha256 matches, cyberlab `verify.json` entry with the same sha256 and 9 / 8 checks ok, 30 and 52 frames | PASS |
+| No TODO left | `verify_conversion.sh` (static check) | `PASS todo` | PASS |
 | Compile (`-Werror`) + lint + `rule_info` | `verify_conversion.sh` → `test_rule.sh --valgrind` | `230.so` built, no chained comparison | PASS |
 | Runtime | same, under valgrind | exit 0 on both pcaps | PASS |
 | MMT detection | same | 3 alerts on `attack.pcap` (need ≥ 3) | PASS |
@@ -60,9 +61,9 @@ All commands ran on macOS arm64. MMT and Suricata ran only in Linux containers, 
 | Equivalence | same | both ≥ 3 on attack, both 0 on benign | PASS |
 | `check/` registration | `add_check.sh --id 230 --pcap <lab>/out/attack.pcap --name 230.et_crimscanner_ua` | 3 lines for rule 230, other rules unchanged, `make _check.230.et_crimscanner_ua => OK` | PASS |
 | Regression | `regression.sh` before / after | 1 failing of 36 → 1 failing of 37, both `19.SQLI` (pre-existing) | PASS |
-| Sensitivity | the same rule with the `nocase` flag set to 0 | `FAIL mmt-attack 1 alert(s)`, `FAIL equiv`, `RESULT FAIL` | the check catches a wrong conversion |
+| Sensitivity | the same rule with the `nocase` flag set to 0 | with `--min-alerts 3`: `FAIL mmt-attack 1 alert(s)`, `FAIL equiv`, `RESULT FAIL`; re-run with the default `--min-alerts 1` after the review fix: `FAIL equiv … MMT alerted less often than Suricata`, `RESULT FAIL` | the check catches a wrong conversion |
 
-Full output: `evidence.txt`, which has the SHA256 of the original rule, the converted rule and both pcaps, every check line and `RESULT PASS`. It was regenerated on 2026-11-18T13:45Z from this bundle's own files (repo-relative paths, `--valgrind`), after the provenance gate gained the `verify.json` check and the Suricata image was pinned by digest; the alert counts did not change.
+Full output: `evidence.txt`, which has the SHA256 of the original rule, the converted rule and both pcaps, every check line and `RESULT PASS`. It was regenerated at 2026-11-18T14:05:23Z from this bundle's own files (repo-relative paths, `--min-alerts 3 --valgrind`; the command line is the second line of the file) with the final `verify_conversion.sh`: `verify.json` check in the provenance gate, Suricata pinned by digest, hardened MMT container, TODO check, MMT ≥ Suricata in `equiv`. The alert counts did not change.
 
 ## Engines
 
