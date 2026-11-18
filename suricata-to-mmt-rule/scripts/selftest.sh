@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# Host-safe self-test of this skill's scripts: no Docker, no MMT, no Suricata.
+#
+# Usage: selftest.sh [--keep]
+#
+# Runs suricata_parse.py on inline rule fixtures (content modifiers, port lists, |hex|,
+# escaped ';' and '"', pcre -> APPROX, unknown keyword -> GAP, sid/rev in the XML header,
+# parse and usage errors), 'bash -n' on every script, and the verify_conversion.sh usage
+# and provenance-gate cases on throwaway temp files (missing sidecar -> 3, sha256 or trace
+# mismatch -> 2, crafted origin -> 2, decided before any Docker call).
+# Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
+# Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
+set -u
+
+die() { echo "Error: $*" >&2; exit 1; }
+KEEP=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --keep) KEEP=1; shift;;
+    -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
+    *) die "unknown option '$1'. Run '$0 --help' for usage.";;
+  esac
+done
+command -v python3 >/dev/null 2>&1 || die "python3 not found; the parser and these checks need it (stdlib only)."
+S="$(cd "$(dirname "$0")" && pwd)"
+P="$S/suricata_parse.py"
+T="$(mktemp -d "${TMPDIR:-/tmp}/s2m-selftest.XXXXXX")" || die "cannot create a temp dir"
+trap '[ "$KEEP" = 1 ] && echo "kept: $T" || rm -rf "$T"' EXIT
+N=0; FAILED=0
+ok() { N=$((N+1)); printf 'PASS %-22s %s\n' "$1" "$2"; }
+ko() { N=$((N+1)); FAILED=1; printf 'FAIL %-22s %s\n' "$1" "$2"; }
+check() { # name, detail, command...
+  local name="$1" detail="$2"; shift 2
+  if "$@" >/dev/null 2>&1; then ok "$name" "$detail"; else ko "$name" "$detail"; fi
+}
+# jq-like probe: q <json file> <python expression over j>
+# shellcheck disable=SC2329  # called through check()
+q() { python3 -I -c 'import json,sys; j=json.load(open(sys.argv[1]))["rules"][0]; sys.exit(0 if eval(sys.argv[2]) else 1)' "$1" "$2"; }
+parse() { python3 -I "$P" "$@"; }
+# shellcheck disable=SC2329  # called through check()
+rc_is() { local want="$1"; shift; "$@" >/dev/null 2>&1; [ "$?" = "$want" ]; }
+
+# ---------------------------------------------------------------- parser
+# shellcheck disable=SC2016  # literal Suricata variables
+R1='alert http $EXTERNAL_NET any -> $HOME_NET [80,8080,1024:] (msg:"T1 content mods"; flow:established,to_server; http.uri; content:"/ADMIN"; nocase; depth:20; offset:2; http.user_agent; content:"|0d 0a|bad\;ua\"x"; sid:9000001; rev:3; classtype:web-application-attack;)'
+parse "$R1" > "$T/r1.json"; rc=$?
+check parse-ok "exit 0 on a valid rule (rc=$rc)" test "$rc" = 0
+check content-nocase "nocase/depth/offset rows MAPPED" q "$T/r1.json" '[r["verdict"] for r in j["mapping"] if r["keyword"] in ("nocase","depth","offset")]==["MAPPED"]*3'
+check content-mods "content 1 keeps depth 20 offset 2" q "$T/r1.json" 'j["contents"][0]["mods"]=={"nocase":True,"depth":20,"offset":2}'
+check sticky-buffer "content 1 on http.uri, content 2 on http.user_agent" q "$T/r1.json" '[c["buffer"] for c in j["contents"]]==["http.uri","http.user_agent"]'
+check hex-content "|0d 0a| decoded to bytes 0d0a" q "$T/r1.json" 'j["contents"][1]["bytes_hex"].startswith("0d0a626164")'
+check escaped-chars "\\; and \\\" unescaped in content" q "$T/r1.json" 'j["contents"][1]["text"].endswith("bad;ua\"x")'
+check port-list "[80,8080,1024:] -> OR of == and >=" q "$T/r1.json" 'any(r["mmt"]=="((tcp.dest_port == 80)||((tcp.dest_port == 8080)||(tcp.dest_port &gt;= 1024)))" for r in j["mapping"])'
+check vars-assumed "\$HOME_NET/\$EXTERNAL_NET recorded as assumptions" q "$T/r1.json" 'len(j["assumptions"])==2 and all("taken as any" in a for a in j["assumptions"])'
+check status-complete "no APPROX cap, no GAP -> COMPLETE" q "$T/r1.json" 'j["summary"]["status_cap"]=="COMPLETE" and j["summary"]["GAP"]==0'
+
+parse "$R1" --format xml --id 300 --name t1 > "$T/r1.xml"
+check xml-wellformed "draft XML parses" python3 -I -c 'import sys,xml.dom.minidom as m; m.parse(sys.argv[1])' "$T/r1.xml"
+check xml-header "sid 9000001 rev 3 and classtype in the header comment" grep -q 'Suricata sid 9000001 rev 3: T1 content mods' "$T/r1.xml"
+check xml-original "original rule kept in the header comment" grep -q 'Original rule:' "$T/r1.xml"
+check xml-property "property_id 300, description = msg" grep -q 'property_id="300" type_property="ATTACK"' "$T/r1.xml"
+check xml-em-helper "content 1 -> em_ helper with nocase, offset 2, depth 20" grep -q 'em_s2m_300_find( buf, buf ? strlen( buf ) : 0, "/ADMIN", 6, 1, 2, 20, 0 )' "$T/r1.xml"
+check xml-hex-octal "non-printable bytes as octal escapes" grep -q '"\\015\\012bad\\073ua\\042x"' "$T/r1.xml"
+check xml-no-cdata-end "no ]]> inside CDATA" test "$(grep -c ']]>' "$T/r1.xml")" = 1
+
+R2='alert tcp any any -> any !22 (msg:"T2 pcre"; flags:S; dsize:>100; content:"abc"; pcre:"/a.c/i"; sid:9000002; rev:1;)'
+parse "$R2" > "$T/r2.json"
+check pcre-approx "pcre -> APPROX, cap PARTIAL" q "$T/r2.json" '[ (r["verdict"],r["cap"]) for r in j["mapping"] if r["keyword"]=="pcre"]==[("APPROX","PARTIAL")]'
+check status-partial "status_cap PARTIAL" q "$T/r2.json" 'j["summary"]["status_cap"]=="PARTIAL"'
+check port-negation "!22 -> != 22" q "$T/r2.json" 'any(r["mmt"]=="(tcp.dest_port != 22)" for r in j["mapping"])'
+check tcp-flags "flags:S -> tcp.flags == 2" q "$T/r2.json" 'any(r["mmt"]=="(tcp.flags == 2)" for r in j["mapping"])'
+check dsize "dsize:>100 -> tcp.payload_len" q "$T/r2.json" 'any(r["mmt"]=="(tcp.payload_len &gt; 100)" for r in j["mapping"])'
+parse "$R2" --format xml --id 301 > "$T/r2.xml"
+check payload-helper "pkt_data content -> em_ over tcp.p_payload bounded by tcp.payload_len" grep -q '#em_s2m_301_c1(tcp.p_payload, tcp.payload_len)' "$T/r2.xml"
+
+R3='alert http any any -> any any (msg:"T3 legacy+unknown"; content:"/x.php"; http_uri; ja5_mystery:"y"; sid:9000003; rev:1;)'
+parse "$R3" > "$T/r3.json"
+check legacy-modifier "http_uri moves content to http.uri" q "$T/r3.json" 'j["contents"][0]["buffer"]=="http.uri"'
+check unknown-gap "unknown keyword -> GAP, status BLOCKED" q "$T/r3.json" 'any(r["keyword"]=="ja5_mystery" and r["verdict"]=="GAP" for r in j["mapping"]) and j["summary"]["status_cap"]=="BLOCKED"'
+check gap-no-xml "all-GAP rule -> no draft XML, exit 2" rc_is 2 parse 'alert tls any any -> any any (msg:"g"; tls.cert_subject; content:"CN="; sid:9000004; rev:1;)' --format xml --id 302
+check drop-gap "action drop -> GAP" bash -c "python3 -I '$P' 'drop tcp any any -> any any (msg:\"d\"; sid:1;)' | grep -q '\"verdict\": \"GAP\"'"
+
+printf '%s\n' "# comment" "$R1" "$R2" > "$T/set.rules"
+check file-sid "--file + --sid selects one rule" bash -c "python3 -I '$P' --file '$T/set.rules' --sid 9000002 | python3 -I -c 'import json,sys; r=json.load(sys.stdin)[\"rules\"]; sys.exit(0 if len(r)==1 and r[0][\"sid\"]==\"9000002\" else 1)'"
+check parse-error "garbage -> exit 2" rc_is 2 parse 'this is not a rule'
+check parse-error-quote "unterminated quote -> exit 2" rc_is 2 parse 'alert tcp any any -> any any (msg:"x; sid:1;)'
+check usage-noargs "no input -> exit 1" rc_is 1 parse
+check usage-xml-id "--format xml without --id -> exit 1" rc_is 1 parse "$R1" --format xml
+check usage-help "--help -> exit 0" rc_is 0 parse --help
+
+# ---------------------------------------------------------------- scripts
+for f in "$S"/*.sh; do check "bash-n-$(basename "$f" .sh)" "syntax" bash -n "$f"; done
+V="$S/verify_conversion.sh"
+check verify-help "--help -> exit 0" rc_is 0 "$V" --help
+check verify-noargs "no args -> exit 1" rc_is 1 "$V"
+check verify-badopt "unknown option -> exit 1" rc_is 1 "$V" --bogus
+check verify-novalue "flag without value -> exit 1" rc_is 1 "$V" --attack
+
+# provenance gate on throwaway temp files (not evidence): A/B are random bytes
+mkdir -p "$T/g"
+head -c 64 /dev/urandom > "$T/g/attack.pcap"; head -c 64 /dev/urandom > "$T/g/benign.pcap"
+sc() { # $1 pcap, $2 origin, $3 sha override, $4 trace override
+  python3 -I - "$@" <<'PY'
+import hashlib, json, os, sys
+p, origin, sha, trace = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+json.dump({"trace": trace or os.path.basename(p), "origin": origin, "sha256": sha or h, "lab": "selftest",
+           "frames": 0}, open(p[:-5] + ".provenance.json", "w"))
+PY
+}
+printf 'alert tcp any any -> any any (msg:"x"; sid:1; rev:1;)\n' > "$T/g/o.rules"
+printf '<beginning><property property_id="1"/></beginning>\n' > "$T/g/r.xml"
+# shellcheck disable=SC2329  # called through check()
+full() { env -u MMT_IMAGE MRG=/nonexistent PATH="/usr/bin:/bin" "$V" --suricata-rule "$T/g/o.rules" --sid 1 --rule "$T/g/r.xml" --id 1 --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"; }
+# shellcheck disable=SC2329  # called through check()
+gate() { "$V" --gate-only --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"; }
+check gate-missing "no sidecar -> PARTIAL exit 3" rc_is 3 gate
+sc "$T/g/attack.pcap" "lab capture" "" ""; sc "$T/g/benign.pcap" "lab capture" "" ""
+check gate-pass "lab capture + matching sha256 -> exit 0" rc_is 0 gate
+sc "$T/g/attack.pcap" "lab capture" "0000" ""
+check gate-sha "sha256 mismatch -> exit 2 before Docker" rc_is 2 full
+sc "$T/g/attack.pcap" "crafted (synthetic)" "" ""
+check gate-crafted "crafted origin -> exit 2 before Docker" rc_is 2 full
+sc "$T/g/attack.pcap" "lab capture" "" "other.pcap"
+check gate-trace "trace name mismatch -> exit 2" rc_is 2 gate
+sc "$T/g/attack.pcap" "lab capture" "" ""
+gate > "$T/g/gate.out" 2>&1
+check gate-lines "gate prints PASS provenance x2 and RESULT PASS" bash -c "[ \$(grep -c '^PASS provenance' '$T/g/gate.out') = 2 ] && tail -1 '$T/g/gate.out' | grep -qx 'RESULT PASS'"
+check gate-evidence "--evidence writes SHA256 lines and the RESULT" bash -c "'$V' --gate-only --attack '$T/g/attack.pcap' --benign '$T/g/benign.pcap' --evidence '$T/g/ev.txt' >/dev/null && grep -q '^SHA256 ' '$T/g/ev.txt' && grep -qx 'RESULT PASS' '$T/g/ev.txt'"
+
+if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
+echo "RESULT FAIL ($N cases)"; exit 2

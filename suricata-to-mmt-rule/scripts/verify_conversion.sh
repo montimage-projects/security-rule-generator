@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# Verify a Suricata -> mmt-security conversion on one cyberlab attack/benign trace pair.
+#
+# Usage:
+#   verify_conversion.sh --suricata-rule orig.rules --sid SID --rule rules/<id>.<name>.xml --id ID \
+#                        --attack lab/out/attack.pcap --benign lab/out/benign.pcap \
+#                        [--min-alerts N] [--var NAME=VALUE]... [--evidence FILE] [--valgrind] [--gate-only]
+#
+# Checks, one "PASS|FAIL|NOTE <check> <detail>" line each:
+#   provenance  each pcap has <pcap without .pcap>.provenance.json written by cyberlab with
+#               trace = the pcap's basename, sha256 = the pcap's, origin "lab capture".
+#               Missing sidecar -> NOTE, result at most PARTIAL. Crafted origin, sha256 or trace
+#               mismatch, bad JSON -> FAIL, and the script stops here, before any Docker call.
+#   mmt         mmt-rule-generator's test_rule.sh (compile -Werror, generated-C lint, rule_info,
+#               runtime, attack >= N alerts, benign 0) in ${MMT_IMAGE}, or directly when this
+#               already runs in a Linux container with /opt/mmt/dpi.
+#   suricata    the ORIGINAL rule in ${SURICATA_IMAGE:-jasonish/suricata:7.0.17}: rule loaded with
+#               0 failures, attack >= N alerts with this sid, benign 0. The container runs with
+#               --network none --cap-drop ALL --read-only, inputs read-only.
+#   equiv       both engines alert on the attack and both stay silent on the benign trace.
+# Ends with "RESULT PASS|FAIL|PARTIAL". --gate-only stops after the provenance check.
+# Address/port variables: HOME_NET and EXTERNAL_NET default to any (lab traffic is RFC 1918 on
+# both sides); --var NAME=VALUE overrides one (NAME ending in _PORTS -> port group).
+# Env: MMT_IMAGE (required outside a Linux MMT container), SURICATA_IMAGE, MMT_SEC_REPO
+#      (mmt-security checkout, default: git top-level of the cwd), MRG (mmt-rule-generator
+#      skill dir, default: ../mmt-rule-generator next to this skill, then ~/.agents/skills/).
+# Exit: 0 pass, 1 usage/environment error, 2 a check failed, 3 PARTIAL.
+set -u
+
+die() { echo "Error: $*" >&2; exit 1; }
+S="$(cd "$(dirname "$0")" && pwd)"
+SRULE=""; SID=""; RULE=""; ID=""; ATTACK=""; BENIGN=""; MIN=1; EVID=""; GATE_ONLY=0; VG=()
+VARS=("HOME_NET=any" "EXTERNAL_NET=any")
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --suricata-rule|--sid|--rule|--id|--attack|--benign|--min-alerts|--var|--evidence)
+      [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
+      case "$1" in
+        --suricata-rule) SRULE="$2";; --sid) SID="$2";; --rule) RULE="$2";; --id) ID="$2";;
+        --attack) ATTACK="$2";; --benign) BENIGN="$2";; --min-alerts) MIN="$2";;
+        --var) VARS+=("$2");; --evidence) EVID="$2";;
+      esac
+      shift 2;;
+    --valgrind) VG=(--valgrind); shift;;
+    --gate-only) GATE_ONLY=1; shift;;
+    -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
+    *) die "unknown option '$1'. Run '$0 --help' for usage.";;
+  esac
+done
+if [ -z "$ATTACK" ] || [ -z "$BENIGN" ]; then die "missing --attack/--benign. Pass the cyberlab traces, e.g. --attack <lab>/out/attack.pcap --benign <lab>/out/benign.pcap"; fi
+for p in "$ATTACK" "$BENIGN"; do [ -f "$p" ] || die "pcap not found: $p. Run the cyberlab mission first (references/verification.md)."; done
+case "$MIN" in ''|*[!0-9]*|0) die "--min-alerts must be a positive integer, got '$MIN'";; esac
+if [ "$GATE_ONLY" = 0 ]; then
+  [ -f "$SRULE" ] || die "missing or unreadable --suricata-rule '${SRULE}'. Save the original Suricata rule to a file and pass it."
+  case "$SID" in ''|*[!0-9]*) die "--sid must be the numeric sid of the original rule, got '${SID}'";; esac
+  grep -Eq "sid:[[:space:]]*${SID}[[:space:]]*;" "$SRULE" || die "sid:${SID}; not found in $SRULE. Pass the sid written in the Suricata rule."
+  [ -f "$RULE" ] || die "missing or unreadable --rule '${RULE}'. Pass the converted rules/<id>.<name>.xml."
+  case "$ID" in ''|*[!0-9]*) die "--id must be the numeric property_id of the converted rule, got '${ID}'";; esac
+fi
+for v in ${VARS[@]+"${VARS[@]}"}; do
+  case "$v" in [A-Za-z_]*=*) ;; *) die "--var needs NAME=VALUE, got '$v'";; esac
+done
+command -v python3 >/dev/null 2>&1 || die "python3 not found; it reads the provenance and eve.json (stdlib only)."
+
+OUT=""; FAILED=0; PARTIAL=0
+LOG="$(mktemp "${TMPDIR:-/tmp}/verify-conversion.XXXXXX")" || die "cannot create a temp file"
+trap 'rm -f "$LOG"; [ -n "$OUT" ] && rm -rf "$OUT"' EXIT
+say() { printf '%s\n' "$*" | tee -a "$LOG"; }
+finish() {
+  if [ "$FAILED" != 0 ]; then say "RESULT FAIL"; rc=2
+  elif [ "$PARTIAL" != 0 ]; then say "RESULT PARTIAL"; rc=3
+  else say "RESULT PASS"; rc=0; fi
+  if [ -n "$EVID" ]; then
+    { echo "# verify_conversion.sh evidence, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      for f in "$SRULE" "$RULE" "$ATTACK" "$BENIGN"; do
+        [ -n "$f" ] && [ -f "$f" ] && echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$f") $f"
+      done
+      cat "$LOG"; } > "$EVID" || die "cannot write evidence file $EVID"
+  fi
+  exit "$rc"
+}
+
+# (a) provenance gate -- decided before any Docker call
+prov() {
+  python3 -I - "$1" <<'PY'
+import hashlib, json, os, sys
+p = sys.argv[1]; name = os.path.basename(p)
+side = (p[:-5] if p.endswith(".pcap") else p) + ".provenance.json"
+if not os.path.isfile(side):
+    print(f"NOTE provenance {name}: no {os.path.basename(side)}: origin unknown, result at most PARTIAL; get the trace from cyberlab")
+    sys.exit(3)
+try:
+    d = json.load(open(side))
+except Exception as e:
+    print(f"FAIL provenance {name}: {os.path.basename(side)} is not valid JSON ({e})"); sys.exit(2)
+h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+if d.get("trace") != name:
+    print(f"FAIL provenance {name}: sidecar trace is {d.get('trace')!r}, not {name!r}"); sys.exit(2)
+if d.get("sha256") != h:
+    print(f"FAIL provenance {name}: sha256 {h[:12]} differs from the sidecar's {str(d.get('sha256'))[:12]} (pcap changed after capture)"); sys.exit(2)
+if d.get("origin") != "lab capture":
+    print(f"FAIL provenance {name}: origin {d.get('origin')!r}; this skill needs a cyberlab lab capture, never a crafted trace"); sys.exit(2)
+print(f"PASS provenance {name}: lab capture, sha256 {h[:12]} matches, lab {d.get('lab', '?')}, {d.get('frames', '?')} frames, created {d.get('created_at', '?')}")
+PY
+}
+for p in "$ATTACK" "$BENIGN"; do
+  line="$(prov "$p")"; prc=$?
+  [ -n "$line" ] || die "python3 failed while reading the provenance of $p"
+  say "$line"
+  case "$prc" in 0) ;; 3) PARTIAL=1;; *) FAILED=1;; esac
+done
+[ "$FAILED" != 0 ] && finish
+[ "$GATE_ONLY" = 1 ] && finish
+
+# resolve mmt-rule-generator
+if [ -z "${MRG:-}" ]; then
+  for d in "$S/../../mmt-rule-generator" "$HOME/.agents/skills/mmt-rule-generator"; do
+    [ -f "$d/scripts/test_rule.sh" ] && { MRG="$(cd "$d" && pwd)"; break; }
+  done
+fi
+[ -f "${MRG:-/nonexistent}/scripts/test_rule.sh" ] || die "mmt-rule-generator not found. Set MRG=<its skill dir> or run 'asm deps acquire github:luongnv89/mmt-security-rule-generator-skill:mmt-rule-generator'."
+REPO="${MMT_SEC_REPO:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+[ -f "$REPO/src/main_gen_plugin.c" ] || die "$REPO is not an mmt-security checkout. cd into it or set MMT_SEC_REPO."
+abs() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+A_ABS="$(abs "$ATTACK")"; B_ABS="$(abs "$BENIGN")"; RULE_ABS="$(abs "$RULE")"; SRULE_ABS="$(abs "$SRULE")"
+REPO="$(cd "$REPO" && pwd)"; MRG="$(cd "$MRG" && pwd)"
+
+# (b) mmt-security
+INSIDE=0; [ "$(uname -s)" = Linux ] && [ -d /opt/mmt/dpi ] && INSIDE=1
+if [ "$INSIDE" = 1 ] && [ -z "${MMT_IMAGE:-}" ]; then
+  say "NOTE mmt       running test_rule.sh directly (Linux, /opt/mmt/dpi present)"
+  MOUT="$(MMT_SEC_REPO="$REPO" bash "$MRG/scripts/test_rule.sh" --rule "$RULE_ABS" --id "$ID" --attack "$A_ABS" --benign "$B_ABS" --min-alerts "$MIN" ${VG[@]+"${VG[@]}"} 2>&1)"; mrc=$?
+else
+  [ -n "${MMT_IMAGE:-}" ] || die "MMT_IMAGE is not set. Build an image FROM mmt/mmt-security:<tag> with python3 libxml2-utils valgrind tshark (references/verification.md) and export MMT_IMAGE=<its tag>."
+  command -v docker >/dev/null 2>&1 || die "docker not found; MMT and Suricata run only in Linux containers."
+  docker image inspect "$MMT_IMAGE" >/dev/null 2>&1 || die "image $MMT_IMAGE not found locally. Build it (references/verification.md) or fix MMT_IMAGE."
+  MOUNTS=(-v "$REPO:$REPO:ro" -v "$MRG:$MRG:ro" -v "$RULE_ABS:$RULE_ABS:ro" -v "$A_ABS:$A_ABS:ro" -v "$B_ABS:$B_ABS:ro")
+  say "INFO mmt       image $MMT_IMAGE ($(docker image inspect --format '{{.Id}}' "$MMT_IMAGE" | cut -c1-19))"
+  MOUT="$(docker run --rm --network none "${MOUNTS[@]}" -e MMT_SEC_REPO="$REPO" -w "$REPO" "$MMT_IMAGE" \
+          bash "$MRG/scripts/test_rule.sh" --rule "$RULE_ABS" --id "$ID" --attack "$A_ABS" --benign "$B_ABS" --min-alerts "$MIN" ${VG[@]+"${VG[@]}"} 2>&1)"; mrc=$?
+fi
+printf '%s\n' "$MOUT" | grep -E '^(PASS|FAIL|NOTE|RESULT)' | sed -E 's/^RESULT +/INFO mmt-result /; s/^(PASS|FAIL|NOTE) +/\1 mmt-/' | tee -a "$LOG"
+case "$mrc" in
+  0) ;; 2) FAILED=1;;
+  *) printf '%s\n' "$MOUT" | tail -5 >&2; die "test_rule.sh could not run (exit $mrc, output above). Fix the MMT image or checkout and re-run.";;
+esac
+MMT_A="$(printf '%s\n' "$MOUT" | sed -n 's/^PASS attack .*: \([0-9]*\) alert.*/\1/p;s/^FAIL attack .*: \([0-9]*\) alert.*/\1/p' | head -1)"
+MMT_B="$(printf '%s\n' "$MOUT" | sed -n 's/^PASS benign .*: \([0-9]*\) alert.*/\1/p;s/^FAIL benign .*: \([0-9]*\) false-positive.*/\1/p' | head -1)"
+
+# (c) Suricata, original rule
+SIMG="${SURICATA_IMAGE:-jasonish/suricata:7.0.17}"
+command -v docker >/dev/null 2>&1 || die "docker not found; Suricata runs only in a container."
+docker image inspect "$SIMG" >/dev/null 2>&1 || die "image $SIMG not found locally. Run 'docker pull $SIMG' or set SURICATA_IMAGE."
+SUID="$(docker run --rm --network none --entrypoint id "$SIMG" -u suricata 2>/dev/null)" || SUID=0
+SETS=()
+for v in ${VARS[@]+"${VARS[@]}"}; do
+  case "${v%%=*}" in *_PORTS) SETS+=(--set "vars.port-groups.$v");; *) SETS+=(--set "vars.address-groups.$v");; esac
+  say "NOTE suricata  variable ${v} (assumption, also recorded in the report)"
+done
+say "INFO suricata  image $SIMG ($(docker image inspect --format '{{.Id}}' "$SIMG" | cut -c1-19))"
+OUT="$(mktemp -d "${TMPDIR:-/tmp}/verify-suricata.XXXXXX")" || die "cannot create a temp dir"
+suri() { # $1 role, $2 pcap -> echo alert count, or "LOADFAIL"
+  local d="$OUT/$1"; mkdir -p "$d"; chmod 777 "$d"
+  docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --user "$SUID:$SUID" \
+    --tmpfs /tmp --tmpfs /var/run/suricata --tmpfs /var/log/suricata --tmpfs /var/lib/suricata \
+    -v "$SRULE_ABS:/rules/orig.rules:ro" -v "$2:/in/trace.pcap:ro" -v "$d:/out" --entrypoint suricata "$SIMG" \
+    -r /in/trace.pcap -S /rules/orig.rules -k none -l /out --init-errors-fatal ${SETS[@]+"${SETS[@]}"} >"$d/stdout.log" 2>&1 || { echo LOADFAIL; return; }
+  grep -Eq '[1-9][0-9]* rules successfully loaded, 0 rules failed' "$d/suricata.log" 2>/dev/null || { echo LOADFAIL; return; }
+  python3 -I - "$d/eve.json" "$SID" <<'PY'
+import json, sys
+n = 0
+for line in open(sys.argv[1]):
+    try:
+        e = json.loads(line)
+    except ValueError:
+        continue
+    if e.get("event_type") == "alert" and str(e.get("alert", {}).get("signature_id")) == sys.argv[2]:
+        n += 1
+print(n)
+PY
+}
+SUR_A="$(suri attack "$A_ABS")"; SUR_B="$(suri benign "$B_ABS")"
+for role in attack benign; do
+  if [ "$role" = attack ]; then n="$SUR_A"; p="$ATTACK"; else n="$SUR_B"; p="$BENIGN"; fi
+  if [ "$n" = LOADFAIL ] || [ -z "$n" ]; then
+    say "FAIL suricata-load $(basename "$p"): the rule did not load or Suricata failed; see the log below"
+    tail -5 "$OUT/$role/stdout.log" "$OUT/$role/suricata.log" 2>/dev/null | sed 's/^/     /' | tee -a "$LOG"
+    FAILED=1; continue
+  fi
+  if [ "$role" = attack ]; then
+    if [ "$n" -ge "$MIN" ]; then say "PASS suricata-attack $(basename "$p"): $n alert(s) for sid $SID (need >= $MIN)"
+    else say "FAIL suricata-attack $(basename "$p"): $n alert(s) for sid $SID (need >= $MIN)"; FAILED=1; fi
+  else
+    if [ "$n" -eq 0 ]; then say "PASS suricata-benign $(basename "$p"): 0 alerts for sid $SID"
+    else say "FAIL suricata-benign $(basename "$p"): $n alert(s) for sid $SID"; FAILED=1; fi
+  fi
+done
+
+# (d) differential equivalence
+num() { case "$1" in ''|*[!0-9]*) echo -1;; *) echo "$1";; esac; }
+ma="$(num "$MMT_A")"; mb="$(num "$MMT_B")"; sa="$(num "$SUR_A")"; sb="$(num "$SUR_B")"
+if [ "$ma" -ge "$MIN" ] && [ "$sa" -ge "$MIN" ] && [ "$mb" -eq 0 ] && [ "$sb" -eq 0 ]; then
+  say "PASS equiv     attack: mmt $ma / suricata $sa alerts; benign: mmt $mb / suricata $sb"
+else
+  say "FAIL equiv     attack: mmt $ma / suricata $sa alerts; benign: mmt $mb / suricata $sb (-1 = not measured)"; FAILED=1
+fi
+[ "$ma" != "$sa" ] && [ "$ma" -ge 0 ] && say "NOTE equiv     counts differ: MMT alerts per packet, Suricata per HTTP transaction/stream"
+finish
