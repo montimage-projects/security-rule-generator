@@ -6,7 +6,7 @@ This is the end-to-end test of the `snort-to-mmt-rule` skill v1.0.0 (issue #11).
 
 ## Original rule
 
-Snort 3 Community Ruleset (`snort3-community-rules.tar.gz`, sha256 `6d098851c9df4e8e…`, downloaded 2026-11-18 from snort.org; `snort3-community.rules` line 3484). Copied verbatim in `rules/42886.snort.rules`. The ruleset is GPLv2; the rule is kept here as test data with this attribution.
+Snort 3 Community Ruleset (`snort3-community-rules.tar.gz`, sha256 `6d098851c9df4e8e…`, downloaded 2026-11-18 from snort.org; `snort3-community.rules` line 3484). Copied verbatim in `rules/42886.snort.rules`. The ruleset is GPL v2: the rule, its conversion `rules/230.mal_httpbrowser_ua.xml` and the sensitivity mutants stay under GPL v2 (see `rules/NOTICE.md`, licence text in `rules/LICENSE-GPL-2.0.txt`); the rest of the repository is Apache-2.0.
 
 ```
 alert http ( msg:"MALWARE-CNC HttpBrowser User-Agent outbound communication attmept"; flow:to_server,established; http_header:field user-agent; content:"HttpBrowser/1.0",fast_pattern,nocase; metadata:impact_flag red,ruleset community; service:http; classtype:trojan-activity; gid:1; sid:42886; rev:4; )
@@ -111,9 +111,9 @@ MMT_IMAGE=mmt-rulegen-dev:local MMT_SEC_REPO=<mmt-security clone> snort-to-mmt-r
 - **Per packet vs stream.** MMT matches per packet, Snort on reassembled, normalised HTTP. A User-Agent header split across TCP segments would alert in Snort only; the lab's requests were each sent in one segment.
 - **Service vs ports.** Snort restricts a service rule to flows its wizard identifies as HTTP; the converted rule relies on MMT-DPI classifying HTTP (any port). Both saw the lab's port-80 traffic as HTTP.
 - **Victim.** A static nginx stub; the traces show the client requests, not real HttpBrowser C2 traffic.
-- **Licence.** The original rule (GPLv2, Snort 3 Community Ruleset) and its converted form are kept as test data; review whether that suits the repository before reuse.
+- **Licence.** The original rule, its conversion and the mutants are GPL v2 (Snort 3 Community Ruleset), kept as test data with `rules/NOTICE.md` and the licence text; keep both with them if you copy them elsewhere.
 - PR step skipped: `PR: no` (this bundle is the issue's evidence, not an mmt-security PR).
 
 ## Decision
 
-No approval needed for the rule itself. Decide whether GPLv2 community rules may be kept in this repository as test data. Before relying on the skill for harder rules, run the eval prompts (`evals/evals.json`, especially D-snort2-input and E-gap-blocked) with a fresh agent.
+No approval needed (keeping the GPL v2 rule as test data was approved by the maintainer on 2026-11-18). Before relying on the skill for harder rules, run the eval prompts (`evals/evals.json`, especially D-snort2-input and E-gap-blocked) with a fresh agent.

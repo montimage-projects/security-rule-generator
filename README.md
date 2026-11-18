@@ -83,4 +83,7 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 All five skills are Apache-2.0 (`mmt-rule-generator/LICENSE`, `snort-rule-generator/LICENSE`, `suricata-rule-generator/LICENSE`, `suricata-to-mmt-rule/LICENSE`, `snort-to-mmt-rule/LICENSE`).
 
-Third-party rules used as test data keep their own licence: `experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/` holds an Emerging Threats Open rule (BSD) and its mmt-security conversion, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-ET-Open-BSD.txt`. `experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/42886.snort.rules` is a Snort 3 Community Ruleset rule (GPLv2), kept as test data with attribution.
+Third-party rules used as test data keep their own licence:
+
+- `experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/` holds an Emerging Threats Open rule (BSD) and its mmt-security conversion, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-ET-Open-BSD.txt`.
+- `experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/` holds a Snort 3 Community Ruleset rule (GPL v2), its mmt-security conversion and the sensitivity mutants derived from it, all GPL v2, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-GPL-2.0.txt`.
