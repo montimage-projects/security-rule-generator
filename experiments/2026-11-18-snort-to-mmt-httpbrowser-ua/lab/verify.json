@@ -1,0 +1,102 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "42 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 4 frame(s), expected 4..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'lower(http.user_agent) contains \"httpbrowser/1.0\"' matches 4 frame(s), expected 4..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"HttpBrowser/1.0\" && http.request.method == \"GET\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"httpbrowser/1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"HTTPBROWSER/1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.user_agent contains \"HttpBrowser/1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response' matches 4 frame(s), expected 4..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 8 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 42,
+  "linktype": "ether",
+  "duration": "0.604441 seconds",
+  "sha256": "ab99cced57abb4b65808f10c33c4a0f6c1b28f5b824bd177f54212f01da94eb3"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "72 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 7 frame(s), expected 7..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'lower(http.user_agent) contains \"httpbrowser/1.0\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.line contains \"X-Client: HttpBrowser/1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"HttpBrowser/1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.file_data contains \"HttpBrowser/1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"HttpBrowser/1.1\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"HttpBrowser 1.0\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 7 frame(s), expected 7..\u221e"
+   }
+  ],
+  "frames": 72,
+  "linktype": "ether",
+  "duration": "1.214198 second",
+  "sha256": "b66281f7a620963ca8128ee3dce31c975c113de748f98bfd56e0f5885e112ec9"
+ }
+}

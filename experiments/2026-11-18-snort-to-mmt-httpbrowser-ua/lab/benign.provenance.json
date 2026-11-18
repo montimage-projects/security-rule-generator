@@ -1,0 +1,2 @@
+{"trace": "benign.pcap", "origin": "lab capture", "generator": "230.mal_httpbrowser_ua mode benign", "lab": "230.mal_httpbrowser_ua",
+ "created_at": "2026-11-18T13:54:14Z", "frames": 72, "sha256": "b66281f7a620963ca8128ee3dce31c975c113de748f98bfd56e0f5885e112ec9", "project": "cyberlab-230-mal-httpbrowser-ua", "generator_exit": 0, "dropped": 0, "images": ["cyberlab/tools:local@sha256:b7342aefa7b5", "nginx:1.27-alpine@sha256:65645c7bb6a0", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

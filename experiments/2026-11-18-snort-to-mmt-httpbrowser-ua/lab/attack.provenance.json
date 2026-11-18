@@ -1,0 +1,2 @@
+{"trace": "attack.pcap", "origin": "lab capture", "generator": "230.mal_httpbrowser_ua mode attack", "lab": "230.mal_httpbrowser_ua",
+ "created_at": "2026-11-18T13:54:02Z", "frames": 42, "sha256": "ab99cced57abb4b65808f10c33c4a0f6c1b28f5b824bd177f54212f01da94eb3", "project": "cyberlab-230-mal-httpbrowser-ua", "generator_exit": 0, "dropped": 0, "images": ["cyberlab/tools:local@sha256:b7342aefa7b5", "nginx:1.27-alpine@sha256:65645c7bb6a0", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

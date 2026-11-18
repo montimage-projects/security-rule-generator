@@ -1,0 +1,8 @@
+# Normal traffic and near misses to the same server: the rule must stay silent on it.
+{"name": "home", "method": "GET", "path": "/", "headers": {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0"}}
+{"name": "curl", "method": "GET", "path": "/static/app.js", "headers": {"User-Agent": "curl/8.5.0"}}
+{"name": "other-header", "method": "GET", "path": "/status", "headers": {"User-Agent": "curl/8.5.0", "X-Client": "HttpBrowser/1.0"}}
+{"name": "in-uri", "method": "GET", "path": "/download/HttpBrowser/1.0/readme.txt", "headers": {"User-Agent": "Wget/1.21.4"}}
+{"name": "in-body", "method": "POST", "path": "/api/notes", "headers": {"User-Agent": "python-requests/2.32.3", "Content-Type": "text/plain"}, "body": "seen agent HttpBrowser/1.0 in logs"}
+{"name": "ua-next-version", "method": "GET", "path": "/about", "headers": {"User-Agent": "HttpBrowser/1.1"}}
+{"name": "ua-no-slash", "method": "GET", "path": "/docs", "headers": {"User-Agent": "HttpBrowser 1.0"}}

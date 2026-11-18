@@ -1,0 +1,26 @@
+# verify_conversion.sh evidence, 2026-11-18T14:14:39Z
+# command: verify_conversion.sh --snort-rule experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/42886.snort.rules --sid 42886 --rule experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/sensitivity/230.nocase_off.xml --id 230 --attack experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/lab/attack.pcap --benign experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/lab/benign.pcap --evidence experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/sensitivity/nocase_off.evidence.txt
+SHA256 77d283c28c0359d2df94af525ccb1482f05421935d83ea17950ab152cf8b6d2d experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/42886.snort.rules
+SHA256 3c1e8247bf752534020330d145852e6da530924e0fb7c7e1cb39f753f9a045fc experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/sensitivity/230.nocase_off.xml
+SHA256 ab99cced57abb4b65808f10c33c4a0f6c1b28f5b824bd177f54212f01da94eb3 experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/lab/attack.pcap
+SHA256 b66281f7a620963ca8128ee3dce31c975c113de748f98bfd56e0f5885e112ec9 experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/lab/benign.pcap
+PASS provenance attack.pcap: lab capture, sha256 ab99cced57ab matches, cyberlab verify 10 check(s) ok, lab 230.mal_httpbrowser_ua, 42 frames, created 2026-11-18T13:54:02Z
+PASS provenance benign.pcap: lab capture, sha256 b66281f7a620 matches, cyberlab verify 11 check(s) ok, lab 230.mal_httpbrowser_ua, 72 frames, created 2026-11-18T13:54:14Z
+PASS todo      230.nocase_off.xml: no TODO marker left
+INFO mmt       image mmt-rulegen-dev:local (sha256:51c2f352cfe2)
+PASS mmt-compile   230.so built with -Werror
+PASS mmt-lint      generated C has no chained comparisons
+PASS mmt-info      variables       : http.user_agent (153.7), ip.dst (178.14), ip.src (178.13)
+PASS mmt-runtime   attack.pcap exit=0
+PASS mmt-attack    attack.pcap: 2 alert(s) for rule 230 (need >= 1)
+PASS mmt-runtime   benign.pcap exit=0
+PASS mmt-benign    benign.pcap: 0 alerts
+INFO mmt-result PASS
+INFO snort     image snort-rule-generator/snort:3.7.3.0 e0064683beca 3.7.3.0
+PASS snort-lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS snort-runtime attack.pcap: exit 0, 42 packets analyzed
+PASS snort-runtime benign.pcap: exit 0, 72 packets analyzed
+PASS snort-attack attack.pcap: 4 alert(s) for sid 1:42886 (need >= 1)
+PASS snort-benign benign.pcap: 0 alerts for sid 1:42886
+FAIL equiv     attack: mmt 2 / snort 4 alerts; benign: mmt 0 / snort 0 (-1 = not measured): MMT alerted less often than Snort: a match Snort made was missed
+RESULT FAIL
