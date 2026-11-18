@@ -1,0 +1,21 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {"filter": "http.request.method == \"GET\"", "min": 3},
+      {"filter": "lower(http.user_agent) contains \"crimscanner/\"", "min": 3},
+      {"filter": "http.user_agent contains \"crimscanner/1.0\"", "min": 1},
+      {"filter": "http.user_agent contains \"CrimScanner/2.1\"", "min": 1},
+      {"filter": "http.user_agent contains \"CRIMSCANNER/0.9\"", "min": 1},
+      {"filter": "http.response", "min": 3},
+      {"filter": "http", "min": 1, "endpoints": 2}
+    ],
+    "benign.pcap": [
+      {"filter": "http.request", "min": 5},
+      {"filter": "http", "min": 1, "endpoints": 2},
+      {"filter": "http.request.method == \"GET\" && lower(http.user_agent) contains \"crimscanner/\"", "max": 0},
+      {"filter": "http.request.method == \"POST\" && http.user_agent contains \"crimscanner/\"", "min": 1},
+      {"filter": "http.user_agent contains \"crimscanner-docs\"", "min": 1},
+      {"filter": "http.response.code == 200", "min": 5}
+    ]
+  }
+}

@@ -6,7 +6,7 @@ This is the end-to-end test of the `suricata-to-mmt-rule` skill v1.0.0 (issue #1
 
 ## Original rule
 
-ET Open ruleset in `ids-compare/suricata:7.0.17-etopen` (`/var/lib/suricata/rules/suricata.rules`, line 58677; `BUILD_INFO` 53581, 2026-11-18T09:18:35Z), copied verbatim:
+ET Open ruleset in `ids-compare/suricata:7.0.17-etopen` (`/var/lib/suricata/rules/suricata.rules`, line 58677; `BUILD_INFO` 53581, 2026-11-18T09:18:35Z), copied verbatim (also in `rules/2010954.suricata.rules`):
 
 ```
 alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"ET SCAN crimscanner User-Agent detected"; flow:established,to_server; http.method; content:"GET"; http.user_agent; content:"crimscanner/"; nocase; classtype:network-scan; sid:2010954; rev:6; metadata:created_at 2010_07_30, confidence High, signature_severity Informational, tag Description_Generated_By_Proofpoint_Nexus, updated_at 2020_05_04;)
@@ -24,7 +24,7 @@ The XML was produced by `suricata_parse.py --format xml --id 230 --name et_crims
 
 ## Mapping
 
-`python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file 2010954.rules` → 15 MAPPED, 3 APPROX, 0 GAP, `status_cap` COMPLETE.
+`python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file rules/2010954.suricata.rules` → 15 MAPPED, 3 APPROX, 0 GAP, `status_cap` COMPLETE.
 
 | Keyword | Value | Verdict | mmt-security | Cap |
 |---|---|---|---|---|
@@ -50,19 +50,19 @@ All commands ran on macOS arm64. MMT and Suricata ran only in Linux containers, 
 |---|---|---|---|
 | DPI declared | `dpi_lookup.py check http.method http.user_agent ip.src ip.dst` | 4/4 OK | PASS |
 | DPI extracted | `probe_attrs.sh <lab>/out/attack.pcap http.method http.user_agent` | 3 / 3 packets (benign: 5 / 5) | PASS |
-| Provenance | `verify_conversion.sh` (gate) | both `lab capture`, sha256 matches, 30 and 52 frames | PASS |
+| Provenance | `verify_conversion.sh` (gate) | both `lab capture`, sha256 matches, cyberlab `verify.json` entry with the same sha256 and 9 / 8 checks ok, 30 and 52 frames | PASS |
 | Compile (`-Werror`) + lint + `rule_info` | `verify_conversion.sh` → `test_rule.sh --valgrind` | `230.so` built, no chained comparison | PASS |
 | Runtime | same, under valgrind | exit 0 on both pcaps | PASS |
 | MMT detection | same | 3 alerts on `attack.pcap` (need ≥ 3) | PASS |
 | MMT false positives | same | 0 on `benign.pcap` | PASS |
-| Suricata detection (original rule) | same, `jasonish/suricata:7.0.17`, hardened container | 3 alerts sid 2010954; rule loaded, 0 failed | PASS |
+| Suricata detection (original rule) | same, `jasonish/suricata:7.0.17@sha256:6f915ca6…` (pinned), hardened container | 3 alerts sid 2010954; rule loaded, 0 failed | PASS |
 | Suricata false positives | same | 0 | PASS |
 | Equivalence | same | both ≥ 3 on attack, both 0 on benign | PASS |
 | `check/` registration | `add_check.sh --id 230 --pcap <lab>/out/attack.pcap --name 230.et_crimscanner_ua` | 3 lines for rule 230, other rules unchanged, `make _check.230.et_crimscanner_ua => OK` | PASS |
 | Regression | `regression.sh` before / after | 1 failing of 36 → 1 failing of 37, both `19.SQLI` (pre-existing) | PASS |
 | Sensitivity | the same rule with the `nocase` flag set to 0 | `FAIL mmt-attack 1 alert(s)`, `FAIL equiv`, `RESULT FAIL` | the check catches a wrong conversion |
 
-Full output: `evidence.txt`, which has the SHA256 of the original rule, the converted rule and both pcaps, every check line and `RESULT PASS`.
+Full output: `evidence.txt`, which has the SHA256 of the original rule, the converted rule and both pcaps, every check line and `RESULT PASS`. It was regenerated on 2026-11-18T13:45Z from this bundle's own files (repo-relative paths, `--valgrind`), after the provenance gate gained the `verify.json` check and the Suricata image was pinned by digest; the alert counts did not change.
 
 ## Engines
 
@@ -73,7 +73,7 @@ Full output: `evidence.txt`, which has the SHA256 of the original rule, the conv
 
 ## Provenance
 
-Both traces are cyberlab **lab captures**, copied unmodified with their sidecars into `lab/`. Lab `check/lab/230.et_crimscanner_ua/`, template `http-payloads`, project `cyberlab-230-et-crimscanner-ua`, cyberlab commit `4777d6a`. Images: `cyberlab/tools:local@sha256:b7342aefa7b5`, `nginx:1.27-alpine@sha256:65645c7bb6a0`, `python:3.12-slim@sha256:5e2bdb1b0d54`.
+Both traces are cyberlab **lab captures**, copied unmodified with their sidecars and cyberlab's `verify.json` into `lab/`. Lab `check/lab/230.et_crimscanner_ua/`, template `http-payloads`, project `cyberlab-230-et-crimscanner-ua`, cyberlab commit `4777d6a`. Images: `cyberlab/tools:local@sha256:b7342aefa7b5`, `nginx:1.27-alpine@sha256:65645c7bb6a0`, `python:3.12-slim@sha256:5e2bdb1b0d54`.
 
 | Trace | Frames | sha256 | cyberlab verify |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Both traces are cyberlab **lab captures**, copied unmodified with their sidecars
 
 `cyberlab check` printed `RESULT PASS isolation policy`. After the runs, `cyberlab status` reported `no cyberlab lab resources`, and the asm lease (`suricata-to-mmt-rule-20261118-135040`) was released with no errors.
 
-Mission inputs, for reproduction. They live in the lab directory and are not part of this bundle.
+Mission inputs, for reproduction, copied from the lab directory into `lab/mission/` (`mission.md`, `expect.json`, `payloads/`):
 - `payloads/attack.jsonl`: `{"method": "GET", "path": "/", "headers": {"User-Agent": "crimscanner/1.0"}}`, the same for `/admin/` with `CrimScanner/2.1 (+scan)`, and for `/index.php?id=1` with `Mozilla/5.0 (compatible; CRIMSCANNER/0.9)`.
 - `payloads/benign.jsonl`: GET `/` with Firefox, GET `/static/app.js` with `curl/8.5.0`, POST `/api` with `crimscanner/1.0`, GET `/docs` with `crimscanner-docs`, GET `/about` with `notcrimscanner`.
 - `expect.json`:
@@ -92,17 +92,17 @@ Mission inputs, for reproduction. They live in the lab directory and are not par
 ## Reproduce
 
 ```bash
+E=experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua   # from this repo's root
 # 1. parse and draft (host, stdlib only)
-python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file 2010954.rules
-python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file 2010954.rules --format xml --id 230 --name et_crimscanner_ua > rules/230.et_crimscanner_ua.xml
+python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file $E/rules/2010954.suricata.rules
+python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file $E/rules/2010954.suricata.rules --format xml --id 230 --name et_crimscanner_ua > /tmp/230.draft.xml
 # 2. traces (cyberlab acquired with asm deps acquire; CL=<its scripts dir>)
 $CL/cyberlab new <mmt-security>/check/lab/230.et_crimscanner_ua --from http-payloads   # then mission.md, expect.json, payloads as above
 $CL/cyberlab check <lab> && $CL/cyberlab run <lab> attack && $CL/cyberlab run <lab> benign && $CL/cyberlab verify <lab>
-# 3. verify, from the mmt-security clone (tools built in the image)
-MMT_IMAGE=mmt-rulegen-dev:local suricata-to-mmt-rule/scripts/verify_conversion.sh --suricata-rule 2010954.rules --sid 2010954 \
-  --rule experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/230.et_crimscanner_ua.xml --id 230 \
-  --attack experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/lab/attack.pcap \
-  --benign experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/lab/benign.pcap --min-alerts 3 --valgrind --evidence evidence.txt
+# 3. verify, from this repo's root (mmt-security tools built in the clone inside the image)
+MMT_IMAGE=mmt-rulegen-dev:local MMT_SEC_REPO=<mmt-security clone> suricata-to-mmt-rule/scripts/verify_conversion.sh --suricata-rule $E/rules/2010954.suricata.rules --sid 2010954 \
+  --rule $E/rules/230.et_crimscanner_ua.xml --id 230 --attack $E/lab/attack.pcap --benign $E/lab/benign.pcap \
+  --min-alerts 3 --valgrind --evidence $E/evidence.txt
 ```
 
 ## Limits and assumptions

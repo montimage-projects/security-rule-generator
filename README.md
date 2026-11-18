@@ -1,9 +1,10 @@
-# mmt-security and Snort rule generator skills
+# mmt-security, Snort and Suricata rule skills
 
-Two agent skills that share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill:
+Three agent skills that share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill:
 
 - **`/mmt-rule-generator`** (v1.6.0) — mmt-security XML rules (below).
 - **`/snort-rule-generator`** (v1.0.0) — Snort 3 rules. Snort 3.7.3.0 runs only in a pinned, hardened Docker container; every rule is linted (`snort -T`, exact rule count), replayed on cyberlab attack and benign traces whose provenance (sha256) and cyberlab verify result are checked, and registered in the rules repo's `tests/` suite with an evidence dir (`summary.txt`, alerts, logs). `scripts/selftest.sh` proves the harness fails each bad case. Docs: `snort-rule-generator/docs/README.md`.
+- **`/suricata-to-mmt-rule`** (v1.0.0) — converts a Suricata rule into an mmt-security XML rule. `suricata_parse.py` grades every keyword MAPPED, APPROX or GAP and drafts the XML; `verify_conversion.sh` checks the cyberlab provenance (sidecar sha256 and a passing `verify.json` entry), then replays the attack and benign traces through the converted rule in mmt-security and the original rule in a pinned, hardened Suricata 7.0.17 container, and passes only when both engines alert on the attack and stay silent on the benign trace. Docs: `suricata-to-mmt-rule/docs/README.md`.
 
 `/mmt-rule-generator` turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through the [cyberlab](https://github.com/montimage-projects/cyberlab) skill), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
 
@@ -25,6 +26,9 @@ This repository holds the skills plus everything used to test them: eval prompts
 | `snort-rule-generator/scripts/` | `snort.sh` (the only Docker entry point: image, info, lint, replay, count, probe, buffers, module, next-sid), `test_rule.sh`, `register_test.sh`, `regression.sh`, `selftest.sh`, `fetch_intel.py` |
 | `snort-rule-generator/assets/snort.Dockerfile` | pinned Snort image (alpine 3.22 digest, snort 3.7.3.0-r0, daq 3.0.19-r0) |
 | `snort-rule-generator-workspace/.asm-improver/` | skill-standard closing check of the Snort skill (`report.md`) |
+| `suricata-to-mmt-rule/` | **The Suricata → mmt-security converter.** Needs `mmt-rule-generator` next to it (or `MRG=`) and the cyberlab skill. Entry point `SKILL.md`; human docs in `docs/README.md`. |
+| `suricata-to-mmt-rule/scripts/` | `suricata_parse.py` (per-keyword mapping as JSON, or a draft XML), `verify_conversion.sh` (provenance gate, mmt-security and Suricata replay, equivalence), `selftest.sh` (host-only, no Docker) |
+| `suricata-to-mmt-rule-workspace/.asm-improver/` | skill-standard closing check of the converter (`report.md`) |
 | `experiments/` | One dated folder per rule-generator run: brief, research, report, generated rule, evidence pcap/expect, lab generator and variant pcaps. |
 
 ## How mmt-rule-generator was tested
@@ -57,6 +61,7 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Not yet verified
 
+- **suricata-to-mmt-rule:** one ET Open rule (sid 2010954) was converted end to end (`experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/`, `RESULT PASS`) by the agent that wrote the skill; the 8 prompts in `suricata-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs, and `pcre`, relative modifiers, thresholds and flowbits were not exercised end to end.
 - **snort-rule-generator:** `selftest.sh` and `test_rule.sh` pass on a real cyberlab FTP brute-force lab (ProFTPD), but the 7 prompts in `snort-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
 
 - The v1.5.0 fixes (id reserved in Step 1, WORKAROUND caps status at PARTIAL, stray-file check) have not had a fresh eval run.
@@ -66,4 +71,4 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Licence
 
-Both skills are Apache-2.0 (`mmt-rule-generator/LICENSE`, `snort-rule-generator/LICENSE`).
+All three skills are Apache-2.0 (`mmt-rule-generator/LICENSE`, `snort-rule-generator/LICENSE`, `suricata-to-mmt-rule/LICENSE`).
