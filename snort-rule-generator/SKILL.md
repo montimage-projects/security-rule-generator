@@ -18,7 +18,7 @@ The user ran `/snort-rule-generator` with an attack to detect. Deliver one **pro
 
 - **`$WORK`** — the Step 0 work dir (notes, logs, evidence).
 - **rules repo** — the git repo holding `rules/`, `tests/` and `labs/`, one `<sid>.<short_name>` entry per rule.
-- **unattended** — no user can answer: log each question with your recommended answer in `$WORK/questions.md` and proceed; never push or open a PR.
+- **unattended** — no user can answer: log each question with your recommended answer in `$WORK/questions.md`; never push or open a PR.
 - **`$S`** — this skill's `scripts/` (each has `--help`).
 - **`$CL`** — the `cyberlab` skill's `scripts/`, once acquired.
 
@@ -42,7 +42,7 @@ SESSION="snort-rule-generator-$(basename "$WORK")"; echo "$SESSION" > "$WORK/cyb
 asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$SESSION" --json
 ```
 
-Read the returned `skillMdPath` and set `CL="$(dirname <skillMdPath>)/scripts"`. Release the lease in your `finally`/shutdown handling: after Step 8 and on every stop (BLOCKED, error, interrupt):
+Read the returned `skillMdPath`; set `CL="$(dirname <skillMdPath>)/scripts"`. Release the lease in your `finally`/shutdown handling, after Step 8 and on every stop:
 
 ```bash
 [ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
@@ -65,9 +65,11 @@ Example: `/snort-rule-generator CVE-2021-44228` runs Steps 0–9. Print a Step C
 ## Step 0 — Preflight
 
 1. Create the work dir: `WORK="${XDG_CACHE_HOME:-$HOME/.cache}/snort-rule-generator/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$WORK"; echo "$WORK"`.
-2. Pin the rules repo: `cd "$(git rev-parse --show-toplevel)"`, accepted only with a `.snort-rule-generator` marker or `rules/*.rules`. Otherwise ask for its path, or for permission to create the layout (`touch .snort-rule-generator; mkdir rules tests labs`); unattended → BLOCKED. Never search the filesystem for another repo; work only there and in `$WORK`. Run the repo sync there.
-3. Run `$S/snort.sh image` then `$S/snort.sh info` (keep the `INFO image` line); a build failure is BLOCKED.
-4. Run `$S/regression.sh --out "$WORK/regression-baseline.txt"` (pre-existing failures).
+2. Pin the rules repo: `cd "$(git rev-parse --show-toplevel)"`, accepted only with a `.snort-rule-generator` marker or `rules/*.rules`. Otherwise ask for its path, or for permission to create the layout (`touch .snort-rule-generator; mkdir rules tests labs`); unattended → BLOCKED. Never search the filesystem for another repo; work only there and in `$WORK`.
+3. Run the repo sync.
+4. Run `$S/snort.sh image`; a build failure is BLOCKED.
+5. Run `$S/snort.sh info`; keep its `INFO image` line.
+6. Run `$S/regression.sh --out "$WORK/regression-baseline.txt"` (pre-existing failures).
 
 ## Step 1 — Intake and clarify
 
@@ -147,6 +149,8 @@ A COMPLETE run leaves the rule file, `tests/<sid>.<short_name>/expect.json`, `RE
 - the first line gives status and rule path; each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a cyberlab trace (provenance, sha256) and an alert count;
 - the end names the PR to review, or "No approval needed".
+
+Without human eval-viewer answers, understanding is unconfirmed.
 
 ## Edge Cases
 

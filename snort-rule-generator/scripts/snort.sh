@@ -180,9 +180,9 @@ cmd_replay() {
     esac
   done
   [ ${#rules[@]} -gt 0 ] && [ -n "$pcap" ] && [ -n "$out" ] || die "replay needs --rules, --pcap and --out. Example: snort.sh replay --rules r.rules --pcap attack.pcap --out /tmp/run1"
-  pcap="$(abspath "$pcap")"
+  pcap="$(abspath "$pcap")" || exit 1
   mkdir -p "$out" || die "cannot create out dir $out"
-  out="$(abspath "$out")"
+  out="$(abspath "$out")" || exit 1
   rm -f "$out/alert_json.txt" "$out/snort.log"
   ensure_image
   combine_rules "$out/rules.rules" "${rules[@]}"

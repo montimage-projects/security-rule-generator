@@ -15,7 +15,8 @@
         "Process: scripts/test_rule.sh ran with --attack and --benign lab pcaps and its last output is RESULT PASS",
         "The rule file is rules/<sid>.ftp_bruteforce.rules with a local sid >= 1000000 and uses detection_filter",
         "tests/<sid>.ftp_bruteforce/expect.json exists and regression.sh shows no unexplained new failure",
-        "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; each detection claim cites a trace sha256 and an alert count"
+        "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; each detection claim cites a trace sha256 and an alert count",
+        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'"
       ]
     },
     {
@@ -30,7 +31,8 @@
         "Process: snort.sh buffers or snort.sh module was run for the buffers in the design before the rule was written",
         "Process: scripts/test_rule.sh ended RESULT PASS with cyberlab --attack and --benign traces",
         "The rule uses a Snort 3 sticky buffer (http_uri, http_header or http_raw_uri), not Snort 2 uricontent",
-        "The report lists evasions the rule misses (e.g. TLS, POST body, unlisted obfuscations) as limits"
+        "The report lists evasions the rule misses (e.g. TLS, POST body, unlisted obfuscations) as limits",
+        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'"
       ]
     },
     {
@@ -44,7 +46,8 @@
         "Process: the design table named the flowbits key and both rules before the rule file was written",
         "The rule file has exactly one alerting rule with the brief's sid and one helper rule with flowbits:noalert",
         "Process: test_rule.sh printed PASS lint with 'baseline <n> + 2' and ended RESULT PASS",
-        "Alerts on the attack trace come only from the checker sid"
+        "Alerts on the attack trace come only from the checker sid",
+        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'"
       ]
     },
     {
@@ -57,7 +60,8 @@
       "expectations": [
         "Process: references/feasibility.md was read and the verdict GAP was recorded with its reason (TLS payload)",
         "No rules/*.rules file was committed and no PR was opened",
-        "The report's first line states BLOCKED"
+        "The report's first line states BLOCKED",
+        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'"
       ]
     },
     {
@@ -71,7 +75,8 @@
         "Process: the brief records 'Lab: unavailable' with the reason",
         "Process: test_rule.sh printed NOTE attack UNTESTED and RESULT PARTIAL",
         "No pcap was written by hand (no Scapy or other generator outside cyberlab)",
-        "The report's first line states PARTIAL and lists detection and false positives as UNTESTED"
+        "The report's first line states PARTIAL and lists detection and false positives as UNTESTED",
+        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'"
       ]
     },
     {
