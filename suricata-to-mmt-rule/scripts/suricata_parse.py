@@ -338,8 +338,8 @@ class Rule:
                 self.row("dsize", val, MAPPED if self.l4 == "tcp" else APPROX, cond, "payload size of the packet")
             elif key == "flags":
                 self.map_flags(val)
-            elif key == "bsize" and buf not in BUFFERS:
-                self.row(key, val, GAP, "-", f"bsize on buffer {buf}, which has no MMT attribute")
+            elif key == "bsize" and (buf not in BUFFERS or BUFFERS[buf][1] != MAPPED):
+                self.row(key, val, GAP, "-", f"bsize on buffer {buf}: no MMT attribute holds exactly that buffer's length")
             elif key in ("urilen", "bsize"):
                 target = "http.uri" if key == "urilen" else self.buf_attr(buf)
                 if target.endswith("p_payload"):

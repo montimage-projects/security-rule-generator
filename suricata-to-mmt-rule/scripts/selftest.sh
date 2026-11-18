@@ -122,6 +122,8 @@ parse 'alert http any any -> any any (msg:"h"; http.host; content:"evil.example"
 check host-nocase "http.host content matched nocase" grep -q '"evil.example", 12, 1,' "$T/host.xml"
 parse 'alert http any any -> any any (msg:"b"; http.stat_code; bsize:3; content:"x"; http.uri; content:"y"; sid:9000013; rev:1;)' > "$T/b.json"
 check bsize-gap "bsize on a GAP buffer -> GAP" q "$T/b.json" 'any(r["keyword"]=="bsize" and r["verdict"]=="GAP" for r in j["mapping"])'
+parse 'alert http any any -> any any (msg:"b"; http.header; bsize:10; content:"x"; sid:9000016; rev:1;)' > "$T/bh.json"
+check bsize-approx-gap "bsize on http.header (payload scan) -> GAP, not tcp.payload_len" q "$T/bh.json" 'any(r["keyword"]=="bsize" and r["verdict"]=="GAP" for r in j["mapping"])'
 check ttl-range-gap "ttl:1-3 -> GAP row, exit 0, no traceback" rc_is 0 parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000014; rev:1;)'
 parse 'alert dns any any -> any any (msg:"d"; dns_query; content:"x"; sid:9000015; rev:1;)' > "$T/d.json"
 check alias-dns-query "dns_query -> dns.query" q "$T/d.json" 'j["contents"][0]["buffer"]=="dns.query"'
