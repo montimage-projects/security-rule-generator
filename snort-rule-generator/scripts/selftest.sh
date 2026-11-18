@@ -1,0 +1,238 @@
+#!/usr/bin/env bash
+# Self-test of the test harness: prove that test_rule.sh fails each kind of bad rule or trace for
+# the stated reason and passes a good rule, that register_test.sh / regression.sh catch regressions
+# in a scratch rules repo, and that every script stops on a missing option value. Run it after
+# editing any script of this skill.
+#
+# Usage: selftest.sh --lab DIR [--keep]
+#   DIR is a cyberlab FTP brute-force mission (template ftp-bruteforce) holding out/attack.pcap,
+#   out/benign.pcap, their out/<trace>.provenance.json and out/verify.json (both traces passed cyberlab's
+#   verify): attack.pcap has >= 5 server "530 " replies, benign.pcap one login and no "530 ". Files are
+#   copied to a temp dir; the lab is never modified.
+#
+# Cases (each prints "PASS case <name>" when test_rule.sh gives the expected exit code and line):
+#   good            530 rule with detection_filter            -> RESULT PASS, PASS attack
+#   flowbits-pair   noalert setter + checker                  -> RESULT PASS
+#   broken          unknown rule keyword                      -> FAIL lint
+#   orphan-checker  flowbits:isset on a key nobody sets       -> FAIL lint
+#   empty           no rule in the file                       -> FAIL rule
+#   benign-firing   matches the USER command in both traces   -> FAIL benign
+#   never-matching  content absent from the trace             -> FAIL attack
+#   other-sid       sid 10000011 fires, sid 1000001 does not  -> FAIL attack (0 alerts for 1000001)
+#   no-provenance   pcap without a cyberlab sidecar           -> FAIL provenance
+#   sha-mismatch    sidecar sha256 of another file            -> FAIL provenance
+#   verify-fail     valid sidecar, verify.json check ok:false -> FAIL provenance (cyberlab verify failed)
+#   verify-stale    valid sidecar, verify.json of other bytes -> FAIL provenance (cyberlab verify stale)
+#   no-verify       valid sidecar, no verify.json, no marker  -> FAIL provenance (cyberlab verify)
+#   bad-magic       not a pcap (sidecar valid)                -> FAIL runtime
+#   truncated       pcap cut mid-record (sidecar valid)       -> FAIL runtime (DAQ read error)
+#   no-packets      pcap header only (sidecar valid)          -> FAIL runtime (no packets analyzed)
+#   crafted         origin "crafted (synthetic)"              -> RESULT PASS + NOTE crafted
+#   no-lab          only --extra                              -> RESULT PARTIAL, exit 3
+#   usage           --attack without --benign                 -> exit 1
+# Scratch rules repo under the temp dir (marker, rules/, labs/<name>/out/ copies of the lab traces):
+#   register-verify-fail    benign.pcap failed cyberlab verify     -> exit 2, FAIL cyberlab verify, tests/ untouched
+#   register                register_test.sh on the good rule      -> PASS tests/<name>/expect.json
+#   register-variant        --variant v2 from labs/<name>-v2       -> PASS ... on v2-attack.pcap, 4 pcap(s)
+#   variant-sidecar         v2-attack.provenance.json              -> trace renamed, original_trace kept,
+#                                                                     cyberlab_verify "pass" recorded
+#   variant-provenance      test_rule.sh on the tests/ v2 copies   -> PASS provenance, RESULT PASS
+#   regression-ok           regression.sh                          -> OK, 0 failing
+#   regression-new-sid      a 2nd rule fires on attack.pcap        -> FAIL (differs: 1:1000002)
+#   reregister-preexisting  register_test.sh again with that rule  -> FAIL pre-existing
+#   regression-unreadable   expect.json with merge markers         -> FAIL (differs: unreadable:expect.json)
+#   regression-empty        empty expect.json                      -> FAIL (differs: unreadable:expect.json)
+# Missing option value (each run under a 20 s watchdog, so a parser loop cannot hang the selftest):
+#   novalue-<script>        a value-taking flag given last         -> exit 1, "needs a value"
+#   hardening       only snort.sh starts containers, with every hardening flag and :ro inputs
+# Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
+set -u
+
+die() { echo "Error: $*" >&2; exit 1; }
+S="$(cd "$(dirname "$0")" && pwd)"
+LAB=""; KEEP=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --lab) [ $# -ge 2 ] || die "$1 needs a value (a cyberlab FTP brute-force mission dir)"; LAB="$2"; shift 2;;
+    --keep) KEEP=1; shift;;
+    -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
+    *) die "unknown option '$1'. Run '$0 --help' for usage.";;
+  esac
+done
+[ -n "$LAB" ] || die "missing --lab <cyberlab FTP brute-force mission dir>, e.g. --lab <rules repo>/labs/1000001.ftp_bruteforce"
+for f in out/attack.pcap out/benign.pcap out/attack.provenance.json out/benign.provenance.json out/verify.json; do
+  [ -f "$LAB/$f" ] || die "$LAB/$f not found. Run the cyberlab mission first (references/lab-traffic.md)."
+done
+command -v python3 >/dev/null 2>&1 || die "python3 not found on the host (needed for provenance JSON)."
+
+T="$(mktemp -d "${TMPDIR:-/tmp}/snort-selftest.XXXXXX")" || die "cannot create a temp dir"
+trap '[ "$KEEP" = 1 ] && echo "work dir kept: $T" || rm -rf "$T"' EXIT
+mkdir -p "$T/lab" "$T/x" "$T/r"
+cp "$LAB/out/attack.pcap" "$LAB/out/benign.pcap" "$LAB/out/attack.provenance.json" "$LAB/out/benign.provenance.json" "$LAB/out/verify.json" "$T/lab/"
+A="$T/lab/attack.pcap"; B="$T/lab/benign.pcap"
+
+# sidecar PCAP ORIGIN [SHA_OF_FILE]: write a cyberlab-shaped provenance file for PCAP, and merge a
+# passing entry for it into verify.json next to it (a fixture: real verify.py would fail bad-magic etc.;
+# these cases test the stages after provenance)
+sidecar() {
+  python3 -I - "$1" "$2" "${3:-$1}" <<'PY'
+import hashlib, json, os, sys
+p, origin, src = sys.argv[1:4]
+h = hashlib.sha256(open(src, "rb").read()).hexdigest()
+json.dump({"trace": os.path.basename(p), "origin": origin, "lab": "selftest", "frames": 0, "sha256": h},
+          open(p[:-5] + ".provenance.json", "w"))
+vj = os.path.join(os.path.dirname(p), "verify.json")
+v = json.load(open(vj)) if os.path.isfile(vj) else {}
+v[os.path.basename(p)] = {"checks": [{"ok": True, "check": "selftest fixture"}], "sha256": h}
+json.dump(v, open(vj, "w"), indent=1)
+PY
+}
+# badverify DIR TRACE MODE: copy the lab's TRACE (pcap + sidecar + verify.json) to DIR and spoil its
+# verify.json entry: MODE fail = set its "230" check (else its last) to ok:false, as when the benign
+# login never happened; stale = keep every check ok but record another sha256
+badverify() {
+  mkdir -p "$1" && cp "$T/lab/$2.pcap" "$T/lab/$2.provenance.json" "$T/lab/verify.json" "$1/" || die "cannot copy fixtures to $1"
+  python3 -I - "$1/verify.json" "$2.pcap" "$3" <<'PY'
+import json, sys
+vj, name, mode = sys.argv[1:4]
+v = json.load(open(vj)); e = v[name]
+if mode == "fail":
+    i = next((i for i, c in enumerate(e["checks"]) if "230" in c.get("check", "")), -1)
+    e["checks"][i]["ok"] = False
+else:
+    e["sha256"] = "0" * 64
+json.dump(v, open(vj, "w"), indent=1)
+PY
+}
+cp "$A" "$T/x/noprov.pcap"
+cp "$A" "$T/x/shamismatch.pcap"; sidecar "$T/x/shamismatch.pcap" "lab capture" "$B"
+printf 'garbage' > "$T/x/badmagic.pcap"; sidecar "$T/x/badmagic.pcap" "lab capture"
+head -c 3000 "$A" > "$T/x/truncated.pcap"; sidecar "$T/x/truncated.pcap" "lab capture"
+head -c 24 "$A" > "$T/x/nopackets.pcap"; sidecar "$T/x/nopackets.pcap" "lab capture"
+cp "$A" "$T/x/crafted.pcap"; sidecar "$T/x/crafted.pcap" "crafted (synthetic)"
+badverify "$T/vfail" benign fail; badverify "$T/vstale" attack stale
+mkdir -p "$T/nover" && cp "$A" "$T/lab/attack.provenance.json" "$T/nover/" || die "cannot copy fixtures to $T/nover"
+
+GOOD='alert tcp any 21 -> any any (msg:"selftest FTP brute force"; flow:to_client,established; content:"530 ",depth 4; detection_filter:track by_dst, count 5, seconds 60; sid:1000001; rev:1;)'
+printf '%s\n' "$GOOD" > "$T/r/good.rules"
+cat > "$T/r/pair.rules" <<'EOF'
+alert tcp any any -> any 21 (msg:"selftest helper USER"; flow:to_server,established; content:"USER ",depth 5; flowbits:set,st_user; flowbits:noalert; sid:1000002; rev:1;)
+alert tcp any 21 -> any any (msg:"selftest 530 after USER"; flow:to_client,established; flowbits:isset,st_user; content:"530 ",depth 4; sid:1000001; rev:1;)
+EOF
+echo 'alert tcp any any -> any any (msg:"selftest broken"; content:"530 "; nosuchkeyword:1; sid:1000001; rev:1;)' > "$T/r/broken.rules"
+echo 'alert tcp any 21 -> any any (msg:"selftest orphan"; flow:to_client,established; flowbits:isset,st_never_set; content:"530 ",depth 4; sid:1000001; rev:1;)' > "$T/r/orphan.rules"
+echo '# no rule here' > "$T/r/empty.rules"
+echo 'alert tcp any any -> any 21 (msg:"selftest USER"; flow:to_server,established; content:"USER ",depth 5; sid:1000001; rev:1;)' > "$T/r/benignfire.rules"
+echo 'alert tcp any 21 -> any any (msg:"selftest never"; flow:to_client,established; content:"NEVER-IN-THIS-TRACE-7f3a"; sid:1000001; rev:1;)' > "$T/r/never.rules"
+cat > "$T/r/othersid.rules" <<'EOF'
+alert tcp any 21 -> any any (msg:"selftest target never"; flow:to_client,established; content:"NEVER-IN-THIS-TRACE-7f3a"; sid:1000001; rev:1;)
+alert tcp any 21 -> any any (msg:"selftest other sid fires"; flow:to_client,established; content:"530 ",depth 4; sid:10000011; rev:1;)
+EOF
+
+FAILS=0; LIMIT=0
+# guard SECS CMD...: run CMD; with SECS > 0, kill it after SECS seconds (exit 143). bash 3.2-safe,
+# no coreutils timeout needed.
+guard() {
+  local secs="$1" pid w rc; shift
+  [ "$secs" -gt 0 ] || { "$@"; return; }
+  "$@" & pid=$!
+  ( sleep "$secs"; kill -TERM "$pid" ) >/dev/null 2>&1 & w=$!
+  wait "$pid"; rc=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return "$rc"
+}
+# run_case NAME EXPECTED_EXIT REGEX... -- CMD ARGS...   (output in $T/NAME.out; $LIMIT = watchdog secs)
+run_case() {
+  local name="$1" want="$2" res=() rc re miss=""; shift 2
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do res+=("$1"); shift; done
+  shift
+  guard "$LIMIT" "$@" > "$T/$name.out" 2>&1; rc=$?
+  for re in ${res[@]+"${res[@]}"}; do grep -qE -- "$re" "$T/$name.out" || miss="$miss [$re]"; done
+  if [ "$rc" = "$want" ] && [ -z "$miss" ]; then
+    printf 'PASS case %-15s exit %s; %s\n' "$name" "$rc" "$(grep -E -- "${res[0]}" "$T/$name.out" | head -1)"
+  else
+    printf 'FAIL case %-15s exit %s (want %s); missing line(s):%s\n' "$name" "$rc" "$want" "${miss:- none}"
+    sed 's/^/     | /' "$T/$name.out" | tail -15
+    FAILS=$((FAILS + 1))
+  fi
+}
+# case_run NAME EXPECTED_EXIT REGEX... -- test_rule.sh ARGS...
+case_run() {
+  local pre=()
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do pre+=("$1"); shift; done
+  shift
+  run_case "${pre[@]}" -- "$S/test_rule.sh" "$@"
+}
+LABARGS=(--attack "$A" --benign "$B")
+case_run good 0 '^PASS attack +attack\.pcap: [1-9][0-9]* alert' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 "${LABARGS[@]}"
+case_run flowbits-pair 0 '^PASS attack +attack\.pcap: [1-9]' '^PASS lint .*baseline [0-9]+ \+ 2' '^RESULT PASS$' -- --rule "$T/r/pair.rules" --sid 1000001 "${LABARGS[@]}"
+case_run broken 2 '^FAIL lint .*exit 1' 'unknown rule keyword' '^RESULT FAIL$' -- --rule "$T/r/broken.rules" --sid 1000001 "${LABARGS[@]}"
+case_run orphan-checker 2 '^FAIL lint .*flowbits' "flowbits key 'st_never_set'" '^RESULT FAIL$' -- --rule "$T/r/orphan.rules" --sid 1000001 "${LABARGS[@]}"
+case_run empty 2 '^FAIL rule +no rule in the file' '^RESULT FAIL$' -- --rule "$T/r/empty.rules" --sid 1000001 "${LABARGS[@]}"
+case_run benign-firing 2 '^FAIL benign +benign\.pcap: [1-9][0-9]* false-positive' '^PASS attack' '^RESULT FAIL$' -- --rule "$T/r/benignfire.rules" --sid 1000001 "${LABARGS[@]}"
+case_run never-matching 2 '^FAIL attack +attack\.pcap: 0 alert' '^RESULT FAIL$' -- --rule "$T/r/never.rules" --sid 1000001 "${LABARGS[@]}"
+case_run other-sid 2 '^FAIL attack +attack\.pcap: 0 alert\(s\) for sid 1000001' 'alerts by gid:sid: 1:10000011 [1-9]' '^RESULT FAIL$' -- --rule "$T/r/othersid.rules" --sid 1000001 "${LABARGS[@]}"
+case_run no-provenance 2 '^FAIL provenance noprov\.pcap: no noprov\.provenance\.json' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/noprov.pcap" --benign "$B"
+case_run sha-mismatch 2 '^FAIL provenance shamismatch\.pcap: sha256' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/shamismatch.pcap" --benign "$B"
+case_run verify-fail 2 '^FAIL provenance benign\.pcap: cyberlab verify failed 1 of [0-9]+ check\(s\), first: .*230' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$A" --benign "$T/vfail/benign.pcap"
+case_run verify-stale 2 '^FAIL provenance attack\.pcap: cyberlab verify: verify\.json sha256 0{12} ' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/vstale/attack.pcap" --benign "$B"
+case_run no-verify 2 '^FAIL provenance attack\.pcap: cyberlab verify: no verify\.json' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/nover/attack.pcap" --benign "$B"
+case_run bad-magic 2 '^FAIL runtime +badmagic\.pcap' '^PASS provenance badmagic\.pcap' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/badmagic.pcap" --benign "$B"
+case_run truncated 2 '^FAIL runtime +truncated\.pcap: DAQ read error' '^PASS provenance truncated\.pcap' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/truncated.pcap" --benign "$B"
+case_run no-packets 2 '^FAIL runtime +nopackets\.pcap: no packets analyzed' '^PASS provenance nopackets\.pcap' '^RESULT FAIL$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/nopackets.pcap" --benign "$B"
+case_run crafted 0 '^NOTE crafted +crafted\.pcap' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$T/x/crafted.pcap" --benign "$B"
+case_run no-lab 3 '^NOTE attack +UNTESTED' '^RESULT PARTIAL$' -- --rule "$T/r/good.rules" --sid 1000001 --extra "$A"
+case_run usage 1 'without --benign' -- --rule "$T/r/good.rules" --sid 1000001 --attack "$A"
+
+# scratch rules repo: register_test.sh and regression.sh
+R="$T/repo"; NM=1000001.ftp_bruteforce; TD="$R/tests/$NM"
+{ mkdir -p "$R/rules" "$R/labs/$NM/out" "$R/labs/$NM-v2/out" && : > "$R/.snort-rule-generator"; } || die "cannot create the scratch rules repo in $T"
+cp "$T/r/good.rules" "$R/rules/$NM.rules"
+cp "$T/lab/"* "$R/labs/$NM/out/"; cp "$T/lab/"* "$R/labs/$NM-v2/out/"
+REG=("$S/register_test.sh" --sid 1000001 --name "$NM" --repo "$R")
+mkdir -p "$R/labs/$NM-bad" && cp -R "$T/vfail" "$R/labs/$NM-bad/out" && cp "$A" "$T/lab/attack.provenance.json" "$R/labs/$NM-bad/out/" || die "cannot create labs/$NM-bad"
+run_case register-verify-fail 2 '^FAIL cyberlab verify benign\.pcap: failed 1 of [0-9]+ check\(s\).*nothing copied' -- "${REG[@]}" --lab "$R/labs/$NM-bad" --variant bad
+if [ -e "$TD" ]; then echo "FAIL case register-verify-fail tests/$NM was written: $(ls "$TD" | tr '\n' ' ')"; FAILS=$((FAILS + 1)); fi
+run_case register 0 "^PASS tests/$NM/expect\.json: sid 1000001 [1-9][0-9]* alert\(s\) on attack\.pcap, 0 on benign\.pcap; 2 pcap" -- "${REG[@]}" --lab "$R/labs/$NM"
+run_case register-variant 0 "^PASS tests/$NM/expect\.json: sid 1000001 [1-9][0-9]* alert\(s\) on v2-attack\.pcap, 0 on v2-benign\.pcap; 4 pcap" -- "${REG[@]}" --lab "$R/labs/$NM-v2" --variant v2
+run_case variant-sidecar 0 '"trace": "v2-attack\.pcap"' '"original_trace": "attack\.pcap"' '"cyberlab_verify": "pass"' -- cat "$TD/v2-attack.provenance.json"
+case_run variant-provenance 0 '^PASS provenance v2-attack\.pcap: lab capture' '^PASS provenance v2-benign\.pcap' '^RESULT PASS$' -- --rule "$R/rules/$NM.rules" --sid 1000001 --attack "$TD/v2-attack.pcap" --benign "$TD/v2-benign.pcap"
+run_case regression-ok 0 "^OK +$NM\$" '^-- 0 failing of 1$' -- "$S/regression.sh" --repo "$R"
+echo 'alert tcp any 21 -> any any (msg:"selftest second rule"; flow:to_client,established; content:"530 ",depth 4; sid:1000002; rev:1;)' > "$R/rules/1000002.second.rules"
+run_case regression-new-sid 2 "^FAIL $NM \(differs: 1:1000002\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
+run_case reregister-preexisting 2 "^FAIL pre-existing: other sids on tests/$NM/attack\.pcap differ from expect\.json: 1:1000002" -- "${REG[@]}" --lab "$R/labs/$NM"
+rm -f "$R/rules/1000002.second.rules"
+printf '<<<<<<< HEAD\n{"attack.pcap": {}}\n=======\n{}\n>>>>>>> other\n' > "$TD/expect.json"
+run_case regression-unreadable 2 "^FAIL $NM \(differs: unreadable:expect\.json\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
+: > "$TD/expect.json"
+run_case regression-empty 2 "^FAIL $NM \(differs: unreadable:expect\.json\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
+
+# a value-taking flag given last must exit 1 at once, never loop (watchdog: 20 s each)
+LIMIT=20
+run_case novalue-test_rule 1 '--sid needs a value' -- "$S/test_rule.sh" --rule "$T/r/good.rules" --sid
+run_case novalue-snort-lint 1 '--log needs a value' -- "$S/snort.sh" lint --rules "$T/r/good.rules" --log
+run_case novalue-snort-replay 1 '--pcap needs a value' -- "$S/snort.sh" replay --rules "$T/r/good.rules" --pcap
+run_case novalue-snort-count 1 '--alerts needs a value' -- "$S/snort.sh" count --alerts
+run_case novalue-snort-nextsid 1 '--repo needs a value' -- "$S/snort.sh" next-sid --repo
+run_case novalue-register 1 '--lab needs a value' -- "$S/register_test.sh" --sid 1000001 --lab
+run_case novalue-regression 1 '--repo needs a value' -- "$S/regression.sh" --repo
+run_case novalue-selftest 1 '--lab needs a value' -- "$S/selftest.sh" --lab
+LIMIT=0
+
+# hardening: containers start only in snort.sh, on one line carrying every flag; inputs mounted :ro
+DR="docker"; DR="$DR run"
+H=""
+others="$(grep -n -- "$DR" "$S"/*.sh "$S"/*.py 2>/dev/null | grep -v "^$S/snort.sh:" || true)"
+[ -z "$others" ] || H="$H container started outside snort.sh: $others;"
+lines="$(grep -- "$DR" "$S/snort.sh" || true)"
+[ "$(printf '%s\n' "$lines" | grep -c .)" = 1 ] || H="$H expected exactly one '$DR' line in snort.sh;"
+for flag in "--rm" "--network none" "--cap-drop ALL" "--security-opt no-new-privileges" "--read-only" "--tmpfs /tmp" "--user \"\$(id -u):\$(id -g)\""; do
+  grep -qF -- "$flag" <<<"$lines" || H="$H missing $flag;"
+done
+rw="$(grep -oE -- '-v "[^"]*"' "$S/snort.sh" | grep -vE ':ro"$' | grep -vE ':/out"$' || true)"
+[ -z "$rw" ] || H="$H writable mount other than the out dir: $rw;"
+if [ -z "$H" ]; then echo "PASS case hardening       one container entry point in snort.sh with every flag; inputs :ro"
+else echo "FAIL case hardening      $H"; FAILS=$((FAILS + 1)); fi
+
+if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi
+echo "RESULT FAIL ($FAILS case(s))"; exit 2

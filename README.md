@@ -1,8 +1,13 @@
-# mmt-security rule generator skill
+# mmt-security and Snort rule generator skills
 
-An agent skill (`/mmt-rule-generator`, v1.6.0) that turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through the [cyberlab](https://github.com/montimage-projects/cyberlab) skill), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+Two agent skills that share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill:
 
-This repository holds the skill plus everything used to test it: eval prompts, run transcripts, generated rules, reports, grading, benchmarks, evidence and every generated trace file.
+- **`/mmt-rule-generator`** (v1.6.0) — mmt-security XML rules (below).
+- **`/snort-rule-generator`** (v1.0.0) — Snort 3 rules. Snort 3.7.3.0 runs only in a pinned, hardened Docker container; every rule is linted (`snort -T`, exact rule count), replayed on cyberlab attack and benign traces whose provenance (sha256) and cyberlab verify result are checked, and registered in the rules repo's `tests/` suite with an evidence dir (`summary.txt`, alerts, logs). `scripts/selftest.sh` proves the harness fails each bad case. Docs: `snort-rule-generator/docs/README.md`.
+
+`/mmt-rule-generator` turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through the [cyberlab](https://github.com/montimage-projects/cyberlab) skill), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+
+This repository holds the skills plus everything used to test them: eval prompts, run transcripts, generated rules, reports, grading, benchmarks, evidence and every generated trace file.
 
 ## Layout
 
@@ -16,9 +21,13 @@ This repository holds the skill plus everything used to test it: eval prompts, r
 | `mmt-rule-generator-workspace/evidence/` | independent evidence: real lab captures (`real-lab/`), Log4Shell variant pcap, h2c verification pcap, comparison scripts, the adversarial review |
 | `mmt-rule-generator-workspace/.asm-improver/` | skill-standard closing check (`report.md`, asm eval iterations) |
 | `mmt-rule-generator-workspace/grade.py`, `ground_truth.json` | the grader and the ground truth it uses |
+| `snort-rule-generator/` | **The Snort skill.** Copy this directory into `~/.agents/skills/` and run it inside a rules repo (`rules/`, `tests/`, `labs/`). Entry point `SKILL.md`; human docs in `docs/README.md`. |
+| `snort-rule-generator/scripts/` | `snort.sh` (the only Docker entry point: image, info, lint, replay, count, probe, buffers, module, next-sid), `test_rule.sh`, `register_test.sh`, `regression.sh`, `selftest.sh`, `fetch_intel.py` |
+| `snort-rule-generator/assets/snort.Dockerfile` | pinned Snort image (alpine 3.22 digest, snort 3.7.3.0-r0, daq 3.0.19-r0) |
+| `snort-rule-generator-workspace/.asm-improver/` | skill-standard closing check of the Snort skill (`report.md`) |
 | `experiments/` | One dated folder per rule-generator run: brief, research, report, generated rule, evidence pcap/expect, lab generator and variant pcaps. |
 
-## How it was tested
+## How mmt-rule-generator was tested
 
 Each eval ran a fresh, unattended Pi agent with the skill in a sandbox copy of mmt-security. For evals A–D the original repo rule was removed from the sandbox, and the generated rule's alerts were compared with the original's on all 36 `check/` pcaps.
 
@@ -48,6 +57,8 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Not yet verified
 
+- **snort-rule-generator:** `selftest.sh` and `test_rule.sh` pass on a real cyberlab FTP brute-force lab (ProFTPD), but the 7 prompts in `snort-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
+
 - The v1.5.0 fixes (id reserved in Step 1, WORKAROUND caps status at PARTIAL, stray-file check) have not had a fresh eval run.
 - The real PR path (push + `gh pr create`) — all evals ran without a git remote.
 - No baseline (without-skill) runs; ground truth was the original rules and independent captures.
@@ -55,4 +66,4 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Licence
 
-The skill is Apache-2.0 (`mmt-rule-generator/LICENSE`), matching mmt-security.
+Both skills are Apache-2.0 (`mmt-rule-generator/LICENSE`, `snort-rule-generator/LICENSE`).
