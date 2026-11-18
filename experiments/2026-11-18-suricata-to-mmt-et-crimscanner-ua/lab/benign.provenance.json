@@ -1,0 +1,2 @@
+{"trace": "benign.pcap", "origin": "lab capture", "generator": "230.et_crimscanner_ua mode benign", "lab": "230.et_crimscanner_ua",
+ "created_at": "2026-11-18T12:58:03Z", "frames": 52, "sha256": "6990892d6cc20b20aa3b305052070040fa71c91585612b0bac876cff04063707", "project": "cyberlab-230-et-crimscanner-ua", "generator_exit": 0, "dropped": 0, "images": ["cyberlab/tools:local@sha256:b7342aefa7b5", "nginx:1.27-alpine@sha256:65645c7bb6a0", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

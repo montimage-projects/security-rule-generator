@@ -1,0 +1,41 @@
+<beginning>
+<!-- Property 230: converted from Suricata sid 2010954 rev 6: ET SCAN crimscanner User-Agent detected
+     classtype: network-scan; reference: -
+     Converted by suricata-to-mmt-rule; status cap COMPLETE.
+     Evidence: cyberlab lab capture, check/lab/230.et_crimscanner_ua/ (out/attack.pcap 30 frames, out/benign.pcap 52 frames).
+     Variables: HOME_NET=any, EXTERNAL_NET=any (assumed; lab traffic is RFC 1918 on both sides).
+     Original rule:
+     alert http $EXTERNAL_NET any -> $HOME_NET any (msg:"ET SCAN crimscanner User-Agent detected"; flow:established,to_server; http.method; content:"GET"; http.user_agent; content:"crimscanner/"; nocase; classtype:network-scan; sid:2010954; rev:6; metadata:created_at 2010_07_30, confidence High, signature_severity Informational, tag Description_Generated_By_Proofpoint_Nexus, updated_at 2020_05_04;) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="ET SCAN crimscanner User-Agent detected">
+    <event value="COMPUTE" event_id="1" description="et_crimscanner_ua: Suricata sid 2010954 match"
+           boolean_expression="((#strstr(http.method, 'GET') != 0)&amp;&amp;(#em_s2m_230_c2(http.user_agent) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+
+static inline int em_s2m_230_find( const char *buf, size_t len, const char *pat, size_t plen,
+		int nocase, size_t offset, size_t depth, int anchor_end ){
+	size_t i, j, end = len;
+	if( buf == NULL || plen == 0 || len < plen ) return 0;
+	if( anchor_end ) offset = len - plen;
+	if( depth > 0 && offset + depth < end ) end = offset + depth;
+	for( i = offset; i + plen <= end; i++ ){
+		for( j = 0; j < plen; j++ ){
+			int a = (unsigned char) buf[ i + j ], b = (unsigned char) pat[ j ];
+			if( nocase ){ a = tolower( a ); b = tolower( b ); }
+			if( a != b ) break;
+		}
+		if( j == plen ) return 1;
+	}
+	return 0;
+}
+
+/* content 2: "crimscanner/" nocase on http.user_agent */
+static inline int em_s2m_230_c2( const char *buf ){
+	return em_s2m_230_find( buf, buf ? strlen( buf ) : 0, "crimscanner/", 12, 1, 0, 0, 0 );
+}
+]]></embedded_functions>
+</beginning>
