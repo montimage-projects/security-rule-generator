@@ -1,0 +1,37 @@
+FAIL xml       not well-formed:
+rules/231.broadworks_oci_xxe.xml:121: parser error : StartTag: invalid element name
+	static const char pat[] = "<!DOCTYPE";
+	                            ^
+rules/231.broadworks_oci_xxe.xml:124: parser error : StartTag: invalid element name
+	while( i < n ){
+	          ^
+rules/231.broadworks_oci_xxe.xml:127: parser error : StartTag: invalid element name
+			if( i + 3 <= n && memcmp( p + i, "]]>", 3 ) == 0 ){ in_cdata = 0; i += 3; con
+			           ^
+rules/231.broadworks_oci_xxe.xml:127: parser error : xmlParseEntityRef: no name
+			if( i + 3 <= n && memcmp( p + i, "]]>", 3 ) == 0 ){ in_cdata = 0; i += 3; con
+			                ^
+rules/231.broadworks_oci_xxe.xml:127: parser error : xmlParseEntityRef: no name
+			if( i + 3 <= n && memcmp( p + i, "]]>", 3 ) == 0 ){ in_cdata = 0; i += 3; con
+			                 ^
+rules/231.broadworks_oci_xxe.xml:127: parser error : Sequence ']]>' not allowed in content
+			if( i + 3 <= n && memcmp( p + i, "]]>", 3 ) == 0 ){ in_cdata = 0; i += 3; con
+			                 ^
+rules/231.broadworks_oci_xxe.xml:129: parser error : StartTag: invalid element name
+		}else if( p[i] == '<' && i + 9 <= n && memcmp( p + i, "<![CDATA[", 9 ) == 0 ){
+		                    ^
+rules/231.broadworks_oci_xxe.xml:129: parser error : xmlParseEntityRef: no name
+		}else if( p[i] == '<' && i + 9 <= n && memcmp( p + i, "<![CDATA[", 9 ) == 0 ){
+		                       ^
+rules/231.broadworks_oci_xxe.xml:129: parser error : xmlParseEntityRef: no name
+		}else if( p[i] == '<' && i + 9 <= n && memcmp( p + i, "<![CDATA[", 9 ) == 0 ){
+		                        ^
+rules/231.broadworks_oci_xxe.xml:129: parser error : StartTag: invalid element name
+		}else if( p[i] == '<' && i + 9 <= n && memcmp( p + i, "<![CDATA[", 9 ) == 0 ){
+		                                ^
+rules/231.broadworks_oci_xxe.xml:129: parser error : xmlParseEntityRef: no name
+		}else if( p[i] == '<' && i + 9 <= n && memcmp( p + i, "<![CDATA[", 9 ) == 0 ){
+		                                     ^
+rules/231.broadworks_oci_xxe.xml:129: parser error : xmlParseEntityRef: no name
+		}else if( p[i] == '<' && i + 9 <= n && memcmp( p + i, "<![CDATA[", 9 ) == 0 ){
+		                                      ^

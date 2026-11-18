@@ -1,0 +1,39 @@
+-- compiled 1 stale/missing rule(s)
+OK   1.ssh_brute
+OK   10.http.port
+OK   11.ip_size
+OK   12.uri_invalid
+OK   13.data_in_SYN
+OK   14.illegal_port
+OK   15.nikto
+OK   16.two_successive_SYN
+OK   17.smtp
+OK   18.gre
+FAIL 19.SQLI (rule ids in diff: 13 )
+OK   2.ssh
+OK   20.icmp_redirect_flood
+OK   21.ip_frag_off
+OK   22.ip_frag_size
+OK   23.ip_frag_overlapping
+OK   231.broadworks_oci_xxe
+OK   24.ip_frag_overlapping
+OK   25.ip_frag_overlapping_unordered
+OK   26.protocal_scan
+OK   27.udp_scan
+OK   28.xmas_can
+OK   29.http_0.9
+OK   3.SYNwithoutACK
+OK   30.31.nfs_upload
+OK   32.botcc
+OK   33.trojan
+OK   34.35.36.user_agent
+OK   37.WannaCry
+OK   4.5.arp_spoof
+OK   6.SYNFUL
+OK   7.invalid_tcp_rst
+OK   77.log4shel_ldap_uri_params_ev0_1request
+OK   8.ip.options
+OK   9.ip_frag_min_size
+OK   http_1flow_p30
+OK   http_mal
+-- 1 failing of 37

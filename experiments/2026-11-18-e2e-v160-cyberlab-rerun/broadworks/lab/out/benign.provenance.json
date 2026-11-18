@@ -1,0 +1,2 @@
+{"trace": "benign.pcap", "origin": "lab capture", "generator": "231.broadworks_oci_xxe mode benign", "lab": "231.broadworks_oci_xxe",
+ "created_at": "2026-11-18T08:41:08Z", "frames": 126, "sha256": "f88ed218356129b10779229a350a649d4e3a8c5749c975940e37929df6f48eb1", "project": "cyberlab-231-broadworks-oci-xxe", "generator_exit": 0, "dropped": 0, "images": ["cyberlab/tools:local@sha256:b7342aefa7b5", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

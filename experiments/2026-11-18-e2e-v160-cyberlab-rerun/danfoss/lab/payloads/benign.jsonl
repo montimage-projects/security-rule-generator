@@ -1,0 +1,7 @@
+# Rule 230 benign trace: same stub, no request whose path ends in /xml.cgi.
+{"name": "home", "method": "GET", "path": "/", "headers": {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0"}}
+{"name": "page-8080", "method": "GET", "path": "/html/index.html", "port": 8080}
+{"name": "cmd-other-cgi", "method": "POST", "path": "/html/other.cgi", "headers": {"Content-Type": "text/xml"}, "body": "<cmd action=\"read_units\"/>"}
+{"name": "xml-cgi-backup", "method": "POST", "path": "/html/xml.cgi.bak", "headers": {"Content-Type": "text/xml"}, "body": "<r/>"}
+{"name": "notxml-cgi", "method": "POST", "path": "/notxml.cgi", "port": 8080, "headers": {"Content-Type": "text/xml"}, "body": "<r/>"}
+{"name": "xml-post-api", "method": "POST", "path": "/api", "headers": {"Content-Type": "application/xml"}, "body": "<?xml version=\"1.0\"?><r><v>42</v></r>"}

@@ -1,0 +1,120 @@
+PASS compile   231.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   231.broadworks_oci_xxe.pcap exit=0
+PASS attack    231.broadworks_oci_xxe.pcap: 21 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991810,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.121361,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",362],["tcp.p_payload","<?xml version=.1.0. enc
+     sample: 10,0,"",1794991810,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.424710,"counter":14,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",387],["tcp.p_payload","<?xml version=.1.0. en
+PASS runtime   A1-system.pcap exit=0
+PASS attack    A1-system.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991810,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.121361,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",362],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   A10-utf16le-bom.pcap exit=0
+PASS attack    A10-utf16le-bom.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991811,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991213.942464,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",754],["tcp.p_payload","..<"]]},"event_2":{"tim
+PASS runtime   A11-utf16be-bom.pcap exit=0
+PASS attack    A11-utf16be-bom.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991812,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991214.250941,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",754],["tcp.p_payload",".."]]},"event_2":{"time
+PASS runtime   A12be-utf16be.pcap exit=0
+PASS attack    A12be-utf16be.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991812,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991214.859944,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",760],["tcp.p_payload",""]]},"event_2":{"timest
+PASS runtime   A12le-utf16le.pcap exit=0
+PASS attack    A12le-utf16le.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991813,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991214.553814,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",760],["tcp.p_payload","<"]]},"event_2":{"times
+PASS runtime   A13a-ucs4le.pcap exit=0
+PASS attack    A13a-ucs4le.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991813,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991215.167307,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",1516],["tcp.p_payload","<"]]},"event_2":{"time
+PASS runtime   A13b-ucs4be.pcap exit=0
+PASS attack    A13b-ucs4be.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991814,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991215.972732,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",1516],["tcp.p_payload",""]]},"event_2":{"times
+PASS runtime   A13c-ebcdic037.pcap exit=0
+PASS attack    A13c-ebcdic037.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991815,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991216.785511,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",377],["tcp.p_payload","Lo...@.......~..K..@...
+PASS runtime   A13d-ebcdic500.pcap exit=0
+PASS attack    A13d-ebcdic500.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991815,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991217.643748,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",377],["tcp.p_payload","Lo...@.......~..K..@...
+PASS runtime   A14-soap-escaped.pcap exit=0
+PASS attack    A14-soap-escaped.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991816,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991218.445651,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1172],["tcp.p_payload","POST /webservice/service
+PASS runtime   A15-soap-cdata.pcap exit=0
+PASS attack    A15-soap-cdata.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991817,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991218.937401,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1028],["tcp.p_payload","POST /webservice/service
+PASS runtime   A16-soap-charref.pcap exit=0
+PASS attack    A16-soap-charref.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991818,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991219.244417,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1181],["tcp.p_payload","POST /webservice/service
+PASS runtime   A17-soap-split-cdata.pcap exit=0
+PASS attack    A17-soap-split-cdata.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991819,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991219.556541,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1040],["tcp.p_payload","POST /webservice/service
+PASS runtime   A18-soap-processMessage.pcap exit=0
+PASS attack    A18-soap-processMessage.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991819,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991219.872335,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1146],["tcp.p_payload","POST /webservice/service
+PASS runtime   A2-public.pcap exit=0
+PASS attack    A2-public.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991820,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.424710,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",387],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   A3-param-oob.pcap exit=0
+PASS attack    A3-param-oob.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991821,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.737062,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",389],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   A4-ext-subset.pcap exit=0
+PASS attack    A4-ext-subset.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991821,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991212.039281,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",363],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   A5-local-dtd.pcap exit=0
+PASS attack    A5-local-dtd.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991822,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991212.345717,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",431],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   A6-charref.pcap exit=0
+PASS attack    A6-charref.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991823,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991212.649955,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",406],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   A8-long-prolog.pcap exit=0
+PASS attack    A8-long-prolog.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991823,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991213.277669,"counter":6,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",323],["tcp.p_payload","<!DOCTYPE BroadsoftDocu
+PASS runtime   A8b-second-doc.pcap exit=0
+PASS attack    A8b-second-doc.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991824,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991213.594476,"counter":8,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",393],["tcp.p_payload","<?xml version=.1.0. enc
+PASS runtime   B4b-soap-value-doctype-text.pcap exit=0
+PASS attack    B4b-soap-value-doctype-text.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991825,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991281.982830,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1330],["tcp.p_payload","POST /webservice/service
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   B1-login-flow.pcap exit=0
+PASS benign    B1-login-flow.pcap: 0 alerts
+PASS runtime   B2-provisioning.pcap exit=0
+PASS benign    B2-provisioning.pcap: 0 alerts
+PASS runtime   B3-doctype-text-in-values.pcap exit=0
+PASS benign    B3-doctype-text-in-values.pcap: 0 alerts
+PASS runtime   B4a-soap-auth.pcap exit=0
+PASS benign    B4a-soap-auth.pcap: 0 alerts
+PASS runtime   B4b-soap-userget.pcap exit=0
+PASS benign    B4b-soap-userget.pcap: 0 alerts
+PASS runtime   B4c-soap-processMessage.pcap exit=0
+PASS benign    B4c-soap-processMessage.pcap: 0 alerts
+PASS runtime   B4d-soap-cdata.pcap exit=0
+PASS benign    B4d-soap-cdata.pcap: 0 alerts
+PASS runtime   B5a-utf8.pcap exit=0
+PASS benign    B5a-utf8.pcap: 0 alerts
+PASS runtime   B5b-utf16le-bom.pcap exit=0
+PASS benign    B5b-utf16le-bom.pcap: 0 alerts
+PASS runtime   B5c-utf16be.pcap exit=0
+PASS benign    B5c-utf16be.pcap: 0 alerts
+PASS runtime   B6-html-page.pcap exit=0
+PASS benign    B6-html-page.pcap: 0 alerts
+PASS runtime   A9-split-segments.pcap exit=0
+PASS benign    A9-split-segments.pcap: 0 alerts
+PASS runtime   A19-soap-utf16.pcap exit=0
+PASS benign    A19-soap-utf16.pcap: 0 alerts
+PASS runtime   A7-lowercase.pcap exit=0
+PASS benign    A7-lowercase.pcap: 0 alerts
+PASS runtime   A20-dtd-in-envelope.pcap exit=0
+PASS benign    A20-dtd-in-envelope.pcap: 0 alerts
+PASS runtime   A21-xinclude.pcap exit=0
+PASS benign    A21-xinclude.pcap: 0 alerts
+PASS runtime   P1-A1-port2220.pcap exit=0
+PASS benign    P1-A1-port2220.pcap: 0 alerts
+PASS runtime   15.nikto.pcap exit=0
+PASS benign    15.nikto.pcap: 0 alerts
+PASS runtime   http_1flow_p30.pcap exit=0
+PASS benign    http_1flow_p30.pcap: 0 alerts
+PASS runtime   12.uri_invalid.pcap exit=0
+PASS benign    12.uri_invalid.pcap: 0 alerts
+PASS runtime   34.35.36.user_agent.pcap exit=0
+PASS benign    34.35.36.user_agent.pcap: 0 alerts
+PASS runtime   30.31.nfs_upload.pcap exit=0
+PASS benign    30.31.nfs_upload.pcap: 0 alerts
+RESULT PASS

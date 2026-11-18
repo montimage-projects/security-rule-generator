@@ -1,0 +1,9 @@
+<beginning>
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="231" type_property="ATTACK"
+    description="CVE-2026-20320 Cisco BroadWorks OCI XXE: client OCI-P document carries a DOCTYPE (external entity / DTD)">
+    <event value="COMPUTE" event_id="1" description="OCI-P document whose prolog has a DOCTYPE"
+           boolean_expression="(tcp.src_port == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

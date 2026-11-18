@@ -1,0 +1,21 @@
+PASS compile   231.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   231.broadworks_oci_xxe.pcap exit=0
+PASS attack    231.broadworks_oci_xxe.pcap: 21 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991566,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.121361,"counter":4,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",362],["tcp.p_payload","<?xml version=.1.0. enc
+     sample: 10,0,"",1794991566,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991211.424710,"counter":14,"attributes":[["tcp.dest_port",2208],["tcp.payload_len",387],["tcp.p_payload","<?xml version=.1.0. en
+PASS runtime   B4b-soap-value-doctype-text.pcap exit=0
+PASS attack    B4b-soap-value-doctype-text.pcap: 1 alert(s) for rule 231 (need >= 1)
+     sample: 10,0,"",1794991567,231,"detected","attack","CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)",{"event_1":{"timestamp":1794991281.982830,"counter":4,"attributes":[["tcp.dest_port",80],["tcp.payload_len",1330],["tcp.p_payload","POST /webservice/service
+PASS runtime   231.broadworks_oci_xxe_benign.pcap exit=0
+PASS benign    231.broadworks_oci_xxe_benign.pcap: 0 alerts
+PASS runtime   A9-split-segments.pcap exit=0
+PASS benign    A9-split-segments.pcap: 0 alerts
+PASS runtime   A19-soap-utf16.pcap exit=0
+PASS benign    A19-soap-utf16.pcap: 0 alerts
+PASS runtime   15.nikto.pcap exit=0
+PASS benign    15.nikto.pcap: 0 alerts
+PASS runtime   http_1flow_p30.pcap exit=0
+PASS benign    http_1flow_p30.pcap: 0 alerts
+RESULT PASS

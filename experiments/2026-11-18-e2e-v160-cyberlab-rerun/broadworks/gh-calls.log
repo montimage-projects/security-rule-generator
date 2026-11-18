@@ -1,0 +1,4 @@
+2026-11-18T08:23:48Z gh search repos CVE-2026-20320 --limit 20
+2026-11-18T08:23:48Z gh search code CVE-2026-20320 --limit 20
+2026-11-18T08:23:48Z gh search code BroadsoftDocument DOCTYPE --limit 20
+2026-11-18T08:23:48Z gh search code 2208 BroadsoftDocument pcap --limit 10

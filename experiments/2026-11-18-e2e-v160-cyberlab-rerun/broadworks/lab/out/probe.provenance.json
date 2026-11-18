@@ -1,0 +1,2 @@
+{"trace": "probe.pcap", "origin": "lab capture", "generator": "231.broadworks_oci_xxe mode probe", "lab": "231.broadworks_oci_xxe",
+ "created_at": "2026-11-18T08:41:32Z", "frames": 77, "sha256": "748d1f86a837fbc16fbd051b4d7a194bcc3bfbb8b6292deef323d3d4fa5ec1de", "project": "cyberlab-231-broadworks-oci-xxe", "generator_exit": 0, "dropped": 0, "images": ["cyberlab/tools:local@sha256:b7342aefa7b5", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

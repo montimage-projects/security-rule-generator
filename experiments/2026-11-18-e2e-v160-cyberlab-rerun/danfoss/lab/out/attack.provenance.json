@@ -1,0 +1,2 @@
+{"trace": "attack.pcap", "origin": "lab capture", "generator": "230.danfoss_xml_api mode attack", "lab": "230.danfoss_xml_api",
+ "created_at": "2026-11-18T08:39:41Z", "frames": 84, "sha256": "602189e9aa6b865b594f34d0c1a39f1e14c82e0fae6ed95c2bb364034c8950ea", "project": "cyberlab-230-danfoss-xml-api", "generator_exit": 0, "dropped": 0, "images": ["cyberlab/tools:local@sha256:b7342aefa7b5", "nginx:1.27-alpine@sha256:65645c7bb6a0", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

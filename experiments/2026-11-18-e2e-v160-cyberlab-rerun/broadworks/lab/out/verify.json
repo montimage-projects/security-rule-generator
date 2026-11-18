@@ -1,0 +1,254 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "223 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41000 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41001 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41002 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41003 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41004 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41005 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41006 && tcp.len > 0' matches 2 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41007 && tcp.len > 0' matches 2 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41008 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41009 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41010 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41011 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41012 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41013 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41014 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41015 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41016 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41017 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41018 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41019 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 41020 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2208 && tcp.len > 0' matches 35 frame(s), expected 16..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && tcp.payload contains \"<!DOCTYPE\"' matches 8 frame(s), expected 8..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && tcp.payload contains 3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45:00' matches 4 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && tcp.payload contains 00:3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45' matches 4 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && tcp.payload contains \"processOCIMessage\"' matches 4 frame(s), expected 4..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && tcp.payload contains \"processMessage\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 5 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 223,
+  "linktype": "ether",
+  "duration": "8.800672 seconds",
+  "sha256": "09398fcb02d9c0550766a016d39408567ac90a926637b0d8f3de0ccc0bb43b88"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "126 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2208 && tcp.len > 0' matches 22 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && tcp.payload contains \"AuthenticationRequest\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && tcp.payload contains \"LoginRequest14sp4\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 2208 && tcp.payload contains \"LoginResponse14sp4\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && tcp.payload contains \"processOCIMessage\"' matches 3 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 5 frame(s), expected 5..\u221e; 1 distinct source(s), expected >= 1"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200 && tcp.payload contains \"<!DOCTYPE html\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && tcp.payload contains \"<!DOCTYPE\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2208 && (tcp.payload contains 3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45:00 || tcp.payload contains 00:3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45)' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && tcp.payload contains \"!DOCTYPE\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && tcp.payload contains \"DOCTYPE\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 126,
+  "linktype": "ether",
+  "duration": "3.194329 seconds",
+  "sha256": "f88ed218356129b10779229a350a649d4e3a8c5749c975940e37929df6f48eb1"
+ },
+ "probe.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "77 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42000 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42001 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42002 && tcp.len > 0' matches 2 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42003 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42004 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42005 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42006 && tcp.len > 0' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2220 && tcp.payload contains \"<!DOCTYPE\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42001 && tcp.payload contains \"<!doctype\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42002 && tcp.payload contains \"<!DOC\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42002 && tcp.payload contains \"<!DOCTYPE\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 42006 && tcp.payload contains \"&amp;lt;!DOCTYPE\"' matches 1 frame(s), expected 1..\u221e"
+   }
+  ],
+  "frames": 77,
+  "linktype": "ether",
+  "duration": "2.252180 seconds",
+  "sha256": "748d1f86a837fbc16fbd051b4d7a194bcc3bfbb8b6292deef323d3d4fa5ec1de"
+ }
+}

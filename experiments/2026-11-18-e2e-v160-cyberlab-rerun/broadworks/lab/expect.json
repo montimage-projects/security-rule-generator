@@ -1,0 +1,218 @@
+{
+ "max_frames": 10000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.srcport == 41000 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41001 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41002 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41003 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41004 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41005 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41006 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41007 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41008 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41009 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41010 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41011 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41012 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41013 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41014 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41015 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41016 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41017 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41018 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41019 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 41020 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.port == 2208 && tcp.len > 0",
+    "min": 16,
+    "endpoints": 2
+   },
+   {
+    "filter": "tcp.dstport == 2208 && tcp.payload contains \"<!DOCTYPE\"",
+    "min": 8
+   },
+   {
+    "filter": "tcp.dstport == 2208 && tcp.payload contains 3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45:00",
+    "min": 2
+   },
+   {
+    "filter": "tcp.dstport == 2208 && tcp.payload contains 00:3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45",
+    "min": 2
+   },
+   {
+    "filter": "http.request.method == \"POST\" && tcp.payload contains \"processOCIMessage\"",
+    "min": 4
+   },
+   {
+    "filter": "http.request.method == \"POST\" && tcp.payload contains \"processMessage\"",
+    "min": 1
+   },
+   {
+    "filter": "http.response.code == 200",
+    "min": 5
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.port == 2208 && tcp.len > 0",
+    "min": 10,
+    "endpoints": 2
+   },
+   {
+    "filter": "tcp.dstport == 2208 && tcp.payload contains \"AuthenticationRequest\"",
+    "min": 1
+   },
+   {
+    "filter": "tcp.dstport == 2208 && tcp.payload contains \"LoginRequest14sp4\"",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 2208 && tcp.payload contains \"LoginResponse14sp4\"",
+    "min": 1
+   },
+   {
+    "filter": "http.request.method == \"POST\" && tcp.payload contains \"processOCIMessage\"",
+    "min": 3
+   },
+   {
+    "filter": "http.response.code == 200",
+    "min": 5,
+    "endpoints": 1
+   },
+   {
+    "filter": "http.response.code == 200 && tcp.payload contains \"<!DOCTYPE html\"",
+    "min": 1
+   },
+   {
+    "filter": "tcp.dstport == 2208 && tcp.payload contains \"<!DOCTYPE\"",
+    "max": 0
+   },
+   {
+    "filter": "tcp.dstport == 2208 && (tcp.payload contains 3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45:00 || tcp.payload contains 00:3c:00:21:00:44:00:4f:00:43:00:54:00:59:00:50:00:45)",
+    "max": 0
+   },
+   {
+    "filter": "http.request && tcp.payload contains \"!DOCTYPE\"",
+    "max": 0
+   },
+   {
+    "filter": "http.request && tcp.payload contains \"DOCTYPE\"",
+    "max": 0
+   }
+  ],
+  "probe.pcap": [
+   {
+    "filter": "tcp.srcport == 42000 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42001 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42002 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42003 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42004 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42005 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42006 && tcp.len > 0",
+    "min": 1
+   },
+   {
+    "filter": "tcp.dstport == 2220 && tcp.payload contains \"<!DOCTYPE\"",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42001 && tcp.payload contains \"<!doctype\"",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42002 && tcp.payload contains \"<!DOC\"",
+    "min": 1
+   },
+   {
+    "filter": "tcp.srcport == 42002 && tcp.payload contains \"<!DOCTYPE\"",
+    "max": 0
+   },
+   {
+    "filter": "tcp.srcport == 42006 && tcp.payload contains \"&amp;lt;!DOCTYPE\"",
+    "min": 1
+   }
+  ]
+ }
+}

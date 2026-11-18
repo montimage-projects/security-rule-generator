@@ -1,0 +1,60 @@
+<beginning>
+<!-- Property 230: HTTP POST to the Danfoss AK-SM / AK-SC (StoreView) XML interface endpoint xml.cgi.
+     Context: 2026 European cold-chain attacks on internet-exposed supermarket refrigeration controllers; the
+     XML-interface authentication bypass on EOL AK-SM 800 / AK-SC 255/355 (Synacktiv 2023, no CVE) gives the admin
+     access used before forced defrost / setpoint changes. CVE-2025-41450: user-supplied; its record covers AK-SM 8xxA < 4.2 only.
+     Endpoint: Danfoss "SC/SM XML Interface" AU342138209420en-000501, p.10 ("POST http://10.38.25.31/xml.cgi HTTP/1.1")
+     and p.18 ("Requests are made via the POST command" ... "URL http://999.999.999.999/html/xml.cgi").
+     Scope: matches every XML-interface command request (path ends with /xml.cgi, case-insensitive, percent-decoded,
+     query ignored, any TCP port). It does NOT tell a bypass from an authenticated client: legitimate BMS/monitoring
+     clients also alert, so deploy it where no such client should be (internet edge, untrusted segments).
+     Evidence pcap: check/pcap/230.danfoss_xml_api.pcap (cyberlab lab capture, check/lab/230.danfoss_xml_api/).
+     Benign pcap: check/pcap/230.danfoss_xml_api_benign.pcap. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="Danfoss AK-SM/AK-SC refrigeration controller XML interface command (HTTP POST to xml.cgi): admin-access step used before forced defrost or setpoint changes; alerts on legitimate BMS clients too">
+    <event value="COMPUTE" event_id="1"
+           description="HTTP POST request whose URI path, percent-decoded and case-insensitive, ends with /xml.cgi"
+           boolean_expression="((http.method == 'POST')&amp;&amp;(#em_danfoss_is_xml_cgi(http.uri) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+           description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+
+static inline int em_danfoss_hex( char c ){
+	if( c >= '0' && c <= '9' ) return c - '0';
+	if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+	if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+	return -1;
+}
+
+/* 1 when the path part of uri (before '?' or '#'), percent-decoded and lower-cased, ends with "/xml.cgi".
+ * Accepts origin-form (/html/xml.cgi) and absolute-form (http://host/xml.cgi) request targets. */
+static inline int em_danfoss_is_xml_cgi( const char *uri ){
+	static const char suffix[] = "/xml.cgi";
+	const size_t slen = sizeof( suffix ) - 1;
+	char path[ 1024 ];
+	size_t n = 0;
+	const char *p;
+	int h, l;
+
+	if( uri == NULL )
+		return 0;
+	for( p = uri; *p != '\0' && *p != '?' && *p != '#' && n < sizeof( path ) - 1; p++ ){
+		if( p[0] == '%' && p[1] != '\0' && p[2] != '\0'
+				&& (h = em_danfoss_hex( p[1] )) >= 0 && (l = em_danfoss_hex( p[2] )) >= 0 ){
+			path[ n++ ] = (char) tolower( (h << 4) | l );
+			p += 2;
+		}else
+			path[ n++ ] = (char) tolower( (unsigned char) *p );
+	}
+	/* path longer than the buffer: not a request target this rule cares about */
+	if( *p != '\0' && *p != '?' && *p != '#' )
+		return 0;
+	if( n < slen )
+		return 0;
+	return memcmp( path + n - slen, suffix, slen ) == 0;
+}
+]]></embedded_functions>
+</beginning>
