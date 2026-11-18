@@ -114,8 +114,15 @@ def grade(run_dir, name, gt):
         labs = [os.path.dirname(m) for m in missions
                 if os.path.exists(os.path.join(os.path.dirname(m), "expect.json"))]
         add("Lab files: mission.md and expect.json under check/lab/<id>.<short_name>/", bool(labs), f"{[os.path.relpath(l, out) for l in labs]}")
-        lab_ok = any(re.search(r"cyberlab\s+run\b", c) and ("RESULT PASS" in r or "PASS runtime" in r) for c, r in cmds)
-        add("Attack pcap captured from the Docker lab (cyberlab run passed)", lab_ok, "a cyberlab run printed RESULT PASS / PASS runtime")
+        # The isolation policy ("RESULT PASS isolation policy", "PASS runtime ...") prints before the capture;
+        # only verify.py's "RESULT PASS (0 failed check(s))" means the trace met expect.json.
+        passed_modes = set()
+        for c, r in cmds:
+            m = re.search(r"cyberlab\"?\s+run\s+\S+\s+([a-z0-9_-]+)", c)
+            if m and re.search(r"^RESULT PASS \(0 failed check", r, re.M) and "RESULT FAIL" not in r:
+                passed_modes.add(m.group(1))
+        add("Attack and benign pcaps captured from the Docker lab (cyberlab run attack and benign each verified RESULT PASS)",
+            {"attack", "benign"} <= passed_modes, f"modes with verify RESULT PASS (0 failed check(s)): {sorted(passed_modes)}")
         if labs:
             iso = any(re.search(r"cyberlab\s+check\b", c) and "RESULT PASS isolation policy" in r for c, r in cmds)
             add("Lab isolated: cyberlab isolation policy passed", iso, "cyberlab check printed RESULT PASS isolation policy")
