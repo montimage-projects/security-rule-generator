@@ -1,0 +1,2 @@
+{"trace": "attack.pcap", "origin": "lab capture", "generator": "1000001.ftp_bruteforce mode attack", "lab": "1000001.ftp_bruteforce",
+ "created_at": "2026-11-18T14:30:37Z", "frames": 110, "sha256": "8e48bf63931b13e7a9892320b4ee2fca0eb636ecda513b70d76c135a0a8a3592", "project": "cyberlab-1000001-ftp-bruteforce", "generator_exit": 0, "dropped": 0, "images": ["cyberlab-1000001-ftp-bruteforce-victim:latest@sha256:99ac6660f3d7", "cyberlab/tools:local@sha256:b7342aefa7b5", "python:3.12-slim@sha256:5e2bdb1b0d54"]}

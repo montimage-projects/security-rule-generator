@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "110 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 8 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"PASS\"' matches 8 frame(s), expected 8..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 110,
+  "linktype": "ether",
+  "duration": "2.456912 seconds",
+  "sha256": "8e48bf63931b13e7a9892320b4ee2fca0eb636ecda513b70d76c135a0a8a3592"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "51 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 2 frame(s), expected 2..2"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 51,
+  "linktype": "ether",
+  "duration": "0.250567 seconds",
+  "sha256": "86a263c8913e0d095f84986bc272ae473fb7657853733945a8989f2b933a5fd3"
+ }
+}

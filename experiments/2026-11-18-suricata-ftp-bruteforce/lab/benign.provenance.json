@@ -1,0 +1,2 @@
+{"trace": "benign.pcap", "origin": "lab capture", "generator": "1000001.ftp_bruteforce mode benign", "lab": "1000001.ftp_bruteforce",
+ "created_at": "2026-11-18T14:30:50Z", "frames": 51, "sha256": "86a263c8913e0d095f84986bc272ae473fb7657853733945a8989f2b933a5fd3", "project": "cyberlab-1000001-ftp-bruteforce", "generator_exit": 0, "dropped": 0, "images": ["cyberlab-1000001-ftp-bruteforce-victim:latest@sha256:e9122d652b4c", "cyberlab/tools:local@sha256:b7342aefa7b5", "python:3.12-slim@sha256:5e2bdb1b0d54"]}
