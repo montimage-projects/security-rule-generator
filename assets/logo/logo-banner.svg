@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 80" role="img" aria-label="SecRulgen">
+  <title>SecRulgen</title>
+  <rect x="0.75" y="0.75" width="310.5" height="78.5" rx="16" fill="#0A0A0A" stroke="#262626" stroke-width="1.5"/>
+  <g transform="translate(8,8)">
+    <path d="M12,19 H22 L32,32 M12,32 H32 M12,45 H22 L32,32" fill="none" stroke="#A1A1A1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M27.5,32 A4.5,4.5 0 1 0 36.5,32 A4.5,4.5 0 1 0 27.5,32 Z" fill="#FAFAFA"/>
+    <path d="M40,32 H52 M46.5,26.5 L52,32 L46.5,37.5" fill="none" stroke="#00FF41" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="80" y="51.5" font-family="Inter, 'SF Pro Display', system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.02em"><tspan fill="#A1A1A1" font-weight="500">Sec</tspan><tspan fill="#FAFAFA">Rulgen</tspan></text>
+</svg>
