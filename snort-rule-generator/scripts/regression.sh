@@ -56,7 +56,7 @@ for p, want in exp.items():
 print(" ".join(sorted(diff)))
 PY
 )"
-  sids="$(echo $sids $bad)"
+  sids="${sids}${bad}"; sids="${sids# }"
   if [ -n "$sids" ]; then echo "FAIL $t (differs: $sids)"; echo "$t $sids" >> "$W/fails"
   else echo "OK   $t"; fi
 done

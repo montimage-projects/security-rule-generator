@@ -46,7 +46,7 @@ done
 [ -f "$RULE" ] || die "rule file not found: $RULE"
 case "$SID" in ''|*[!0-9]*) die "--sid must be the numeric sid written in $RULE, got '${SID}'";; esac
 case "$MIN" in ''|*[!0-9]*|0) die "--min-alerts must be a positive integer, got '$MIN'";; esac
-NA=${#ATTACKS[@]}; NB=${#BENIGNS[@]}; NX=${#EXTRAS[@]}
+NA=${#ATTACKS[@]}; NB=${#BENIGNS[@]}
 if [ "$NA" -gt 0 ] && [ "$NB" -eq 0 ]; then die "--attack given without --benign: pass both (cyberlab attack.pcap and benign.pcap), or neither for no-lab mode."; fi
 if [ "$NB" -gt 0 ] && [ "$NA" -eq 0 ]; then die "--benign given without --attack: pass both, or neither for no-lab mode."; fi
 for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
@@ -55,8 +55,7 @@ done
 command -v python3 >/dev/null 2>&1 || die "python3 not found on the host; it parses the cyberlab provenance JSON (stdlib only)."
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/snort-test-rule.XXXXXX")" || die "cannot create a temp dir"
-cleanup() { if [ "$KEEP" = 1 ]; then echo "work dir kept: $WORK"; else rm -rf "$WORK"; fi; }
-trap cleanup EXIT
+trap '[ "$KEEP" = 1 ] && echo "work dir kept: $WORK" || rm -rf "$WORK"' EXIT
 SUM="$WORK/summary.txt"; : > "$SUM"
 FAILED=0
 say() { printf '%s\n' "$*" | tee -a "$SUM"; }
@@ -132,7 +131,8 @@ for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do note provenance "$(basename "$p"): none
 # 4-6. runtime, attack, benign
 mkdir -p "$WORK/run"
 run_one() { # $1 role, $2 index, $3 pcap
-  local role="$1" label="$1$2_$(basename "$3" .pcap)" name; name="$(basename "$3")"
+  local role="$1" label name
+  label="$1$2_$(basename "$3" .pcap)"; name="$(basename "$3")"
   if [ "$LINT_OK" = 0 ]; then note "$role" "$name: not replayed (lint failed)"; return; fi
   relay "$S/snort.sh" replay --rules "$RULE" --pcap "$3" --out "$WORK/run/$label" || { FAILED=1; return; }
   local n; n="$("$S/snort.sh" count --alerts "$WORK/run/$label/alert_json.txt" --sid "$SID")" || die "counting alerts failed for $name"

@@ -32,17 +32,17 @@ DOCKERFILE="$HERE/../assets/snort.Dockerfile"
 PINNED="snort-rule-generator/snort:3.7.3.0"
 LABEL="snort-rule-generator.dockerfile-sha256"
 CACHE="${SNORT_RULE_GEN_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/snort-rule-generator}"
-IMAGE=""; OVERRIDE=""; TMPS=""; TMPD=""; LOCK_HELD=""; BASE=""; NRULES=0
+IMAGE=""; OVERRIDE=""; TMPS=(); TMPD=""; LOCK_HELD=""; BASE=""; NRULES=0
 
 cleanup() {
   [ -n "$LOCK_HELD" ] && rm -rf "$LOCK_HELD"
-  [ -n "$TMPS" ] && rm -rf $TMPS
+  [ ${#TMPS[@]} -gt 0 ] && rm -rf "${TMPS[@]}"
   return 0
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 # mktmp: create a temp dir, removed on exit; its path is in $TMPD (no subshell, so cleanup sees it)
-mktmp() { TMPD="$(mktemp -d "${TMPDIR:-/tmp}/snort-rule-gen.XXXXXX")" || die "cannot create a temp dir in ${TMPDIR:-/tmp}"; TMPS="$TMPS $TMPD"; }
+mktmp() { TMPD="$(mktemp -d "${TMPDIR:-/tmp}/snort-rule-gen.XXXXXX")" || die "cannot create a temp dir in ${TMPDIR:-/tmp}"; TMPS+=("$TMPD"); }
 abspath() { [ -e "$1" ] || die "path not found: $1"; echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{print $1}'; }
 
@@ -222,7 +222,7 @@ cmd_count() {
   if [ -n "$sid" ]; then
     case "$sid" in *[!0-9]*) die "count: --sid must be a number, got '$sid'";; esac
     # exact field match: gid 1 and sid == N, terminated by ',' '}' or space (10000011 never counts for 1000001)
-    { grep -E '"gid" : 1,' "$alerts" || true; } | { grep -cE "\"sid\" : $sid[,} ]" || true; }
+    { grep -E '"gid" : 1,' "$alerts" || true; } | { grep -cE "\"sid\" : ${sid}[,} ]" || true; }
   else
     awk '{ g=""; s="";
            if (match($0, /"gid" : [0-9]+/)) { g=substr($0, RSTART+8, RLENGTH-8) }
@@ -275,7 +275,7 @@ cmd_next_sid() {
   used="$(cat "$repo"/rules/*.rules 2>/dev/null | grep -oE 'sid:[[:space:]]*[0-9]+' | grep -oE '[0-9]+' | sort -n | uniq)"
   if [ -n "$check" ]; then
     [ "$check" -ge 1000000 ] 2>/dev/null || echo "NOTE sid $check is below 1000000 (reserved for Snort/Talos rules); use a local sid" >&2
-    if grep -qx "$check" <<<"$used"; then echo "TAKEN $check ($(grep -lE "sid:[[:space:]]*$check[[:space:]]*;" "$repo"/rules/*.rules | xargs -n1 basename))"; return 2; fi
+    if grep -qx "$check" <<<"$used"; then echo "TAKEN $check ($(grep -lE "sid:[[:space:]]*${check}[[:space:]]*;" "$repo"/rules/*.rules | xargs -n1 basename))"; return 2; fi
     echo "FREE $check"; return 0
   fi
   local max; max="$(awk '$1 >= 1000000' <<<"$used" | tail -1)"

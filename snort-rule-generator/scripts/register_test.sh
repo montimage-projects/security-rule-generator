@@ -60,8 +60,9 @@ for p in sorted(glob.glob(os.path.join(src, "*.pcap"))):
     print(os.path.basename(p))
 PY
 )" || die "copying traces from $LAB/out failed"
-grep -qx attack.pcap <<<"$copied" && grep -qx benign.pcap <<<"$copied" \
-  || die "$LAB/out must hold attack.pcap and benign.pcap with valid cyberlab provenance; copied: $(echo $copied)"
+if ! grep -qx attack.pcap <<<"$copied" || ! grep -qx benign.pcap <<<"$copied"; then
+  die "$LAB/out must hold attack.pcap and benign.pcap with valid cyberlab provenance; copied: $(tr '\n' ' ' <<<"$copied")"
+fi
 
 W="$(mktemp -d "${TMPDIR:-/tmp}/snort-register.XXXXXX")" || die "cannot create a temp dir"
 trap 'rm -rf "$W"' EXIT
