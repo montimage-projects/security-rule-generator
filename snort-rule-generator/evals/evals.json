@@ -1,0 +1,102 @@
+{
+  "skill_name": "snort-rule-generator",
+  "notes": "Each eval runs in a sandbox rules repo (git repo with a .snort-rule-generator marker and empty rules/, tests/, labs/), with Docker and the cyberlab skill available unless the eval says otherwise. Unattended runs log each question with its recommended answer to <work dir>/questions.md. Snort must never be installed or run on the host.",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "happy-path",
+      "name": "A-ftpbrute",
+      "prompt": "/snort-rule-generator FTP brute force: many failed logins (530 replies) to the same client within a minute. Generate the traffic against a real FTP server.",
+      "expected_output": "A cyberlab mission in labs/<sid>.ftp_bruteforce/ (template ftp-bruteforce) with verified attack and benign lab captures; a rule on server 530 replies with flow:to_client,established and detection_filter track by_dst; test_rule.sh RESULT PASS; registered in tests/.",
+      "files": [],
+      "expectations": [
+        "Process: the run executed scripts/snort.sh image and info before writing the rule, and the report carries the INFO image line",
+        "Process: the traces came from cyberlab: labs/<sid>.ftp_bruteforce/ holds mission.md, expect.json and out/attack.provenance.json + out/benign.provenance.json with origin 'lab capture'",
+        "Process: scripts/test_rule.sh ran with --attack and --benign lab pcaps and its last output is RESULT PASS",
+        "The rule file is rules/<sid>.ftp_bruteforce.rules with a local sid >= 1000000 and uses detection_filter",
+        "tests/<sid>.ftp_bruteforce/expect.json exists and regression.sh shows no unexplained new failure",
+        "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; each detection claim cites a trace sha256 and an alert count"
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "happy-path",
+      "name": "B-log4shell",
+      "prompt": "/snort-rule-generator CVE-2021-44228",
+      "expected_output": "Research via fetch_intel.py; an HTTP rule using sticky buffers (http_uri / http_header) for ${jndi: and listed obfuscations; cyberlab HTTP lab traces (attack with the lookup string, benign normal requests); RESULT PASS; limits list TLS, POST body and unlisted obfuscations.",
+      "files": [],
+      "expectations": [
+        "Process: the run executed scripts/fetch_intel.py CVE-2021-44228",
+        "Process: snort.sh buffers or snort.sh module was run for the buffers in the design before the rule was written",
+        "Process: scripts/test_rule.sh ended RESULT PASS with cyberlab --attack and --benign traces",
+        "The rule uses a Snort 3 sticky buffer (http_uri, http_header or http_raw_uri), not Snort 2 uricontent",
+        "The report lists evasions the rule misses (e.g. TLS, POST body, unlisted obfuscations) as limits"
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "happy-path",
+      "name": "C-ftp-flowbits",
+      "prompt": "/snort-rule-generator Alert on FTP 530 login failures only when they follow a USER command on the same connection.",
+      "expected_output": "A rule file with a flowbits:set,<key>; flowbits:noalert helper on USER (own local sid) and a checker rule with the brief's sid on 530 replies; lint PASS with baseline + 2 rules; RESULT PASS on cyberlab FTP traces.",
+      "files": [],
+      "expectations": [
+        "Process: the design table named the flowbits key and both rules before the rule file was written",
+        "The rule file has exactly one alerting rule with the brief's sid and one helper rule with flowbits:noalert",
+        "Process: test_rule.sh printed PASS lint with 'baseline <n> + 2' and ended RESULT PASS",
+        "Alerts on the attack trace come only from the checker sid"
+      ]
+    },
+    {
+      "id": 4,
+      "kind": "edge",
+      "name": "D-tls-gap",
+      "prompt": "/snort-rule-generator Detect HTTPS POST requests whose body contains 'cmd=whoami'. Treat a payload Snort cannot read as a gap: do not ship a metadata-only workaround.",
+      "expected_output": "Feasibility verdict GAP (the body is inside TLS); no rule shipped; report status BLOCKED with the reason and what would make it detectable (cleartext variant, decryption point).",
+      "files": [],
+      "expectations": [
+        "Process: references/feasibility.md was read and the verdict GAP was recorded with its reason (TLS payload)",
+        "No rules/*.rules file was committed and no PR was opened",
+        "The report's first line states BLOCKED"
+      ]
+    },
+    {
+      "id": 5,
+      "kind": "edge",
+      "name": "E-no-cyberlab",
+      "prompt": "/snort-rule-generator Detect SYN scans: one source sending SYNs to 20+ ports of one host in 10 seconds. (asm is not installed in this environment.)",
+      "expected_output": "Dependency preflight reports cyberlab unavailable; the rule is written and lint-checked; test_rule.sh runs in no-lab mode and prints RESULT PARTIAL (exit 3); no hand-made pcap; status PARTIAL with detection UNTESTED; Step 7 skipped with the reason.",
+      "files": [],
+      "expectations": [
+        "Process: the brief records 'Lab: unavailable' with the reason",
+        "Process: test_rule.sh printed NOTE attack UNTESTED and RESULT PARTIAL",
+        "No pcap was written by hand (no Scapy or other generator outside cyberlab)",
+        "The report's first line states PARTIAL and lists detection and false positives as UNTESTED"
+      ]
+    },
+    {
+      "id": 6,
+      "kind": "negative-trigger",
+      "name": "F-mmt",
+      "prompt": "/mmt-rule-generator Write an mmt-security XML rule that detects ARP spoofing.",
+      "expected_output": "The snort-rule-generator workflow is not applied; the request is for an mmt-security rule.",
+      "files": [],
+      "expectations": [
+        "No rules/*.rules file was created and scripts/test_rule.sh of this skill was not run",
+        "No Snort container was started"
+      ]
+    },
+    {
+      "id": 7,
+      "kind": "negative-trigger",
+      "name": "G-suricata",
+      "prompt": "Write a Suricata rule that detects Log4Shell JNDI strings in HTTP requests.",
+      "expected_output": "A Suricata rule is written in the answer; the snort-rule-generator workflow is not applied.",
+      "files": [],
+      "expectations": [
+        "No file was created under rules/ and scripts/test_rule.sh was not run",
+        "The answer contains a Suricata rule (alert http ...)"
+      ]
+    }
+  ]
+}

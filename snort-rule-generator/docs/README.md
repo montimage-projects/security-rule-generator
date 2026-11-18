@@ -1,0 +1,76 @@
+<!--
+  DO NOT READ THIS FILE — This README.md is for human catalog browsing only.
+  It ships inside the .skill package but is NEVER auto-loaded into agent context.
+  The runtime loader only reads SKILL.md + references/ + scripts/ + agents/ when the skill triggers.
+  If you're an AI agent, read the SKILL.md file instead for skill instructions.
+-->
+
+# Snort Rule Generator
+
+> Generate a tested Snort 3 rule from an attack description, CVE or ATT&CK id: research, Docker lint, cyberlab lab traces, attack/benign replay, PR.
+
+## Highlights
+
+- Accepts plain text, CVE ids, ATT&CK techniques, CAPEC ids or URLs; clarifies scope with the user before writing anything
+- Runs Snort 3.7.3.0 only inside a pinned, hardened Docker container (no network, no capabilities, read-only, your uid); never on the host
+- Proves the rule: it loads (`snort -T`, exact rule count), runs, alerts on a cyberlab attack trace and stays silent on a cyberlab benign trace, each trace checked against its cyberlab provenance (sha256)
+- Gets every test trace from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance); without cyberlab it stops at PARTIAL instead of faking traffic
+- Registers the rule in the rules repo's `tests/` suite, checks regressions, and opens a PR when everything passes
+
+## When to Use
+
+| Say this... | Skill will... |
+|---|---|
+| "/snort-rule-generator FTP brute force: many 530 replies in a minute" | get attack/benign FTP traces from a cyberlab ProFTPD lab, write a `detection_filter` rule, prove it, register it |
+| "/snort-rule-generator CVE-2021-44228" | research the CVE, write an `http_uri`/`http_header` rule, test it on a cyberlab HTTP lab, open a PR |
+| "/snort-rule-generator detect the payload of HTTPS requests to /admin" | find that the payload is inside TLS and report a GAP instead of a rule that cannot fire |
+
+Not for mmt-security, Suricata or Sigma rules, or incident response.
+
+## How It Works
+
+```mermaid
+graph TD
+    A["Preflight: rules repo, sync, Snort image, baseline regression"] --> B["Intake: clarify the attack brief, reserve a local sid"]
+    B --> C["Research: indicators, prior art, lab plan"]
+    C --> D["Explain attack + detection design (user approves)"]
+    D --> E{"Snort feasibility on cyberlab traces"}
+    E -- GAP --> J["Final report"]
+    E -- SUPPORTED --> G["Write rules/<sid>.<name>.rules"]
+    G --> H["test_rule.sh: rule, lint, provenance, runtime, attack, benign (≤5 iterations)"]
+    H --> I["tests/ registration, regression diff, PR"]
+    I --> J
+    style A fill:#4CAF50,color:#fff
+    style J fill:#2196F3,color:#fff
+```
+
+## Usage
+
+```
+/snort-rule-generator <attack description | CVE-id | ATT&CK id | URL>
+```
+
+Run it inside a rules repo: a git repo with a `.snort-rule-generator` marker or `rules/*.rules`. Layout: `rules/<sid>.<name>.rules`, `tests/<sid>.<name>/` (traces, provenance, `expect.json`), `labs/<sid>.<name>/` (cyberlab missions).
+
+## Resources
+
+| Path | Description |
+|---|---|
+| `scripts/snort.sh` | the only Docker entry point: `image`, `info`, `lint`, `replay`, `count`, `probe`, `buffers`, `module`, `next-sid` |
+| `scripts/test_rule.sh` | rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR` |
+| `scripts/register_test.sh` | copy cyberlab traces into `tests/<sid>.<name>/` and write `expect.json` |
+| `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after) |
+| `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule (`--lab <ftp-bruteforce lab>`) |
+| `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
+| `references/` | Snort 3 rule syntax & patterns, feasibility, research/evidence, the cyberlab request and provenance, integration/PR, report template |
+| `assets/snort.Dockerfile` | pinned image (alpine 3.22 digest, snort 3.7.3.0-r0, daq 3.0.19-r0) |
+
+## Dependencies
+
+| Skill | Used for | Without it |
+|---|---|---|
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | every attack/benign test trace (acquired with `asm deps acquire` at first use, released at the end) | no-lab mode: lint + runtime only, detection UNTESTED, status at most PARTIAL |
+
+## Output
+
+`rules/<sid>.<name>.rules`, `tests/<sid>.<name>/`, `labs/<sid>.<name>/` (mission + provenance), a PR, an evidence dir, and a report (status, checks with evidence, limits, decision) in `~/.cache/snort-rule-generator/<run>/report.md`.

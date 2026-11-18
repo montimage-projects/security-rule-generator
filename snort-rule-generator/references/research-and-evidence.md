@@ -1,0 +1,38 @@
+# Research and evidence
+
+Read this in Step 2. It lists where to get attack facts and prior art, and the evidence policy for test traces. Every indicator written into `research.md` cites a source by URL or file path.
+
+## Attack facts
+
+| Input | First call | Then read |
+|---|---|---|
+| CVE id | `scripts/fetch_intel.py CVE-YYYY-NNNN` (cve.org API, falls back to NVD) | the advisory and one PoC from the printed "likely PoC" references; the vendor patch diff when the payload shape is unclear |
+| ATT&CK technique `T1234[.001]` | `scripts/fetch_intel.py T1234` | the technique's Procedure Examples and Detection section; the network data components |
+| CAPEC id | `scripts/fetch_intel.py CAPEC-123` | the "Execution Flow" section |
+| Plain text | no script | the protocol RFC/spec section the attack abuses; a public write-up naming the tool used |
+
+Extract **network-observable indicators** only: protocol and port, direction (client → server), message type, the buffer the bytes land in (URI, header, body, raw payload), byte patterns and their position, order of messages, counts and time windows. Host-only indicators (process names, registry keys, file hashes on disk) cannot be detected by Snort — list them under "not detectable on the wire".
+
+Use `curl -sL <url>` to read pages. When the network is unavailable, say so in `research.md`, continue from the user's description, and mark the affected indicators `unverified`.
+
+## Prior art
+
+- The rules repo: `grep -ril <keyword> rules/` — an existing rule may already cover a variant.
+- Rulesets the user has locally (Snort community rules, Talos/registered rules, ET Open): `grep -i '<CVE-id>\|<keyword>' <path>/*.rules`. Use them to learn which buffer and anchor experts chose. **Cite, never copy**: those rules carry their own licences (GPL for community rules) and their sids are outside the local range. Write the new rule from the indicators.
+- Never download and run a ruleset updater; read rule text only.
+
+## Evidence policy — cyberlab traces are the test traces
+
+Every `--attack` and `--benign` trace given to `test_rule.sh` comes from a cyberlab mission (`references/lab-traffic.md`), with its `out/<trace>.provenance.json` sidecar. `test_rule.sh` rejects any other pcap for those flags (`FAIL provenance`).
+
+Public or repo pcaps may still help (Wireshark SampleCaptures https://wiki.wireshark.org/SampleCaptures, NETRESEC https://www.netresec.com/?page=PcapFiles, Malware-Traffic-Analysis.net — pcaps only, never extract or run binaries): pass them as `--extra` for additional evidence. They are reported with URL and SHA-256, never counted as detection proof, and never committed to `tests/`.
+
+## Benign traffic (false-positive check)
+
+The benign trace is the cyberlab `benign.pcap` of the **same protocol and server** as the attack, without the attack (e.g. one successful FTP login, a normal HTTP request set). A benign trace of another protocol proves nothing about false positives — say so if that is all you have.
+
+## Safety
+
+- Download pcaps and PoC source only; never execute downloaded binaries or malware.
+- Exploits run only in cyberlab's isolated lab against its own containers; cyberlab strips harmful PoC parts (reverse shells, persistence, exfiltration).
+- Snort runs with `--network none`; it never touches a real network.
