@@ -81,7 +81,9 @@ Content and its modifiers:
 | `itype`, `icode`, `ttl` | MAPPED | `icmp.type`, `icmp.code`, `ip.proto_ttl` |
 | `threshold`, `detection_filter` | APPROX, PARTIAL | THEN chain with back-references and a `delay_max` window, or an `em_` counter; needs a lab capture (real timing) |
 | `flowbits`, `xbits` | APPROX, PARTIAL | the rule that sets the bit becomes event 1 and the rule that tests it event 2 of one THEN/BEFORE property: convert the whole set |
-| `app-layer-protocol` | APPROX | presence of that protocol's attributes |
+| `app-layer-protocol:<proto>` (`http`, `tls`, `dns`, `ftp`, `smtp`) | APPROX, cap none | a draft condition on that protocol's `<proto>.*` attributes; with none → APPROX, PARTIAL (TODO `app_scope`), as for an app-layer header protocol. A `,<mode>` suffix → APPROX, PARTIAL (TODO) |
+| `app-layer-protocol:!<proto>` | APPROX, PARTIAL (TODO) | the draft does not exclude that protocol: add a condition a `<proto>` packet cannot meet (e.g. its port) |
+| `app-layer-protocol` with another protocol (`failed`, `smb`, ...) | GAP | no dissector mapping |
 | `noalert`, `tag`, any other keyword | GAP | — |
 
 ## Expected divergence

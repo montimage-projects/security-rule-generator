@@ -178,7 +178,7 @@ class Rule:
         self.text = text.strip()
         self.vars = variables
         self.mapping, self.assumptions, self.contents, self.conds = [], [], [], []
-        self.todo = []
+        self.todo, self.services = [], []
         self.meta = {"reference": []}
         self.parse()
 
@@ -381,7 +381,7 @@ class Rule:
                          "needs the whole rule set", cap="PARTIAL")
                 self.todo.append(f"{key}:{val}: merge with the rule that sets the bit")
             elif key == "app-layer-protocol":
-                self.row(key, val, APPROX, f"presence of {val}.* attributes", "classification by MMT-DPI", cap="none")
+                self.map_app_layer_protocol(val)
             elif key in ("noalert", "tag"):
                 self.row(key, val, GAP, "-", "no mmt-security equivalent")
             else:
@@ -398,6 +398,34 @@ class Rule:
                 self.meta[k] = self.meta[k].strip()
         if "classtype" in self.meta and not re.fullmatch(r"[A-Za-z0-9_.-]+", self.meta["classtype"].strip()):
             raise ParseError(f"classtype must match [A-Za-z0-9_.-]+, got {self.meta['classtype']!r}")
+
+    def map_app_layer_protocol(self, val):
+        """app-layer-protocol:[!]<proto>[,<mode>]. A plain protocol joins the app-scope check (the draft
+        must keep a <proto>.* condition); a negated one or a mode adds no draft condition -> PARTIAL + TODO."""
+        key = "app-layer-protocol"
+        proto, _, mode = val.partition(",")
+        proto, mode = proto.strip(), mode.strip()
+        neg = proto.startswith("!")
+        name = proto[1:].strip().lower() if neg else proto.lower()
+        d = APP_PROTOS[name][0] if name in APP_PROTOS else name
+        if neg:
+            self.row(key, val, APPROX, f"no {d}.* condition in the draft",
+                     f"negated protocol: the draft does not exclude {d} traffic, so it matches more than the rule",
+                     cap="PARTIAL")
+            self.todo.append(f"app-layer-protocol:{proto}: exclude {d} traffic (e.g. the protocol's port "
+                             f"or a condition that a {d} packet cannot meet)")
+        elif name in APP_PROTOS:
+            self.services.append(name)
+            self.row(key, val, APPROX, f"a {d}.* condition (checked as app_scope)",
+                     "classification by MMT-DPI: the draft must keep a condition on a protocol attribute",
+                     cap="none")
+        else:
+            self.row(key, val, GAP, "-", f"no MMT-DPI dissector mapping for app-layer protocol '{name}'")
+            return
+        if mode and not neg:
+            self.row(f"{key} mode", mode, APPROX, "(no condition)",
+                     f"detection mode '{mode}' is not modelled by the draft", cap="PARTIAL")
+            self.todo.append(f"app-layer-protocol mode {mode}: bind it (e.g. a direction condition)")
 
     def check_app_scope(self):
         """An app-layer rule (header protocol or service) must keep a condition on that protocol's MMT

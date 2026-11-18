@@ -139,6 +139,12 @@ check negative-offset "negative offset -> GAP (the helper would read before the 
 parse 'alert tcp any any -> any any (msg:"d"; flow:to_server,established; content:"x"; sid:9000022; rev:1;)' > "$T/dir.json"
 check flow-direction "to_server with no port or request attribute -> PARTIAL" q "$T/dir.json" 'any(r["keyword"]=="flow_direction" and r["cap"]=="PARTIAL" for r in j["mapping"])'
 check todo-caps "a rule with a TODO is capped PARTIAL" q "$T/c.json" 'len(j["todo"]) > 0 and j["summary"]["status_cap"]!="COMPLETE"'
+parse 'alert tcp any any -> any 80 (msg:"a"; app-layer-protocol:http; content:"cmd="; sid:9000023; rev:1;)' > "$T/alp.json"
+check alp-scope "app-layer-protocol:http with only a payload content -> app_scope PARTIAL + TODO" q "$T/alp.json" 'any(r["keyword"]=="app_scope" and r["value"]=="http" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+parse 'alert tcp any any -> any 443 (msg:"n"; app-layer-protocol:!tls; content:"x"; sid:9000024; rev:1;)' > "$T/alpn.json"
+check alp-negated "app-layer-protocol:!tls -> PARTIAL + TODO, never COMPLETE" q "$T/alpn.json" 'any(r["keyword"]=="app-layer-protocol" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+parse 'alert tcp any any -> any 80 (msg:"u"; app-layer-protocol:http; http.uri; content:"/x"; sid:9000025; rev:1;)' > "$T/alpu.json"
+check alp-scoped "app-layer-protocol:http with an http.uri content -> no app_scope row, COMPLETE" q "$T/alpu.json" 'not any(r["keyword"]=="app_scope" for r in j["mapping"]) and j["summary"]["status_cap"]=="COMPLETE"'
 
 # ---------------------------------------------------------------- scripts
 for f in "$S"/*.sh; do check "bash-n-$(basename "$f" .sh)" "syntax" bash -n "$f"; done
