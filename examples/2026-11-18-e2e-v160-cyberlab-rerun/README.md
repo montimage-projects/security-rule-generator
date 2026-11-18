@@ -149,7 +149,7 @@ Needs Docker, `asm` (agent-skill-manager), `claude`, and the image `mmt-rulegen-
 ```bash
 # per run (n = danfoss | broadworks)
 R=~/.cache/mmt-rule-generator/e2e-v160-$n-<date>; mkdir -p $R/bin $R/skill $R/work
-cp -R mmt-rule-generator $R/skill/                                   # skill snapshot
+cp -R skills/mmt-rule-generator $R/skill/                            # skill snapshot (from this repo root)
 git clone https://github.com/Montimage/mmt-security.git $R/work/mmt-security
 git -C $R/work/mmt-security checkout a78a4fd
 git -C $R/work/mmt-security remote set-url --push origin no-push://disabled
