@@ -15,7 +15,7 @@ import re
 import sys
 import urllib.request
 
-UA = {"User-Agent": "snort-rule-generator/1.0 (+https://github.com/luongnv89/mmt-security-rule-generator-skill)"}
+UA = {"User-Agent": "suricata-rule-generator/1.0 (+https://github.com/luongnv89/security-rule-generator)"}
 HINT_DOMAINS = ("github.com", "exploit-db.com", "packetstormsecurity", "vulhub", "pcap",
                 "wireshark", "malware-traffic-analysis", "netresec", "rapid7", "metasploit")
 

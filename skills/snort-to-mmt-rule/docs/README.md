@@ -68,8 +68,8 @@ graph TD
 | Skill | Used for | Without it |
 |---|---|---|
 | [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures with provenance (acquired with `asm deps acquire` at first use, released at the end) | no crafted fallback: the rule is compiled, detection is UNTESTED, status at most PARTIAL |
-| `mmt-rule-generator` (`github:luongnv89/mmt-security-rule-generator-skill:mmt-rule-generator`, or the sibling directory) | `next_rule_id.sh`, `fetch_intel.py`, `dpi_lookup.py`, `probe_attrs.sh`, `test_rule.sh`, `add_check.sh`, `regression.sh`, rule syntax and report references | the run stops in Step 0 |
-| `snort-rule-generator` (`github:luongnv89/mmt-security-rule-generator-skill:snort-rule-generator`, or the sibling directory) | `snort.sh` (pinned Snort 3.7.3.0 image, hardened container: lint, replay, count) and `snort2lua` | the run stops in Step 0 |
+| `mmt-rule-generator` (`github:luongnv89/security-rule-generator:skills/mmt-rule-generator`, or the sibling directory) | `next_rule_id.sh`, `fetch_intel.py`, `dpi_lookup.py`, `probe_attrs.sh`, `test_rule.sh`, `add_check.sh`, `regression.sh`, rule syntax and report references | the run stops in Step 0 |
+| `snort-rule-generator` (`github:luongnv89/security-rule-generator:skills/snort-rule-generator`, or the sibling directory) | `snort.sh` (pinned Snort 3.7.3.0 image, hardened container: lint, replay, count) and `snort2lua` | the run stops in Step 0 |
 
 ## Output
 

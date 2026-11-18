@@ -59,8 +59,8 @@ The template's benign mode (one good login) was changed to two wrong passwords b
 ## Reproduce
 
 ```bash
-E=experiments/2026-11-18-suricata-ftp-bruteforce   # from this repo's root
-suricata-rule-generator/scripts/test_rule.sh --rule $E/rules/1000001.ftp_bruteforce.rules --sid 1000001 \
+E=examples/2026-11-18-suricata-ftp-bruteforce   # from this repo's root
+skills/suricata-rule-generator/scripts/test_rule.sh --rule $E/rules/1000001.ftp_bruteforce.rules --sid 1000001 \
   --attack $E/lab/attack.pcap --benign $E/lab/benign.pcap --min-alerts 3 --evidence $E/evidence
 # new traces: cyberlab new <repo>/labs/1000001.ftp_bruteforce --from ftp-bruteforce, then lab/mission/* as here,
 # cyberlab check, run attack, run benign, verify

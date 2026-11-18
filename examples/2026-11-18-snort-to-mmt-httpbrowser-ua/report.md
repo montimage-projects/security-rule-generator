@@ -91,15 +91,15 @@ Both traces are cyberlab **lab captures**, copied unmodified with their sidecars
 ## Reproduce
 
 ```bash
-E=experiments/2026-11-18-snort-to-mmt-httpbrowser-ua   # from this repo's root
+E=examples/2026-11-18-snort-to-mmt-httpbrowser-ua   # from this repo's root
 # 1. parse and draft (host, stdlib only)
-python3 -I snort-to-mmt-rule/scripts/snort_parse.py --file $E/rules/42886.snort.rules
-python3 -I snort-to-mmt-rule/scripts/snort_parse.py --file $E/rules/42886.snort.rules --format xml --id 230 --name mal_httpbrowser_ua > /tmp/230.draft.xml
+python3 -I skills/snort-to-mmt-rule/scripts/snort_parse.py --file $E/rules/42886.snort.rules
+python3 -I skills/snort-to-mmt-rule/scripts/snort_parse.py --file $E/rules/42886.snort.rules --format xml --id 230 --name mal_httpbrowser_ua > /tmp/230.draft.xml
 # 2. traces (cyberlab acquired with asm deps acquire; CL=<its scripts dir>)
 $CL/cyberlab new <mmt-security>/check/lab/230.mal_httpbrowser_ua --from http-payloads   # then lab/mission/* as here
 $CL/cyberlab check <lab> && $CL/cyberlab run <lab> attack && $CL/cyberlab run <lab> benign && $CL/cyberlab verify <lab>
 # 3. verify (MMT tools built in the clone inside the image; Snort through ../snort-rule-generator)
-MMT_IMAGE=mmt-rulegen-dev:local MMT_SEC_REPO=<mmt-security clone> snort-to-mmt-rule/scripts/verify_conversion.sh \
+MMT_IMAGE=mmt-rulegen-dev:local MMT_SEC_REPO=<mmt-security clone> skills/snort-to-mmt-rule/scripts/verify_conversion.sh \
   --snort-rule $E/rules/42886.snort.rules --sid 42886 --rule $E/rules/230.mal_httpbrowser_ua.xml --id 230 \
   --attack $E/lab/attack.pcap --benign $E/lab/benign.pcap --min-alerts 4 --valgrind --evidence $E/evidence.txt
 ```

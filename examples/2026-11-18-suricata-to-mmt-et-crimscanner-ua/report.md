@@ -93,15 +93,15 @@ Mission inputs, for reproduction, copied from the lab directory into `lab/missio
 ## Reproduce
 
 ```bash
-E=experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua   # from this repo's root
+E=examples/2026-11-18-suricata-to-mmt-et-crimscanner-ua   # from this repo's root
 # 1. parse and draft (host, stdlib only)
-python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file $E/rules/2010954.suricata.rules
-python3 -I suricata-to-mmt-rule/scripts/suricata_parse.py --file $E/rules/2010954.suricata.rules --format xml --id 230 --name et_crimscanner_ua > /tmp/230.draft.xml
+python3 -I skills/suricata-to-mmt-rule/scripts/suricata_parse.py --file $E/rules/2010954.suricata.rules
+python3 -I skills/suricata-to-mmt-rule/scripts/suricata_parse.py --file $E/rules/2010954.suricata.rules --format xml --id 230 --name et_crimscanner_ua > /tmp/230.draft.xml
 # 2. traces (cyberlab acquired with asm deps acquire; CL=<its scripts dir>)
 $CL/cyberlab new <mmt-security>/check/lab/230.et_crimscanner_ua --from http-payloads   # then mission.md, expect.json, payloads as above
 $CL/cyberlab check <lab> && $CL/cyberlab run <lab> attack && $CL/cyberlab run <lab> benign && $CL/cyberlab verify <lab>
 # 3. verify, from this repo's root (mmt-security tools built in the clone inside the image)
-MMT_IMAGE=mmt-rulegen-dev:local MMT_SEC_REPO=<mmt-security clone> suricata-to-mmt-rule/scripts/verify_conversion.sh --suricata-rule $E/rules/2010954.suricata.rules --sid 2010954 \
+MMT_IMAGE=mmt-rulegen-dev:local MMT_SEC_REPO=<mmt-security clone> skills/suricata-to-mmt-rule/scripts/verify_conversion.sh --suricata-rule $E/rules/2010954.suricata.rules --sid 2010954 \
   --rule $E/rules/230.et_crimscanner_ua.xml --id 230 --attack $E/lab/attack.pcap --benign $E/lab/benign.pcap \
   --min-alerts 3 --valgrind --evidence $E/evidence.txt
 ```

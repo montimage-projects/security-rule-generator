@@ -1,10 +1,10 @@
-# Experiments
+# Examples
 
-Permanent home for mmt-security rule-generator experiment bundles. One dated
+Example runs of the skills in this repo (experiment bundles). One dated
 folder per run:
 
 ```
-experiments/YYYY-MM-DD-<short-name>/
+examples/YYYY-MM-DD-<short-name>/
 ```
 
 Each bundle contains:

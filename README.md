@@ -1,45 +1,82 @@
-# mmt-security, Snort and Suricata rule skills
+# security-rule-generator
 
-Five agent skills that share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill:
+Agent skills that write **tested** network-detection rules for [mmt-security](https://github.com/montimage/mmt-security), Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules. All five share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill.
 
-- **`/mmt-rule-generator`** (v1.6.0) — mmt-security XML rules (below).
-- **`/snort-rule-generator`** (v1.0.0) — Snort 3 rules. Snort 3.7.3.0 runs only in a pinned, hardened Docker container; every rule is linted (`snort -T`, exact rule count), replayed on cyberlab attack and benign traces whose provenance (sha256) and cyberlab verify result are checked, and registered in the rules repo's `tests/` suite with an evidence dir (`summary.txt`, alerts, logs). `scripts/selftest.sh` proves the harness fails each bad case. Docs: `snort-rule-generator/docs/README.md`.
-- **`/suricata-rule-generator`** (v1.0.0) — Suricata 7 rules. Suricata 7.0.17 runs only in a hardened Docker container from `jasonish/suricata:7.0.17` pinned by digest; every rule is linted (`suricata -T`, every rule loaded, no flowbits mismatch), replayed on cyberlab attack and benign traces whose provenance (sha256) and cyberlab verify result are checked, and registered in the rules repo's `tests/` suite with an evidence dir. `scripts/selftest.sh` proves the harness fails each bad case. Docs: `suricata-rule-generator/docs/README.md`.
-- **`/suricata-to-mmt-rule`** (v1.0.0) — converts a Suricata rule into an mmt-security XML rule. `suricata_parse.py` grades every keyword MAPPED, APPROX or GAP and drafts the XML; `verify_conversion.sh` checks the cyberlab provenance (sidecar sha256 and a passing `verify.json` entry), then replays the attack and benign traces through the converted rule in mmt-security and the original rule in a pinned, hardened Suricata 7.0.17 container, and passes only when both engines alert on the attack and stay silent on the benign trace. Docs: `suricata-to-mmt-rule/docs/README.md`.
-- **`/snort-to-mmt-rule`** (v1.0.0) — converts a Snort 3 rule (Snort 2 through `snort2lua`) into an mmt-security XML rule. `snort_parse.py` grades every keyword MAPPED, APPROX or GAP and drafts the XML; `verify_conversion.sh` checks the cyberlab provenance (sidecar sha256 and a passing `verify.json` entry), then replays the attack and benign traces through the converted rule in mmt-security and the original rule in Snort 3.7.3.0 (through `snort-rule-generator`'s pinned, hardened `snort.sh`), and passes only when both alert on the attack, MMT at least as often as Snort, and both stay silent on the benign trace. Docs: `snort-to-mmt-rule/docs/README.md`.
+| Skill | Version | What it does |
+|---|---|---|
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.6.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.0.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
+| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.0.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
+| [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.0.0 | Suricata rule → mmt-security XML rule |
+| [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.0.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
 
-`/mmt-rule-generator` turns an attack description, CVE or MITRE ATT&CK id into a **tested** [mmt-security](https://github.com/montimage/mmt-security) XML rule: it researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through the [cyberlab](https://github.com/montimage-projects/cyberlab) skill), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+## Install
 
-This repository holds the skills plus everything used to test them: eval prompts, run transcripts, generated rules, reports, grading, benchmarks, evidence and every generated trace file.
+You can install the skills with either [`npx skills`](https://www.npmjs.com/package/skills) (Node.js 22.20 or later) or [`asm`](https://github.com/luongnv89/asm) (agent-skill-manager). Both find every skill under `skills/`.
+
+### With npx
+
+```bash
+# Pick skills and agents interactively (installs into the current project)
+npx skills add luongnv89/security-rule-generator
+
+# List the skills in the repo without installing
+npx skills add luongnv89/security-rule-generator --list
+
+# One skill, for Claude Code, available in every project (-g)
+npx skills add luongnv89/security-rule-generator --skill mmt-rule-generator -a claude-code -g
+
+# All five skills, for Claude Code, available in every project
+npx skills add luongnv89/security-rule-generator --skill '*' -a claude-code -g -y
+```
+
+### With asm
+
+```bash
+# All five skills, for Claude Code, available in every project
+asm install github:luongnv89/security-rule-generator --all -p claude -s global -y
+
+# One skill
+asm install github:luongnv89/security-rule-generator --path skills/mmt-rule-generator -p claude -s global
+```
+
+Use `-s project` to install into the current project's `.claude/skills/` instead, and `-p all` to install for every supported agent.
+
+### Dependencies
+
+- **cyberlab** gives every skill its lab traffic: `npx skills add montimage-projects/cyberlab --skill cyberlab` or `asm install github:montimage-projects/cyberlab --path skills/cyberlab`.
+- **The converters reuse the generators' scripts.** `suricata-to-mmt-rule` needs `mmt-rule-generator`; `snort-to-mmt-rule` needs `mmt-rule-generator` and `snort-rule-generator`. They look for them next to themselves, then in `~/.agents/skills/`, then fetch them for the run with `asm deps acquire` if asm is installed. The simplest setup is to install all five skills together.
+- **Docker.** MMT, Snort and Suricata only run inside Linux containers that the skills build and pin.
+
+### Run
+
+Start your agent inside the repository the skill works on (an mmt-security checkout for the `mmt` skills, a rules repo with `rules/`, `tests/` and `labs/` for the Snort and Suricata generators) and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`. Each skill's `docs/README.md` covers its inputs, outputs and options.
+
+## The skills
+
+- **`/mmt-rule-generator`** turns an attack description, CVE or MITRE ATT&CK id into a tested mmt-security XML rule. It researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through cyberlab), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
+- **`/snort-rule-generator`** writes Snort 3 rules. Snort 3.7.3.0 runs only in a pinned, hardened Docker container. Every rule is linted (`snort -T`, exact rule count) and replayed on cyberlab attack and benign traces whose provenance (sha256) and cyberlab verify result are checked. It is then registered in the rules repo's `tests/` suite with an evidence dir (`summary.txt`, alerts, logs). `scripts/selftest.sh` proves the harness fails each bad case.
+- **`/suricata-rule-generator`** writes Suricata 7 rules. Suricata 7.0.17 runs only in a hardened Docker container from `jasonish/suricata:7.0.17`, pinned by digest. Every rule is linted (`suricata -T`, every rule loaded, no flowbits mismatch), replayed on checked cyberlab traces and registered in the rules repo's `tests/` suite with an evidence dir. `scripts/selftest.sh` proves the harness fails each bad case.
+- **`/suricata-to-mmt-rule`** converts a Suricata rule into an mmt-security XML rule. `suricata_parse.py` grades every keyword MAPPED, APPROX or GAP and drafts the XML. `verify_conversion.sh` checks the cyberlab provenance (sidecar sha256 and a passing `verify.json` entry), then replays the attack and benign traces through the converted rule in mmt-security and the original rule in a pinned, hardened Suricata 7.0.17 container. It passes only when both engines alert on the attack and stay silent on the benign trace.
+- **`/snort-to-mmt-rule`** converts a Snort 3 rule (Snort 2 through `snort2lua`) into an mmt-security XML rule. `snort_parse.py` grades every keyword and drafts the XML. `verify_conversion.sh` checks the same provenance, then replays the traces through the converted rule in mmt-security and the original in Snort 3.7.3.0 (through `snort-rule-generator`'s `snort.sh`). It passes only when both alert on the attack, MMT at least as often as Snort, and both stay silent on the benign trace.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `mmt-rule-generator/` | **The skill.** Copy this directory into `<mmt-security>/skills/` (or `~/.agents/skills/`). Entry point `SKILL.md`; human docs in `docs/README.md`. |
-| `mmt-rule-generator/scripts/` | `test_rule.sh` (isolated `-Werror` compile, generated-C lint, runtime, attack/benign alert checks), `dpi_lookup.py`, `probe_attrs.sh`, `add_check.sh`, `regression.sh`, `fetch_intel.py`, `next_rule_id.sh` |
-| `mmt-rule-generator/references/` | rule syntax & patterns, research/evidence sources, the cyberlab mission request, DPI gap process + known MMT-DPI limitations, integration/PR, report template |
-| `mmt-rule-generator/evals/evals.json` | the 8 eval prompts with assertions |
-| `mmt-rule-generator-workspace/iteration-N/` | per-iteration runs: `eval-*/with_skill/run-1/{outputs/,transcript.jsonl,grading.json,timing.json}`, `benchmark.{json,md}`; `iteration-3/` and `iteration-5/` also have `review.html` (open it in a browser) |
-| `mmt-rule-generator-workspace/evidence/` | independent evidence: real lab captures (`real-lab/`), Log4Shell variant pcap, h2c verification pcap, comparison scripts, the adversarial review |
-| `mmt-rule-generator-workspace/.asm-improver/` | skill-standard closing check (`report.md`, asm eval iterations) |
-| `mmt-rule-generator-workspace/grade.py`, `ground_truth.json` | the grader and the ground truth it uses |
-| `snort-rule-generator/` | **The Snort skill.** Copy this directory into `~/.agents/skills/` and run it inside a rules repo (`rules/`, `tests/`, `labs/`). Entry point `SKILL.md`; human docs in `docs/README.md`. |
-| `snort-rule-generator/scripts/` | `snort.sh` (the only Docker entry point: image, info, lint, replay, count, probe, buffers, module, next-sid), `test_rule.sh`, `register_test.sh`, `regression.sh`, `selftest.sh`, `fetch_intel.py` |
-| `snort-rule-generator/assets/snort.Dockerfile` | pinned Snort image (alpine 3.22 digest, snort 3.7.3.0-r0, daq 3.0.19-r0) |
-| `snort-rule-generator-workspace/.asm-improver/` | skill-standard closing check of the Snort skill (`report.md`) |
-| `suricata-rule-generator/` | **The Suricata skill.** Copy this directory into `~/.agents/skills/` and run it inside a rules repo (`rules/`, `tests/`, `labs/`). Entry point `SKILL.md`; human docs in `docs/README.md`. |
-| `suricata-rule-generator/scripts/` | `suricata.sh` (the only Docker entry point: image, info, lint, replay, count, probe, keywords, next-sid), `test_rule.sh`, `register_test.sh`, `regression.sh`, `selftest.sh`, `fetch_intel.py` |
-| `suricata-rule-generator-workspace/.asm-improver/` | skill-standard closing check of the Suricata skill (`report.md`) |
-| `suricata-to-mmt-rule/` | **The Suricata → mmt-security converter.** Needs `mmt-rule-generator` next to it (or `MRG=`) and the cyberlab skill. Entry point `SKILL.md`; human docs in `docs/README.md`. |
-| `suricata-to-mmt-rule/scripts/` | `suricata_parse.py` (per-keyword mapping as JSON, or a draft XML), `verify_conversion.sh` (provenance gate, mmt-security and Suricata replay, equivalence), `selftest.sh` (host-only, no Docker) |
-| `suricata-to-mmt-rule-workspace/.asm-improver/` | skill-standard closing check of the converter (`report.md`) |
-| `snort-to-mmt-rule/` | **The Snort → mmt-security converter.** Needs `mmt-rule-generator` and `snort-rule-generator` next to it (or `MRG=`/`SRG=`) and the cyberlab skill. Entry point `SKILL.md`; human docs in `docs/README.md`. |
-| `snort-to-mmt-rule/scripts/` | `snort_parse.py` (per-keyword mapping as JSON, or a draft XML), `to_snort3.sh` (Snort 2 → 3 with snort2lua in the pinned image), `verify_conversion.sh` (provenance gate, mmt-security and Snort replay, equivalence), `selftest.sh` (host-only, no Docker) |
-| `snort-to-mmt-rule-workspace/.asm-improver/` | skill-standard closing check of the converter (`report.md`) |
-| `experiments/` | One dated folder per rule-generator run: brief, research, report, generated rule, evidence pcap/expect, lab generator and variant pcaps. |
+| `skills/<name>/SKILL.md` | The skill's entry point, read by the agent |
+| `skills/<name>/docs/README.md` | Human docs for the skill |
+| `skills/<name>/scripts/` | The skill's scripts (test harness, Docker entry point, parsers, `selftest.sh`) |
+| `skills/<name>/references/` | Reference material the skill loads on demand |
+| `skills/<name>/evals/evals.json` | Eval prompts with assertions |
+| `skills/<name>/assets/` | Templates and pinned Dockerfiles |
+| `examples/` | One dated folder per real run of a skill: brief, research, report, generated rule, evidence, lab traces. See [`examples/README.md`](examples/README.md). |
+
+The eval workspaces (per-iteration run transcripts, grading, benchmarks and evidence for `mmt-rule-generator`, and the skill-standard reports for the other four) are no longer in the tree. They are in the history up to commit [`043f1cb`](https://github.com/luongnv89/security-rule-generator/tree/043f1cb), under `<skill>-workspace/`.
 
 ## How mmt-rule-generator was tested
+
+The raw runs (transcripts, outputs, `grading.json`, `benchmark.md`, `review.html`) are in `mmt-rule-generator-workspace/` at commit [`043f1cb`](https://github.com/luongnv89/security-rule-generator/tree/043f1cb/mmt-rule-generator-workspace).
 
 Each eval ran a fresh, unattended Pi agent with the skill in a sandbox copy of mmt-security. For evals A–D the original repo rule was removed from the sandbox, and the generated rule's alerts were compared with the original's on all 36 `check/` pcaps.
 
@@ -58,7 +95,7 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 **About mmt-security / MMT-DPI**
 - An unparenthesised mixed boolean expression (`a == 2 || b == 18 && c > 0`) compiles silently into wrong C; `compile_rule` exits 0 even when gcc fails. `test_rule.sh` now catches both.
 - `make check` / `make _prepare` can delete `compile_rule` (relink needs `-l:libmmt_core.so`); the `check/` harness compares *all* alerts of *all* rules; `19.SQLI` already fails on a clean tree.
-- Rule 77 (Log4Shell) misses the canonical `${jndi:ldap://…}` form (`evidence/log4shell_variants.pcap`: 0 alerts).
+- Rule 77 (Log4Shell) misses the canonical `${jndi:ldap://…}` form (`mmt-rule-generator-workspace/evidence/log4shell_variants.pcap` at `043f1cb`: 0 alerts).
 - MMT-DPI v1.10.1's `http2` dissector reports only the **first frame per TCP segment** and parses the connection preface as a frame: on a real nginx capture tshark sees 100 RST_STREAM, MMT 0. Crafted one-frame-per-segment pcaps hide this.
 
 **About the skill (fixed during testing)**
@@ -69,10 +106,10 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Not yet verified
 
-- **suricata-rule-generator:** `selftest.sh` (39 cases) and one end-to-end rule (`experiments/2026-11-18-suricata-ftp-bruteforce/`, `RESULT PASS`) on a real cyberlab FTP lab, run by the agent that wrote the skill; the 8 prompts in `suricata-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
-- **suricata-to-mmt-rule:** one ET Open rule (sid 2010954) was converted end to end (`experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/`, `RESULT PASS`) by the agent that wrote the skill; the 8 prompts in `suricata-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs, and `pcre`, relative modifiers, thresholds and flowbits were not exercised end to end.
-- **snort-to-mmt-rule:** one Snort community rule (sid 1:42886) was converted end to end (`experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/`, `RESULT PASS`) by the agent that wrote the skill; the whole community ruleset parses and 60 seeded drafts compile, but the 8 prompts in `snort-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs.
-- **snort-rule-generator:** `selftest.sh` and `test_rule.sh` pass on a real cyberlab FTP brute-force lab (ProFTPD), but the 7 prompts in `snort-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
+- **suricata-rule-generator:** `selftest.sh` (39 cases) and one end-to-end rule (`examples/2026-11-18-suricata-ftp-bruteforce/`, `RESULT PASS`) on a real cyberlab FTP lab, run by the agent that wrote the skill; the 8 prompts in `skills/suricata-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
+- **suricata-to-mmt-rule:** one ET Open rule (sid 2010954) was converted end to end (`examples/2026-11-18-suricata-to-mmt-et-crimscanner-ua/`, `RESULT PASS`) by the agent that wrote the skill; the 8 prompts in `skills/suricata-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs, and `pcre`, relative modifiers, thresholds and flowbits were not exercised end to end.
+- **snort-to-mmt-rule:** one Snort community rule (sid 1:42886) was converted end to end (`examples/2026-11-18-snort-to-mmt-httpbrowser-ua/`, `RESULT PASS`) by the agent that wrote the skill; the whole community ruleset parses and 60 seeded drafts compile, but the 8 prompts in `skills/snort-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs.
+- **snort-rule-generator:** `selftest.sh` and `test_rule.sh` pass on a real cyberlab FTP brute-force lab (ProFTPD), but the 7 prompts in `skills/snort-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
 
 - The v1.5.0 fixes (id reserved in Step 1, WORKAROUND caps status at PARTIAL, stray-file check) have not had a fresh eval run.
 - The real PR path (push + `gh pr create`) — all evals ran without a git remote.
@@ -81,9 +118,9 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Licence
 
-All five skills are Apache-2.0 (`mmt-rule-generator/LICENSE`, `snort-rule-generator/LICENSE`, `suricata-rule-generator/LICENSE`, `suricata-to-mmt-rule/LICENSE`, `snort-to-mmt-rule/LICENSE`).
+All five skills are Apache-2.0 (`skills/mmt-rule-generator/LICENSE`, `skills/snort-rule-generator/LICENSE`, `skills/suricata-rule-generator/LICENSE`, `skills/suricata-to-mmt-rule/LICENSE`, `skills/snort-to-mmt-rule/LICENSE`).
 
 Third-party rules used as test data keep their own licence:
 
-- `experiments/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/` holds an Emerging Threats Open rule (BSD) and its mmt-security conversion, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-ET-Open-BSD.txt`.
-- `experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/` holds a Snort 3 Community Ruleset rule (GPL v2), its mmt-security conversion and the sensitivity mutants derived from it, all GPL v2, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-GPL-2.0.txt`.
+- `examples/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/` holds an Emerging Threats Open rule (BSD) and its mmt-security conversion, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-ET-Open-BSD.txt`.
+- `examples/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/` holds a Snort 3 Community Ruleset rule (GPL v2), its mmt-security conversion and the sensitivity mutants derived from it, all GPL v2, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-GPL-2.0.txt`.
