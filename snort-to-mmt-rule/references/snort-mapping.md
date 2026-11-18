@@ -87,7 +87,7 @@ Content and its modifiers (inside the content option):
 | `service:<other>` | APPROX, PARTIAL (TODO) | no restriction in the draft |
 | `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the destination port; MMT keeps no stream state. With neither → APPROX, PARTIAL (TODO `flow_direction`) |
 | `flow:to_client` / `from_server` | APPROX, PARTIAL (TODO) | add a response-side attribute or the server port |
-| `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX) |
+| `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX). `icmp` rule → APPROX, PARTIAL (TODO): no size condition in the draft (`icmp.len` does not exist), bound the payload with an `em_` helper from a verified length. `ip` rule → APPROX, PARTIAL (TODO): the draft checks `tcp.payload_len`, i.e. the TCP payload only |
 | `flags` | MAPPED | exact: `(tcp.flags == bits)`; `+`: each bit `(tcp.syn == 1)` ANDed; `*`: ORed; `!`: each bit `(tcp.<flag> == 0)` ANDed; a mask after `,` → APPROX helper |
 | `bufferlen` | MAPPED | `#strlen(<attribute>)` comparison (`tcp.payload_len` on pkt_data); on a buffer without a MAPPED attribute, or with `relative` → GAP |
 | `itype`, `icode`, `ttl` | MAPPED | `icmp.type`, `icmp.code`, `ip.proto_ttl` |

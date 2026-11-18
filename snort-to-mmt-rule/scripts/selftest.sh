@@ -106,6 +106,16 @@ parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd",depth 16;
 check icmp-payload "ICMP payload content -> APPROX PARTIAL + TODO (no MMT length)" q "$T/i.json" 'any(r["keyword"]=="content" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"]'
 parse 'alert icmp any any -> any any (msg:"i"; itype:8; content:"abcd",depth 16; sid:9000013; rev:1;)' --format xml --id 313 > "$T/i.xml"
 check icmp-no-len "ICMP draft never reads icmp.len (not in MMT-DPI)" bash -c "! grep -q 'icmp.len' '$T/i.xml'"
+DI='alert icmp any any -> any any (msg:"di"; itype:8; dsize:>800; sid:9000040; rev:1;)'
+parse --snort3 "$DI" > "$T/di.json"; parse --snort3 "$DI" --format xml --id 340 > "$T/di.xml"
+check dsize-icmp "ICMP dsize -> APPROX PARTIAL + TODO, not COMPLETE" q "$T/di.json" 'any(r["keyword"]=="dsize" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+check dsize-icmp-no-len "ICMP dsize never emits icmp.len (JSON and XML)" bash -c "! grep -q 'icmp\.len' '$T/di.json' '$T/di.xml'"
+parse --snort3 'alert ip any any -> any any (msg:"dp"; dsize:>800; sid:9000041; rev:1;)' > "$T/dp.json"
+check dsize-ip "ip dsize -> APPROX PARTIAL + TODO (TCP payload only), not COMPLETE" q "$T/dp.json" 'any(r["keyword"]=="dsize" and r["verdict"]=="APPROX" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"] and j["summary"]["status_cap"]!="COMPLETE"'
+parse --snort3 'alert udp any any -> any 53 (msg:"du"; dsize:>800; sid:9000042; rev:1;)' > "$T/du.json"
+check dsize-udp "udp dsize -> (udp.len - 8) APPROX, cap none" q "$T/du.json" '[(r["verdict"],r["cap"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("APPROX","none","((udp.len - 8) &gt; 800)")]'
+parse --snort3 'alert tcp any any -> any 80 (msg:"dt"; dsize:>800; sid:9000043; rev:1;)' > "$T/dt.json"
+check dsize-tcp "tcp dsize -> tcp.payload_len MAPPED, COMPLETE" q "$T/dt.json" '[(r["verdict"],r["mmt"]) for r in j["mapping"] if r["keyword"]=="dsize"]==[("MAPPED","(tcp.payload_len &gt; 800)")] and j["summary"]["status_cap"]=="COMPLETE"'
 parse 'alert tcp any any -> any any (msg:"u"; content:"x"; sd_pattern:"credit_card"; sid:9000014; rev:1;)' > "$T/u.json"
 check unknown-keyword "sd_pattern (unsupported) -> GAP" q "$T/u.json" 'any(r["keyword"]=="sd_pattern" and r["verdict"]=="GAP" for r in j["mapping"])'
 check block-gap "action block -> GAP" bash -c "python3 -I '$P' 'block tcp any any -> any any (msg:\"d\"; content:\"x\"; sid:1;)' | grep -q '\"verdict\": \"GAP\"'"

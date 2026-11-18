@@ -390,6 +390,13 @@ class Rule:
                              "MMT works per packet: to_server/established are implied by request-side attributes "
                              "(http.method, http.uri, ...) or by the port side; no stream state", cap="none")
             elif key == "dsize":
+                if self.l4 not in ("tcp", "udp"):  # icmp: MMT-DPI has no ICMP payload length attribute
+                    self.row("dsize", val, APPROX, f"em_ helper over {self.l4}.p_payload",
+                             f"payload size of the '{self.proto}' rule: MMT-DPI has no length attribute for this "
+                             "payload, so the draft has no size condition", cap="PARTIAL")
+                    self.todo.append(f"dsize:{val} on the {self.proto} payload: write an em_ helper that bounds "
+                                     "the payload size from a verified length (ip.tot_len minus headers)")
+                    continue
                 attr = f"{self.l4}.payload_len" if self.l4 == "tcp" else f"({self.l4}.len - 8)"
                 try:
                     cond = range_expr(attr, val)
@@ -397,7 +404,14 @@ class Rule:
                     self.row("dsize", val, GAP, "-", str(e))
                     continue
                 self.conds.append(cond)
-                self.row("dsize", val, MAPPED if self.l4 == "tcp" else APPROX, cond, "payload size of the packet")
+                if self.proto.lower() == "ip":
+                    self.row("dsize", val, APPROX, cond, "'ip' rule: the draft checks the TCP payload size only",
+                             cap="PARTIAL")
+                    self.todo.append(f"dsize:{val} on an 'ip' rule: the draft covers the TCP payload only; "
+                                     "add UDP/ICMP variants or an em_ helper bounded by a verified length")
+                else:
+                    self.row("dsize", val, MAPPED if self.l4 == "tcp" else APPROX, cond,
+                             "payload size of the packet")
             elif key == "flags":
                 self.map_flags(val)
             elif key == "bufferlen" and (buf not in BUFFERS or BUFFERS[buf][1] != MAPPED or "," in val):
