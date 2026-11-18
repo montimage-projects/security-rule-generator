@@ -1,0 +1,5 @@
+# One request per line. Detection strings only (the HttpBrowser RAT User-Agent); no malware traffic.
+{"name": "ua-exact", "method": "GET", "path": "/", "headers": {"User-Agent": "HttpBrowser/1.0"}}
+{"name": "ua-lower", "method": "GET", "path": "/update/check", "headers": {"User-Agent": "httpbrowser/1.0"}}
+{"name": "ua-embedded-upper", "method": "GET", "path": "/index.html", "headers": {"User-Agent": "Mozilla/4.0 (compatible; HTTPBROWSER/1.0)"}}
+{"name": "ua-post", "method": "POST", "path": "/submit", "headers": {"User-Agent": "HttpBrowser/1.0", "Content-Type": "application/octet-stream"}, "body": "data=1"}

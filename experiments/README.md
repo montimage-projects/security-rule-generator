@@ -38,3 +38,4 @@ cp check/expect/<id>.<short_name>.csv       <mmt-security>/check/expect/
 | 2026-11-18 | [E2E rerun of 230 + 231 with skill v1.6.0 (cyberlab)](2026-11-18-e2e-v160-cyberlab-rerun/) — comparison | PARTIAL / PARTIAL | 230, 231 |
 | 2026-11-18 | [Suricata: FTP brute force, 5 failed logins in 60 s](2026-11-18-suricata-ftp-bruteforce/) — `suricata-rule-generator` | COMPLETE | Suricata sid 1000001 |
 | 2026-11-18 | [Suricata → mmt-security: ET Open sid 2010954, crimscanner User-Agent](2026-11-18-suricata-to-mmt-et-crimscanner-ua/) — `suricata-to-mmt-rule` | COMPLETE | 230 (work clone id) |
+| 2026-11-18 | [Snort → mmt-security: community sid 1:42886, HttpBrowser User-Agent](2026-11-18-snort-to-mmt-httpbrowser-ua/) — `snort-to-mmt-rule` | COMPLETE | 230 (work clone id) |

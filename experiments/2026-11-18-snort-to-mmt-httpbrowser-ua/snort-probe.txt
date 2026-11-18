@@ -1,0 +1,6 @@
+# snort.sh probe lab/attack.pcap http_inspect (2026-11-18T14:41:33Z)
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed
+PROBE http_inspect flows=4 scans=21 reassembles=21 inspections=21 requests=4 responses=4 get_requests=3 post_requests=1 request_bodies=1 max_concurrent_sessions=1 total_bytes=1065
+# snort.sh probe lab/benign.pcap http_inspect (2026-11-18T14:41:34Z)
+PASS runtime   benign.pcap: exit 0, 72 packets analyzed
+PROBE http_inspect flows=7 scans=36 reassembles=36 inspections=36 requests=7 responses=7 get_requests=6 post_requests=1 request_bodies=1 max_concurrent_sessions=1 total_bytes=1867

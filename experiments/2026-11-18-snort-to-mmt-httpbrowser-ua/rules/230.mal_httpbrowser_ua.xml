@@ -1,0 +1,41 @@
+<beginning>
+<!-- Property 230: converted from Snort sid 1:42886 rev 4: MALWARE-CNC HttpBrowser User-Agent outbound communication attmept
+     classtype: trojan-activity; reference: -
+     Converted by snort-to-mmt-rule; status cap COMPLETE.
+     Evidence: cyberlab lab capture, check/lab/230.mal_httpbrowser_ua/ (out/attack.pcap 42 frames, out/benign.pcap 72 frames).
+     Variables: none in the header (Snort 3 service rule: any address, any port).
+     Original rule:
+     alert http ( msg:"MALWARE-CNC HttpBrowser User-Agent outbound communication attmept"; flow:to_server,established; http_header:field user-agent; content:"HttpBrowser/1.0",fast_pattern,nocase; metadata:impact_flag red,ruleset community; service:http; classtype:trojan-activity; gid:1; sid:42886; rev:4; ) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="MALWARE-CNC HttpBrowser User-Agent outbound communication attmept">
+    <event value="COMPUTE" event_id="1" description="mal_httpbrowser_ua: Snort sid 42886 match"
+           boolean_expression="(#em_sn2m_230_c1(http.user_agent) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+
+static inline int em_sn2m_230_find( const char *buf, size_t len, const char *pat, size_t plen,
+		int nocase, size_t offset, size_t depth, int anchor_end ){
+	size_t i, j, end = len;
+	if( buf == NULL || plen == 0 || len < plen ) return 0;
+	if( anchor_end ) offset = len - plen;
+	if( depth > 0 && offset + depth < end ) end = offset + depth;
+	for( i = offset; i + plen <= end; i++ ){
+		for( j = 0; j < plen; j++ ){
+			int a = (unsigned char) buf[ i + j ], b = (unsigned char) pat[ j ];
+			if( nocase ){ a = tolower( a ); b = tolower( b ); }
+			if( a != b ) break;
+		}
+		if( j == plen ) return 1;
+	}
+	return 0;
+}
+
+/* content 1: "HttpBrowser/1.0" nocase on http.user_agent */
+static inline int em_sn2m_230_c1( const char *buf ){
+	return em_sn2m_230_find( buf, buf ? strlen( buf ) : 0, "HttpBrowser/1.0", 15, 1, 0, 0, 0 );
+}
+]]></embedded_functions>
+</beginning>

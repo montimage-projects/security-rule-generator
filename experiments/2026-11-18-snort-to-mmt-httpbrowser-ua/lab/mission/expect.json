@@ -1,0 +1,25 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {"filter": "http.request", "min": 4},
+      {"filter": "lower(http.user_agent) contains \"httpbrowser/1.0\"", "min": 4},
+      {"filter": "http.user_agent contains \"HttpBrowser/1.0\" && http.request.method == \"GET\"", "min": 1},
+      {"filter": "http.user_agent contains \"httpbrowser/1.0\"", "min": 1},
+      {"filter": "http.user_agent contains \"HTTPBROWSER/1.0\"", "min": 1},
+      {"filter": "http.request.method == \"POST\" && http.user_agent contains \"HttpBrowser/1.0\"", "min": 1},
+      {"filter": "http.response", "min": 4},
+      {"filter": "http", "min": 1, "endpoints": 2}
+    ],
+    "benign.pcap": [
+      {"filter": "http.request", "min": 7},
+      {"filter": "http", "min": 1, "endpoints": 2},
+      {"filter": "lower(http.user_agent) contains \"httpbrowser/1.0\"", "max": 0},
+      {"filter": "http.request.line contains \"X-Client: HttpBrowser/1.0\"", "min": 1},
+      {"filter": "http.request.uri contains \"HttpBrowser/1.0\"", "min": 1},
+      {"filter": "http.request.method == \"POST\" && http.file_data contains \"HttpBrowser/1.0\"", "min": 1},
+      {"filter": "http.user_agent contains \"HttpBrowser/1.1\"", "min": 1},
+      {"filter": "http.user_agent contains \"HttpBrowser 1.0\"", "min": 1},
+      {"filter": "http.response.code == 200", "min": 7}
+    ]
+  }
+}
