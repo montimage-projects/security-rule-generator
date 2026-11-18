@@ -13,7 +13,7 @@
 
 - Parses a Suricata rule (header, options, `|hex|` content, escapes, sticky and legacy buffers) and grades every keyword MAPPED, APPROX or GAP with its mmt-security target and the best status it allows
 - Drafts the `rules/<id>.<name>.xml` file: description from `msg`, sid/rev/classtype/original rule in the header comment, port/flag/size conditions, and compilable `em_` helpers for `nocase`/`depth`/`offset`/`startswith`/`endswith`/hex content
-- Gets attack and benign traces only from a [cyberlab](https://github.com/montimage-projects/cyberlab) lab capture, checked against the provenance sidecar (sha256, origin) before anything runs
+- Gets attack and benign traces only from a [cyberlab](https://github.com/montimage-projects/cyberlab) lab capture, checked against the provenance sidecar (sha256, origin) and cyberlab's `verify.json` (same sha256, every check ok) before anything runs
 - Proves the conversion differentially: the original rule in a hardened Suricata container and the converted rule in mmt-security must both alert on the attack and both stay silent on the benign trace
 - Reuses the `mmt-rule-generator` workflow and scripts (DPI lookup, attribute probe, `-Werror` test, `check/` registration, regression, PR)
 

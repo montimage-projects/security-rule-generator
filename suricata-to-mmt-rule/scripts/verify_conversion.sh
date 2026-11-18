@@ -11,10 +11,14 @@
 #               trace = the pcap's basename, sha256 = the pcap's, origin "lab capture".
 #               Missing sidecar -> NOTE, result at most PARTIAL. Crafted origin, sha256 or trace
 #               mismatch, bad JSON -> FAIL, and the script stops here, before any Docker call.
+#               cyberlab writes the sidecar before it verifies the trace, so verify.json next to
+#               the pcap must also hold an entry for it with the same sha256 and every check ok;
+#               a missing, stale or failed entry -> FAIL.
 #   mmt         mmt-rule-generator's test_rule.sh (compile -Werror, generated-C lint, rule_info,
 #               runtime, attack >= N alerts, benign 0) in ${MMT_IMAGE}, or directly when this
 #               already runs in a Linux container with /opt/mmt/dpi.
-#   suricata    the ORIGINAL rule in ${SURICATA_IMAGE:-jasonish/suricata:7.0.17}: rule loaded with
+#   suricata    the ORIGINAL rule in ${SURICATA_IMAGE}, default pinned by digest
+#               (SURICATA_DEFAULT below): rule loaded with
 #               0 failures, attack >= N alerts with this sid, benign 0. The container runs with
 #               --network none --cap-drop ALL --read-only, inputs read-only.
 #   equiv       both engines alert on the attack and both stay silent on the benign trace.
@@ -100,7 +104,29 @@ if d.get("sha256") != h:
     print(f"FAIL provenance {name}: sha256 {h[:12]} differs from the sidecar's {str(d.get('sha256'))[:12]} (pcap changed after capture)"); sys.exit(2)
 if d.get("origin") != "lab capture":
     print(f"FAIL provenance {name}: origin {d.get('origin')!r}; this skill needs a cyberlab lab capture, never a crafted trace"); sys.exit(2)
-print(f"PASS provenance {name}: lab capture, sha256 {h[:12]} matches, lab {d.get('lab', '?')}, {d.get('frames', '?')} frames, created {d.get('created_at', '?')}")
+# cyberlab writes the sidecar BEFORE it verifies the trace and keeps a trace that failed verify,
+# so the sidecar alone does not prove the trace met its expectations: require verify.json too.
+vj = os.path.join(os.path.dirname(p) or ".", "verify.json")
+def vfail(msg):
+    print(f"FAIL provenance {name}: cyberlab verify: {msg}"); sys.exit(2)
+if not os.path.isfile(vj):
+    vfail("no verify.json next to the pcap; use the traces from the cyberlab out/ dir, or copy its verify.json with them")
+try:
+    e = json.load(open(vj)).get(name)
+except Exception as x:
+    vfail(f"verify.json is not a valid JSON object ({x})")
+if not isinstance(e, dict):
+    vfail(f"no {name!r} entry in verify.json; run `cyberlab verify <lab> {name}`")
+if e.get("sha256") != h:
+    vfail(f"verify.json sha256 {str(e.get('sha256'))[:12]} is not the pcap's {h[:12]} (stale entry); run `cyberlab verify <lab> {name}`")
+checks = e.get("checks")
+if not isinstance(checks, list) or not checks:
+    vfail("no checks recorded in verify.json")
+bad = [c for c in checks if not isinstance(c, dict) or c.get("ok") is not True]
+if bad:
+    first = bad[0].get("check", "?") if isinstance(bad[0], dict) else bad[0]
+    vfail(f"{len(bad)} of {len(checks)} check(s) failed, first: {first}; fix the lab and re-run the mission")
+print(f"PASS provenance {name}: lab capture, sha256 {h[:12]} matches, cyberlab verify {len(checks)} check(s) ok, lab {d.get('lab', '?')}, {d.get('frames', '?')} frames, created {d.get('created_at', '?')}")
 PY
 }
 for p in "$ATTACK" "$BENIGN"; do
@@ -148,7 +174,8 @@ MMT_A="$(printf '%s\n' "$MOUT" | sed -n 's/^PASS attack .*: \([0-9]*\) alert.*/\
 MMT_B="$(printf '%s\n' "$MOUT" | sed -n 's/^PASS benign .*: \([0-9]*\) alert.*/\1/p;s/^FAIL benign .*: \([0-9]*\) false-positive.*/\1/p' | head -1)"
 
 # (c) Suricata, original rule
-SIMG="${SURICATA_IMAGE:-jasonish/suricata:7.0.17}"
+SURICATA_DEFAULT="jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51"
+SIMG="${SURICATA_IMAGE:-$SURICATA_DEFAULT}"
 command -v docker >/dev/null 2>&1 || die "docker not found; Suricata runs only in a container."
 docker image inspect "$SIMG" >/dev/null 2>&1 || die "image $SIMG not found locally. Run 'docker pull $SIMG' or set SURICATA_IMAGE."
 SUID="$(docker run --rm --network none --entrypoint id "$SIMG" -u suricata 2>/dev/null)" || SUID=0

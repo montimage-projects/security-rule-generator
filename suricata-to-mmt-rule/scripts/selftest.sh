@@ -7,7 +7,8 @@
 # escaped ';' and '"', pcre -> APPROX, unknown keyword -> GAP, sid/rev in the XML header,
 # parse and usage errors), 'bash -n' on every script, and the verify_conversion.sh usage
 # and provenance-gate cases on throwaway temp files (missing sidecar -> 3, sha256 or trace
-# mismatch -> 2, crafted origin -> 2, decided before any Docker call).
+# mismatch -> 2, crafted origin -> 2, missing/failed/stale cyberlab verify.json -> 2, decided
+# before any Docker call).
 # Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
 # Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
 set -u
@@ -108,6 +109,21 @@ json.dump({"trace": trace or os.path.basename(p), "origin": origin, "sha256": sh
            "frames": 0}, open(p[:-5] + ".provenance.json", "w"))
 PY
 }
+vj() { # $1 mode: ok | fail | stale -> verify.json for both pcaps
+  python3 -I - "$T/g" "$1" <<'PY'
+import hashlib, json, os, sys
+d, mode = sys.argv[1], sys.argv[2]
+out = {}
+for n in ("attack.pcap", "benign.pcap"):
+    h = hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest()
+    out[n] = {"sha256": h, "checks": [{"ok": True, "check": "selftest"}]}
+if mode == "fail":
+    out["attack.pcap"]["checks"].append({"ok": False, "check": "selftest expectation"})
+if mode == "stale":
+    out["attack.pcap"]["sha256"] = "0" * 64
+json.dump(out, open(os.path.join(d, "verify.json"), "w"))
+PY
+}
 printf 'alert tcp any any -> any any (msg:"x"; sid:1; rev:1;)\n' > "$T/g/o.rules"
 printf '<beginning><property property_id="1"/></beginning>\n' > "$T/g/r.xml"
 # shellcheck disable=SC2329  # called through check()
@@ -116,7 +132,15 @@ full() { env -u MMT_IMAGE MRG=/nonexistent PATH="/usr/bin:/bin" "$V" --suricata-
 gate() { "$V" --gate-only --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"; }
 check gate-missing "no sidecar -> PARTIAL exit 3" rc_is 3 gate
 sc "$T/g/attack.pcap" "lab capture" "" ""; sc "$T/g/benign.pcap" "lab capture" "" ""
-check gate-pass "lab capture + matching sha256 -> exit 0" rc_is 0 gate
+check verify-missing "sidecars ok but no verify.json -> exit 2" rc_is 2 gate
+vj fail
+check verify-failed "verify.json with a failed check -> exit 2" rc_is 2 gate
+vj stale
+check verify-stale "verify.json sha256 differs from the pcap -> exit 2" rc_is 2 gate
+printf '[]' > "$T/g/verify.json"
+check verify-notobject "verify.json not an object -> exit 2" rc_is 2 gate
+vj ok
+check gate-pass "lab capture + matching sha256 + verify ok -> exit 0" rc_is 0 gate
 sc "$T/g/attack.pcap" "lab capture" "0000" ""
 check gate-sha "sha256 mismatch -> exit 2 before Docker" rc_is 2 full
 sc "$T/g/attack.pcap" "crafted (synthetic)" "" ""

@@ -119,7 +119,7 @@ MMT_IMAGE=<tag> $S/verify_conversion.sh --suricata-rule "$WORK/original.rules" -
 
 Expected output: `PASS provenance` ×2, the `mmt-*` checks, `PASS suricata-attack`, `PASS suricata-benign`, `PASS equiv`, then `RESULT PASS` (exit 0).
 
-1. `FAIL provenance` → regenerate the trace with cyberlab; never edit a pcap or sidecar.
+1. `FAIL provenance` → re-run the cyberlab mission (`run`, `verify`); never edit a pcap, sidecar or `verify.json`.
 2. `FAIL suricata-*` → fix the mission or `--var`, not the conversion.
 3. `FAIL mmt-*` or `FAIL equiv` → fix the rule (`$MRG/references/rule-syntax.md` → *Troubleshooting*).
 4. Exit 1 is an environment error, not an iteration. After 5 failing runs: Step 8, BLOCKED. Run the last iteration with `--valgrind`.

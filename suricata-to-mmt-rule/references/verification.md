@@ -27,13 +27,13 @@ cyberlab BLOCKED, or `RESULT FAIL` after 3 attempts → detection UNTESTED, stat
 
 | Check | Pass condition | On failure |
 |---|---|---|
-| `provenance` | `<trace>.provenance.json` next to each pcap, `trace` = basename, `sha256` = the pcap's, `origin` = `lab capture` | sha256/trace mismatch, crafted origin or bad JSON → FAIL, stop before Docker (exit 2); missing sidecar → NOTE, result at most PARTIAL (exit 3) |
+| `provenance` | `<trace>.provenance.json` next to each pcap, `trace` = basename, `sha256` = the pcap's, `origin` = `lab capture`; and cyberlab's `verify.json` next to it holds an entry for the trace with the same `sha256` and every check `ok` (cyberlab writes the sidecar before it verifies, and keeps a trace that failed verify) | sha256/trace mismatch, crafted origin, bad JSON, or a missing, stale or failed `verify.json` entry → FAIL, stop before Docker (exit 2); missing sidecar → NOTE, result at most PARTIAL (exit 3) |
 | `mmt-compile` … `mmt-benign` | `$MRG/scripts/test_rule.sh`: `-Werror` compile, generated-C lint, `rule_info`, runtime exit 0, attack ≥ N alerts, benign 0 | fix the rule |
 | `suricata-attack` | the original rule loads (`N rules successfully loaded, 0 rules failed`) and alerts ≥ N times with its sid | fix the trace or the variables, not the conversion |
 | `suricata-benign` | 0 alerts with the sid | the benign trace is wrong: fix the mission |
 | `equiv` | MMT ≥ N and Suricata ≥ N on the attack, both 0 on the benign | the conversion diverges: see `suricata-mapping.md` → *Expected divergence* |
 
-Suricata runs as its own user in `${SURICATA_IMAGE:-jasonish/suricata:7.0.17}` with `--network none --cap-drop ALL --security-opt no-new-privileges --read-only`, the rule and pcap mounted read-only, tmpfs for its run and log dirs, `-k none`, `-S <original rule file>` only, `--init-errors-fatal`. `HOME_NET` and `EXTERNAL_NET` default to `any`; `--var NAME=VALUE` overrides them.
+Suricata runs as its own user in `${SURICATA_IMAGE}`, by default `jasonish/suricata:7.0.17` pinned by digest (`@sha256:6f915ca6…`, `SURICATA_DEFAULT` in the script), with `--network none --cap-drop ALL --security-opt no-new-privileges --read-only`, the rule and pcap mounted read-only, tmpfs for its run and log dirs, `-k none`, `-S <original rule file>` only, `--init-errors-fatal`. `HOME_NET` and `EXTERNAL_NET` default to `any`; `--var NAME=VALUE` overrides them.
 
 `--gate-only` runs only the provenance check: use it in Step 4 right after cyberlab hands off.
 
@@ -56,7 +56,7 @@ Build the mmt-security tools in the clone inside that image (`$MRG/SKILL.md` Ste
 
 ## Evidence
 
-`--evidence $WORK/evidence.txt` writes the SHA256 of the original rule, the converted rule and both pcaps, then every check line and the `RESULT`. Keep with the rule: the evidence file, `<lab>/mission.md`, `expect.json`, the payload files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.log`; copy pcaps only to `check/pcap/` (Step 7) or an experiment bundle, together with their sidecars, never renamed (the gate compares `trace` with the basename).
+`--evidence $WORK/evidence.txt` writes the SHA256 of the original rule, the converted rule and both pcaps, then every check line and the `RESULT`. Keep with the rule: the evidence file, `<lab>/mission.md`, `expect.json`, the payload files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.log`; copy pcaps only to `check/pcap/` (Step 7) or an experiment bundle, together with their sidecars, never renamed (the gate compares `trace` with the basename). An experiment bundle also keeps the lab's `verify.json` next to the pcaps, so `verify_conversion.sh` can be re-run on the bundle.
 
 ## Report
 
