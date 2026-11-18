@@ -6,8 +6,10 @@
 #
 # Runs `snort2lua -c <in> -r <out>` in a container with --network none --cap-drop ALL
 # --security-opt no-new-privileges --read-only, your uid, the input mounted read-only. Prints
-# "PASS to_snort3 <n> rule(s) converted" or "FAIL to_snort3 <reason>", then every line of <out>
-# that snort2lua commented out or flagged (those parts did not convert: review them).
+# "PASS to_snort3 <n> rule(s) converted" or "FAIL to_snort3 <reason>", then a NOTE for every line
+# of <out> that snort2lua commented out or flagged, every rule it rejected (with the reason from
+# its reject file), and every event_filter/suppress/rate_filter it moved out of the rules into the
+# Lua config (Snort 2 threshold/suppress): those are not in <out> and are a GAP for the conversion.
 # The converted rules still go through verify_conversion.sh, whose snort-lint check loads them.
 # Env: SRG (snort-rule-generator skill dir, default ../snort-rule-generator next to this skill, then
 #      ~/.agents/skills/snort-rule-generator); SNORT_IMAGE (use this local image instead).
@@ -45,17 +47,25 @@ IN_ABS="$(cd "$(dirname "$IN")" && pwd)/$(basename "$IN")"
 mkdir -p "$(dirname "$OUTF")" || die "cannot create the directory of $OUTF"
 TMPD="$(mktemp -d "${TMPDIR:-/tmp}/to-snort3.XXXXXX")" || die "cannot create a temp dir"
 trap 'rm -rf "$TMPD"' EXIT
-chmod 777 "$TMPD"
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp \
   --user "$(id -u):$(id -g)" -v "$IN_ABS:/in/in.rules:ro" -v "$TMPD:/out" --entrypoint snort2lua "$IMG" \
-  -c /in/in.rules -r /out/out.rules -o /out/out.lua > "$TMPD/log" 2>&1
+  -c /in/in.rules -r /out/out.rules -o /out/out.lua -e /out/snort.rej > "$TMPD/log" 2>&1
 rc=$?
+notes() {
+  [ -s "$TMPD/snort.rej" ] && grep -vE '^[[:space:]]*$' "$TMPD/snort.rej" | sed 's/^/NOTE to_snort3 rejected: /'
+  [ -f "$TMPD/out.lua" ] && grep -nE '(event_filter|suppress|rate_filter)' "$TMPD/out.lua" \
+    | sed 's/^/NOTE to_snort3 GAP moved to the Lua config, not in the converted rule: /'
+  [ -f "$TMPD/out.rules" ] && grep -nE '^[[:space:]]*#|snort2lua|unsupported|deleted|changed' "$TMPD/out.rules" | sed 's/^/NOTE to_snort3 /'
+  return 0
+}
 if [ "$rc" != 0 ] || [ ! -s "$TMPD/out.rules" ]; then
-  echo "FAIL to_snort3 snort2lua exit $rc, no converted rule"; sed 's/^/     /' "$TMPD/log" | tail -5; exit 2
+  n="$(grep -cE '^[[:space:]]*(alert|drop|block|log|pass|reject|rewrite|react)[[:space:]]' "$TMPD/out.rules" 2>/dev/null || true)"
+  echo "FAIL to_snort3 snort2lua exit $rc; ${n:-0} rule(s) converted, the rest rejected (see NOTE lines)"
+  notes; sed 's/^/     /' "$TMPD/log" | tail -3; exit 2
 fi
 n="$(grep -cE '^[[:space:]]*(alert|drop|block|log|pass|reject|rewrite|react)[[:space:]]' "$TMPD/out.rules" || true)"
 [ "${n:-0}" -gt 0 ] || { echo "FAIL to_snort3 snort2lua wrote no active rule (all commented out?)"; sed 's/^/     /' "$TMPD/out.rules" | head -5; exit 2; }
 cp "$TMPD/out.rules" "$OUTF" || die "cannot write $OUTF"
 echo "PASS to_snort3 $n rule(s) converted -> $OUTF (image $IMG)"
-grep -nE '^[[:space:]]*#|snort2lua|unsupported|deleted|changed' "$OUTF" | sed 's/^/NOTE to_snort3 /' || true
+notes
 exit 0

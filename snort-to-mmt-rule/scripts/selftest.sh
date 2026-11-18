@@ -89,8 +89,9 @@ check snort2-standalone "standalone nocase; (Snort 2) -> exit 2" rc_is 2 parse '
 check snort2-uricontent "uricontent (Snort 2) -> exit 2" rc_is 2 parse 'alert tcp any any -> any 80 (msg:"s2"; uricontent:"/evil.php"; sid:9000005; rev:1;)'
 check snort2-trailing "buffer after the last content (Snort 2 modifier) -> exit 2" rc_is 2 parse 'alert tcp any any -> any 80 (msg:"s2"; content:"/evil.php"; http_uri; sid:9000006; rev:1;)'
 parse 'alert tcp any any -> any 80 (msg:"amb"; content:"/evil.php"; http_uri; content:"x"; sid:9000007; rev:1;)' > "$T/amb.json"
-check snort3-ambiguous "content; http_uri; content -> Snort 3 reading + assumption" q "$T/amb.json" '[c["buffer"] for c in j["contents"]]==["pkt_data","http_uri"] and any("Snort 2" in a for a in j["assumptions"])'
-check http-param-value "http_param:\"id\" after a content is Snort 3 (has a value) -> GAP, not a Snort 2 error" rc_is 0 parse 'alert tcp any any -> any 80 (msg:"p"; http_uri; content:"/a.cgi"; http_param:"id",nocase; sid:9000008; rev:1;)'
+check snort3-ambiguous "content; http_uri; content -> Snort 3 reading, snort_version APPROX PARTIAL + TODO" q "$T/amb.json" '[c["buffer"] for c in j["contents"]]==["pkt_data","http_uri"] and any(r["keyword"]=="snort_version" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["todo"]'
+parse 'alert tcp any any -> any 80 (msg:"p"; http_uri; content:"/a.cgi"; http_param:"id",nocase; service:http; sid:9000008; rev:1;)' > "$T/param.json"
+check http-param-value "http_param:\"id\" after a content is Snort 3 (has a value) -> GAP row, not a Snort 2 error" q "$T/param.json" 'any(r["keyword"]=="http_param" and r["verdict"]=="GAP" for r in j["mapping"])'
 
 # buffers and options
 parse 'alert http ( msg:"f"; file_data; content:"MZ"; sid:9000009; rev:1; )' > "$T/fd.json"
@@ -146,7 +147,18 @@ parse 'alert tcp 10.0.0.0/8 any <> any any (msg:"c"; flow:to_client; content:"x"
 check cidr-partial "CIDR address -> cap PARTIAL" q "$T/c.json" 'any(r["keyword"]=="src_addr" and r["cap"]=="PARTIAL" for r in j["mapping"])'
 check bidir-partial "<> -> cap PARTIAL" q "$T/c.json" 'any(r["keyword"]=="direction" and r["cap"]=="PARTIAL" for r in j["mapping"])'
 check toclient-partial "flow:to_client -> cap PARTIAL" q "$T/c.json" 'any(r["keyword"]=="flow" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["summary"]["status_cap"]=="PARTIAL"'
-check ttl-range-gap "ttl:1-3 -> GAP row, exit 0, no traceback" rc_is 0 parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000018; rev:1;)'
+parse 'alert ip any any -> any any (msg:"t"; ttl:1-3; content:"x"; sid:9000018; rev:1;)' > "$T/ttl.json"; rc=$?
+check ttl-range-gap "ttl:1-3 -> GAP row, exit 0 (rc=$rc), no traceback" q "$T/ttl.json" 'any(r["keyword"]=="ttl" and r["verdict"]=="GAP" for r in j["mapping"])'
+parse 'alert http ( msg:"s"; flow:to_server,established; content:"cmd=",nocase; sid:9000020; rev:1; )' > "$T/scope.json"
+check app-scope "app-layer rule with only a payload content -> app_scope APPROX PARTIAL + TODO" q "$T/scope.json" 'any(r["keyword"]=="app_scope" and r["cap"]=="PARTIAL" for r in j["mapping"]) and j["summary"]["status_cap"]=="PARTIAL"'
+parse 'alert tcp any any -> any 80 (msg:"o"; content:"abcd",offset -3; sid:9000021; rev:1;)' > "$T/neg.json"
+check negative-offset "negative offset -> GAP (the helper would read before the buffer)" q "$T/neg.json" 'any(r["keyword"]=="offset" and r["verdict"]=="GAP" for r in j["mapping"]) and "offset" not in j["contents"][0]["mods"]'
+parse 'alert tcp any any -> any any (msg:"d"; flow:to_server,established; content:"x"; sid:9000022; rev:1;)' > "$T/dir.json"
+check flow-direction "to_server with no port or request attribute -> PARTIAL" q "$T/dir.json" 'any(r["keyword"]=="flow_direction" and r["cap"]=="PARTIAL" for r in j["mapping"])'
+check snort3-confirmed "--snort3 accepts the Snort 3 reading without a cap" q <(python3 -I "$P" --snort3 'alert tcp any any -> any 80 (msg:"amb"; content:"/evil.php"; http_uri; content:"x"; service:http; sid:9000007; rev:1;)') 'j["summary"]["status_cap"]=="COMPLETE"'
+check urilen-snort2 "urilen (Snort 2 only) -> exit 2" rc_is 2 parse 'alert tcp any any -> any 80 (msg:"u"; urilen:>10; content:"x"; sid:9000023; rev:1;)'
+parse 'alert http ( msg:"h2"; http2_frame_data; content:"x"; sid:9000024; rev:1; )' > "$T/h2.json"
+check unknown-buffer "http2_frame_data (no MMT attribute) -> content GAP, not on the previous buffer" q "$T/h2.json" 'j["contents"][0]["buffer"]=="http2_frame_data" and j["summary"]["status_cap"]=="BLOCKED"'
 check todo-caps "a rule with a TODO is capped PARTIAL" q "$T/c.json" 'len(j["todo"]) > 0 and j["summary"]["status_cap"]!="COMPLETE"'
 
 # ---------------------------------------------------------------- scripts
@@ -227,6 +239,12 @@ check gate-evidence "--evidence writes SHA256 lines; gate-only never writes RESU
 printf '<beginning><!-- TODO: em_ helper --><property property_id="1"/></beginning>\n' > "$T/g/r.xml"
 full > "$T/g/full.out" 2>&1
 check todo-left "a TODO left in the rule -> FAIL todo before Docker" grep -q '^FAIL todo' "$T/g/full.out"
+check cap-line "verify re-parses the original rule and prints its status cap" grep -qE '^(PASS|NOTE) cap ' "$T/g/full.out"
+printf 'alert tcp any any -> any 80 (msg:"x"; content:"abc"; pcre:"/a.c/"; sid:1; rev:1;)\n' > "$T/g/o.rules"
+full > "$T/g/full2.out" 2>&1
+check cap-partial "an APPROX-PARTIAL original (pcre) -> NOTE cap PARTIAL before Docker" grep -q '^NOTE cap .*PARTIAL' "$T/g/full2.out"
+# shellcheck disable=SC2016  # a literal $ in the variable name
+check var-dollar "--var '\$HOME_NET=any' is accepted" rc_is 0 "$V" --gate-only --var '$HOME_NET=any' --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2

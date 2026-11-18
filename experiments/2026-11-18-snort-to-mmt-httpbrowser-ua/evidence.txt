@@ -1,4 +1,4 @@
-# verify_conversion.sh evidence, 2026-11-18T14:14:36Z
+# verify_conversion.sh evidence, 2026-11-18T14:41:25Z
 # command: verify_conversion.sh --snort-rule experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/42886.snort.rules --sid 42886 --rule experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/230.mal_httpbrowser_ua.xml --id 230 --attack experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/lab/attack.pcap --benign experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/lab/benign.pcap --min-alerts 4 --valgrind --evidence experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/evidence.txt
 SHA256 77d283c28c0359d2df94af525ccb1482f05421935d83ea17950ab152cf8b6d2d experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/42886.snort.rules
 SHA256 578199c3cde98b82ccd606e17f59e2a9d8e8ff4f6c12c9d68664982273f32cf6 experiments/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/230.mal_httpbrowser_ua.xml
@@ -7,6 +7,7 @@ SHA256 b66281f7a620963ca8128ee3dce31c975c113de748f98bfd56e0f5885e112ec9 experime
 PASS provenance attack.pcap: lab capture, sha256 ab99cced57ab matches, cyberlab verify 10 check(s) ok, lab 230.mal_httpbrowser_ua, 42 frames, created 2026-11-18T13:54:02Z
 PASS provenance benign.pcap: lab capture, sha256 b66281f7a620 matches, cyberlab verify 11 check(s) ok, lab 230.mal_httpbrowser_ua, 72 frames, created 2026-11-18T13:54:14Z
 PASS todo      230.mal_httpbrowser_ua.xml: no TODO marker left
+PASS cap       snort_parse.py: status cap COMPLETE
 INFO mmt       image mmt-rulegen-dev:local (sha256:51c2f352cfe2)
 PASS mmt-compile   230.so built with -Werror
 PASS mmt-lint      generated C has no chained comparisons

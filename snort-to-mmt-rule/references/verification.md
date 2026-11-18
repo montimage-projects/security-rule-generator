@@ -29,6 +29,7 @@ cyberlab BLOCKED, or `RESULT FAIL` after 3 attempts → detection UNTESTED, stat
 |---|---|---|
 | `provenance` | `<trace>.provenance.json` next to each pcap, `trace` = basename, `sha256` = the pcap's, `origin` = `lab capture`; and cyberlab's `verify.json` next to it holds an entry for the trace with the same `sha256` and every check `ok` (cyberlab writes the sidecar before it verifies, and keeps a trace that failed verify) | sha256/trace mismatch, crafted origin, bad JSON, or a missing, stale or failed `verify.json` entry → FAIL, stop before Docker (exit 2); missing sidecar → NOTE, result at most PARTIAL (exit 3) |
 | `todo` | no `TODO:` marker left in the converted rule | resolve it (Step 5) |
+| `cap` | `snort_parse.py` re-run on the original rule (same `--var`, `--snort3`): status cap COMPLETE | NOTE, result at most PARTIAL |
 | `mmt-compile` … `mmt-benign` | `$MRG/scripts/test_rule.sh`: `-Werror` compile, generated-C lint, `rule_info`, runtime exit 0, attack ≥ N alerts, benign 0 | fix the rule |
 | `snort-lint` | `$SRG/scripts/snort.sh lint`: the original rule loads in Snort 3 (`snort -T --warn-rules`, text-rule count = baseline + 1) | the rule is Snort 2 or broken: `to_snort3.sh`, or ask for a corrected rule |
 | `snort-runtime` | `snort.sh replay`: exit 0, packets analyzed, no DAQ error, per trace | a broken pcap: regenerate it with cyberlab |

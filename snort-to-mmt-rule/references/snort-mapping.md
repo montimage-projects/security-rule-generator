@@ -26,7 +26,7 @@ The parser reads Snort 3 only. Snort 2 syntax exits 2 with a pointer to `scripts
 - `uricontent`, or `nocase`/`depth`/`offset`/`distance`/`within`/`rawbytes`/`fast_pattern` as separate options (Snort 3 puts them inside `content:"x",nocase,depth 4`);
 - a buffer keyword right after the last content (`content:"/x.php"; http_uri;`): in Snort 2 it modifies that content, in Snort 3 it would apply to nothing.
 
-`content:"a"; http_uri; content:"b";` is valid in both versions but means different things (Snort 3: `a` on pkt_data, `b` on the URI). The parser applies Snort 3, which is what `verify_conversion.sh` replays, and records an assumption. If the rule came from a Snort 2 ruleset, convert it first. `verify_conversion.sh`'s `snort-lint` check rejects any rule Snort 3 cannot load.
+`content:"a"; http_uri; content:"b";` is valid in both versions but means different things (Snort 3: `a` on pkt_data, `b` on the URI). `snort-lint` loads it under both readings, so it cannot tell, and a mission written from the same reading would pass in both engines. The parser applies the Snort 3 reading, adds a `snort_version` row (APPROX, PARTIAL) and a TODO, unless `--snort3` says the source is known to be Snort 3. If the rule came from a Snort 2 ruleset, convert it with `to_snort3.sh` instead. `urilen` is Snort 2 only (Snort 3: `http_uri; bufferlen`).
 
 ## Header
 
@@ -37,6 +37,7 @@ The parser reads Snort 3 only. Snort 2 syntax exits 2 with a pointer to `scripts
 | service rule `alert http ( ... )`, or `alert ( ... service:http; )` | MAPPED | any address and port; `http.*` attributes |
 | proto `tcp`/`udp`/`icmp`/`ip` | MAPPED | `tcp.*`, `udp.*`, `icmp.*`, `ip.*` (an event runs only on packets carrying its attributes) |
 | proto `http`, `ssl`, `dns`, `ftp`, `smtp` | MAPPED | `http.*`, `ssl.*`, `dns.*`, ... — MMT-DPI must classify the flow; confirm with `probe_attrs.sh` |
+| app protocol (header or `service:`) but no draft condition on its `<proto>.*` attributes | APPROX, PARTIAL (TODO `app_scope`) | the draft would match any TCP/UDP packet: add a condition on a protocol attribute (a request-side one for `flow:to_server`) |
 | proto `file`, other services | GAP | no dissector mapping |
 | port `N`, `[a,b]`, `a:b`, `!N` | MAPPED | `(tcp.dest_port == N)`, `||` list, `&gt;=`/`&lt;=` range, `!=` |
 | negated list or range | GAP | needs an `em_` helper |
@@ -60,7 +61,7 @@ A `content` belongs to the sticky buffer before it. Default buffer: `pkt_data`.
 | `http_header:field user-agent` / `host` / `cookie` / `referer` / `content-type` / `server` | MAPPED | `http.user_agent`, `http.host`, `http.cookie`, `http.referer`, `http.content_type`, `http.server` |
 | `http_header` (all headers), `http_raw_header`, other `field` | APPROX, PARTIAL | no all-headers attribute: scan `tcp.p_payload` of the request |
 | `http_client_body` | APPROX, PARTIAL | `http.data`: missed when headers and body arrive in separate segments |
-| `file_data`, `js_data`, `vba_data`, `http_stat_code`, `http_stat_msg`, `http_version`, `http_param`, `http_true_ip`, `http_raw_body`, `http_trailer`, `dce_stub_data`, `sip_*`, `ber_data`, `ssl_state`, `ssl_version`, ... | GAP | no attribute |
+| `file_data`, `js_data`, `vba_data`, `http2_frame_data`, any unknown option without a value, `http_stat_code`, `http_stat_msg`, `http_version`, `http_param`, `http_true_ip`, `http_raw_body`, `http_trailer`, `dce_stub_data`, `sip_*`, `ber_data`, `ssl_state`, `ssl_version`, ... | GAP | no attribute |
 
 Content and its modifiers (inside the content option):
 
@@ -72,7 +73,7 @@ Content and its modifiers (inside the content option):
 | `nocase`, `depth N`, `offset N` | MAPPED | arguments of the generated `em_sn2m_<id>_find` helper |
 | `distance N`, `within N` | APPROX, PARTIAL | searched independently; enforce the relative position by hand |
 | `fast_pattern`, `fast_pattern_offset`, `fast_pattern_length` | MAPPED | no-op |
-| `depth`/`offset` with a `byte_extract` variable, other sub-options | GAP | — |
+| `depth`/`offset` with a `byte_extract` variable or a negative value, other sub-options | GAP | — |
 | `pcre`, `regex` | APPROX, PARTIAL | `em_` helper with POSIX `<regex.h>`: `regcomp` once in `on_load`, `regexec` per packet; lookarounds and lazy quantifiers do not translate |
 | `byte_test`, `byte_jump`, `byte_extract`, `byte_math`, `isdataat` | APPROX, PARTIAL | `em_` helper over the payload, every read bounded by `payload_len` |
 
@@ -84,11 +85,11 @@ Content and its modifiers (inside the content option):
 | `sid`, `rev`, `gid`, `classtype`, `reference`, `metadata`, `priority`, `rem` | MAPPED | XML header comment, with the original rule; `property_id` comes from `next_rule_id.sh`, never the sid |
 | `service:http` (or another mapped service) | APPROX, cap none | the service's MMT attributes; Snort matches only flows its wizard identifies as that service |
 | `service:<other>` | APPROX, PARTIAL (TODO) | no restriction in the draft |
-| `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the port side; MMT keeps no stream state |
+| `flow:established,to_server` | APPROX, cap none | implied by request-side attributes (`http.method`, `http.uri`) or the destination port; MMT keeps no stream state. With neither → APPROX, PARTIAL (TODO `flow_direction`) |
 | `flow:to_client` / `from_server` | APPROX, PARTIAL (TODO) | add a response-side attribute or the server port |
 | `dsize` | MAPPED | `tcp.payload_len` comparison (UDP: `udp.len - 8`, APPROX) |
 | `flags` | MAPPED | exact: `(tcp.flags == bits)`; `+`: each bit `(tcp.syn == 1)` ANDed; `*`: ORed; `!`: each bit `(tcp.<flag> == 0)` ANDed; a mask after `,` → APPROX helper |
-| `urilen`, `bufferlen` | MAPPED | `#strlen(<attribute>)` comparison; `bufferlen` on a buffer without a MAPPED attribute, or with `relative` → GAP |
+| `bufferlen` | MAPPED | `#strlen(<attribute>)` comparison (`tcp.payload_len` on pkt_data); on a buffer without a MAPPED attribute, or with `relative` → GAP |
 | `itype`, `icode`, `ttl` | MAPPED | `icmp.type`, `icmp.code`, `ip.proto_ttl` |
 | `detection_filter` | APPROX, PARTIAL | THEN chain with back-references and a `delay_max` window, or an `em_` counter; needs a lab capture (real timing) |
 | `flowbits` | APPROX, PARTIAL | the rule that sets the bit becomes event 1 and the rule that tests it event 2 of one THEN/BEFORE property: convert the whole set |

@@ -77,9 +77,9 @@ Example: `/snort-to-mmt-rule 'alert http ( msg:"MALWARE-CNC ..."; ... sid:42886;
 
 ## Step 1 — Intake
 
-1. Save the input unchanged to `$WORK/original.rules`.
-2. Ask once: header variable values (default `any`, ASSUMED) and `PR: yes|no` (unattended → `no`). `$VARS` = `--var NAME=VALUE` per bound variable, for every `$S` script.
-3. `python3 -I $S/snort_parse.py --file "$WORK/original.rules" [--sid N] $VARS > "$WORK/parse.json"`. Exit 2: Snort 2 → `$S/to_snort3.sh --in "$WORK/original.rules" --out "$WORK/snort3.rules"`, then use that file; else ask for a corrected rule. Rules joined by `flowbits` are one conversion.
+1. Save the input as `$WORK/original.rules`; `SNORT_RULES=` that path.
+2. Ask once: header variable values (default `any`, ASSUMED), `PR: yes|no` (unattended → `no`). `$VARS` = `--var NAME=VALUE` per bound variable, for every `$S` script.
+3. `python3 -I $S/snort_parse.py --file "$SNORT_RULES" [--sid N] $VARS > "$WORK/parse.json"`. Exit 2: Snort 2 → `$S/to_snort3.sh --in "$WORK/original.rules" --out "$WORK/snort3.rules"`, `SNORT_RULES=$WORK/snort3.rules`, re-parse; else ask for a corrected rule. `--snort3` only on a user-confirmed Snort 3 source. Rules joined by `flowbits` are one conversion.
 4. Write `$WORK/brief.md`: sid, rev, msg, `ID:` from `$MRG/scripts/next_rule_id.sh` (never the sid), `Name: <id>.<snake_case>`, variables, `PR:`.
 
 Done when `brief.md` exists and `parse.json` holds the rule(s) to convert.
@@ -87,7 +87,7 @@ Done when `brief.md` exists and `parse.json` holds the rule(s) to convert.
 ## Step 2 — Research
 
 1. Read `msg`, `classtype` and every `reference`; for each `reference:cve,<id>` run `$MRG/scripts/fetch_intel.py CVE-<id>`.
-2. Write `$WORK/research.md`: what the rule detects, each content's indicator and near misses (same protocol, must not match).
+2. Write `$WORK/research.md`: what the rule detects, each content's indicator and near misses (same protocol).
 
 Done when every content has an indicator line and a near-miss line.
 
@@ -105,7 +105,7 @@ Done when both traces passed cyberlab verify and every attribute has a count.
 
 ## Step 5 — Write the rule
 
-1. `python3 -I $S/snort_parse.py --file "$WORK/original.rules" [--sid N] $VARS --format xml --id <ID> --name <short_name> > rules/<id>.<short_name>.xml`.
+1. `python3 -I $S/snort_parse.py --file "$SNORT_RULES" [--sid N] $VARS --format xml --id <ID> --name <short_name> > rules/<id>.<short_name>.xml`.
 2. Replace each `TODO:` with an `em_` helper or THEN/BEFORE events (`$MRG/references/rule-syntax.md`), or remove it and record the divergence (PARTIAL).
 3. Add `Evidence: cyberlab lab capture, check/lab/<id>.<short_name>/` to the header comment.
 4. Check each event's `description` against its `boolean_expression`.
@@ -113,7 +113,7 @@ Done when both traces passed cyberlab verify and every attribute has a count.
 ## Step 6 — Verify (max 5 iterations)
 
 ```bash
-MMT_IMAGE=<tag> $S/verify_conversion.sh --snort-rule "$WORK/original.rules" --sid <sid> \
+MMT_IMAGE=<tag> $S/verify_conversion.sh --snort-rule "$SNORT_RULES" --sid <sid> \
   --rule rules/<id>.<short_name>.xml --id <id> --attack <lab>/out/attack.pcap --benign <lab>/out/benign.pcap \
   --min-alerts <attack variants in the mission> $VARS --evidence "$WORK/evidence.txt" [--valgrind]
 ```
@@ -123,7 +123,7 @@ Expected output: every check line `PASS` (provenance, todo, `mmt-*`, `snort-*`, 
 1. `FAIL provenance` → re-run the cyberlab mission (`run`, `verify`); never edit a pcap, sidecar or `verify.json`.
 2. `FAIL snort-*` → fix the mission or `--var`; `snort-lint`: Step 1 item 3.
 3. `FAIL mmt-*` or `FAIL equiv` → fix the rule (`$MRG/references/rule-syntax.md` → *Troubleshooting*).
-4. Exit 1 is an environment error, not an iteration. After 5 failing runs: Step 8, BLOCKED. Run the last with `--valgrind`.
+4. Exit 1 is an environment error, not an iteration. After 5 failing runs: Step 8, BLOCKED. Last run: `--valgrind`.
 
 ## Step 7 — Integrate into `check/`
 
@@ -145,7 +145,7 @@ A COMPLETE run leaves the rule, its `check/` registration, `$WORK/evidence.txt` 
 
 - Action other than `alert`, or an undropped GAP → BLOCKED, with the GAP rows.
 - `pcre`, `distance`/`within`, `detection_filter`, `flowbits`, `byte_*` → APPROX, at most PARTIAL.
-- Only Snort alerts (reassembled stream, split HTTP body) → expected divergence, PARTIAL.
+- Only Snort alerts (reassembled stream) → expected divergence, PARTIAL.
 - Snort 2 rule → `to_snort3.sh`; anything snort2lua drops is a GAP.
 
 ## Self-Improve

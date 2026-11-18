@@ -5,6 +5,7 @@
 #   verify_conversion.sh --snort-rule orig.rules --sid SID --rule rules/<id>.<name>.xml --id ID \
 #                        --attack lab/out/attack.pcap --benign lab/out/benign.pcap \
 #                        [--min-alerts N] [--var NAME=VALUE]... [--evidence FILE] [--valgrind] [--gate-only]
+#                        [--snort3]   (the rule is known to be Snort 3: passed to snort_parse.py)
 #
 # Checks, one "PASS|FAIL|NOTE <check> <detail>" line each:
 #   provenance  each pcap has <pcap without .pcap>.provenance.json written by cyberlab with
@@ -15,6 +16,8 @@
 #               the pcap must also hold an entry for it with the same sha256 and every check ok;
 #               a missing, stale or failed entry -> FAIL.
 #   todo        the converted rule has no "TODO:" marker left from the draft -> else FAIL.
+#   cap         snort_parse.py re-run on the original rule: status cap COMPLETE, else NOTE and the
+#               result is at most PARTIAL (an APPROX row capped PARTIAL, a TODO, a dropped GAP).
 #   mmt         mmt-rule-generator's test_rule.sh (compile -Werror, generated-C lint, rule_info,
 #               runtime, attack >= N alerts, benign 0) in ${MMT_IMAGE} (--network none --cap-drop ALL
 #               --read-only, no-new-privileges, your uid, inputs read-only), or directly when this
@@ -43,7 +46,7 @@ set -u
 die() { echo "Error: $*" >&2; exit 1; }
 S="$(cd "$(dirname "$0")" && pwd)"
 CMDLINE="$(basename "$0")$(printf ' %q' "$@")"
-SRULE=""; SID=""; RULE=""; ID=""; ATTACK=""; BENIGN=""; MIN=1; EVID=""; GATE_ONLY=0; VG=(); DECIDE=()
+SRULE=""; SID=""; RULE=""; ID=""; ATTACK=""; BENIGN=""; MIN=1; EVID=""; GATE_ONLY=0; VG=(); DECIDE=(); SNORT3=()
 VARS=()
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -52,11 +55,12 @@ while [ $# -gt 0 ]; do
       case "$1" in
         --snort-rule) SRULE="$2";; --sid) SID="$2";; --rule) RULE="$2";; --id) ID="$2";;
         --attack) ATTACK="$2";; --benign) BENIGN="$2";; --min-alerts) MIN="$2";;
-        --var) VARS+=("$2");; --evidence) EVID="$2";;
+        --var) VARS+=("${2#\$}");; --evidence) EVID="$2";;
       esac
       shift 2;;
     --valgrind) VG=(--valgrind); shift;;
     --gate-only) GATE_ONLY=1; shift;;
+    --snort3) SNORT3=(--snort3); shift;;
     --decide) [ $# -ge 5 ] || die "--decide needs 4 counts"; DECIDE=("$2" "$3" "$4" "$5"); shift 5;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
@@ -173,6 +177,15 @@ if grep -n 'TODO:' "$RULE" >/dev/null; then
 else
   say "PASS todo      $(basename "$RULE"): no TODO marker left"
 fi
+# status cap of the original rule (parse.json): a conversion is never better than its mapping
+PV=(); for v in ${VARS[@]+"${VARS[@]}"}; do PV+=(--var "$v"); done
+CAP="$(python3 -I "$S/snort_parse.py" --file "$SRULE" --sid "$SID" ${PV[@]+"${PV[@]}"} ${SNORT3[@]+"${SNORT3[@]}"} 2>/dev/null \
+  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["rules"][0]["summary"]["status_cap"])' 2>/dev/null)"
+case "$CAP" in
+  COMPLETE) say "PASS cap       snort_parse.py: status cap COMPLETE";;
+  PARTIAL|BLOCKED) say "NOTE cap       snort_parse.py: status cap $CAP (APPROX rows capped PARTIAL, a TODO or a dropped GAP): result at most PARTIAL"; PARTIAL=1;;
+  *) say "FAIL cap       snort_parse.py could not parse sid $SID in $SRULE"; FAILED=1;;
+esac
 
 # resolve mmt-rule-generator
 if [ -z "${MRG:-}" ]; then
@@ -226,7 +239,8 @@ python3 -I - "$SRULE_ABS" "$SID" "$OUT/orig.rules" "$VARLINES" <<'PY' >> "$LOG" 
 import re, sys
 src, sid, dst, varlines = sys.argv[1:5]
 bound = dict(v.split("=", 1) for v in varlines.splitlines() if "=" in v)
-for line in open(src, encoding="utf-8", errors="replace"):
+text = re.sub(r"\\\n", " ", open(src, encoding="utf-8", errors="replace").read())
+for line in text.splitlines():
     if re.search(r"\bsid\s*:\s*%s\s*;" % re.escape(sid), line) and not line.lstrip().startswith("#"):
         head, sep, body = line.partition("(")
         names = sorted(set(re.findall(r"\$([A-Za-z_][A-Za-z0-9_]*)", head)))

@@ -62,8 +62,9 @@ GAP_BUFFERS = {"file_data", "js_data", "vba_data", "http_stat_code", "http_stat_
                "http_true_ip", "http_param", "http_raw_body", "http_raw_request", "http_raw_status",
                "http_trailer", "http_raw_trailer", "dce_stub_data", "sip_header", "sip_body", "ber_data",
                "dnp3_data", "modbus_data", "cip_data", "s7commplus_data", "mms_data", "gtp_info",
-               "script_data", "ssl_state", "ssl_version"}
-SNORT2_ONLY = {"uricontent", "nocase", "depth", "offset", "distance", "within", "rawbytes", "fast_pattern",
+               "script_data", "ssl_state", "ssl_version", "http2_frame_data", "http2_frame_header",
+               "s7commplus_content", "iec104_apci_type", "dnp3_ind", "dnp3_obj", "dnp3_func"}
+SNORT2_ONLY = {"uricontent", "urilen", "nocase", "depth", "offset", "distance", "within", "rawbytes", "fast_pattern",
                "http_encode", "threshold", "fast_pattern_only"}
 CONTENT_MODS = {"nocase", "depth", "offset", "distance", "within", "fast_pattern", "fast_pattern_offset",
                 "fast_pattern_length"}
@@ -196,8 +197,9 @@ def content_bytes(raw):
 
 # ---------------------------------------------------------------- mapping
 class Rule:
-    def __init__(self, text, variables):
+    def __init__(self, text, variables, snort3=False):
         self.text = text.strip()
+        self.snort3 = snort3
         self.vars = variables
         self.mapping, self.assumptions, self.contents, self.conds = [], [], [], []
         self.todo = []
@@ -359,10 +361,16 @@ class Rule:
             elif key == "content":
                 quoted, mods = split_content(val)
                 if buf == "pkt_data" and i + 1 < len(opts) and (opts[i + 1][0] in BUFFERS or opts[i + 1][0] in GAP_BUFFERS):
-                    self.assumptions.append(
-                        f"content {quoted} is on pkt_data and is followed by '{opts[i + 1][0]}': Snort 3 applies "
-                        f"that buffer to the NEXT content. If this is a Snort 2 rule, convert it with "
-                        f"scripts/to_snort3.sh first")
+                    note = (f"content {quoted} is on pkt_data and is followed by '{opts[i + 1][0]}': Snort 3 "
+                            f"applies that buffer to the NEXT content, Snort 2 to this one")
+                    self.assumptions.append(note + ("; confirmed Snort 3 (--snort3)" if self.snort3 else
+                                                    "; if this is a Snort 2 rule, convert it with "
+                                                    "scripts/to_snort3.sh first"))
+                    if not self.snort3:
+                        self.row("snort_version", "ambiguous", APPROX, "Snort 3 reading",
+                                 note + ": confirm the rule is Snort 3 (--snort3) or convert it", cap="PARTIAL")
+                        self.todo.append("Snort 2 or 3? " + note + ". Confirm Snort 3 and re-parse with --snort3, "
+                                         "or convert the rule with scripts/to_snort3.sh")
                 last = self.add_content(quoted, buf)
                 for mod in mods:
                     mname, _, mval = mod.partition(" ")
@@ -371,6 +379,7 @@ class Rule:
                     else:
                         self.row(mname, mval.strip(), GAP, "-", f"content modifier '{mname}' is not supported")
             elif key == "flow":
+                self.flow = val
                 if re.search(r"\b(to_client|from_server)\b", val):
                     self.row("flow", val, APPROX, "server-side attributes or src port",
                              "response direction: the draft adds no direction condition; bind it with a "
@@ -394,8 +403,8 @@ class Rule:
             elif key == "bufferlen" and (buf not in BUFFERS or BUFFERS[buf][1] != MAPPED or "," in val):
                 self.row(key, val, GAP, "-", f"bufferlen {val!r} on buffer {buf}: no MMT attribute holds exactly "
                          "that buffer's length (or a relative form)")
-            elif key in ("urilen", "bufferlen"):
-                target = "http.uri" if key == "urilen" else self.buf_attr(buf)
+            elif key == "bufferlen":
+                target = self.buf_attr(buf)
                 if target.endswith("p_payload"):
                     target_len = f"{self.l4}.payload_len"
                 else:
@@ -435,8 +444,13 @@ class Rule:
                 self.todo.append(f"{key}:{val}: merge with the rule that sets the bit")
             elif key in ("tag", "replace", "react", "rewrite"):
                 self.row(key, val, GAP, "-", "no mmt-security equivalent")
+            elif raw is None:  # an unknown option without a value is most likely a sticky buffer
+                buf = key
+                self.row(key, "", GAP, "-", "unknown keyword without a value (taken as a buffer with no MMT "
+                         "attribute, so the contents after it are GAP)")
             else:
                 self.row(key, val, GAP, "-", "keyword not supported by the converter")
+        self.check_app_scope()
         if "msg" not in self.meta:
             raise ParseError("rule has no msg")
         if "sid" not in self.meta:
@@ -451,6 +465,7 @@ class Rule:
 
     def map_service(self, val):
         for svc in [x.strip().lower() for x in val.split(",") if x.strip()]:
+            self.services = getattr(self, "services", []) + [svc]
             if svc in APP_PROTOS:
                 self.row("service", svc, APPROX, f"{APP_PROTOS[svc][0]}.* attributes (MMT-DPI classification)",
                          "Snort matches only flows its wizard identifies as this service; the draft relies on "
@@ -460,6 +475,33 @@ class Rule:
                          f"no MMT-DPI dissector mapped for service '{svc}': the draft does not restrict it",
                          cap="PARTIAL")
                 self.todo.append(f"service:{svc}: restrict the rule to that protocol or accept the broader match")
+
+    def check_app_scope(self):
+        """An app-layer rule (header protocol or service) must keep a condition on that protocol's MMT
+        attributes; a draft made only of payload/port conditions would match any packet of the L4."""
+        wanted = set()
+        p = self.proto.lower()
+        if p in APP_PROTOS:
+            wanted.add(APP_PROTOS[p][0])
+        for svc in getattr(self, "services", []):
+            if svc in APP_PROTOS:
+                wanted.add(APP_PROTOS[svc][0])
+        used = " ".join(self.conds) + " " + " ".join(
+            self.buf_attr(c["buffer"]) for c in self.contents if c["row"]["verdict"] != GAP)
+        fl = getattr(self, "flow", "")
+        if re.search(r"\b(to_server|from_client)\b", fl) and "dest_port" not in " ".join(self.conds) \
+                and not re.search(r"\b(http|ssl|dns|ftp|smtp)\.", used):
+            self.row("flow_direction", fl, APPROX, "(no direction condition in the draft)",
+                     "to_server with no destination port and no request-side attribute: the draft matches "
+                     "both directions", cap="PARTIAL")
+            self.todo.append(f"flow:{fl}: bind the direction (destination port or a request-side attribute)")
+        for d in sorted(wanted):
+            if not re.search(r"\b%s\." % re.escape(d), used):
+                self.row("app_scope", d, APPROX, f"{d}.* (no such condition in the draft)",
+                         f"the rule is limited to {d} traffic but no draft condition uses a {d}.* attribute: "
+                         f"it would match any {self.l4} packet", cap="PARTIAL")
+                self.todo.append(f"limit the rule to {d} traffic: add a condition on a {d}.* attribute "
+                                 "(for flow:to_server, a request-side one such as http.method)")
 
     def buf_attr(self, buf):
         mmt = BUFFERS.get(buf, ("payload",))[0]
@@ -492,6 +534,10 @@ class Rule:
         if key in ("depth", "offset", "distance", "within"):
             if not re.fullmatch(r"-?\d+", val or ""):
                 self.row(key, val, GAP, "-", f"{key} with a byte_extract variable is not supported")
+                return
+            if key in ("depth", "offset") and int(val) < 0:
+                self.row(key, val, GAP, "-", f"negative {key} is not supported (the draft helper takes a byte "
+                         "position from the start of the buffer)")
                 return
             c["mods"][key] = int(val)
         else:
@@ -744,6 +790,9 @@ def main(argv):
     ap.add_argument("--sid", help="select the rule with this sid")
     ap.add_argument("--var", action="append", default=[], help="NAME=VALUE for $NAME")
     ap.add_argument("--format", choices=["json", "xml"], default="json")
+    ap.add_argument("--snort3", action="store_true",
+                    help="the rule is known to be Snort 3: read 'content; <buffer>; content' the Snort 3 way "
+                         "without capping the status")
     ap.add_argument("--id", help="property_id for --format xml (from next_rule_id.sh)")
     ap.add_argument("--name", default="snort_rule", help="short name used in the event description")
     a = ap.parse_args(argv)
@@ -772,7 +821,7 @@ def main(argv):
         if a.sid and not re.search(rf"\bsid\s*:\s*{re.escape(a.sid)}\s*;", t):
             continue
         try:
-            rules.append(Rule(t, variables))
+            rules.append(Rule(t, variables, a.snort3))
         except ParseError as e:
             errors.append(f"{e} in: {t[:120]}")
     for e in errors:

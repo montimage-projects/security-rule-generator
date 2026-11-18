@@ -45,9 +45,10 @@ All commands ran on macOS arm64. MMT and Snort ran only in Linux containers, aga
 |---|---|---|---|
 | DPI declared | `dpi_lookup.py check http.user_agent ip.src ip.dst` | 3/3 OK | PASS |
 | DPI extracted | `probe_attrs.sh <lab>/out/attack.pcap http.user_agent` | 4 packets (benign: 7) | PASS |
-| Snort saw the traffic | `snort.sh probe <lab>/out/attack.pcap http_inspect` | `requests=4 responses=4 get_requests=3 post_requests=1` | PASS |
+| Snort saw the traffic | `snort.sh probe lab/<trace>.pcap http_inspect` (`snort-probe.txt`) | attack `requests=4 responses=4 get_requests=3 post_requests=1`; benign `requests=7 responses=7` | PASS |
 | Provenance | `verify_conversion.sh` (gate) | both `lab capture`, sha256 matches, cyberlab `verify.json` entry with the same sha256 and 10 / 11 checks ok, 42 and 72 frames | PASS |
 | No TODO left | `verify_conversion.sh` (static check) | `PASS todo` | PASS |
+| Status cap | `verify_conversion.sh` re-runs `snort_parse.py` on the original rule | `PASS cap … COMPLETE` | PASS |
 | Compile (`-Werror`) + lint + `rule_info` | `verify_conversion.sh` → `test_rule.sh --valgrind` | `230.so` built, no chained comparison | PASS |
 | Runtime | same, under valgrind | exit 0 on both pcaps | PASS |
 | MMT detection | same | 4 alerts on `attack.pcap` (need ≥ 4) | PASS |
@@ -58,10 +59,10 @@ All commands ran on macOS arm64. MMT and Snort ran only in Linux containers, aga
 | Equivalence | same | both ≥ 4 on attack, MMT ≥ Snort, both 0 on benign | PASS |
 | `check/` registration | `add_check.sh --id 230 --pcap <lab>/out/attack.pcap --name 230.mal_httpbrowser_ua` | 4 lines for rule 230, other rules unchanged, `make _check.230.mal_httpbrowser_ua => OK` | PASS |
 | Regression | `regression.sh` before / after (`regression-*.txt`) | 1 failing of 36 → 1 failing of 37, both `19.SQLI` (pre-existing) | PASS |
-| Sensitivity 1 | `sensitivity/230.nocase_off.xml` (the same rule, `nocase` 0) | `FAIL equiv … mmt 2 / snort 4 … MMT alerted less often than Snort`, `RESULT FAIL` (`sensitivity/nocase_off.evidence.txt`) | the check catches it |
-| Sensitivity 2 | `sensitivity/230.payload.xml` (content searched in the whole packet payload instead of the User-Agent) | `FAIL mmt-benign 3 false-positive alert(s)`, `FAIL equiv`, `RESULT FAIL` (`sensitivity/payload.evidence.txt`) | the check catches it |
+| Sensitivity 1 | `sensitivity/230.nocase_off.xml` (the same rule, `nocase` 0), `--min-alerts 4` | `FAIL mmt-attack 2 alert(s) (need >= 4)`, `FAIL equiv … mmt 2 / snort 4`, `RESULT FAIL` (`sensitivity/nocase_off.evidence.txt`). At the default `--min-alerts 1` the same mutant also fails: `FAIL equiv … MMT alerted less often than Snort` | the check catches it |
+| Sensitivity 2 | `sensitivity/230.payload.xml` (content searched in the whole packet payload instead of the User-Agent), `--min-alerts 4` | `FAIL mmt-benign 3 false-positive alert(s)`, `FAIL equiv`, `RESULT FAIL` (`sensitivity/payload.evidence.txt`) | the check catches it |
 
-Full output: `evidence.txt` (command line on its second line, SHA256 of the original rule, the converted rule and both pcaps, every check line, `RESULT PASS`), regenerated at 2026-11-18T14:14:36Z from this bundle's own files.
+Full output: `evidence.txt` (command line on its second line, SHA256 of the original rule, the converted rule and both pcaps, every check line, `RESULT PASS`), regenerated at 2026-11-18T14:41:25Z from this bundle's own files with the final `verify_conversion.sh` (after the review fixes: status-cap check, `--snort3`, `$`-prefixed `--var`).
 
 ## Engines
 
