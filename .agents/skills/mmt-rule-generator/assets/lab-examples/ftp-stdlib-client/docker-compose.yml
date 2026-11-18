@@ -1,0 +1,22 @@
+name: lab-ftp-bruteforce
+networks:
+  lab: { driver: bridge, internal: true }
+services:
+  victim:
+    image: fauria/vsftpd:latest
+    networks: [lab]
+    environment: [FTP_USER=testuser, FTP_PASS=testpass]
+  capture:
+    image: nicolaka/netshoot
+    network_mode: "service:victim"
+    command: tcpdump -i eth0 --immediate-mode -U -w /out/${PCAP:-attack}.pcap tcp port 21
+    volumes: ["./out:/out"]
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /out/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  attacker:
+    image: python:3.12-slim
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./:/lab:ro"]
+    command: python /lab/attack.py victim ${MODE:-attack}

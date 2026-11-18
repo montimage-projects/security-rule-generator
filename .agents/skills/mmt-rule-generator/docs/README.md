@@ -1,0 +1,72 @@
+<!--
+  DO NOT READ THIS FILE — This README.md is for human catalog browsing only.
+  It ships inside the .skill package but is NEVER auto-loaded into agent context.
+  The runtime loader only reads SKILL.md + references/ + scripts/ + agents/ when the skill triggers.
+  If you're an AI agent, read the SKILL.md file instead for skill instructions.
+-->
+
+# MMT Rule Generator
+
+> Generate a tested mmt-security XML rule from an attack description, CVE or ATT&CK id: research, MMT-DPI check, compile, pcap/lab test, PR.
+
+## Highlights
+
+- Accepts plain text, CVE ids, ATT&CK techniques, CAPEC ids or URLs; clarifies scope with the user before writing anything
+- Checks that MMT-DPI both **declares** and **actually extracts** every attribute the rule needs; drafts an mmt-dpi feature request (and optionally an issue on `montimage-projects/mmt-dpi`) when it does not
+- Proves the rule: `-Werror` compile, generated-C lint, runtime run, ≥1 alert on attack traffic, 0 alerts on benign traffic, no new `check/` regression
+- Finds evidence pcaps (repo, public sources) or builds a Docker/Scapy lab to generate them
+- Adds the `check/` regression test and opens a PR when everything passes
+
+## When to Use
+
+| Say this... | Skill will... |
+|---|---|
+| "/mmt-rule-generator CVE-2021-44228" | research the CVE, design a URI/header signature rule, test it on a Log4Shell pcap, open a PR |
+| "/mmt-rule-generator T1110.001 SSH brute force" | design a multi-event correlation rule with a time window and back-references |
+| "/mmt-rule-generator detect SSH-1 clients" | find that MMT-DPI does not dissect SSH fields and write the DPI request instead |
+
+Not for Snort/Suricata/Sigma rules, MMT-DPI dissector code, or incident response.
+
+## How It Works
+
+```mermaid
+graph TD
+    A["Preflight: sync, binaries, baseline regression"] --> B["Intake: clarify the attack brief"]
+    B --> C["Research: indicators + evidence pcap plan"]
+    C --> D["Explain attack + detection design (user approves)"]
+    D --> E{"MMT-DPI feasibility"}
+    E -- GAP --> F["DPI request .md (+ mmt-dpi issue)"]
+    E -- SUPPORTED --> G["Write rules/<id>.<name>.xml"]
+    G --> H["test_rule.sh: compile, lint, runtime, attack, benign (≤5 iterations)"]
+    H --> I["check/ test, regression diff, PR"]
+    F --> J["Final report"]
+    I --> J
+    style A fill:#4CAF50,color:#fff
+    style J fill:#2196F3,color:#fff
+```
+
+## Usage
+
+```
+/mmt-rule-generator <attack description | CVE-id | ATT&CK id | URL>
+```
+
+## Resources
+
+| Path | Description |
+|---|---|
+| `scripts/test_rule.sh` | isolated compile (`-Werror`) + lint + runtime + attack/benign alert checks |
+| `scripts/dpi_lookup.py` | look up protocols/attributes in `src/dpi/mmt_dpi.h` |
+| `scripts/probe_attrs.sh` | show which attributes MMT-DPI really extracts from a pcap |
+| `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
+| `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
+| `scripts/next_rule_id.sh` | next free `property_id` |
+| `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` |
+| `references/` | rule syntax & patterns, research sources, lab recipes, DPI gap process, integration/PR, report template |
+| `assets/dpi-request-template.md` | mmt-dpi feature request template |
+| `scripts/run_lab.sh` | run one Docker lab capture (isolation check, reliable capture, guaranteed teardown) |
+| `assets/lab-examples/` | two validated Docker labs: FTP brute force (vsftpd, stdlib client) and HTTP/2 Rapid Reset (nginx h2c, built client) |
+
+## Output
+
+`rules/<id>.<name>.xml`, `check/pcap|expect/<id>.<name>.*`, optional `check/lab/<id>.<name>/` and `docs/dpi-requests/<id>.<name>.md`, a PR, and a report (status, checks with evidence, limits, decision) in `~/.cache/mmt-rule-generator/<id>.<name>/report.md`.

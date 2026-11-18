@@ -1,0 +1,52 @@
+# Research and evidence sources
+
+Read this in Step 2. It lists where to get attack facts and where to get **evidence traffic** (a pcap that contains the attack). Every indicator written into `research.md` cites one of these sources by URL or file path.
+
+## Attack facts
+
+| Input | First call | Then read |
+|---|---|---|
+| CVE id | `scripts/fetch_intel.py CVE-YYYY-NNNN` (cve.org API, falls back to NVD) | the advisory and one PoC from the printed "likely PoC" references; vendor patch diff when the payload shape is unclear |
+| ATT&CK technique `T1234[.001]` | `scripts/fetch_intel.py T1234` | the technique's Procedure Examples and Detection section; the network data components |
+| CAPEC id | `scripts/fetch_intel.py CAPEC-123` | the "Execution Flow" section |
+| Plain text | no script | the protocol RFC/spec section the attack abuses; a public write-up naming the tool used |
+
+Extract **network-observable indicators** only: protocol and port, message type, field values or ranges, payload substrings, ordering of messages, counts and time windows, direction (client → server). Host-only indicators (process names, registry keys, file hashes on disk) cannot be detected by mmt-security — list them under "not detectable on the wire".
+
+Use `curl -sL <url>` to read pages. When the network is unavailable, say so in `research.md`, continue from the user's description, and mark the affected indicators `unverified`.
+
+## Evidence traffic — search in this order
+
+Stop at the first source that yields a pcap containing the attack; record the URL/path and the SHA-256 (`sha256sum`).
+
+1. **This repo**: `ls check/pcap test/pcap` and `grep -ril <keyword> rules/*.xml` — an existing rule's comment often names its pcap source.
+2. **Purpose-built public pcaps**:
+   - Wireshark SampleCaptures — https://wiki.wireshark.org/SampleCaptures
+   - NETRESEC list of public pcap repositories — https://www.netresec.com/?page=PcapFiles
+   - Malware-Traffic-Analysis.net — https://www.malware-traffic-analysis.net (zip password `infected`; pcaps only, never extract or run binaries)
+   - `github.com/search?q=<CVE-id>+pcap&type=code` and repositories such as `nhnghia/log4shell-pcaps`, `chrissanders/packets`, `automayt/ICS-pcap`, `markofu/pcaps`
+   - Datasets with labelled attacks: CIC-IDS2017/2018, UNSW-NB15, CTU-13 (large: download one day/one scenario, then trim)
+3. **Lab generation** (`references/lab-traffic.md`): a vulnerable container from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) plus the published PoC, or a Scapy/tool-based generator for protocol-level attacks (scans, floods, malformed fields).
+4. **None available**: continue only if the user accepts that detection stays UNTESTED; the final report then says so in its first line.
+
+## Benign traffic (false-positive check)
+
+Always test against at least one benign pcap that contains the **same protocol** without the attack: pick from `check/pcap` (`http_1flow_p30.pcap` for HTTP, `2.ssh.pcap` for SSH, ...) or capture normal use of the lab service. A benign pcap of another protocol proves nothing about false positives — say so if that is all you have.
+
+## Trimming a pcap for `check/pcap`
+
+Committed pcaps stay small (the whole `check/pcap` is under 1 MB). Keep only the attack flow plus its handshake:
+
+```bash
+tshark -r big.pcap -Y 'ip.addr==10.0.0.5 && tcp.port==8080' -w trimmed.pcap   # display filter
+editcap -r big.pcap trimmed.pcap 1200-1350                                     # or a packet range
+capinfos -c -s trimmed.pcap                                                    # target < 200 KB
+```
+
+Re-run `scripts/test_rule.sh` on the trimmed file: trimming can drop the context event of a multi-event rule.
+
+## Safety
+
+- Download pcaps and PoC source only; never execute downloaded binaries or malware.
+- Run PoCs only against your own lab containers on an isolated Docker network — never against a host you do not own.
+- Strip or replace real victim data (credentials, personal data) before committing a pcap; prefer lab captures for `check/pcap` when the public pcap holds third-party data.
