@@ -29,6 +29,9 @@ export interface Rule {
   report: { summary: string; limitGroups: LimitGroup[] } | null;
   references: Reference[];
   referencesNote: string;
+  /** Attack-type tags (display labels) and their search-only aliases, from data/attack-references.json. */
+  tags: string[];
+  tagAliases: string[];
   licence: { name: string; url: string };
   text: string;
   bytes: number;
@@ -63,7 +66,54 @@ export const isKev = (r: Rule) => r.references.some((x) => x.type === "kev");
 export const idLabel = (r: Rule) => (r.engine === "mmt-security" ? "property_id" : "sid");
 
 export function searchText(r: Rule) {
-  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary, ...r.references.flatMap((x) => [x.title, x.publisher])].join(" ").toLowerCase();
+  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary, ...r.references.flatMap((x) => [x.title, x.publisher]), ...r.tags, ...r.tagAliases].join(" ").toLowerCase();
+}
+
+/** The catalog's filters. "all" turns one off; the query matches when every word is in searchText(). */
+export interface Filters { query: string; engine: string; status: string; role: string; tag: string }
+export type FilterKey = "engine" | "status" | "role" | "tag";
+// A multi-word query that appears as a phrase in some rule ("command and control") matches that
+// phrase only, so its words cannot match apart ("controller … command" in another rule's title).
+// Otherwise every word must appear somewhere ("xxe broadworks").
+const phraseHit = new Map<string, boolean>();
+function isPhraseQuery(q: string): boolean {
+  if (!/\s/.test(q)) return false;
+  if (!phraseHit.has(q)) phraseHit.set(q, RULES.some((r) => searchText(r).includes(q)));
+  return phraseHit.get(q)!;
+}
+
+/** True when the rule passes every filter (AND), ignoring `skip` (used for each chip group's live counts). */
+export function matchRule(r: Rule, f: Filters, skip?: FilterKey): boolean {
+  const q = f.query.trim().toLowerCase().replace(/\s+/g, " ");
+  const text = searchText(r);
+  return (
+    (skip === "engine" || f.engine === "all" || r.engine === f.engine) &&
+    (skip === "status" || f.status === "all" || r.status === f.status) &&
+    (skip === "role" || f.role === "all" || r.role === f.role) &&
+    (skip === "tag" || f.tag === "all" || r.tags.includes(f.tag)) &&
+    (isPhraseQuery(q) ? text.includes(q) : q.split(" ").filter(Boolean).every((t) => text.includes(t)))
+  );
+}
+
+/** mailto: asking Montimage for a rule the catalog lacks. Built from the query only (no window). */
+export function ruleRequestHref(query: string): string {
+  const q = query.trim();
+  const subject = `SecRulgen: rule request: ${q || "new rule"}`;
+  const body = [
+    "Hello Montimage team,",
+    "",
+    `The SecRulgen rule catalog has no rule for${q ? ` "${q}"` : " the attack I need"}. Could you write one?`,
+    "",
+    "Attack or CVE: ",
+    "Engine (mmt-security, Snort 3 or Suricata 7): ",
+    "Sample trace, if I have one (I can send a pcap): ",
+    "",
+    "Name: ",
+    "Organisation: ",
+    "",
+    "Thank you.",
+  ].join("\r\n");
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 

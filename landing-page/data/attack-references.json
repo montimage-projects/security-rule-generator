@@ -1,6 +1,34 @@
 {
   "danfoss-storeview": {
     "note": "Public reports describe a wave of attacks on Danfoss AK-SM/AK-SC controllers. None of them confirms CVE-2025-41450 as the entry point, and CISA reports no known public exploitation of this CVE.",
+    "tags": [
+      {
+        "label": "Auth bypass",
+        "aliases": [
+          "authentication bypass",
+          "login bypass"
+        ]
+      },
+      {
+        "label": "ICS/OT",
+        "aliases": [
+          "industrial",
+          "scada",
+          "iot",
+          "refrigeration"
+        ]
+      },
+      {
+        "label": "Initial access",
+        "aliases": []
+      },
+      {
+        "label": "HTTP",
+        "aliases": [
+          "web"
+        ]
+      }
+    ],
     "refs": [
       {
         "title": "DSA-2025-03-01: Improper Authentication vulnerability in Danfoss AK-SM8xxA Series, resulting in an authentication bypass",
@@ -54,6 +82,39 @@
   },
   "broadworks-oci-xxe": {
     "note": "CISA added CVE-2026-20320 to its Known Exploited Vulnerabilities catalog on 2026-11-10. Cisco's advisory says it has no direct evidence of active exploitation; the public account of the campaign comes from one research report.",
+    "tags": [
+      {
+        "label": "XXE",
+        "aliases": [
+          "xml external entity",
+          "xml injection"
+        ]
+      },
+      {
+        "label": "Injection",
+        "aliases": []
+      },
+      {
+        "label": "VoIP/Telecom",
+        "aliases": [
+          "voip",
+          "telecom",
+          "sip provisioning"
+        ]
+      },
+      {
+        "label": "Initial access",
+        "aliases": []
+      },
+      {
+        "label": "Exploited in the wild",
+        "aliases": [
+          "kev",
+          "cisa kev",
+          "actively exploited"
+        ]
+      }
+    ],
     "refs": [
       {
         "title": "Cisco BroadWorks Out-of-Band Blind XML External Entity Injection Vulnerability (cisco-sa-bworks-xxe-uwUd7CEt)",
@@ -107,6 +168,39 @@
   },
   "httpbrowser-ua": {
     "note": "The campaign reports date from 2015.",
+    "tags": [
+      {
+        "label": "Malware",
+        "aliases": [
+          "trojan"
+        ]
+      },
+      {
+        "label": "C2",
+        "aliases": [
+          "command and control",
+          "c&c",
+          "cnc",
+          "beacon"
+        ]
+      },
+      {
+        "label": "RAT",
+        "aliases": [
+          "remote access trojan",
+          "backdoor"
+        ]
+      },
+      {
+        "label": "APT",
+        "aliases": [
+          "espionage",
+          "threat group-3390",
+          "apt27",
+          "emissary panda"
+        ]
+      }
+    ],
     "refs": [
       {
         "title": "Snort Rule Doc 1:42886 - MALWARE-CNC HttpBrowser User-Agent outbound communication attempt",
@@ -152,6 +246,24 @@
   },
   "ftp-bruteforce": {
     "note": "This is a local rule. The Emerging Threats and Snort entries are comparable public rules, not listings of this rule.",
+    "tags": [
+      {
+        "label": "Brute force",
+        "aliases": [
+          "password guessing",
+          "credential stuffing",
+          "dictionary attack"
+        ]
+      },
+      {
+        "label": "Credential access",
+        "aliases": []
+      },
+      {
+        "label": "FTP",
+        "aliases": []
+      }
+    ],
     "refs": [
       {
         "title": "Brute Force: Password Guessing, Sub-technique T1110.001",
@@ -205,6 +317,28 @@
   },
   "crimscanner-ua": {
     "note": "No public write-up of a campaign using this scanner was found; the references are detection-rule and technique entries.",
+    "tags": [
+      {
+        "label": "Scanner",
+        "aliases": [
+          "scanning",
+          "vulnerability scanner"
+        ]
+      },
+      {
+        "label": "Reconnaissance",
+        "aliases": [
+          "recon",
+          "probing"
+        ]
+      },
+      {
+        "label": "HTTP",
+        "aliases": [
+          "web"
+        ]
+      }
+    ],
     "refs": [
       {
         "title": "ET SCAN crimscanner User-Agent detected (sid 2010954), emerging-scan.rules",

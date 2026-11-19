@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchX, TerminalSquare } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchX, Tag, TerminalSquare } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, isKev, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, searchText, STATUS_NOTE, usageSteps, type Engine, type RefType, type Role, type Rule } from "@/lib/catalog";
+import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, ruleRequestHref, STATUS_NOTE, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -31,7 +31,7 @@ function StatusBadge({ status }: { status: string }) {
 function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: Filter<T>; options: { value: Filter<T>; label: string; count: number }[]; onChange: (v: Filter<T>) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 w-16 shrink-0 text-xs font-medium text-subtle">{label}</span>
+      <span className="mr-1 w-20 shrink-0 text-xs font-medium text-subtle">{label}</span>
       {options.map((o) => {
         const active = value === o.value;
         return (
@@ -79,6 +79,21 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
         <p className="mt-2 font-mono text-xs text-subtle">
           {idLabel(rule)} {rule.ruleId} · {rule.file}
         </p>
+        {/* Attack-type tags: quiet outline chips, not buttons, so the card's ::after click target stays whole. */}
+        <ul role="list" aria-label="Attack type" className="mt-3 flex flex-wrap gap-1">
+          {rule.tags.slice(0, 3).map((t) => (
+            <li key={t} className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">
+              <Tag className="size-3 text-subtle" aria-hidden />
+              {t}
+            </li>
+          ))}
+          {rule.tags.length > 3 && (
+            <li className="inline-flex items-center rounded-full border border-line px-2 py-0.5 text-[11px] text-subtle">
+              +{rule.tags.length - 3}
+              <span className="sr-only"> more: {rule.tags.slice(3).join(", ")}</span>
+            </li>
+          )}
+        </ul>
         <div className="mt-4 flex flex-wrap gap-1">
           {rule.protocols.map((p) => (
             <span key={p} className="rounded-[4px] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-muted">
@@ -141,7 +156,7 @@ function Fact({ k, children }: { k: string; children: React.ReactNode }) {
   );
 }
 
-function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) => void }) {
+function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: string) => void; onTag: (tag: string) => void }) {
   const twin = rule.twin ? RULES.find((r) => r.slug === rule.twin) : undefined;
   const steps = usageSteps(rule);
   const prompt = agentPrompt(rule);
@@ -215,6 +230,22 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
             )}
 
             <dl className="divide-y divide-line border-y border-line">
+              <Fact k="Attack type">
+                <span className="flex flex-wrap gap-1.5">
+                  {rule.tags.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => onTag(t)}
+                      aria-label={`Filter by tag ${t}`}
+                      className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-[12.5px] text-muted transition-colors hover:border-signal hover:text-ink cursor-pointer"
+                    >
+                      <Tag className="size-3 text-subtle" aria-hidden />
+                      {t}
+                    </button>
+                  ))}
+                </span>
+              </Fact>
               <Fact k="Engine">{ENGINE_LABEL[rule.engine]}</Fact>
               <Fact k={rule.engine === "mmt-security" ? "Type" : "Classtype"}>{rule.kind || "—"}</Fact>
               <Fact k="Protocols">{rule.protocols.join(", ") || "—"}</Fact>
@@ -405,6 +436,11 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
   );
 }
 
+// Attack-type filter options: every tag in the catalog, by number of rules, then by name.
+const TAG_OPTIONS = [...new Set(RULES.flatMap((r) => r.tags))].sort(
+  (a, b) => RULES.filter((r) => r.tags.includes(b)).length - RULES.filter((r) => r.tags.includes(a)).length || a.localeCompare(b),
+);
+
 const readHash = () => {
   if (typeof window === "undefined") return "";
   const raw = window.location.hash.replace(/^#/, "");
@@ -420,6 +456,7 @@ export default function Catalog() {
   const [engine, setEngine] = React.useState<Filter<Engine>>("all");
   const [status, setStatus] = React.useState<Filter<"COMPLETE" | "PARTIAL">>("all");
   const [role, setRole] = React.useState<Filter<Role>>("all");
+  const [tag, setTag] = React.useState<string>("all");
   const [openSlug, setOpenSlug] = React.useState<string | null>(null);
   // The element that opened the detail panel, and the last rule shown, so closing the panel returns focus there.
   const openerRef = React.useRef<HTMLElement | null>(null);
@@ -449,17 +486,13 @@ export default function Catalog() {
     window.history.replaceState(null, "", url);
   };
 
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const match = (r: Rule, skip?: "engine" | "status" | "role") =>
-    (skip === "engine" || engine === "all" || r.engine === engine) &&
-    (skip === "status" || status === "all" || r.status === status) &&
-    (skip === "role" || role === "all" || r.role === role) &&
-    terms.every((t) => searchText(r).includes(t));
+  const filters = { query, engine, status, role, tag };
+  const match = (r: Rule, skip?: FilterKey) => matchRule(r, filters, skip);
   const results = RULES.filter((r) => match(r));
   // Counts reflect the other active filters, so a chip never promises results it can't show.
-  const count = (skip: "engine" | "status" | "role", pred: (r: Rule) => boolean) => RULES.filter((r) => match(r, skip) && pred(r)).length;
+  const count = (skip: FilterKey, pred: (r: Rule) => boolean) => RULES.filter((r) => match(r, skip) && pred(r)).length;
   const selected = RULES.find((r) => r.slug === openSlug) ?? null;
-  const filtered = query !== "" || engine !== "all" || status !== "all" || role !== "all";
+  const filtered = query !== "" || engine !== "all" || status !== "all" || role !== "all" || tag !== "all";
 
   const runs = new Set(RULES.map((r) => r.run.folder)).size;
   const complete = RULES.filter((r) => r.status === "COMPLETE").length;
@@ -471,7 +504,7 @@ export default function Catalog() {
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 md:pt-20">
           <h1 className="font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-bold leading-none tracking-[-0.04em]">Rule catalog</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
-            Every rule written or converted in an example run of these skills: what it detects, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
+            Every rule written or converted in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <RequestDetails />
@@ -535,6 +568,12 @@ export default function Catalog() {
                 { value: "source", label: "Third-party source", count: count("role", (r) => r.role === "source") },
               ]}
             />
+            <Chips
+              label="Attack type"
+              value={tag}
+              onChange={setTag}
+              options={[{ value: "all", label: "All", count: count("tag", () => true) }, ...TAG_OPTIONS.map((t) => ({ value: t, label: t, count: count("tag", (r) => r.tags.includes(t)) }))]}
+            />
           </div>
         </div>
 
@@ -551,6 +590,7 @@ export default function Catalog() {
                 setEngine("all");
                 setStatus("all");
                 setRole("all");
+                setTag("all");
                 // This button unmounts once nothing is filtered: move focus before it goes.
                 searchRef.current?.focus();
               }}
@@ -565,6 +605,12 @@ export default function Catalog() {
           <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-line-strong px-6 py-16 text-center">
             <SearchX className="size-6 text-subtle" aria-hidden />
             <p className="mt-4 text-[15px] text-ink">No rule matches these filters. Clear the search or pick another engine.</p>
+            <p className="mt-2 text-sm text-muted">
+              No rule for this attack yet?{" "}
+              <a href={ruleRequestHref(query)} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                Request one
+              </a>
+            </p>
           </div>
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -587,7 +633,18 @@ export default function Catalog() {
             openerRef.current = null;
           }}
         >
-          {selected && <RuleDetail key={selected.slug} rule={selected} onSelect={(s) => open(s)} />}
+          {selected && (
+            <RuleDetail
+              key={selected.slug}
+              rule={selected}
+              onSelect={(s) => open(s)}
+              onTag={(t) => {
+                // Apply the tag filter and close the panel so the filtered grid is in view.
+                setTag(t);
+                open(null);
+              }}
+            />
+          )}
         </SheetContent>
       </Sheet>
     </Layout>

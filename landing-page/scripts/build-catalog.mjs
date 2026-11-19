@@ -258,7 +258,7 @@ function guardLeaks(json) {
 }
 
 // ---- public references about the attack each rule detects: data/attack-references.json,
-// { "<attack>": { note, refs: [{ title, publisher, type, date, url, why }] } }.
+// { "<attack>": { note, tags: [{ label, aliases }], refs: [{ title, publisher, type, date, url, why }] } }.
 // Every run (or run/sub folder) must be mapped here, and every key must exist in the JSON:
 // the build throws otherwise, so a new run cannot ship without references.
 const ATTACK_OF = {
@@ -283,6 +283,8 @@ function referencesFor(folder, sources) {
   if (!key) throw new Error(`build-catalog: no attack mapping for run "${folder}". Add it to ATTACK_OF in scripts/build-catalog.mjs.`);
   const entry = attackRefs[key];
   if (!entry || !Array.isArray(entry.refs) || !entry.refs.length || !entry.note) throw new Error(`build-catalog: attack "${key}" (run "${folder}") has no refs or note in ${path.relative(site, refsFile)}.`);
+  // Attack-type tags (display labels) and their search aliases: the curated vocabulary lives only in the data file.
+  if (!Array.isArray(entry.tags) || !entry.tags.length || entry.tags.some((t) => !t.label || !Array.isArray(t.aliases))) throw new Error(`build-catalog: attack "${key}" (run "${folder}") has no tags in ${path.relative(site, refsFile)}.`);
   for (const r of entry.refs) if (!(r.type in REF_GROUP)) throw new Error(`build-catalog: unknown reference type "${r.type}" in "${key}".`);
   const curated = entry.refs
     .map((r, i) => ({ ...r, i }))
@@ -290,7 +292,7 @@ function referencesFor(folder, sources) {
     .map(({ title, publisher, type, date, url, why }) => ({ title, publisher, type, date: date ?? null, url, why }));
   const seen = new Set(curated.map((r) => normUrl(r.url)));
   const extra = sources.filter((s) => !seen.has(normUrl(s.url)) && seen.add(normUrl(s.url))).map((s) => ({ title: s.label, publisher: null, type: "source", date: null, url: s.url, why: null }));
-  return { references: [...curated, ...extra], referencesNote: entry.note };
+  return { references: [...curated, ...extra], referencesNote: entry.note, tags: entry.tags.map((t) => t.label), tagAliases: entry.tags.flatMap((t) => t.aliases) };
 }
 
 // ---- rule parsing
