@@ -1,0 +1,243 @@
+{
+  "danfoss-storeview": {
+    "note": "Public reports describe a wave of attacks on Danfoss AK-SM/AK-SC controllers. None of them confirms CVE-2025-41450 as the entry point, and CISA reports no known public exploitation of this CVE.",
+    "refs": [
+      {
+        "title": "DSA-2025-03-01: Improper Authentication vulnerability in Danfoss AK-SM8xxA Series, resulting in an authentication bypass",
+        "publisher": "Danfoss",
+        "type": "advisory",
+        "date": "2025-03-24",
+        "url": "https://www.danfoss.com/en/service-and-support/coordinated-vulnerability-disclosure/danfoss-security-advisories/dsa-2025-03-01/",
+        "why": "Vendor advisory for CVE-2025-41450 (CVSS 8.2): authentication bypass in AK-SM 8xxA controllers before 4.2, credited to Claroty Team82"
+      },
+      {
+        "title": "ICSA-25-140-03: Danfoss AK-SM 8xxA Series (Update A)",
+        "publisher": "CISA",
+        "type": "cert",
+        "date": "2025-08-26",
+        "url": "https://www.cisa.gov/news-events/ics-advisories/icsa-25-140-03",
+        "why": "US government ICS advisory: CVE-2025-41450 is a remotely exploitable auth bypass caused by date-based password generation, fixed in R4.2"
+      },
+      {
+        "title": "CERTFR-2026-ALE-012: Incident de sécurité ciblant les contrôleurs à distance des installations de réfrigération",
+        "publisher": "CERT-FR (ANSSI)",
+        "type": "cert",
+        "date": "2026-10-12",
+        "url": "https://cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-012",
+        "why": "French national CERT reports numerous compromises of internet-exposed Danfoss AK-SM/AK-SC controllers and warns that attack campaigns are probably still ongoing"
+      },
+      {
+        "title": "Freeze the Controller, Defrost the Food: Uncovering Vulnerabilities in Danfoss Refrigeration Controllers",
+        "publisher": "Claroty Team82",
+        "type": "research",
+        "date": "2026-08-09",
+        "url": "https://claroty.com/team82/research/freeze-the-controller-defrost-the-food-uncovering-vulnerabilities-in-danfoss-refrigeration-controllers",
+        "why": "Research by the discoverers of CVE-2025-41450 explaining the xml.cgi 'code-of-the-day' authentication bypass on AK-SM 800A"
+      },
+      {
+        "title": "A technical analysis of the cyberattack that caused millions in losses across hundreds of European supermarkets",
+        "publisher": "Ironhackers",
+        "type": "research",
+        "date": "2026-10-14",
+        "url": "https://ironhackers.es/en/danfoss-ak-sm-800a-cve-2025-41450/",
+        "why": "Reproduces CVE-2025-41450 on AK-SM 800A firmware: a getauth request with eds_only=\"1\" and the day's code gives full admin; says the link to the 2026 supermarket attacks is still a hypothesis"
+      },
+      {
+        "title": "Shop fridges and freezers across Europe hit by fresh suspected cyber-attack",
+        "publisher": "The Guardian",
+        "type": "news",
+        "date": "2026-11-02",
+        "url": "https://www.theguardian.com/world/2026/nov/02/supermarket-freezers-across-europe-hit-by-second-suspected-cyber-attack",
+        "why": "Reports the in-the-wild attacks: hackers hijacked mostly Danfoss refrigeration controllers in French supermarkets and pushed cabinets from -27C to over 50C; a second wave hit seven countries"
+      }
+    ]
+  },
+  "broadworks-oci-xxe": {
+    "note": "CISA added CVE-2026-20320 to its Known Exploited Vulnerabilities catalog on 2026-11-10. Cisco's advisory says it has no direct evidence of active exploitation; the public account of the campaign comes from one research report.",
+    "refs": [
+      {
+        "title": "Cisco BroadWorks Out-of-Band Blind XML External Entity Injection Vulnerability (cisco-sa-bworks-xxe-uwUd7CEt)",
+        "publisher": "Cisco PSIRT",
+        "type": "advisory",
+        "date": "2026-08-19",
+        "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt",
+        "why": "Vendor advisory for CVE-2026-20320: unauthenticated XXE through a crafted XML message to the OCI-P service; updated November 2026 to note the CISA KEV listing"
+      },
+      {
+        "title": "CVE-2026-20320",
+        "publisher": "CVE Program (MITRE)",
+        "type": "cve",
+        "date": "2026-08-19",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-20320",
+        "why": "Official CVE record: OCI XML parser in Cisco BroadWorks allows external entity resolution, letting a remote attacker read sensitive files"
+      },
+      {
+        "title": "CISA Adds Six Known Exploited Vulnerabilities to Catalog",
+        "publisher": "CISA",
+        "type": "kev",
+        "date": "2026-11-10",
+        "url": "https://www.cisa.gov/news-events/alerts/2026/11/10/cisa-adds-six-known-exploited-vulnerabilities-catalog",
+        "why": "CISA added CVE-2026-20320 to its Known Exploited Vulnerabilities catalog based on evidence of active exploitation (federal due date 2026-11-24)"
+      },
+      {
+        "title": "Operation Snowball: Inside an Autonomous AI Intrusion Campaign",
+        "publisher": "Malbear Labs",
+        "type": "research",
+        "date": "2026-11-08",
+        "url": "https://malbearlabs.com/posts/operation-snowball-inside-an-autonomous-ai-intrusion-campaign",
+        "why": "Threat-intel report: an AI agent exploited CVE-2026-20320 with a crafted OCI request to a BroadWorks XSP on port 2208 to steal private keys from a European telecom provider"
+      },
+      {
+        "title": "Cisco BroadWorks: an August XXE flaw is now exploited, and attackers are stealing server private keys",
+        "publisher": "Kyberkit",
+        "type": "news",
+        "date": "2026-11-10",
+        "url": "https://kyberkit.com/en/articles/cisco-broadworks-xxe-exploited-cve-2026-20320",
+        "why": "News coverage of exploitation in the wild: CISA KEV listing and the Malbear Labs telecom intrusion using CVE-2026-20320"
+      },
+      {
+        "title": "Malbear Says an AI Agent Breached a Telco via Cisco BroadWorks CVE-2026-20320; CISA Lists It, Cisco Sees No Evidence",
+        "publisher": "ThreatFrontier",
+        "type": "news",
+        "date": "2026-11-16",
+        "url": "https://threatfrontier.com/articles/cisco-broadworks-cve-2026-20320-xxe-ai-agent-telco-intrusion",
+        "why": "Independent coverage of the Snowball exploitation claim, noting CISA lists the CVE as exploited while Cisco says it has no direct evidence"
+      }
+    ]
+  },
+  "httpbrowser-ua": {
+    "note": "The campaign reports date from 2015.",
+    "refs": [
+      {
+        "title": "Snort Rule Doc 1:42886 - MALWARE-CNC HttpBrowser User-Agent outbound communication attempt",
+        "publisher": "Cisco Talos / Snort",
+        "type": "rule-doc",
+        "date": null,
+        "url": "https://www.snort.org/rule_docs/1-42886",
+        "why": "Public documentation of the source Snort rule; Talos lists its known usage as 'attacks/scans seen in the wild'"
+      },
+      {
+        "title": "HTTPBrowser, Software S0070",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/software/S0070/",
+        "why": "ATT&CK entry for HTTPBrowser (a.k.a. Token Control): malware of Chinese origin using HTTP/HTTPS C2, used by Threat Group-3390 and APT18"
+      },
+      {
+        "title": "Threat Group-3390, Group G0027",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/groups/G0027/",
+        "why": "ATT&CK group page for TG-3390 / APT27 / Emissary Panda, listing HTTPBrowser among the group's software"
+      },
+      {
+        "title": "Threat Group-3390 Targets Organizations for Cyberespionage",
+        "publisher": "Dell SecureWorks Counter Threat Unit (now Sophos)",
+        "type": "research",
+        "date": "2015-08-05",
+        "url": "https://www.sophos.com/en-us/research/threat-group-3390-targets-organizations-for-cyberespionage",
+        "why": "Incident-response research: TG-3390 delivers the HttpBrowser backdoor to victims after strategic web compromises against US and UK organizations"
+      },
+      {
+        "title": "Chinese Cyber Espionage APT Group Leveraging Recently Leaked Hacking Team Exploits To Target A Financial Services Firm",
+        "publisher": "Zscaler ThreatLabZ",
+        "type": "research",
+        "date": "2015-08-14",
+        "url": "https://www.zscaler.com/blogs/security-research/chinese-cyber-espionage-apt-group-leveraging-recently-leaked-hacking-team-exploits-target-financial-services-firm",
+        "why": "Documents a real attack on a financial services firm that installed the HttpBrowser RAT via the CVE-2015-5119 Flash exploit, with its C2 traffic"
+      }
+    ]
+  },
+  "ftp-bruteforce": {
+    "note": "This is a local rule. The Emerging Threats and Snort entries are comparable public rules, not listings of this rule.",
+    "refs": [
+      {
+        "title": "Brute Force: Password Guessing, Sub-technique T1110.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1110/001/",
+        "why": "ATT&CK technique for password guessing; lists FTP (21/TCP) among the commonly targeted services"
+      },
+      {
+        "title": "Inside GoBruteforcer: AI-Generated Server Defaults, Weak Passwords, and Crypto-Focused Campaigns",
+        "publisher": "Check Point Research",
+        "type": "research",
+        "date": "2026-01-07",
+        "url": "https://research.checkpoint.com/2026/inside-gobruteforcer-ai-generated-server-defaults-weak-passwords-and-crypto-focused-campaigns/",
+        "why": "Documents an active botnet that brute-forces passwords on internet-exposed FTP, MySQL, PostgreSQL and phpMyAdmin servers"
+      },
+      {
+        "title": "FTP ports under attack: Which passwords are hackers using?",
+        "publisher": "Specops Software",
+        "type": "research",
+        "date": "2025-10-08",
+        "url": "https://specopssoft.com/blog/ftp-ports-attack-passwords/",
+        "why": "Honeypot data from live brute-force attacks against FTP port 21, with the most common passwords attackers try"
+      },
+      {
+        "title": "FTP Brute Password guessing attacks",
+        "publisher": "SANS Internet Storm Center",
+        "type": "research",
+        "date": "2010-08-27",
+        "url": "https://isc.sans.edu/diary/FTP+Brute+Password+guessing+attacks/9454",
+        "why": "ISC handler diary showing real FTP brute-force logs (repeated USER/PASS attempts answered with 530) and defensive advice"
+      },
+      {
+        "title": "ET SCAN Potential FTP Brute-Force attempt response (sid 2002383), emerging-scan.rules",
+        "publisher": "Emerging Threats (Proofpoint)",
+        "type": "rule-doc",
+        "date": "2019-07-26",
+        "url": "https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules",
+        "why": "Public ET Open rule that flags repeated FTP 530 login-failure responses to one client, the same pattern this rule detects"
+      },
+      {
+        "title": "Snort Rule Doc 1:13360 - FTP 530 login failed response",
+        "publisher": "Cisco Talos / Snort",
+        "type": "rule-doc",
+        "date": null,
+        "url": "https://www.snort.org/rule_docs/1-13360",
+        "why": "Talos rule doc: many FTP 530 failures from one IP can indicate brute-forcing of FTP passwords; known usage 'attacks/scans seen in the wild'"
+      }
+    ]
+  },
+  "crimscanner-ua": {
+    "note": "No public write-up of a campaign using this scanner was found; the references are detection-rule and technique entries.",
+    "refs": [
+      {
+        "title": "ET SCAN crimscanner User-Agent detected (sid 2010954), emerging-scan.rules",
+        "publisher": "Emerging Threats (Proofpoint)",
+        "type": "rule-doc",
+        "date": "2020-05-04",
+        "url": "https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules",
+        "why": "The source ET Open rule, still shipped in the current ruleset: flags HTTP GET requests whose User-Agent contains 'crimscanner/' as network scanning"
+      },
+      {
+        "title": "Hack Tool User Agent (proxy_ua_hacktool.yml)",
+        "publisher": "SigmaHQ",
+        "type": "rule-doc",
+        "date": "2022-07-07",
+        "url": "https://github.com/SigmaHQ/sigma/blob/master/rules/web/proxy_generic/proxy_ua_hacktool.yml",
+        "why": "Community Sigma rule lists ' crimscanner/' among vulnerability-scanner and brute-force tool user agents"
+      },
+      {
+        "title": "OWASP CRS scanners-user-agents.data (v3.3)",
+        "publisher": "OWASP Core Rule Set",
+        "type": "rule-doc",
+        "date": null,
+        "url": "https://github.com/coreruleset/coreruleset/blob/v3.3/master/rules/scanners-user-agents.data",
+        "why": "The OWASP CRS v3.3 WAF scanner list includes 'crimscanner/', annotated 'vuln scanner?', in its list of vulnerability scanners and exploitation tools"
+      },
+      {
+        "title": "Active Scanning: Vulnerability Scanning, Sub-technique T1595.002",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1595/002/",
+        "why": "ATT&CK technique for the activity this User-Agent signals: adversaries scanning public-facing hosts for vulnerabilities before exploitation"
+      }
+    ]
+  }
+}

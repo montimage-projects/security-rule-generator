@@ -24,7 +24,7 @@ npm run preview   # serve dist/ on http://localhost:4173
 
 ## Adding a rule to the catalog
 
-Add a run folder under `examples/` (see `examples/README.md`) and rebuild. The generator reads the rule's id, title, attributes or keywords from the rule file, its status, summary, limits and sources from `report.md`, and its title and skill from the run table in `examples/README.md`.
+Add a run folder under `examples/` (see `examples/README.md`) and rebuild. The generator reads the rule's id, title, attributes or keywords from the rule file, its status, summary, limits and sources from `report.md`, and its title and skill from the run table in `examples/README.md`. Map the run folder (or run/sub folder) to an attack in `ATTACK_OF` in `scripts/build-catalog.mjs` and give that attack a note and public references in `data/attack-references.json`; the build stops with an error when either is missing.
 
 ## Deploying
 

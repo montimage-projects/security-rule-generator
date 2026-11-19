@@ -20,6 +20,7 @@ const repo = path.resolve(site, "..");
 const examples = path.join(repo, "examples");
 const outJson = path.join(site, "src/generated/catalog.json");
 const outFiles = path.join(site, "public/rules");
+const refsFile = path.join(site, "data/attack-references.json");
 
 const rel = (abs) => path.relative(repo, abs).split(path.sep).join("/");
 const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "");
@@ -67,10 +68,46 @@ function parseReport(file) {
       const raw = l.match(/https?:\/\/[^\s)>\]]+/)[0];
       // Sentence punctuation after a bare URL is not part of it.
       const url = raw.replace(/[.,:;]+$/, "");
-      const label = l.replace(/^\s*[-*]\s+/, "").replace(raw, "").replace(/\[|\]\(\)?/g, "").replace(/[.,:;\s—-]+$/, "").trim();
+      const label = l.replace(/^\s*[-*]\s+/, "").replace(raw, "").replace(/\[|\]\(\)?/g, "").replace(/:\s+\(/, " (").replace(/\s{2,}/g, " ").replace(/[.,:;\s—-]+$/, "").trim();
       return { label: label || url, url };
     });
   return { title, status, summary, limits, sources };
+}
+
+// ---- public references about the attack each rule detects: data/attack-references.json,
+// { "<attack>": { note, refs: [{ title, publisher, type, date, url, why }] } }.
+// Every run (or run/sub folder) must be mapped here, and every key must exist in the JSON:
+// the build throws otherwise, so a new run cannot ship without references.
+const ATTACK_OF = {
+  "2026-11-16-danfoss-storeview-auth-bypass": "danfoss-storeview",
+  "2026-11-17-broadworks-oci-xxe": "broadworks-oci-xxe",
+  "2026-11-17-ocip-plugin-rule231": "broadworks-oci-xxe",
+  "2026-11-18-e2e-v160-cyberlab-rerun/broadworks": "broadworks-oci-xxe",
+  "2026-11-18-e2e-v160-cyberlab-rerun/danfoss": "danfoss-storeview",
+  "2026-11-18-snort-to-mmt-httpbrowser-ua": "httpbrowser-ua",
+  "2026-11-18-suricata-ftp-bruteforce": "ftp-bruteforce",
+  "2026-11-18-suricata-to-mmt-et-crimscanner-ua": "crimscanner-ua",
+};
+const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
+const normUrl = (u) => u.replace(/\/+$/, "");
+const attackRefs = JSON.parse(read(refsFile) || "null");
+if (!attackRefs) throw new Error(`missing ${path.relative(site, refsFile)}`);
+
+// Curated refs (advisory/cve/cert/kev, then research/news, then mitre/rule-doc; newest first within
+// a group, undated last), then each report Source whose URL the curated list lacks, as type "source".
+function referencesFor(folder, sources) {
+  const key = ATTACK_OF[folder];
+  if (!key) throw new Error(`build-catalog: no attack mapping for run "${folder}". Add it to ATTACK_OF in scripts/build-catalog.mjs.`);
+  const entry = attackRefs[key];
+  if (!entry || !Array.isArray(entry.refs) || !entry.refs.length || !entry.note) throw new Error(`build-catalog: attack "${key}" (run "${folder}") has no refs or note in ${path.relative(site, refsFile)}.`);
+  for (const r of entry.refs) if (!(r.type in REF_GROUP)) throw new Error(`build-catalog: unknown reference type "${r.type}" in "${key}".`);
+  const curated = entry.refs
+    .map((r, i) => ({ ...r, i }))
+    .sort((a, b) => REF_GROUP[a.type] - REF_GROUP[b.type] || (a.date && b.date ? b.date.localeCompare(a.date) : a.date ? -1 : b.date ? 1 : a.i - b.i))
+    .map(({ title, publisher, type, date, url, why }) => ({ title, publisher, type, date: date ?? null, url, why }));
+  const seen = new Set(curated.map((r) => normUrl(r.url)));
+  const extra = sources.filter((s) => !seen.has(normUrl(s.url)) && seen.add(normUrl(s.url))).map((s) => ({ title: s.label, publisher: null, type: "source", date: null, url: s.url, why: null }));
+  return { references: [...curated, ...extra], referencesNote: entry.note };
 }
 
 // ---- rule parsing
@@ -199,7 +236,8 @@ function main() {
           skill,
           run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date },
           status: report?.status || "UNKNOWN",
-          report: report && { summary: report.summary, limits: report.limits, sources: report.sources },
+          report: report && { summary: report.summary, limits: report.limits },
+          ...referencesFor(dir === runDir ? run : `${run}/${path.basename(dir)}`, report?.sources ?? []),
           licence: { name: licence.name, url: licence.url },
           text,
           bytes: Buffer.byteLength(text),

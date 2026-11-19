@@ -4,6 +4,10 @@ export type Engine = "mmt-security" | "suricata" | "snort";
 export type Role = "generated" | "converted" | "source";
 export type Status = "COMPLETE" | "PARTIAL" | "BLOCKED" | "UNKNOWN";
 
+export type RefType = "advisory" | "cve" | "cert" | "kev" | "research" | "news" | "mitre" | "rule-doc" | "source";
+/** A public reference about the attack a rule detects (data/attack-references.json), or a Source from the run report. */
+export interface Reference { title: string; publisher: string | null; type: RefType; date: string | null; url: string; why: string | null }
+
 export interface Rule {
   slug: string;
   file: string;
@@ -19,7 +23,9 @@ export interface Rule {
   skill: string | null;
   run: { folder: string; sub: string | null; date: string };
   status: Status;
-  report: { summary: string; limits: string[]; sources: { label: string; url: string }[] } | null;
+  report: { summary: string; limits: string[] } | null;
+  references: Reference[];
+  referencesNote: string;
   licence: { name: string; url: string };
   text: string;
   bytes: number;
@@ -38,10 +44,23 @@ export const ROLE_LABEL: Record<Role, string> = { generated: "Generated", conver
  */
 export const siteUrl = (local: string) => (typeof window === "undefined" ? local : new URL(local, window.location.href).href);
 
+export const REF_LABEL: Record<RefType, string> = {
+  advisory: "Advisory",
+  cve: "CVE",
+  cert: "CERT",
+  kev: "CISA KEV",
+  research: "Research",
+  news: "News",
+  mitre: "MITRE ATT&CK",
+  "rule-doc": "Rule doc",
+  source: "Source",
+};
+export const isKev = (r: Rule) => r.references.some((x) => x.type === "kev");
+
 export const idLabel = (r: Rule) => (r.engine === "mmt-security" ? "property_id" : "sid");
 
 export function searchText(r: Rule) {
-  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary].join(" ").toLowerCase();
+  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary, ...r.references.flatMap((x) => [x.title, x.publisher])].join(" ").toLowerCase();
 }
 
 /** Short name used by the mmt-security check/ suite: the file name without extension. */

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRightLeft, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchX, TerminalSquare } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchX, TerminalSquare } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, requestDetailsHref, ROLE_LABEL, RULES, searchText, STATUS_NOTE, usageSteps, type Engine, type Role, type Rule } from "@/lib/catalog";
+import { agentPrompt, ENGINE_LABEL, idLabel, isKev, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, searchText, STATUS_NOTE, usageSteps, type Engine, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -64,6 +64,7 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
           <Badge variant="solid">{ENGINE_LABEL[rule.engine]}</Badge>
           <StatusBadge status={rule.status} />
           {rule.role !== "generated" && <Badge>{rule.role === "converted" ? "Converted" : "Third-party source"}</Badge>}
+          {isKev(rule) && <Badge variant="warn">CISA KEV</Badge>}
         </div>
         <h3 className="mt-4 line-clamp-3 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink group-hover:text-white">
           <button
@@ -237,21 +238,36 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </div>
             )}
 
-            {rule.report && rule.report.sources.length > 0 && (
-              <div>
-                <h3 className="font-display text-lg font-semibold">Sources and advisories</h3>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  {rule.report.sources.map((s) => (
-                    <li key={s.url}>
-                      <a href={s.url} className="text-muted underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-signal [overflow-wrap:anywhere]">
-                        <Rich text={s.label} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+            <div>
+              <h3 className="font-display text-lg font-semibold">Evidence &amp; references</h3>
+              <div className="mt-3 flex gap-2.5 rounded-lg border border-line bg-panel px-3.5 py-3 text-sm leading-relaxed text-muted">
+                <Info className="mt-0.5 size-4 shrink-0 text-subtle" aria-hidden />
+                <p>{rule.referencesNote}</p>
               </div>
-            )}
-
+              {/* role=list: Safari drops list semantics from a list-style:none <ul>. */}
+              <ul role="list" className="mt-3 divide-y divide-line border-y border-line">
+                {rule.references.map((x) => (
+                  <li key={x.url} className="py-3">
+                    <a
+                      href={x.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[14.5px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal [overflow-wrap:anywhere]"
+                    >
+                      <Rich text={x.title} />
+                      <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-2px] text-subtle" aria-hidden />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
+                      <Badge variant={x.type === "kev" ? "warn" : "default"}>{REF_LABEL[x.type]}</Badge>
+                      {x.publisher && <span>{x.publisher}</span>}
+                      {x.date && <time dateTime={x.date}>{x.date}</time>}
+                    </div>
+                    {x.why && <p className="mt-1.5 text-sm leading-relaxed text-muted">{x.why}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </TabsContent>
 
           <TabsContent value="rule">
@@ -383,7 +399,7 @@ export default function Catalog() {
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 md:pt-20">
           <h1 className="font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-bold leading-none tracking-[-0.04em]">Rule catalog</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
-            Every rule written or converted in an example run of these skills: what it detects, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
+            Every rule written or converted in an example run of these skills: what it detects, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <RequestDetails />
