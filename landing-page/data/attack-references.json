@@ -373,5 +373,89 @@
         "why": "ATT&CK technique for the activity this User-Agent signals: adversaries scanning public-facing hosts for vulnerabilities before exploitation"
       }
     ]
+  },
+  "phpaftershell": {
+    "note": "phpAfterShell (CVE-2026-126714) was disclosed on 2026-11-19 and fixed the same day in PHP 8.2.36, 8.3.37, 8.4.28 and 8.5.13. Neither PHP's maintainers nor the discoverer reports exploitation in the wild.",
+    "tags": [
+      {
+        "label": "RCE",
+        "aliases": [
+          "remote code execution",
+          "code execution"
+        ]
+      },
+      {
+        "label": "Deserialization",
+        "aliases": [
+          "object injection",
+          "php unserialize",
+          "session corruption"
+        ]
+      },
+      {
+        "label": "PHP",
+        "aliases": [
+          "php session",
+          "session upload progress",
+          "phpsessid"
+        ]
+      },
+      {
+        "label": "Race condition",
+        "aliases": [
+          "toctou",
+          "interrupted write"
+        ]
+      },
+      {
+        "label": "HTTP",
+        "aliases": [
+          "web",
+          "multipart"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "GHSA-fm2m-fjf5-v3cp: Partially overwritten session files can lead to remote code execution",
+        "publisher": "The PHP Group",
+        "type": "advisory",
+        "date": "2026-11-19",
+        "url": "https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp",
+        "why": "Vendor advisory for CVE-2026-126714 (CVSS 4.0 score 9.2): the default files session handler can leave a session file mixing two serialized sessions when a write is interrupted; fixed in PHP 8.2.36, 8.3.37, 8.4.28 and 8.5.13"
+      },
+      {
+        "title": "CVE-2026-126714",
+        "publisher": "CVE Program (MITRE)",
+        "type": "cve",
+        "date": "2026-11-19",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-126714",
+        "why": "Official CVE record: partially overwritten session files can lead to remote code execution; CWE-367 race condition and CWE-662 improper synchronization, with session upload progress as one attacker-influence vector"
+      },
+      {
+        "title": "phpAfterShell: From Interrupted Session Writes to Remote Code Execution",
+        "publisher": "Depthfirst",
+        "type": "research",
+        "date": "2026-11-19",
+        "url": "https://depthfirst.com/research/phpaftershell",
+        "why": "Discovery report: an unauthenticated multipart POST carrying PHP_SESSION_UPLOAD_PROGRESS makes PHP rewrite the file-backed session before app code runs; killing the worker mid-write splices attacker bytes in, and a later session_start() deserializes them — bypasses the PHP2Shell fix"
+      },
+      {
+        "title": "phpAfterShell Explained: How Hackers Could Turn a PHP Session Flaw Into Code Execution",
+        "publisher": "The Hacker News",
+        "type": "news",
+        "date": "2026-11-19",
+        "url": "https://thehackernews.com/2026/11/phpaftershell-explained-how-hackers.html",
+        "why": "News coverage of the disclosure: the October 2026 PHP2Shell releases do not fix this flaw, sessions in Redis or a database are not affected, and no in-the-wild exploitation is reported"
+      },
+      {
+        "title": "Exploit Public-Facing Application, Technique T1190",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1190/",
+        "why": "ATT&CK technique for exploiting a weakness in an internet-facing application — the class of attack this rule's unauthenticated trigger POST belongs to"
+      }
+    ]
   }
 }
