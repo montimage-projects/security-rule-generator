@@ -70,7 +70,7 @@ Example: `/mmt-rule-generator CVE-2021-44228` runs Steps 0–9 below. Print a St
 2. Pin the repo: `cd "$(git rev-parse --show-toplevel)" && test -f src/main_gen_plugin.c`. If that fails, ask the user for the checkout path; never search the filesystem for another copy. Work only in this repo and `$WORK`.
 3. Run the repo sync.
 4. Check `ls compile_rule mmt_sec_standalone rule_info`; if missing, run `make compile_rule standalone rule_info LIBS="-ldl -lpthread -lxml2 -l:libmmt_tcpip.so -l:libmmt_core.so"`. If that fails, stop and report it.
-5. Note the MMT-DPI version under test — from the environment's SDK (`grep '"#define VERSION"' /opt/mmt/dpi/include/mmt_core.h`, or `strings /opt/mmt/dpi/lib/libmmt_core.so`), not from `src/dpi/mmt_dpi.h`: that file's stamp only says which DPI generated the committed snapshot and can be much older than the libraries the binaries link.
+5. Note the MMT-DPI version under test — from the environment's SDK (`grep -m1 '^#define VERSION ' /opt/mmt/dpi/include/mmt_core.h`; if the header is absent, `strings /opt/mmt/dpi/lib/libmmt_core.so | grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+( \(.*\))?$'`, which prints the compiled-in version, e.g. `1.7.10 (4ab03c13)`), not from `src/dpi/mmt_dpi.h`: that file's stamp only says which DPI generated the committed snapshot and can be much older than the libraries the binaries link.
 6. Run `$S/regression.sh --out "$WORK/regression-baseline.txt"` (lists pre-existing failures).
 
 Never run `make check`/`make _prepare` (can delete `compile_rule`) or two regressions at once.
