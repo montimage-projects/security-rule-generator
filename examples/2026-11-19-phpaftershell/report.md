@@ -22,7 +22,7 @@ While PHP parses an unauthenticated `multipart/form-data` request, a field named
 ## Artifacts
 
 - Rule: `rules/230.phpaftershell.xml`
-- Test: `check/pcap/230.phpaftershell.pcap`, `check/pcap/230.phpaftershell_benign.pcap`, `check/expect/230.phpaftershell.csv`
+- Test: `check/pcap/230.phpaftershell.pcap`, `check/pcap/230.phpaftershell_benign.pcap`, `check/expect/230.phpaftershell.csv`, `check/expect/230.phpaftershell_benign.csv`
 - Lab: `check/lab/230.phpaftershell/` (mission.md, expect.json, payloads, mechanism.md, out/*.provenance.json, out/verify.json)
 - DPI request: none needed — all attributes SUPPORTED
 - PR: Montimage/mmt-security#49 opened on user request, then closed and the branch deleted on user request — run material is archived in `security-rule-generator/examples/2026-11-19-phpaftershell/` instead
@@ -36,15 +36,15 @@ While PHP parses an unauthenticated `multipart/form-data` request, a field named
 - attack.pcap: `lab capture` — check/lab/230.phpaftershell/, victim `nginx:1.27-alpine`, generator `python:3.12-slim`, 36 frames, sha256 e8e7ff37de143760, `RESULT PASS`
 - benign.pcap: `lab capture` — same lab, 32 frames, sha256 7480c1f1077b49cc, `RESULT PASS`
 - DPI under test: MMT-DPI 1.10.3 (mmt-rulegen-dev:1.10.3 image); mmt-security @ Montimage/mmt-security main a78a4fd
+- Lab environment: cyberlab ran from the on-disk checkout (`asm` v2.7.0 lacks `deps`); isolation was Docker-level
 
 ## Limits and assumptions
 
-- Detects the exploitation *precondition*, shared with PHP2Shell: legitimate PHP apps using session upload progress will alert — inherent to this stage.
+- Detects the exploitation **precondition**, shared with PHP2Shell: legitimate PHP apps using session upload progress will alert — inherent to this stage.
 - HTTPS is invisible to the payload scan (documented; attacker traffic is usually TLS in production).
 - ASSUMED: default `session.upload_progress.name` = `PHP_SESSION_UPLOAD_PROGRESS` and default cookie SID handling; sites renaming either evade the literal match.
 - The server-side write interruption and the second-stage `session_start()` request are not network-distinguishable — out of scope by design.
 - Segmentation variants: field first-in-body and after-file-part both tested (3/3 alerts); the marker split across two TCP segments is theoretically possible but unlikely at this body offset — a stream reassembly limit of the engine, noted not tested.
-- cyberlab ran from the on-disk checkout (`asm` v2.7.0 lacks `deps`); isolation was Docker-level.
 
 ## Decision
 

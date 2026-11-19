@@ -120,6 +120,7 @@ const RUN_DETAIL = [
   [/in this capture\b/i, "one capture of the run"],
   // Test evidence: what the run's traffic and victim were, not what the rule detects.
   [/^synthetic (evidence|traffic)|^crafted traffic only|^victim\.|^the victim is|^no real broadworks|^one server\.|^one rule(, | replayed)/i, "test evidence"],
+  [/cyberlab ran|isolation was Docker/i, "lab environment"],
 ];
 // Run and experiment references inside a KEPT summary or limit (test-case and probe ids, the run's
 // user and process, lab-only clauses) are scrubbed without changing what the text says about the rule.
