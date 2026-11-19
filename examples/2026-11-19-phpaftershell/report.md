@@ -29,7 +29,10 @@ While PHP parses an unauthenticated `multipart/form-data` request, a field named
 
 ## Sources
 
-- https://x.com/intcyberdigest/status/2123424033106514077 (input pointer) → https://depthfirst.com/research/phpaftershell, https://www.cve.org/CVERecord?id=CVE-2026-126714, https://thehackernews.com/2026/11/phpaftershell-explained-how-hackers.html
+- intcyberdigest on X (input pointer): https://x.com/intcyberdigest/status/2123424033106514077
+- Depthfirst research: https://depthfirst.com/research/phpaftershell
+- CVE-2026-126714: https://www.cve.org/CVERecord?id=CVE-2026-126714
+- The Hacker News: https://thehackernews.com/2026/11/phpaftershell-explained-how-hackers.html
 - attack.pcap: `lab capture` — check/lab/230.phpaftershell/, victim `nginx:1.27-alpine`, generator `python:3.12-slim`, 36 frames, sha256 e8e7ff37de143760, `RESULT PASS`
 - benign.pcap: `lab capture` — same lab, 32 frames, sha256 7480c1f1077b49cc, `RESULT PASS`
 - DPI under test: MMT-DPI 1.10.3 (mmt-rulegen-dev:1.10.3 image); mmt-security @ Montimage/mmt-security main a78a4fd
