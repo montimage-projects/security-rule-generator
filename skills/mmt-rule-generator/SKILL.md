@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.6.1
+  version: 1.6.2
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -26,7 +26,7 @@ The user ran `/mmt-rule-generator` with an attack to detect. Deliver one **prove
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`; optional `gh`, `docker`, `tshark`, `valgrind`.
 
-On macOS, where MMT does not build: clone the mmt-security checkout into `$WORK/mmt-security`, set its `origin` to the upstream URL before the repo sync, and run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`. Mount `$WORK` and this skill, and set `MMT_SEC_REPO`. cyberlab runs on the host, not in that container: it needs only Docker.
+On macOS, where MMT does not build: work in the pinned checkout itself — never a copy or clone — so everything the run produces (`rules/`, `check/`, lab files, built binaries) stays in the repo the user pointed at. Run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`; mount the checkout read-write as the repo root, plus `$WORK` and this skill, and set `MMT_SEC_REPO` to the mount point. If the base image has no `/opt/mmt/security/include` (e.g. built FROM an mmt-dpi image), stage `src/lib/*.h` and `src/dpi/*.h` there first: `compile_rule` resolves generated code against that path. cyberlab runs on the host, not in that container: it needs only Docker.
 
 ## Dependency Preflight (mandatory)
 
@@ -82,7 +82,7 @@ Empty input → print usage and stop. Ask, in **one** message, only what the inp
 - the variant or stage to detect, and the protocol/port if not stated;
 - rule intent: `ATTACK` (match the attack), `SECURITY` (alert when normal behaviour is violated) or `EVASION`;
 - thresholds (rate, count, window), or "let the skill propose";
-- may the run open a PR and file an mmt-dpi issue? Record `PR: yes|no` and `Issue: yes|no` in the brief from the user's explicit answer only; unattended or unanswered → `no`.
+- may the run open a PR and file an mmt-dpi issue? Record `PR: yes|no` and `Issue: yes|no` in the brief from the user's explicit answer only; unattended or unanswered → `no`. `yes` is intent only: Step 4 and Step 9 still ask explicit confirmation immediately before filing/opening, on any repo.
 
 Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID: <n>` from `$S/next_rule_id.sh` (or the user's id, verified with `--check`) for every later file. Done when confirmed.
 
@@ -109,7 +109,7 @@ Read `references/dpi-gap.md`.
 2. If an evidence pcap exists, run `$S/probe_attrs.sh <pcap> <same attributes>`.
 3. Assign SUPPORTED, WORKAROUND or GAP. Claim a DPI limitation only when `probe_attrs.sh` printed count 0; no alert on an extracted attribute means a condition bug.
 4. WORKAROUND: ask the user to accept it or treat it as GAP. Either way write the DPI request below; a WORKAROUND caps the status at PARTIAL.
-5. Write the request per `references/dpi-gap.md` to `docs/dpi-requests/<id>.<short_name>.md`. File the issue only if `grep -qx 'Issue: yes' "$WORK/brief.md"` succeeds. GAP: go to Step 8 as BLOCKED unless the user accepts a partial rule.
+5. Write the request per `references/dpi-gap.md` to `docs/dpi-requests/<id>.<short_name>.md`. File the issue only if `grep -qx 'Issue: yes' "$WORK/brief.md"` succeeds — and even then, show the file and get explicit confirmation immediately before `gh issue create` (never in an unattended run). GAP: go to Step 8 as BLOCKED unless the user accepts a partial rule.
 
 ## Step 5 — Write the rule
 
@@ -148,7 +148,7 @@ Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, 
 
 ## Step 9 — Pull request
 
-Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds, every check passed, and `gh auth status` succeeds. Otherwise follow `references/integration-and-pr.md` part 3: stage explicit paths, confirm `git status --short` shows only this run's files, push, `gh pr create --body-file "$WORK/report.md"`, add the PR URL to the report.
+Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds, every check passed, and `gh auth status` succeeds. `PR: yes` only makes the run eligible: before pushing or running `gh pr create` — on this repo or any other — show the branch, target repo and staged file list and get the user's explicit confirmation for that action (a Step-1 answer is not it; unattended → skip). Otherwise follow `references/integration-and-pr.md` part 3: stage explicit paths, confirm `git status --short` shows only this run's files, push, `gh pr create --body-file "$WORK/report.md"`, add the PR URL to the report.
 
 ## Acceptance Criteria
 
