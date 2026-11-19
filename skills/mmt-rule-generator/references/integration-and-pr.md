@@ -40,7 +40,7 @@ Done when `comm` prints nothing after the registrations, or every remaining name
 
 ## 3. Branch, commit, pull request
 
-Only when parts 1–2 are done, every check passed, `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds (never in an unattended run), and `gh auth status` succeeds.
+Only when parts 1–2 are done, every check passed, `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds (never in an unattended run), and `gh auth status` succeeds. `PR: yes` is Step-1 intent, not authorization for the act: before `git push` or `gh pr create` — on this repo or any other — show the branch, target repo and staged file list, and get the user's explicit confirmation for that action. No confirmation → leave the branch and commit in place, report it, and give the user the commands to finish.
 
 1. Create the branch: `git switch -c rule/<id>-<short-name-with-dashes>`.
 2. Stage **only the files this run created or changed**, by explicit path — never `git add -A` or `git add .` (the tree may hold unrelated edits, e.g. a regenerated `src/dpi/mmt_dpi.h`):

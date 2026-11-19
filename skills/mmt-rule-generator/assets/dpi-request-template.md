@@ -1,7 +1,7 @@
 # MMT-DPI request: <proto> <attribute(s)> for mmt-security rule <id>
 
 **Requested by:** mmt-security rule `<id>.<short_name>` (<attack name / CVE / ATT&CK id>)
-**MMT-DPI version checked:** <first line of src/dpi/mmt_dpi.h>
+**MMT-DPI version checked:** <SDK version noted in Step 0 (the compiled-in version of /opt/mmt/dpi/lib/libmmt_core.so, header `VERSION` only if the library is absent), not the src/dpi/mmt_dpi.h stamp>
 **Status in mmt-security:** rule blocked | rule shipped with workaround (<describe>)
 
 ## Why
