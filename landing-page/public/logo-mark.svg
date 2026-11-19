@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SecRulgen">
+  <title>SecRulgen</title>
+  <path d="M14,2 H50 A12,12 0 0 1 62,14 V50 A12,12 0 0 1 50,62 H14 A12,12 0 0 1 2,50 V14 A12,12 0 0 1 14,2 Z" fill="#0A0A0A" stroke="#262626" stroke-width="1.5"/>
+  <path d="M12,19 H22 L32,32 M12,32 H32 M12,45 H22 L32,32" fill="none" stroke="#A1A1A1" stroke-opacity="1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27.5,32 A4.5,4.5 0 1 0 36.5,32 A4.5,4.5 0 1 0 27.5,32 Z" fill="#FAFAFA"/>
+  <path d="M40,32 H52 M46.5,26.5 L52,32 L46.5,37.5" fill="none" stroke="#00FF41" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

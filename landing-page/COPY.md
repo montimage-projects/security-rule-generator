@@ -1,0 +1,228 @@
+# SecRulgen site copy
+
+Source of truth for the words on the site. Section eyebrows on the page (The problem, The skills, How it works, FAQ) are structure labels. Every fact traces to `README.md`, `examples/`, or `skills/*/` in this repo; gaps are marked `[proof needed — …]`.
+
+```
+LANDING PAGE COPY
+Product/Service: SecRulgen (security-rule-generator)
+Framework: PAS
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HERO SECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Headline: Detection rules proven on attack and benign traces
+
+Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's five agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+
+CTA Button: "Install the five skills"
+Secondary CTA: "Browse the rule catalog"
+
+Trust Bar:
+  33/36 graded checks passed in eval iteration 5 (mmt-rule-generator v1.4, fresh unattended agent per eval)
+  Hero panel, "Before a rule ships": Every rule is tested on attack and benign traces before it ships.
+    Attack trace: The rule must raise an alert on traffic that carries the attack.
+    Benign trace: The rule must stay silent on normal traffic of the same protocol.
+    PARTIAL when unproven: When a skill cannot prove both, it marks the rule PARTIAL and says why.
+    Caption: The traces and test details are available on request: open a rule in the rule catalog and choose Request details.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROBLEM
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Writing the rule takes seconds. Proving it fires is the slow part, and these failures stay silent until traffic hits them. Each one below was found while testing these skills.
+
+Scenario 1: The mixed boolean `a == 2 || b == 18 && c > 0` compiles silently into wrong C, and `compile_rule` exits 0 even when gcc fails.
+Scenario 2: mmt-security's rule 77 for Log4Shell raises 0 alerts on the canonical `${jndi:ldap://…}` request.
+Scenario 3: On a real nginx HTTP/2 Rapid Reset capture, tshark counts 100 RST_STREAM frames and MMT-DPI v1.10.1 reports 0, because its http2 dissector reads only the first frame per TCP segment.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AGITATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+In a ruleset, a rule that can never fire looks exactly like one that works.
+
+Consequence 1: Crafted pcaps compress timing. vsftpd waits about 1 s per failed login, so a brute-force window that passes on a crafted trace can miss the real server.
+Consequence 2: A hand conversion from Snort or Suricata to mmt-security can drop a `nocase` or widen a header-field match to the whole payload, and no engine compares the two rules' alerts.
+Consequence 3: A one-frame-per-segment test pcap hides a dissector gap that a real capture exposes, so the rule passes review and misses the attack.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SOLUTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Five agent skills share one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR.
+
+Skills (README.md table):
+  mmt-rule-generator 1.6.0 — Attack description, CVE or ATT&CK id → mmt-security XML rule
+  snort-rule-generator 1.0.0 — Attack description, CVE or ATT&CK id → Snort 3 rule
+  suricata-rule-generator 1.0.0 — Attack description, CVE or ATT&CK id → Suricata 7 rule
+  suricata-to-mmt-rule 1.0.0 — Suricata rule → mmt-security XML rule
+  snort-to-mmt-rule 1.0.0 — Snort 3 (or Snort 2) rule → mmt-security XML rule
+
+Feature 1: Every rule ships with its evidence: alert counts on the attack and benign traces, the sha256 of each pcap, and a RESULT line you can re-run.
+Feature 2: Test traffic comes from cyberlab, an isolated Docker lab that runs the attack against a real server, such as ProFTPD, and records each capture with its provenance.
+Feature 3: The converters replay the original rule in Suricata 7.0.17 or Snort 3.7.3.0 and the converted rule in mmt-security on the same traces. They pass only when both engines alert on the attack and both stay silent on the benign trace.
+Feature 4: When MMT-DPI cannot see a field the rule needs, mmt-rule-generator writes a request for the MMT-DPI maintainers instead of a rule that can never fire.
+Feature 5: Snort and Suricata run in pinned Docker containers with no network, no capabilities and a read-only filesystem; MMT runs in its own Linux container, never on the host.
+
+Why it beats alternatives: A chat assistant hands you rule text. These skills hand you the rule, the traces it was replayed on and the alert counts, and they stop at PARTIAL when they cannot prove it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HOW IT WORKS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Heading: From a CVE id to a registered, tested rule
+Step 1: [Icon: terminal] — Install the skills with `npx skills` or `asm`, plus cyberlab for lab traffic.
+Step 2: [Icon: message] — Start your agent in the target repo and type `/mmt-rule-generator CVE-2021-44228`, or paste a Snort or Suricata rule into a converter.
+Step 3: [Icon: flask] — The skill researches the attack, checks the engine can see the fields, writes the rule and replays it on attack and benign traces.
+Step 4: [Icon: pull request] — It registers the rule in the repo's test suite and writes a report. It opens a PR only when you said `PR: yes`.
+
+CTA: "Read the install guide"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SOCIAL PROOF
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+mmt-rule-generator evals, one fresh unattended agent per eval:
+  Iteration 1 (v1.0) 48/63 graded checks passed (80%), mean run time 734 s
+  Iteration 5 (v1.4) 33/36 graded checks passed (92%), mean run time 342 s
+Generated vs original mmt-security rules, alerts on the same pcaps: ARP spoofing 4 = 4, Log4Shell 1 = 1, data-in-SYN identical on 4 pcaps.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRICING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Not applicable: open source under Apache-2.0. Section omitted from the page.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FAQ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Heading: Questions engineers ask first
+Q: Which agents can run the skills?
+A: Any agent that `npx skills` or `asm` installs into. The commands in the install guide target Claude Code; the mmt-rule-generator evals ran on a Pi agent.
+
+Q: Do I need Docker?
+A: Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin.
+
+Q: Where does the test traffic come from?
+A: From the cyberlab skill, which captures attack and benign traces in an isolated Docker lab. mmt-rule-generator can also use pcaps from the repo or public sources; without cyberlab it falls back to a crafted pcap labelled synthetic. The Snort and Suricata generators stop at PARTIAL instead of faking traffic.
+
+Q: What if the engine cannot see the field the rule needs?
+A: mmt-rule-generator writes a feature request for the MMT-DPI maintainers. The Snort and Suricata generators report a GAP, for example when the payload is inside TLS, instead of a rule that cannot fire.
+
+Q: Will it push code or open issues on its own?
+A: No. PR and issue actions need `PR: yes` or `Issue: yes` from you. That gate was added after a test run filed a real GitHub issue in unattended mode.
+
+Q: What has not been verified yet?
+A: The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested.
+
+Q: How is it licensed?
+A: Apache-2.0. Third-party rules in the examples keep their own licence: Emerging Threats Open (BSD) and the Snort 3 Community Ruleset (GPL v2).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FINAL CTA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Headline: Ship rules tested on attack and benign traces
+Risk reversal: Open source under Apache-2.0. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
+Button: "Install the five skills"
+Secondary: "Browse the rule catalog"
+```
+
+```
+RULE CATALOG PAGE COPY
+
+Headline: Rule catalog
+Intro: Every rule written or converted in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
+Request button: "Request details" (opens an email to contact@montimage.eu); next to it: Test traces, full run reports, logs and provenance are sent on request.
+Attack-type tags: each rule carries curated tags from data/attack-references.json (for example XXE, C2, Brute force, Reconnaissance), shown as chips on cards and in the panel, with an "Attack type" filter group; search also matches each tag's aliases (for example "command and control", "recon", "kev").
+Empty-state request: No rule for this attack yet? "Request one" (opens an email to contact@montimage.eu).
+Search placeholder: Search by name, id, CVE, protocol or attribute
+Empty state: No rule matches these filters. Clear the search or pick another engine.
+Evidence & references (detail panel, Overview tab): public references about the attack the rule detects, from data/attack-references.json (advisories, CVE, CERT and CISA KEV entries first, then research and news, then MITRE ATT&CK and rule docs), followed by the run report's other sources. A note above the list states what the references do and do not show, for example that CISA lists CVE-2026-20320 as known exploited while Cisco has no direct evidence of exploitation.
+Status explainer: COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing.
+Use it tab: "Prerequisites" (install the engine or the MMT stack from its official source, prepare the environment that compiles or loads the rule, get the skills), then "Install, test and deploy the rule". Test traces are the user's own (/path/to/attack.pcap, /path/to/benign.pcap). Test step note: No suitable trace? Request a real test trace for this rule: "Request details".
+Agent prompt intro: Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
+```
+
+```
+OPTIMIZATION NOTES
+
+A/B Test Ideas:
+• Headline: "Detection rules proven on attack and benign traces" vs "A rule that only compiles is a draft"
+• Primary CTA: "Install the five skills" vs "Browse the rule catalog" as the hero's primary button
+• Trust bar: the 33/36 eval number vs the Snort/MMT "4 = 4, 0 = 0" parity line
+
+Conversion Tips:
+• When the eval prompts of the four 1.0.0 skills have run, add their numbers next to the mmt-rule-generator table.
+```
+
+```
+COMPANION PAGES
+Footer links: Privacy Policy · Changelog · Docs
+Skipped: Terms of Use — open-source tool with no accounts, plans or trial; Apache-2.0 governs use
+```
+
+```
+PRIVACY POLICY
+Product/Service: SecRulgen website (this site)
+Effective date: [proof needed — effective date]
+
+Summary: This site is a set of static pages. The pages contain no analytics, tracking or advertising scripts, set no cookies and load no third-party resources; fonts are bundled with the site. The server that hosts the pages may log requests: [proof needed — hosting provider and what it logs].
+
+1. Information we collect: The pages ask for nothing and send nothing. Copy buttons write text to your clipboard in your browser only. [proof needed — what the hosting provider records for each request, such as IP address and user agent]
+2. How we use it: [proof needed — purpose of any hosting logs]
+3. Cookies and analytics: None. The pages set no cookies and run no analytics.
+4. Sharing and processors: [proof needed — hosting provider]. Links to GitHub, npm and other sites take you to those sites, which have their own policies.
+5. Retention: [proof needed — log retention period of the hosting provider]
+6. Your choices: [proof needed — how to request access to or deletion of any logged data]
+7. Children: [proof needed — minimum age, if any]
+8. Changes to this policy: Changes are published on this page with a new effective date.
+9. Contact: [proof needed — contact channel]
+```
+
+```
+CHANGELOG
+Product/Service: SecRulgen (security-rule-generator)
+
+Lead: What changed in each skill release, newest first. Older history is in the commit log.
+
+Four new skills, 1.0.0 — [proof needed — release date]
+New
+• Write tested Snort 3 rules with snort-rule-generator, linted and replayed in a pinned Snort 3.7.3.0 container.
+• Write tested Suricata 7 rules with suricata-rule-generator, linted and replayed in a pinned Suricata 7.0.17 container.
+• Convert a Suricata rule to mmt-security with suricata-to-mmt-rule, verified by replaying both engines on the same traces.
+• Convert a Snort 3 or Snort 2 rule to mmt-security with snort-to-mmt-rule, verified the same way.
+Improved
+• suricata-to-mmt-rule grades dsize, bsize and ports per protocol.
+• All five skills live under one repository, security-rule-generator, in skills/.
+
+mmt-rule-generator 1.6.0 — [proof needed — release date]
+New
+• Lab traffic comes from the cyberlab skill: attack and benign traces captured in an isolated Docker lab, with provenance.
+
+mmt-rule-generator 1.5.1 — [proof needed — release date]
+Improved
+• macOS and Docker prerequisites are documented, since MMT runs only in Linux containers.
+
+mmt-rule-generator 1.5.0 — [proof needed — release date]
+Improved
+• The rule id is reserved at intake, in Step 1.
+• A rule that relies on a workaround is capped at PARTIAL.
+• The run checks for stray files left in the repository.
+```
+
+```
+DOCS: GETTING STARTED
+Product/Service: SecRulgen (security-rule-generator)
+
+Lead: Install the five skills, add cyberlab for lab traffic, and run your first rule.
+Requirements: Node.js 22.20 or later for `npx skills`, or asm (agent-skill-manager); Docker; an agent such as Claude Code.
+Install: (README → Install) npx skills and asm commands, verbatim
+Configure: Use `-s project` to install into the current project's `.claude/skills/` instead, and `-p all` to install for every supported agent. Install cyberlab for lab traffic. The converters need the generators installed next to them.
+First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
+Commands: one line per skill, its usage string from skills/<name>/docs/README.md
+Troubleshooting: none documented
+Uninstall: [proof needed — uninstall command for npx skills and asm]
+```
