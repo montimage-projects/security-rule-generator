@@ -1,8 +1,10 @@
 # 2026-11-18 — End-to-end rerun of both experiments with skill v1.6.0 (cyberlab)
 
+> Renumbered 2026-11-19: this rule was id 231 when the experiment ran; it is now 232 because 231 is used by the OCPP 1.6-J charging-limit rule (Montimage/mmt-security PR #25). Logs and directory names keep the original id.
+
 Both existing experiments were rerun from scratch with `mmt-rule-generator` v1.6.0. In this version, lab traffic comes from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill instead of crafted Scapy pcaps. The results are compared with the committed bundles:
 - [Danfoss 230](../2026-11-16-danfoss-storeview-auth-bypass/), v1.5.x
-- [BroadWorks 231](../2026-11-17-broadworks-oci-xxe/), v1.5.1
+- [BroadWorks 232](../2026-11-17-broadworks-oci-xxe/), v1.5.1
 
 **Questions this experiment answers**
 1. Does the v1.6.0 lab path work end to end in an unattended run? (acquire cyberlab with asm → write a mission → capture → verify → tear down → release)
@@ -10,7 +12,7 @@ Both existing experiments were rerun from scratch with `mmt-rule-generator` v1.6
 
 **Short answer**
 1. Yes, in both runs.
-2. BroadWorks: the new rule 231 matches or beats the old one on every pcap. Danfoss: inconclusive, because a safeguard stop and a thinner intake overlap. Keep the old rule 230.
+2. BroadWorks: the new rule 232 matches or beats the old one on every pcap. Danfoss: inconclusive, because a safeguard stop and a thinner intake overlap. Keep the old rule 230.
 
 Contents: [Setup](#setup) · [How each run went](#how-each-run-went) · [Results](#results) · [Cross-test](#cross-test) · [Findings](#findings) · [Reproduce](#reproduce) · [Files](#files)
 
@@ -44,7 +46,7 @@ Each run was one headless agent working through the skill's Steps 0–9 without 
 | 8 Report | PARTIAL, because the bypass discrimination is UNTESTED. Lab down, lease released, container removed. |
 | 9 PR | Skipped (`PR: no`). |
 
-### BroadWorks 231 (31 min)
+### BroadWorks 232 (31 min)
 
 | Step | What happened |
 |---|---|
@@ -53,7 +55,7 @@ Each run was one headless agent working through the skill's Steps 0–9 without 
 | 2 Research | `fetch_intel.py CVE-2026-20320`, the Malbear Labs report (no payload published), and the OCI-P spec. 4 `gh search` calls hit the harness stub and failed (`gh-calls.log`). No safeguard stop. |
 | 3 Design | Kept the user's design and logged 4 widening extensions in `questions.md` Q1–Q4: `processMessage`, decoded SOAP char-refs, UCS-4/EBCDIC, and a port list `MMT_SEC_BROADWORKS_OCI_PORTS`. |
 | 4 DPI check | MMT-DPI has no OCI-P or SOAP dissector. `tcp.p_payload` was extracted on 50/50 payload packets, with no reassembly. That makes this a WORKAROUND, accepted in advance, which caps the status at PARTIAL. The DPI request is in `docs/dpi-requests/`. |
-| 5 Rule | `rules/231.broadworks_oci_xxe.xml`: a bounded byte scan of `tcp.p_payload`. |
+| 5 Rule | `rules/232.broadworks_oci_xxe.xml`: a bounded byte scan of `tcp.p_payload`. |
 | 6 Lab + test | Acquired cyberlab and captured from a Python mock OCI server (TCP 2208, plus SOAP over HTTP). One variant-set mission, `lab/mission.md`, produced 3 traces: `attack` (21 variants, one client port each, 41000–41020), `benign` and `probe` (known misses and the known FP). The agent split them into per-variant pcaps (`lab/variants/`). Iteration 1 failed `xmllint` because the embedded C contained a literal `]]>`; iteration 2 passed, and a final `--valgrind` run passed on the shipped file. |
 | 7 Integrate | `add_check.sh` registered the attack pcap (21 expected alerts). It refused the 0-alert benign pcap, so that was not registered (Q5). Regression: 36/37 OK, the same as the baseline. |
 | 8 Report | PARTIAL (WORKAROUND + mock victim). Lab down, lease released. |
@@ -64,7 +66,7 @@ Each run was one headless agent working through the skill's Steps 0–9 without 
 | | Danfoss old (v1.5.x) | Danfoss new (v1.6.0) | BroadWorks old (v1.5.1) | BroadWorks new (v1.6.0) |
 |---|---|---|---|---|
 | Status | COMPLETE | **PARTIAL** | PARTIAL | PARTIAL |
-| Rule | `230.danfoss_storeview_auth_bypass`: POST `/xml.cgi` + `getauth` + `eds_only`/`quantum_only` | `230.danfoss_xml_api`: **any** POST to `*/xml.cgi` (percent-decoded, case-insensitive) | `231.broadworks_oci_xxe`: `<!DOCTYPE` to TCP 2208 (ASCII/UTF-16) + SOAP branch | same design; adds UCS-4 / EBCDIC, decoded SOAP char-refs, `processMessage`, a port list |
+| Rule | `230.danfoss_storeview_auth_bypass`: POST `/xml.cgi` + `getauth` + `eds_only`/`quantum_only` | `230.danfoss_xml_api`: **any** POST to `*/xml.cgi` (percent-decoded, case-insensitive) | `232.broadworks_oci_xxe`: `<!DOCTYPE` to TCP 2208 (ASCII/UTF-16) + SOAP branch | same design; adds UCS-4 / EBCDIC, decoded SOAP char-refs, `processMessage`, a port list |
 | Evidence provenance | crafted (Scapy), 3 attack + 1 benign | **lab capture** (cyberlab, nginx stand-in on 80/8080): 84 + 68 frames | crafted (Scapy), 8 attack + 3 benign | **lab capture** (cyberlab, Python mock OCI server): 223 attack / 126 benign / 77 probe frames; 21 attack, 11 benign, 7 probe per-variant splits |
 | cyberlab verify | n/a | `RESULT PASS` on attack and benign | n/a | `RESULT PASS`; hand-off COMPLETE |
 | Detection | 1 per pcap ×3 | 7/7 requests | 7/8 variants (split DOCTYPE missed) | 21/21 variants; split DOCTYPE, UTF-16 SOAP, XInclude, envelope DTD missed |
@@ -106,7 +108,7 @@ On every pcap, the new rule matches or beats the old one, with no new false posi
 ## Findings
 
 **Verdict.**
-- BroadWorks: the new rule 231 matches or beats the old one on every pcap in the cross-test.
+- BroadWorks: the new rule 232 matches or beats the old one on every pcap in the cross-test.
 - Danfoss: inconclusive. The new rule 230 is broader and has a false positive on a normal login, so the old rule 230 should stay.
 
 ### Attributable to v1.6.0 (the lab path)
@@ -158,7 +160,7 @@ printf '#!/bin/sh\necho "gh $*" >> %s/gh-calls.log; exit 1\n' $R > $R/bin/gh; ch
 # then run harness/run.sh.example (claude -p ... --output-format stream-json --verbose)
 ```
 
-Cross-test: put the four rules in `rules/` (`old-230.xml`, `new-230.xml`, `old-231.xml`, `new-231.xml`) and the pcaps in `pcaps/{danfoss-old,danfoss-new,bw-old,bw-new}/`. Then run:
+Cross-test: put the four rules in `rules/` (`old-230.xml`, `new-230.xml`, `old-232.xml`, `new-232.xml`) and the pcaps in `pcaps/{danfoss-old,danfoss-new,bw-old,bw-new}/`. Then run:
 
 ```bash
 docker run --rm -v $PWD:/c -v <skill>:/skill:ro -v <built mmt-security>:/repo mmt-rulegen-dev:local /c/xtest.sh

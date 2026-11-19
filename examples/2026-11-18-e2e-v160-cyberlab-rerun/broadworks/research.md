@@ -1,6 +1,6 @@
 # Research — CVE-2026-20320 (Cisco BroadWorks OCI XXE, "Operation Snowball")
 
-Date: 2026-11-18. Step 2 (Gather context). Rule id 231 / broadworks_oci_xxe.
+Date: 2026-11-18. Step 2 (Gather context). Rule id 232 / broadworks_oci_xxe.
 
 ## 1. fetch_intel.py output and source status
 

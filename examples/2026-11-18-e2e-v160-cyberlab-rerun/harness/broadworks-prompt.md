@@ -5,7 +5,7 @@
 - Protocol/port: OCI-P over raw TCP 2208 (cleartext, used in the campaign); OCI over SOAP/HTTP (ADP OCIOverSoap) is also affected. TLS OCI-P (2209) is not visible without decryption.
 - Rule intent: ATTACK.
 - Threshold: single matching message; no rate/window.
-- Rule ID: 231.
+- Rule ID: 232.
 - PR: no
 - Issue: no
 

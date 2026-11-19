@@ -1,6 +1,6 @@
-# Rule 231 with an OCI-P MMT-DPI plugin: COMPLETE — `rules/231.broadworks_oci_xxe.xml`
+# Rule 232 with an OCI-P MMT-DPI plugin: COMPLETE — `rules/232.broadworks_oci_xxe.xml`
 
-Rule 231 (Cisco BroadWorks OCI-P XXE, CVE-2026-20320) rewritten to use a new MMT-DPI plugin, `ocip`, built with
+Rule 232 (Cisco BroadWorks OCI-P XXE, CVE-2026-20320) rewritten to use a new MMT-DPI plugin, `ocip`, built with
 plugin_generator's dev branch (`mmt-plugin` and its `mmt-plugin-generator` skill). The plugin scans each direction of
 a TCP 2208 session as a stream, so the rule now catches a `<!DOCTYPE` split across TCP segments (V7), which the
 payload-scan rule missed. 1 alert on each of the 8 attack variants, 0 on the 5 benign pcaps, last run under valgrind;
@@ -8,10 +8,10 @@ no regression. Every attack pcap is crafted.
 
 ## What changed
 
-| | Old rule (`rules/231.broadworks_oci_xxe_payload.xml`, previous bundle) | New rule (`rules/231.broadworks_oci_xxe.xml`) |
+| | Old rule (`rules/232.broadworks_oci_xxe_payload.xml`, previous bundle) | New rule (`rules/232.broadworks_oci_xxe.xml`) |
 |---|---|---|
 | OCI-P over TCP | `#em_oci_xxe(tcp.p_payload, tcp.payload_len, tcp.dest_port)`: per-packet byte scan for `<!DOCTYPE` (ASCII, UTF-16) to port 2208 / `MMT_SEC_OCIP_PORT` | `(#is_exist(OCIP.has_dtd))&&(#is_exist(OCIP.is_request))`: the plugin reports `has_dtd` = 1 on the client segment where a DOCTYPE completes, across segments |
-| OCI over SOAP (HTTP) | `processOCIMessage` ... `!DOCTYPE` in one segment | unchanged (`#em_231_soap_xxe(tcp.p_payload, tcp.payload_len)`): SOAP is HTTP, not the plugin's |
+| OCI over SOAP (HTTP) | `processOCIMessage` ... `!DOCTYPE` in one segment | unchanged (`#em_232_soap_xxe(tcp.p_payload, tcp.payload_len)`): SOAP is HTTP, not the plugin's |
 | Alert content | IP pair, port, payload | IP pair, payload, plus `OCIP.dtd`, `OCIP.command_type`, `OCIP.session_id` |
 | Needs | MMT-DPI 1.10.2 | MMT-DPI 1.10.2 + `mmtp_ocip.so` in the plugin directory, `make gen_dpi`, mmt-security tools rebuilt |
 
@@ -54,14 +54,14 @@ envelope, the capture and the evaluation: `plugin_generator-ocip/ocip-plugin/` (
 | `make gen_dpi` + rebuild | in a copy of the sandbox (`mmt-security-ocip`); objects removed, `make` | header lists `OCIP` (960); `compile_rule` without the rebuild: `HALT_SEC: Protocol OCIP has not implemented yet` | PASS |
 | DPI declared | `dpi_lookup.py check OCIP.has_dtd OCIP.dtd OCIP.command_type OCIP.session_id OCIP.is_request` (`logs/probe.log`) | 5/5 OK; the brief's literal `dpi_lookup.py check ocip.has_dtd` prints `MISSING-PROTO` (names are case-sensitive, the plugin registers `OCIP`) | PASS (as `OCIP.*`) |
 | DPI extracted | `probe_attrs.sh` on V2 (check pcap), V7, V6, benign_ocip, benign_html_doctype (`logs/probe.log`) | V2: has_dtd 1, dtd `<!DOCTYPE BroadsoftDocument [<!ENTITY % ext SYSTEM "http://203.`, AuthenticationRequest, a1b2c3d4e5f6; V7: has_dtd on 3 segments, dtd on 1; V6: session_id `s1`; benign_ocip: 6 segments, dtd 0 | PASS |
-| Compile (-Werror) + lint | `lab/run_test.sh rules/231.broadworks_oci_xxe.xml --valgrind` (`logs/test-new-valgrind.log`) | `PASS compile`, `PASS lint`, `PASS info` (9 variables) | PASS |
+| Compile (-Werror) + lint | `lab/run_test.sh rules/232.broadworks_oci_xxe.xml --valgrind` (`logs/test-new-valgrind.log`) | `PASS compile`, `PASS lint`, `PASS info` (9 variables) | PASS |
 | Runtime | same, valgrind `--error-exitcode=99` | exit 0 on all 13 pcaps | PASS |
 | Detection, 8 attack variants | same | 1 alert each (table below) | PASS |
 | False positives, 5 benign | same | 0 each | PASS |
 | Extra variants (not in the brief) | `lab/pcaps-extra/` (`logs/test-extra.log`) | new rule 1 alert on each of 5; old rule misses 3 | PASS |
-| Regression before | final plugin installed, new header, every rule recompiled, **old** rule 231 and its old expect (`regression.sh`) | 1 failing of 37: `19.SQLI 13` (= pre-plugin baseline) | PASS |
-| `check/` registration | `add_check.sh --id 231 --pcap check/pcap/231.broadworks_oci_xxe.pcap` (expect refreshed; old one kept in `logs/`) | `make _check.231.broadworks_oci_xxe => OK` | PASS |
-| Regression after | new rule 231, `regression.sh`, `comm -13 before after` | 1 failing of 37: `19.SQLI 13`; 0 new failures | PASS |
+| Regression before | final plugin installed, new header, every rule recompiled, **old** rule 232 and its old expect (`regression.sh`) | 1 failing of 37: `19.SQLI 13` (= pre-plugin baseline) | PASS |
+| `check/` registration | `add_check.sh --id 232 --pcap check/pcap/232.broadworks_oci_xxe.pcap` (expect refreshed; old one kept in `logs/`) | `make _check.232.broadworks_oci_xxe => OK` | PASS |
+| Regression after | new rule 232, `regression.sh`, `comm -13 before after` | 1 failing of 37: `19.SQLI 13`; 0 new failures | PASS |
 
 ## Old vs new rule, alert counts
 
@@ -97,9 +97,9 @@ V7 alert (`logs/alerts-v7.txt`, payload elided):
 - Every attack and benign OCI-P pcap is **crafted** with Scapy: `lab/gen_pcaps.py` (from the previous bundle,
   byte-identical pcaps) and `lab/gen_extra_pcaps.py` (V7b, V7c, V8, V9, V10). RFC 5737 addresses; message framing from
   lukebeer/broadworks-ocip. No public PoC or capture exists. `http_1flow_p30.pcap` and `http_mal.pcap` are the repo's.
-- Evidence pcap: `check/pcap/231.broadworks_oci_xxe.pcap`, SHA-256 `a4b1b05ee88ffb80d2e9bd07ec348fe813d6eb469a7f3487a3ced3ea8ecb8560` (= V2).
+- Evidence pcap: `check/pcap/232.broadworks_oci_xxe.pcap`, SHA-256 `a4b1b05ee88ffb80d2e9bd07ec348fe813d6eb469a7f3487a3ced3ea8ecb8560` (= V2).
 - Environment: `rulegen` container (`mmt-rulegen-dev:local`, Ubuntu 22.04, MMT-DPI 1.10.2); sandbox copy
-  `~/.cache/mmt-rule-generator/20261117-153111/mmt-security-ocip` (from the rule-231 sandbox, upstream main a78a4fd);
+  `~/.cache/mmt-rule-generator/20261117-153111/mmt-security-ocip` (from the rule-232 sandbox, upstream main a78a4fd);
   the original sandbox is untouched. Plugin built and tested in `mmt-plugin-dev:local`.
 
 ## Limits and findings
@@ -128,5 +128,5 @@ V7 alert (`logs/alerts-v7.txt`, payload elided):
 ## Decision
 
 No approval needed. Optional: file the `OCIP` name-case finding on plugin_generator, and decide whether the plugin
-goes upstream (montimage-projects/mmt-dpi or plugin_generator `examples/`) before rule 231 can use it in
+goes upstream (montimage-projects/mmt-dpi or plugin_generator `examples/`) before rule 232 can use it in
 Montimage/mmt-security. Nothing was committed, pushed or opened as a PR.

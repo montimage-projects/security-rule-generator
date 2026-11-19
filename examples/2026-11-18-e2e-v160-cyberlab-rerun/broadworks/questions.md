@@ -26,5 +26,5 @@ default `2208`, read once in `on_load()` (rule 96 pattern).
 `add_check.sh` refuses to register a pcap on which the rule raises 0 alerts ("nothing to register"), and an
 unregistered pcap in `check/pcap/` would make the harness fail.
 **Recommended / applied:** keep only the attack pcap in `check/pcap/`; the benign trace stays reproducible
-from the lab (`cyberlab run check/lab/231.broadworks_oci_xxe benign`, provenance + sha256 in
+from the lab (`cyberlab run check/lab/232.broadworks_oci_xxe benign`, provenance + sha256 in
 `out/benign.provenance.json`). The benign check is recorded in the report with its command and counts.

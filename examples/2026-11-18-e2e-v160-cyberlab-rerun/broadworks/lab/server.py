@@ -1,4 +1,4 @@
-"""Mock Cisco BroadWorks OCI server for the rule-231 lab (standard library only).
+"""Mock Cisco BroadWorks OCI server for the rule-232 lab (standard library only).
 
 - TCP 2208 and 2220: OCI-P. Reads each client document (until "</BroadsoftDocument>" in ASCII or
   UTF-16, or 0.5 s idle) and answers with a canned OCI-P response + "\n" (spec R21 section 3.2/8).

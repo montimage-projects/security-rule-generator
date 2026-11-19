@@ -1,4 +1,4 @@
-# Research — rule 231, Operation Snowball / CVE-2026-20320
+# Research — rule 232, Operation Snowball / CVE-2026-20320
 
 ## fetch_intel.py output (cited record)
 ```
