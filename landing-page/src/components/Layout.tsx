@@ -56,7 +56,7 @@ export function Layout({ page, children }: { page: PageId; children: React.React
         {open && (
           <nav id="mobile-nav" aria-label="Main" className="border-t border-line px-4 pb-4 pt-2 md:hidden">
             {[...NAV, { id: "gh", label: "GitHub", href: GITHUB }].map((n) => (
-              <a key={n.id} href={n.href} className={cn("block rounded-md px-2 py-3 text-[15px] text-muted hover:text-ink", page === n.id && "text-ink")}>
+              <a key={n.id} href={n.href} aria-current={page === n.id ? "page" : undefined} className={cn("block rounded-md px-2 py-3 text-[15px] text-muted hover:text-ink", page === n.id && "text-ink")}>
                 {n.label}
               </a>
             ))}

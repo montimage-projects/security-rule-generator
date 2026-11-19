@@ -47,21 +47,44 @@ function section(md, heading) {
   for (let i = start + 1; i < lines.length && !/^##\s/.test(lines[i]); i++) out.push(lines[i]);
   return out;
 }
+// Bullets of a section as items. A top-level "- " bullet takes its indented continuation lines.
+// Nested "  - " bullets belong to their parent: under a label-only parent ("**Known misses:**")
+// each becomes its own item, prefixed with the label; otherwise they are joined into the parent.
+function bullets(lines) {
+  const items = [];
+  for (const l of lines) {
+    const top = l.match(/^[-*]\s+(.*)$/);
+    const sub = l.match(/^\s{2,}[-*]\s+(.*)$/);
+    if (top) items.push({ text: top[1].trim(), children: [] });
+    else if (sub && items.length) items[items.length - 1].children.push(sub[1].trim());
+    else if (/^\s+\S/.test(l) && items.length) {
+      const it = items[items.length - 1];
+      if (it.children.length) it.children[it.children.length - 1] += " " + l.trim();
+      else it.text += " " + l.trim();
+    }
+  }
+  return items.flatMap(({ text, children }) => {
+    if (!children.length) return [text];
+    const label = text.match(/^\*\*([^*]+)\*\*$/)?.[1].trim();
+    return label ? children.map((c) => `**${label}** ${c}`) : [`${text} ${children.join(" ")}`];
+  });
+}
+
 function parseReport(file) {
   const md = read(file);
   if (!md) return null;
   const lines = md.split("\n");
   const title = (lines[0] || "").replace(/^#\s*/, "").trim();
   const status = (title.match(/\b(COMPLETE|PARTIAL|BLOCKED)\b/) || [])[1] || "UNKNOWN";
-  let summary = "";
-  for (let i = 1; i < lines.length; i++) {
-    if (/^##\s/.test(lines[i])) break;
-    if (lines[i].trim()) { summary = lines[i].trim(); break; }
+  // Summary: the whole first paragraph after the title (hard-wrapped lines joined).
+  const para = [];
+  for (let i = 1; i < lines.length && !/^##\s/.test(lines[i]); i++) {
+    if (lines[i].trim()) para.push(lines[i].trim());
+    else if (para.length) break;
   }
+  const summary = para.join(" ");
   const limitsHeading = md.match(/^##\s+(Limits[^\n]*)/m);
-  const limits = limitsHeading
-    ? section(md, limitsHeading[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).filter((l) => /^\s*[-*]\s/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
-    : [];
+  const limits = limitsHeading ? bullets(section(md, limitsHeading[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))) : [];
   const sources = section(md, "Sources")
     .filter((l) => /^\s*[-*]\s/.test(l) && /https?:\/\//.test(l))
     .map((l) => {
@@ -72,6 +95,84 @@ function parseReport(file) {
       return { label: label || url, url };
     });
   return { title, status, summary, limits, sources };
+}
+
+// ---- Known limits: the site lists only limits about the RULE's detection behaviour (misses,
+// false positives, protocol/port/version scope, evasion, deployment prerequisites). A limit about
+// how the example run went is experiment detail, sent on request, and is dropped when it matches
+// one of these patterns (tested on the limit's text, case-insensitive). The build log lists every drop.
+const RUN_DETAIL = [
+  [/^not a skill-following run/i, "who ran the workflow"],
+  [/^PR step skipped/i, "PR step"],
+  [/^tooling:/i, "local tooling"],
+  [/^pre-existing repo state/i, "repo state"],
+  [/subagent|safeguard|\badvisor\b|req_[0-9A-Za-z]{10,}/i, "agent and API errors"],
+  [/understanding (is )?unconfirmed|^unattended run/i, "human review"],
+  [/^lab authoring|compose project|hand-off rated/i, "lab set-up and teardown"],
+  [/^header comment edited after/i, "file history"],
+  [/^rule id \d+ was chosen/i, "id choice"],
+  [/^regenerating `?mmt_dpi\.h/i, "build of the run's checkout"],
+  [/^protocol name is `?OCIP/i, "rule-authoring note"],
+  [/is an attribute beyond the DPI request/i, "DPI request scope"],
+  [/^scope added beyond the user's design/i, "design log"],
+  [/^licence\./i, "licence (shown in its own field)"],
+  [/^the benign pcap is not in/i, "test-suite registration"],
+  [/in this capture\b/i, "one capture of the run"],
+  // Test evidence: what the run's traffic and victim were, not what the rule detects.
+  [/^synthetic (evidence|traffic)|^crafted traffic only|^victim\.|^the victim is|^no real broadworks|^one server\.|^one rule(, | replayed)/i, "test evidence"],
+];
+// Run and experiment references inside a KEPT summary or limit (test-case and probe ids, the run's
+// user and process, lab-only clauses) are scrubbed without changing what the text says about the rule.
+// [pattern, replacement], applied in order; tidy() then fixes the spacing and punctuation left behind.
+const SCRUB = [
+  [/\*\*Known misses:\*\* \*\*Not tested, expected misses:\*\*/g, "**Expected misses (not tested):**"],
+  [/\*\*WORKAROUND \(status capped at PARTIAL\):\*\*/g, "**Workaround:**"],
+  [/\*\*ASSUMED \(user\):\*\*/g, "**ASSUMED:**"],
+  [/\*\*Assumed \(questions\.md Q\d+\):\*\*/g, "**Assumed:**"],
+  [/ ?The user accepted this in advance\./g, ""],
+  [/That branch was kept per the user's design; the decoded/g, "The decoded"],
+  [/; see the DPI request/g, ""],
+  [/ \(no trace was generated for these\)/g, ""],
+  // A parenthetical holding only a run test id (V7, A9, FP-1, Q5) and/or an observed count.
+  [/\s*\((?:probe )?(?:[AV]\d+[a-z]?|FP-\d+|Q\d+)(?:[,:;][^)]*)?\)/g, ""],
+  [/\s*\(count \d+\)/g, ""],
+  [/ of A\d+\b/g, ""],
+  // Lab-only clauses: they report the test set-up, not the rule.
+  [/; the lab's requests were each sent in one segment/g, ""],
+  [/ ?Both saw the lab's port-80 traffic as HTTP\./g, ""],
+  [/ ?The lab's requests were each sent in one segment, so this divergence was not exercised\./g, ""],
+  [/ \(not seen on this server\)/g, ""],
+  [/The lab's \d+ attempts take about \d+ s; a slow/g, "A slow"],
+];
+const tidy = (t) => t.replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;:])/g, "$1").replace(/;\./g, ".").trim();
+const scrub = (t) => tidy(SCRUB.reduce((acc, [re, to]) => acc.replace(re, to), t));
+
+const isRunDetail = (l) => RUN_DETAIL.find(([re]) => re.test(l.replace(/\*\*/g, "")));
+
+// Detection limits stated inside a dropped run-detail item, picked verbatim (checked against the
+// report, so nothing here is invented): data/limits-override.json { "<run or run/sub>": { add: [...] } }.
+const limitsOverride = JSON.parse(read(path.join(site, "data/limits-override.json")) || "{}");
+const droppedLog = [];
+function detectionLimits(folder, limits, reportText) {
+  const kept = [];
+  for (const l of limits) {
+    const hit = isRunDetail(l);
+    if (hit) droppedLog.push(`  dropped limit (${hit[1]}) ${folder}: ${l.slice(0, 100)}`);
+    else kept.push(scrub(l));
+  }
+  for (const add of limitsOverride[folder]?.add ?? []) {
+    if (!reportText.replace(/\s+/g, " ").includes(add.replace(/[.]$/, ""))) throw new Error(`build-catalog: limits-override for "${folder}" is not verbatim in its report: ${add}`);
+    kept.push(scrub(add));
+  }
+  return kept;
+}
+
+// ---- leak guard: run-log and process strings that must never reach the site. One list; the
+// build throws if catalog.json matches any of them. A 64-hex sha256 does not match the 17-hex id.
+const LEAKS = [/req_[0-9A-Za-z]{10,}/, /\b[a-f0-9]{17}\b/, /subagent/i, /\badvisor\b/i, /safeguard/i, /pre-existing repo state/i, /compose project/i, /\(([AV]\d+|FP-\d+|Q\d+)[^)]*\)/, /questions\.md/];
+function guardLeaks(json) {
+  const found = LEAKS.map((re) => json.match(re)?.[0] && `${re} -> "${json.match(re)[0]}"`).filter(Boolean);
+  if (found.length) throw new Error(`build-catalog: catalog.json would publish run detail:\n  ${found.join("\n  ")}`);
 }
 
 // ---- public references about the attack each rule detects: data/attack-references.json,
@@ -210,6 +311,7 @@ function main() {
       const files = all.filter((f) => !comparisonOnly(f));
       for (const f of all) if (!files.includes(f)) console.log(`  skipped  ${rel(path.join(rulesDir, f))} (kept for comparison, not the run's rule)`);
       const converter = skill === "snort-to-mmt-rule" || skill === "suricata-to-mmt-rule";
+      const folderKey = dir === runDir ? run : `${run}/${path.basename(dir)}`;
 
       for (const file of files) {
         const abs = path.join(rulesDir, file);
@@ -236,8 +338,8 @@ function main() {
           skill,
           run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date },
           status: report?.status || "UNKNOWN",
-          report: report && { summary: report.summary, limits: report.limits },
-          ...referencesFor(dir === runDir ? run : `${run}/${path.basename(dir)}`, report?.sources ?? []),
+          report: report && { summary: scrub(report.summary), limits: detectionLimits(folderKey, report.limits, read(path.join(dir, "report.md"))) },
+          ...referencesFor(folderKey, report?.sources ?? []),
           licence: { name: licence.name, url: licence.url },
           text,
           bytes: Buffer.byteLength(text),
@@ -255,8 +357,11 @@ function main() {
     }
   }
 
+  const json = JSON.stringify({ generatedFrom: "examples/", count: rules.length, rules }, null, 2);
+  guardLeaks(json);
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
-  fs.writeFileSync(outJson, JSON.stringify({ generatedFrom: "examples/", count: rules.length, rules }, null, 2));
+  fs.writeFileSync(outJson, json);
+  for (const d of new Set(droppedLog)) console.log(d);
   console.log(`catalog: ${rules.length} rules from ${new Set(rules.map((r) => r.run.folder)).size} runs -> ${path.relative(site, outJson)}`);
   for (const r of rules) console.log(`  ${r.status.padEnd(8)} ${r.engine.padEnd(12)} ${String(r.ruleId).padEnd(8)} ${r.role.padEnd(9)} ${r.skill || "-"}  examples/${r.download.replace(/^rules\//, "")}`);
 }

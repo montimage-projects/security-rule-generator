@@ -63,8 +63,6 @@ export function searchText(r: Rule) {
   return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary, ...r.references.flatMap((x) => [x.title, x.publisher])].join(" ").toLowerCase();
 }
 
-/** Short name used by the mmt-security check/ suite: the file name without extension. */
-const baseName = (r: Rule) => r.file.replace(/\.(xml|rules)$/, "");
 
 export const CONTACT_EMAIL = "contact@montimage.eu";
 
@@ -124,13 +122,21 @@ const OWN_PCAPS =
 export function usageSteps(r: Rule): UsageStep[] {
   if (r.engine === "mmt-security") {
     // The id check reads rules/*.xml, so it runs before the download or it finds the rule itself.
+    // $ID and $RULE carry a renumbered id and file name into every later command: add_check.sh
+    // finds the XML by its id prefix (rules/<id>.*.xml), so a renumbered rule must also be renamed.
+    const rest = r.file.replace(/^\d+\./, "");
     const steps: UsageStep[] = [
       {
         title: `Check that ${idLabel(r)} ${r.ruleId} is free in your mmt-security checkout, before you download the rule.`,
-        body: "Example runs use work-clone ids, so this id may already be taken. If the check fails, set property_id in the downloaded file to the id that next_rule_id.sh prints.",
-        code: `cd <mmt-security>\n$SKILLS/mmt-rule-generator/scripts/next_rule_id.sh --check ${r.ruleId}`,
+        body: "Example runs use work-clone ids, so this id may already be taken. The commands below use $ID and $RULE, so run them in the same shell.",
+        code: `cd <mmt-security>\nID=${r.ruleId}\n$SKILLS/mmt-rule-generator/scripts/next_rule_id.sh --check $ID`,
       },
-      { title: "Download the rule into the checkout's rules/ folder.", code: `curl -fsSLo rules/${r.file} ${siteUrl(r.download)}` },
+      { title: "Download the rule into the checkout's rules/ folder.", code: `RULE=rules/${r.file}\ncurl -fsSLo "$RULE" ${siteUrl(r.download)}` },
+      {
+        title: "Only if the id was taken: renumber and rename the rule.",
+        body: "Use the free id that next_rule_id.sh prints. The file name must start with the new id.",
+        code: `NEW=<free id>\nsed -i.bak "s/property_id=\\"$ID\\"/property_id=\\"$NEW\\"/" "$RULE" && rm "$RULE.bak"\nmv "$RULE" "rules/$NEW.${rest}"\nID=$NEW; RULE="rules/$NEW.${rest}"`,
+      },
     ];
     if (r.plugin) {
       steps.push({
@@ -142,13 +148,13 @@ export function usageSteps(r: Rule): UsageStep[] {
       {
         title: "Compile it and replay it on your traffic, inside a Linux container with MMT-DPI and mmt-security built.",
         body: `${OWN_PCAPS} MMT does not run on macOS. test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.`,
-        code: `$SKILLS/mmt-rule-generator/scripts/test_rule.sh --rule rules/${r.file} --id ${r.ruleId} \\\n  --attack <attack.pcap> --benign <benign.pcap>`,
+        code: `$SKILLS/mmt-rule-generator/scripts/test_rule.sh --rule "$RULE" --id "$ID" \\\n  --attack <attack.pcap> --benign <benign.pcap>`,
       },
-      { title: "Register it in the check/ regression suite.", code: `$SKILLS/mmt-rule-generator/scripts/add_check.sh --id ${r.ruleId} --pcap <attack.pcap> --name ${baseName(r)}` },
+      { title: "Register it in the check/ regression suite.", code: `$SKILLS/mmt-rule-generator/scripts/add_check.sh --id "$ID" --pcap <attack.pcap> --name "$(basename "$RULE" .xml)"` },
       {
         title: "Deploy it: compile it to a .so and load it in mmt-probe.",
         body: "MMT-Security loads compiled rules from /opt/mmt/security/rules. Set enable = true in the security block of mmt-probe.conf, then restart mmt-probe.",
-        code: `./compile_rule rules/${baseName(r)}.so rules/${r.file}\nsudo cp rules/${baseName(r)}.so /opt/mmt/security/rules/`,
+        code: `./compile_rule "\${RULE%.xml}.so" "$RULE"\nsudo cp "\${RULE%.xml}.so" /opt/mmt/security/rules/`,
       },
     );
     return steps;
@@ -212,11 +218,11 @@ export function agentPrompt(r: Rule): string {
   if (r.engine === "mmt-security") {
     const steps = [
       `Before downloading, check that property_id ${r.ruleId} is free with scripts/next_rule_id.sh --check ${r.ruleId}.`,
-      `Download the rule file into rules/${r.file}. If the id was taken, renumber the rule to the id next_rule_id.sh prints and tell me the new id.`,
+      `Download the rule file into rules/${r.file}. If the id was taken, renumber it: set property_id to the id next_rule_id.sh prints, rename the file to rules/<new id>.${r.file.replace(/^\d+\./, "")} (add_check.sh finds a rule by its id prefix), and tell me the new id. Below, <id> and <rule file> mean ${r.ruleId} and rules/${r.file}, or the new id and file if you renumbered.`,
       ...(r.plugin ? [`The rule needs the ${r.plugin.name} MMT-DPI plugin, which is not on the catalog site. If it is not installed, stop and tell me; I can request it from ${CONTACT_EMAIL}.`] : []),
-      `Lint it: run scripts/test_rule.sh --rule rules/${r.file} --id <id> with no pcap. It must compile with -Werror and rule_info must list the id.`,
-      `Test it: run scripts/test_rule.sh --rule rules/${r.file} --id <id> --attack <my attack pcap> --benign <my benign pcap>. It must raise at least 1 alert on the attack pcap and 0 on the benign pcap.`,
-      `Install it: register it with scripts/add_check.sh --id <id> --pcap <my attack pcap> --name ${baseName(r)}, then run scripts/regression.sh. Report any new failure.`,
+      `Lint it: run scripts/test_rule.sh --rule <rule file> --id <id> with no pcap. It must compile with -Werror and rule_info must list the id.`,
+      `Test it: run scripts/test_rule.sh --rule <rule file> --id <id> --attack <my attack pcap> --benign <my benign pcap>. It must raise at least 1 alert on the attack pcap and 0 on the benign pcap.`,
+      `Install it: register it with scripts/add_check.sh --id <id> --pcap <my attack pcap> --name <rule file name without .xml>, then run scripts/regression.sh. Report any new failure.`,
     ];
     return [
       ...header,

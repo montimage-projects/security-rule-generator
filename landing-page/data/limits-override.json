@@ -1,0 +1,7 @@
+{
+  "2026-11-18-e2e-v160-cyberlab-rerun/danfoss": {
+    "add": [
+      "Only the endpoint's identity was sourced, from Danfoss integration documentation. As a result, the rule does not distinguish the bypass from an authenticated client."
+    ]
+  }
+}

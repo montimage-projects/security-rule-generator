@@ -71,7 +71,7 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
             type="button"
             onClick={onOpen}
             data-rule-slug={rule.slug}
-            className="text-left cursor-pointer focus-visible:outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-signal"
+            className="text-left cursor-pointer lg:scroll-mt-60 focus-visible:outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-signal"
           >
             {rule.title}
           </button>
@@ -96,10 +96,11 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
         </p>
       </div>
       <div className="relative z-10 flex items-center gap-2 border-t border-line px-3 py-2.5">
-        <Button variant="ghost" size="sm" onClick={onOpen}>
+        {/* lg:scroll-mt-60: keep focused controls clear of the sticky filter bar when tabbing. */}
+        <Button variant="ghost" size="sm" onClick={onOpen} className="lg:scroll-mt-60">
           <FileText /> Details
         </Button>
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost" size="sm" className="lg:scroll-mt-60">
           <a href={rule.download} download={rule.file}>
             <Download /> Download
           </a>
@@ -143,7 +144,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
           <StatusBadge status={rule.status} />
           <Badge>{ROLE_LABEL[rule.role]}</Badge>
         </div>
-        <SheetTitle className="mt-3 line-clamp-3 font-display text-[clamp(1.15rem,3vw,1.75rem)] font-semibold leading-tight tracking-[-0.02em] text-balance sm:mt-4 sm:line-clamp-none">{rule.title}</SheetTitle>
+        <SheetTitle className="mt-3 font-display text-[clamp(1.15rem,3vw,1.75rem)] font-semibold leading-tight tracking-[-0.02em] text-balance sm:mt-4">{rule.title}</SheetTitle>
         <SheetDescription className="mt-2 font-mono text-xs text-subtle">
           {idLabel(rule)} {rule.ruleId} · {rule.file} · {(rule.bytes / 1024).toFixed(1)} KB
         </SheetDescription>
@@ -227,7 +228,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
             {rule.report && rule.report.limits.length > 0 && (
               <div>
                 <h3 className="font-display text-lg font-semibold">Known limits</h3>
-                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+                <ul role="list" className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
                   {rule.report.limits.map((l, i) => (
                     <li key={i} className="flex gap-2">
                       <span className="mt-2 size-1 shrink-0 rounded-full bg-warn" aria-hidden />
@@ -283,7 +284,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
                   </Button>
                 </div>
               </div>
-              <pre className="max-h-[60vh] overflow-auto py-3 font-mono text-[12.5px] leading-relaxed">
+              <pre tabIndex={0} role="region" aria-label={`${rule.file} source`} className="max-h-[60vh] overflow-auto py-3 font-mono text-[12.5px] leading-relaxed">
                 <code className="grid grid-cols-[auto_1fr]">
                   {lines.map((l, i) => (
                     <React.Fragment key={i}>
@@ -306,7 +307,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </a>{" "}
               first.
             </p>
-            <ol className="space-y-6">
+            <ol role="list" className="space-y-6">
               {steps.map((s, i) => (
                 <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-3">
                   <span className="mt-0.5 inline-flex size-7 items-center justify-center rounded-md border border-line-strong text-xs font-semibold text-muted" aria-hidden>
@@ -333,7 +334,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
                 </span>
                 <CopyButton text={prompt} label="Copy prompt" />
               </div>
-              <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap px-4 py-4 font-mono text-[12.5px] leading-relaxed text-ink/90 [overflow-wrap:anywhere]">{prompt}</pre>
+              <pre tabIndex={0} role="region" aria-label="Agent prompt" className="max-h-[55vh] overflow-auto whitespace-pre-wrap px-4 py-4 font-mono text-[12.5px] leading-relaxed text-ink/90 [overflow-wrap:anywhere]">{prompt}</pre>
             </div>
           </TabsContent>
         </div>
@@ -342,7 +343,15 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
   );
 }
 
-const readHash = () => (typeof window === "undefined" ? "" : decodeURIComponent(window.location.hash.replace(/^#/, "")));
+const readHash = () => {
+  if (typeof window === "undefined") return "";
+  const raw = window.location.hash.replace(/^#/, "");
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw; // a malformed escape such as "#%" must not break the page
+  }
+};
 
 export default function Catalog() {
   const [query, setQuery] = React.useState("");
@@ -352,6 +361,7 @@ export default function Catalog() {
   const [openSlug, setOpenSlug] = React.useState<string | null>(null);
   // The element that opened the detail panel, and the last rule shown, so closing the panel returns focus there.
   const openerRef = React.useRef<HTMLElement | null>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
   const lastSlugRef = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (openSlug) lastSlugRef.current = openSlug;
@@ -412,9 +422,10 @@ export default function Catalog() {
               { k: "COMPLETE", v: complete },
               { k: "PARTIAL", v: RULES.length - complete },
             ].map((s) => (
-              <div key={s.k} className="flex items-baseline gap-2">
-                <dd className="font-display text-3xl font-bold tracking-[-0.03em]">{s.v}</dd>
+              // <dt> first in the DOM; row-reverse keeps the number-first look.
+              <div key={s.k} className="flex flex-row-reverse items-baseline justify-end gap-2">
                 <dt className="text-sm text-subtle">{s.k}</dt>
+                <dd className="font-display text-3xl font-bold tracking-[-0.03em]">{s.v}</dd>
               </div>
             ))}
           </dl>
@@ -429,7 +440,7 @@ export default function Catalog() {
           <label className="relative block">
             <span className="sr-only">Search rules</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, id, CVE, protocol or attribute" className="pl-9" />
+            <Input ref={searchRef} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, id, CVE, protocol or attribute" className="pl-9" />
           </label>
           <div className="mt-3 flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:gap-x-8">
             <Chips
@@ -478,6 +489,8 @@ export default function Catalog() {
                 setEngine("all");
                 setStatus("all");
                 setRole("all");
+                // This button unmounts once nothing is filtered: move focus before it goes.
+                searchRef.current?.focus();
               }}
             >
               Clear filters
@@ -485,6 +498,7 @@ export default function Catalog() {
           )}
         </div>
 
+        <h2 className="sr-only">Rules</h2>
         {results.length === 0 ? (
           <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-line-strong px-6 py-16 text-center">
             <SearchX className="size-6 text-subtle" aria-hidden />
