@@ -83,9 +83,6 @@ CTA: "Read the install guide"
 SOCIAL PROOF
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-"[proof needed — a quote from a detection engineer who used one of the skills]"
-— [proof needed — name], [proof needed — role] at [proof needed — company]
-
 mmt-rule-generator evals, one fresh unattended agent per eval:
   Iteration 1 (v1.0) 48/63 graded checks passed (80%), mean run time 734 s
   Iteration 5 (v1.4) 33/36 graded checks passed (92%), mean run time 342 s
@@ -137,11 +134,12 @@ Secondary: "Browse the rule catalog"
 RULE CATALOG PAGE COPY
 
 Headline: Rule catalog
-Intro: Every rule written or converted in an example run of these skills, with the run's status, its test checks and the traces it was replayed on. Download a rule, or copy a prompt that has your agent install and test it.
+Intro: Every rule written or converted in an example run of these skills: what it detects, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
+Request button: "Request details" (opens an email to contact@montimage.eu); next to it: Test traces, full run reports, logs and provenance are sent on request.
 Search placeholder: Search by name, id, CVE, protocol or attribute
 Empty state: No rule matches these filters. Clear the search or pick another engine.
-Status explainer: COMPLETE means every check passed. PARTIAL means the run delivered a rule but a check could not be proven; the report says which.
-Agent prompt intro: Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads the rule, tests it on traces, and stops before any commit.
+Status explainer: COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing.
+Agent prompt intro: Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
 ```
 
 ```
@@ -153,8 +151,7 @@ A/B Test Ideas:
 • Trust bar: the 33/36 eval number vs the Snort/MMT "4 = 4, 0 = 0" parity line
 
 Conversion Tips:
-• Replace the testimonial slot with a named quote from a Montimage or partner detection engineer; it is the only empty proof slot.
-• Link each catalog card from the hero terminal so the proof of work is one click from its source files.
+• Link each catalog card from the hero terminal so the rule is one click from the proof line.
 • When the eval prompts of the four 1.0.0 skills have run, add their numbers next to the mmt-rule-generator table.
 ```
 

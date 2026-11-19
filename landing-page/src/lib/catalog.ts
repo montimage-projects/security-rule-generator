@@ -4,8 +4,6 @@ export type Engine = "mmt-security" | "suricata" | "snort";
 export type Role = "generated" | "converted" | "source";
 export type Status = "COMPLETE" | "PARTIAL" | "BLOCKED" | "UNKNOWN";
 
-export interface Trace { name: string; path: string; role: "attack" | "benign" | "evidence"; local: string; sidecars: { name: string; local: string }[] }
-export interface Check { check: string; observed: string; status: string }
 export interface Rule {
   slug: string;
   file: string;
@@ -17,18 +15,15 @@ export interface Rule {
   attributes: string[];
   protocols: string[];
   cves: string[];
-  plugin: { name: string; path: string; url: string } | null;
+  plugin: { name: string } | null;
   skill: string | null;
-  run: { folder: string; sub: string | null; date: string; title: string; note: string; url: string };
+  run: { folder: string; sub: string | null; date: string };
   status: Status;
-  report: { title: string; summary: string; checks: Check[]; limits: string[]; sources: { label: string; url: string }[]; url: string; local: string } | null;
+  report: { summary: string; limits: string[]; sources: { label: string; url: string }[] } | null;
   licence: { name: string; url: string };
-  traces: Trace[];
   text: string;
   bytes: number;
   download: string;
-  repoPath: string;
-  githubUrl: string;
   twin?: string | null;
 }
 
@@ -37,80 +32,138 @@ export const RULES = (data.rules as Rule[]).slice().sort((a, b) => b.run.date.lo
 export const ENGINE_LABEL: Record<Engine, string> = { "mmt-security": "mmt-security", suricata: "Suricata 7", snort: "Snort 3" };
 export const ROLE_LABEL: Record<Role, string> = { generated: "Generated", converted: "Converted to mmt-security", source: "Source rule (third-party)" };
 /**
- * Absolute URL of a file this site serves. Files are served by the site itself, not GitHub,
- * so downloads and agent prompts work while the repo is private. Client-only (needs location).
+ * Absolute URL of a file this site serves (rule files and licence notices). Files are served by
+ * the site itself, not GitHub, so downloads and agent prompts work while the repo is private.
+ * Client-only (needs location): use it only in the detail panel, which is never prerendered.
  */
 export const siteUrl = (local: string) => (typeof window === "undefined" ? local : new URL(local, window.location.href).href);
 
 export const idLabel = (r: Rule) => (r.engine === "mmt-security" ? "property_id" : "sid");
 
 export function searchText(r: Rule) {
-  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, r.run.title, r.run.note, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary].join(" ").toLowerCase();
+  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary].join(" ").toLowerCase();
 }
 
 /** Short name used by the mmt-security check/ suite: the file name without extension. */
 const baseName = (r: Rule) => r.file.replace(/\.(xml|rules)$/, "");
 
-function pickTraces(r: Rule) {
-  const attack = r.traces.find((t) => t.role === "attack") ?? r.traces.find((t) => t.role === "evidence");
-  const benign = r.traces.find((t) => t.role === "benign");
-  return { attack, benign };
+export const CONTACT_EMAIL = "contact@montimage.eu";
+
+/** What the run kept besides the rule, which the catalog sends by email instead of publishing. */
+const requestable = (r?: Rule) => [
+  "Test traces (pcaps)",
+  "Full run report with all checks",
+  "Run logs",
+  "Provenance files of the traces",
+  ...(r?.plugin ? [`Source of the ${r.plugin.name} MMT-DPI plugin the rule needs`] : []),
+];
+
+/**
+ * mailto: link that asks Montimage for a rule's experiment details. Built from rule data only
+ * (no window), so the prerendered HTML and the client render match. RFC 6068: CRLF line breaks.
+ */
+export function requestDetailsHref(r?: Rule): string {
+  const subject = r ? `SecRulgen: details for rule ${r.ruleId} ${r.title}` : "SecRulgen: details for rule catalog runs";
+  const about = r
+    ? [`Rule: ${r.title}`, `ID: ${idLabel(r)} ${r.ruleId}`, `Engine: ${ENGINE_LABEL[r.engine]}`, `Example run: ${r.run.folder}${r.run.sub ? `/${r.run.sub}` : ""}`]
+    : ["Rule(s) (title or id): "];
+  const body = [
+    "Hello Montimage team,",
+    "",
+    `I would like the experiment details for ${r ? "this rule" : "these rules"} from the SecRulgen rule catalog.`,
+    "",
+    ...about,
+    "",
+    "Please send (delete what I do not need):",
+    ...requestable(r).map((x) => `- [ ] ${x}`),
+    "",
+    "Name: ",
+    "Organisation: ",
+    "Intended use: ",
+    "",
+    "Thank you.",
+  ].join("\r\n");
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
+
+export const STATUS_NOTE: Record<Status, string> = {
+  COMPLETE: "COMPLETE: every check of the example run passed.",
+  PARTIAL: "PARTIAL: the run delivered this rule, but at least one check could not be proven. See the known limits.",
+  BLOCKED: "BLOCKED: the run stopped before it could prove this rule.",
+  UNKNOWN: "The run did not state a status for this rule.",
+};
 
 export interface UsageStep { title: string; body?: string; code?: string }
 
+const OWN_PCAPS =
+  "Bring your own captures: an attack pcap that contains the traffic the rule targets, and a benign pcap of normal traffic on the same protocol. The catalog does not ship test traces.";
+
 /**
- * Steps to install and test a rule. Commands and flags come from the skills' own
- * script usage lines (skills/*\/scripts/*.sh headers) and examples/README.md.
+ * Steps to install, test and deploy a rule on the user's own pcaps. Commands and flags come
+ * from the skills' own script usage lines (skills/*\/scripts/*.sh headers).
  */
 export function usageSteps(r: Rule): UsageStep[] {
-  const { attack, benign } = pickTraces(r);
-  const a = attack?.name ?? "attack.pcap";
-  const b = benign?.name ?? "benign.pcap";
-  const picked = [attack, benign].filter(Boolean) as Trace[];
-  const traceCmd = picked.flatMap((t) => [t, ...t.sidecars]).filter((f, i, all) => all.findIndex((o) => o.name === f.name) === i).map((f) => `curl -fsSLo ${f.name} ${siteUrl(f.local)}`).join("\n");
-
   if (r.engine === "mmt-security") {
+    // The id check reads rules/*.xml, so it runs before the download or it finds the rule itself.
     const steps: UsageStep[] = [
-      { title: "Download the rule into your mmt-security checkout's rules/ folder.", code: `cd <mmt-security>\ncurl -fsSLo rules/${r.file} ${siteUrl(r.download)}` },
       {
-        title: `Check that ${idLabel(r)} ${r.ruleId} is free in your checkout.`,
-        body: "Example runs use work-clone ids, so this id may already be taken. If the check fails, set property_id in the file to the id that next_rule_id.sh prints.",
-        code: `$SKILLS/mmt-rule-generator/scripts/next_rule_id.sh --check ${r.ruleId}`,
+        title: `Check that ${idLabel(r)} ${r.ruleId} is free in your mmt-security checkout, before you download the rule.`,
+        body: "Example runs use work-clone ids, so this id may already be taken. If the check fails, set property_id in the downloaded file to the id that next_rule_id.sh prints.",
+        code: `cd <mmt-security>\n$SKILLS/mmt-rule-generator/scripts/next_rule_id.sh --check ${r.ruleId}`,
       },
+      { title: "Download the rule into the checkout's rules/ folder.", code: `curl -fsSLo rules/${r.file} ${siteUrl(r.download)}` },
     ];
     if (r.plugin) {
-      steps.push({ title: `Install the run's ${r.plugin.name} MMT-DPI plugin first.`, body: `The rule reads ${r.attributes.filter((x) => x.toLowerCase().startsWith(r.plugin!.name)).join(", ")}, which only the plugin in ${r.plugin.path}/ provides.` });
+      steps.push({
+        title: `Install the ${r.plugin.name} MMT-DPI plugin first.`,
+        body: `The rule reads ${r.attributes.filter((x) => x.toLowerCase().startsWith(r.plugin!.name)).join(", ")}, which stock MMT-DPI does not provide. The plugin is not on this site: use Request details to ask for it.`,
+      });
     }
     steps.push(
-      { title: "Download the traces this run tested it on.", code: traceCmd || undefined, body: traceCmd ? undefined : "This run registered no trace next to the rule; use your own attack and benign pcaps." },
       {
-        title: "Compile and replay it inside a Linux container with MMT-DPI and mmt-security built.",
-        body: "MMT does not run on macOS. test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.",
-        code: `$SKILLS/mmt-rule-generator/scripts/test_rule.sh --rule rules/${r.file} --id ${r.ruleId} \\\n  --attack ${a} --benign ${b}`,
+        title: "Compile it and replay it on your traffic, inside a Linux container with MMT-DPI and mmt-security built.",
+        body: `${OWN_PCAPS} MMT does not run on macOS. test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.`,
+        code: `$SKILLS/mmt-rule-generator/scripts/test_rule.sh --rule rules/${r.file} --id ${r.ruleId} \\\n  --attack <attack.pcap> --benign <benign.pcap>`,
       },
-      { title: "Register it in the check/ regression suite.", code: `$SKILLS/mmt-rule-generator/scripts/add_check.sh --id ${r.ruleId} --pcap ${a} --name ${baseName(r)}` },
+      { title: "Register it in the check/ regression suite.", code: `$SKILLS/mmt-rule-generator/scripts/add_check.sh --id ${r.ruleId} --pcap <attack.pcap> --name ${baseName(r)}` },
+      {
+        title: "Deploy it: compile it to a .so and load it in mmt-probe.",
+        body: "MMT-Security loads compiled rules from /opt/mmt/security/rules. Set enable = true in the security block of mmt-probe.conf, then restart mmt-probe.",
+        code: `./compile_rule rules/${baseName(r)}.so rules/${r.file}\nsudo cp rules/${baseName(r)}.so /opt/mmt/security/rules/`,
+      },
     );
     return steps;
   }
 
   const gen = r.engine === "snort" ? "snort-rule-generator" : "suricata-rule-generator";
   const tool = r.engine === "snort" ? "snort.sh" : "suricata.sh";
+  const alerts = r.engine === "snort" ? "out/alert_json.txt" : "out/eve.json";
   const steps: UsageStep[] = [
-    { title: "Download the rule into your rules repo's rules/ folder.", code: `cd <rules-repo>\ncurl -fsSLo rules/${r.file} ${siteUrl(r.download)}` },
+    // The sid check reads rules/*.rules, so it runs before the download or it finds the rule itself.
+    {
+      title: `Check that sid ${r.ruleId} is free in your rules repo, before you download the rule.`,
+      body: r.role === "source" ? "This is a published ruleset sid (below 1000000), so the check also prints a NOTE; keep the sid unless it is taken." : undefined,
+      code: `cd <rules-repo>\n$SKILLS/${gen}/scripts/${tool} next-sid --check ${r.ruleId}`,
+    },
+    { title: "Download the rule into the repo's rules/ folder.", code: `curl -fsSLo rules/${r.file} ${siteUrl(r.download)}` },
     { title: `Lint it in the pinned ${ENGINE_LABEL[r.engine]} container.`, code: `$SKILLS/${gen}/scripts/${tool} lint --rules rules/${r.file}` },
     {
-      title: "Download the traces this run tested it on, with their provenance files.",
-      body: picked.some((t) => t.sidecars.length)
-        ? "test_rule.sh checks each pcap against its .provenance.json sidecar and cyberlab's verify.json, so keep them next to the pcap."
-        : "These traces have no cyberlab provenance files, so test_rule.sh will fail its provenance check; use traces from your own cyberlab lab instead.",
-      code: traceCmd || undefined,
+      title: "Replay it on your traffic and count its alerts.",
+      body: `${OWN_PCAPS} Run it once per pcap: expect at least 1 alert for sid ${r.ruleId} on the attack pcap and 0 on the benign pcap.`,
+      code: `$SKILLS/${gen}/scripts/${tool} replay --rules rules/${r.file} --pcap <your-traffic.pcap> --out out/\n$SKILLS/${gen}/scripts/${tool} count --alerts ${alerts} --sid ${r.ruleId}`,
     },
     {
-      title: "Replay it on the attack and benign traces.",
-      body: "Passes when the attack trace raises at least 1 alert for this sid and the benign trace raises none.",
-      code: `$SKILLS/${gen}/scripts/test_rule.sh --rule rules/${r.file} --sid ${r.ruleId} \\\n  --attack ${a} --benign ${b}`,
+      title: "For a graded test, use traces captured with the cyberlab skill.",
+      body: "test_rule.sh also checks provenance: each pcap needs the <name>.provenance.json and verify.json that cyberlab writes next to it, so a pcap from elsewhere fails that check. Use the replay above for those.",
+      code: `$SKILLS/${gen}/scripts/test_rule.sh --rule rules/${r.file} --sid ${r.ruleId} \\\n  --attack <attack.pcap> --benign <benign.pcap>`,
     },
+    r.engine === "snort"
+      ? { title: "Deploy it: load the file in Snort 3.", body: "Pass it with -R, or include it from the ips table of your snort.lua, then restart Snort.", code: `snort -c snort.lua -R rules/${r.file} -i <interface>` }
+      : {
+          title: "Deploy it: list the file under rule-files in suricata.yaml.",
+          body: "Copy it into the sensor's default-rule-path, add it to rule-files, then reload the rules or restart Suricata.",
+          code: `# suricata.yaml\nrule-files:\n  - ${r.file}`,
+        },
   ];
   if (r.role === "source") {
     const conv = r.engine === "snort" ? "snort-to-mmt-rule" : "suricata-to-mmt-rule";
@@ -119,52 +172,53 @@ export function usageSteps(r: Rule): UsageStep[] {
   return steps;
 }
 
-/** A prompt the user pastes into their agent. It installs and tests the rule and stops before any commit. */
+/**
+ * A prompt the user pastes into their agent. It downloads only the rule file, lints, installs and
+ * tests it on pcaps the user provides, and stops before any commit. Its only URLs are files this
+ * site serves (the rule and its licence).
+ */
 export function agentPrompt(r: Rule): string {
-  const { attack, benign } = pickTraces(r);
-  const listed = new Set<string>();
-  const traces = ([attack, benign].filter(Boolean) as Trace[]).flatMap((t) => [
-    `- ${t.role === "benign" ? "Benign" : "Attack"} trace: ${siteUrl(t.local)}`,
-    // verify.json is shared by both traces of a lab: list it once.
-    ...t.sidecars.filter((sc) => !listed.has(sc.local) && listed.add(sc.local)).map((sc) => `  - keep next to it: ${siteUrl(sc.local)}`),
-  ]);
   const header = [
     `Install and test this ${ENGINE_LABEL[r.engine]} rule from the SecRulgen rule catalog.`,
     "",
     `Rule: ${r.title} (${idLabel(r)} ${r.ruleId})`,
     `Rule file: ${siteUrl(r.download)}`,
-    r.report ? `Run report: ${siteUrl(r.report.local)}` : "",
-    ...traces,
-    `Licence: ${r.licence.name}`,
+    `Licence: ${r.licence.name} (${siteUrl(r.licence.url)})`,
     "",
-  ].filter((l, i, arr) => l !== "" || arr[i - 1] !== "");
+    "Test traffic: I provide an attack pcap and a benign pcap. If I have not given you their paths, ask me for them before testing. Download nothing but the rule file.",
+    "",
+  ];
+  const end = ["", "Report each check as PASS or FAIL with the command you ran. Do not commit, push or open a PR unless I reply `PR: yes`."];
 
   if (r.engine === "mmt-security") {
+    const steps = [
+      `Before downloading, check that property_id ${r.ruleId} is free with scripts/next_rule_id.sh --check ${r.ruleId}.`,
+      `Download the rule file into rules/${r.file}. If the id was taken, renumber the rule to the id next_rule_id.sh prints and tell me the new id.`,
+      ...(r.plugin ? [`The rule needs the ${r.plugin.name} MMT-DPI plugin, which is not on the catalog site. If it is not installed, stop and tell me; I can request it from ${CONTACT_EMAIL}.`] : []),
+      `Lint it: run scripts/test_rule.sh --rule rules/${r.file} --id <id> with no pcap. It must compile with -Werror and rule_info must list the id.`,
+      `Test it: run scripts/test_rule.sh --rule rules/${r.file} --id <id> --attack <my attack pcap> --benign <my benign pcap>. It must raise at least 1 alert on the attack pcap and 0 on the benign pcap.`,
+      `Install it: register it with scripts/add_check.sh --id <id> --pcap <my attack pcap> --name ${baseName(r)}, then run scripts/regression.sh. Report any new failure.`,
+    ];
     return [
       ...header,
       "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill if it is installed, and run MMT only inside a Linux container, never on macOS.",
       "",
-      `1. Download the rule file into rules/${r.file}.`,
-      `2. Check that property_id ${r.ruleId} is free with scripts/next_rule_id.sh --check ${r.ruleId}. If it is taken, renumber the rule to the id next_rule_id.sh prints and tell me the new id.`,
-      ...(r.plugin ? [`3. The rule needs the ${r.plugin.name} MMT-DPI plugin (${r.plugin.path} in the security-rule-generator repo). Build and install it before compiling the rule.`] : []),
-      `${r.plugin ? 4 : 3}. Download the traces above, then run scripts/test_rule.sh --rule rules/${r.file} --id <id> --attack <attack pcap> --benign <benign pcap>. It must compile with -Werror, raise at least 1 alert on the attack trace and 0 on the benign trace.`,
-      `${r.plugin ? 5 : 4}. Register it with scripts/add_check.sh and run scripts/regression.sh. Report any new failure.`,
-      "",
-      "Report each check as PASS or FAIL with the command you ran. Do not commit, push or open a PR unless I reply PR: yes.",
+      ...steps.map((s, i) => `${i + 1}. ${s}`),
+      ...end,
     ].join("\n");
   }
   const gen = r.engine === "snort" ? "snort-rule-generator" : "suricata-rule-generator";
   const tool = r.engine === "snort" ? "snort.sh" : "suricata.sh";
+  const alerts = r.engine === "snort" ? "alert_json.txt" : "eve.json";
   return [
     ...header,
     `Work in my rules repo (the current repo, with rules/ and tests/). Use the scripts of the ${gen} skill, which run ${ENGINE_LABEL[r.engine]} only in its pinned Docker container.`,
     "",
-    `1. Download the rule file into rules/${r.file}. Check that sid ${r.ruleId} is not already used in rules/.`,
+    `1. Before downloading, check that sid ${r.ruleId} is free with scripts/${tool} next-sid --check ${r.ruleId}. If it is taken, stop and tell me. Then download the rule file into rules/${r.file}.`,
     `2. Lint it with scripts/${tool} lint --rules rules/${r.file}.`,
-    "3. Download the traces above and the provenance files listed under each one, into the same folder as the trace.",
-    `4. Run scripts/test_rule.sh --rule rules/${r.file} --sid ${r.ruleId} --attack <attack pcap> --benign <benign pcap>. It must raise at least 1 alert on the attack trace and 0 on the benign trace.`,
-    "5. If it passes, register it with scripts/register_test.sh and run scripts/regression.sh. Report any new failure.",
-    "",
-    "Report each check as PASS or FAIL with the command you ran. Do not commit, push or open a PR unless I reply PR: yes.",
+    `3. Test it: for each of my pcaps, run scripts/${tool} replay --rules rules/${r.file} --pcap <pcap> --out <dir>, then scripts/${tool} count --alerts <dir>/${alerts} --sid ${r.ruleId}. It must raise at least 1 alert on the attack pcap and 0 on the benign pcap.`,
+    `4. If my pcaps come from a cyberlab lab (each with its .provenance.json and the lab's verify.json), also run scripts/test_rule.sh --rule rules/${r.file} --sid ${r.ruleId} --attack <attack pcap> --benign <benign pcap>, and if it passes register them with scripts/register_test.sh. Otherwise skip this step and report provenance as UNTESTED.`,
+    "5. Run scripts/regression.sh and report any new failure.",
+    ...end,
   ].join("\n");
 }

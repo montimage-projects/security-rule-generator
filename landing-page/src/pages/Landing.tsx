@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight, Boxes, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, ShieldAlert, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout, Section } from "@/components/Layout";
-import { Gap, Rich } from "@/components/Rich";
+import { Rich } from "@/components/Rich";
 import { tree } from "@/lib/site";
 
 const EVIDENCE_PATH = "examples/2026-11-18-snort-to-mmt-httpbrowser-ua/evidence.txt";
@@ -243,17 +243,8 @@ function HowItWorks() {
 function Proof() {
   return (
     <section id="proof" className="border-y border-line bg-panel/40">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 md:py-24 lg:grid-cols-2">
-        <figure className="flex flex-col justify-between rounded-xl border border-dashed border-line-strong p-6 md:p-8">
-          <blockquote className="font-display text-xl leading-snug md:text-2xl">
-            "<Gap>[proof needed — a quote from a detection engineer who used one of the skills]</Gap>"
-          </blockquote>
-          <figcaption className="mt-6 text-sm text-muted">
-            — <Gap>[proof needed — name]</Gap>, <Gap>[proof needed — role]</Gap> at <Gap>[proof needed — company]</Gap>
-          </figcaption>
-        </figure>
-
-        <div>
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-24">
+        <div className="max-w-3xl">
           <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">mmt-rule-generator evals, one fresh unattended agent per eval:</h2>
           <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
             {[

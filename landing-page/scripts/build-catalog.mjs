@@ -5,8 +5,10 @@
 // Writes src/generated/catalog.json  (metadata + rule text, imported by the catalog page)
 //        public/rules/<path>          (a copy of each rule file and its licence files, for download)
 //
-// Every field comes from a file in the repo: the rule itself, the run's report.md,
-// examples/README.md's run table, or the files next to them. Nothing is typed by hand.
+// Every field comes from a file in the repo: the rule itself, the run's report.md (summary, limits,
+// sources), examples/README.md's run table, or the files next to them. Nothing is typed by hand.
+// Only the rule files and their licence notices are published: traces, reports, logs and
+// provenance files stay in the repo and are sent on request.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,9 +21,6 @@ const examples = path.join(repo, "examples");
 const outJson = path.join(site, "src/generated/catalog.json");
 const outFiles = path.join(site, "public/rules");
 
-const GH = "https://github.com/luongnv89/security-rule-generator";
-const blob = (p) => `${GH}/blob/HEAD/${p}`;
-const tree = (p) => `${GH}/tree/HEAD/${p}`;
 const rel = (abs) => path.relative(repo, abs).split(path.sep).join("/");
 const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "");
 const SKILLS = ["mmt-rule-generator", "snort-rule-generator", "suricata-rule-generator", "suricata-to-mmt-rule", "snort-to-mmt-rule"];
@@ -33,12 +32,12 @@ function readRunTable() {
     const m = line.match(/^\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*\[([^\]]+)\]\(([^)]+)\/\)(.*?)\|\s*([^|]+)\|\s*([^|]+)\|/);
     if (!m) continue;
     const skill = (m[4].match(/`([a-z0-9-]+)`/) || [])[1] || null;
-    runs[m[3]] = { date: m[1], title: m[2].trim(), note: m[4].replace(/`/g, "").replace(/^\s*—\s*/, "").trim(), skill };
+    runs[m[3]] = { date: m[1], skill };
   }
   return runs;
 }
 
-// ---- report.md: title, status, summary, checks table, limits, sources
+// ---- report.md: title, status, summary, limits, sources
 function section(md, heading) {
   const lines = md.split("\n");
   const start = lines.findIndex((l) => new RegExp(`^##\\s+${heading}`, "i").test(l));
@@ -58,12 +57,6 @@ function parseReport(file) {
     if (/^##\s/.test(lines[i])) break;
     if (lines[i].trim()) { summary = lines[i].trim(); break; }
   }
-  const checks = [];
-  for (const l of section(md, "Checks")) {
-    const cells = l.split("|").slice(1, -1).map((c) => c.trim());
-    if (cells.length < 3 || /^-+$/.test(cells[0].replace(/:/g, "")) || /^check$/i.test(cells[0])) continue;
-    checks.push({ check: cells[0], observed: cells[cells.length - 2], status: cells[cells.length - 1] });
-  }
   const limitsHeading = md.match(/^##\s+(Limits[^\n]*)/m);
   const limits = limitsHeading
     ? section(md, limitsHeading[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).filter((l) => /^\s*[-*]\s/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, "").trim())
@@ -71,11 +64,13 @@ function parseReport(file) {
   const sources = section(md, "Sources")
     .filter((l) => /^\s*[-*]\s/.test(l) && /https?:\/\//.test(l))
     .map((l) => {
-      const url = l.match(/https?:\/\/[^\s)>\]]+/)[0];
-      const label = l.replace(/^\s*[-*]\s+/, "").replace(url, "").replace(/[:\s—-]+$/, "").replace(/\[|\]\(\)?/g, "").trim();
+      const raw = l.match(/https?:\/\/[^\s)>\]]+/)[0];
+      // Sentence punctuation after a bare URL is not part of it.
+      const url = raw.replace(/[.,:;]+$/, "");
+      const label = l.replace(/^\s*[-*]\s+/, "").replace(raw, "").replace(/\[|\]\(\)?/g, "").replace(/[.,:;\s—-]+$/, "").trim();
       return { label: label || url, url };
     });
-  return { title, status, summary, checks, limits, sources, text: md };
+  return { title, status, summary, limits, sources };
 }
 
 // ---- rule parsing
@@ -119,28 +114,12 @@ function engineOf(file, runSkill) {
   return "suricata";
 }
 
-// ---- traces: pcaps next to the rule (check/pcap, lab/*.pcap, lab/pcaps/), copied into the site
-// with their cyberlab sidecars (<trace>.provenance.json, verify.json), so the catalog works even
-// while the GitHub repo is private.
+// ---- publish a repo file into public/rules/ (rule files and licence notices only)
 function publish(abs) {
   const sitePath = rel(abs).replace(/^examples\//, "");
   fs.mkdirSync(path.dirname(path.join(outFiles, sitePath)), { recursive: true });
   fs.copyFileSync(abs, path.join(outFiles, sitePath));
   return `rules/${sitePath}`;
-}
-function traces(dir) {
-  const out = [];
-  for (const sub of ["check/pcap", "lab", "lab/pcaps"]) {
-    const d = path.join(dir, sub);
-    if (!fs.existsSync(d)) continue;
-    for (const f of fs.readdirSync(d).sort()) {
-      if (!f.endsWith(".pcap")) continue;
-      const abs = path.join(d, f);
-      const sidecars = [path.join(d, f.replace(/\.pcap$/, ".provenance.json")), path.join(d, "verify.json")].filter((x) => fs.existsSync(x)).map((x) => ({ name: path.basename(x), local: publish(x) }));
-      out.push({ name: f, path: rel(abs), role: /benign/i.test(f) ? "benign" : sub === "check/pcap" ? "evidence" : "attack", local: publish(abs), sidecars });
-    }
-  }
-  return out;
 }
 
 // ---- licence: a NOTICE.md + LICENSE-*.txt in the rules dir marks third-party rules and their derivatives
@@ -161,7 +140,7 @@ function main() {
   for (const run of fs.readdirSync(examples).sort()) {
     const runDir = path.join(examples, run);
     if (!fs.statSync(runDir).isDirectory()) continue;
-    const meta = table[run] || { date: run.slice(0, 10), title: run, note: "", skill: null };
+    const meta = table[run] || { date: run.slice(0, 10), skill: null };
     const ruleDirs = [];
     if (fs.existsSync(path.join(runDir, "rules"))) ruleDirs.push(runDir);
     for (const sub of fs.readdirSync(runDir)) {
@@ -201,15 +180,13 @@ function main() {
         const engine = engineOf(file, skill);
         const parsed = engine === "mmt-security" ? parseMmt(text) : parseSig(text);
         const role = converter ? (engine === "mmt-security" ? "converted" : "source") : "generated";
-        const repoPath = rel(abs);
-        const sitePath = repoPath.replace(/^examples\//, "");
-        fs.mkdirSync(path.dirname(path.join(outFiles, sitePath)), { recursive: true });
-        fs.copyFileSync(abs, path.join(outFiles, sitePath));
+        const download = publish(abs);
+        const sitePath = download.replace(/^rules\//, "");
         for (const lf of licence.files) fs.copyFileSync(path.join(rulesDir, lf), path.join(path.dirname(path.join(outFiles, sitePath)), lf));
 
         const cves = [...new Set([...(text + (report?.title || "")).matchAll(/CVE-\d{4}-\d{4,}/g)].map((m) => m[0]))];
-        // A rule that reads attributes of the ocip protocol needs the run's MMT-DPI plugin.
-        const plugin = parsed.protocols.includes("ocip") && fs.existsSync(path.join(dir, "plugin")) ? { name: "ocip", path: rel(path.join(dir, "plugin")), url: tree(rel(path.join(dir, "plugin"))) } : null;
+        // A rule that reads attributes of the ocip protocol needs the run's MMT-DPI plugin (sent on request).
+        const plugin = parsed.protocols.includes("ocip") && fs.existsSync(path.join(dir, "plugin")) ? { name: "ocip" } : null;
 
         rules.push({
           slug: rel(abs).replace(/^examples\//, "").replace(/\.(xml|rules)$/, "").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase(),
@@ -220,16 +197,13 @@ function main() {
           cves,
           plugin,
           skill,
-          run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date, title: meta.title, note: meta.note, url: tree(rel(dir)) },
+          run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date },
           status: report?.status || "UNKNOWN",
-          report: report && { title: report.title, summary: report.summary, checks: report.checks, limits: report.limits, sources: report.sources, url: blob(rel(path.join(dir, "report.md"))), local: publish(path.join(dir, "report.md")) },
+          report: report && { summary: report.summary, limits: report.limits, sources: report.sources },
           licence: { name: licence.name, url: licence.url },
-          traces: traces(dir),
           text,
           bytes: Buffer.byteLength(text),
-          download: `rules/${sitePath}`,
-          repoPath,
-          githubUrl: blob(repoPath),
+          download,
         });
       }
     }
@@ -246,7 +220,7 @@ function main() {
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, JSON.stringify({ generatedFrom: "examples/", count: rules.length, rules }, null, 2));
   console.log(`catalog: ${rules.length} rules from ${new Set(rules.map((r) => r.run.folder)).size} runs -> ${path.relative(site, outJson)}`);
-  for (const r of rules) console.log(`  ${r.status.padEnd(8)} ${r.engine.padEnd(12)} ${String(r.ruleId).padEnd(8)} ${r.role.padEnd(9)} ${r.skill || "-"}  ${r.repoPath}`);
+  for (const r of rules) console.log(`  ${r.status.padEnd(8)} ${r.engine.padEnd(12)} ${String(r.ruleId).padEnd(8)} ${r.role.padEnd(9)} ${r.skill || "-"}  examples/${r.download.replace(/^rules\//, "")}`);
 }
 
 main();

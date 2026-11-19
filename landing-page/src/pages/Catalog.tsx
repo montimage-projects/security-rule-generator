@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Puzzle, Search, SearchX, TerminalSquare } from "lucide-react";
+import { ArrowRightLeft, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchX, TerminalSquare } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, ROLE_LABEL, RULES, searchText, usageSteps, type Engine, type Role, type Rule } from "@/lib/catalog";
+import { agentPrompt, ENGINE_LABEL, idLabel, requestDetailsHref, ROLE_LABEL, RULES, searchText, STATUS_NOTE, usageSteps, type Engine, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -108,6 +108,17 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
   );
 }
 
+/** Opens an email draft to Montimage asking for what the catalog does not publish (traces, report, logs, provenance). */
+function RequestDetails({ rule, className }: { rule?: Rule; className?: string }) {
+  return (
+    <Button asChild variant="outline" size="sm" className={className}>
+      <a href={requestDetailsHref(rule)} aria-label={rule ? `Request details for ${rule.title} by email` : "Request details by email"}>
+        <Mail /> Request details
+      </a>
+    </Button>
+  );
+}
+
 function Fact({ k, children }: { k: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[8.5rem_1fr] gap-3 py-2.5 text-sm">
@@ -135,8 +146,9 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
         <SheetDescription className="mt-2 font-mono text-xs text-subtle">
           {idLabel(rule)} {rule.ruleId} · {rule.file} · {(rule.bytes / 1024).toFixed(1)} KB
         </SheetDescription>
-        {/* One row on phones: short labels, GitHub as an icon button. */}
-        <div className="mt-4 flex items-center gap-2 sm:mt-5">
+        <p className="mt-2 text-sm text-muted">{STATUS_NOTE[rule.status]}</p>
+        {/* Short labels on phones; the row wraps rather than overflow. */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
           <Button asChild size="sm">
             <a href={rule.download} download={rule.file}>
               <Download /> Download<span className="hidden sm:inline"> rule file</span>
@@ -144,11 +156,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
           </Button>
           <CopyButton text={prompt} label="Copy agent prompt" className="max-sm:hidden" />
           <CopyButton text={prompt} label="Copy prompt" className="sm:hidden" />
-          <Button asChild size="sm" variant="ghost">
-            <a href={rule.githubUrl} aria-label="View on GitHub">
-              <span className="hidden sm:inline">View on GitHub</span> <ArrowUpRight />
-            </a>
-          </Button>
+          <RequestDetails rule={rule} />
         </div>
       </div>
 
@@ -179,10 +187,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               <div className="flex gap-3 rounded-lg border border-line-strong p-4 text-sm text-muted">
                 <Puzzle className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
                 <p>
-                  Needs the <span className="text-ink">{rule.plugin.name}</span> MMT-DPI plugin from this run.{" "}
-                  <a className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.plugin.url}>
-                    Plugin source
-                  </a>
+                  Needs the <span className="text-ink">{rule.plugin.name}</span> MMT-DPI plugin from this run. Its source is not on this site: use Request details to ask for it.
                 </p>
               </div>
             )}
@@ -204,11 +209,12 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </Fact>
               {rule.cves.length > 0 && <Fact k="CVE">{rule.cves.join(", ")}</Fact>}
               <Fact k="Skill">{rule.skill ?? "Not named in the run"}</Fact>
-              <Fact k="Run">
-                <a className="underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.run.url}>
-                  {rule.run.title}
-                </a>
-                {rule.run.sub && <span className="text-subtle"> / {rule.run.sub}</span>} <span className="text-subtle">· {rule.run.date}</span>
+              <Fact k="Example run">
+                <span className="font-mono text-[12.5px]">
+                  {rule.run.folder}
+                  {rule.run.sub && `/${rule.run.sub}`}
+                </span>{" "}
+                <span className="text-subtle">· {rule.run.date}</span>
               </Fact>
               <Fact k="Licence">
                 <a className="underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.licence.url}>
@@ -217,37 +223,9 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </Fact>
             </dl>
 
-            {rule.report && rule.report.checks.length > 0 && (
-              <div>
-                <h3 className="font-display text-lg font-semibold">Checks from the run report</h3>
-                <div className="mt-3 overflow-x-auto rounded-lg border border-line">
-                  <table className="w-full min-w-[520px] text-left text-[13px]">
-                    <thead className="bg-panel text-subtle">
-                      <tr>
-                        <th scope="col" className="px-3 py-2 font-medium">Check</th>
-                        <th scope="col" className="px-3 py-2 font-medium">Observed</th>
-                        <th scope="col" className="px-3 py-2 font-medium">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-line">
-                      {rule.report.checks.map((c, i) => (
-                        <tr key={i} className="align-top">
-                          <td className="px-3 py-2 text-ink"><Rich text={c.check} /></td>
-                          <td className="px-3 py-2 text-muted"><Rich text={c.observed} /></td>
-                          <td className={cn("px-3 py-2 font-mono text-xs", /^\**PASS/.test(c.status) ? "text-signal" : /FAIL|MISS|GAP/.test(c.status) ? "text-warn" : "text-muted")}>
-                            <Rich text={c.status} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
             {rule.report && rule.report.limits.length > 0 && (
               <div>
-                <h3 className="font-display text-lg font-semibold">Limits stated in the report</h3>
+                <h3 className="font-display text-lg font-semibold">Known limits</h3>
                 <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
                   {rule.report.limits.map((l, i) => (
                     <li key={i} className="flex gap-2">
@@ -259,30 +237,9 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </div>
             )}
 
-            <div>
-              <h3 className="font-display text-lg font-semibold">Traces</h3>
-              {rule.traces.length === 0 ? (
-                <p className="mt-2 text-sm text-muted">No trace is stored next to this rule.</p>
-              ) : (
-                <ul className="mt-3 divide-y divide-line rounded-lg border border-line">
-                  {rule.traces.map((t) => (
-                    <li key={t.path} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                      <span className="min-w-0 truncate font-mono text-[12.5px] text-ink">{t.name}</span>
-                      <span className="flex shrink-0 items-center gap-3">
-                        <span className={cn("text-xs", t.role === "benign" ? "text-muted" : "text-warn")}>{t.role}</span>
-                        <a href={t.local} download={t.name} className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink" aria-label={`Download ${t.name}`}>
-                          <Download className="size-3.5" /> pcap
-                        </a>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
             {rule.report && rule.report.sources.length > 0 && (
               <div>
-                <h3 className="font-display text-lg font-semibold">Sources</h3>
+                <h3 className="font-display text-lg font-semibold">Sources and advisories</h3>
                 <ul className="mt-3 space-y-1.5 text-sm">
                   {rule.report.sources.map((s) => (
                     <li key={s.url}>
@@ -295,17 +252,12 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </div>
             )}
 
-            {rule.report && (
-              <a href={rule.report.local} className="inline-flex items-center gap-1 text-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-                Read the full run report (report.md) <ArrowUpRight className="size-3.5" />
-              </a>
-            )}
           </TabsContent>
 
           <TabsContent value="rule">
             <div className="overflow-hidden rounded-lg border border-line bg-panel">
               <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-1.5">
-                <span className="truncate font-mono text-xs text-subtle">{rule.repoPath}</span>
+                <span className="truncate font-mono text-xs text-subtle">{rule.file}</span>
                 <div className="flex shrink-0 gap-1">
                   <CopyButton text={rule.text} label="Copy" className="h-7 border-transparent bg-transparent px-2 text-xs" />
                   <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
@@ -356,7 +308,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
 
           <TabsContent value="prompt" className="space-y-4">
             <p className="text-sm leading-relaxed text-muted">
-              Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads the rule, tests it on traces, and stops before any commit.
+              Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
             </p>
             <div className="overflow-hidden rounded-lg border border-signal/30 bg-panel">
               <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2">
@@ -431,8 +383,12 @@ export default function Catalog() {
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 md:pt-20">
           <h1 className="font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-bold leading-none tracking-[-0.04em]">Rule catalog</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
-            Every rule written or converted in an example run of these skills, with the run's status, its test checks and the traces it was replayed on. Download a rule, or copy a prompt that has your agent install and test it.
+            Every rule written or converted in an example run of these skills: what it detects, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
           </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <RequestDetails />
+            <p className="text-sm text-subtle">Test traces, full run reports, logs and provenance are sent on request.</p>
+          </div>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
               { k: "rules", v: RULES.length },
@@ -447,7 +403,7 @@ export default function Catalog() {
             ))}
           </dl>
           <p className="mt-6 max-w-2xl text-sm leading-relaxed text-subtle">
-            COMPLETE means every check passed. PARTIAL means the run delivered a rule but a check could not be proven; the report says which.
+            COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing.
           </p>
         </div>
       </div>
