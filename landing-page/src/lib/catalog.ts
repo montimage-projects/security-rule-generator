@@ -82,7 +82,7 @@ const requestable = (r?: Rule) => [
 export function requestDetailsHref(r?: Rule): string {
   const subject = r ? `SecRulgen: details for rule ${r.ruleId} ${r.title}` : "SecRulgen: details for rule catalog runs";
   const about = r
-    ? [`Rule: ${r.title}`, `ID: ${idLabel(r)} ${r.ruleId}`, `Engine: ${ENGINE_LABEL[r.engine]}`, `Example run: ${r.run.folder}${r.run.sub ? `/${r.run.sub}` : ""}`]
+    ? [`Rule: ${r.title}`, `ID: ${idLabel(r)} ${r.ruleId}`, `Engine: ${ENGINE_LABEL[r.engine]}`, `Run folder: ${r.run.folder}${r.run.sub ? `/${r.run.sub}` : ""}`]
     : ["Rule(s) (title or id): "];
   const body = [
     "Hello Montimage team,",
@@ -128,14 +128,14 @@ export function usageSteps(r: Rule): UsageStep[] {
     const steps: UsageStep[] = [
       {
         title: `Check that ${idLabel(r)} ${r.ruleId} is free in your mmt-security checkout, before you download the rule.`,
-        body: "Example runs use work-clone ids, so this id may already be taken. The commands below use $ID and $RULE, so run them in the same shell.",
-        code: `cd <mmt-security>\nID=${r.ruleId}\n$SKILLS/mmt-rule-generator/scripts/next_rule_id.sh --check $ID`,
+        body: "The catalog's rules use work-clone ids, so this id may already be taken. The commands below use $ID and $RULE, so run them in the same shell. MMT_SEC_REPO points the skill's scripts at this checkout.",
+        code: `cd <mmt-security>\nexport MMT_SEC_REPO="$PWD"\nID=${r.ruleId}\n"$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh --check $ID`,
       },
       { title: "Download the rule into the checkout's rules/ folder.", code: `RULE=rules/${r.file}\ncurl -fsSLo "$RULE" ${siteUrl(r.download)}` },
       {
         title: "Only if the id was taken: renumber and rename the rule.",
-        body: "Use the free id that next_rule_id.sh prints. The file name must start with the new id.",
-        code: `NEW=<free id>\nsed -i.bak "s/property_id=\\"$ID\\"/property_id=\\"$NEW\\"/" "$RULE" && rm "$RULE.bak"\nmv "$RULE" "rules/$NEW.${rest}"\nID=$NEW; RULE="rules/$NEW.${rest}"`,
+        body: "Without arguments next_rule_id.sh prints the next free id (the highest id in rules/*.xml plus 1). The file name must start with the new id.",
+        code: `NEW=$("$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh)\nsed -i.bak "s/property_id=\\"$ID\\"/property_id=\\"$NEW\\"/" "$RULE" && rm "$RULE.bak"\nmv "$RULE" "rules/$NEW.${rest}"\nID=$NEW; RULE="rules/$NEW.${rest}"`,
       },
     ];
     if (r.plugin) {

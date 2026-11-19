@@ -1,17 +1,15 @@
-import { ArrowRight, ArrowUpRight, Boxes, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, ShieldAlert, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, CircleCheck, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, ShieldAlert, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
 import { tree } from "@/lib/site";
 
-const EVIDENCE_PATH = "examples/2026-11-18-snort-to-mmt-httpbrowser-ua/evidence.txt";
-
-// Verbatim lines from the evidence file; the terminal only colours the PASS/RESULT tokens.
-const EVIDENCE = [
-  "PASS mmt-attack    attack.pcap: 4 alert(s) for rule 230 (need >= 4)",
-  "PASS snort-attack attack.pcap: 4 alert(s) for sid 1:42886 (need >= 4)",
-  "PASS equiv     attack: mmt 4 / snort 4 alerts; benign: mmt 0 / snort 0",
-  "RESULT PASS",
+// What every rule goes through before it ships (README, skills/*/SKILL.md). The traces and the
+// test details themselves are experiment detail: the catalog offers them on request.
+const TESTS = [
+  { k: "Attack trace", d: "The rule must raise an alert on traffic that carries the attack." },
+  { k: "Benign trace", d: "The rule must stay silent on normal traffic of the same protocol." },
+  { k: "PARTIAL when unproven", d: "When a skill cannot prove both, it marks the rule PARTIAL and says why." },
 ];
 
 const SCENARIOS = [
@@ -59,33 +57,31 @@ const FAQ = [
   { q: "How is it licensed?", a: "Apache-2.0. Third-party rules in the examples keep their own licence: Emerging Threats Open (BSD) and the Snort 3 Community Ruleset (GPL v2)." },
 ];
 
-function EvidenceTerminal() {
+function TestedPanel() {
   return (
     <figure className="signal-edge overflow-hidden rounded-xl border border-line bg-panel shadow-[0_30px_80px_-40px_rgb(0_255_65/0.25)]">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-        <span className="size-2.5 rounded-full bg-line-strong" />
-        <span className="size-2.5 rounded-full bg-line-strong" />
-        <span className="size-2.5 rounded-full bg-line-strong" />
-        <span className="ml-2 truncate font-mono text-xs text-subtle">verify_conversion.sh · Snort sid 1:42886 → mmt-security rule 230</span>
+        <FileCheck2 className="size-4 text-signal" aria-hidden />
+        <span className="text-xs text-subtle">Before a rule ships</span>
       </div>
-      <pre className="overflow-x-auto px-4 py-4 font-mono text-[12.5px] leading-[1.9] sm:text-[13px]">
-        {EVIDENCE.map((line, i) => {
-          const [head, ...rest] = line.split(" ");
-          const isResult = head === "RESULT";
-          return (
-            <div key={line} className="animate-line" style={{ animationDelay: `${600 + i * 260}ms` }}>
-              <span className={isResult ? "font-semibold text-signal" : "text-signal"}>{head}</span>{" "}
-              <span className={isResult ? "font-semibold text-signal" : "text-ink"}>{rest.join(" ")}</span>
-              {isResult && <span className="ml-1 inline-block h-[1.05em] w-[0.55em] translate-y-[0.15em] bg-signal/80 animate-blink" aria-hidden />}
+      <p className="px-5 pt-5 font-display text-xl font-semibold leading-snug text-ink">Every rule is tested on attack and benign traces before it ships.</p>
+      <ul role="list" className="mt-2 divide-y divide-line px-5">
+        {TESTS.map((t) => (
+          <li key={t.k} className="flex gap-3 py-4">
+            <CircleCheck className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
+            <div>
+              <p className="text-[15px] font-medium text-ink">{t.k}</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted">{t.d}</p>
             </div>
-          );
-        })}
-      </pre>
-      <figcaption className="border-t border-line px-4 py-2.5 text-xs text-subtle">
-        Proof of work, from{" "}
-        <a className="font-mono text-muted underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-signal [overflow-wrap:anywhere]" href={`https://github.com/luongnv89/security-rule-generator/blob/HEAD/${EVIDENCE_PATH}`}>
-          {EVIDENCE_PATH}
-        </a>
+          </li>
+        ))}
+      </ul>
+      <figcaption className="border-t border-line px-5 py-3.5 text-sm leading-relaxed text-muted">
+        The traces and test details are available on request: open a rule in the{" "}
+        <a className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal" href="catalog.html">
+          rule catalog
+        </a>{" "}
+        and choose Request details.
       </figcaption>
     </figure>
   );
@@ -121,7 +117,7 @@ function Hero() {
           </div>
         </div>
         <div className="animate-rise [animation-delay:380ms]">
-          <EvidenceTerminal />
+          <TestedPanel />
         </div>
       </div>
     </div>
@@ -292,7 +288,7 @@ function FinalCta() {
     <section className="relative overflow-hidden border-t border-line">
       <div className="bg-grid pointer-events-none absolute inset-0 rotate-180" aria-hidden />
       <div className="relative mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 md:py-32">
-        <h2 className="font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-balance">Ship rules with the traces that prove them</h2>
+        <h2 className="font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-balance">Ship rules tested on attack and benign traces</h2>
         <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
           Open source under Apache-2.0. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
         </p>

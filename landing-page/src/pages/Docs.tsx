@@ -56,13 +56,13 @@ export default function Docs() {
         <DocSection id="install" title="Install">
           <p><Rich text="You can install the skills with either [`npx skills`](https://www.npmjs.com/package/skills) or `asm`. Both find every skill under `skills/`." /></p>
           <h3 className="pt-2 font-display text-lg font-semibold text-ink">With npx</h3>
-          <CodeBlock code={NPX} title="npx skills" />
+          <CodeBlock code={NPX} title="npx skills" label="Install the skills with npx skills" />
           <h3 className="pt-2 font-display text-lg font-semibold text-ink">With asm</h3>
-          <CodeBlock code={ASM} title="asm" />
+          <CodeBlock code={ASM} title="asm" label="Install the skills with asm" />
           <h3 className="pt-2 font-display text-lg font-semibold text-ink">cyberlab, for lab traffic</h3>
           <p>cyberlab gives every skill its lab traffic.</p>
-          <CodeBlock code="npx skills add montimage-projects/cyberlab --skill cyberlab" title="npx skills" />
-          <CodeBlock code="asm install github:montimage-projects/cyberlab --path skills/cyberlab" title="asm" />
+          <CodeBlock code="npx skills add montimage-projects/cyberlab --skill cyberlab" title="npx skills" label="Install cyberlab with npx skills" />
+          <CodeBlock code="asm install github:montimage-projects/cyberlab --path skills/cyberlab" title="asm" label="Install cyberlab with asm" />
         </DocSection>
 
         <DocSection id="configure" title="Configure">
@@ -78,7 +78,7 @@ export default function Docs() {
           <p>
             <Rich text="Start your agent inside the repository the skill works on (an mmt-security checkout for the `mmt` skills, a rules repo with `rules/`, `tests/` and `labs/` for the Snort and Suricata generators) and type `/<skill-name>`, for example:" />
           </p>
-          <CodeBlock code="/mmt-rule-generator CVE-2021-44228" title="agent prompt" />
+          <CodeBlock code="/mmt-rule-generator CVE-2021-44228" title="agent prompt" label="First-run agent prompt" />
           <p><Rich text="Each skill's `docs/README.md` covers its inputs, outputs and options." /></p>
         </DocSection>
 
@@ -92,7 +92,7 @@ export default function Docs() {
                   </a>{" "}
                   <span className="text-subtle">— run inside <Rich text={c.where} /></span>
                 </p>
-                <CodeBlock code={c.usage} title="usage" />
+                <CodeBlock code={c.usage} title="usage" label={`usage: ${c.name}`} />
               </div>
             ))}
           </div>

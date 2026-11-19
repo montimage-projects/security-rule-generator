@@ -17,7 +17,7 @@ npm run preview   # serve dist/ on http://localhost:4173
 | `index.html`, `catalog.html`, `docs.html`, `changelog.html`, `privacy.html` | One HTML entry per page (multi-page build, no client router), so `dist/` works on any static host |
 | `src/pages/*.tsx` | Page components; the words come from `COPY.md` |
 | `src/components/ui/` | shadcn/ui primitives (button, badge, input, tabs, sheet), themed with the brand kit in `../assets/logo` |
-| `scripts/build-catalog.mjs` | Reads `../examples/*/rules/` and each run's `report.md`, writes `src/generated/catalog.json` and copies each rule file and its licence notice to `public/rules/` for download. Traces, reports, logs and provenance files are not published; the catalog's Request details button asks for them by email. Runs before `dev` and `build`; both outputs are git-ignored |
+| `scripts/build-catalog.mjs` | Reads `../examples/*/rules/` and each run's `report.md`, writes `src/generated/catalog.json` and copies each rule file and its licence notice to `public/rules/` for download. Traces, reports, logs and provenance files are not published; the catalog's Request details button asks for them by email. Comment lines in a rule that point at test evidence (pcaps, `check/pcap/`, `check/lab/`, provenance) are stripped from the published copy; the build checks that the rule logic is unchanged. Runs before `dev` and `build`; both outputs are git-ignored |
 | `src/lib/catalog.ts` | Catalog types, search text, the per-engine "Use it" steps, the agent prompt and the Request details email |
 | `src/entry-server.tsx`, `scripts/prerender.mjs` | Render each page to HTML at build time; the client hydrates it |
 | `COPY.md` | The site copy, with `[proof needed — …]` markers for facts nobody has supplied yet |

@@ -137,7 +137,8 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
   const lines = rule.text.replace(/\n$/, "").split("\n");
 
   return (
-    <div className="flex h-full flex-col">
+    // Small or short screens: the whole panel scrolls, so a long title cannot squeeze the tab content.
+    <div className="flex h-full flex-col max-sm:overflow-y-auto [@media(max-height:560px)]:overflow-y-auto">
       <div className="border-b border-line px-5 pb-4 pt-5 pr-14 sm:px-8 sm:pb-5 sm:pt-6">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="solid">{ENGINE_LABEL[rule.engine]}</Badge>
@@ -162,7 +163,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
+      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col max-sm:flex-none [@media(max-height:560px)]:flex-none">
         <TabsList className="px-3 sm:px-6">
           <TabsTrigger value="overview">
             <Info /> Overview
@@ -178,7 +179,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
           </TabsTrigger>
         </TabsList>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 sm:px-8">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 sm:px-8 max-sm:flex-none max-sm:overflow-visible [@media(max-height:560px)]:flex-none [@media(max-height:560px)]:overflow-visible">
           <TabsContent value="overview" className="space-y-8">
             {rule.report?.summary && (
               <p className="text-[15.5px] leading-relaxed text-ink/90">
@@ -211,13 +212,6 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </Fact>
               {rule.cves.length > 0 && <Fact k="CVE">{rule.cves.join(", ")}</Fact>}
               <Fact k="Skill">{rule.skill ?? "Not named in the run"}</Fact>
-              <Fact k="Example run">
-                <span className="font-mono text-[12.5px]">
-                  {rule.run.folder}
-                  {rule.run.sub && `/${rule.run.sub}`}
-                </span>{" "}
-                <span className="text-subtle">· {rule.run.date}</span>
-              </Fact>
               <Fact k="Licence">
                 <a className="underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.licence.url}>
                   {rule.licence.name}
@@ -284,7 +278,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
                   </Button>
                 </div>
               </div>
-              <pre tabIndex={0} role="region" aria-label={`${rule.file} source`} className="max-h-[60vh] overflow-auto py-3 font-mono text-[12.5px] leading-relaxed">
+              <pre tabIndex={0} role="region" aria-label={`${rule.file} source`} className="max-h-[60vh] overflow-auto py-3 focus-visible:outline-offset-[-2px] font-mono text-[12.5px] leading-relaxed">
                 <code className="grid grid-cols-[auto_1fr]">
                   {lines.map((l, i) => (
                     <React.Fragment key={i}>
@@ -316,7 +310,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
                   <div className="min-w-0 space-y-2.5">
                     <p className="text-[15px] font-medium text-ink">{s.title}</p>
                     {s.body && <p className="text-sm leading-relaxed text-muted">{s.body}</p>}
-                    {s.code && <CodeBlock code={s.code} />}
+                    {s.code && <CodeBlock code={s.code} label={s.title} />}
                   </div>
                 </li>
               ))}
@@ -334,7 +328,7 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
                 </span>
                 <CopyButton text={prompt} label="Copy prompt" />
               </div>
-              <pre tabIndex={0} role="region" aria-label="Agent prompt" className="max-h-[55vh] overflow-auto whitespace-pre-wrap px-4 py-4 font-mono text-[12.5px] leading-relaxed text-ink/90 [overflow-wrap:anywhere]">{prompt}</pre>
+              <pre tabIndex={0} role="region" aria-label="Prompt text" className="max-h-[55vh] overflow-auto focus-visible:outline-offset-[-2px] whitespace-pre-wrap px-4 py-4 font-mono text-[12.5px] leading-relaxed text-ink/90 [overflow-wrap:anywhere]">{prompt}</pre>
             </div>
           </TabsContent>
         </div>

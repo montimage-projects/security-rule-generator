@@ -133,8 +133,9 @@ const SCRUB = [
   [/That branch was kept per the user's design; the decoded/g, "The decoded"],
   [/; see the DPI request/g, ""],
   [/ \(no trace was generated for these\)/g, ""],
-  // A parenthetical holding only a run test id (V7, A9, FP-1, Q5) and/or an observed count.
-  [/\s*\((?:probe )?(?:[AV]\d+[a-z]?|FP-\d+|Q\d+)(?:[,:;][^)]*)?\)/g, ""],
+  // A run test id (V7, A9, FP-1, Q5) in a parenthetical goes with a trailing alert count; other
+  // text in the parenthetical stays: "(A21, no DOCTYPE)" -> "(no DOCTYPE)", "(A19, observed 0 alerts)" -> "".
+  [/\s*\((?:probe )?(?:[AV]\d+[a-z]?|FP-\d+|Q\d+)(?:[,:;]\s*([^)]*))?\)/g, (_, rest) => (!rest || /^(observed )?\d+ alerts?$/.test(rest.trim()) ? "" : ` (${rest.trim()})`)],
   [/\s*\(count \d+\)/g, ""],
   [/ of A\d+\b/g, ""],
   // Lab-only clauses: they report the test set-up, not the rule.
@@ -143,6 +144,19 @@ const SCRUB = [
   [/ ?The lab's requests were each sent in one segment, so this divergence was not exercised\./g, ""],
   [/ \(not seen on this server\)/g, ""],
   [/The lab's \d+ attempts take about \d+ s; a slow/g, "A slow"],
+  // Summaries: how the run was done and what its checks printed. A sentence only about the run goes
+  // whole; in a sentence that also says what the rule detects, only the run clause goes.
+  [/, accepted by the user\)/g, ")"],
+  [/ and every attack pcap is crafted\./g, "."],
+  [/ ?Every attack pcap is crafted\./g, ""],
+  [/, built with plugin_generator's dev branch \([^)]*\)\./g, "."],
+  [/, last run under valgrind; no regression\./g, "."],
+  [/ ?On the lab capture it raised [^.]*\./g, ""],
+  [/ ?It raised 0 alerts on four benign HTTP pcaps\./g, ""],
+  [/, so the rule relies on an accepted payload-scan WORKAROUND, and the evidence comes from a mock OCI server, not real BroadWorks\./g, ", so the rule relies on a payload-scan workaround."],
+  [/On the same cyberlab lab capture, the original/g, "The original"],
+  [/On cyberlab lab captures of a real ProFTPD server, it raises/g, "It raises"],
+  [/ \(`(?:verify_conversion|test_rule)\.sh` → `RESULT PASS`\)/g, ""],
 ];
 const tidy = (t) => t.replace(/\(\s*\)/g, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;:])/g, "$1").replace(/;\./g, ".").trim();
 const scrub = (t) => tidy(SCRUB.reduce((acc, [re, to]) => acc.replace(re, to), t));
@@ -169,7 +183,7 @@ function detectionLimits(folder, limits, reportText) {
 
 // ---- leak guard: run-log and process strings that must never reach the site. One list; the
 // build throws if catalog.json matches any of them. A 64-hex sha256 does not match the 17-hex id.
-const LEAKS = [/req_[0-9A-Za-z]{10,}/, /\b[a-f0-9]{17}\b/, /subagent/i, /\badvisor\b/i, /safeguard/i, /pre-existing repo state/i, /compose project/i, /\(([AV]\d+|FP-\d+|Q\d+)[^)]*\)/, /questions\.md/];
+const LEAKS = [/req_[0-9A-Za-z]{10,}/, /\b[a-f0-9]{17}\b/, /subagent/i, /\badvisor\b/i, /safeguard/i, /pre-existing repo state/i, /compose project/i, /\(([AV]\d+|FP-\d+|Q\d+)[^)]*\)/, /questions\.md/, /check\/pcap\//, /check\/lab\//, /verify_conversion/];
 function guardLeaks(json) {
   const found = LEAKS.map((re) => json.match(re)?.[0] && `${re} -> "${json.match(re)[0]}"`).filter(Boolean);
   if (found.length) throw new Error(`build-catalog: catalog.json would publish run detail:\n  ${found.join("\n  ")}`);
@@ -260,6 +274,62 @@ function publish(abs) {
   return `rules/${sitePath}`;
 }
 
+// ---- published rule files: comment lines that point at the run's test evidence (pcaps, check/pcap/,
+// check/lab/, verify_conversion, evidence, provenance, lab or trace generation) are stripped from the
+// copy in public/rules and from the text the Rule file tab shows. Rule logic is never touched, and
+// the repo copy in examples/ stays as it is.
+const EVIDENCE_LINE = /\.pcap\b|check\/pcap\/|check\/lab\/|verify_conversion|\bevidence\b|provenance|gen_pcaps|\blab capture\b|\btrace\b/i;
+const XML_COMMENT = /<!--[\s\S]*?-->/g;
+function stripEvidence(text, isXml) {
+  const lines = text.split("\n");
+  const out = [];
+  const removed = [];
+  if (!isXml) {
+    for (const l of lines) (/^\s*#/.test(l) && EVIDENCE_LINE.test(l) ? removed : out).push(l);
+  } else {
+    // Inside an XML comment, an entry is a line plus the lines that continue its sentence (they start
+    // in lower case or with a backtick). An entry with an evidence line goes whole; the comment's
+    // opening line is never removed, and a removed line that closes the comment leaves its "-->".
+    let inComment = false;
+    let dropping = false;
+    for (const l of lines) {
+      const opens = !inComment && l.includes("<!--");
+      if (opens) inComment = true;
+      if (!inComment || opens) {
+        out.push(l);
+        dropping = false;
+      } else {
+        const t = l.trim();
+        const continues = t !== "" && /^[a-z`]/.test(t);
+        if (!continues) dropping = EVIDENCE_LINE.test(l);
+        if (dropping && t !== "" && t !== "-->") {
+          removed.push(l);
+          if (l.includes("-->")) out.push(l.match(/^\s*/)[0] + "-->");
+        } else out.push(l);
+        if (t === "") dropping = false;
+      }
+      if (inComment && l.includes("-->")) {
+        inComment = false;
+        dropping = false;
+      }
+    }
+  }
+  const stripped = out.join("\n");
+  // The rule logic must be byte-identical, and the XML comments must still be balanced.
+  const logic = (t) => (isXml ? t.replace(XML_COMMENT, "") : t.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n"));
+  if (logic(stripped) !== logic(text)) throw new Error("build-catalog: stripping evidence comments changed rule logic");
+  if (isXml) {
+    const opens = (stripped.match(/<!--/g) || []).length;
+    const closes = (stripped.match(/-->/g) || []).length;
+    const inner = [...stripped.matchAll(XML_COMMENT)].map((m) => m[0].slice(4, -3));
+    if (opens !== closes || inner.some((c) => c.includes("--") || c.includes("<!--"))) throw new Error("build-catalog: stripped XML comments are not well-formed");
+    const tags = (t) => t.replace(XML_COMMENT, "").replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "").match(/<\/?[A-Za-z_][^>]*>/g)?.join("") ?? "";
+    if (tags(stripped) !== tags(text)) throw new Error("build-catalog: stripped XML changed the tag sequence");
+  }
+  return { text: stripped, removed };
+}
+const strippedLog = {};
+
 // ---- licence: a NOTICE.md + LICENSE-*.txt in the rules dir marks third-party rules and their derivatives
 function licenceOf(rulesDir) {
   const lic = fs.readdirSync(rulesDir).find((f) => /^LICENSE-.*\.txt$/.test(f));
@@ -315,12 +385,16 @@ function main() {
 
       for (const file of files) {
         const abs = path.join(rulesDir, file);
-        const text = read(abs);
+        const original = read(abs);
+        const { text, removed } = stripEvidence(original, file.endsWith(".xml"));
+        if (removed.length) strippedLog[rel(abs)] = removed.map((l) => l.trim());
         const engine = engineOf(file, skill);
         const parsed = engine === "mmt-security" ? parseMmt(text) : parseSig(text);
         const role = converter ? (engine === "mmt-security" ? "converted" : "source") : "generated";
-        const download = publish(abs);
-        const sitePath = download.replace(/^rules\//, "");
+        const sitePath = rel(abs).replace(/^examples\//, "");
+        fs.mkdirSync(path.dirname(path.join(outFiles, sitePath)), { recursive: true });
+        fs.writeFileSync(path.join(outFiles, sitePath), text);
+        const download = `rules/${sitePath}`;
         for (const lf of licence.files) fs.copyFileSync(path.join(rulesDir, lf), path.join(path.dirname(path.join(outFiles, sitePath)), lf));
 
         const cves = [...new Set([...(text + (report?.title || "")).matchAll(/CVE-\d{4}-\d{4,}/g)].map((m) => m[0]))];
@@ -362,6 +436,7 @@ function main() {
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, json);
   for (const d of new Set(droppedLog)) console.log(d);
+  for (const [f, ls] of Object.entries(strippedLog)) for (const l of ls) console.log(`  stripped comment ${f}: ${l.slice(0, 110)}`);
   console.log(`catalog: ${rules.length} rules from ${new Set(rules.map((r) => r.run.folder)).size} runs -> ${path.relative(site, outJson)}`);
   for (const r of rules) console.log(`  ${r.status.padEnd(8)} ${r.engine.padEnd(12)} ${String(r.ruleId).padEnd(8)} ${r.role.padEnd(9)} ${r.skill || "-"}  examples/${r.download.replace(/^rules\//, "")}`);
 }

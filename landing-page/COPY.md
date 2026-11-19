@@ -20,11 +20,11 @@ Secondary CTA: "Browse the rule catalog"
 
 Trust Bar:
   33/36 graded checks passed in eval iteration 5 (mmt-rule-generator v1.4, fresh unattended agent per eval)
-  Proof of work, from examples/2026-11-18-snort-to-mmt-httpbrowser-ua/evidence.txt:
-    PASS mmt-attack    attack.pcap: 4 alert(s) for rule 230 (need >= 4)
-    PASS snort-attack attack.pcap: 4 alert(s) for sid 1:42886 (need >= 4)
-    PASS equiv     attack: mmt 4 / snort 4 alerts; benign: mmt 0 / snort 0
-    RESULT PASS
+  Hero panel, "Before a rule ships": Every rule is tested on attack and benign traces before it ships.
+    Attack trace: The rule must raise an alert on traffic that carries the attack.
+    Benign trace: The rule must stay silent on normal traffic of the same protocol.
+    PARTIAL when unproven: When a skill cannot prove both, it marks the rule PARTIAL and says why.
+    Caption: The traces and test details are available on request: open a rule in the rule catalog and choose Request details.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 PROBLEM
@@ -124,7 +124,7 @@ A: Apache-2.0. Third-party rules in the examples keep their own licence: Emergin
 FINAL CTA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Headline: Ship rules with the traces that prove them
+Headline: Ship rules tested on attack and benign traces
 Risk reversal: Open source under Apache-2.0. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
 Button: "Install the five skills"
 Secondary: "Browse the rule catalog"
@@ -152,7 +152,6 @@ A/B Test Ideas:
 • Trust bar: the 33/36 eval number vs the Snort/MMT "4 = 4, 0 = 0" parity line
 
 Conversion Tips:
-• Link each catalog card from the hero terminal so the rule is one click from the proof line.
 • When the eval prompts of the four 1.0.0 skills have run, add their numbers next to the mmt-rule-generator table.
 ```
 
