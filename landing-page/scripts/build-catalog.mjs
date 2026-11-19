@@ -181,6 +181,58 @@ function detectionLimits(folder, limits, reportText) {
   return kept;
 }
 
+// ---- Known limits, grouped for reading. Each kept limit (after SCRUB) is classified by its label
+// into a fixed set of groups, the group label is taken off the text, and an item's own lead phrase
+// ("HTTPS", "Per packet vs stream") is kept as `lead`. Wording is otherwise unchanged. A list of
+// misses or false positives in one sentence ("A; B; C") becomes one item per part only when every
+// part is a single clause; otherwise it stays whole. The build asserts no limit text is lost.
+const LIMIT_GROUPS = ["Assumptions", "Workarounds", "Known misses", "False positives", "Scope and deployment"];
+// [label pattern, group, keep the label as the item's lead?, mark the item "not tested"?]
+const LIMIT_LABELS = [
+  [/^(assumption|assumed)$/i, "Assumptions", false],
+  [/^workaround$/i, "Workarounds", false],
+  [/^(known misses|missed)$/i, "Known misses", false],
+  [/^expected misses \(not tested\)$/i, "Known misses", false, true],
+  [/^(expected false positives?|known false positives?|possible fps)$/i, "False positives", false],
+  [/^intentional alert$/i, "False positives", true],
+];
+function groupLimits(limits, where) {
+  const groups = Object.fromEntries(LIMIT_GROUPS.map((g) => [g, []]));
+  let parts = 0;
+  limits.forEach((l) => {
+    // A leading bold label ("**HTTPS:** …", "**Per packet vs stream.** …") or a plain list label ("Missed: …").
+    const m = l.match(/^\*\*([^*]+?)\*\*\s*/) || l.match(/^(ASSUMED|Missed|Possible FPs):\s+/);
+    const label = m ? m[1].replace(/[:.]\s*$/, "").trim() : null;
+    let text = m ? l.slice(m[0].length) : l;
+    const hit = label && LIMIT_LABELS.find(([re]) => re.test(label));
+    const group = hit ? hit[1] : "Scope and deployment";
+    let lead = hit ? (hit[2] ? label : undefined) : label ?? undefined;
+    const notTested = hit?.[3] || undefined;
+    // Under a group label, a short sub-label ("TLS: …", "SOAP decoder: …") becomes the item's lead.
+    if (hit && !lead) {
+      const sub = text.match(/^([A-Z][A-Za-z0-9 -]{1,30}):\s+/);
+      if (sub) { lead = sub[1]; text = text.slice(sub[0].length); }
+    }
+    let pieces = [text];
+    if (group === "Known misses" || group === "False positives") {
+      const split = text.replace(/\.$/, "").split("; ");
+      const oneClause = (p) => p.length >= 12 && !/\.\s/.test(p) && (p.match(/`/g) || []).length % 2 === 0;
+      if (split.length > 1 && split.every(oneClause)) pieces = split;
+    }
+    for (const t of pieces) groups[group].push({ ...(lead && { lead }), text: t, ...(notTested && { notTested }) });
+    parts += pieces.length;
+    // No text lost: the pieces rebuild the limit, with its label.
+    const rebuilt = pieces.length > 1 ? pieces.join("; ") + (text.endsWith(".") ? "." : "") : pieces[0];
+    if (rebuilt !== text) throw new Error(`build-catalog: regrouping changed a limit of ${where}: ${l}`);
+  });
+  const out = LIMIT_GROUPS.filter((g) => groups[g].length).map((label) => ({ label, items: groups[label] }));
+  const items = out.reduce((n, g) => n + g.items.length, 0);
+  if (items !== parts) throw new Error(`build-catalog: ${where}: ${items} grouped items for ${parts} limit parts`);
+  limitCounts.push(`  limits ${where}: ${limits.length} kept -> ${items} grouped items in ${out.length} groups`);
+  return out;
+}
+const limitCounts = [];
+
 // ---- trace guard: the site never serves a capture. The build throws if public/rules holds a
 // .pcap/.pcapng/.cap file, or if a catalog value that is a path or URL (no spaces, so prose such
 // as "0 alerts on 5 benign pcaps" is fine) points at one. scripts/check-dist.mjs checks the bundle.
@@ -428,7 +480,7 @@ function main() {
           skill,
           run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date },
           status: report?.status || "UNKNOWN",
-          report: report && { summary: scrub(report.summary), limits: detectionLimits(folderKey, report.limits, read(path.join(dir, "report.md"))) },
+          report: report && { summary: scrub(report.summary), limitGroups: groupLimits(detectionLimits(folderKey, report.limits, read(path.join(dir, "report.md"))), rel(abs)) },
           ...referencesFor(folderKey, report?.sources ?? []),
           licence: { name: licence.name, url: licence.url },
           text,
@@ -453,6 +505,7 @@ function main() {
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, json);
   for (const d of new Set(droppedLog)) console.log(d);
+  for (const c of limitCounts) console.log(c);
   for (const [f, ls] of Object.entries(strippedLog)) for (const l of ls) console.log(`  stripped comment ${f}: ${l.slice(0, 110)}`);
   console.log(`catalog: ${rules.length} rules from ${new Set(rules.map((r) => r.run.folder)).size} runs -> ${path.relative(site, outJson)}`);
   for (const r of rules) console.log(`  ${r.status.padEnd(8)} ${r.engine.padEnd(12)} ${String(r.ruleId).padEnd(8)} ${r.role.padEnd(9)} ${r.skill || "-"}  examples/${r.download.replace(/^rules\//, "")}`);

@@ -110,6 +110,10 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
   );
 }
 
+// A limit whose group label was taken off starts mid-sentence ("the rule matches POST only"):
+// capitalise a leading lower-case letter for display. Code spans (`track by_dst`) are left as they are.
+const sentenceCase = (t: string) => (/^[a-z]/.test(t) ? t[0].toUpperCase() + t.slice(1) : t);
+
 const REF_GROUPS: { label: string; types: RefType[] }[] = [
   { label: "Advisories & alerts", types: ["advisory", "cve", "cert", "kev"] },
   { label: "Research & news", types: ["research", "news"] },
@@ -226,17 +230,34 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </Fact>
             </dl>
 
-            {rule.report && rule.report.limits.length > 0 && (
+            {rule.report && rule.report.limitGroups.length > 0 && (
               <div>
                 <h3 className="font-display text-lg font-semibold">Known limits</h3>
-                <ul role="list" className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
-                  {rule.report.limits.map((l, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="mt-2 size-1 shrink-0 rounded-full bg-warn" aria-hidden />
-                      <span><Rich text={l} /></span>
-                    </li>
-                  ))}
-                </ul>
+                {/* One labelled list per kind of limit, styled like the Evidence & references groups.
+                    The lead sits on its own line so items stay readable at 375px. */}
+                {rule.report.limitGroups.map((g) => (
+                  <div key={g.label} className="mt-6 first-of-type:mt-4">
+                    <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-subtle">{g.label}</h4>
+                    <ul role="list" className="mt-3 space-y-4">
+                      {g.items.map((x, i) => (
+                        <li key={i} className="flex gap-3">
+                          <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-warn" aria-hidden />
+                          <div className="min-w-0 text-sm leading-relaxed text-muted">
+                            {(x.lead || x.notTested) && (
+                              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                {x.lead && <strong className="font-semibold text-ink">{x.lead}</strong>}
+                                {x.notTested && <Badge>Not tested</Badge>}
+                              </p>
+                            )}
+                            <p className="[overflow-wrap:anywhere]">
+                              <Rich text={sentenceCase(x.text)} />
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
 

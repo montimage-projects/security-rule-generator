@@ -8,6 +8,9 @@ export type RefType = "advisory" | "cve" | "cert" | "kev" | "research" | "news" 
 /** A public reference about the attack a rule detects (data/attack-references.json), or a Source from the run report. */
 export interface Reference { title: string; publisher: string | null; type: RefType; date: string | null; url: string; why: string | null }
 
+/** Known limits grouped by type (scripts/build-catalog.mjs, groupLimits). `lead` is the item's own short term. */
+export interface LimitGroup { label: string; items: { lead?: string; text: string; notTested?: boolean }[] }
+
 export interface Rule {
   slug: string;
   file: string;
@@ -23,7 +26,7 @@ export interface Rule {
   skill: string | null;
   run: { folder: string; sub: string | null; date: string };
   status: Status;
-  report: { summary: string; limits: string[] } | null;
+  report: { summary: string; limitGroups: LimitGroup[] } | null;
   references: Reference[];
   referencesNote: string;
   licence: { name: string; url: string };
