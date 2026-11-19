@@ -1,4 +1,4 @@
-"""OCI-P / OCI-over-SOAP client for the rule-231 lab (CVE-2026-20320 XXE request variants).
+"""OCI-P / OCI-over-SOAP client for the rule-232 lab (CVE-2026-20320 XXE request variants).
 
 Usage: client.py <host> <attack|benign|probe>          standard library only
 

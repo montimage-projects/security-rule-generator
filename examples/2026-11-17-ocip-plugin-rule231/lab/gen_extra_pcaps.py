@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extra synthetic (crafted) pcaps for rule 231 with the ocip plugin: variants beyond gen_pcaps.py's V1-V7.
+"""Extra synthetic (crafted) pcaps for rule 232 with the ocip plugin: variants beyond gen_pcaps.py's V1-V7.
 Reuses gen_pcaps.py's builders (same addresses, framing and server reply). Usage: python3 gen_extra_pcaps.py <gen_pcaps.py dir> [outdir]
 """
 import importlib.util, os, sys

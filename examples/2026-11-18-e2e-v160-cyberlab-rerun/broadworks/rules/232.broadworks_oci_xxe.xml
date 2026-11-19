@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <beginning>
-<!-- Property 231: CVE-2026-20320 - unauthenticated (out-of-band blind) XXE, CWE-611, in the Open Client
+<!-- Property 232: CVE-2026-20320 - unauthenticated (out-of-band blind) XXE, CWE-611, in the Open Client
      Interface (OCI) XML parser of Cisco BroadWorks AS/PS/XSP/ADP < RI.2026.07; initial access of
      "Operation Snowball" (Malbear Labs, 2026-11-08); CISA KEV 2026-11-10.
      Sources: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt
               https://www.cve.org/CVERecord?id=CVE-2026-20320
               BroadWorks AS Provisioning Interface Spec R21.0 (OCI-P framing, SOAP processOCIMessage/processMessage)
-     Evidence pcap: check/pcap/231.broadworks_oci_xxe.pcap (cyberlab lab capture, mock OCI server, one TCP
-     connection per variant; lab in check/lab/231.broadworks_oci_xxe/); benign trace: the lab's
+     Evidence pcap: check/pcap/232.broadworks_oci_xxe.pcap (cyberlab lab capture, mock OCI server, one TCP
+     connection per variant; lab in check/lab/232.broadworks_oci_xxe/); benign trace: the lab's
      `benign` mode (normal OCI-P login/provisioning and SOAP traffic, 0 alerts).
 
      OCI-P is schema-based and never carries a DTD (spec R21 section 3; ASSUMED for all deployments), so the
@@ -21,13 +21,13 @@
           "processMessage" and, after it, either the literal bytes "!DOCTYPE" or, once one level of XML
           escaping is undone (&lt; &gt; &amp; &quot; &apos; &#N; &#xH; outside CDATA, CDATA markers dropped),
           the text "<!DOCTYPE".
-     Limits (MMT-DPI WORKAROUND, docs/dpi-requests/231.broadworks_oci_xxe.md): per-packet scan, so a
+     Limits (MMT-DPI WORKAROUND, docs/dpi-requests/232.broadworks_oci_xxe.md): per-packet scan, so a
      "<!DOCTYPE" split across TCP segments is missed (tcp.tcp_session_payload_up is not extracted);
      TLS (2209, HTTPS), gzip/UTF-16 SOAP envelopes and OCI-P on unlisted ports are not seen; the
      SOAP decoder reads a reference only up to 11 bytes before its ';' (e.g. &#x0000000021; is not decoded). Branch B also
      alerts on a benign SOAP OCI value that contains the text "<!DOCTYPE" (wire: &amp;lt;!DOCTYPE).
 -->
-<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="231" type_property="ATTACK"
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="232" type_property="ATTACK"
     description="CVE-2026-20320 Cisco BroadWorks OCI XXE attempt: a client OCI message (OCI-P on the OCI port, or OCI over SOAP processOCIMessage/processMessage) carries a DOCTYPE declaration (external entity / DTD)">
     <event value="COMPUTE" event_id="1"
         description="Client TCP payload to the OCI-P port with a DOCTYPE (ASCII, UTF-16, UCS-4 or EBCDIC), or a SOAP processOCIMessage/processMessage request whose OCI argument holds a DOCTYPE (literal or XML-escaped)"
@@ -59,7 +59,7 @@ void on_load(){
 		bw_oci_ports[0] = 2208;
 		bw_oci_nports = 1;
 	}
-	mmt_info("Rule 231: MMT_SEC_BROADWORKS_OCI_PORTS=%s, %d OCI-P port(s), first %u",
+	mmt_info("Rule 232: MMT_SEC_BROADWORKS_OCI_PORTS=%s, %d OCI-P port(s), first %u",
 		env == NULL ? "(unset, default 2208)" : env, bw_oci_nports, (unsigned) bw_oci_ports[0] );
 }
 

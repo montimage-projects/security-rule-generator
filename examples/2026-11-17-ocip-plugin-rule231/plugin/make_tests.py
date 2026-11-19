@@ -86,7 +86,7 @@ def strval(msg, needle, name, src, typ="MMT_STRING_DATA", limit=63):
 
 
 def write_packet(stem, summary, msg, attrs, bytes_source, note=None):
-    y = ("# Packet test of the ocip plugin (mmt-security rule 231), written from the OCI-P wire format,\n"
+    y = ("# Packet test of the ocip plugin (mmt-security rule 232), written from the OCI-P wire format,\n"
          "# not from the plugin's output. Format and rules: tests/corpus/README.md\n"
          "schema: 1\n"
          "id: %s\nmodel: \"ocip\"\nsummary: %s\n"
@@ -243,7 +243,7 @@ def step(frm, data, expect=None, retransmit=False, lost=0, text=None):
 
 
 def write_session(stem, summary, steps, source):
-    y = ("# Session test of the ocip plugin (mmt-security rule 231), written from the OCI-P wire format:\n"
+    y = ("# Session test of the ocip plugin (mmt-security rule 232), written from the OCI-P wire format:\n"
          "# its packets run in order, one TCP connection. Format and rules: tests/corpus/README.md, Session files\n"
          "schema: 1\nid: %s\nmodel: \"ocip\"\nsummary: %s\nsource: %s\n"
          "session:\n  through: \"tcp:dport=2208,sport=42003\"\n  protocol: \"OCIP\"\n  proto_id: 960\n  attributes:\n"
@@ -329,7 +329,7 @@ write_session("session-long-split-doctype", "50 benign packets (past mmt-dpi's 4
               "gen_pcaps.py benign UserGet exchange x25, then attack_v7_split's two client segments")
 
 srv_dtd = HEAD + b'<!DOCTYPE BroadsoftDocument SYSTEM "oci.dtd">' + AUTH_RESP[len(HEAD):]
-write_session("session-server-doctype", "A server reply with a DOCTYPE: has_dtd 1, is_request 0 (rule 231 ignores it)", [
+write_session("session-server-doctype", "A server reply with a DOCTYPE: has_dtd 1, is_request 0 (rule 232 ignores it)", [
     step("client", oci(AUTH), ok(b"AuthenticationRequest", 1)),
     step("server", srv_dtd, [("has_dtd", 1), ("dtd", b'<!DOCTYPE BroadsoftDocument SYSTEM "oci.dtd">'),
                              ("session_id", b"a1b2c3d4e5f6"), ("command_type", b"AuthenticationResponse"),

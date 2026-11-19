@@ -1,6 +1,6 @@
 # Brief — CVE-2026-20320 (Cisco BroadWorks OCI XXE, "Operation Snowball")
 
-ID: 231
+ID: 232
 Short name: broadworks_oci_xxe
 PR: no
 Issue: no

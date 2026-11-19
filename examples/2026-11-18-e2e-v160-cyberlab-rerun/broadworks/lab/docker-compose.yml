@@ -1,7 +1,7 @@
 # summary: CVE-2026-20320 BroadWorks OCI XXE request variants vs normal OCI-P/SOAP traffic; mock OCI server (python stdlib)
 # Run: cyberlab run <lab> attack ; cyberlab run <lab> benign ; cyberlab run <lab> probe
 # The victim is a mock: it never parses XML or resolves entities, it only answers like an OCI server.
-name: cyberlab-231-broadworks-oci-xxe
+name: cyberlab-232-broadworks-oci-xxe
 networks:
   lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
     driver: bridge

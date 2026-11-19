@@ -34,9 +34,9 @@ cp check/expect/<id>.<short_name>.csv       <mmt-security>/check/expect/
 | Date | Run | Result | Rule |
 |---|---|---|---|
 | 2026-11-16 | [Danfoss StoreView XML auth bypass](2026-11-16-danfoss-storeview-auth-bypass/) | COMPLETE | 230 |
-| 2026-11-17 | [Cisco BroadWorks OCI-P XXE (CVE-2026-20320, Operation Snowball)](2026-11-17-broadworks-oci-xxe/) | PARTIAL | 231 |
-| 2026-11-17 | [Rule 231 on an OCI-P MMT-DPI plugin (mmt-plugin, catches the split-segment DOCTYPE)](2026-11-17-ocip-plugin-rule231/) | COMPLETE | 231 |
-| 2026-11-18 | [E2E rerun of 230 + 231 with skill v1.6.0 (cyberlab)](2026-11-18-e2e-v160-cyberlab-rerun/) — comparison | PARTIAL / PARTIAL | 230, 231 |
+| 2026-11-17 | [Cisco BroadWorks OCI-P XXE (CVE-2026-20320, Operation Snowball)](2026-11-17-broadworks-oci-xxe/) | PARTIAL | 232 |
+| 2026-11-17 | [Rule 232 on an OCI-P MMT-DPI plugin (mmt-plugin, catches the split-segment DOCTYPE)](2026-11-17-ocip-plugin-rule231/) | COMPLETE | 232 |
+| 2026-11-18 | [E2E rerun of 230 + 232 with skill v1.6.0 (cyberlab)](2026-11-18-e2e-v160-cyberlab-rerun/) — comparison | PARTIAL / PARTIAL | 230, 232 |
 | 2026-11-18 | [Suricata: FTP brute force, 5 failed logins in 60 s](2026-11-18-suricata-ftp-bruteforce/) — `suricata-rule-generator` | COMPLETE | Suricata sid 1000001 |
 | 2026-11-18 | [Suricata → mmt-security: ET Open sid 2010954, crimscanner User-Agent](2026-11-18-suricata-to-mmt-et-crimscanner-ua/) — `suricata-to-mmt-rule` | COMPLETE | 230 (work clone id) |
 | 2026-11-18 | [Snort → mmt-security: community sid 1:42886, HttpBrowser User-Agent](2026-11-18-snort-to-mmt-httpbrowser-ua/) — `snort-to-mmt-rule` | COMPLETE | 230 (work clone id) |

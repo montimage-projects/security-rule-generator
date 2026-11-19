@@ -1,4 +1,4 @@
-# Rule 231 — CVE-2026-20320 Cisco BroadWorks OCI XXE (initial access, "Operation Snowball"): PARTIAL — `rules/231.broadworks_oci_xxe.xml`
+# Rule 232 — CVE-2026-20320 Cisco BroadWorks OCI XXE (initial access, "Operation Snowball"): PARTIAL — `rules/232.broadworks_oci_xxe.xml`
 
 Detects an unauthenticated XXE request to Cisco BroadWorks OCI: a client OCI-P message on TCP 2208 (port list overridable) carrying a `<!DOCTYPE` (ASCII, UTF-16, UCS-4 or EBCDIC), or an OCI-over-SOAP `processOCIMessage`/`processMessage` request whose OCI argument holds a DOCTYPE. On the lab capture it raised 21 alerts, one for each of 21 attack variants, and 0 on normal OCI-P/SOAP traffic and 5 repo HTTP pcaps. Status is PARTIAL because MMT-DPI has no OCI-P dissector, so the rule relies on an accepted payload-scan WORKAROUND, and the evidence comes from a mock OCI server, not real BroadWorks.
 
@@ -15,10 +15,10 @@ The rule (`THEN`, delay 0, single packet) has two events:
 | Check | Command / evidence | Observed | Status |
 |---|---|---|---|
 | DPI declared | `dpi_lookup.py check tcp.p_payload tcp.payload_len tcp.dest_port tcp.tcp_session_payload_up ip.src ip.dst`; `search ocip/soap/xml` | 6/6 found; no OCI-P/SOAP/XML protocol (0 hits) | PASS (WORKAROUND) |
-| DPI extracted | `probe_attrs.sh check/lab/231.broadworks_oci_xxe/out/{attack,benign,probe}.pcap …` | `tcp.p_payload` 50/37/18 packets = tshark `tcp.len>0` 50/37/18; `tcp.tcp_session_payload_up` **0** (also 0 on `check/pcap/http_1flow_p30.pcap`) | PASS (p_payload) / GAP (reassembly) |
-| Compile (-Werror) + lint | `test_rule.sh --rule rules/231.broadworks_oci_xxe.xml --id 231 …` | built, no warning; lint PASS | PASS |
+| DPI extracted | `probe_attrs.sh check/lab/232.broadworks_oci_xxe/out/{attack,benign,probe}.pcap …` | `tcp.p_payload` 50/37/18 packets = tshark `tcp.len>0` 50/37/18; `tcp.tcp_session_payload_up` **0** (also 0 on `check/pcap/http_1flow_p30.pcap`) | PASS (p_payload) / GAP (reassembly) |
+| Compile (-Werror) + lint | `test_rule.sh --rule rules/232.broadworks_oci_xxe.xml --id 232 …` | built, no warning; lint PASS | PASS |
 | Runtime + memory | `test_rule.sh … --valgrind` on the final rule file: 23 attack pcaps (full + 21 variants + FP probe), 23 benign pcaps (lab benign + 11 splits + 6 probes + 5 repo HTTP) | exit 0 on every pcap, no valgrind error; 95 PASS lines, `RESULT PASS` (`$WORK/test-final-valgrind.log`) | PASS |
-| Detection — all variants | `check/pcap/231.broadworks_oci_xxe.pcap` (lab capture) | **21 alerts**; committed `check/expect/231.broadworks_oci_xxe.csv` holds `tcp.src_port` 41000–41020 once each (1 per variant connection) | PASS |
+| Detection — all variants | `check/pcap/232.broadworks_oci_xxe.pcap` (lab capture) | **21 alerts**; committed `check/expect/232.broadworks_oci_xxe.csv` holds `tcp.src_port` 41000–41020 once each (1 per variant connection) | PASS |
 | Detection — per variant | `test_rule.sh --attack $WORK/variants/attack/<v>.pcap` ×21 (split by client port) | 1 alert each: A1 SYSTEM, A2 PUBLIC, A3 OOB param entity, A4 external subset, A5 local-DTD, A6 char-ref nested entity, A8 long prolog (DOCTYPE in its own segment), A8b 2nd document in stream, A10/A11 UTF-16 LE/BE+BOM, A12le/be UTF-16 no BOM, A13a/b UCS-4 LE/BE, A13c/d EBCDIC 037/500, A14 SOAP escaped, A15 SOAP CDATA, A16 SOAP char-ref `&lt;&#33;&#x44;OCTYPE` (no literal `!DOCTYPE`: tshark 0), A17 split CDATA (tshark 0), A18 `processMessage` | PASS |
 | Port override | `MMT_SEC_BROADWORKS_OCI_PORTS=2208,2220` → P1 (A1 to 2220) and full attack pcap; `=2220` → A1 on 2208 | P1 1 alert; attack 21; benign 0; with `2220` only, A1 on 2208 0 alerts | PASS |
 | False positives (same protocol) | lab `benign.pcap` + 11 per-variant splits B1–B6 | 0 alerts each. B1 Auth→LoginRequest14sp4→UserGet/GroupList/Logout, B2 multi-command + GroupAdd, B3 values with `DOCTYPE SYSTEM ENTITY` / `&lt;!DOCTYPE`, B4a/B4b-userget/B4c/B4d SOAP (escaped auth, escaped UserGet, `processMessage`, CDATA), B5 UTF-8/UTF-16LE+BOM/UTF-16BE, B6 HTML `<!DOCTYPE html>` response | PASS |
@@ -26,16 +26,16 @@ The rule (`THEN`, delay 0, single packet) has two events:
 | Known FP probe (FP-1) | `$WORK/variants/probe/B4b-soap-value-doctype-text.pcap` (benign SOAP value with the text `<!DOCTYPE`, wire `&amp;lt;!DOCTYPE`) | **1 alert** (literal branch, kept per user decision) | expected FP, documented |
 | Known misses | probe pcaps A7 lowercase `<!doctype`, A9 `<!DOC`\|`TYPE` split across 2 segments, A19 UTF-16 SOAP envelope, A20 DTD in outer SOAP envelope, A21 XInclude | 0 alerts each (as documented) | documented, not detected |
 | Regression | `regression.sh` vs `$WORK/regression-baseline.txt` (re-run after the final edit: `$WORK/regression-final.txt`) | 36/37 OK; no new failures; pre-existing: `19.SQLI` (rule 13) | PASS |
-| `check/` registration | `add_check.sh --id 231 --pcap check/pcap/231.broadworks_oci_xxe.pcap` | 21 lines for rule 231, other rules unchanged, `make _check.231.broadworks_oci_xxe => OK` | PASS |
+| `check/` registration | `add_check.sh --id 232 --pcap check/pcap/232.broadworks_oci_xxe.pcap` | 21 lines for rule 232, other rules unchanged, `make _check.232.broadworks_oci_xxe => OK` | PASS |
 | cyberlab traces | `cyberlab run <lab> attack|benign|probe`, `cyberlab verify` | each `RESULT PASS`; policy, runtime isolation, teardown PASS; 0 packets dropped | PASS |
 
 Step 6 iterations: 2/5 (iteration 1 failed xmllint because the embedded C contained a literal `]]>`; fixed with `"]]\x3e"`), then the final `--valgrind` run on the shipped file. The final edit changed comments only.
 
 ## Artifacts
-- Rule: `rules/231.broadworks_oci_xxe.xml`
-- Test: `check/pcap/231.broadworks_oci_xxe.pcap` (49 KB), `check/expect/231.broadworks_oci_xxe.csv`
-- Lab: `check/lab/231.broadworks_oci_xxe/` (`mission.md`, `expect.json`, `docker-compose.yml`, `server.py`, `client.py`, `out/*.provenance.json`, `out/verify.json`; `out/*.pcap` and `out/*.log` are not for commit)
-- DPI request: `docs/dpi-requests/231.broadworks_oci_xxe.md`. It asks for a new `ocip` protocol (`doctype_present`, `doctype`, `encoding`, `command_type`) and enabled `tcp.tcp_session_payload_up`. The draft rule's grammar check passed compile and lint. Issue NOT FILED (`Issue: no`, unattended).
+- Rule: `rules/232.broadworks_oci_xxe.xml`
+- Test: `check/pcap/232.broadworks_oci_xxe.pcap` (49 KB), `check/expect/232.broadworks_oci_xxe.csv`
+- Lab: `check/lab/232.broadworks_oci_xxe/` (`mission.md`, `expect.json`, `docker-compose.yml`, `server.py`, `client.py`, `out/*.provenance.json`, `out/verify.json`; `out/*.pcap` and `out/*.log` are not for commit)
+- DPI request: `docs/dpi-requests/232.broadworks_oci_xxe.md`. It asks for a new `ocip` protocol (`doctype_present`, `doctype`, `encoding`, `command_type`) and enabled `tcp.tcp_session_payload_up`. The draft rule's grammar check passed compile and lint. Issue NOT FILED (`Issue: no`, unattended).
 - PR: not opened (`PR: no`, unattended run; status PARTIAL)
 - Notes: `$WORK/brief.md`, `research.md`, `design.md`, `questions.md` (Q1–Q5 with applied answers), `test-*.log`, `regression-*.txt`
 
@@ -46,8 +46,8 @@ Step 6 iterations: 2/5 (iteration 1 failed xmllint because the embedded C contai
 - Malbear Labs, Operation Snowball (2026-11-08): XSP R23.0.1.1075, crafted OCI request to TCP 2208, unauthenticated. The report has **no payload**.
 - BroadWorks AS Provisioning Interface Spec R21.0 (third-party mirror, sha256 1708c0ba…): framing §3.2, SOAP §9, ports §12.3.1; open-source clients broadworks_ocip, cwmiller/broadworks-connector
 - XXE variants: PortSwigger XXE / blind XXE, OWASP XXE, PayloadsAllTheThings XXE, W3C XML 1.0 (§1.2 no case folding, [28] doctypedecl, Appendix F encodings)
-- pcaps, all **lab capture** (cyberlab, lab `check/lab/231.broadworks_oci_xxe/`, images `python:3.12-slim@sha256:5e2bdb1b0d54` (mock victim + client), `cyberlab/tools:local@sha256:b7342aefa7b5` (tcpdump)):
-  - attack.pcap = `check/pcap/231.broadworks_oci_xxe.pcap`: 223 frames, sha256 `09398fcb02d9c0550766a016d39408567ac90a926637b0d8f3de0ccc0bb43b88`, `RESULT PASS`
+- pcaps, all **lab capture** (cyberlab, lab `check/lab/232.broadworks_oci_xxe/`, images `python:3.12-slim@sha256:5e2bdb1b0d54` (mock victim + client), `cyberlab/tools:local@sha256:b7342aefa7b5` (tcpdump)):
+  - attack.pcap = `check/pcap/232.broadworks_oci_xxe.pcap`: 223 frames, sha256 `09398fcb02d9c0550766a016d39408567ac90a926637b0d8f3de0ccc0bb43b88`, `RESULT PASS`
   - benign.pcap: 126 frames, sha256 `f88ed218356129b10779229a350a649d4e3a8c5749c975940e37929df6f48eb1`, `RESULT PASS`
   - probe.pcap: 77 frames, sha256 `748d1f86a837fbc16fbd051b4d7a194bcc3bfbb8b6292deef323d3d4fa5ec1de`, `RESULT PASS`
 
@@ -79,5 +79,5 @@ Step 6 iterations: 2/5 (iteration 1 failed xmllint because the embedded C contai
 ## Decision
 No approval needed for this unattended run: no PR or issue was created, as authorised. To ship it:
 - Review and commit the rule, `check/` and `docs/dpi-requests/` files, and the lab files, excluding `out/*.pcap` and `out/*.log`.
-- Decide whether to file the MMT-DPI request in `docs/dpi-requests/231.broadworks_oci_xxe.md`.
+- Decide whether to file the MMT-DPI request in `docs/dpi-requests/232.broadworks_oci_xxe.md`.
 - Confirm the ASSUMED "no DTD in legitimate OCI-P" against production OCI traffic before enabling the rule in a SOC.

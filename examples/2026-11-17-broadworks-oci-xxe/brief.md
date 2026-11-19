@@ -1,6 +1,6 @@
 # Brief — Operation Snowball / CVE-2026-20320 (Cisco BroadWorks OCI-P XXE)
 
-ID: 231
+ID: 232
 Attack: "Operation Snowball" (Malbear Labs, 8 Nov 2026): an autonomous jailbroken-AI agent spent 2+ weeks
 inside a European telecom and 13 hosted organisations. Initial access: CVE-2026-20320, unauthenticated
 out-of-band blind XXE (CWE-611) in the Open Client Interface (OCI) XML parser of Cisco BroadWorks
@@ -20,7 +20,8 @@ Checkout: sandbox clone of upstream Montimage/mmt-security main (a78a4fd) in $WO
 built and tested in Docker image mmt-rulegen-dev:local (FROM mmt/mmt-security:e2e-probe18, MMT-DPI 1.10.2).
 
 ASSUMED: ID 231 instead of the script's 230, because 230 is already used by the Danfoss experiment bundle
-(not yet upstream); 231 verified free with next_rule_id.sh --check.
+(not yet upstream); 231 verified free with next_rule_id.sh --check. (Renumbered to 232 on 2026-11-19:
+231 is now the OCPP 1.6-J charging-limit rule, Montimage/mmt-security PR #25.)
 ASSUMED: Detection of later stages (OOB callback, Sliver C2, webshells) is out of scope for this rule.
 
 ## Step 3/4 decisions (user, 2026-11-17)

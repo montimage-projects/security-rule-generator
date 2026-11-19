@@ -8,5 +8,5 @@ run() { # rule id dir...
 }
 run old-230.xml 230 pcaps/danfoss-old pcaps/danfoss-new
 run new-230.xml 230 pcaps/danfoss-old pcaps/danfoss-new
-run old-231.xml 231 pcaps/bw-old pcaps/bw-new
-run new-231.xml 231 pcaps/bw-old pcaps/bw-new
+run old-232.xml 232 pcaps/bw-old pcaps/bw-new
+run new-232.xml 232 pcaps/bw-old pcaps/bw-new
