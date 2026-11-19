@@ -30,7 +30,7 @@ function StatusBadge({ status }: { status: string }) {
 
 function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: Filter<T>; options: { value: Filter<T>; label: string; count: number }[]; onChange: (v: Filter<T>) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
       <span className="mr-1 w-16 shrink-0 text-xs font-medium text-subtle">{label}</span>
       {options.map((o) => {
         const active = value === o.value;
@@ -38,8 +38,7 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
           <button
             key={o.value}
             type="button"
-            role="radio"
-            aria-checked={active}
+            aria-pressed={active}
             disabled={o.count === 0 && !active}
             onClick={() => onChange(o.value)}
             className={cn(
@@ -58,14 +57,24 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
 
 function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
   return (
-    <article className="group flex flex-col rounded-xl border border-line bg-panel transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong">
-      <button type="button" onClick={onOpen} className="flex flex-1 flex-col p-5 text-left cursor-pointer" aria-label={`View details: ${rule.title}`}>
+    <article className="group relative flex flex-col rounded-xl border border-line bg-panel transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong">
+      {/* The title button's ::after overlay makes the whole card clickable, while the heading and badges stay outside the button. */}
+      <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="solid">{ENGINE_LABEL[rule.engine]}</Badge>
           <StatusBadge status={rule.status} />
           {rule.role !== "generated" && <Badge>{rule.role === "converted" ? "Converted" : "Third-party source"}</Badge>}
         </div>
-        <h3 className="mt-4 line-clamp-3 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink group-hover:text-white">{rule.title}</h3>
+        <h3 className="mt-4 line-clamp-3 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink group-hover:text-white">
+          <button
+            type="button"
+            onClick={onOpen}
+            data-rule-slug={rule.slug}
+            className="text-left cursor-pointer focus-visible:outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-signal"
+          >
+            {rule.title}
+          </button>
+        </h3>
         <p className="mt-2 font-mono text-xs text-subtle">
           {idLabel(rule)} {rule.ruleId} · {rule.file}
         </p>
@@ -84,8 +93,8 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
         <p className="mt-auto pt-5 text-xs text-subtle">
           {rule.run.date} · {rule.skill ?? "skill not named in the run"}
         </p>
-      </button>
-      <div className="flex items-center gap-2 border-t border-line px-3 py-2.5">
+      </div>
+      <div className="relative z-10 flex items-center gap-2 border-t border-line px-3 py-2.5">
         <Button variant="ghost" size="sm" onClick={onOpen}>
           <FileText /> Details
         </Button>
@@ -373,6 +382,12 @@ export default function Catalog() {
   const [status, setStatus] = React.useState<Filter<"COMPLETE" | "PARTIAL">>("all");
   const [role, setRole] = React.useState<Filter<Role>>("all");
   const [openSlug, setOpenSlug] = React.useState<string | null>(null);
+  // The element that opened the detail panel, and the last rule shown, so closing the panel returns focus there.
+  const openerRef = React.useRef<HTMLElement | null>(null);
+  const lastSlugRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (openSlug) lastSlugRef.current = openSlug;
+  }, [openSlug]);
 
   // Deep links: catalog.html#<slug> opens that rule; the hash follows the open rule.
   React.useEffect(() => {
@@ -385,6 +400,10 @@ export default function Catalog() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   const open = (slug: string | null) => {
+    if (slug && !openSlug) {
+      const active = document.activeElement;
+      openerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    }
     setOpenSlug(slug);
     const url = slug ? `#${slug}` : window.location.pathname + window.location.search;
     window.history.replaceState(null, "", url);
@@ -434,7 +453,7 @@ export default function Catalog() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-        <div className="sticky top-16 z-30 -mx-4 border-y border-line bg-ground/90 px-4 py-4 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:px-5">
+        <div className="z-30 -mx-4 lg:sticky lg:top-16 border-y border-line bg-ground/90 px-4 py-4 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:px-5">
           <label className="relative block">
             <span className="sr-only">Search rules</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
@@ -509,7 +528,19 @@ export default function Catalog() {
       </div>
 
       <Sheet open={selected !== null} onOpenChange={(v) => !v && open(null)}>
-        <SheetContent>{selected && <RuleDetail key={selected.slug} rule={selected} onSelect={(s) => open(s)} />}</SheetContent>
+        <SheetContent
+          onCloseAutoFocus={(e) => {
+            // Controlled sheet with no Dialog.Trigger: Radix would focus <body>. Return to the opener, else the rule's card.
+            e.preventDefault();
+            const opener = openerRef.current?.isConnected ? openerRef.current : null;
+            const slug = lastSlugRef.current;
+            const card = slug ? document.querySelector<HTMLElement>(`[data-rule-slug="${CSS.escape(slug)}"]`) : null;
+            (opener ?? card)?.focus();
+            openerRef.current = null;
+          }}
+        >
+          {selected && <RuleDetail key={selected.slug} rule={selected} onSelect={(s) => open(s)} />}
+        </SheetContent>
       </Sheet>
     </Layout>
   );

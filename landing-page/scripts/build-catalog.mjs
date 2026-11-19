@@ -183,7 +183,16 @@ function main() {
       if (!skill && /test_rule\.sh/.test(runReadme) && fs.readdirSync(path.join(dir, "rules")).some((f) => f.endsWith(".xml"))) skill = "mmt-rule-generator";
       const rulesDir = path.join(dir, "rules");
       const licence = licenceOf(rulesDir);
-      const files = fs.readdirSync(rulesDir).filter((f) => /\.(xml|rules)$/.test(f)).sort();
+      // A rule file the run's README or report says is kept "for comparison" (or superseded) is not
+      // the run's rule: the report's status and checks belong to the rule that replaced it.
+      const docLines = runReadme.split("\n");
+      const comparisonOnly = (f) => {
+        const name = new RegExp(`(?<![\\w.-])${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w.-])`);
+        return docLines.some((l) => name.test(l) && /\b(for comparison|superseded)\b/i.test(l));
+      };
+      const all = fs.readdirSync(rulesDir).filter((f) => /\.(xml|rules)$/.test(f)).sort();
+      const files = all.filter((f) => !comparisonOnly(f));
+      for (const f of all) if (!files.includes(f)) console.log(`  skipped  ${rel(path.join(rulesDir, f))} (kept for comparison, not the run's rule)`);
       const converter = skill === "snort-to-mmt-rule" || skill === "suricata-to-mmt-rule";
 
       for (const file of files) {
