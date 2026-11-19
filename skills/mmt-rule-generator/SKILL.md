@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.6.2
+  version: 1.6.3
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -26,7 +26,7 @@ The user ran `/mmt-rule-generator` with an attack to detect. Deliver one **prove
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`; optional `gh`, `docker`, `tshark`, `valgrind`.
 
-On macOS, where MMT does not build: work in the pinned checkout itself — never a copy or clone — so everything the run produces (`rules/`, `check/`, lab files, built binaries) stays in the repo the user pointed at. Run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`; mount the checkout read-write as the repo root, plus `$WORK` and this skill, and set `MMT_SEC_REPO` to the mount point. If the base image has no `/opt/mmt/security/include` (e.g. built FROM an mmt-dpi image), stage `src/lib/*.h` and `src/dpi/*.h` there first: `compile_rule` resolves generated code against that path. cyberlab runs on the host, not in that container: it needs only Docker.
+On macOS, where MMT does not build: work in the pinned checkout itself — never a copy or clone — so everything the run produces (`rules/`, `check/`, lab files, built binaries) lands in the test bed the bundle is collected from (Step 8). Run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`; mount the checkout read-write as the repo root, plus `$WORK` and this skill, and set `MMT_SEC_REPO` to the mount point. If the base image has no `/opt/mmt/security/include` (e.g. built FROM an mmt-dpi image), stage `src/lib/*.h` and `src/dpi/*.h` there first: `compile_rule` resolves generated code against that path. cyberlab runs on the host, not in that container: it needs only Docker.
 
 ## Dependency Preflight (mandatory)
 
@@ -145,6 +145,8 @@ Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `
 ## Step 8 — Final report
 
 Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence** (checks with commands and counts), **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (what to approve, or "No approval needed."). Print the short version.
+
+Then archive the run: everything it produced is collected into `examples/YYYY-MM-DD-<short-name>/` at the root of the repository hosting this skill — `brief.md`, `research.md`, `report.md`, `rules/`, `check/pcap/`, `check/expect/`, `lab/` (with its pcaps), `regression-*.txt`, mirroring the mmt-security tree per `examples/README.md` — and a `| date | run | result | rule |` row is added to that file's Runs table. The example bundle is the canonical record of the run; the mmt-security checkout is only the test bed.
 
 ## Step 9 — Pull request
 
