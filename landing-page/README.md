@@ -1,0 +1,31 @@
+# SecRulgen site
+
+Landing page, rule catalog, docs, changelog and privacy pages for this repo. Vite + React 19 + Tailwind CSS 4, shadcn/ui components (Radix) and lucide icons.
+
+```bash
+cd landing-page
+npm install
+npm run dev       # http://localhost:5173 (regenerates the catalog first)
+npm run build     # static site in dist/, every page prerendered
+npm run preview   # serve dist/ on http://localhost:4173
+```
+
+## How it fits together
+
+| Path | What it is |
+|---|---|
+| `index.html`, `catalog.html`, `docs.html`, `changelog.html`, `privacy.html` | One HTML entry per page (multi-page build, no client router), so `dist/` works on any static host |
+| `src/pages/*.tsx` | Page components; the words come from `COPY.md` |
+| `src/components/ui/` | shadcn/ui primitives (button, badge, input, tabs, sheet), themed with the brand kit in `../assets/logo` |
+| `scripts/build-catalog.mjs` | Reads `../examples/*/rules/` and each run's `report.md`, writes `src/generated/catalog.json` and copies each rule file to `public/rules/` for download. Runs before `dev` and `build`; both outputs are git-ignored |
+| `src/lib/catalog.ts` | Catalog types, search text, the per-engine "Use it" steps and the agent prompt |
+| `src/entry-server.tsx`, `scripts/prerender.mjs` | Render each page to HTML at build time; the client hydrates it |
+| `COPY.md` | The site copy, with `[proof needed — …]` markers for facts nobody has supplied yet |
+
+## Adding a rule to the catalog
+
+Add a run folder under `examples/` (see `examples/README.md`) and rebuild. The generator reads the rule's id, title, attributes or keywords from the rule file, its status, checks, limits and sources from `report.md`, and its title and skill from the run table in `examples/README.md`.
+
+## Deploying
+
+`base: "./"` keeps every link relative, so `dist/` can be served from a domain root or a sub-path (GitHub Pages project site, S3, nginx). Before publishing, replace the `[proof needed — …]` markers (testimonial, release dates, privacy hosting facts) and have the privacy policy reviewed.

@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* Fonts are bundled (no third-party requests; the privacy page relies on this).
+   Pairing: Bricolage Grotesque for display (its ink-trap cuts read as "engineered"),
+   IBM Plex Sans for body (built for technical documentation), JetBrains Mono for
+   rules and evidence (the brand kit's mono). */
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Palette = the SecRulgen brand kit (assets/logo): near-black ground, #FAFAFA ink,
+   #A1A1A1 secondary, terminal green #00FF41 as the one accent. Green is used for text,
+   lines and focus rings only, never as a fill. Amber/red are status text only. */
+@theme {
+  --color-ground: #0a0a0a;
+  --color-panel: #111111;
+  --color-panel-2: #161616;
+  --color-line: #262626;
+  --color-line-strong: #3a3a3a;
+  --color-ink: #fafafa;
+  --color-muted: #a1a1a1;
+  --color-subtle: #8a8a8a;
+  --color-signal: #00ff41;
+  --color-signal-dim: #00a82d;
+  --color-warn: #f59e0b;
+  --color-danger: #ef4444;
+
+  --font-display: "Bricolage Grotesque Variable", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-line: line-in 0.35s ease-out both;
+  --animate-blink: blink 1.1s steps(1) infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes line-in {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Atmosphere: a faint measurement grid that fades out from the top, like a capture
+   timeline. Kept under 4% white so it never competes with text. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 80%);
+}
+
+/* A thin green scan line along the top edge of key panels. */
+.signal-edge {
+  position: relative;
+}
+.signal-edge::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-signal) 30%, var(--color-signal) 70%, transparent);
+  opacity: 0.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(0 255 65 / 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes sheet-in {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

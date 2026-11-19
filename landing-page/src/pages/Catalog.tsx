@@ -1,0 +1,516 @@
+import * as React from "react";
+import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Puzzle, Search, SearchX, TerminalSquare } from "lucide-react";
+import { Layout } from "@/components/Layout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CodeBlock } from "@/components/CodeBlock";
+import { CopyButton } from "@/components/CopyButton";
+import { Rich } from "@/components/Rich";
+import { agentPrompt, ENGINE_LABEL, idLabel, ROLE_LABEL, RULES, searchText, usageSteps, type Engine, type Role, type Rule } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
+
+type Filter<T extends string> = T | "all";
+
+function StatusBadge({ status }: { status: string }) {
+  if (status === "COMPLETE")
+    return (
+      <Badge variant="signal">
+        <CircleCheck className="size-3" aria-hidden /> COMPLETE
+      </Badge>
+    );
+  return (
+    <Badge variant="warn">
+      <CircleAlert className="size-3" aria-hidden /> {status}
+    </Badge>
+  );
+}
+
+function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: Filter<T>; options: { value: Filter<T>; label: string; count: number }[]; onChange: (v: Filter<T>) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-1.5">
+      <span className="mr-1 w-16 shrink-0 text-xs font-medium text-subtle">{label}</span>
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            disabled={o.count === 0 && !active}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[13px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-35",
+              active ? "border-signal text-ink" : "border-line text-muted hover:border-line-strong hover:text-ink",
+            )}
+          >
+            {o.label}
+            <span className={cn("font-mono text-[11px]", active ? "text-signal" : "text-subtle")}>{o.count}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
+  return (
+    <article className="group flex flex-col rounded-xl border border-line bg-panel transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong">
+      <button type="button" onClick={onOpen} className="flex flex-1 flex-col p-5 text-left cursor-pointer" aria-label={`View details: ${rule.title}`}>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="solid">{ENGINE_LABEL[rule.engine]}</Badge>
+          <StatusBadge status={rule.status} />
+          {rule.role !== "generated" && <Badge>{rule.role === "converted" ? "Converted" : "Third-party source"}</Badge>}
+        </div>
+        <h3 className="mt-4 line-clamp-3 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink group-hover:text-white">{rule.title}</h3>
+        <p className="mt-2 font-mono text-xs text-subtle">
+          {idLabel(rule)} {rule.ruleId} · {rule.file}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-1">
+          {rule.protocols.map((p) => (
+            <span key={p} className="rounded-[4px] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-muted">
+              {p}
+            </span>
+          ))}
+          {rule.cves.map((c) => (
+            <span key={c} className="rounded-[4px] border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted">
+              {c}
+            </span>
+          ))}
+        </div>
+        <p className="mt-auto pt-5 text-xs text-subtle">
+          {rule.run.date} · {rule.skill ?? "skill not named in the run"}
+        </p>
+      </button>
+      <div className="flex items-center gap-2 border-t border-line px-3 py-2.5">
+        <Button variant="ghost" size="sm" onClick={onOpen}>
+          <FileText /> Details
+        </Button>
+        <Button asChild variant="ghost" size="sm">
+          <a href={rule.download} download={rule.file}>
+            <Download /> Download
+          </a>
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function Fact({ k, children }: { k: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[8.5rem_1fr] gap-3 py-2.5 text-sm">
+      <dt className="text-subtle">{k}</dt>
+      <dd className="min-w-0 text-ink [overflow-wrap:anywhere]">{children}</dd>
+    </div>
+  );
+}
+
+function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) => void }) {
+  const twin = rule.twin ? RULES.find((r) => r.slug === rule.twin) : undefined;
+  const steps = usageSteps(rule);
+  const prompt = agentPrompt(rule);
+  const lines = rule.text.replace(/\n$/, "").split("\n");
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="border-b border-line px-5 pb-4 pt-5 pr-14 sm:px-8 sm:pb-5 sm:pt-6">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="solid">{ENGINE_LABEL[rule.engine]}</Badge>
+          <StatusBadge status={rule.status} />
+          <Badge>{ROLE_LABEL[rule.role]}</Badge>
+        </div>
+        <SheetTitle className="mt-3 line-clamp-3 font-display text-[clamp(1.15rem,3vw,1.75rem)] font-semibold leading-tight tracking-[-0.02em] text-balance sm:mt-4 sm:line-clamp-none">{rule.title}</SheetTitle>
+        <SheetDescription className="mt-2 font-mono text-xs text-subtle">
+          {idLabel(rule)} {rule.ruleId} · {rule.file} · {(rule.bytes / 1024).toFixed(1)} KB
+        </SheetDescription>
+        {/* One row on phones: short labels, GitHub as an icon button. */}
+        <div className="mt-4 flex items-center gap-2 sm:mt-5">
+          <Button asChild size="sm">
+            <a href={rule.download} download={rule.file}>
+              <Download /> Download<span className="hidden sm:inline"> rule file</span>
+            </a>
+          </Button>
+          <CopyButton text={prompt} label="Copy agent prompt" className="max-sm:hidden" />
+          <CopyButton text={prompt} label="Copy prompt" className="sm:hidden" />
+          <Button asChild size="sm" variant="ghost">
+            <a href={rule.githubUrl} aria-label="View on GitHub">
+              <span className="hidden sm:inline">View on GitHub</span> <ArrowUpRight />
+            </a>
+          </Button>
+        </div>
+      </div>
+
+      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
+        <TabsList className="px-3 sm:px-6">
+          <TabsTrigger value="overview">
+            <Info /> Overview
+          </TabsTrigger>
+          <TabsTrigger value="rule">
+            <FileCode2 /> Rule file
+          </TabsTrigger>
+          <TabsTrigger value="use">
+            <TerminalSquare /> Use it
+          </TabsTrigger>
+          <TabsTrigger value="prompt">
+            <Bot /> Agent prompt
+          </TabsTrigger>
+        </TabsList>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 sm:px-8">
+          <TabsContent value="overview" className="space-y-8">
+            {rule.report?.summary && (
+              <p className="text-[15.5px] leading-relaxed text-ink/90">
+                <Rich text={rule.report.summary} />
+              </p>
+            )}
+            {rule.plugin && (
+              <div className="flex gap-3 rounded-lg border border-line-strong p-4 text-sm text-muted">
+                <Puzzle className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
+                <p>
+                  Needs the <span className="text-ink">{rule.plugin.name}</span> MMT-DPI plugin from this run.{" "}
+                  <a className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.plugin.url}>
+                    Plugin source
+                  </a>
+                </p>
+              </div>
+            )}
+            {twin && (
+              <button type="button" onClick={() => onSelect(twin.slug)} className="flex w-full items-center gap-3 rounded-lg border border-line p-4 text-left text-sm transition-colors hover:border-signal cursor-pointer">
+                <ArrowRightLeft className="size-4 shrink-0 text-signal" aria-hidden />
+                <span className="text-muted">
+                  {rule.role === "converted" ? "Converted from" : "Converted to"} <span className="text-ink">{ENGINE_LABEL[twin.engine]} {idLabel(twin)} {twin.ruleId}</span> ({twin.file})
+                </span>
+              </button>
+            )}
+
+            <dl className="divide-y divide-line border-y border-line">
+              <Fact k="Engine">{ENGINE_LABEL[rule.engine]}</Fact>
+              <Fact k={rule.engine === "mmt-security" ? "Type" : "Classtype"}>{rule.kind || "—"}</Fact>
+              <Fact k="Protocols">{rule.protocols.join(", ") || "—"}</Fact>
+              <Fact k={rule.engine === "mmt-security" ? "Attributes" : "Keywords"}>
+                <span className="font-mono text-[12.5px] text-muted">{rule.attributes.join(", ") || "—"}</span>
+              </Fact>
+              {rule.cves.length > 0 && <Fact k="CVE">{rule.cves.join(", ")}</Fact>}
+              <Fact k="Skill">{rule.skill ?? "Not named in the run"}</Fact>
+              <Fact k="Run">
+                <a className="underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.run.url}>
+                  {rule.run.title}
+                </a>
+                {rule.run.sub && <span className="text-subtle"> / {rule.run.sub}</span>} <span className="text-subtle">· {rule.run.date}</span>
+              </Fact>
+              <Fact k="Licence">
+                <a className="underline decoration-line-strong underline-offset-4 hover:decoration-signal" href={rule.licence.url}>
+                  {rule.licence.name}
+                </a>
+              </Fact>
+            </dl>
+
+            {rule.report && rule.report.checks.length > 0 && (
+              <div>
+                <h3 className="font-display text-lg font-semibold">Checks from the run report</h3>
+                <div className="mt-3 overflow-x-auto rounded-lg border border-line">
+                  <table className="w-full min-w-[520px] text-left text-[13px]">
+                    <thead className="bg-panel text-subtle">
+                      <tr>
+                        <th scope="col" className="px-3 py-2 font-medium">Check</th>
+                        <th scope="col" className="px-3 py-2 font-medium">Observed</th>
+                        <th scope="col" className="px-3 py-2 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {rule.report.checks.map((c, i) => (
+                        <tr key={i} className="align-top">
+                          <td className="px-3 py-2 text-ink"><Rich text={c.check} /></td>
+                          <td className="px-3 py-2 text-muted"><Rich text={c.observed} /></td>
+                          <td className={cn("px-3 py-2 font-mono text-xs", /^\**PASS/.test(c.status) ? "text-signal" : /FAIL|MISS|GAP/.test(c.status) ? "text-warn" : "text-muted")}>
+                            <Rich text={c.status} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {rule.report && rule.report.limits.length > 0 && (
+              <div>
+                <h3 className="font-display text-lg font-semibold">Limits stated in the report</h3>
+                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+                  {rule.report.limits.map((l, i) => (
+                    <li key={i} className="flex gap-2">
+                      <span className="mt-2 size-1 shrink-0 rounded-full bg-warn" aria-hidden />
+                      <span><Rich text={l} /></span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div>
+              <h3 className="font-display text-lg font-semibold">Traces</h3>
+              {rule.traces.length === 0 ? (
+                <p className="mt-2 text-sm text-muted">No trace is stored next to this rule.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-line rounded-lg border border-line">
+                  {rule.traces.map((t) => (
+                    <li key={t.path} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                      <span className="min-w-0 truncate font-mono text-[12.5px] text-ink">{t.name}</span>
+                      <span className="flex shrink-0 items-center gap-3">
+                        <span className={cn("text-xs", t.role === "benign" ? "text-muted" : "text-warn")}>{t.role}</span>
+                        <a href={t.local} download={t.name} className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink" aria-label={`Download ${t.name}`}>
+                          <Download className="size-3.5" /> pcap
+                        </a>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {rule.report && rule.report.sources.length > 0 && (
+              <div>
+                <h3 className="font-display text-lg font-semibold">Sources</h3>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {rule.report.sources.map((s) => (
+                    <li key={s.url}>
+                      <a href={s.url} className="text-muted underline decoration-line-strong underline-offset-4 hover:text-ink hover:decoration-signal [overflow-wrap:anywhere]">
+                        <Rich text={s.label} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {rule.report && (
+              <a href={rule.report.local} className="inline-flex items-center gap-1 text-sm text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                Read the full run report (report.md) <ArrowUpRight className="size-3.5" />
+              </a>
+            )}
+          </TabsContent>
+
+          <TabsContent value="rule">
+            <div className="overflow-hidden rounded-lg border border-line bg-panel">
+              <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-1.5">
+                <span className="truncate font-mono text-xs text-subtle">{rule.repoPath}</span>
+                <div className="flex shrink-0 gap-1">
+                  <CopyButton text={rule.text} label="Copy" className="h-7 border-transparent bg-transparent px-2 text-xs" />
+                  <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                    <a href={rule.download} download={rule.file}>
+                      <Download /> Download
+                    </a>
+                  </Button>
+                </div>
+              </div>
+              <pre className="max-h-[60vh] overflow-auto py-3 font-mono text-[12.5px] leading-relaxed">
+                <code className="grid grid-cols-[auto_1fr]">
+                  {lines.map((l, i) => (
+                    <React.Fragment key={i}>
+                      <span className="select-none pl-3 pr-4 text-right text-subtle">{i + 1}</span>
+                      <span className="pr-4 text-ink/90 whitespace-pre">{l || " "}</span>
+                    </React.Fragment>
+                  ))}
+                </code>
+              </pre>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="use" className="space-y-6">
+            <p className="text-sm leading-relaxed text-muted">
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">$SKILLS</code> is the folder your agent installs skills into, for example{" "}
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">~/.agents/skills</code> or a project's{" "}
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">.claude/skills</code>.{" "}
+              <a href="docs.html#install" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                Install the skills
+              </a>{" "}
+              first.
+            </p>
+            <ol className="space-y-6">
+              {steps.map((s, i) => (
+                <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-3">
+                  <span className="mt-0.5 inline-flex size-7 items-center justify-center rounded-md border border-line-strong text-xs font-semibold text-muted" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0 space-y-2.5">
+                    <p className="text-[15px] font-medium text-ink">{s.title}</p>
+                    {s.body && <p className="text-sm leading-relaxed text-muted">{s.body}</p>}
+                    {s.code && <CodeBlock code={s.code} />}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </TabsContent>
+
+          <TabsContent value="prompt" className="space-y-4">
+            <p className="text-sm leading-relaxed text-muted">
+              Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads the rule, tests it on traces, and stops before any commit.
+            </p>
+            <div className="overflow-hidden rounded-lg border border-signal/30 bg-panel">
+              <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2">
+                <span className="inline-flex items-center gap-1.5 text-xs text-subtle">
+                  <Bot className="size-3.5 text-signal" aria-hidden /> Prompt for your AI agent
+                </span>
+                <CopyButton text={prompt} label="Copy prompt" />
+              </div>
+              <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap px-4 py-4 font-mono text-[12.5px] leading-relaxed text-ink/90 [overflow-wrap:anywhere]">{prompt}</pre>
+            </div>
+          </TabsContent>
+        </div>
+      </Tabs>
+    </div>
+  );
+}
+
+const readHash = () => (typeof window === "undefined" ? "" : decodeURIComponent(window.location.hash.replace(/^#/, "")));
+
+export default function Catalog() {
+  const [query, setQuery] = React.useState("");
+  const [engine, setEngine] = React.useState<Filter<Engine>>("all");
+  const [status, setStatus] = React.useState<Filter<"COMPLETE" | "PARTIAL">>("all");
+  const [role, setRole] = React.useState<Filter<Role>>("all");
+  const [openSlug, setOpenSlug] = React.useState<string | null>(null);
+
+  // Deep links: catalog.html#<slug> opens that rule; the hash follows the open rule.
+  React.useEffect(() => {
+    const sync = () => {
+      const h = readHash();
+      setOpenSlug(RULES.some((r) => r.slug === h) ? h : null);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const open = (slug: string | null) => {
+    setOpenSlug(slug);
+    const url = slug ? `#${slug}` : window.location.pathname + window.location.search;
+    window.history.replaceState(null, "", url);
+  };
+
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const match = (r: Rule, skip?: "engine" | "status" | "role") =>
+    (skip === "engine" || engine === "all" || r.engine === engine) &&
+    (skip === "status" || status === "all" || r.status === status) &&
+    (skip === "role" || role === "all" || r.role === role) &&
+    terms.every((t) => searchText(r).includes(t));
+  const results = RULES.filter((r) => match(r));
+  // Counts reflect the other active filters, so a chip never promises results it can't show.
+  const count = (skip: "engine" | "status" | "role", pred: (r: Rule) => boolean) => RULES.filter((r) => match(r, skip) && pred(r)).length;
+  const selected = RULES.find((r) => r.slug === openSlug) ?? null;
+  const filtered = query !== "" || engine !== "all" || status !== "all" || role !== "all";
+
+  const runs = new Set(RULES.map((r) => r.run.folder)).size;
+  const complete = RULES.filter((r) => r.status === "COMPLETE").length;
+
+  return (
+    <Layout page="catalog">
+      <div className="relative">
+        <div className="bg-grid pointer-events-none absolute inset-0 -top-16" aria-hidden />
+        <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 md:pt-20">
+          <h1 className="font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-bold leading-none tracking-[-0.04em]">Rule catalog</h1>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
+            Every rule written or converted in an example run of these skills, with the run's status, its test checks and the traces it was replayed on. Download a rule, or copy a prompt that has your agent install and test it.
+          </p>
+          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+            {[
+              { k: "rules", v: RULES.length },
+              { k: "example runs", v: runs },
+              { k: "COMPLETE", v: complete },
+              { k: "PARTIAL", v: RULES.length - complete },
+            ].map((s) => (
+              <div key={s.k} className="flex items-baseline gap-2">
+                <dd className="font-display text-3xl font-bold tracking-[-0.03em]">{s.v}</dd>
+                <dt className="text-sm text-subtle">{s.k}</dt>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-subtle">
+            COMPLETE means every check passed. PARTIAL means the run delivered a rule but a check could not be proven; the report says which.
+          </p>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
+        <div className="sticky top-16 z-30 -mx-4 border-y border-line bg-ground/90 px-4 py-4 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:px-5">
+          <label className="relative block">
+            <span className="sr-only">Search rules</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, id, CVE, protocol or attribute" className="pl-9" />
+          </label>
+          <div className="mt-3 flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:gap-x-8">
+            <Chips
+              label="Engine"
+              value={engine}
+              onChange={setEngine}
+              options={[
+                { value: "all", label: "All", count: count("engine", () => true) },
+                ...(["mmt-security", "suricata", "snort"] as Engine[]).map((e) => ({ value: e, label: ENGINE_LABEL[e], count: count("engine", (r) => r.engine === e) })),
+              ]}
+            />
+            <Chips
+              label="Status"
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: "all", label: "All", count: count("status", () => true) },
+                { value: "COMPLETE", label: "Complete", count: count("status", (r) => r.status === "COMPLETE") },
+                { value: "PARTIAL", label: "Partial", count: count("status", (r) => r.status === "PARTIAL") },
+              ]}
+            />
+            <Chips
+              label="Origin"
+              value={role}
+              onChange={setRole}
+              options={[
+                { value: "all", label: "All", count: count("role", () => true) },
+                { value: "generated", label: "Generated", count: count("role", (r) => r.role === "generated") },
+                { value: "converted", label: "Converted", count: count("role", (r) => r.role === "converted") },
+                { value: "source", label: "Third-party source", count: count("role", (r) => r.role === "source") },
+              ]}
+            />
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between gap-4 text-sm text-subtle" aria-live="polite">
+          <span>
+            Showing <span className="text-ink">{results.length}</span> of {RULES.length} rules
+          </span>
+          {filtered && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setQuery("");
+                setEngine("all");
+                setStatus("all");
+                setRole("all");
+              }}
+            >
+              Clear filters
+            </Button>
+          )}
+        </div>
+
+        {results.length === 0 ? (
+          <div className="mt-6 flex flex-col items-center rounded-xl border border-dashed border-line-strong px-6 py-16 text-center">
+            <SearchX className="size-6 text-subtle" aria-hidden />
+            <p className="mt-4 text-[15px] text-ink">No rule matches these filters. Clear the search or pick another engine.</p>
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {results.map((r) => (
+              <RuleCard key={r.slug} rule={r} onOpen={() => open(r.slug)} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <Sheet open={selected !== null} onOpenChange={(v) => !v && open(null)}>
+        <SheetContent>{selected && <RuleDetail key={selected.slug} rule={selected} onSelect={(s) => open(s)} />}</SheetContent>
+      </Sheet>
+    </Layout>
+  );
+}
