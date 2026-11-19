@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, isKev, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, searchText, STATUS_NOTE, usageSteps, type Engine, type Role, type Rule } from "@/lib/catalog";
+import { agentPrompt, ENGINE_LABEL, idLabel, isKev, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, searchText, STATUS_NOTE, usageSteps, type Engine, type RefType, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -109,6 +109,13 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
     </article>
   );
 }
+
+const REF_GROUPS: { label: string; types: RefType[] }[] = [
+  { label: "Advisories & alerts", types: ["advisory", "cve", "cert", "kev"] },
+  { label: "Research & news", types: ["research", "news"] },
+  { label: "Technique & rule docs", types: ["mitre", "rule-doc"] },
+  { label: "More sources", types: ["source"] },
+];
 
 /** Opens an email draft to Montimage asking for what the catalog does not publish (traces, report, logs, provenance). */
 function RequestDetails({ rule, className }: { rule?: Rule; className?: string }) {
@@ -239,29 +246,42 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
                 <Info className="mt-0.5 size-4 shrink-0 text-subtle" aria-hidden />
                 <p>{rule.referencesNote}</p>
               </div>
-              {/* role=list: Safari drops list semantics from a list-style:none <ul>. */}
-              <ul role="list" className="mt-3 divide-y divide-line border-y border-line">
-                {rule.references.map((x) => (
-                  <li key={x.url} className="py-3">
-                    <a
-                      href={x.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[14.5px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal [overflow-wrap:anywhere]"
-                    >
-                      <Rich text={x.title} />
-                      <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-2px] text-subtle" aria-hidden />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
-                      <Badge variant={x.type === "kev" ? "warn" : "default"}>{REF_LABEL[x.type]}</Badge>
-                      {x.publisher && <span>{x.publisher}</span>}
-                      {x.date && <time dateTime={x.date}>{x.date}</time>}
-                    </div>
-                    {x.why && <p className="mt-1.5 text-sm leading-relaxed text-muted">{x.why}</p>}
-                  </li>
-                ))}
-              </ul>
+              {/* Grouped by kind; each item is a bullet with the title link, a meta line, then why it matters.
+                  role=list: Safari drops list semantics from a list-style:none <ul>. */}
+              {REF_GROUPS.map((g) => {
+                const items = rule.references.filter((x) => g.types.includes(x.type));
+                if (!items.length) return null;
+                return (
+                  <div key={g.label} className="mt-6">
+                    <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-subtle">{g.label}</h4>
+                    <ul role="list" className="mt-3 space-y-5">
+                      {items.map((x) => (
+                        <li key={x.url} className="flex gap-3">
+                          <span className="mt-[0.55rem] size-1.5 shrink-0 rounded-full bg-signal" aria-hidden />
+                          <div className="min-w-0">
+                            <a
+                              href={x.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block text-[14.5px] font-medium leading-snug text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal [overflow-wrap:anywhere]"
+                            >
+                              <Rich text={x.title} />
+                              <ArrowUpRight className="ml-0.5 inline size-3.5 align-[-2px] text-subtle" aria-hidden />
+                              <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
+                              <Badge variant={x.type === "kev" ? "warn" : "default"}>{REF_LABEL[x.type]}</Badge>
+                              {x.publisher && <span>{x.publisher}</span>}
+                              {x.date && <time dateTime={x.date}>{x.date}</time>}
+                            </div>
+                            {x.why && <p className="mt-1.5 text-sm leading-relaxed text-muted">{x.why}</p>}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </div>
           </TabsContent>
 
@@ -301,20 +321,47 @@ function RuleDetail({ rule, onSelect }: { rule: Rule; onSelect: (slug: string) =
               </a>{" "}
               first.
             </p>
-            <ol role="list" className="space-y-6">
-              {steps.map((s, i) => (
-                <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-3">
-                  <span className="mt-0.5 inline-flex size-7 items-center justify-center rounded-md border border-line-strong text-xs font-semibold text-muted" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 space-y-2.5">
-                    <p className="text-[15px] font-medium text-ink">{s.title}</p>
-                    {s.body && <p className="text-sm leading-relaxed text-muted">{s.body}</p>}
-                    {s.code && <CodeBlock code={s.code} label={s.title} />}
-                  </div>
-                </li>
-              ))}
-            </ol>
+            {(
+              [
+                ["prereq", "Prerequisites"],
+                ["rule", "Install, test and deploy the rule"],
+              ] as const
+            ).map(([section, heading]) => (
+              <section key={section} aria-labelledby={`use-${section}`} className="space-y-5">
+                <h3 id={`use-${section}`} className="font-display text-lg font-semibold">
+                  {heading}
+                </h3>
+                <ol role="list" className="space-y-6">
+                  {steps
+                    .filter((s) => s.section === section)
+                    .map((s, i) => (
+                      <li key={s.title} className="grid grid-cols-[1.75rem_1fr] gap-3">
+                        <span className="mt-0.5 inline-flex size-7 items-center justify-center rounded-md border border-line-strong text-xs font-semibold text-muted" aria-hidden>
+                          {i + 1}
+                        </span>
+                        <div className="min-w-0 space-y-2.5">
+                          <p className="text-[15px] font-medium text-ink">{s.title}</p>
+                          {s.body && (
+                            <p className="text-sm leading-relaxed text-muted">
+                              <Rich text={s.body} />
+                            </p>
+                          )}
+                          {s.code && <CodeBlock code={s.code} label={s.title} />}
+                          {s.requestTrace && (
+                            <p className="text-sm leading-relaxed text-muted">
+                              No suitable trace? Request a real test trace for this rule:{" "}
+                              <a href={requestDetailsHref(rule)} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                                Request details
+                              </a>
+                              .
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                </ol>
+              </section>
+            ))}
           </TabsContent>
 
           <TabsContent value="prompt" className="space-y-4">

@@ -181,6 +181,22 @@ function detectionLimits(folder, limits, reportText) {
   return kept;
 }
 
+// ---- trace guard: the site never serves a capture. The build throws if public/rules holds a
+// .pcap/.pcapng/.cap file, or if a catalog value that is a path or URL (no spaces, so prose such
+// as "0 alerts on 5 benign pcaps" is fine) points at one. scripts/check-dist.mjs checks the bundle.
+const TRACE_FILE = /\.(pcap|pcapng|cap)$/i;
+function guardTraces(rules) {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  const files = walk(outFiles).filter((f) => TRACE_FILE.test(f));
+  const links = [];
+  const visit = (v) => {
+    if (typeof v === "string") { if (!/\s/.test(v) && TRACE_FILE.test(v)) links.push(v); }
+    else if (v && typeof v === "object") Object.values(v).forEach(visit);
+  };
+  visit(rules);
+  if (files.length || links.length) throw new Error(`build-catalog: a trace would be published:\n  ${[...files.map((f) => path.relative(site, f)), ...links].join("\n  ")}`);
+}
+
 // ---- leak guard: run-log and process strings that must never reach the site. One list; the
 // build throws if catalog.json matches any of them. A 64-hex sha256 does not match the 17-hex id.
 const LEAKS = [/req_[0-9A-Za-z]{10,}/, /\b[a-f0-9]{17}\b/, /subagent/i, /\badvisor\b/i, /safeguard/i, /pre-existing repo state/i, /compose project/i, /\(([AV]\d+|FP-\d+|Q\d+)[^)]*\)/, /questions\.md/, /check\/pcap\//, /check\/lab\//, /verify_conversion/];
@@ -433,6 +449,7 @@ function main() {
 
   const json = JSON.stringify({ generatedFrom: "examples/", count: rules.length, rules }, null, 2);
   guardLeaks(json);
+  guardTraces(rules);
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, json);
   for (const d of new Set(droppedLog)) console.log(d);
