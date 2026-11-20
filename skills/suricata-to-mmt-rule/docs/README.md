@@ -56,6 +56,7 @@ graph TD
 |---|---|
 | `scripts/suricata_parse.py` | parse a rule or a rules file; JSON mapping (`--format json`) or a draft XML rule (`--format xml --id N`) |
 | `scripts/verify_conversion.sh` | provenance gate, MMT `test_rule.sh` in `$MMT_IMAGE`, the original rule in Suricata, equivalence, `--evidence` file |
+| `scripts/cyberlab_deps.sh` | cyberlab reachability: `probe`/`acquire`/`release` via `asm deps`, or a local checkout (`CYBERLAB_DIR`, then a sibling `cyberlab/`) when `asm deps` is unavailable |
 | `scripts/selftest.sh` | host-safe self-test of both scripts (no Docker) |
 | `references/suricata-mapping.md` | per-keyword mapping table, status caps, expected divergences |
 | `references/verification.md` | cyberlab mission, check list, MMT image, evidence and report layout |
@@ -64,7 +65,7 @@ graph TD
 
 | Skill | Used for | Without it |
 |---|---|---|
-| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures with provenance (acquired with `asm deps acquire` at first use, released at the end) | no crafted fallback: the rule is compiled, detection is UNTESTED, status at most PARTIAL |
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures with provenance (leased with `asm deps acquire` when `asm deps` exists — asm 2.7.0 does not have it — else used from a local checkout, `CYBERLAB_DIR` then a sibling `cyberlab/`; an asm lease is released at the end) | no crafted fallback: the rule is compiled, detection is UNTESTED, status at most PARTIAL |
 | `mmt-rule-generator` (`github:luongnv89/security-rule-generator:skills/mmt-rule-generator`, or the sibling directory) | `next_rule_id.sh`, `fetch_intel.py`, `dpi_lookup.py`, `probe_attrs.sh`, `test_rule.sh`, `add_check.sh`, `regression.sh`, rule syntax and report references | the run stops in Step 0 |
 
 ## Output

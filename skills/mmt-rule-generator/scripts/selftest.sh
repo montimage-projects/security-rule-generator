@@ -32,6 +32,10 @@
 #   id-cwd              run inside the checkout itself      -> the checkout's ids, not the skill repo's
 #   id-env              MMT_SEC_REPO set                    -> honoured
 #   id-legacy           no checkout anywhere                -> exit 1 "no rules/*.xml"
+#   deps-*              cyberlab_deps.sh probe/acquire/release with stub asm 2.7.0
+#                       (no `deps` subcommand — the issue-37 environment), stub asm
+#                       with `deps`, and fixture local checkouts ($CYBERLAB_DIR and
+#                       a sibling cyberlab/ of --repo) — lab-free
 #   novalue-*           a value-taking flag given last      -> exit 1 (20 s watchdog)
 #   exclusive           --check and --series together       -> exit 1
 #   id-notnum           --check abc                         -> exit 1
@@ -51,6 +55,7 @@ while [ $# -gt 0 ]; do
 done
 
 T="$(mktemp -d "${TMPDIR:-/tmp}/mmt-selftest.XXXXXX")" || die "cannot create a temp dir"
+T="$(cd "$T" && pwd)"   # canonicalize ($TMPDIR may end in /; case regexes compare paths)
 trap '[ "$KEEP" = 1 ] && echo "work dir kept: $T" || rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/pcaps" "$T/newrule"
 
@@ -211,6 +216,55 @@ run_case id-free 0 '^FREE 77$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --c
 run_case id-cwd 0 '^232$' -- env -u MMT_SEC_REPO bash -c 'cd "$1" && git init -q . && exec "$2"' _ "$I" "$S/next_rule_id.sh"
 run_case id-env 0 '^232$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh"
 run_case id-legacy 1 'no rules/\*\.xml under' -- env -u MMT_SEC_REPO bash -c 'cd "$1" && exec "$2"' _ "$T" "$S/next_rule_id.sh"
+
+# --- cyberlab_deps.sh: capability probe + local-checkout fallback ------------------------------
+# Stubs: asm 2.7.0 (no `deps` subcommand — the issue-37 environment) and asm with
+# `deps`; a CYBERLAB_DIR checkout and a sibling cyberlab/ next to --repo.
+D="$S/cyberlab_deps.sh"
+{ mkdir -p "$T/asmold" "$T/asmnew" "$T/clroot/skills/cyberlab/scripts" \
+    "$T/leased/skills/cyberlab/scripts" "$T/nosib/repo" "$T/base/repo" \
+    "$T/base/cyberlab/skills/cyberlab/scripts" \
+  && : > "$T/clroot/skills/cyberlab/scripts/cyberlab" \
+  && : > "$T/leased/skills/cyberlab/scripts/cyberlab" \
+  && : > "$T/leased/skills/cyberlab/SKILL.md" \
+  && : > "$T/base/cyberlab/skills/cyberlab/scripts/cyberlab" \
+  && chmod +x "$T/clroot/skills/cyberlab/scripts/cyberlab" \
+    "$T/leased/skills/cyberlab/scripts/cyberlab" \
+    "$T/base/cyberlab/skills/cyberlab/scripts/cyberlab"; } || die "cannot create the cyberlab fixtures in $T"
+cat > "$T/asmold/asm" <<'EOF'
+#!/bin/sh
+if [ "$1" = deps ]; then echo 'Error: Unknown command: "deps"' >&2; exit 2; fi
+if [ "$1" = --version ]; then echo "asm v2.7.0 (stub)"; exit 0; fi
+echo "usage: asm <command>" >&2; exit 1
+EOF
+cat > "$T/asmnew/asm" <<EOF
+#!/bin/sh
+if [ "\$1" = deps ] && [ "\$2" = --help ]; then echo "Usage: asm deps <subcommand>"; exit 0; fi
+if [ "\$1" = deps ] && [ "\$2" = acquire ]; then printf '{"skillMdPath":"%s/leased/skills/cyberlab/SKILL.md"}\n' "$T"; exit 0; fi
+if [ "\$1" = deps ] && [ "\$2" = release ]; then echo "release called"; echo '{}'; exit 0; fi
+if [ "\$1" = --version ]; then echo "asm v2.25.0 (stub)"; exit 0; fi
+echo "usage: asm <command>" >&2; exit 1
+EOF
+chmod +x "$T/asmold/asm" "$T/asmnew/asm"
+OLDENV=(env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH")
+NEWENV=(env -u CYBERLAB_DIR "PATH=$T/asmnew:$PATH")
+NOASM=(env -u CYBERLAB_DIR "PATH=/usr/bin:/bin")
+run_case deps-probe-asm 0 '^asm deps$' -- "${NEWENV[@]}" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-env 0 "local checkout: $T/clroot/skills/cyberlab/scripts\$" -- env "CYBERLAB_DIR=$T/clroot" "PATH=$T/asmold:$PATH" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-sibling 0 "local checkout: $T/base/cyberlab/skills/cyberlab/scripts\$" -- "${OLDENV[@]}" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-noasm 0 "local checkout: $T/base/cyberlab/skills/cyberlab/scripts\$" -- "${NOASM[@]}" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-none 2 'unavailable: asm 2\.7\.0 has no deps subcommand' -- "${OLDENV[@]}" "$D" probe --repo "$T/nosib/repo"
+run_case deps-acq-asm 0 "^CL='$T/leased/skills/cyberlab/scripts'\$" "^SOURCE='asm lease selftest'\$" -- "${NEWENV[@]}" "$D" acquire --session selftest --session-file "$T/sf1" --repo "$T/base/repo"
+run_case deps-acq-env 0 "^CL='$T/clroot/skills/cyberlab/scripts'\$" "SOURCE='local checkout $T/clroot/skills/cyberlab/scripts'\$" -- env "CYBERLAB_DIR=$T/clroot" "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf2" --repo "$T/base/repo"
+run_case deps-acq-sibling 0 "^CL='$T/base/cyberlab/skills/cyberlab/scripts'\$" -- "${OLDENV[@]}" "$D" acquire --session selftest --session-file "$T/sf3" --repo "$T/base/repo"
+run_case deps-acq-badenv 0 "^CL='$T/base/cyberlab/skills/cyberlab/scripts'\$" -- env "CYBERLAB_DIR=$T/no-such-dir" "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf4" --repo "$T/base/repo"
+run_case deps-acq-none 2 "REASON='asm 2\.7\.0 has no deps subcommand" -- "${OLDENV[@]}" "$D" acquire --session selftest --session-file "$T/sf5" --repo "$T/nosib/repo"
+run_case deps-release 0 'release called' -- "${NEWENV[@]}" "$D" release --session-file "$T/sf1"
+run_case deps-release-noop 0 '^silent$' -- env "PATH=$T/asmnew:$PATH" bash -c 'o="$("$1" release --session-file "$2" 2>&1)"; [ -z "$o" ] && echo silent' _ "$D" "$T/no-such-file"
+run_case deps-release-old 0 'not released — asm 2\.7\.0 has no deps subcommand' -- "${OLDENV[@]}" "$D" release --session-file "$T/sf1"
+run_case deps-nomode 1 'a mode is required' -- "$D"
+run_case deps-nosession 1 'needs --session' -- "$D" acquire
+run_case deps-copies 0 '^identical$' -- bash -c 'for s in "$(dirname "$1")"/*/scripts/cyberlab_deps.sh; do [ "$s" = "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; done; echo identical' _ "$D"
 
 # --- usage / parsing guards (20 s watchdog) -----------------------------------------------------
 LIMIT=20

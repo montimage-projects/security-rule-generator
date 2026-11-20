@@ -10,7 +10,9 @@
 # and provenance-gate cases on throwaway temp files (missing sidecar -> 3, sha256 or trace
 # mismatch -> 2, crafted origin -> 2, missing/failed/stale cyberlab verify.json -> 2, decided
 # before any Docker call), hostile rule text (comment/CDATA/description escaping), the equivalence
-# decision (--decide) and the TODO check.
+# decision (--decide) and the TODO check, plus the cyberlab_deps.sh probe/acquire/release
+# cases (stub asm 2.7.0 without `deps` — the issue-37 environment — and fixture local
+# checkouts via $CYBERLAB_DIR and a sibling cyberlab/ of --repo).
 # Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
 # Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
 set -u
@@ -28,6 +30,7 @@ command -v python3 >/dev/null 2>&1 || die "python3 not found; the parser and the
 S="$(cd "$(dirname "$0")" && pwd)"
 P="$S/suricata_parse.py"
 T="$(mktemp -d "${TMPDIR:-/tmp}/s2m-selftest.XXXXXX")" || die "cannot create a temp dir"
+T="$(cd "$T" && pwd)"   # canonicalize ($TMPDIR may end in /; case assertions compare paths)
 trap '[ "$KEEP" = 1 ] && echo "kept: $T" || rm -rf "$T"' EXIT
 N=0; FAILED=0
 ok() { N=$((N+1)); printf 'PASS %-22s %s\n' "$1" "$2"; }
@@ -268,6 +271,51 @@ full > "$T/g/full2.out" 2>&1
 check cap-partial "an APPROX-PARTIAL original (pcre) -> NOTE cap PARTIAL before Docker" grep -q '^NOTE cap .*PARTIAL' "$T/g/full2.out"
 # shellcheck disable=SC2016  # a literal $ in the variable name
 check var-dollar "--var '\$HOME_NET=any' is accepted" rc_is 0 "$V" --gate-only --var '$HOME_NET=any' --attack "$T/g/attack.pcap" --benign "$T/g/benign.pcap"
+
+# ---- cyberlab_deps.sh: capability probe + local-checkout fallback (issue 37) -------------------
+# Stubs: asm 2.7.0 (no `deps` subcommand) and asm with `deps`; a CYBERLAB_DIR checkout
+# and a sibling cyberlab/ next to --repo.
+D="$S/cyberlab_deps.sh"
+{ mkdir -p "$T/asmold" "$T/asmnew" "$T/clroot/skills/cyberlab/scripts" \
+    "$T/leased/skills/cyberlab/scripts" "$T/nosib/repo" "$T/base/repo" \
+    "$T/base/cyberlab/skills/cyberlab/scripts" \
+  && : > "$T/clroot/skills/cyberlab/scripts/cyberlab" \
+  && : > "$T/leased/skills/cyberlab/scripts/cyberlab" \
+  && : > "$T/leased/skills/cyberlab/SKILL.md" \
+  && : > "$T/base/cyberlab/skills/cyberlab/scripts/cyberlab" \
+  && chmod +x "$T/clroot/skills/cyberlab/scripts/cyberlab" \
+    "$T/leased/skills/cyberlab/scripts/cyberlab" \
+    "$T/base/cyberlab/skills/cyberlab/scripts/cyberlab"; } || die "cannot create the cyberlab fixtures in $T"
+cat > "$T/asmold/asm" <<'EOF'
+#!/bin/sh
+if [ "$1" = deps ]; then echo 'Error: Unknown command: "deps"' >&2; exit 2; fi
+if [ "$1" = --version ]; then echo "asm v2.7.0 (stub)"; exit 0; fi
+echo "usage: asm <command>" >&2; exit 1
+EOF
+cat > "$T/asmnew/asm" <<EOF
+#!/bin/sh
+if [ "\$1" = deps ] && [ "\$2" = --help ]; then echo "Usage: asm deps <subcommand>"; exit 0; fi
+if [ "\$1" = deps ] && [ "\$2" = acquire ]; then printf '{"skillMdPath":"%s/leased/skills/cyberlab/SKILL.md"}\n' "$T"; exit 0; fi
+if [ "\$1" = deps ] && [ "\$2" = release ]; then echo "release called"; echo '{}'; exit 0; fi
+if [ "\$1" = --version ]; then echo "asm v2.25.0 (stub)"; exit 0; fi
+echo "usage: asm <command>" >&2; exit 1
+EOF
+chmod +x "$T/asmold/asm" "$T/asmnew/asm"
+# deps_out LINE CMD...: exit 0 and a matching line. deps_rc RC REGEX CMD...: that exit + a match.
+deps_out() { local want="$1"; shift; "$@" > "$T/deps.out" 2>&1 && grep -qF -- "$want" "$T/deps.out"; }
+deps_rc() { local want="$1" re="$2"; shift 2; "$@" > "$T/deps.out" 2>&1; [ "$?" = "$want" ] && grep -qE -- "$re" "$T/deps.out"; }
+check deps-probe-asm "asm deps usable -> probe: asm deps" deps_out 'asm deps' env -u CYBERLAB_DIR "PATH=$T/asmnew:$PATH" "$D" probe --repo "$T/base/repo"
+check deps-probe-env "CYBERLAB_DIR wins after asm deps fails" deps_out "local checkout: $T/clroot/skills/cyberlab/scripts" env "CYBERLAB_DIR=$T/clroot" "PATH=$T/asmold:$PATH" "$D" probe --repo "$T/base/repo"
+check deps-probe-sibling "sibling cyberlab/ fallback" deps_out "local checkout: $T/base/cyberlab/skills/cyberlab/scripts" env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" probe --repo "$T/base/repo"
+check deps-probe-noasm "no asm + sibling -> local checkout" deps_out 'local checkout:' env -u CYBERLAB_DIR "PATH=/usr/bin:/bin" "$D" probe --repo "$T/base/repo"
+check deps-probe-none "no deps, no checkout -> exit 2" deps_rc 2 'unavailable: asm 2\.7\.0 has no deps subcommand' env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" probe --repo "$T/nosib/repo"
+check deps-acq-asm "lease -> CL + SOURCE" deps_out "CL='$T/leased/skills/cyberlab/scripts'" env -u CYBERLAB_DIR "PATH=$T/asmnew:$PATH" "$D" acquire --session selftest --session-file "$T/sf1" --repo "$T/base/repo"
+check deps-acq-env "CYBERLAB_DIR checkout -> CL" deps_out "SOURCE='local checkout" env "CYBERLAB_DIR=$T/clroot" "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf2" --repo "$T/base/repo"
+check deps-acq-sibling "sibling checkout -> CL" deps_out "CL='$T/base/cyberlab/skills/cyberlab/scripts'" env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf3" --repo "$T/base/repo"
+check deps-acq-none "nothing reachable -> exit 2 + REASON" deps_rc 2 "REASON='asm 2\.7\.0" env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf5" --repo "$T/nosib/repo"
+check deps-release "session file -> asm deps release" deps_out 'release called' env -u CYBERLAB_DIR "PATH=$T/asmnew:$PATH" "$D" release --session-file "$T/sf1"
+check deps-release-old "old asm -> warn + exit 0" deps_out 'not released' env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" release --session-file "$T/sf1"
+check deps-copies "skill copies identical" bash -c 'for s in "$(dirname "$1")"/*/scripts/cyberlab_deps.sh; do [ "$s" = "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || exit 1; done' _ "$D"
 # shellcheck disable=SC2016  # literal Suricata variables
 printf 'alert dns $HOME_NET any -> any any (msg:"v"; dns.query; content:"x"; sid:7;)\n' > "$T/g/hv.rules"
 "$V" --print-vars --suricata-rule "$T/g/hv.rules" --sid 7 > "$T/g/hv.out" 2>&1

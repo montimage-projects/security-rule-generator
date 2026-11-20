@@ -60,7 +60,7 @@ export default function Docs() {
           <h3 className="pt-2 font-display text-lg font-semibold text-ink">With asm</h3>
           <CodeBlock code={ASM} title="asm" label="Install the skills with asm" />
           <h3 className="pt-2 font-display text-lg font-semibold text-ink">cyberlab, for lab traffic</h3>
-          <p>cyberlab gives every skill its lab traffic.</p>
+          <p><Rich text="cyberlab gives every skill its lab traffic. At run time the skills lease it with `asm deps` when the subcommand exists (asm 2.7.0 does not have it); otherwise they use a local checkout — `CYBERLAB_DIR` first, then a `cyberlab/` directory next to the pinned repository." /></p>
           <CodeBlock code="npx skills add montimage-projects/cyberlab --skill cyberlab" title="npx skills" label="Install cyberlab with npx skills" />
           <CodeBlock code="asm install github:montimage-projects/cyberlab --path skills/cyberlab" title="asm" label="Install cyberlab with asm" />
         </DocSection>
