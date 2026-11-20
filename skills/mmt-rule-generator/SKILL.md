@@ -42,8 +42,8 @@ prints `asm deps` (use the asm lease below), `local checkout: <dir>` (use that c
 # acquire once; on the asm path the session file lets a crash mid-acquire
 # release the same lease; on the local path CL is the checkout's scripts/
 eval "$("$S/cyberlab_deps.sh" acquire --session "mmt-rule-generator-$(basename "$WORK")" \
-  --session-file "$WORK/cyberlab-session" --repo "$(git rev-parse --show-toplevel)")" \
-  || echo "cyberlab unavailable: $REASON"
+  --session-file "$WORK/cyberlab-session" --repo "$(git rev-parse --show-toplevel)")"
+[ -n "${CL:-}" ] || echo "cyberlab unavailable: ${REASON:-acquire failed}"
 ```
 
 `SOURCE` reports `asm lease <id>` or `local checkout <dir>`; keep it for the report. Release the lease in your own `finally`/shutdown handling — an uncaught error or interruption must not keep a held lease: after Step 8, and on every stop (BLOCKED, error, interrupt). It is a no-op on the local path (no session file was written):

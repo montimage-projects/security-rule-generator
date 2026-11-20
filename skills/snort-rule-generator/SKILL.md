@@ -37,9 +37,9 @@ prints `asm deps`, `local checkout: <dir>` (that checkout's `scripts/` is `$CL`;
 
 ```bash
 eval "$("$S/cyberlab_deps.sh" acquire --session "snort-rule-generator-$(basename "$WORK")" \
-  --session-file "$WORK/cyberlab-session" --repo "$R")" \
-  || echo "cyberlab unavailable: $REASON"
-echo "CL=$CL" >> "$WORK/paths.env"   # asm lease and local checkout alike
+  --session-file "$WORK/cyberlab-session" --repo "$R")"
+if [ -n "${CL:-}" ]; then echo "CL=$CL" >> "$WORK/paths.env"   # asm lease and local checkout alike
+else echo "cyberlab unavailable: ${REASON:-acquire failed}"; fi
 ```
 
 `SOURCE` reports `asm lease <id>` or `local checkout <dir>`. Release in your `finally`/shutdown handling, after Step 8 and on every stop — a no-op on the local path:

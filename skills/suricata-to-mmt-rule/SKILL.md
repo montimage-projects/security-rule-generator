@@ -44,8 +44,8 @@ prints `asm deps`, `local checkout: <dir>` (that checkout's `scripts/` is `$CL`;
 
 ```bash
 eval "$("$S/cyberlab_deps.sh" acquire --session "suricata-to-mmt-rule-$(basename "$WORK")" \
-  --session-file "$WORK/asm-session" --repo "$(git rev-parse --show-toplevel)")" \
-  || echo "cyberlab unavailable: $REASON"
+  --session-file "$WORK/asm-session" --repo "$(git rev-parse --show-toplevel)")"
+[ -n "${CL:-}" ] || echo "cyberlab unavailable: ${REASON:-acquire failed}"
 ```
 
 `CL` is the returned scripts dir (leased `skillMdPath`'s, or the checkout's); `SOURCE` reports `asm lease <id>` or `local checkout <dir>`. Release in your own `finally`/shutdown handling, after Step 8 and on every stop — a no-op on the local path:

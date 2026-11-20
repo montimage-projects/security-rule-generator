@@ -73,7 +73,7 @@ asm_missing_reason() {
   if ! command -v asm >/dev/null 2>&1; then
     printf 'asm missing'
   else
-    v="$(asm --version 2>/dev/null | sed -n 's/.*v\([0-9][0-9.]*\).*/\1/p' | head -1)"
+    v="$(asm --version 2>/dev/null | sed -n 's/[^0-9]*\([0-9][0-9.]*\).*/\1/p' | head -1)"
     printf 'asm %s has no deps subcommand' "${v:-unknown}"
   fi
 }
@@ -109,17 +109,19 @@ case "$MODE" in
 
   acquire)
     [ -n "$SESSION" ] || die "acquire needs --session <id>"
+    # fail REASON: every failure prints CL='' (so a stale CL can never mask it) + REASON.
+    fail() { printf 'CL=%s\n' "$(sq "")"; printf 'REASON=%s\n' "$(sq "$1")"; exit 2; }
     if asm_deps_ok; then
       # write the session id first: a crash after the lease cannot leak it.
       [ -n "$SFILE" ] && printf '%s\n' "$SESSION" > "$SFILE"
       out="$(asm deps acquire "$REF" --session "$SESSION" --json)" \
-        || { printf 'REASON=%s\n' "$(sq "asm deps acquire failed")"; exit 2; }
+        || fail "asm deps acquire failed"
       smp="$(printf '%s\n' "$out" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("skillMdPath",""))' 2>/dev/null)"
       [ -n "$smp" ] || smp="$(printf '%s\n' "$out" | sed -n 's/.*"skillMdPath"[^"]*"\([^"]*\)".*/\1/p' | head -1)"
-      [ -n "$smp" ] || { printf 'REASON=%s\n' "$(sq "asm deps acquire returned no skillMdPath")"; exit 2; }
-      [ -f "$smp" ] || { printf 'REASON=%s\n' "$(sq "skillMdPath missing on disk: $smp")"; exit 2; }
+      [ -n "$smp" ] || fail "asm deps acquire returned no skillMdPath"
+      [ -f "$smp" ] || fail "skillMdPath missing on disk: $smp"
       CL_DIR="$(cd "$(dirname "$smp")/scripts" && pwd)" \
-        || { printf 'REASON=%s\n' "$(sq "$smp has no scripts/ directory")"; exit 2; }
+        || fail "$smp has no scripts/ directory"
       printf 'CL=%s\n' "$(sq "$CL_DIR")"
       printf 'SOURCE=%s\n' "$(sq "asm lease $SESSION")"
       exit 0
@@ -129,14 +131,12 @@ case "$MODE" in
       printf 'SOURCE=%s\n' "$(sq "local checkout $CL_DIR")"
       exit 0
     fi
-    printf 'CL=%s\n' "$(sq "")"
-    printf 'REASON=%s\n' "$(sq "$(asm_missing_reason), no local checkout (CYBERLAB_DIR, $REPO/../cyberlab)")"
-    exit 2
+    fail "$(asm_missing_reason), no local checkout (CYBERLAB_DIR, $REPO/../cyberlab)"
     ;;
 
   release)
     [ -n "$SFILE" ] || die "release needs --session-file <file>"
-    [ -f "$SFILE" ] || exit 0
+    [ -s "$SFILE" ] || exit 0
     if asm_deps_ok; then
       asm deps release --session "$(cat "$SFILE")" --json \
         || echo "cyberlab_deps: asm deps release failed for $(cat "$SFILE")" >&2
