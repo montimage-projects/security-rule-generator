@@ -8,9 +8,9 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 
 | Skill | Version | What it does |
 |---|---|---|
-| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.6.3 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
-| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.0.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
-| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.0.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.7.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.1.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
+| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.1.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
 | [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.0.0 | Suricata rule → mmt-security XML rule |
 | [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.0.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
 
@@ -115,6 +115,7 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 - **snort-to-mmt-rule:** one Snort community rule (sid 1:42886) was converted end to end (`examples/2026-11-18-snort-to-mmt-httpbrowser-ua/`, `RESULT PASS`) by the agent that wrote the skill; the whole community ruleset parses and 60 seeded drafts compile, but the 8 prompts in `skills/snort-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs.
 - **snort-rule-generator:** `selftest.sh` and `test_rule.sh` pass on a real cyberlab FTP brute-force lab (ProFTPD), but the 7 prompts in `skills/snort-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
 
+- The existing-rule and external-trace comparison (mmt-rule-generator 1.7.0, snort- and suricata-rule-generator 1.1.0: search in Step 2, re-check and comparison runs in Step 6, *Results per trace* and *Comparison with existing rules* in the report) has not had an end-to-end or eval run.
 - The v1.5.0 fixes (id reserved in Step 1, WORKAROUND caps status at PARTIAL, stray-file check) have not had a fresh eval run.
 - The real PR path (push + `gh pr create`) — all evals ran without a git remote.
 - No baseline (without-skill) runs; ground truth was the original rules and independent captures.

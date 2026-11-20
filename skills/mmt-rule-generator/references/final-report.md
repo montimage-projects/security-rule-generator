@@ -12,6 +12,8 @@ Read this in Step 8. Write the report to `$WORK/report.md`; it is also the PR bo
 
 A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "working" on the strength of compiling alone.
 
+The two sections *Results per trace* and *Comparison with existing rules* (`references/existing-work.md`) report what was found; they do not change these status rules. A miss on an in-scope external attack trace that was neither fixed nor explained under Limits is a gap in the report, not a pass.
+
 ## Template
 
 ```markdown
@@ -33,10 +35,27 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 | False positives | `<benign pcap>` (same protocol?) | 0 alerts | PASS / FAIL / UNTESTED |
 | Regression | `regression.sh` vs baseline | 0 unexplained new failures; new-rule hits: <pcap: TP registered / FP fixed>; pre-existing: <names> | PASS |
 | `check/` registration | `add_check.sh` → `make _check.<name>` | `=> OK` | PASS |
+| Existing-rule search | Step 2 search + post-generation re-check | <n> found, <n> compared / none found | — |
+| External traces | `test_rule.sh` comparison run (`compare/new.txt`) | <n> traces; misses/false alerts: <list or none> | PASS / FAIL / UNTESTED (none found) |
+
+## Results per trace
+| Trace | Kind | Provenance | Role | Expected | New rule <id> | Existing rule <eid> |
+|---|---|---|---|---|---|---|
+| `check/lab/<id>.<short_name>/out/attack.pcap` | generated | lab capture, sha256 <12 hex> | attack (<variant>) | ≥1 | N | N / — |
+| `check/lab/<id>.<short_name>/out/benign.pcap` | generated | lab capture, sha256 <12 hex> | benign | 0 | 0 | N / — |
+| `<path or URL>` | external | repo / public, sha256 <12 hex> | attack (<variant>) / benign | ≥1 / 0 | N | N / — |
+
+<If there is no external trace: "External traces: None found — searched: <sources> for <terms>.">
+
+## Comparison with existing rules
+<For each compared rule: `rules/<eid>.<name>.xml` (or sid/rev + URL for a Snort/Suricata rule, cited, never copied), how it was found (Step 2 / re-check), the indicators each rule checks, the variants each covers, where the counts above differ and why, and a verdict: `new rule adds coverage` | `equivalent` | `existing rule is better on <trace>` | `not comparable: <reason>`. List related rules that were not compared, with the reason.>
+
+<If there is none: "Existing rules: None found — searched: rules/*.xml for <terms and attributes>, plus <rulesets>; the post-generation re-check found none either.">
 
 ## Artifacts
 - Rule: `rules/<id>.<short_name>.xml`
 - Test: `check/pcap/<id>.<short_name>.pcap`, `check/expect/<id>.<short_name>.csv`
+- Comparison runs: `$WORK/compare/` (`new.txt`, `existing-<eid>.txt`)
 - Lab: `check/lab/<id>.<short_name>/` (cyberlab mission, expectations, provenance; if any)
 - DPI request: `docs/dpi-requests/<id>.<short_name>.md`, issue <URL | NOT FILED: reason> (if any)
 - PR: <URL | not opened: reason>
@@ -49,7 +68,7 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 - <evasions the rule misses (encoding, fragmentation, TLS), thresholds chosen and why, assumptions labelled as such, untested items>
 
 ## Decision
-<the action the user must approve (e.g. merge PR <URL>, review DPI issue <URL>), or "No approval needed.">
+<the action the user must approve (e.g. merge PR <URL>, review DPI issue <URL>), or "No approval needed.". If an existing rule already detects everything the new rule does, say so here: the user may not want a duplicate.>
 ```
 
 ## Run summary

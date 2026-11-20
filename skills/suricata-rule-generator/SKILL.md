@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -90,11 +90,11 @@ PR: yes|no
 Read `references/research-and-evidence.md`; delegate this step to a subagent if available.
 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
-2. Prior art: `grep -ril <keyword> "$R/rules/"` and any ruleset the user names; cite, never copy.
+2. Search existing rules and external traces (`references/existing-work.md` part 1).
 3. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**.
 4. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator and a lab plan.
+Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## Existing rules`, `## External traces` and a lab plan.
 
 ## Step 3 — Explain and design
 
@@ -119,16 +119,17 @@ Read `references/feasibility.md` and `references/lab-traffic.md`.
 
 ```bash
 $S/test_rule.sh --rule "$R/rules/<Name>.rules" --sid <sid> \
-  --attack "$R/labs/<Name>/out/attack.pcap" --benign "$R/labs/<Name>/out/benign.pcap" \
+  --attack "$R/labs/<Name>/out/attack.pcap" --benign "$R/labs/<Name>/out/benign.pcap" [--extra <external trace>]... \
   --min-alerts <N> [--var NAME=VALUE]... --evidence "$WORK/evidence/iter-<n>"
 ```
 
-Repeat `--attack`/`--benign` once per trace. Expected output: `INFO image`, a `PASS`/`FAIL`/`NOTE` line per check, `RESULT PASS`.
+Repeat `--attack`/`--benign`/`--extra` once per trace. Expected output: `INFO image`, a `PASS`/`FAIL`/`NOTE` line per check, `RESULT PASS`.
 
 1. Each Step 2 variant needs cyberlab traces; window/rate/order rules need a `lab capture`.
 2. Exit 2: fix each `FAIL` per `references/rule-syntax.md` troubleshooting; re-run. After 5 failing runs: Step 8, BLOCKED.
 3. Exit 1 is an environment error, not an iteration; a Docker or image failure is BLOCKED.
 4. Exit 3 (no-lab `RESULT PARTIAL`): skip Step 7 (say why). `NOTE ... UNTESTED` is never PASS.
+5. Compare (`references/existing-work.md` parts 2–3): re-check existing rules with the new rule's content; run the closest on the same traces (not an iteration).
 
 ## Step 7 — Integrate into `tests/`
 
@@ -147,7 +148,7 @@ Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"`, every check passed,
 A COMPLETE run leaves the rule, `tests/<Name>/expect.json`, `RESULT PASS`, an evidence dir, and a report where:
 
 - the first line gives status and rule path; each PASS names its command; UNTESTED items and assumptions are labelled;
-- each detection claim cites a cyberlab trace (provenance, sha256) and an alert count;
+- each detection claim cites a cyberlab trace (provenance, sha256) and an alert count; results are per trace (generated/external), with the existing-rule comparison or `None found`;
 - the end names the PR, or "No approval needed".
 
 ## Edge Cases

@@ -15,6 +15,7 @@
 - Runs Suricata 7.0.17 only inside a hardened Docker container (no network, no capabilities, read-only, the image's unprivileged suricata user), from `jasonish/suricata:7.0.17` pinned by digest; never on the host
 - Proves the rule: it loads (`suricata -T`, every rule loaded, no flowbits mismatch), runs, alerts on a cyberlab attack trace and stays silent on a cyberlab benign trace, each trace checked against its cyberlab provenance (sha256) and cyberlab's own verify result
 - Gets every test trace from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance); without cyberlab it stops at PARTIAL instead of faking traffic
+- Looks for existing rules (rules repo, ET Open, community rulesets) and external pcaps covering the attack; runs the closest existing rule on the same cyberlab and external traces, and reports results per trace plus a rule-by-rule comparison (or `None found — searched: …`)
 - Registers the rule in the rules repo's `tests/` suite, checks regressions, and opens a PR when everything passes
 
 ## When to Use
@@ -32,13 +33,14 @@ Not for converting existing rules (use `suricata-to-mmt-rule` / `snort-to-mmt-ru
 ```mermaid
 graph TD
     A["Preflight: rules repo, sync, Suricata image, baseline regression"] --> B["Intake: clarify the attack brief, reserve a local sid"]
-    B --> C["Research: indicators, prior art, lab plan"]
+    B --> C["Research: indicators, existing rules, external traces, lab plan"]
     C --> D["Explain attack + detection design (user approves)"]
     D --> E{"Suricata feasibility (keywords, app-layer probe) on cyberlab traces"}
     E -- GAP --> J["Final report"]
     E -- SUPPORTED --> G["Write rules/<sid>.<name>.rules"]
     G --> H["test_rule.sh: rule, lint, provenance, runtime, attack, benign (≤5 iterations)"]
-    H --> I["tests/ registration, regression diff, PR"]
+    H --> K["Existing-rule re-check; compare new vs existing rule on cyberlab + external traces"]
+    K --> I["tests/ registration, regression diff, PR"]
     I --> J
     style A fill:#4CAF50,color:#fff
     style J fill:#2196F3,color:#fff
@@ -62,7 +64,7 @@ Run it inside a rules repo: a git repo with a `.suricata-rule-generator` marker 
 | `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after); an unreadable `expect.json` fails |
 | `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule, register/regression catch regressions in a scratch repo, and no script hangs on a missing option value (`--lab <ftp-bruteforce lab>`) |
 | `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
-| `references/` | Suricata 7 rule syntax & patterns, feasibility, research/evidence, the cyberlab request and provenance, integration/PR, report template |
+| `references/` | Suricata 7 rule syntax & patterns, feasibility, research/evidence, existing rules and external traces (search and comparison), the cyberlab request and provenance, integration/PR, report template |
 
 ## Dependencies
 
