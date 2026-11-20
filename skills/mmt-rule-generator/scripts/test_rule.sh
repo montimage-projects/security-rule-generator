@@ -6,6 +6,9 @@
 #                [--attack a.pcap]... [--benign b.pcap]... [--min-alerts N] [--valgrind] [--keep]
 #
 # Checks (each prints PASS/FAIL):
+#   sanity    mmt_sec_standalone runs clean on a stock check/pcap/*.pcap with zero rules
+#             loaded; a crash here is an environment fault (stale or ABI-mismatched
+#             binary), never a rule bug — the script stops with exit 1
 #   compile   compile_rule "-Werror" produced the .so with no ERROR_SEC/HALT_SEC/warning
 #   info      rule_info lists the rule id
 #   runtime   mmt_sec_standalone exits 0 on every pcap (no crash, no undefined symbol)
@@ -59,6 +62,34 @@ trap cleanup EXIT
 FAILED=0
 pass() { printf 'PASS %-9s %s\n' "$1" "$2"; }
 fail() { printf 'FAIL %-9s %s\n' "$1" "$2"; FAILED=1; }
+
+# 0. engine sanity — an ABI-mismatched or stale mmt_sec_standalone crashes on
+#    every pcap (e.g. "Interrupted by signal 11" in packet_handler) and the crash
+#    is then indistinguishable from a rule bug. Run the engine once, on a stock
+#    pcap with zero rules loaded, before touching the rule. The binary has no
+#    help mode exiting 0 (-h exits 1), so the baseline is a real pcap run; the
+#    -l listing is the weaker fallback when the checkout has no stock pcap.
+SANITY_PCAP="$(ls -1 "$REPO"/check/pcap/*.pcap 2>/dev/null | head -1)"
+mkdir -p "$WORK/sanity/rules" "$WORK/sanity/out"
+if [ -n "$SANITY_PCAP" ]; then
+  ( cd "$WORK/sanity" && "$REPO/mmt_sec_standalone" -t "$SANITY_PCAP" -f "$WORK/sanity/out/" ) >"$WORK/sanity.log" 2>&1
+  SANITY_RC=$?
+else
+  ( cd "$WORK/sanity" && "$REPO/mmt_sec_standalone" -l ) >"$WORK/sanity.log" 2>&1
+  SANITY_RC=$?
+fi
+if [ "$SANITY_RC" -ne 0 ]; then
+  echo "Error: mmt_sec_standalone crashes on baseline traffic (exit=$SANITY_RC) — environment, not the rule." >&2
+  echo "       Rebuild it inside the container: 'make compile_rule rule_info standalone' in $REPO," >&2
+  echo "       or use the mmt-rulegen-dev:local image." >&2
+  tail -10 "$WORK/sanity.log" >&2
+  exit 1
+fi
+if [ -n "$SANITY_PCAP" ]; then
+  pass sanity "$(basename "$SANITY_PCAP") baseline run exit=0"
+else
+  echo "NOTE sanity    no stock check/pcap/*.pcap found: packet-path engine sanity UNTESTED (-l passed)"
+fi
 
 # 1. compile (compile_rule exits 0 even when gcc fails, so judge by output + .so)
 SO="$WORK/rules/$ID.so"

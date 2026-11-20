@@ -246,7 +246,7 @@ export function usageSteps(r: Rule): UsageStep[] {
       {
         section: "rule",
         title: "Only if the id was taken: renumber and rename the rule.",
-        body: "Without arguments next_rule_id.sh prints the next free id (the highest id in rules/*.xml plus 1). The file name must start with the new id.",
+        body: "Without arguments next_rule_id.sh prints the next free id (the highest id in rules/*.xml and check/ plus 1). The file name must start with the new id.",
         code: `NEW=$("$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh)\nsed -i.bak "s/property_id=\\"$ID\\"/property_id=\\"$NEW\\"/" "$RULE" && rm "$RULE.bak"\nmv "$RULE" "rules/$NEW.${rest}"\nID=$NEW; RULE="rules/$NEW.${rest}"`,
       },
     ];

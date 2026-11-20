@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.7.0
+  version: 1.8.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -26,7 +26,7 @@ The user ran `/mmt-rule-generator` with an attack to detect. Deliver one **prove
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`; optional `gh`, `docker`, `tshark`, `valgrind`.
 
-On macOS, where MMT does not build: work in the pinned checkout itself — never a copy or clone — so everything the run produces (`rules/`, `check/`, lab files, built binaries) lands in the test bed the bundle is collected from (Step 8). Run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`; mount the checkout read-write as the repo root, plus `$WORK` and this skill, and set `MMT_SEC_REPO` to the mount point. If the base image has no `/opt/mmt/security/include` (e.g. built FROM an mmt-dpi image), stage `src/lib/*.h` and `src/dpi/*.h` there first: `compile_rule` resolves generated code against that path. cyberlab runs on the host, not in that container: it needs only Docker.
+On macOS, where MMT does not build: work in the pinned checkout itself — never a copy or clone — so everything the run produces (`rules/`, `check/`, lab files, built binaries) lands in the test bed the bundle is collected from (Step 8). Run every `$S` script inside the `mmt-rulegen-dev:local` container — the image the converters document, built `FROM mmt/mmt-security:<tag>` with `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark` added; mount the checkout read-write as the repo root, plus `$WORK` and this skill, and set `MMT_SEC_REPO` to the mount point. Every script runs the checkout's **own** `compile_rule`, `mmt_sec_standalone` and `rule_info`, so a stale committed or prebuilt binary in the checkout shadows the image's tools and can be ABI-mismatched with its `libmmt_core` — crashing on every pcap in a way that looks like a rule bug. Rebuild the three binaries inside that image for a mounted checkout before the first test (Step 0). If the base image has no `/opt/mmt/security/include` (e.g. built FROM an mmt-dpi image), stage `src/lib/*.h` and `src/dpi/*.h` there first — `compile_rule` resolves generated code against that path, and its `./src/lib` fallback is useless once the script runs it from a temp work dir; the symptom is `fatal error: plugin_header.h`. GNU extensions such as `memmem` are likewise unavailable to generated code (no `_GNU_SOURCE`, so it fails `-Werror` as an implicit declaration): shipped rules carry their own bounded scan (`references/rule-syntax.md`). cyberlab runs on the host, not in that container: it needs only Docker.
 
 ## Dependency Preflight (mandatory)
 
@@ -69,11 +69,11 @@ Example: `/mmt-rule-generator CVE-2021-44228` runs Steps 0–9 below. Print a St
 1. Create the work dir: `WORK="${XDG_CACHE_HOME:-$HOME/.cache}/mmt-rule-generator/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$WORK"; echo "$WORK"`.
 2. Record where the skill was invoked, then pin the repo: `INVOKE_DIR="$PWD"; cd "$(git rev-parse --show-toplevel)" && test -f src/main_gen_plugin.c`. If that fails, ask the user for the checkout path; never search the filesystem for another copy. Work only in this repo, `$WORK` and the Step 8 archive destination.
 3. Run the repo sync.
-4. Check `ls compile_rule mmt_sec_standalone rule_info`; if missing, run `make compile_rule standalone rule_info LIBS="-ldl -lpthread -lxml2 -l:libmmt_tcpip.so -l:libmmt_core.so"`. If that fails, stop and report it.
+4. Check `ls compile_rule mmt_sec_standalone rule_info`; if missing — or whenever the checkout is mounted into a container whose libraries may differ from what the binaries were built against — run `make compile_rule standalone rule_info LIBS="-ldl -lpthread -lxml2 -l:libmmt_tcpip.so -l:libmmt_core.so"` inside the container. A stale committed or prebuilt binary can crash on every pcap; `test_rule.sh` sanity-checks for exactly this, but rebuilding first is cheaper. If that fails, stop and report it.
 5. Note the MMT-DPI version under test — from the environment's SDK: `strings /opt/mmt/dpi/lib/libmmt_core.so | grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+( \(.*\))?$'` prints the compiled-in version (e.g. `1.7.10 (4ab03c13)`); if the library is absent, `grep -m1 '^#define VERSION ' /opt/mmt/dpi/include/mmt_core.h`. Never `src/dpi/mmt_dpi.h`: that file's stamp only says which DPI generated the committed snapshot and can be much older than the libraries the binaries link. Prefer the library over the header: `VERSION` in `mmt_core.h` sits inside `#ifndef VERSION`, a fallback that lags whenever the build sets `VERSION` at compile time (seen: header `1.7.0.0` vs compiled `1.7.10`).
 6. Run `$S/regression.sh --out "$WORK/regression-baseline.txt"` (lists pre-existing failures).
 
-Never run `make check`/`make _prepare` (can delete `compile_rule`) or two regressions at once.
+Never run `make check`/`make _prepare` (can delete `compile_rule`) or two regressions at once. `make check` is also not a reliable full-suite gate in a working checkout: a pre-existing failure (e.g. an uncompilable untracked rule) stops it before it reaches the entries you care about — the per-entry `make _check.<name>` is the gate.
 
 ## Step 1 — Intake and clarify
 
@@ -84,7 +84,7 @@ Empty input → print usage and stop. Ask, in **one** message, only what the inp
 - thresholds (rate, count, window), or "let the skill propose";
 - may the run open a PR and file an mmt-dpi issue? Record `PR: yes|no` and `Issue: yes|no` in the brief from the user's explicit answer only; unattended or unanswered → `no`. `yes` is intent only: Step 4 and Step 9 still ask explicit confirmation immediately before filing/opening, on any repo.
 
-Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID: <n>` from `$S/next_rule_id.sh` (or the user's id, verified with `--check`) for every later file. Done when confirmed.
+Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID: <n>` from `$S/next_rule_id.sh` (or the user's id, verified with `--check`) for every later file. The script scans the target checkout's `rules/` and `check/`; generated example bundles continue the 230+ series — ask it for that range with `next_rule_id.sh --series 230`. Done when confirmed.
 
 ## Step 2 — Gather context
 
@@ -131,6 +131,8 @@ $S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --attack <evidence 
 
 Expected output: a `PASS`/`FAIL` line per check, then `RESULT PASS` (exit 0).
 
+Exit 1 is an environment error, not an iteration: the script stops before testing the rule when the engine itself crashes on baseline traffic (stale or ABI-mismatched `mmt_sec_standalone`) — rebuild `compile_rule`/`rule_info`/`standalone` in the container as the message says, do not "fix" the rule.
+
 1. Each Step 2 variant needs an attack pcap and the rule a benign one. Get generated traces from cyberlab for every variant per `references/lab-traffic.md`, even when an external trace already covers it (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. When cyberlab returns BLOCKED or is unavailable (say why), an external trace of that variant is its evidence in the main run (`--attack`/`--benign`); mark a variant UNTESTED only when it has neither.
 2. For each `FAIL`, apply the fix from the troubleshooting table in `references/rule-syntax.md`, then re-run.
 3. After 5 failing runs, go to Step 8 and report BLOCKED.
@@ -141,7 +143,7 @@ A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
 
 ## Step 7 — Integrate into `check/`
 
-Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `$S/regression.sh`; `git status --short` must list only this run's `rules/`, `check/`, `docs/dpi-requests/` files. Always run this step. Done when each new failure is registered, fixed or explained.
+Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `$S/regression.sh`; `git status --short` must list only this run's `rules/`, `check/`, `docs/dpi-requests/` files. Always run this step. A pcap's expect file holds **every** compiled rule's alerts on that pcap — unrelated stock-rule alerts (e.g. rule 56 firing on lab traffic) belong there and are not an error; `add_check.sh` warns when most rules are uncompiled because such an expect goes stale as soon as they are built. Done when each new failure is registered, fixed or explained.
 
 ## Step 8 — Final report
 

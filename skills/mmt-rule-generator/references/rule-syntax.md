@@ -83,7 +83,8 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 - Prefix every function `em_` and declare it `static inline` (`doc/rule.md` §2.2, §6). Call it as `#em_name(proto.att, ...)` and compare the result: `(#em_check(http.uri) == 1)`.
 - Pre-included headers: `string.h stdio.h stdlib.h mmt_lib.h pre_embedded_functions.h`. Add `#include <ctype.h>`, `<math.h>`, ... yourself — a missing header is a `-Werror` failure (implicit declaration), and without `-Werror` it becomes a **runtime crash** (undefined symbol). Standard C functions can be called directly: `(#strstr(http.user_agent, 'sqlmap') != 0)`.
 - Read configuration (thresholds, allow-lists) once in `void on_load()` from an environment variable named `MMT_SEC_<TOPIC>_<NAME>`, log it with `mmt_info`, and keep a safe default (`rules/95.*.xml`, `rules/79.*.xml`).
-- Payload scans take the length as a second parameter (tested pattern):
+- GNU extensions are unavailable to generated code: `memmem` and friends are not declared (no `_GNU_SOURCE`), so calling one fails `-Werror` as an implicit declaration — and crashes at runtime without `-Werror`. Shipped rules carry their own bounded scan instead.
+- Payload scans take the length as a second parameter (tested pattern — a hand-rolled bounded scan, as rules 250–253 use, never `memmem`):
 
   ```xml
   boolean_expression="(#em_find_jndi(tcp.p_payload, tcp.payload_len) == 1)"
@@ -91,8 +92,12 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 
   ```c
   static inline int em_find_jndi( const void *payload, double len ){
-      if( payload == NULL || len <= 0 ) return 0;
-      return memmem( payload, (size_t) len, "%3A%3A-j", 8 ) != NULL;
+      const char *haystack = payload, *needle = "%3A%3A-j";
+      size_t i, n = (size_t) len, m = 8;
+      if( haystack == NULL || n < m ) return 0;
+      for( i = 0; i + m <= n; i++ )
+          if( memcmp( haystack + i, needle, m ) == 0 ) return 1;
+      return 0;
   }
   ```
 
@@ -123,6 +128,9 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 
 | Symptom (output of `scripts/test_rule.sh`) | Cause | Fix |
 |---|---|---|
+| `Error: mmt_sec_standalone crashes on baseline traffic` (exit 1) | stale or ABI-mismatched engine binary — the checkout's prebuilt `mmt_sec_standalone` shadows the image's tools | rebuild inside the container: `make compile_rule rule_info standalone` in the checkout, or use `mmt-rulegen-dev:local`; never a rule fix |
+| `fatal error: plugin_header.h` (FAIL compile) | generated code's includes unresolved — the container has no `/opt/mmt/security/include` | stage `src/lib/*.h src/dpi/*.h` into `/opt/mmt/security/include` (SKILL.md Prerequisites) |
+| `implicit declaration of function 'memmem'` (FAIL compile) | GNU extension, no `_GNU_SOURCE` in generated code | use the bounded `memcmp` scan above — shipped rules never call `memmem` |
 | `HALT_SEC: Error 2: Attribute x.y has not implemented yet` | attribute or protocol name unknown to this DPI build | `dpi_lookup.py check x.y`; use the suggested name, or it is a DPI gap (`references/dpi-gap.md`) |
 | `Error 13g: Require 2 <event>` / `Do not expect trigger for operator COMPUTE` | wrong child count for the `value` | THEN/BEFORE/AND/OR/NOT need 2 children; COMPUTE needs 1 and no delay |
 | `Error 13da: delay_min must not be greater than delay_max` | window inverted | fix the numbers; `0+` counts as slightly more than 0 |

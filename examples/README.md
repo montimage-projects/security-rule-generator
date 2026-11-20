@@ -31,6 +31,12 @@ cp check/expect/<id>.<short_name>.csv       <mmt-security>/check/expect/
 
 ## Runs
 
+Generated rule ids in these bundles continue the **230+ series** (230–249 in
+earlier runs, 250–253 in the latest) — they do not restart from the target
+checkout's own id space. `skills/mmt-rule-generator/scripts/next_rule_id.sh`
+scans the checkout's `rules/` and `check/` for the highest used id; ask it for
+the example series explicitly with `next_rule_id.sh --series 230`.
+
 | Date | Run | Result | Rule |
 |---|---|---|---|
 | 2026-11-16 | [Danfoss StoreView XML auth bypass](2026-11-16-danfoss-storeview-auth-bypass/) | COMPLETE | 230 |

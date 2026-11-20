@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+# Self-test of this skill's scripts: prove the environment guards and registration helpers behave
+# the way the docs claim, in a scratch mmt-security tree with stub engine binaries — no container
+# or MMT install needed. Run it after editing any script of this skill.
+#
+# Usage: selftest.sh [--keep]
+#
+# Fixture: a fake mmt-security repo ($T/repo*/ ) holding src/main_gen_plugin.c, rules/, check/,
+# and stub compile_rule / mmt_sec_standalone / rule_info (plus a stub `make` earlier in PATH).
+# The engine stub emits one alert line per rules/*.so in its cwd — benign-named pcaps get none —
+# and STUB_MODE=crash makes it die "Interrupted by signal 11" on every call, like the
+# ABI-mismatched prebuilt binary that motivated the sanity pass.
+#
+# Cases (each prints "PASS case <name>" when the command gives the expected exit code and line):
+#   sanity-crash        engine dies on every pcap           -> exit 1, env message, never FAIL runtime
+#   sanity-crash-l      same repo without check/pcap        -> exit 1 via the -l fallback
+#   sanity-ok           healthy stub engine                 -> PASS sanity ... RESULT PASS
+#   sanity-nopcap       repo without check/pcap             -> NOTE sanity UNTESTED, RESULT PASS
+#   add-warn            1 of 5 rules compiled               -> WARN naming make sample_rules
+#   add-nowarn          all rules compiled                  -> no WARN, PASS "as compiled"
+#   add-unchanged       previous expect still true          -> PASS "unchanged (verified...)"
+#   add-stale           stock rule added since the expect   -> exit 2 FAIL pre-existing, --regen hint
+#   add-regen           same + --regen                      -> WARN rewritten ids, PASS regenerated
+#   add-regen-noexpect  --regen with no expect file         -> exit 1
+#   id-basic            rules ids {5,7,9}                   -> 10
+#   id-checkdir         + check/pcap/20.foo.pcap            -> 21
+#   id-series           --series 230 with 230,231 used      -> 232
+#   id-series-high      --series 500                        -> 500
+#   id-taken            --check on a rules/ id              -> TAKEN, exit 2
+#   id-taken-check      --check on a check/-only id         -> TAKEN naming the file, exit 2
+#   id-free             --check on a free id                -> FREE
+#   id-cwd              run inside the checkout itself      -> the checkout's ids, not the skill repo's
+#   id-env              MMT_SEC_REPO set                    -> honoured
+#   id-legacy           no checkout anywhere                -> exit 1 "no rules/*.xml"
+#   novalue-*           a value-taking flag given last      -> exit 1 (20 s watchdog)
+#   exclusive           --check and --series together       -> exit 1
+#   id-notnum           --check abc                         -> exit 1
+#   usage               test_rule.sh without --rule         -> exit 1
+# Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
+set -u
+
+die() { echo "Error: $*" >&2; exit 1; }
+S="$(cd "$(dirname "$0")" && pwd)"
+KEEP=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --keep) KEEP=1; shift;;
+    -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
+    *) die "unknown option '$1'. Run '$0 --help' for usage.";;
+  esac
+done
+
+T="$(mktemp -d "${TMPDIR:-/tmp}/mmt-selftest.XXXXXX")" || die "cannot create a temp dir"
+trap '[ "$KEEP" = 1 ] && echo "work dir kept: $T" || rm -rf "$T"' EXIT
+mkdir -p "$T/bin" "$T/pcaps" "$T/newrule"
+
+# --- stubs ------------------------------------------------------------------------------------
+# engine: -l lists, -t/-f run; one alert line (col 5 = id) per ./rules/*.so unless the pcap is
+# named *benign*; STUB_MODE=crash dies like the ABI-mismatched binary did.
+cat > "$T/bin/engine-stub" <<'EOF'
+#!/usr/bin/env bash
+[ "${STUB_MODE:-}" = "crash" ] && { echo "Interrupted by signal 11" >&2; exit 139; }
+out=""; pcap=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -t) pcap="$2"; shift 2;; -f) out="$2"; shift 2;;
+    -l) echo "Found 0 rule."; exit 0;;
+    *) shift;;
+  esac
+done
+mkdir -p "$out"
+case "$(basename "$pcap")" in *benign*) : ;; *)
+  for so in ./rules/*.so; do
+    [ -e "$so" ] || continue
+    id="$(basename "$so" | cut -d. -f1)"
+    echo "1,2,3,4,$id,stub alert for rule $id"
+  done > "$out/mmt-security-stub.csv";;
+esac
+exit 0
+EOF
+# compiler: create the output file (a .so, or the gen.c the lint greps); print nothing suspect.
+cat > "$T/bin/compiler-stub" <<'EOF'
+#!/bin/sh
+case "$1" in *.c) printf '/* generated */\n' > "$1";; *) printf 'stub' > "$1";; esac
+exit 0
+EOF
+# rule_info: enough for the "Rule id: <n>" grep and the variables line.
+cat > "$T/bin/info-stub" <<'EOF'
+#!/bin/sh
+echo "Rule id: $(basename "$1" .so)"
+echo "variables  : - tcp.flags"
+exit 0
+EOF
+# make: the _check.<name> recipe, faked.
+cat > "$T/bin/make" <<'EOF'
+#!/bin/sh
+[ "${STUB_MAKE_FAIL:-}" = "1" ] && { echo "diff output"; echo "execution log:"; exit 2; }
+echo "  => OK"
+exit 0
+EOF
+chmod +x "$T/bin/"*
+
+# --- scratch repos ----------------------------------------------------------------------------
+# repoA: full stock tree for test_rule.sh cases.
+R="$T/repoA"
+mkdir -p "$R/src" "$R/rules" "$R/check/pcap" "$R/check/expect"
+: > "$R/src/main_gen_plugin.c"
+ln -s "$T/bin/engine-stub" "$R/mmt_sec_standalone"; ln -s "$T/bin/compiler-stub" "$R/compile_rule"; ln -s "$T/bin/info-stub" "$R/rule_info"
+: > "$R/check/pcap/10.http.port.pcap"
+# repoA2: same without check/ — exercises the -l fallback.
+R2="$T/repoA2"
+mkdir -p "$R2/rules"
+ln -s "$T/bin/engine-stub" "$R2/mmt_sec_standalone"; ln -s "$T/bin/compiler-stub" "$R2/compile_rule"; ln -s "$T/bin/info-stub" "$R2/rule_info"
+# repoB: add_check.sh cases — 4 stock rules without .so plus the new rule's xml.
+B="$T/repoB"
+mkdir -p "$B/src" "$B/rules" "$B/check/pcap" "$B/check/expect"
+: > "$B/src/main_gen_plugin.c"
+ln -s "$T/bin/engine-stub" "$B/mmt_sec_standalone"; ln -s "$T/bin/compiler-stub" "$B/compile_rule"; ln -s "$T/bin/info-stub" "$B/rule_info"
+for i in 1 2 3 4; do printf '<property property_id="%s"/>\n' "$i" > "$B/rules/$i.stock.xml"; done
+# repoid: next_rule_id.sh cases — ids 5,7,9 in rules/.
+I="$T/repoid"
+mkdir -p "$I/src" "$I/rules"
+: > "$I/src/main_gen_plugin.c"
+for i in 5 7 9; do printf '<property property_id="%s"/>\n' "$i" > "$I/rules/$i.x.xml"; done
+
+# the rule under test and its pcaps
+cat > "$T/newrule/230.new_rule.xml" <<'EOF'
+<beginning>
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK" description="selftest rule">
+    <event value="COMPUTE" event_id="1" description="t" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>
+EOF
+printf '<property property_id="230"/>\n' > "$B/rules/230.new_rule.xml"
+: > "$T/pcaps/attack.pcap"; : > "$T/pcaps/benign.pcap"
+
+FAILS=0; LIMIT=0
+# guard SECS CMD...: run CMD; with SECS > 0, kill it after SECS seconds (exit 143). bash 3.2-safe.
+guard() {
+  local secs="$1" pid w rc; shift
+  [ "$secs" -gt 0 ] || { "$@"; return; }
+  "$@" & pid=$!
+  ( sleep "$secs"; kill -TERM "$pid" ) >/dev/null 2>&1 & w=$!
+  wait "$pid"; rc=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return "$rc"
+}
+# run_case NAME EXPECTED_EXIT REGEX... -- CMD ARGS...   (output in $T/NAME.out; $LIMIT = watchdog secs)
+run_case() {
+  local name="$1" want="$2" res=() rc re miss=""; shift 2
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do res+=("$1"); shift; done
+  shift
+  guard "$LIMIT" "$@" > "$T/$name.out" 2>&1; rc=$?
+  for re in ${res[@]+"${res[@]}"}; do grep -qE -- "$re" "$T/$name.out" || miss="$miss [$re]"; done
+  if [ "$rc" = "$want" ] && [ -z "$miss" ]; then
+    printf 'PASS case %-20s exit %s; %s\n' "$name" "$rc" "$(grep -E -- "${res[0]}" "$T/$name.out" | head -1)"
+  else
+    printf 'FAIL case %-20s exit %s (want %s); missing line(s):%s\n' "$name" "$rc" "$want" "${miss:- none}"
+    sed 's/^/     | /' "$T/$name.out" | tail -15
+    FAILS=$((FAILS + 1))
+  fi
+}
+# absent NAME REGEX: PASS when $T/NAME.out holds no match (companion of run_case).
+absent() {
+  if grep -qE -- "$2" "$T/$1.out"; then
+    printf 'FAIL case %-20s unwanted line: %s\n' "$1" "$(grep -E -- "$2" "$T/$1.out" | head -1)"; FAILS=$((FAILS + 1))
+  else
+    printf 'PASS case %-20s no line matching %s\n' "$1" "$2"
+  fi
+}
+# test_rule.sh helpers: TST is the common prefix (env vars), TR the common tail (rule + pcaps).
+TST=(env "MMT_SEC_REPO=$R")
+TR=(--rule "$T/newrule/230.new_rule.xml" --id 230 --attack "$T/pcaps/attack.pcap" --benign "$T/pcaps/benign.pcap")
+# add_check.sh helper: fake repo + stub make on PATH.
+ADD=(env "MMT_SEC_REPO=$B" "PATH=$T/bin:$PATH")
+# next_rule_id.sh helper.
+NID=(env -u MMT_SEC_REPO "$S/next_rule_id.sh")
+
+# --- test_rule.sh: the engine sanity pass ------------------------------------------------------
+run_case sanity-crash 1 'crashes on baseline traffic' 'environment, not the rule' 'mmt-rulegen-dev:local' -- env STUB_MODE=crash "MMT_SEC_REPO=$R" "$S/test_rule.sh" "${TR[@]}"
+absent sanity-crash 'FAIL runtime'
+run_case sanity-crash-l 1 'crashes on baseline traffic' 'environment, not the rule' -- env STUB_MODE=crash "MMT_SEC_REPO=$R2" "$S/test_rule.sh" "${TR[@]}"
+run_case sanity-ok 0 '^PASS sanity +10\.http\.port\.pcap' '^PASS compile ' '^PASS info ' '^PASS runtime ' '^PASS attack ' '^PASS benign ' '^RESULT PASS$' -- "${TST[@]}" "$S/test_rule.sh" "${TR[@]}"
+run_case sanity-nopcap 0 'NOTE sanity .*packet-path engine sanity UNTESTED' '^RESULT PASS$' -- env "MMT_SEC_REPO=$R2" "$S/test_rule.sh" "${TR[@]}"
+
+# --- add_check.sh: uncompiled-rules warning, truthful PASS, --regen -----------------------------
+run_case add-warn 0 'WARN only 1 of 5 rules are compiled' 'make sample_rules' 'uncompiled: 1\.stock 2\.stock 3\.stock 4\.stock' 'no previous expect' '^PASS check/expect/230\.warn\.csv' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.warn
+absent add-warn 'other rules unchanged'
+for i in 1 2 3 4; do : > "$B/rules/$i.stock.so"; done
+run_case add-nowarn 0 'other rules as compiled \(5 of 5 rules/\*\.xml built; no previous expect\)' '^PASS check/expect/230\.full\.csv' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.full
+absent add-nowarn '^WARN only '
+{ for i in 1 2 3 4 230; do echo "1,2,3,4,$i,stub alert for rule $i"; done; } > "$B/check/expect/230.same.csv"
+run_case add-unchanged 0 'other rules unchanged \(verified against previous expect\)' '^PASS check/expect/230\.same\.csv' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.same
+# a stock rule built since the expect was written: engine output gains a rule-56 line.
+: > "$B/rules/56.newstock.so"
+{ for i in 1 2 3 4 230; do echo "1,2,3,4,$i,stub alert for rule $i"; done; } > "$B/check/expect/230.stale.csv"
+run_case add-stale 2 'FAIL pre-existing: alerts of other rules' 're-run with --regen' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.stale
+run_case add-regen 0 'WARN --regen rewriting .*accepting changed alert lines for rule id\(s\): 56' 'other rules regenerated' '^PASS check/expect/230\.stale\.csv' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.stale --regen
+run_case add-regen-noexpect 1 '--regen only rewrites an existing expect' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.nope --regen
+
+# --- next_rule_id.sh: target checkout, check/ scan, --series ------------------------------------
+run_case id-basic 0 '^10$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh"
+mkdir -p "$I/check/pcap" "$I/check/expect" && : > "$I/check/pcap/20.foo.pcap" && : > "$I/check/expect/20.foo.csv"
+run_case id-checkdir 0 '^21$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh"
+printf '<property property_id="230"/>\n<property property_id="231"/>\n' > "$I/rules/230.x.xml"
+run_case id-series 0 '^232$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --series 230
+run_case id-series-high 0 '^500$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --series 500
+run_case id-taken 2 '^TAKEN 7 ' '7\.x\.xml' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --check 7
+run_case id-taken-check 2 '^TAKEN 20 ' '20\.foo\.pcap' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --check 20
+run_case id-free 0 '^FREE 77$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --check 77
+run_case id-cwd 0 '^232$' -- env -u MMT_SEC_REPO bash -c 'cd "$1" && git init -q . && exec "$2"' _ "$I" "$S/next_rule_id.sh"
+run_case id-env 0 '^232$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh"
+run_case id-legacy 1 'no rules/\*\.xml under' -- env -u MMT_SEC_REPO bash -c 'cd "$1" && exec "$2"' _ "$T" "$S/next_rule_id.sh"
+
+# --- usage / parsing guards (20 s watchdog) -----------------------------------------------------
+LIMIT=20
+run_case novalue-check 1 '--check needs an id' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --check
+run_case novalue-series 1 '--series needs a number' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --series
+run_case exclusive 1 'exclusive' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --check 5 --series 230
+run_case id-notnum 1 'not a number' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh" --check abc
+run_case usage 1 'missing --rule' -- "${TST[@]}" "$S/test_rule.sh" --id 230
+LIMIT=0
+
+if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi
+echo "RESULT FAIL ($FAILS case(s))"; exit 2
