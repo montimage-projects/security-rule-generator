@@ -34,11 +34,11 @@ const FEATURES = [
 ];
 
 const SKILLS = [
-  { name: "mmt-rule-generator", version: "1.6.3", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
-  { name: "snort-rule-generator", version: "1.0.0", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
-  { name: "suricata-rule-generator", version: "1.0.0", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
-  { name: "suricata-to-mmt-rule", version: "1.0.0", what: "Suricata rule → mmt-security XML rule" },
-  { name: "snort-to-mmt-rule", version: "1.0.0", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
+  { name: "mmt-rule-generator", version: "1.8.1", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
+  { name: "snort-rule-generator", version: "1.1.1", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
+  { name: "suricata-rule-generator", version: "1.1.1", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
+  { name: "suricata-to-mmt-rule", version: "1.0.1", what: "Suricata rule → mmt-security XML rule" },
+  { name: "snort-to-mmt-rule", version: "1.0.1", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
 ];
 
 const STEPS = [

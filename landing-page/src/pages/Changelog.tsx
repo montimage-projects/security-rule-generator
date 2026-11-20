@@ -4,9 +4,10 @@ import { Gap } from "@/components/Rich";
 import { GITHUB } from "@/lib/site";
 
 type Group = "New" | "Improved" | "Fixed" | "Action needed";
-const RELEASES: { version: string; groups: Partial<Record<Group, string[]>> }[] = [
+const RELEASES: { version: string; date?: string; groups: Partial<Record<Group, string[]>> }[] = [
   {
     version: "v0.1.0 — first release",
+    date: "2026-11-20",
     groups: {
       New: [
         "Generate a tested mmt-security rule from an attack description, CVE or ATT&CK id.",
@@ -68,7 +69,7 @@ export default function Changelog() {
               <span className={`absolute -left-[37px] top-2 size-2.5 rounded-full border-2 ${i === 0 ? "border-signal bg-ground" : "border-line-strong bg-ground"}`} aria-hidden />
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">{r.version}</h2>
               <p className="mt-1 text-sm text-subtle">
-                <Gap>[proof needed — release date]</Gap>
+                {r.date ?? <Gap>[proof needed — release date]</Gap>}
               </p>
               <div className="mt-5 space-y-5">
                 {(Object.keys(r.groups) as Group[]).map((g) => (
