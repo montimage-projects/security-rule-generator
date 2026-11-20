@@ -2,7 +2,6 @@ import { ArrowRight, ArrowUpRight, Boxes, CircleCheck, FileCheck2, FlaskConical,
 import { Button } from "@/components/ui/button";
 import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
-import { tree } from "@/lib/site";
 
 // What every rule goes through before it ships (README, skills/*/SKILL.md). The traces and the
 // test details themselves are experiment detail: the catalog offers them on request.
@@ -42,14 +41,14 @@ const SKILLS = [
 ];
 
 const STEPS = [
-  { icon: Terminal, text: "Install the skills with `npx skills` or `asm`, plus cyberlab for lab traffic." },
+  { icon: Terminal, text: "Request the skills bundle — the repo is private, so it is shared on request — and add cyberlab for lab traffic with `npx skills` or `asm`." },
   { icon: MessageSquareText, text: "Start your agent in the target repo and type `/mmt-rule-generator CVE-2021-44228`, or paste a Snort or Suricata rule into a converter." },
   { icon: FlaskConical, text: "The skill researches the attack, checks the engine can see the fields, writes the rule and replays it on attack and benign traces." },
   { icon: GitPullRequest, text: "It registers the rule in the repo's test suite and writes a report. It opens a PR only when you said `PR: yes`." },
 ];
 
 const FAQ = [
-  { q: "Which agents can run the skills?", a: "Any agent that `npx skills` or `asm` installs into. The commands in the install guide target Claude Code; the mmt-rule-generator evals ran on a Pi agent." },
+  { q: "Which agents can run the skills?", a: "Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent." },
   { q: "Do I need Docker?", a: "Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin." },
   { q: "Where does the test traffic come from?", a: "From the cyberlab skill, which captures attack and benign traces in an isolated Docker lab. mmt-rule-generator can also use pcaps from the repo or public sources; without cyberlab it falls back to a crafted pcap labelled synthetic. The Snort and Suricata generators stop at PARTIAL instead of faking traffic." },
   { q: "What if the engine cannot see the field the rule needs?", a: "mmt-rule-generator writes a feature request for the MMT-DPI maintainers. The Snort and Suricata generators report a GAP, for example when the payload is inside TLS, instead of a rule that cannot fire." },
@@ -103,7 +102,7 @@ function Hero() {
           <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:220ms]">
             <Button asChild size="lg">
               <a href="docs.html#install">
-                Install the five skills <ArrowRight />
+                Get the five skills <ArrowRight />
               </a>
             </Button>
             <Button asChild size="lg" variant="outline">
@@ -188,9 +187,7 @@ function Solution() {
             {SKILLS.map((s) => (
               <tr key={s.name} className="transition-colors hover:bg-panel/60">
                 <td className="px-4 py-3">
-                  <a href={tree(`skills/${s.name}`)} className="font-mono text-[13px] text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-                    {s.name}
-                  </a>
+                  <span className="font-mono text-[13px] text-ink">{s.name}</span>
                 </td>
                 <td className="hidden px-4 py-3 font-mono text-[13px] text-muted sm:table-cell">{s.version}</td>
                 <td className="px-4 py-3 text-muted">{s.what}</td>
@@ -291,12 +288,12 @@ function FinalCta() {
       <div className="relative mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 md:py-32">
         <h2 className="font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-balance">Ship rules tested on attack and benign traces</h2>
         <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
-          Open source under Apache-2.0. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
+          Apache-2.0, shared on request. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">
             <a href="docs.html#install">
-              Install the five skills <ArrowRight />
+              Get the five skills <ArrowRight />
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">

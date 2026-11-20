@@ -15,7 +15,7 @@ Headline: Detection rules proven on attack and benign traces
 
 Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's five agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
 
-CTA Button: "Install the five skills"
+CTA Button: "Get the five skills"
 Secondary CTA: "Browse the rule catalog"
 
 Trust Bar:
@@ -72,7 +72,7 @@ HOW IT WORKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Heading: From a CVE id to a registered, tested rule
-Step 1: [Icon: terminal] — Install the skills with `npx skills` or `asm`, plus cyberlab for lab traffic.
+Step 1: [Icon: terminal] — Request the skills bundle — the repo is private, so it is shared on request — and add cyberlab for lab traffic with `npx skills` or `asm`.
 Step 2: [Icon: message] — Start your agent in the target repo and type `/mmt-rule-generator CVE-2021-44228`, or paste a Snort or Suricata rule into a converter.
 Step 3: [Icon: flask] — The skill researches the attack, checks the engine can see the fields, writes the rule and replays it on attack and benign traces.
 Step 4: [Icon: pull request] — It registers the rule in the repo's test suite and writes a report. It opens a PR only when you said `PR: yes`.
@@ -92,7 +92,7 @@ Generated vs original mmt-security rules, alerts on the same pcaps: ARP spoofing
 PRICING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Not applicable: open source under Apache-2.0. Section omitted from the page.
+Not applicable: Apache-2.0, shared on request. Section omitted from the page.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 FAQ
@@ -100,7 +100,7 @@ FAQ
 
 Heading: Questions engineers ask first
 Q: Which agents can run the skills?
-A: Any agent that `npx skills` or `asm` installs into. The commands in the install guide target Claude Code; the mmt-rule-generator evals ran on a Pi agent.
+A: Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent.
 
 Q: Do I need Docker?
 A: Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin.
@@ -125,8 +125,8 @@ FINAL CTA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Headline: Ship rules tested on attack and benign traces
-Risk reversal: Open source under Apache-2.0. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
-Button: "Install the five skills"
+Risk reversal: Apache-2.0, shared on request. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
+Button: "Get the five skills"
 Secondary: "Browse the rule catalog"
 ```
 
@@ -142,8 +142,8 @@ Search placeholder: Search by name, id, CVE, protocol or attribute
 Empty state: No rule matches these filters. Clear the search or pick another engine.
 Evidence & references (detail panel, Overview tab): public references about the attack the rule detects, from data/attack-references.json (advisories, CVE, CERT and CISA KEV entries first, then research and news, then MITRE ATT&CK and rule docs), followed by the run report's other sources. A note above the list states what the references do and do not show, for example that CISA lists CVE-2026-20320 as known exploited while Cisco has no direct evidence of exploitation.
 Status explainer: COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing.
-Use it tab: "Prerequisites" (install the engine or the MMT stack from its official source, prepare the environment that compiles or loads the rule, get the skills), then "Install, test and deploy the rule". Test traces are the user's own (/path/to/attack.pcap, /path/to/benign.pcap). Test step note: No suitable trace? Request a real test trace for this rule: "Request details".
-Agent prompt intro: Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
+Use it tab: "Prerequisites" (install the engine or the MMT stack from its official source, prepare the environment that compiles or loads the rule, get the skills bundle — shared on request, "ask us for it"), then "Install, test and deploy the rule". Test traces are the user's own (/path/to/attack.pcap, /path/to/benign.pcap). Test step note: No suitable trace? Request a real test trace for this rule: "Request details".
+Agent prompt intro: Paste this into your agent (Claude Code, or any agent on a machine with the skills bundle unpacked — it is shared on request). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
 ```
 
 ```
@@ -151,7 +151,7 @@ OPTIMIZATION NOTES
 
 A/B Test Ideas:
 • Headline: "Detection rules proven on attack and benign traces" vs "A rule that only compiles is a draft"
-• Primary CTA: "Install the five skills" vs "Browse the rule catalog" as the hero's primary button
+• Primary CTA: "Get the five skills" vs "Browse the rule catalog" as the hero's primary button
 • Trust bar: the 33/36 eval number vs the Snort/MMT "4 = 4, 0 = 0" parity line
 
 Conversion Tips:
@@ -186,7 +186,7 @@ Summary: This site is a set of static pages. The pages contain no analytics, tra
 CHANGELOG
 Product/Service: SecRulgen (security-rule-generator)
 
-Lead: What changed in each skill release, newest first. Older history is in the commit log.
+Lead: What changed in each skill release, newest first. Older history is available on request.
 
 Four new skills, 1.0.0 — [proof needed — release date]
 New
@@ -217,12 +217,12 @@ Improved
 DOCS: GETTING STARTED
 Product/Service: SecRulgen (security-rule-generator)
 
-Lead: Install the five skills, add cyberlab for lab traffic, and run your first rule.
-Requirements: Node.js 22.20 or later for `npx skills`, or asm (agent-skill-manager); Docker; an agent such as Claude Code.
-Install: (README → Install) npx skills and asm commands, verbatim
-Configure: Use `-s project` to install into the current project's `.claude/skills/` instead, and `-p all` to install for every supported agent. Install cyberlab for lab traffic. The converters need the generators installed next to them.
+Lead: Request the five skills, add cyberlab for lab traffic, and run your first rule.
+Requirements: the skills bundle, shared on request (the skills repository is private); Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; optionally Node.js 22.20+ or asm for cyberlab.
+Install: The five skills, on request — mailto to contact@montimage.eu ("request the skills bundle"), then unpack so each skill sits at $SKILLS/<skill-name>. cyberlab stays public: npx skills / asm commands, verbatim.
+Configure: Unpack globally under `~/.agents/skills/` or per-project under `.claude/skills/`. The converters need the generators unpacked next to them.
 First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
-Commands: one line per skill, its usage string from skills/<name>/docs/README.md
+Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the bundle
 Troubleshooting: none documented
-Uninstall: [proof needed — uninstall command for npx skills and asm]
+Uninstall: delete the unpacked skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
 ```

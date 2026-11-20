@@ -1,7 +1,7 @@
 import { Layout } from "@/components/Layout";
 import { DocPage } from "@/components/Prose";
 import { Gap } from "@/components/Rich";
-import { GITHUB } from "@/lib/site";
+import { CONTACT } from "@/lib/site";
 
 type Group = "New" | "Improved" | "Fixed" | "Action needed";
 const RELEASES: { version: string; date?: string; groups: Partial<Record<Group, string[]>> }[] = [
@@ -55,9 +55,9 @@ export default function Changelog() {
         title="Changelog"
         lead={
           <>
-            What changed in each skill release, newest first. Older history is in the{" "}
-            <a href={`${GITHUB}/commits/HEAD`} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-              commit log
+            What changed in each skill release, newest first. Older history is{" "}
+            <a href={CONTACT} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+              available on request
             </a>
             .
           </>

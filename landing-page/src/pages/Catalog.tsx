@@ -10,6 +10,7 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
 import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, ruleRequestHref, STATUS_NOTE, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
+import { skillsRequestHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -365,13 +366,13 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
 
           <TabsContent value="use" className="space-y-6">
             <p className="text-sm leading-relaxed text-muted">
-              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">$SKILLS</code> is the folder your agent installs skills into, for example{" "}
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">$SKILLS</code> is the folder you unpacked the skills bundle into, for example{" "}
               <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">~/.agents/skills</code> or a project's{" "}
-              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">.claude/skills</code>.{" "}
-              <a href="docs.html#install" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-                Install the skills
-              </a>{" "}
-              first.
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">.claude/skills</code>. The bundle is shared on request —{" "}
+              <a href={skillsRequestHref()} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                ask us for it
+              </a>
+              .
             </p>
             {(
               [
@@ -418,7 +419,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
 
           <TabsContent value="prompt" className="space-y-4">
             <p className="text-sm leading-relaxed text-muted">
-              Paste this into your agent (Claude Code, or any agent with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
+              Paste this into your agent (Claude Code, or any agent on a machine with the skills bundle unpacked — it is shared on request). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
             </p>
             <div className="overflow-hidden rounded-lg border border-signal/30 bg-panel">
               <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2">

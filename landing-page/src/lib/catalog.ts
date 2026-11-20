@@ -1,4 +1,7 @@
 import data from "@/generated/catalog.json";
+import { CONTACT_EMAIL, mailtoHref, skillsRequestHref } from "@/lib/site";
+
+export { CONTACT_EMAIL };
 
 export type Engine = "mmt-security" | "suricata" | "snort";
 export type Role = "generated" | "converted" | "source";
@@ -113,11 +116,9 @@ export function ruleRequestHref(query: string): string {
     "",
     "Thank you.",
   ].join("\r\n");
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return mailtoHref(subject, body);
 }
 
-
-export const CONTACT_EMAIL = "contact@montimage.eu";
 
 /** What the run kept besides the rule, which the catalog sends by email instead of publishing. */
 const requestable = (r?: Rule) => [
@@ -153,7 +154,7 @@ export function requestDetailsHref(r?: Rule): string {
     "",
     "Thank you.",
   ].join("\r\n");
-  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return mailtoHref(subject, body);
 }
 
 export const STATUS_NOTE: Record<Status, string> = {
@@ -187,13 +188,13 @@ export const LINKS = {
   mmtProbeIssue18: "https://github.com/Montimage/mmt-probe/issues/18",
 };
 
-/** The skills the commands call, installed as the repo README says (npx skills or asm). */
+/** The skills the commands call. The repository is private: the bundle is shared on request. */
 function skillsStep(skill: string): UsageStep {
   return {
     section: "prereq",
     title: "Get the skill's scripts ($SKILLS).",
-    body: `The commands below call the ${skill} skill's scripts. Install it with \`npx skills\` (Node.js 22.20 or later) or \`asm\`, as the Docs page's Install section shows, then set SKILLS to the folder your agent installed them into.`,
-    code: `npx skills add luongnv89/security-rule-generator --skill ${skill} -a claude-code -g\nexport SKILLS=<folder the skills were installed in>`,
+    body: `The commands below call the ${skill} skill's scripts. The skills are shared on request — the repository is not public — so [request the skills bundle](${skillsRequestHref()}) and unpack it so the skill sits at $SKILLS/${skill} (for example ~/.agents/skills/${skill} or a project's .claude/skills/${skill}).`,
+    code: `export SKILLS=<folder the skills bundle was unpacked into>`,
   };
 }
 
@@ -370,7 +371,7 @@ export function agentPrompt(r: Rule): string {
     ];
     return [
       ...header,
-      "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill if it is installed, and run MMT only on Linux (a VM or container on macOS).",
+      "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill — it is shared on request from Montimage, so if it is not installed under a SKILLS folder I give you, stop and tell me. Run MMT only on Linux (a VM or container on macOS).",
       "",
       ...steps.map((s, i) => `${i + 1}. ${s}`),
       ...end,
@@ -381,7 +382,7 @@ export function agentPrompt(r: Rule): string {
   const alerts = r.engine === "snort" ? "alert_json.txt" : "eve.json";
   return [
     ...header,
-    `Work in my rules repo (the current repo, with rules/ and tests/). Use the scripts of the ${gen} skill, which run ${ENGINE_LABEL[r.engine]} only in its pinned Docker container.`,
+    `Work in my rules repo (the current repo, with rules/ and tests/). Use the scripts of the ${gen} skill, which run ${ENGINE_LABEL[r.engine]} only in its pinned Docker container. The skill is shared on request from Montimage, so if it is not installed under a SKILLS folder I give you, stop and tell me.`,
     "",
     `1. Before downloading, check that sid ${r.ruleId} is free with scripts/${tool} next-sid --check ${r.ruleId}. If it is taken, stop and tell me. Then download the rule file into rules/${r.file}.`,
     `2. Lint it with scripts/${tool} lint --rules rules/${r.file}.`,
