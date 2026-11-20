@@ -1,0 +1,1000 @@
+pcap,label,engine,detected,missed,fp_benign
+ack_tcp_dos,DoS ACK,mmt,0,258,0
+ack_tcp_dos,DoS ACK,snort,258,0,0
+ack_tcp_dos,DoS ACK,suricata,258,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,6,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,6,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,6,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129872,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129870,2,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129870,2,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,10,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,10,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,10,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,2,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,2,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,2,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,9,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,9,0,0
+ack_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,9,0,0
+ack_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,14,0
+ack_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,14,0,0
+ack_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,14,0,0
+ack_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+ack_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+ack_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,1,0,0
+ack_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+ack_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+ack_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+ack_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+ack_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+ack_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+ack_tcp_dos,DoS CWR,mmt,0,190,0
+ack_tcp_dos,DoS CWR,snort,190,0,0
+ack_tcp_dos,DoS CWR,suricata,190,0,0
+ack_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+ack_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+ack_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+ack_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+ack_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+ack_tcp_dos,DoS CWR|DoS SYN,suricata,1,0,0
+ack_tcp_dos,DoS ECN,mmt,0,175,0
+ack_tcp_dos,DoS ECN,snort,175,0,0
+ack_tcp_dos,DoS ECN,suricata,175,0,0
+ack_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+ack_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+ack_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+ack_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+ack_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+ack_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+ack_tcp_dos,DoS FIN,mmt,0,55,0
+ack_tcp_dos,DoS FIN,snort,55,0,0
+ack_tcp_dos,DoS FIN,suricata,55,0,0
+ack_tcp_dos,DoS PSH,mmt,0,129,0
+ack_tcp_dos,DoS PSH,snort,129,0,0
+ack_tcp_dos,DoS PSH,suricata,129,0,0
+ack_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+ack_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+ack_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+ack_tcp_dos,DoS SYN,mmt,0,135,0
+ack_tcp_dos,DoS SYN,snort,135,0,0
+ack_tcp_dos,DoS SYN,suricata,135,0,0
+ack_tcp_dos,DoS URG,mmt,0,174,0
+ack_tcp_dos,DoS URG,snort,174,0,0
+ack_tcp_dos,DoS URG,suricata,174,0,0
+audio,Audio,mmt,0,0,0
+audio,Audio,snort,0,0,0
+audio,Audio,suricata,0,0,0
+audio,Audio|Text,mmt,0,0,0
+audio,Audio|Text,snort,0,0,0
+audio,Audio|Text,suricata,0,0,0
+audio,Background|Video HTTP|Video UDP,mmt,0,0,0
+audio,Background|Video HTTP|Video UDP,snort,0,0,0
+audio,Background|Video HTTP|Video UDP,suricata,0,0,0
+audio,Background|Video UDP,mmt,0,0,0
+audio,Background|Video UDP,snort,0,0,0
+audio,Background|Video UDP,suricata,0,0,0
+audio,Text,mmt,0,0,0
+audio,Text,snort,0,0,0
+audio,Text,suricata,0,0,0
+audio,UNLABELED,mmt,0,0,0
+audio,UNLABELED,snort,0,0,0
+audio,UNLABELED,suricata,0,0,0
+background,Background|Video HTTP|Video UDP,mmt,0,0,0
+background,Background|Video HTTP|Video UDP,snort,0,0,0
+background,Background|Video HTTP|Video UDP,suricata,0,0,0
+background,Background|Video UDP,mmt,0,0,0
+background,Background|Video UDP,snort,0,0,0
+background,Background|Video UDP,suricata,0,0,0
+background,Text,mmt,0,0,0
+background,Text,snort,0,0,0
+background,Text,suricata,0,0,0
+background,UNLABELED,mmt,0,0,0
+background,UNLABELED,snort,0,0,0
+background,UNLABELED,suricata,0,0,0
+bruteforce_dns,Bruteforce DNS,mmt,0,34880,0
+bruteforce_dns,Bruteforce DNS,snort,34762,118,0
+bruteforce_dns,Bruteforce DNS,suricata,32484,2396,0
+bruteforce_dns,UNLABELED,mmt,0,0,0
+bruteforce_dns,UNLABELED,snort,0,0,0
+bruteforce_dns,UNLABELED,suricata,0,0,0
+bruteforce_ftp,Bruteforce FTP,mmt,6154,0,0
+bruteforce_ftp,Bruteforce FTP,snort,6144,10,0
+bruteforce_ftp,Bruteforce FTP,suricata,5166,988,0
+bruteforce_ftp,Bruteforce FTP|Information Gathering,mmt,20,0,0
+bruteforce_ftp,Bruteforce FTP|Information Gathering,snort,20,0,0
+bruteforce_ftp,Bruteforce FTP|Information Gathering,suricata,20,0,0
+bruteforce_http,Bruteforce HTTP,mmt,0,78,0
+bruteforce_http,Bruteforce HTTP,snort,78,0,0
+bruteforce_http,Bruteforce HTTP,suricata,78,0,0
+bruteforce_http,Bruteforce HTTP|DoS HTTP,mmt,0,543,0
+bruteforce_http,Bruteforce HTTP|DoS HTTP,snort,543,0,0
+bruteforce_http,Bruteforce HTTP|DoS HTTP,suricata,543,0,0
+bruteforce_http,Bruteforce HTTP|DoS HTTP|Information Gathering,mmt,0,1,0
+bruteforce_http,Bruteforce HTTP|DoS HTTP|Information Gathering,snort,1,0,0
+bruteforce_http,Bruteforce HTTP|DoS HTTP|Information Gathering,suricata,1,0,0
+bruteforce_http,DoS HTTP,mmt,0,38,0
+bruteforce_http,DoS HTTP,snort,38,0,0
+bruteforce_http,DoS HTTP,suricata,38,0,0
+bruteforce_ssh,Bruteforce SSH,mmt,3700,0,0
+bruteforce_ssh,Bruteforce SSH,snort,3280,420,0
+bruteforce_ssh,Bruteforce SSH,suricata,2404,1296,0
+bruteforce_ssh,Bruteforce SSH|Information Gathering,mmt,4,0,0
+bruteforce_ssh,Bruteforce SSH|Information Gathering,snort,2,2,0
+bruteforce_ssh,Bruteforce SSH|Information Gathering,suricata,2,2,0
+bruteforce_telnet,Bruteforce Telnet,mmt,4327,0,0
+bruteforce_telnet,Bruteforce Telnet,snort,4327,0,0
+bruteforce_telnet,Bruteforce Telnet,suricata,2842,1485,0
+bruteforce_telnet,Bruteforce Telnet|Information Gathering,mmt,17,0,0
+bruteforce_telnet,Bruteforce Telnet|Information Gathering,snort,17,0,0
+bruteforce_telnet,Bruteforce Telnet|Information Gathering,suricata,10,7,0
+cwr_tcp_dos,DoS ACK,mmt,0,258,0
+cwr_tcp_dos,DoS ACK,snort,258,0,0
+cwr_tcp_dos,DoS ACK,suricata,258,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,6,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,6,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,6,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129864,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129862,2,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129862,2,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,10,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,10,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,10,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,2,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,2,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,2,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,10,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,10,0,0
+cwr_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,10,0,0
+cwr_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,7,0
+cwr_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,7,0,0
+cwr_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,7,0,0
+cwr_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+cwr_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+cwr_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,1,0,0
+cwr_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+cwr_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+cwr_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+cwr_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+cwr_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+cwr_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+cwr_tcp_dos,DoS CWR,mmt,0,190,0
+cwr_tcp_dos,DoS CWR,snort,190,0,0
+cwr_tcp_dos,DoS CWR,suricata,190,0,0
+cwr_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+cwr_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+cwr_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+cwr_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+cwr_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+cwr_tcp_dos,DoS CWR|DoS SYN,suricata,1,0,0
+cwr_tcp_dos,DoS ECN,mmt,0,175,0
+cwr_tcp_dos,DoS ECN,snort,175,0,0
+cwr_tcp_dos,DoS ECN,suricata,175,0,0
+cwr_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+cwr_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+cwr_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+cwr_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+cwr_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+cwr_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+cwr_tcp_dos,DoS FIN,mmt,0,55,0
+cwr_tcp_dos,DoS FIN,snort,55,0,0
+cwr_tcp_dos,DoS FIN,suricata,55,0,0
+cwr_tcp_dos,DoS PSH,mmt,0,129,0
+cwr_tcp_dos,DoS PSH,snort,129,0,0
+cwr_tcp_dos,DoS PSH,suricata,129,0,0
+cwr_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+cwr_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+cwr_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+cwr_tcp_dos,DoS SYN,mmt,0,135,0
+cwr_tcp_dos,DoS SYN,snort,135,0,0
+cwr_tcp_dos,DoS SYN,suricata,135,0,0
+cwr_tcp_dos,DoS URG,mmt,0,174,0
+cwr_tcp_dos,DoS URG,snort,174,0,0
+cwr_tcp_dos,DoS URG,suricata,174,0,0
+ecn_tcp_dos,DoS ACK,mmt,0,258,0
+ecn_tcp_dos,DoS ACK,snort,258,0,0
+ecn_tcp_dos,DoS ACK,suricata,258,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,6,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,6,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,6,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129861,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129859,2,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129859,2,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,10,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,10,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,10,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,1,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,1,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,1,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,5,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,5,0,0
+ecn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,5,0,0
+ecn_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,14,0
+ecn_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,14,0,0
+ecn_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,14,0,0
+ecn_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+ecn_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+ecn_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,1,0,0
+ecn_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+ecn_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+ecn_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+ecn_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+ecn_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+ecn_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+ecn_tcp_dos,DoS CWR,mmt,0,190,0
+ecn_tcp_dos,DoS CWR,snort,190,0,0
+ecn_tcp_dos,DoS CWR,suricata,190,0,0
+ecn_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+ecn_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+ecn_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+ecn_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+ecn_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+ecn_tcp_dos,DoS CWR|DoS SYN,suricata,1,0,0
+ecn_tcp_dos,DoS ECN,mmt,0,175,0
+ecn_tcp_dos,DoS ECN,snort,175,0,0
+ecn_tcp_dos,DoS ECN,suricata,175,0,0
+ecn_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+ecn_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+ecn_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+ecn_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+ecn_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+ecn_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+ecn_tcp_dos,DoS FIN,mmt,0,55,0
+ecn_tcp_dos,DoS FIN,snort,55,0,0
+ecn_tcp_dos,DoS FIN,suricata,55,0,0
+ecn_tcp_dos,DoS PSH,mmt,0,129,0
+ecn_tcp_dos,DoS PSH,snort,129,0,0
+ecn_tcp_dos,DoS PSH,suricata,129,0,0
+ecn_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+ecn_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+ecn_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+ecn_tcp_dos,DoS SYN,mmt,0,135,0
+ecn_tcp_dos,DoS SYN,snort,135,0,0
+ecn_tcp_dos,DoS SYN,suricata,135,0,0
+ecn_tcp_dos,DoS URG,mmt,0,174,0
+ecn_tcp_dos,DoS URG,snort,174,0,0
+ecn_tcp_dos,DoS URG,suricata,174,0,0
+fin_tcp_dos,DoS ACK,mmt,0,257,0
+fin_tcp_dos,DoS ACK,snort,257,0,0
+fin_tcp_dos,DoS ACK,suricata,257,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,6,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,6,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,6,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129688,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129686,2,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129686,2,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,10,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,10,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,10,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,1,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,1,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,1,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,1,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,10,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,10,0,0
+fin_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,10,0,0
+fin_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,14,0
+fin_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,14,0,0
+fin_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,14,0,0
+fin_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+fin_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+fin_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,1,0,0
+fin_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+fin_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+fin_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+fin_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+fin_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+fin_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+fin_tcp_dos,DoS CWR,mmt,0,190,0
+fin_tcp_dos,DoS CWR,snort,190,0,0
+fin_tcp_dos,DoS CWR,suricata,190,0,0
+fin_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+fin_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+fin_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+fin_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+fin_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+fin_tcp_dos,DoS CWR|DoS SYN,suricata,1,0,0
+fin_tcp_dos,DoS ECN,mmt,0,175,0
+fin_tcp_dos,DoS ECN,snort,175,0,0
+fin_tcp_dos,DoS ECN,suricata,175,0,0
+fin_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+fin_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+fin_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+fin_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+fin_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+fin_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+fin_tcp_dos,DoS FIN,mmt,0,55,0
+fin_tcp_dos,DoS FIN,snort,55,0,0
+fin_tcp_dos,DoS FIN,suricata,55,0,0
+fin_tcp_dos,DoS PSH,mmt,0,129,0
+fin_tcp_dos,DoS PSH,snort,129,0,0
+fin_tcp_dos,DoS PSH,suricata,129,0,0
+fin_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+fin_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+fin_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+fin_tcp_dos,DoS SYN,mmt,0,134,0
+fin_tcp_dos,DoS SYN,snort,134,0,0
+fin_tcp_dos,DoS SYN,suricata,134,0,0
+fin_tcp_dos,DoS URG,mmt,0,173,0
+fin_tcp_dos,DoS URG,snort,173,0,0
+fin_tcp_dos,DoS URG,suricata,173,0,0
+http,Background|Video HTTP|Video UDP,mmt,0,0,0
+http,Background|Video HTTP|Video UDP,snort,0,0,0
+http,Background|Video HTTP|Video UDP,suricata,0,0,0
+http,Background|Video UDP,mmt,0,0,0
+http,Background|Video UDP,snort,0,0,0
+http,Background|Video UDP,suricata,0,0,0
+http,UNLABELED,mmt,0,0,0
+http,UNLABELED,snort,0,0,0
+http,UNLABELED,suricata,0,0,0
+http,Video HTTP,mmt,0,0,0
+http,Video HTTP,snort,0,0,284
+http,Video HTTP,suricata,0,0,0
+http_dos,Bruteforce HTTP,mmt,0,55,0
+http_dos,Bruteforce HTTP,snort,55,0,0
+http_dos,Bruteforce HTTP,suricata,55,0,0
+http_dos,Bruteforce HTTP|DoS HTTP,mmt,0,543,0
+http_dos,Bruteforce HTTP|DoS HTTP,snort,543,0,0
+http_dos,Bruteforce HTTP|DoS HTTP,suricata,543,0,0
+http_dos,Bruteforce HTTP|DoS HTTP|Information Gathering,mmt,0,1,0
+http_dos,Bruteforce HTTP|DoS HTTP|Information Gathering,snort,1,0,0
+http_dos,Bruteforce HTTP|DoS HTTP|Information Gathering,suricata,1,0,0
+http_dos,DoS HTTP,mmt,2,25983,0
+http_dos,DoS HTTP,snort,25985,0,0
+http_dos,DoS HTTP,suricata,25946,39,0
+http_dos,DoS HTTP|Information Gathering,mmt,0,63,0
+http_dos,DoS HTTP|Information Gathering,snort,63,0,0
+http_dos,DoS HTTP|Information Gathering,suricata,63,0,0
+http_dos,Information Gathering,mmt,0,2,0
+http_dos,Information Gathering,snort,2,0,0
+http_dos,Information Gathering,suricata,2,0,0
+http_dos,UNLABELED,mmt,0,0,0
+http_dos,UNLABELED,snort,0,0,0
+http_dos,UNLABELED,suricata,0,0,0
+icmp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,2,0
+icmp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,2,0,0
+icmp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,2,0,0
+information_gathering,Bruteforce DNS,mmt,0,11,0
+information_gathering,Bruteforce DNS,snort,0,11,0
+information_gathering,Bruteforce DNS,suricata,0,11,0
+information_gathering,Bruteforce FTP,mmt,15,0,0
+information_gathering,Bruteforce FTP,snort,7,8,0
+information_gathering,Bruteforce FTP,suricata,11,4,0
+information_gathering,Bruteforce FTP|Information Gathering,mmt,20,0,0
+information_gathering,Bruteforce FTP|Information Gathering,snort,12,8,0
+information_gathering,Bruteforce FTP|Information Gathering,suricata,16,4,0
+information_gathering,Bruteforce HTTP,mmt,0,1,0
+information_gathering,Bruteforce HTTP,snort,1,0,0
+information_gathering,Bruteforce HTTP,suricata,1,0,0
+information_gathering,Bruteforce HTTP|DoS HTTP,mmt,0,1,0
+information_gathering,Bruteforce HTTP|DoS HTTP,snort,0,1,0
+information_gathering,Bruteforce HTTP|DoS HTTP,suricata,1,0,0
+information_gathering,Bruteforce HTTP|DoS HTTP|Information Gathering,mmt,0,1,0
+information_gathering,Bruteforce HTTP|DoS HTTP|Information Gathering,snort,1,0,0
+information_gathering,Bruteforce HTTP|DoS HTTP|Information Gathering,suricata,1,0,0
+information_gathering,Bruteforce SSH,mmt,2,0,0
+information_gathering,Bruteforce SSH,snort,0,2,0
+information_gathering,Bruteforce SSH,suricata,0,2,0
+information_gathering,Bruteforce SSH|Information Gathering,mmt,4,0,0
+information_gathering,Bruteforce SSH|Information Gathering,snort,2,2,0
+information_gathering,Bruteforce SSH|Information Gathering,suricata,4,0,0
+information_gathering,Bruteforce Telnet,mmt,5,0,0
+information_gathering,Bruteforce Telnet,snort,3,2,0
+information_gathering,Bruteforce Telnet,suricata,2,3,0
+information_gathering,Bruteforce Telnet|Information Gathering,mmt,17,0,0
+information_gathering,Bruteforce Telnet|Information Gathering,snort,15,2,0
+information_gathering,Bruteforce Telnet|Information Gathering,suricata,13,4,0
+information_gathering,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,2,0
+information_gathering,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,2,0,0
+information_gathering,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,2,0,0
+information_gathering,DoS HTTP,mmt,0,74,0
+information_gathering,DoS HTTP,snort,37,37,0
+information_gathering,DoS HTTP,suricata,56,18,0
+information_gathering,DoS HTTP|Information Gathering,mmt,0,63,0
+information_gathering,DoS HTTP|Information Gathering,snort,44,19,0
+information_gathering,DoS HTTP|Information Gathering,suricata,47,16,0
+information_gathering,Information Gathering,mmt,594,1199130,0
+information_gathering,Information Gathering,snort,1197326,2398,0
+information_gathering,Information Gathering,suricata,505916,693808,0
+information_gathering,UNLABELED,mmt,0,0,0
+information_gathering,UNLABELED,snort,0,0,0
+information_gathering,UNLABELED,suricata,0,0,0
+mac_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+mac_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+mac_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+mirai_ddos_ack,Mirai DDoS ACK,mmt,0,7336,0
+mirai_ddos_ack,Mirai DDoS ACK,snort,6657,679,0
+mirai_ddos_ack,Mirai DDoS ACK,suricata,0,7336,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS,mmt,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS,snort,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS,suricata,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,4,0,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,mmt,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,snort,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,suricata,0,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,2,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,0,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,2,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,2,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,1,1,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,2,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS SYN,mmt,0,116,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS SYN,snort,75,41,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS SYN,suricata,0,116,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,6,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,4,0
+mirai_ddos_ack,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,6,0
+mirai_ddos_ack,Mirai DDoS SYN,mmt,0,360,0
+mirai_ddos_ack,Mirai DDoS SYN,snort,95,265,0
+mirai_ddos_ack,Mirai DDoS SYN,suricata,0,360,0
+mirai_ddos_ack,UNLABELED,mmt,0,0,0
+mirai_ddos_ack,UNLABELED,snort,0,0,0
+mirai_ddos_ack,UNLABELED,suricata,0,0,0
+mirai_ddos_dns,Mirai DDoS ACK,mmt,0,4,0
+mirai_ddos_dns,Mirai DDoS ACK,snort,4,0,0
+mirai_ddos_dns,Mirai DDoS ACK,suricata,4,0,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS,mmt,0,4,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS,snort,4,0,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS,suricata,4,0,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,2,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,0,2,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,2,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,mmt,0,4,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,snort,0,4,0
+mirai_ddos_dns,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,suricata,0,4,0
+mirai_ddos_dns,Mirai DDoS DNS,mmt,0,55099,0
+mirai_ddos_dns,Mirai DDoS DNS,snort,55092,7,0
+mirai_ddos_dns,Mirai DDoS DNS,suricata,54754,345,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS GREETH,mmt,0,12,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS GREETH,snort,12,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS GREETH,suricata,12,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS GREIP,mmt,0,8,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS GREIP,snort,8,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS GREIP,suricata,8,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS HTTP,mmt,0,14,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS HTTP,snort,14,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS HTTP,suricata,14,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS SYN,mmt,0,17,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS SYN,snort,17,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS SYN,suricata,17,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS UDP,mmt,0,5,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS UDP,snort,5,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai DDoS UDP,suricata,5,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai Scan Bruteforce,mmt,0,36,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai Scan Bruteforce,snort,36,0,0
+mirai_ddos_dns,Mirai DDoS DNS|Mirai Scan Bruteforce,suricata,35,1,0
+mirai_ddos_dns,Mirai DDoS GREETH,mmt,0,6,0
+mirai_ddos_dns,Mirai DDoS GREETH,snort,6,0,0
+mirai_ddos_dns,Mirai DDoS GREETH,suricata,6,0,0
+mirai_ddos_dns,Mirai DDoS GREIP,mmt,0,7,0
+mirai_ddos_dns,Mirai DDoS GREIP,snort,7,0,0
+mirai_ddos_dns,Mirai DDoS GREIP,suricata,7,0,0
+mirai_ddos_dns,Mirai DDoS GREIP|Mirai Scan Bruteforce,mmt,0,1,0
+mirai_ddos_dns,Mirai DDoS GREIP|Mirai Scan Bruteforce,snort,1,0,0
+mirai_ddos_dns,Mirai DDoS GREIP|Mirai Scan Bruteforce,suricata,1,0,0
+mirai_ddos_dns,Mirai DDoS HTTP,mmt,0,8,0
+mirai_ddos_dns,Mirai DDoS HTTP,snort,8,0,0
+mirai_ddos_dns,Mirai DDoS HTTP,suricata,8,0,0
+mirai_ddos_dns,Mirai DDoS SYN,mmt,0,6,0
+mirai_ddos_dns,Mirai DDoS SYN,snort,6,0,0
+mirai_ddos_dns,Mirai DDoS SYN,suricata,6,0,0
+mirai_ddos_dns,Mirai DDoS UDP,mmt,0,12,0
+mirai_ddos_dns,Mirai DDoS UDP,snort,12,0,0
+mirai_ddos_dns,Mirai DDoS UDP,suricata,12,0,0
+mirai_ddos_dns,Mirai Scan Bruteforce,mmt,0,29,0
+mirai_ddos_dns,Mirai Scan Bruteforce,snort,29,0,0
+mirai_ddos_dns,Mirai Scan Bruteforce,suricata,29,0,0
+mirai_ddos_dns,UNLABELED,mmt,0,0,0
+mirai_ddos_dns,UNLABELED,snort,0,0,0
+mirai_ddos_dns,UNLABELED,suricata,0,0,0
+mirai_ddos_greeth,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_ddos_greeth,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,0,4,0
+mirai_ddos_greeth,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_ddos_greeth,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,2,0
+mirai_ddos_greeth,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,0,0
+mirai_ddos_greeth,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,2,0
+mirai_ddos_greeth,Mirai DDoS DNS|Mirai DDoS GREETH,mmt,0,12,0
+mirai_ddos_greeth,Mirai DDoS DNS|Mirai DDoS GREETH,snort,0,12,0
+mirai_ddos_greeth,Mirai DDoS DNS|Mirai DDoS GREETH,suricata,0,12,0
+mirai_ddos_greeth,Mirai DDoS GREETH,mmt,0,17,0
+mirai_ddos_greeth,Mirai DDoS GREETH,snort,3,14,0
+mirai_ddos_greeth,Mirai DDoS GREETH,suricata,0,17,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS GREIP,mmt,0,6,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS GREIP,snort,2,4,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS GREIP,suricata,4,2,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,mmt,0,3,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,snort,0,3,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,suricata,0,3,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS HTTP,mmt,0,4,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS HTTP,snort,0,4,0
+mirai_ddos_greeth,Mirai DDoS GREETH|Mirai DDoS HTTP,suricata,0,4,0
+mirai_ddos_greeth,Mirai DDoS GREIP,mmt,0,1,0
+mirai_ddos_greeth,Mirai DDoS GREIP,snort,1,0,0
+mirai_ddos_greeth,Mirai DDoS GREIP,suricata,0,1,0
+mirai_ddos_greeth,UNLABELED,mmt,0,0,0
+mirai_ddos_greeth,UNLABELED,snort,0,0,0
+mirai_ddos_greeth,UNLABELED,suricata,0,0,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,0,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,0,2,0
+mirai_ddos_greip,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,2,0
+mirai_ddos_greip,Mirai DDoS DNS|Mirai DDoS GREIP,mmt,0,8,0
+mirai_ddos_greip,Mirai DDoS DNS|Mirai DDoS GREIP,snort,0,8,0
+mirai_ddos_greip,Mirai DDoS DNS|Mirai DDoS GREIP,suricata,0,8,0
+mirai_ddos_greip,Mirai DDoS GREETH,mmt,0,1,0
+mirai_ddos_greip,Mirai DDoS GREETH,snort,1,0,0
+mirai_ddos_greip,Mirai DDoS GREETH,suricata,0,1,0
+mirai_ddos_greip,Mirai DDoS GREETH|Mirai DDoS GREIP,mmt,0,6,0
+mirai_ddos_greip,Mirai DDoS GREETH|Mirai DDoS GREIP,snort,2,4,0
+mirai_ddos_greip,Mirai DDoS GREETH|Mirai DDoS GREIP,suricata,4,2,0
+mirai_ddos_greip,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,mmt,0,3,0
+mirai_ddos_greip,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,snort,0,3,0
+mirai_ddos_greip,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,suricata,0,3,0
+mirai_ddos_greip,Mirai DDoS GREIP,mmt,0,30,0
+mirai_ddos_greip,Mirai DDoS GREIP,snort,3,27,0
+mirai_ddos_greip,Mirai DDoS GREIP,suricata,0,30,0
+mirai_ddos_greip,Mirai DDoS GREIP|Mirai Scan Bruteforce,mmt,0,1,0
+mirai_ddos_greip,Mirai DDoS GREIP|Mirai Scan Bruteforce,snort,0,1,0
+mirai_ddos_greip,Mirai DDoS GREIP|Mirai Scan Bruteforce,suricata,0,1,0
+mirai_ddos_greip,UNLABELED,mmt,0,0,0
+mirai_ddos_greip,UNLABELED,snort,0,0,0
+mirai_ddos_greip,UNLABELED,suricata,0,0,0
+mirai_ddos_http,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_ddos_http,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,4,0,0
+mirai_ddos_http,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_ddos_http,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,mmt,0,4,0
+mirai_ddos_http,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,snort,4,0,0
+mirai_ddos_http,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS HTTP,suricata,0,4,0
+mirai_ddos_http,Mirai DDoS DNS|Mirai DDoS HTTP,mmt,0,14,0
+mirai_ddos_http,Mirai DDoS DNS|Mirai DDoS HTTP,snort,0,14,0
+mirai_ddos_http,Mirai DDoS DNS|Mirai DDoS HTTP,suricata,0,14,0
+mirai_ddos_http,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,mmt,0,3,0
+mirai_ddos_http,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,snort,0,3,0
+mirai_ddos_http,Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP,suricata,0,3,0
+mirai_ddos_http,Mirai DDoS GREETH|Mirai DDoS HTTP,mmt,0,4,0
+mirai_ddos_http,Mirai DDoS GREETH|Mirai DDoS HTTP,snort,0,4,0
+mirai_ddos_http,Mirai DDoS GREETH|Mirai DDoS HTTP,suricata,0,4,0
+mirai_ddos_http,Mirai DDoS HTTP,mmt,0,9097,0
+mirai_ddos_http,Mirai DDoS HTTP,snort,9075,22,0
+mirai_ddos_http,Mirai DDoS HTTP,suricata,5487,3610,0
+mirai_ddos_http,UNLABELED,mmt,0,0,0
+mirai_ddos_http,UNLABELED,snort,0,0,0
+mirai_ddos_http,UNLABELED,suricata,0,0,0
+mirai_ddos_syn,Mirai DDoS ACK,mmt,0,57,0
+mirai_ddos_syn,Mirai DDoS ACK,snort,56,1,0
+mirai_ddos_syn,Mirai DDoS ACK,suricata,13,44,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,3,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,3,0,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,3,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,2,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,0,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,2,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,4,0,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS SYN,mmt,0,114,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS SYN,snort,114,0,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS SYN,suricata,61,53,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,6,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,4,0
+mirai_ddos_syn,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,6,0
+mirai_ddos_syn,Mirai DDoS DNS|Mirai DDoS SYN,mmt,0,17,0
+mirai_ddos_syn,Mirai DDoS DNS|Mirai DDoS SYN,snort,0,17,0
+mirai_ddos_syn,Mirai DDoS DNS|Mirai DDoS SYN,suricata,0,17,0
+mirai_ddos_syn,Mirai DDoS SYN,mmt,2,21483,0
+mirai_ddos_syn,Mirai DDoS SYN,snort,21453,32,0
+mirai_ddos_syn,Mirai DDoS SYN,suricata,4257,17228,0
+mirai_ddos_syn,UNLABELED,mmt,0,0,0
+mirai_ddos_syn,UNLABELED,snort,0,0,0
+mirai_ddos_syn,UNLABELED,suricata,0,0,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,0,4,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,2,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,0,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,2,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,3,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,0,3,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,3,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,mmt,0,6,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,snort,2,4,0
+mirai_ddos_udp_udpplain,Mirai DDoS ACK|Mirai DDoS SYN|Mirai DDoS UDP,suricata,0,6,0
+mirai_ddos_udp_udpplain,Mirai DDoS DNS|Mirai DDoS UDP,mmt,0,5,0
+mirai_ddos_udp_udpplain,Mirai DDoS DNS|Mirai DDoS UDP,snort,0,5,0
+mirai_ddos_udp_udpplain,Mirai DDoS DNS|Mirai DDoS UDP,suricata,0,5,0
+mirai_ddos_udp_udpplain,Mirai DDoS GREETH|Mirai DDoS GREIP,mmt,0,2,0
+mirai_ddos_udp_udpplain,Mirai DDoS GREETH|Mirai DDoS GREIP,snort,2,0,0
+mirai_ddos_udp_udpplain,Mirai DDoS GREETH|Mirai DDoS GREIP,suricata,2,0,0
+mirai_ddos_udp_udpplain,Mirai DDoS UDP,mmt,0,59,0
+mirai_ddos_udp_udpplain,Mirai DDoS UDP,snort,4,55,0
+mirai_ddos_udp_udpplain,Mirai DDoS UDP,suricata,0,59,0
+mirai_ddos_udp_udpplain,UNLABELED,mmt,0,0,0
+mirai_ddos_udp_udpplain,UNLABELED,snort,0,0,0
+mirai_ddos_udp_udpplain,UNLABELED,suricata,0,0,0
+mirai_scan_bruteforce,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_scan_bruteforce,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,4,0,0
+mirai_scan_bruteforce,Mirai DDoS ACK|Mirai DDoS DNS|Mirai DDoS GREETH|Mirai DDoS GREIP|Mirai DDoS HTTP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_scan_bruteforce,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,mmt,0,4,0
+mirai_scan_bruteforce,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,snort,4,0,0
+mirai_scan_bruteforce,Mirai DDoS ACK|Mirai DDoS GREIP|Mirai DDoS SYN|Mirai DDoS UDP|Mirai Scan Bruteforce,suricata,0,4,0
+mirai_scan_bruteforce,Mirai DDoS DNS|Mirai Scan Bruteforce,mmt,0,36,0
+mirai_scan_bruteforce,Mirai DDoS DNS|Mirai Scan Bruteforce,snort,0,36,0
+mirai_scan_bruteforce,Mirai DDoS DNS|Mirai Scan Bruteforce,suricata,0,36,0
+mirai_scan_bruteforce,Mirai DDoS GREIP|Mirai Scan Bruteforce,mmt,0,1,0
+mirai_scan_bruteforce,Mirai DDoS GREIP|Mirai Scan Bruteforce,snort,0,1,0
+mirai_scan_bruteforce,Mirai DDoS GREIP|Mirai Scan Bruteforce,suricata,0,1,0
+mirai_scan_bruteforce,Mirai Scan Bruteforce,mmt,4915,125,0
+mirai_scan_bruteforce,Mirai Scan Bruteforce,snort,4951,89,0
+mirai_scan_bruteforce,Mirai Scan Bruteforce,suricata,3441,1599,0
+mirai_scan_bruteforce,UNLABELED,mmt,0,0,0
+mirai_scan_bruteforce,UNLABELED,snort,0,0,0
+mirai_scan_bruteforce,UNLABELED,suricata,0,0,0
+psh_tcp_dos,DoS ACK,mmt,0,258,0
+psh_tcp_dos,DoS ACK,snort,258,0,0
+psh_tcp_dos,DoS ACK,suricata,258,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,6,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,6,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,6,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129863,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129861,2,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129861,2,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,10,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,10,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,10,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,1,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,1,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,1,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,2,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,2,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,2,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,10,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,10,0,0
+psh_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,10,0,0
+psh_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,14,0
+psh_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,14,0,0
+psh_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,14,0,0
+psh_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+psh_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+psh_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,1,0,0
+psh_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+psh_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+psh_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+psh_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+psh_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+psh_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+psh_tcp_dos,DoS CWR,mmt,0,190,0
+psh_tcp_dos,DoS CWR,snort,190,0,0
+psh_tcp_dos,DoS CWR,suricata,190,0,0
+psh_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+psh_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+psh_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+psh_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+psh_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+psh_tcp_dos,DoS CWR|DoS SYN,suricata,1,0,0
+psh_tcp_dos,DoS ECN,mmt,0,175,0
+psh_tcp_dos,DoS ECN,snort,175,0,0
+psh_tcp_dos,DoS ECN,suricata,175,0,0
+psh_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+psh_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+psh_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+psh_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+psh_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+psh_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+psh_tcp_dos,DoS FIN,mmt,0,55,0
+psh_tcp_dos,DoS FIN,snort,55,0,0
+psh_tcp_dos,DoS FIN,suricata,55,0,0
+psh_tcp_dos,DoS PSH,mmt,0,129,0
+psh_tcp_dos,DoS PSH,snort,129,0,0
+psh_tcp_dos,DoS PSH,suricata,129,0,0
+psh_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+psh_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+psh_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+psh_tcp_dos,DoS SYN,mmt,0,135,0
+psh_tcp_dos,DoS SYN,snort,135,0,0
+psh_tcp_dos,DoS SYN,suricata,135,0,0
+psh_tcp_dos,DoS URG,mmt,0,174,0
+psh_tcp_dos,DoS URG,snort,174,0,0
+psh_tcp_dos,DoS URG,suricata,174,0,0
+rst_tcp_dos,DoS ACK,mmt,0,90,0
+rst_tcp_dos,DoS ACK,snort,90,0,0
+rst_tcp_dos,DoS ACK,suricata,90,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,3,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,3,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,3,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,85443,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,85442,1,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,85442,1,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,7,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,7,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,7,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,1,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,1,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,1,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,1,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,6,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,6,0,0
+rst_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,6,0,0
+rst_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,7,0
+rst_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,7,0,0
+rst_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,7,0,0
+rst_tcp_dos,DoS ACK|DoS PSH,mmt,0,1,0
+rst_tcp_dos,DoS ACK|DoS PSH,snort,1,0,0
+rst_tcp_dos,DoS ACK|DoS PSH,suricata,1,0,0
+rst_tcp_dos,DoS CWR,mmt,0,73,0
+rst_tcp_dos,DoS CWR,snort,73,0,0
+rst_tcp_dos,DoS CWR,suricata,73,0,0
+rst_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+rst_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+rst_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+rst_tcp_dos,DoS ECN,mmt,0,55,0
+rst_tcp_dos,DoS ECN,snort,55,0,0
+rst_tcp_dos,DoS ECN,suricata,55,0,0
+rst_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+rst_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+rst_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+rst_tcp_dos,DoS FIN,mmt,0,15,0
+rst_tcp_dos,DoS FIN,snort,15,0,0
+rst_tcp_dos,DoS FIN,suricata,15,0,0
+rst_tcp_dos,DoS PSH,mmt,0,43,0
+rst_tcp_dos,DoS PSH,snort,43,0,0
+rst_tcp_dos,DoS PSH,suricata,43,0,0
+rst_tcp_dos,DoS SYN,mmt,0,42,0
+rst_tcp_dos,DoS SYN,snort,42,0,0
+rst_tcp_dos,DoS SYN,suricata,42,0,0
+rst_tcp_dos,DoS URG,mmt,0,60,0
+rst_tcp_dos,DoS URG,snort,60,0,0
+rst_tcp_dos,DoS URG,suricata,60,0,0
+rtp,Background|Video HTTP|Video UDP,mmt,0,0,0
+rtp,Background|Video HTTP|Video UDP,snort,0,0,0
+rtp,Background|Video HTTP|Video UDP,suricata,0,0,0
+rtp,Background|Video UDP,mmt,0,0,0
+rtp,Background|Video UDP,snort,0,0,0
+rtp,Background|Video UDP,suricata,0,0,0
+rtp,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+rtp,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,0,1,0
+rtp,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,0,1,0
+rtp,Text,mmt,0,0,0
+rtp,Text,snort,0,0,0
+rtp,Text,suricata,0,0,0
+rtp,UNLABELED,mmt,0,0,0
+rtp,UNLABELED,snort,0,0,0
+rtp,UNLABELED,suricata,0,0,0
+rtp,Video RTP,mmt,0,0,0
+rtp,Video RTP,snort,0,0,0
+rtp,Video RTP,suricata,0,0,0
+syn_tcp_dos,DoS ACK,mmt,0,258,0
+syn_tcp_dos,DoS ACK,snort,258,0,0
+syn_tcp_dos,DoS ACK,suricata,258,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,6,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,6,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,6,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129834,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129832,2,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129832,2,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,4,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,4,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,4,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,2,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,2,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,2,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,10,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,10,0,0
+syn_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,10,0,0
+syn_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,14,0
+syn_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,14,0,0
+syn_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,14,0,0
+syn_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+syn_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+syn_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,0,1,0
+syn_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+syn_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+syn_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+syn_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+syn_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+syn_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+syn_tcp_dos,DoS CWR,mmt,0,190,0
+syn_tcp_dos,DoS CWR,snort,190,0,0
+syn_tcp_dos,DoS CWR,suricata,190,0,0
+syn_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+syn_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+syn_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+syn_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+syn_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+syn_tcp_dos,DoS CWR|DoS SYN,suricata,0,1,0
+syn_tcp_dos,DoS ECN,mmt,0,175,0
+syn_tcp_dos,DoS ECN,snort,175,0,0
+syn_tcp_dos,DoS ECN,suricata,175,0,0
+syn_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+syn_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+syn_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+syn_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+syn_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+syn_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+syn_tcp_dos,DoS FIN,mmt,0,55,0
+syn_tcp_dos,DoS FIN,snort,55,0,0
+syn_tcp_dos,DoS FIN,suricata,55,0,0
+syn_tcp_dos,DoS PSH,mmt,0,129,0
+syn_tcp_dos,DoS PSH,snort,129,0,0
+syn_tcp_dos,DoS PSH,suricata,129,0,0
+syn_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+syn_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+syn_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+syn_tcp_dos,DoS SYN,mmt,0,135,0
+syn_tcp_dos,DoS SYN,snort,135,0,0
+syn_tcp_dos,DoS SYN,suricata,135,0,0
+syn_tcp_dos,DoS URG,mmt,0,174,0
+syn_tcp_dos,DoS URG,snort,174,0,0
+syn_tcp_dos,DoS URG,suricata,174,0,0
+text,Audio|Text,mmt,0,0,0
+text,Audio|Text,snort,0,0,0
+text,Audio|Text,suricata,0,0,0
+text,Background|Video HTTP|Video UDP,mmt,0,0,0
+text,Background|Video HTTP|Video UDP,snort,0,0,0
+text,Background|Video HTTP|Video UDP,suricata,0,0,0
+text,Background|Video UDP,mmt,0,0,0
+text,Background|Video UDP,snort,0,0,0
+text,Background|Video UDP,suricata,0,0,0
+text,Text,mmt,0,0,0
+text,Text,snort,0,0,0
+text,Text,suricata,0,0,0
+text,UNLABELED,mmt,0,0,0
+text,UNLABELED,snort,0,0,0
+text,UNLABELED,suricata,0,0,0
+udp,Background|Video HTTP|Video UDP,mmt,0,0,0
+udp,Background|Video HTTP|Video UDP,snort,0,0,0
+udp,Background|Video HTTP|Video UDP,suricata,0,0,0
+udp,Background|Video UDP,mmt,0,0,0
+udp,Background|Video UDP,snort,0,0,0
+udp,Background|Video UDP,suricata,0,0,0
+udp,Text,mmt,0,0,0
+udp,Text,snort,0,0,0
+udp,Text,suricata,0,0,0
+udp,UNLABELED,mmt,0,0,0
+udp,UNLABELED,snort,0,0,0
+udp,UNLABELED,suricata,0,0,0
+udp,Video UDP,mmt,0,0,0
+udp,Video UDP,snort,0,0,0
+udp,Video UDP,suricata,0,0,0
+udp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+udp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+udp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+udp_dos,DoS UDP,mmt,0,65453,0
+udp_dos,DoS UDP,snort,65452,1,0
+udp_dos,DoS UDP,suricata,65452,1,0
+udp_dos,UNLABELED,mmt,0,0,0
+udp_dos,UNLABELED,snort,0,0,0
+udp_dos,UNLABELED,suricata,0,0,0
+urg_tcp_dos,DoS ACK,mmt,0,258,0
+urg_tcp_dos,DoS ACK,snort,258,0,0
+urg_tcp_dos,DoS ACK,suricata,258,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,mmt,0,1,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,snort,1,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS ICMP|DoS MAC|DoS PSH|DoS RST|DoS SYN|DoS UDP|DoS URG|Information Gathering,suricata,1,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,mmt,0,3,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,snort,3,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN,suricata,3,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,129863,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,129861,2,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,129861,2,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,mmt,0,10,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,snort,10,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS URG,suricata,10,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS FIN|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,2,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,2,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS ECN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,2,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,10,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,10,0,0
+urg_tcp_dos,DoS ACK|DoS CWR|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,10,0,0
+urg_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,mmt,0,14,0
+urg_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,snort,14,0,0
+urg_tcp_dos,DoS ACK|DoS ECN|DoS FIN|DoS PSH|DoS RST|DoS SYN|DoS URG,suricata,14,0,0
+urg_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,mmt,0,1,0
+urg_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,snort,1,0,0
+urg_tcp_dos,DoS ACK|DoS FIN|DoS PSH|DoS SYN,suricata,1,0,0
+urg_tcp_dos,DoS ACK|DoS PSH,mmt,0,3,0
+urg_tcp_dos,DoS ACK|DoS PSH,snort,3,0,0
+urg_tcp_dos,DoS ACK|DoS PSH,suricata,3,0,0
+urg_tcp_dos,DoS ACK|DoS URG,mmt,0,1,0
+urg_tcp_dos,DoS ACK|DoS URG,snort,1,0,0
+urg_tcp_dos,DoS ACK|DoS URG,suricata,1,0,0
+urg_tcp_dos,DoS CWR,mmt,0,190,0
+urg_tcp_dos,DoS CWR,snort,190,0,0
+urg_tcp_dos,DoS CWR,suricata,190,0,0
+urg_tcp_dos,DoS CWR|DoS ECN,mmt,0,1,0
+urg_tcp_dos,DoS CWR|DoS ECN,snort,1,0,0
+urg_tcp_dos,DoS CWR|DoS ECN,suricata,1,0,0
+urg_tcp_dos,DoS CWR|DoS SYN,mmt,0,1,0
+urg_tcp_dos,DoS CWR|DoS SYN,snort,1,0,0
+urg_tcp_dos,DoS CWR|DoS SYN,suricata,1,0,0
+urg_tcp_dos,DoS ECN,mmt,0,174,0
+urg_tcp_dos,DoS ECN,snort,174,0,0
+urg_tcp_dos,DoS ECN,suricata,174,0,0
+urg_tcp_dos,DoS ECN|DoS FIN,mmt,0,1,0
+urg_tcp_dos,DoS ECN|DoS FIN,snort,1,0,0
+urg_tcp_dos,DoS ECN|DoS FIN,suricata,1,0,0
+urg_tcp_dos,DoS ECN|DoS URG,mmt,0,1,0
+urg_tcp_dos,DoS ECN|DoS URG,snort,1,0,0
+urg_tcp_dos,DoS ECN|DoS URG,suricata,1,0,0
+urg_tcp_dos,DoS FIN,mmt,0,55,0
+urg_tcp_dos,DoS FIN,snort,55,0,0
+urg_tcp_dos,DoS FIN,suricata,55,0,0
+urg_tcp_dos,DoS PSH,mmt,0,128,0
+urg_tcp_dos,DoS PSH,snort,128,0,0
+urg_tcp_dos,DoS PSH,suricata,128,0,0
+urg_tcp_dos,DoS PSH|DoS SYN,mmt,0,1,0
+urg_tcp_dos,DoS PSH|DoS SYN,snort,1,0,0
+urg_tcp_dos,DoS PSH|DoS SYN,suricata,1,0,0
+urg_tcp_dos,DoS SYN,mmt,0,135,0
+urg_tcp_dos,DoS SYN,snort,135,0,0
+urg_tcp_dos,DoS SYN,suricata,135,0,0
+urg_tcp_dos,DoS URG,mmt,0,174,0
+urg_tcp_dos,DoS URG,snort,174,0,0
+urg_tcp_dos,DoS URG,suricata,174,0,0

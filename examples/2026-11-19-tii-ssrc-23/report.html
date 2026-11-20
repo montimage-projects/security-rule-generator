@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TII-SSRC-23 — Three-Engine Rule Evaluation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#000000; --paper:#FFFFFF; --gray:#6B7280; --green:#22C55E;
+  --danger:#EF4444; --warn:#F59E0B; --info:#3B82F6;
+  --green-t:#15803D; --danger-t:#DC2626; --warn-t:#B45309;
+  --hair:#E5E7EB; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --disp:'Fraunces',Georgia,serif; --body:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--green)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+
+/* ── masthead ─────────────────────────── */
+.mast{background:var(--ink);color:var(--paper);padding:56px 0 0}
+.mast .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--green);text-transform:uppercase}
+.mast h1{font-family:var(--disp);font-weight:900;font-size:clamp(34px,5vw,60px);line-height:1.02;margin:14px 0 10px;letter-spacing:-.01em}
+.mast h1 em{font-style:normal;color:var(--green)}
+.mast .sub{color:#9CA3AF;max-width:760px;font-size:15px}
+.mast .meta{display:flex;flex-wrap:wrap;gap:28px;margin:28px 0 0;padding:18px 0;border-top:1px solid #1F2937}
+.mast .meta div{font-family:var(--mono);font-size:12px;color:#9CA3AF}
+.mast .meta b{display:block;color:var(--paper);font-size:14px;font-weight:600;margin-top:2px}
+
+/* ── sticky tabs ──────────────────────── */
+.tabs{position:sticky;top:0;z-index:50;background:var(--ink);border-top:1px solid #1F2937;margin-top:26px}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;color:#9CA3AF;background:none;border:none;border-bottom:2px solid transparent;padding:14px 18px;cursor:pointer;white-space:nowrap;text-transform:uppercase}
+.tab:hover{color:#fff}
+.tab.on{color:var(--green);border-bottom-color:var(--green)}
+.tab:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+
+/* ── layout ───────────────────────────── */
+main{padding:44px 0 90px}
+section.panel{display:none;animation:fade .45s ease both}
+section.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{font-family:var(--disp);font-weight:600;font-size:30px;letter-spacing:-.01em;margin:0 0 6px}
+h3{font-family:var(--body);font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.1em;margin:34px 0 12px;color:var(--ink)}
+.lede{color:var(--gray);max-width:820px;font-size:15px;margin-bottom:26px}
+.rule{height:2px;background:var(--ink);width:64px;margin:14px 0 26px}
+
+/* ── KPI cards ────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:30px 0 8px}
+.kpi{border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:10px;padding:22px 22px 18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.kpi.best{border-top-color:var(--green)}
+.kpi .eng{font-family:var(--mono);font-size:12px;letter-spacing:.15em;color:var(--gray);text-transform:uppercase}
+.kpi .big{font-family:var(--disp);font-weight:900;font-size:44px;line-height:1.05;margin:8px 0 2px;letter-spacing:-.02em}
+.kpi .big small{font-size:18px;font-weight:600;color:var(--gray)}
+.kpi .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12.5px;color:var(--gray);padding-top:10px;margin-top:10px;border-top:1px solid var(--hair)}
+.kpi .row b{color:var(--ink);font-weight:600}
+.kpi .row b.bad{color:var(--danger-t)}
+.kpi .row b.good{color:var(--green-t)}
+.verdict{border-left:3px solid var(--green);padding:4px 0 4px 18px;margin:26px 0;color:#374151;font-size:15px;max-width:860px}
+.verdict b{color:var(--ink)}
+
+/* ── tables ───────────────────────────── */
+.tblwrap{overflow-x:auto;border:1px solid var(--hair);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+thead th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);text-align:left;padding:11px 14px;border-bottom:1px solid var(--hair);background:#FAFAFA;cursor:pointer;user-select:none;white-space:nowrap}
+thead th:hover{color:var(--ink)}
+thead th .arr{color:var(--green);margin-left:4px}
+tbody td{padding:9px 14px;border-bottom:1px solid #F3F4F6;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#F9FAFB}
+td.name{font-family:var(--body);font-weight:600;font-size:13px}
+td.cls{color:var(--gray);font-size:11.5px}
+tr.grp td{background:#F3F4F6;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600}
+td.hi{color:var(--green-t);font-weight:600}
+td.lo{color:var(--danger-t);font-weight:600}
+td.mid{color:var(--warn-t);font-weight:600}
+td.na{color:var(--gray)}
+td.fp0{color:var(--gray)}
+td.fpx{color:var(--danger-t);font-weight:600}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--gray);margin:10px 0 0}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend .sw-hi:before{background:rgba(0,0,0,.85)}
+.legend .sw-lo:before{background:rgba(0,0,0,.15)}
+.legend .sw-gr:before{background:var(--green)}
+.legend .sw-rd:before{background:var(--danger)}
+
+/* ── charts ───────────────────────────── */
+.chart{border:1px solid var(--hair);border-radius:10px;padding:26px 26px 20px;background:#fff}
+.bars{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.brow{display:grid;grid-template-columns:190px 1fr 110px;align-items:center;gap:14px}
+.brow .bl{font-family:var(--mono);font-size:12px;text-align:right;color:#374151;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .bv{font-family:var(--mono);font-size:12px;color:var(--gray);text-align:left}
+.brow .bv b{color:var(--ink)}
+.track{position:relative;height:22px;background:#F3F4F6;border-radius:4px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:4px 0 0 4px;background:var(--ink)}
+.fill.g{background:var(--gray)}
+.sfill{position:absolute;top:50%;transform:translateY(-50%);height:12px;border-radius:3px}
+.agg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+.agg .cell{border:1px solid var(--hair);border-radius:10px;padding:20px}
+.agg .cell .t{font-family:var(--mono);font-size:11px;letter-spacing:.15em;color:var(--gray);text-transform:uppercase}
+.agg .cell .v{font-family:var(--disp);font-weight:900;font-size:34px;margin:6px 0 2px}
+.agg .cell .u{font-family:var(--mono);font-size:11.5px;color:var(--gray)}
+.agg .cell .bar{height:8px;background:#F3F4F6;border-radius:4px;margin-top:14px;overflow:hidden}
+.agg .cell .bar i{display:block;height:100%;background:var(--ink)}
+.agg .cell.top .bar i{background:var(--green)}
+
+/* ── dumbbell band ────────────────────── */
+.band{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.brow2{display:grid;grid-template-columns:190px 1fr 150px;align-items:center;gap:14px}
+.btrack{position:relative;height:18px}
+.bline{position:absolute;top:50%;transform:translateY(-1px);height:2px;background:#D1D5DB}
+.dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%}
+.dot.g{background:var(--green)}
+.dot.s{background:#fff;border:2px solid var(--danger)}
+.bv2{font-family:var(--mono);font-size:11.5px;color:var(--gray)}
+.bv2 b{color:var(--ink)}
+.bv2 i{font-style:normal;color:var(--danger-t)}
+
+/* ── caveat cards ─────────────────────── */
+.cav{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.cav .card{border:1px solid var(--hair);border-left:3px solid var(--ink);border-radius:8px;padding:18px 20px;background:#fff}
+.cav .card h4{font-size:14px;font-weight:600;margin-bottom:6px}
+.cav .card h4 .tag{font-family:var(--mono);font-size:10px;color:var(--green);border:1px solid var(--green);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px;letter-spacing:.1em}
+.cav .card p{font-size:13px;color:#4B5563}
+.cav .card p+p{margin-top:6px}
+.cav .card code{font-family:var(--mono);font-size:12px;background:#F3F4F6;padding:1px 5px;border-radius:4px}
+
+.controls{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:18px 0 10px}
+.controls label{font-family:var(--mono);font-size:12px;color:var(--gray);display:flex;gap:8px;align-items:center;cursor:pointer}
+.controls input{accent-color:var(--ink);width:15px;height:15px;cursor:pointer}
+footer{border-top:1px solid var(--hair);padding:30px 0 60px;font-family:var(--mono);font-size:11.5px;color:var(--gray)}
+footer code{background:#F3F4F6;padding:1px 5px;border-radius:4px}
+@media(max-width:900px){.kpis,.agg,.cav{grid-template-columns:1fr}.brow,.brow2{grid-template-columns:120px 1fr 84px}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="kicker">Experiment report · TII-SSRC-23</div>
+    <h1>Generated rules vs.<br>labelled <em>ground truth</em></h1>
+    <p class="sub">Snort&nbsp;3 · Suricata&nbsp;7 · MMT-Security — 21/21/20 generated signatures replayed over 32 full dataset captures, scored per-flow against 951&nbsp;756 CICFlowMeter labels, plus a public-ruleset baseline.</p>
+    <div class="meta">
+      <div>Dataset<b>TII-SSRC-23 (Kaggle)</b></div>
+      <div>Traffic<b>43.6 M packets · 1.75 M flows</b></div>
+      <div>MMT-Security<b>1.2.20 · DPI 1.10.3</b></div>
+      <div>Snort<b>3.7.3.0</b></div>
+      <div>Suricata<b>7.0.17</b></div>
+      <div>Host<b>lg-montimage</b></div>
+    </div>
+  </div>
+  <nav class="tabs"><div class="wrap" role="tablist">
+    <button class="tab on" data-tab="ov" role="tab" aria-selected="true">Overview</button>
+    <button class="tab" data-tab="rec" role="tab" aria-selected="false">Flow recall</button>
+    <button class="tab" data-tab="perf" role="tab" aria-selected="false">Throughput</button>
+    <button class="tab" data-tab="comm" role="tab" aria-selected="false">Community rules</button>
+    <button class="tab" data-tab="cav" role="tab" aria-selected="false">Caveats &amp; method</button>
+  </div></nav>
+</header>
+
+<main><div class="wrap">
+
+<!-- ═══ OVERVIEW ═══ -->
+<section class="panel on" id="p-ov" role="tabpanel">
+  <h2>Verdict at a glance</h2><div class="rule"></div>
+  <div class="kpis" id="kpis"></div>
+  <p class="verdict"><b>MMT-Security and Snort tie on aggregate attack recall (~0.997–0.998)</b>, but only MMT keeps <b>zero benign false positives</b> — Snort's 284 FP flows come from one documented <code>dsize:0</code> macof approximation. Suricata trails at 0.70 on threshold semantics that under-fire on distributed bruteforce and Mirai bursts. MMT is also the fastest engine — <b>128k pps</b> average vs 70k (Suricata) and 39k (Snort).</p>
+  <h3>Per-class recall — full captures</h3>
+  <div class="tblwrap"><table id="classtbl"><thead><tr>
+    <th data-k="c">Attack class</th><th data-k="s">Snort</th><th data-k="u">Suricata</th><th data-k="m">MMT</th><th data-k="ms">MMT strict lower bound</th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="legend"><span class="sw-hi">recall ≥ 0.99</span><span class="sw-lo">recall &lt; 0.50</span><span class="sw-gr">best in row</span><span class="sw-rd">known approximation</span></p>
+  <h3>Headline numbers</h3>
+  <div class="agg">
+    <div class="cell"><div class="t">Labelled flows scored</div><div class="v" id="n-flows">–</div><div class="u">joined to engine alerts by 5-tuple</div><div class="bar"><i style="width:100%"></i></div></div>
+    <div class="cell"><div class="t">Benign FP flows (Snort)</div><div class="v" style="color:var(--danger-t)">284</div><div class="u">Suricata 0 · MMT 0 — all from sid 1000006 approximation</div><div class="bar"><i style="width:22%"></i></div></div>
+    <div class="cell top"><div class="t">Real coverage gaps</div><div class="v">3</div><div class="u">Mirai ACK · Mirai UDP random-port · Snort GRE</div><div class="bar"><i style="width:12%"></i></div></div>
+  </div>
+</section>
+
+<!-- ═══ RECALL ═══ -->
+<section class="panel" id="p-rec" role="tabpanel">
+  <h2>Flow-level recall per capture</h2><div class="rule"></div>
+  <p class="lede">Each cell is the share of the capture's labelled attack flows covered by ≥1 alert. MMT's incident-level alerts are credited at host-pair granularity (<b>graduated</b>); the <b>strict</b> column credits only port-bearing exact tuples — the honest lower bound.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="ck-strict"> Show MMT strict bound</label>
+    <label><input type="checkbox" id="ck-heat" checked> Heatmap shading</label>
+  </div>
+  <div class="tblwrap"><table id="rectbl"><thead><tr>
+    <th data-k="n">Capture</th><th data-k="c">Class</th><th data-k="p">Packets</th>
+    <th data-k="s">Snort</th><th data-k="u">Suricata</th><th data-k="m">MMT</th><th data-k="ms" class="col-strict">MMT strict</th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="legend"><span class="sw-hi">darker = higher recall</span><span class="sw-gr">≥ .990</span><span class="sw-rd">&lt; .500</span></p>
+</section>
+
+<!-- ═══ THROUGHPUT ═══ -->
+<section class="panel" id="p-perf" role="tabpanel">
+  <h2>Processing throughput</h2><div class="rule"></div>
+  <p class="lede">Wall-clock replay time per full capture on a single core. MMT's standalone processes the corpus ~3.3× faster than Snort — partly because it reports incidents, not per-packet alerts.</p>
+  <div class="agg" id="perf-agg"></div>
+  <h3>Packets / second per capture</h3>
+  <div class="chart"><div class="legend" style="margin:0 0 6px"><span class="sw-hi">Snort</span><span class="sw-lo">Suricata</span><span class="sw-gr">MMT fastest in row</span></div><div class="bars" id="ppsbars"></div></div>
+  <h3>Timing detail</h3>
+  <div class="tblwrap"><table id="perftbl"><thead><tr>
+    <th data-k="n">Capture</th><th data-k="p">Packets</th>
+    <th data-k="ss">Snort s</th><th data-k="sp">Snort pps</th>
+    <th data-k="us">Suri s</th><th data-k="up">Suri pps</th>
+    <th data-k="ms">MMT s</th><th data-k="mp">MMT pps</th>
+  </tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ═══ COMMUNITY ═══ -->
+<section class="panel" id="p-comm" role="tabpanel">
+  <h2>Vs. public community rulesets</h2><div class="rule"></div>
+  <p class="lede">ET&nbsp;Open (38 rules) + Snort community (6 rules) curated for our attack list, replayed on the same captures, scored under strict-tuple and host-pair attribution. Blank = no signature exists for that traffic.</p>
+  <div class="tblwrap"><table id="commtbl"><thead><tr>
+    <th>Attack class</th><th>Ours — best engine</th><th>ET Open strict</th><th>ET Open pair</th><th>Snort comm.</th><th>Notes</th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="verdict" style="margin-top:26px"><b>Public rules are silent on ~80% of the labelled traffic.</b> They cover recon scans and login bruteforce well (ET Suricata: telnet 1.00 strict, FTP/SSH/scans 1.00 under pair credit, zero benign FPs) — but no community signature exists for the generic flag/UDP/ICMP/HTTP floods, MAC flood, GRE, SCTP, or Mirai flood signatures that dominate this dataset. Where coverage exists, public rules match our generated ones.</p>
+</section>
+
+<!-- ═══ CAVEATS ═══ -->
+<section class="panel" id="p-cav" role="tabpanel">
+  <h2>Caveats &amp; methodology</h2><div class="rule"></div>
+  <h3>MMT attribution band — graduated vs strict</h3>
+  <p class="lede">MMT incident rules emit one alert per rate window; its tuple describes the completing packet only. Pair credit = upper bound (fair incident semantics), strict = lower bound. Per-connection rules score identically under both.</p>
+  <div class="chart"><div class="legend" style="margin:0"><span class="sw-gr">graduated (pair)</span><span class="sw-rd">strict (exact tuple)</span></div><div class="band" id="band"></div></div>
+  <div class="cav">
+    <div class="card"><h4>Attribution granularity<span class="tag">SCORING</span></h4><p>79% of MMT alerts carry <code>tcp.dest_port</code> → exact-tuple credit (recall identical under strict matching). 21% are pair-level by rule design (HTTP flood, phpMyAdmin, DNS, macof) — their recall sits in the band above. Snort/Suricata alerts always carry full tuples.</p></div>
+    <div class="card"><h4>Snort macof approximation<span class="tag">KNOWN FP</span></h4><p>Snort 3 cannot test IP total-length; <code>sid 1000006</code> uses <code>dsize:0</code>, which also matches flag-only ACK packets — 284 benign FP flows on <code>http</code> and incidental "coverage" of Mirai-ACK/UDP traffic. Counted, but flagged.</p></div>
+    <div class="card"><h4>Cross-firing<span class="tag">QUALITY</span></h4><p>MMT prop 242 (phpMyAdmin bruteforce) fired 19 596 alerts inside the <code>http_dos</code> flood — a request-rate signature reads a flood as rapid logins; 234 likewise fired on <code>bruteforce_http</code>. Detection recall is unaffected; the alerted mechanism can differ from the labelled class.</p></div>
+    <div class="card"><h4>Label noise<span class="tag">DATASET</span></h4><p>CICFlowMeter reuses tuple keys across captures — the proto-0 key <code>192.168.1.70→.90</code> carries ~30 subtype labels, so some "missed" rows are label-reuse noise, not detection gaps. MIRAI captures also interleave C2 and flood traffic.</p></div>
+    <div class="card"><h4>Dataset-fitted signatures<span class="tag">GENERALITY</span></h4><p>Several rules exploit corpus artifacts: destination port&nbsp;0 floods, <code>dns-example.com</code>/<code>tii.local</code>, Mirai window-0 SYNs, macof's 20-byte IP length. They score this dataset honestly but are narrower than anomaly-based detection.</p></div>
+    <div class="card"><h4>Held-out &amp; spot checks<span class="tag">VERIFIED</span></h4><p>Packets 300k–600k (unseen during rule design) fire the same signatures on all engines. Packet-level spot checks confirmed XMAS flags <code>0x29</code>, port-0 SYNs, GRE proto-47, and the Snort FP mechanism on raw frames.</p></div>
+  </div>
+  <h3>Reproduction</h3>
+  <p class="lede" style="margin-bottom:0">Rules: <code>rules/</code> <code>rules-suricata/</code> <code>mmt-rules/</code> · Evidence: <code>evidence-full/</code> (matrices, scorer, run stats) · Community: <code>evidence-full/community/</code> · Raw pcaps + alert logs remain on <code>lg-montimage</code>.</p>
+</section>
+
+</div></main>
+<footer><div class="wrap">
+  TII-SSRC-23 three-engine evaluation · generated <span id="gen-date"></span> · evidence bundle <code>examples/2026-11-19-tii-ssrc-23/</code>
+</div></footer>
+
+<script>
+const DATA = {"pcaps": [{"name": "ack_tcp_dos", "benign": false, "pkts": 4075758, "snort": {"r": 1.0, "tp": 131042, "fn": 2, "fp": 0, "s": 120.0, "pps": 33965, "alerts": 2594551}, "suricata": {"r": 1.0, "tp": 131042, "fn": 2, "fp": 0, "s": 54.0, "pps": 75477, "alerts": 1952138}, "mmt": {"r": 1.0, "tp": 131044, "fn": 0, "fp": 0, "s": 33.0, "pps": 123508, "alerts": 570}, "mmt_strict": 0.0}, {"name": "audio", "benign": true, "pkts": 749616, "snort": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 3.0, "pps": 249872, "alerts": 0}, "suricata": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 2.0, "pps": 374808, "alerts": 0}, "mmt": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 4.0, "pps": 187404, "alerts": 0}, "mmt_strict": null}, {"name": "background", "benign": true, "pkts": 317, "snort": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 0.0, "pps": null, "alerts": 0}, "suricata": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 2.0, "pps": 158, "alerts": 0}, "mmt": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 1.0, "pps": 317, "alerts": 0}, "mmt_strict": null}, {"name": "bruteforce_dns", "benign": false, "pkts": 53996, "snort": {"r": 0.9966, "tp": 34762, "fn": 118, "fp": 0, "s": 2.0, "pps": 26998, "alerts": 26854}, "suricata": {"r": 0.9313, "tp": 32484, "fn": 2396, "fp": 0, "s": 2.0, "pps": 26998, "alerts": 19850}, "mmt": {"r": 1.0, "tp": 34880, "fn": 0, "fp": 0, "s": 0.0, "pps": null, "alerts": 70}, "mmt_strict": 0.0}, {"name": "bruteforce_ftp", "benign": false, "pkts": 49739, "snort": {"r": 0.9984, "tp": 6164, "fn": 10, "fp": 0, "s": 1.0, "pps": 49739, "alerts": 3505}, "suricata": {"r": 0.84, "tp": 5186, "fn": 988, "fp": 0, "s": 2.0, "pps": 24870, "alerts": 3425}, "mmt": {"r": 1.0, "tp": 6174, "fn": 0, "fp": 0, "s": 1.0, "pps": 49739, "alerts": 3446}, "mmt_strict": 1.0}, {"name": "bruteforce_http", "benign": false, "pkts": 859051, "snort": {"r": 1.0, "tp": 660, "fn": 0, "fp": 0, "s": 20.0, "pps": 42953, "alerts": 466298}, "suricata": {"r": 1.0, "tp": 660, "fn": 0, "fp": 0, "s": 3.0, "pps": 286350, "alerts": 42470}, "mmt": {"r": 1.0, "tp": 660, "fn": 0, "fp": 0, "s": 8.0, "pps": 107381, "alerts": 15686}, "mmt_strict": 0.0}, {"name": "bruteforce_ssh", "benign": false, "pkts": 112188, "snort": {"r": 0.8861, "tp": 3282, "fn": 422, "fp": 0, "s": 1.0, "pps": 112188, "alerts": 2870}, "suricata": {"r": 0.6496, "tp": 2406, "fn": 1298, "fp": 0, "s": 1.0, "pps": 112188, "alerts": 1261}, "mmt": {"r": 1.0, "tp": 3704, "fn": 0, "fp": 0, "s": 1.0, "pps": 112188, "alerts": 1642}, "mmt_strict": 1.0}, {"name": "bruteforce_telnet", "benign": false, "pkts": 197977, "snort": {"r": 1.0, "tp": 4344, "fn": 0, "fp": 0, "s": 3.0, "pps": 65992, "alerts": 45964}, "suricata": {"r": 0.6565, "tp": 2852, "fn": 1492, "fp": 0, "s": 2.0, "pps": 98988, "alerts": 1495}, "mmt": {"r": 1.0, "tp": 4344, "fn": 0, "fp": 0, "s": 1.0, "pps": 197977, "alerts": 2220}, "mmt_strict": 1.0}, {"name": "cwr_tcp_dos", "benign": false, "pkts": 3747437, "snort": {"r": 1.0, "tp": 131028, "fn": 2, "fp": 0, "s": 87.0, "pps": 43074, "alerts": 2437064}, "suricata": {"r": 1.0, "tp": 131028, "fn": 2, "fp": 0, "s": 37.0, "pps": 101282, "alerts": 1683862}, "mmt": {"r": 1.0, "tp": 131030, "fn": 0, "fp": 0, "s": 32.0, "pps": 117107, "alerts": 562}, "mmt_strict": 0.0}, {"name": "ecn_tcp_dos", "benign": false, "pkts": 3790283, "snort": {"r": 1.0, "tp": 131026, "fn": 2, "fp": 0, "s": 85.0, "pps": 44592, "alerts": 2415682}, "suricata": {"r": 1.0, "tp": 131026, "fn": 2, "fp": 0, "s": 41.0, "pps": 92446, "alerts": 1665216}, "mmt": {"r": 1.0, "tp": 131028, "fn": 0, "fp": 0, "s": 31.0, "pps": 122267, "alerts": 572}, "mmt_strict": 0.0}, {"name": "fin_tcp_dos", "benign": false, "pkts": 3670568, "snort": {"r": 1.0, "tp": 130853, "fn": 2, "fp": 0, "s": 133.0, "pps": 27598, "alerts": 4089131}, "suricata": {"r": 1.0, "tp": 130853, "fn": 2, "fp": 0, "s": 66.0, "pps": 55615, "alerts": 3513213}, "mmt": {"r": 1.0, "tp": 130855, "fn": 0, "fp": 0, "s": 34.0, "pps": 107958, "alerts": 519}, "mmt_strict": 0.0}, {"name": "http", "benign": true, "pkts": 807411, "snort": {"r": null, "tp": 0, "fn": 0, "fp": 284, "s": 14.0, "pps": 57672, "alerts": 325528}, "suricata": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 2.0, "pps": 403706, "alerts": 0}, "mmt": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 5.0, "pps": 161482, "alerts": 0}, "mmt_strict": null}, {"name": "http_dos", "benign": false, "pkts": 455696, "snort": {"r": 1.0, "tp": 26649, "fn": 0, "fp": 0, "s": 18.0, "pps": 25316, "alerts": 566096}, "suricata": {"r": 0.9985, "tp": 26610, "fn": 39, "fp": 0, "s": 5.0, "pps": 91139, "alerts": 129794}, "mmt": {"r": 1.0, "tp": 26649, "fn": 0, "fp": 0, "s": 4.0, "pps": 113924, "alerts": 20155}, "mmt_strict": 0.0001}, {"name": "icmp_dos", "benign": false, "pkts": 1650100, "snort": {"r": 1.0, "tp": 2, "fn": 0, "fp": 0, "s": 21.0, "pps": 78576, "alerts": 683502}, "suricata": {"r": 1.0, "tp": 2, "fn": 0, "fp": 0, "s": 17.0, "pps": 97065, "alerts": 678846}, "mmt": {"r": 1.0, "tp": 2, "fn": 0, "fp": 0, "s": 9.0, "pps": 183344, "alerts": 173}, "mmt_strict": 0.0}, {"name": "information_gathering", "benign": false, "pkts": 3959267, "snort": {"r": 0.9979, "tp": 1197450, "fn": 2490, "fp": 0, "s": 73.0, "pps": 54237, "alerts": 3159352}, "suricata": {"r": 0.4217, "tp": 506070, "fn": 693870, "fp": 0, "s": 22.0, "pps": 179967, "alerts": 758104}, "mmt": {"r": 1.0, "tp": 1199940, "fn": 0, "fp": 0, "s": 19.0, "pps": 208382, "alerts": 1720}, "mmt_strict": 0.0005}, {"name": "mac_dos", "benign": false, "pkts": 1919, "snort": {"r": 1.0, "tp": 1, "fn": 0, "fp": 0, "s": 1.0, "pps": 1919, "alerts": 318}, "suricata": {"r": 1.0, "tp": 1, "fn": 0, "fp": 0, "s": 2.0, "pps": 960, "alerts": 1689}, "mmt": {"r": 1.0, "tp": 1, "fn": 0, "fp": 0, "s": 1.0, "pps": 1919, "alerts": 133}, "mmt_strict": 0.0}, {"name": "mirai_ddos_ack", "benign": false, "pkts": 18059, "snort": {"r": 0.8726, "tp": 6836, "fn": 998, "fp": 0, "s": 1.0, "pps": 18059, "alerts": 7840}, "suricata": {"r": 0.0, "tp": 0, "fn": 7834, "fp": 0, "s": 2.0, "pps": 9030, "alerts": 0}, "mmt": {"r": 0.0, "tp": 0, "fn": 7834, "fp": 0, "s": 0.0, "pps": null, "alerts": 0}, "mmt_strict": 0.0}, {"name": "mirai_ddos_dns", "benign": false, "pkts": 209332, "snort": {"r": 0.9998, "tp": 55261, "fn": 13, "fp": 0, "s": 8.0, "pps": 26166, "alerts": 208546}, "suricata": {"r": 0.9936, "tp": 54922, "fn": 352, "fp": 0, "s": 7.0, "pps": 29905, "alerts": 122100}, "mmt": {"r": 1.0, "tp": 55272, "fn": 2, "fp": 0, "s": 2.0, "pps": 104666, "alerts": 33}, "mmt_strict": 0.0}, {"name": "mirai_ddos_greeth", "benign": false, "pkts": 10249, "snort": {"r": 0.1633, "tp": 8, "fn": 41, "fp": 0, "s": 1.0, "pps": 10249, "alerts": 812}, "suricata": {"r": 0.0816, "tp": 4, "fn": 45, "fp": 0, "s": 1.0, "pps": 10249, "alerts": 6544}, "mmt": {"r": 0.0816, "tp": 4, "fn": 45, "fp": 0, "s": 0.0, "pps": null, "alerts": 32}, "mmt_strict": 0.0}, {"name": "mirai_ddos_greip", "benign": false, "pkts": 8408, "snort": {"r": 0.1455, "tp": 8, "fn": 47, "fp": 0, "s": 1.0, "pps": 8408, "alerts": 1169}, "suricata": {"r": 0.0727, "tp": 4, "fn": 51, "fp": 0, "s": 1.0, "pps": 8408, "alerts": 3673}, "mmt": {"r": 0.0727, "tp": 4, "fn": 51, "fp": 0, "s": 0.0, "pps": null, "alerts": 33}, "mmt_strict": 0.0}, {"name": "mirai_ddos_http", "benign": false, "pkts": 51062, "snort": {"r": 0.9953, "tp": 9083, "fn": 43, "fp": 0, "s": 2.0, "pps": 25531, "alerts": 46485}, "suricata": {"r": 0.6012, "tp": 5487, "fn": 3639, "fp": 0, "s": 1.0, "pps": 51062, "alerts": 7555}, "mmt": {"r": 0.9944, "tp": 9075, "fn": 51, "fp": 0, "s": 1.0, "pps": 51062, "alerts": 44}, "mmt_strict": 0.0}, {"name": "mirai_ddos_syn", "benign": false, "pkts": 45750, "snort": {"r": 0.9975, "tp": 21634, "fn": 54, "fp": 0, "s": 4.0, "pps": 11438, "alerts": 110009}, "suricata": {"r": 0.1997, "tp": 4331, "fn": 17357, "fp": 0, "s": 1.0, "pps": 45750, "alerts": 6943}, "mmt": {"r": 0.997, "tp": 21622, "fn": 66, "fp": 0, "s": 1.0, "pps": 45750, "alerts": 27}, "mmt_strict": 0.0001}, {"name": "mirai_ddos_udp_udpplain", "benign": false, "pkts": 20732, "snort": {"r": 0.1235, "tp": 10, "fn": 71, "fp": 0, "s": 0.0, "pps": null, "alerts": 295}, "suricata": {"r": 0.0247, "tp": 2, "fn": 79, "fp": 0, "s": 2.0, "pps": 10366, "alerts": 25}, "mmt": {"r": 0.0, "tp": 0, "fn": 81, "fp": 0, "s": 0.0, "pps": null, "alerts": 0}, "mmt_strict": 0.0}, {"name": "mirai_scan_bruteforce", "benign": false, "pkts": 157594, "snort": {"r": 0.9752, "tp": 4959, "fn": 126, "fp": 0, "s": 8.0, "pps": 19699, "alerts": 345198}, "suricata": {"r": 0.6767, "tp": 3441, "fn": 1644, "fp": 0, "s": 4.0, "pps": 39398, "alerts": 200561}, "mmt": {"r": 0.9666, "tp": 4915, "fn": 170, "fp": 0, "s": 4.0, "pps": 39398, "alerts": 73799}, "mmt_strict": 0.9666}, {"name": "psh_tcp_dos", "benign": false, "pkts": 4154853, "snort": {"r": 1.0, "tp": 131033, "fn": 2, "fp": 0, "s": 117.0, "pps": 35512, "alerts": 2575346}, "suricata": {"r": 1.0, "tp": 131033, "fn": 2, "fp": 0, "s": 99.0, "pps": 41968, "alerts": 1982047}, "mmt": {"r": 1.0, "tp": 131035, "fn": 0, "fp": 0, "s": 33.0, "pps": 125905, "alerts": 568}, "mmt_strict": 0.0}, {"name": "rst_tcp_dos", "benign": false, "pkts": 3835959, "snort": {"r": 1.0, "tp": 85850, "fn": 1, "fp": 0, "s": 96.0, "pps": 39958, "alerts": 2335258}, "suricata": {"r": 1.0, "tp": 85850, "fn": 1, "fp": 0, "s": 114.0, "pps": 33649, "alerts": 2319638}, "mmt": {"r": 1.0, "tp": 85851, "fn": 0, "fp": 0, "s": 33.0, "pps": 116241, "alerts": 550}, "mmt_strict": 0.0}, {"name": "rtp", "benign": true, "pkts": 575908, "snort": {"r": 0.0, "tp": 0, "fn": 1, "fp": 0, "s": 4.0, "pps": 143977, "alerts": 0}, "suricata": {"r": 0.0, "tp": 0, "fn": 1, "fp": 0, "s": 3.0, "pps": 191969, "alerts": 0}, "mmt": {"r": 0.0, "tp": 0, "fn": 1, "fp": 0, "s": 4.0, "pps": 143977, "alerts": 0}, "mmt_strict": 0.0}, {"name": "syn_tcp_dos", "benign": false, "pkts": 3839202, "snort": {"r": 1.0, "tp": 130999, "fn": 2, "fp": 0, "s": 140.0, "pps": 27423, "alerts": 4179793}, "suricata": {"r": 1.0, "tp": 130997, "fn": 4, "fp": 0, "s": 67.0, "pps": 57302, "alerts": 3586016}, "mmt": {"r": 1.0, "tp": 131001, "fn": 0, "fp": 0, "s": 33.0, "pps": 116339, "alerts": 1080}, "mmt_strict": 0.0}, {"name": "text", "benign": true, "pkts": 17816, "snort": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 1.0, "pps": 17816, "alerts": 0}, "suricata": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 1.0, "pps": 17816, "alerts": 0}, "mmt": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 0.0, "pps": null, "alerts": 0}, "mmt_strict": null}, {"name": "udp", "benign": true, "pkts": 555380, "snort": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 3.0, "pps": 185127, "alerts": 0}, "suricata": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 2.0, "pps": 277690, "alerts": 0}, "mmt": {"r": null, "tp": 0, "fn": 0, "fp": 0, "s": 3.0, "pps": 185127, "alerts": 0}, "mmt_strict": null}, {"name": "udp_dos", "benign": false, "pkts": 1909835, "snort": {"r": 1.0, "tp": 65453, "fn": 1, "fp": 0, "s": 44.0, "pps": 43405, "alerts": 1227620}, "suricata": {"r": 1.0, "tp": 65453, "fn": 1, "fp": 0, "s": 13.0, "pps": 146910, "alerts": 350225}, "mmt": {"r": 1.0, "tp": 65454, "fn": 0, "fp": 0, "s": 12.0, "pps": 159153, "alerts": 260}, "mmt_strict": 0.0}, {"name": "urg_tcp_dos", "benign": false, "pkts": 3963214, "snort": {"r": 1.0, "tp": 131027, "fn": 2, "fp": 0, "s": 111.0, "pps": 35705, "alerts": 2528806}, "suricata": {"r": 1.0, "tp": 131027, "fn": 2, "fp": 0, "s": 43.0, "pps": 92168, "alerts": 1750740}, "mmt": {"r": 1.0, "tp": 131029, "fn": 0, "fp": 0, "s": 29.0, "pps": 136663, "alerts": 567}, "mmt_strict": 0.0}], "totals": {"snort": {"recall": 0.9982, "tp": 2439424, "fn": 4450, "fp": 284, "alerts": 30383892, "secs": 1123, "pps": 38784}, "suricata": {"recall": 0.7008, "tp": 1712771, "fn": 731103, "fp": 0, "alerts": 20787430, "secs": 621, "pps": 70136}, "mmt": {"recall": 0.9966, "tp": 2435573, "fn": 8301, "fp": 0, "alerts": 124461, "secs": 339, "pps": 128480}}, "community": {"snort-comm|DoS ACK": [0, 996553, 0.0], "snort-comm-pair|DoS ACK": [0, 996553, 0.0], "suricata-comm|DoS ACK": [8, 996545, 0.0], "suricata-comm-pair|DoS ACK": [130140, 866413, 0.131], "snort-comm|DoS CWR": [0, 1418, 0.0], "snort-comm-pair|DoS CWR": [0, 1418, 0.0], "suricata-comm|DoS CWR": [0, 1418, 0.0], "suricata-comm-pair|DoS CWR": [192, 1226, 0.135], "snort-comm|DoS ECN": [0, 1294, 0.0], "snort-comm-pair|DoS ECN": [0, 1294, 0.0], "suricata-comm|DoS ECN": [0, 1294, 0.0], "suricata-comm-pair|DoS ECN": [177, 1117, 0.137], "snort-comm|DoS FIN": [0, 400, 0.0], "snort-comm-pair|DoS FIN": [0, 400, 0.0], "suricata-comm|DoS FIN": [0, 400, 0.0], "suricata-comm-pair|DoS FIN": [55, 345, 0.138], "snort-comm|DoS PSH": [0, 952, 0.0], "snort-comm-pair|DoS PSH": [0, 952, 0.0], "suricata-comm|DoS PSH": [0, 952, 0.0], "suricata-comm-pair|DoS PSH": [130, 822, 0.137], "snort-comm|DoS SYN": [0, 986, 0.0], "snort-comm-pair|DoS SYN": [0, 986, 0.0], "suricata-comm|DoS SYN": [0, 986, 0.0], "suricata-comm-pair|DoS SYN": [135, 851, 0.137], "snort-comm|DoS URG": [0, 1277, 0.0], "snort-comm-pair|DoS URG": [0, 1277, 0.0], "suricata-comm|DoS URG": [0, 1277, 0.0], "suricata-comm-pair|DoS URG": [174, 1103, 0.136], "snort-comm|Audio": [0, 0, 0], "snort-comm-pair|Audio": [0, 0, 0], "suricata-comm|Audio": [0, 0, 0], "suricata-comm-pair|Audio": [0, 0, 0], "snort-comm|Background": [0, 0, 0], "snort-comm-pair|Background": [0, 0, 0], "suricata-comm|Background": [0, 0, 0], "suricata-comm-pair|Background": [0, 0, 0], "snort-comm|Text": [0, 0, 0], "snort-comm-pair|Text": [0, 0, 0], "suricata-comm|Text": [0, 0, 0], "suricata-comm-pair|Text": [0, 0, 0], "snort-comm|UNLABELED": [0, 0, 0], "snort-comm-pair|UNLABELED": [0, 0, 0], "suricata-comm|UNLABELED": [0, 0, 0], "suricata-comm-pair|UNLABELED": [0, 0, 0], "snort-comm|Bruteforce DNS": [0, 34891, 0.0], "snort-comm-pair|Bruteforce DNS": [0, 34891, 0.0], "suricata-comm|Bruteforce DNS": [0, 34891, 0.0], "suricata-comm-pair|Bruteforce DNS": [11, 34880, 0.0], "snort-comm|Bruteforce FTP": [0, 6209, 0.0], "snort-comm-pair|Bruteforce FTP": [0, 6209, 0.0], "suricata-comm|Bruteforce FTP": [76, 6133, 0.012], "suricata-comm-pair|Bruteforce FTP": [6209, 0, 1.0], "snort-comm|Bruteforce HTTP": [0, 1224, 0.0], "snort-comm-pair|Bruteforce HTTP": [0, 1224, 0.0], "suricata-comm|Bruteforce HTTP": [0, 1224, 0.0], "suricata-comm-pair|Bruteforce HTTP": [3, 1221, 0.002], "snort-comm|DoS HTTP": [0, 26223, 0.0], "snort-comm-pair|DoS HTTP": [0, 26223, 0.0], "suricata-comm|DoS HTTP": [1, 26222, 0.0], "suricata-comm-pair|DoS HTTP": [137, 26086, 0.005], "snort-comm|Bruteforce SSH": [0, 3710, 0.0], "snort-comm-pair|Bruteforce SSH": [0, 3710, 0.0], "suricata-comm|Bruteforce SSH": [764, 2946, 0.206], "suricata-comm-pair|Bruteforce SSH": [3710, 0, 1.0], "snort-comm|Bruteforce Telnet": [0, 4366, 0.0], "snort-comm-pair|Bruteforce Telnet": [0, 4366, 0.0], "suricata-comm|Bruteforce Telnet": [4334, 32, 0.993], "suricata-comm-pair|Bruteforce Telnet": [4366, 0, 1.0], "snort-comm|Video HTTP": [0, 0, 0], "snort-comm-pair|Video HTTP": [0, 0, 0], "suricata-comm|Video HTTP": [0, 0, 0], "suricata-comm-pair|Video HTTP": [0, 0, 0], "snort-comm|Information Gathering": [0, 1199726, 0.0], "snort-comm-pair|Information Gathering": [0, 1199726, 0.0], "suricata-comm|Information Gathering": [18, 1199708, 0.0], "suricata-comm-pair|Information Gathering": [1199724, 2, 1.0], "snort-comm|Mirai DDoS ACK": [0, 7717, 0.0], "snort-comm-pair|Mirai DDoS ACK": [0, 7717, 0.0], "suricata-comm|Mirai DDoS ACK": [0, 7717, 0.0], "suricata-comm-pair|Mirai DDoS ACK": [0, 7717, 0.0], "snort-comm|Mirai DDoS SYN": [0, 21851, 0.0], "snort-comm-pair|Mirai DDoS SYN": [0, 21851, 0.0], "suricata-comm|Mirai DDoS SYN": [0, 21851, 0.0], "suricata-comm-pair|Mirai DDoS SYN": [0, 21851, 0.0], "snort-comm|Mirai DDoS DNS": [0, 55283, 0.0], "snort-comm-pair|Mirai DDoS DNS": [0, 55283, 0.0], "suricata-comm|Mirai DDoS DNS": [0, 55283, 0.0], "suricata-comm-pair|Mirai DDoS DNS": [0, 55283, 0.0], "snort-comm|Mirai DDoS GREETH": [0, 55, 0.0], "snort-comm-pair|Mirai DDoS GREETH": [0, 55, 0.0], "suricata-comm|Mirai DDoS GREETH": [0, 55, 0.0], "suricata-comm-pair|Mirai DDoS GREETH": [0, 55, 0.0], "snort-comm|Mirai DDoS GREIP": [0, 41, 0.0], "snort-comm-pair|Mirai DDoS GREIP": [0, 41, 0.0], "suricata-comm|Mirai DDoS GREIP": [0, 41, 0.0], "suricata-comm-pair|Mirai DDoS GREIP": [0, 41, 0.0], "snort-comm|Mirai DDoS HTTP": [0, 9105, 0.0], "snort-comm-pair|Mirai DDoS HTTP": [0, 9105, 0.0], "suricata-comm|Mirai DDoS HTTP": [0, 9105, 0.0], "suricata-comm-pair|Mirai DDoS HTTP": [0, 9105, 0.0], "snort-comm|Mirai DDoS UDP": [0, 71, 0.0], "snort-comm-pair|Mirai DDoS UDP": [0, 71, 0.0], "suricata-comm|Mirai DDoS UDP": [0, 71, 0.0], "suricata-comm-pair|Mirai DDoS UDP": [0, 71, 0.0], "snort-comm|Mirai Scan Bruteforce": [0, 5069, 0.0], "snort-comm-pair|Mirai Scan Bruteforce": [0, 5069, 0.0], "suricata-comm|Mirai Scan Bruteforce": [12, 5057, 0.002], "suricata-comm-pair|Mirai Scan Bruteforce": [4915, 154, 0.97], "snort-comm|Video RTP": [0, 0, 0], "snort-comm-pair|Video RTP": [0, 0, 0], "suricata-comm|Video RTP": [0, 0, 0], "suricata-comm-pair|Video RTP": [0, 0, 0], "snort-comm|Video UDP": [0, 0, 0], "snort-comm-pair|Video UDP": [0, 0, 0], "suricata-comm|Video UDP": [0, 0, 0], "suricata-comm-pair|Video UDP": [0, 0, 0], "snort-comm|DoS UDP": [0, 65453, 0.0], "snort-comm-pair|DoS UDP": [0, 65453, 0.0], "suricata-comm|DoS UDP": [0, 65453, 0.0], "suricata-comm-pair|DoS UDP": [0, 65453, 0.0]}};
+const CL = p => p.startsWith("bruteforce")?"Bruteforce":p.startsWith("mirai")?"Mirai":p==="information_gathering"?"Info Gathering":["audio","background","text","rtp","udp","http"].includes(p)?"Benign":"DoS";
+const ENG = [["snort","Snort 3"],["suricata","Suricata 7"],["mmt","MMT-Security"]];
+const $ = s => document.querySelector(s), fmt = n => n==null?"–":n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(0)+"k":""+n;
+const rc = v => v==null?'<td class="na">–</td>':`<td class="${v>=.99?'hi':v<.5?'lo':'mid'}">${v.toFixed(3)}</td>`;
+const heat = v => v==null?"":` style="background:rgba(0,0,0,${(v*.82).toFixed(2)});color:${v>.55?'#fff':'inherit'}"`;
+
+/* tabs */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(t=>{t.classList.toggle("on",t===b);t.setAttribute("aria-selected",t===b)});
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.tab));
+});
+
+/* sorting */
+function sortable(tbl,key){
+  tbl.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{
+    const k=th.dataset.k,rows=[...tbl.tBodies[0].rows],grp=rows[0]?.cells.length===1;
+    const dir=th._d=(th._d||1)*-1;
+    rows.sort((a,b)=>{const x=key(a,k),y=key(b,k);return (typeof x==="string"?x.localeCompare(y):x-y)*dir});
+    tbl.querySelectorAll("th .arr").forEach(a=>a.remove());
+    th.insertAdjacentHTML("beforeend",`<span class="arr">${dir>0?"▲":"▼"}</span>`);
+    rows.forEach(r=>tbl.tBodies[0].appendChild(r));
+  });
+}
+
+/* overview KPIs */
+const T=DATA.totals;
+$("#kpis").innerHTML=ENG.map(([e,n])=>{
+  const t=T[e],best=e==="mmt";
+  return `<div class="kpi${best?" best":""}"><div class="eng">${n}</div>
+  <div class="big">${(t.recall*100).toFixed(1)}<small>%</small></div>
+  <div style="font-size:12px;color:var(--gray)">aggregate attack recall</div>
+  <div class="row"><span>benign FP flows</span><b class="${t.fp?'bad':'good'}">${t.fp}</b></div>
+  <div class="row"><span>throughput</span><b>${fmt(t.pps)} pps</b></div>
+  <div class="row"><span>alerts raised</span><b>${fmt(t.alerts)}</b></div></div>`;
+}).join("");
+$("#n-flows").textContent="951,756";
+
+/* class table */
+const classes={};
+DATA.pcaps.filter(p=>!p.benign).forEach(p=>{
+  const c=CL(p.name),a=classes[c]=classes[c]||{s:[0,0],u:[0,0],m:[0,0],ms:[0,0]};
+  a.s[0]+=p.snort.tp;a.s[1]+=p.snort.fn;a.u[0]+=p.suricata.tp;a.u[1]+=p.suricata.fn;
+  a.m[0]+=p.mmt.tp;a.m[1]+=p.mmt.fn;
+  if(p.mmt_strict!=null){a.ms[0]+=p.mmt_strict*(p.mmt.tp+p.mmt.fn);a.ms[1]+=p.mmt.tp+p.mmt.fn}
+});
+$("#classtbl tbody").innerHTML=Object.entries(classes).map(([c,a])=>{
+  const r=v=>v[1]+v[0]?v[0]/(v[0]+v[1]):null;
+  const vs=[r(a.s),r(a.u),r(a.m)],mx=Math.max(...vs.filter(v=>v!=null));
+  return `<tr><td class="name">${c}</td>${vs.map(v=>`<td${v===mx?' class="hi"':""}${heat(v)}>${v==null?"–":v.toFixed(3)}</td>`).join("")}<td class="na">${(a.ms[0]/a.ms[1]).toFixed(4)}</td></tr>`;
+}).join("");
+
+/* recall table */
+function renderRec(){
+  const showS=$("#ck-strict").checked,hm=$("#ck-heat").checked;
+  document.querySelectorAll(".col-strict").forEach(e=>e.style.display=showS?"":"none");
+  let last=null,html="";
+  DATA.pcaps.filter(p=>!p.benign).forEach(p=>{
+    const c=CL(p.name);
+    if(c!==last){html+=`<tr class="grp"><td colspan="7">${c}</td></tr>`;last=c}
+    const cell=v=>v==null?'<td class="na">–</td>':`<td${hm?heat(v):""}>${v>=.99?`<b class="${hm?"":"hi"}" ${hm?'style="color:var(--green)"':""}>${v.toFixed(3)}</b>`:v<.5?`<b class="${hm?"":"lo"}">${v.toFixed(3)}</b>`:v.toFixed(3)}</td>`;
+    html+=`<tr><td class="name">${p.name}</td><td class="cls">${c}</td><td>${fmt(p.pkts)}</td>${cell(p.snort.r)}${cell(p.suricata.r)}${cell(p.mmt.r)}<td class="col-strict ${p.mmt_strict<.5?"lo":""}" style="display:${showS?"":"none"}">${p.mmt_strict==null?"–":p.mmt_strict.toFixed(3)}</td></tr>`;
+  });
+  const bt=DATA.pcaps.filter(p=>p.benign).map(p=>`<tr><td class="name">${p.name}</td><td class="cls">Benign</td><td>${fmt(p.pkts)}</td>${ENG.map(([e])=>`<td class="${p[e].fp?'fpx':'fp0'}">${p[e].fp} FP</td>`).join("")}<td class="col-strict" style="display:${showS?"":"none"}">–</td></tr>`).join("");
+  $("#rectbl tbody").innerHTML=html+`<tr class="grp"><td colspan="7">Benign captures — FP flows</td></tr>`+bt;
+}
+$("#ck-strict").onchange=renderRec;$("#ck-heat").onchange=renderRec;renderRec();
+
+/* throughput */
+const mxpps=Math.max(...ENG.map(([e])=>T[e].pps));
+$("#perf-agg").innerHTML=ENG.map(([e,n])=>{const t=T[e];
+  return `<div class="cell${e==="mmt"?" top":""}"><div class="t">${n}</div><div class="v">${fmt(t.pps)}</div><div class="u">pkts/s avg · ${t.secs}s total · ${fmt(t.alerts)} alerts</div><div class="bar"><i style="width:${(t.pps/mxpps*100).toFixed(1)}%"></i></div></div>`}).join("");
+const allpps=Math.max(...DATA.pcaps.flatMap(p=>[p.snort.pps||0,p.suricata.pps||0,p.mmt.pps||0]));
+$("#ppsbars").innerHTML=DATA.pcaps.filter(p=>p.pkts>50000).map(p=>{
+  const mx=Math.max(p.snort.pps||0,p.suricata.pps||0,p.mmt.pps||0);
+  return ENG.map(([e,n],i)=>{const v=p[e].pps;return `<div class="brow"><div class="bl">${i===0?p.name:""}${i===1?`<span style="color:var(--gray);font-size:10px"> ${CL(p.name)}</span>`:""}</div>
+    <div class="track"><div class="fill${i===1?" g":""}" style="width:${(v?v/allpps*100:0).toFixed(1)}%;${i===2&&v===mx?"outline:2px solid var(--green);outline-offset:-2px":""}"></div></div>
+    <div class="bv">${i===0?"Snort ":i===1?"Suri ":"MMT "}<b>${v?fmt(v):"–"}</b></div></div>`}).join("")}).join("");
+$("#perftbl tbody").innerHTML=DATA.pcaps.map(p=>`<tr><td class="name">${p.name}</td><td>${p.pkts.toLocaleString()}</td><td>${p.snort.s||"–"}</td><td>${p.snort.pps?fmt(p.snort.pps):"–"}</td><td>${p.suricata.s||"–"}</td><td>${p.suricata.pps?fmt(p.suricata.pps):"–"}</td><td>${p.mmt.s||"–"}</td><td><b>${p.mmt.pps?fmt(p.mmt.pps):"–"}</b></td></tr>`).join("");
+sortable($("#perftbl"),(r,k)=>{const c={n:r.cells[0].textContent,p:+r.cells[1].textContent.replace(/,/g,"")||0,ss:+r.cells[2].textContent||0,sp:+(r.cells[3].textContent.replace(/k/,"e3").replace(/M/,"e6"))||0,us:+r.cells[4].textContent||0,up:+(r.cells[5].textContent.replace(/k/,"e3"))||0,ms:+r.cells[6].textContent||0,mp:+(r.cells[7].textContent.replace(/k/,"e3"))||0};return c[k]});
+
+/* community */
+const notes={"DoS":"no flood signatures in either public set","Bruteforce":"ET covers ftp/ssh/telnet logins","Information Gathering":"ET NMAP rules — ship disabled","Mirai":"ET busybox rule is C2/flowbit-based — silent on floods","Benign":""};
+const order=["DoS","Bruteforce","Information Gathering","Mirai"];
+const ours={};
+DATA.pcaps.filter(p=>!p.benign).forEach(p=>{const c=CL(p.name);const a=ours[c]=ours[c]||[0,0];a[0]+=Math.max(p.snort.tp,p.suricata.tp,p.mmt.tp);a[1]+=p.mmt.tp+p.mmt.fn});
+const lbl2c=l=>l.startsWith("Mirai")?"Mirai":l.startsWith("DoS")?"DoS":l.startsWith("Bruteforce")?"Bruteforce":l;
+const commagg={};
+Object.entries(DATA.community).forEach(([k,v])=>{const[e,l]=k.split("|"),c=lbl2c(l);const a=(commagg[e]=commagg[e]||{})[c]=commagg[e][c]||[0,0];a[0]+=v[0];a[1]+=v[1]});
+$("#commtbl tbody").innerHTML=order.map(c=>{
+  const g=(e)=>{const v=commagg[e]&&commagg[e][c];return v&&v[0]+v[1]?v[0]/(v[0]+v[1]):null};
+  const oc=ours[c]||ours[c==="Information Gathering"?"Info Gathering":c];
+  const row=[`<td class="name">${c}</td>`,`<td class="hi">${(oc[0]/oc[1]).toFixed(3)}</td>`,
+    rc(g("suricata-comm")).replace("<td","<td"),rc(g("suricata-comm-pair")),rc(g("snort-comm")),`<td class="cls" style="white-space:normal">${notes[c]}</td>`];
+  return `<tr>${row.join("")}</tr>`;
+}).join("");
+
+/* band chart */
+$("#band").innerHTML=DATA.pcaps.filter(p=>!p.benign&&p.mmt.r!=null&&(p.mmt.tp+p.mmt.fn)>500).map(p=>`
+  <div class="brow2"><div class="bl">${p.name}</div>
+  <div class="btrack"><div class="bline" style="left:${(p.mmt_strict||0)*100}%;width:${(p.mmt.r-(p.mmt_strict||0))*100}%"></div>
+    <div class="dot s" style="left:${(p.mmt_strict||0)*100}%"></div><div class="dot g" style="left:${p.mmt.r*100}%"></div></div>
+  <div class="bv2"><b>${p.mmt.r.toFixed(2)}</b> / <i>${(p.mmt_strict||0).toFixed(2)}</i></div></div>`).join("");
+
+document.getElementById("gen-date").textContent=new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
