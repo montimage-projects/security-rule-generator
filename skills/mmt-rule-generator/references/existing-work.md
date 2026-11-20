@@ -28,7 +28,7 @@ An external trace is any pcap this run did not generate: a pcap already in the r
 - role (`attack`, holding which variant; or `benign`);
 - size, and the trim applied, if any.
 
-External traces are tested **in addition to** the generated ones, never instead of them. The cyberlab mission still runs for every variant (`references/lab-traffic.md`).
+External traces are tested **in addition to** the generated ones: the cyberlab mission still runs for every variant (`references/lab-traffic.md`). Only when cyberlab is unavailable or BLOCKED does an external trace stand in as that variant's evidence in the main Step 6 run, as before; the status rules are unchanged.
 
 ## 2. Re-check after the rule is written (Step 6)
 

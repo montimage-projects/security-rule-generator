@@ -21,7 +21,7 @@ Search before designing: `references/existing-work.md` part 1 says where, how to
 
 ## Evidence traffic — search every source
 
-Search sources 1 and 2 in full and record **every** pcap that holds the attack, not only the first. Record its URL or path and its SHA-256 (`sha256sum`) in `research.md` under `## External traces`. These external traces are tested alongside the generated ones (source 3), never instead of them.
+Search sources 1 and 2 in full and record **every** pcap that holds the attack, not only the first. Record its URL or path and its SHA-256 (`sha256sum`) in `research.md` under `## External traces`. These external traces are tested alongside the generated ones (source 3); they replace a generated trace only when cyberlab is unavailable or BLOCKED.
 
 1. **This repo**: `ls check/pcap test/pcap` and `grep -ril <keyword> rules/*.xml`. An existing rule's comment often names its pcap source.
 2. **Purpose-built public pcaps**:

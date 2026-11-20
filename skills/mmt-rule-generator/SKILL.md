@@ -50,7 +50,7 @@ Read the returned `skillMdPath` at once and set `CL="$(dirname <skillMdPath>)/sc
 [ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
 ```
 
-Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
+Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; a variant an external trace covers is tested on it, as before; otherwise write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
 
 ## Repo Sync Before Edits (mandatory)
 
@@ -131,7 +131,7 @@ $S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --attack <evidence 
 
 Expected output: a `PASS`/`FAIL` line per check, then `RESULT PASS` (exit 0).
 
-1. Each Step 2 variant needs an attack pcap and the rule a benign one. Get generated traces from cyberlab for every variant per `references/lab-traffic.md`, even when an external trace already covers it (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. Mark a variant UNTESTED only if cyberlab returns BLOCKED or is unavailable (say why).
+1. Each Step 2 variant needs an attack pcap and the rule a benign one. Get generated traces from cyberlab for every variant per `references/lab-traffic.md`, even when an external trace already covers it (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. When cyberlab returns BLOCKED or is unavailable (say why), an external trace of that variant is its evidence in the main run (`--attack`/`--benign`); mark a variant UNTESTED only when it has neither.
 2. For each `FAIL`, apply the fix from the troubleshooting table in `references/rule-syntax.md`, then re-run.
 3. After 5 failing runs, go to Step 8 and report BLOCKED.
 4. Run the last iteration with `--valgrind`.
