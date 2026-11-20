@@ -189,6 +189,41 @@ rule, not better scan coverage.
   GREETH/GREIP proto-0 labels. Recall stays low (0.07–0.16) because most labelled flows
   in those pcaps are the plain C2-telnet/DNS traffic no signature claims.
 
+### 5.1 Attribution specificity (MMT)
+
+An MMT alert reports exactly the attributes its rule's `<event>` extracts — ports are
+reported only when the rule requests them. Across the full-run alerts:
+
+| Attribution level the alert supports | Rules | Alerts | Share |
+|---|---|---|---|
+| Full `dest_port` → exact tuple | 235/238 (scans), 239/240/241 (bruteforce) | ~80 800 | 76 % |
+| Proto inferable, `dport=0` (incl. true port-0 floods) | 230–233, 236, 244, 245 | ~3 300 | 3 % |
+| IPs only (`proto=0`) → host pair | 234 HTTP flood, 242 phpMyAdmin, 243 DNS, 246 macof | ~35 700 | 21 % |
+
+Re-scoring MMT with **strict matching** (credit only when the alert carries a real
+destination port) bounds the effect of generous host-pair credit:
+
+| Matching | MMT attack recall | Notes |
+|---|---|---|
+| Graduated (tuple → proto → pair) | **0.9966** | Incident-coverage semantics — same convention used for community threshold rules |
+| Strict (exact port-bearing tuple only) | 0.0081 | Lower bound; zeroes even port-0 floods where `dport=0` is the *correct* port |
+
+Per-pcap, strict = graduated wherever MMT alerts are per-connection
+(`bruteforce_ftp/ssh/telnet` 1.000 both; `mirai_scan_bruteforce` 0.967 both —
+the ~80 k port-bearing alerts). All flood/scan/IG cells collapse under strict because
+rate-window rules emit one incident alert per window: the alert's tuple describes only
+the completing packet, not the window's flows — so per-flow credit *requires* pair-level
+attribution (bounded above by the graduated column, below by strict). Time-window-aware
+attribution would sit inside the band; for full-capture floods the residual inflation is
+negligible, for mixed Mirai captures it is small but non-zero.
+
+**Cross-firing caveat:** prop 242 (phpMyAdmin bruteforce) fired 19 596 alerts on the
+`http_dos` flood capture — a request-rate signature reads a flood as rapid logins — and
+234 conversely fired 240 alerts on `bruteforce_http`; 239–241 also fired inside
+`information_gathering` on ports 21/22/23. Detection-level recall is unaffected (the
+credited flows are attack-labelled), but the alerted *mechanism* can differ from the
+labelled attack class.
+
 ## 6. Label-noise caveat (newly visible at full scale)
 
 The proto-0 key `192.168.1.70-192.168.1.90-0-0-0` carries ~30 different subtype labels
@@ -217,11 +252,16 @@ and move no recall figure at these volumes.
 - **MMT** remains incident-level on the packet floods (≤~1.1k alerts per
   multi-million-packet capture; per-request signatures like `http_dos` still alert per
   event) and is the only engine with zero false positives and near-total recall
-  (0.997 overall) on a ruleset of 20 properties.
+  (0.997 overall) on a ruleset of 20 properties. That recall carries the §5.1
+  attribution caveat for its incident-level rules — strict-tuple matching is the
+  lower bound (0.008) and pair-level the upper bound (0.997); per-connection alerts
+  (bruteforce, mirai-scan) score identically under both.
 
 ## 8. Limitations
 
-- MMT flow credit is host-pair-level where its alerts lack ports (generous; documented).
+- MMT incident-level rules (floods/scans/IG) require host-pair flow credit: 79 % of
+  alerts carry exact ports (strict recall = graduated there), 21 % are pair-level by
+  construction — reported recall sits in the [strict, graduated] band (§5.1).
 - Alert logs are not retained (stream-aggregated to counts/tuples/samples); per-packet
   forensic queries would need a re-run.
 - Snort's `dsize:0` macof approximation remains a known-FP signature — its detections on
