@@ -71,7 +71,7 @@ graph TD
 
 | Skill | Used for | Without it |
 |---|---|---|
-| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures when no pcap exists (acquired with `asm deps acquire` at first use, released at the end) | crafted pcap only, labelled `crafted`; window/rate/order detection UNTESTED, status at most PARTIAL |
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures for every variant (acquired with `asm deps acquire` at first use, released at the end) | a variant an external trace covers is tested on that trace; any other variant gets a crafted pcap, labelled `crafted`; window/rate/order detection UNTESTED, status at most PARTIAL |
 
 ## Output
 
