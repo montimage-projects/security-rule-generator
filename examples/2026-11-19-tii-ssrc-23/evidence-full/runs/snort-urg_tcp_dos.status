@@ -1,0 +1,2 @@
+engine=snort	name=urg_tcp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/urg_tcp_dos.pcap
+rc=0	analyzed=3963214	seconds=111

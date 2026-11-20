@@ -1,0 +1,2 @@
+engine=snort	name=mirai_ddos_syn	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap
+rc=0	analyzed=45750	seconds=4

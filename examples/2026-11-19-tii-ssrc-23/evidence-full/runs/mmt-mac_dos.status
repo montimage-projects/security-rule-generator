@@ -1,0 +1,2 @@
+engine=mmt	name=mac_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/mac_dos.pcap
+rc=0	analyzed=?	seconds=1

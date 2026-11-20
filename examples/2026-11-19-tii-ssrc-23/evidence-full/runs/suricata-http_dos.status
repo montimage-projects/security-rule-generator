@@ -1,0 +1,2 @@
+engine=suricata	name=http_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/http_dos.pcap
+rc=0	analyzed=455696	seconds=5

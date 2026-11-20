@@ -1,0 +1,2 @@
+engine=suricata	name=mirai_ddos_udp_udpplain	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_udp_udpplain.pcap
+rc=0	analyzed=20732	seconds=2

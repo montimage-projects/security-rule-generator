@@ -1,0 +1,2 @@
+engine=snort	name=ack_tcp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/ack_tcp_dos.pcap
+rc=0	analyzed=4075758	seconds=120

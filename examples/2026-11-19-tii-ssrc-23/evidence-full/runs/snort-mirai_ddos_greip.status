@@ -1,0 +1,2 @@
+engine=snort	name=mirai_ddos_greip	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_greip.pcap
+rc=0	analyzed=8408	seconds=1
