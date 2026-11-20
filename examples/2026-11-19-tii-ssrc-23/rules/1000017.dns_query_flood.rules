@@ -1,0 +1,3 @@
+# TII-SSRC-23: Patator DNS forward/reverse bruteforce - query storm to udp/53
+# Evidence: pcap/malicious/bruteforce/bruteforce_dns.pcap
+alert udp any any -> any 53 (msg:"TII-SSRC-23 DNS query flood"; detection_filter:track by_dst, count 30, seconds 1; classtype:attempted-dos; sid:1000017; rev:1;)

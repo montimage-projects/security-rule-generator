@@ -1,0 +1,3 @@
+# TII-SSRC-23: Patator FTP bruteforce - connection storm to tcp/21
+# Evidence: pcap/malicious/bruteforce/bruteforce_ftp.pcap
+alert tcp any any -> any 21 (msg:"TII-SSRC-23 FTP bruteforce connection storm"; flow:stateless; flags:S; detection_filter:track by_dst, count 3, seconds 10; classtype:attempted-dos; sid:1000014; rev:1;)

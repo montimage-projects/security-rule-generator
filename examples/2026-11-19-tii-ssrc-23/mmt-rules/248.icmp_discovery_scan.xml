@@ -1,0 +1,13 @@
+<beginning>
+<!-- Property 248: TII-SSRC-23 nmap ping scan variants: ICMP timestamp (13) or netmask (17) requests.
+     Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="248" type_property="ATTACK"
+    description="TII-SSRC-23 ICMP timestamp/netmask ping scan">
+    <event value="COMPUTE" event_id="1"
+        description="ICMP timestamp or netmask request"
+        boolean_expression="((( icmp.type == 13 ) || ( icmp.type == 17 )) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="IP pair"
+        boolean_expression="( ip.src != ip.dst )"/>
+</property>
+</beginning>

@@ -1,0 +1,13 @@
+<beginning>
+<!-- Property 237: TII-SSRC-23 nmap NULL scan (no TCP flags set).
+     Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="237" type_property="ATTACK"
+    description="TII-SSRC-23 TCP NULL scan (no flags)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP packet with no flags"
+        boolean_expression="( tcp.flags == 0 )"/>
+   <event value="COMPUTE" event_id="2"
+        description="IP pair"
+        boolean_expression="( ip.src != ip.dst )"/>
+</property>
+</beginning>

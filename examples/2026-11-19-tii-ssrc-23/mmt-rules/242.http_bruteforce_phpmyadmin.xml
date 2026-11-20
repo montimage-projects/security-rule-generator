@@ -1,0 +1,24 @@
+<beginning>
+<!-- Property 242: TII-SSRC-23 Patator HTTP bruteforce on phpMyAdmin: 3 POST requests to
+     a phpmyadmin URI from the same source to the same destination within 10 seconds.
+     Evidence pcap: pcap/malicious/bruteforce/bruteforce_http.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="10" property_id="242" type_property="ATTACK"
+    description="TII-SSRC-23 HTTP bruteforce phpMyAdmin (3 POSTs in 10s)">
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="10">
+      <event value="COMPUTE" event_id="1"
+             description="POST to phpmyadmin 1"
+             boolean_expression="(( http.method == 'POST' ) &amp;&amp; (( #strstr( http.uri, 'phpmyadmin' ) != 0 ) &amp;&amp; ( ip.src != ip.dst )))"/>
+      <event value="COMPUTE" event_id="2"
+             description="POST to phpmyadmin 2"
+             boolean_expression="(( http.method == 'POST' ) &amp;&amp; (( #strstr( http.uri, 'phpmyadmin' ) != 0 ) &amp;&amp; (( ip.src == ip.src.1 ) &amp;&amp; ( ip.dst == ip.dst.1 ))))"/>
+    </operator>
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="10">
+      <event value="COMPUTE" event_id="3"
+             description="POST to phpmyadmin 3"
+             boolean_expression="(( http.method == 'POST' ) &amp;&amp; (( #strstr( http.uri, 'phpmyadmin' ) != 0 ) &amp;&amp; (( ip.src == ip.src.1 ) &amp;&amp; ( ip.dst == ip.dst.1 ))))"/>
+      <event value="COMPUTE" event_id="4"
+             description="POST to phpmyadmin 4"
+             boolean_expression="(( http.method == 'POST' ) &amp;&amp; (( #strstr( http.uri, 'phpmyadmin' ) != 0 ) &amp;&amp; (( ip.src == ip.src.1 ) &amp;&amp; ( ip.dst == ip.dst.1 ))))"/>
+    </operator>
+</property>
+</beginning>

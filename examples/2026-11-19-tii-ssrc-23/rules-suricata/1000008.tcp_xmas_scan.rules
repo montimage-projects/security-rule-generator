@@ -1,0 +1,3 @@
+# TII-SSRC-23: nmap XMAS scan (FIN+PSH+URG)
+# Evidence: pcap/malicious/information-gathering/information_gathering.pcap
+alert tcp any any -> any any (msg:"TII-SSRC-23 TCP XMAS scan"; flow:stateless; flags:FPU; sid:1000008; rev:1; classtype:attempted-recon;)

@@ -1,0 +1,24 @@
+<beginning>
+<!-- Property 245: TII-SSRC-23 Mirai DDoS SYN variant: SYN-only packets with TCP window 0, >= 4/s.
+     Evidence pcap: pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="245" type_property="ATTACK"
+    description="TII-SSRC-23 Mirai SYN flood (window 0, rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="SYN with window 0"
+        boolean_expression="(( tcp.flags == 2 ) &amp;&amp; (( tcp.window == 0 ) &amp;&amp; ( ip.src != ip.dst )))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check"
+        boolean_expression="( #em_rate_count( meta.utime, 4 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count( const void *data, double limit ){
+	static long last_sec = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 4;
+	if( t->tv_sec != last_sec ){ last_sec = t->tv_sec; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

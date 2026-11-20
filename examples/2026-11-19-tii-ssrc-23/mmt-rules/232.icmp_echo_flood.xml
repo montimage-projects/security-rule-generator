@@ -1,0 +1,24 @@
+<beginning>
+<!-- Property 232: TII-SSRC-23 hping3 ICMP echo flood (DoS/ICMP).
+     Evidence pcap: pcap/malicious/dos/icmp_dos.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="232" type_property="ATTACK"
+    description="TII-SSRC-23 ICMP echo request flood (rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="ICMP echo request"
+        boolean_expression="(( icmp.type == 8 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check"
+        boolean_expression="( #em_rate_count( meta.utime, 30 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count( const void *data, double limit ){
+	static long last_sec = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 30;
+	if( t->tv_sec != last_sec ){ last_sec = t->tv_sec; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

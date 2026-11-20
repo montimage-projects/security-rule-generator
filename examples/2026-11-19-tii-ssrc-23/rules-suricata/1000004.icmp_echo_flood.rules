@@ -1,0 +1,3 @@
+# TII-SSRC-23: hping3 ICMP echo flood (DoS/ICMP)
+# Evidence: pcap/malicious/dos/icmp_dos.pcap
+alert icmp any any -> any any (msg:"TII-SSRC-23 ICMP echo flood"; itype:8; detection_filter:track by_dst, count 30, seconds 1; classtype:attempted-dos; sid:1000004; rev:1;)

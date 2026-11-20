@@ -1,0 +1,13 @@
+<beginning>
+<!-- Property 236: TII-SSRC-23 nmap XMAS scan (FIN+PSH+URG = flags 41).
+     Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="236" type_property="ATTACK"
+    description="TII-SSRC-23 TCP XMAS scan (FIN+PSH+URG)">
+    <event value="COMPUTE" event_id="1"
+        description="FIN+PSH+URG packet"
+        boolean_expression="( tcp.flags == 41 )"/>
+   <event value="COMPUTE" event_id="2"
+        description="IP pair"
+        boolean_expression="( ip.src != ip.dst )"/>
+</property>
+</beginning>

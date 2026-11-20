@@ -1,0 +1,3 @@
+# TII-SSRC-23: GoldenEye HTTP flood (DoS/HTTP) and Mirai DDoS HTTP
+# Evidence: pcap/malicious/dos/http_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_http.pcap
+alert http any any -> any any (msg:"TII-SSRC-23 HTTP request flood"; flow:to_server; http.method; pcre:"/^[A-Z]/"; detection_filter:track by_dst, count 20, seconds 1; classtype:attempted-dos; sid:1000005; rev:1;)

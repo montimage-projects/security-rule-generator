@@ -1,0 +1,3 @@
+# TII-SSRC-23: macof MAC flood - IPv4 proto TCP with IP total length 20 (no TCP header), random src MAC
+# Evidence: pcap/malicious/dos/mac_dos.pcap
+alert ip any any -> any any (msg:"TII-SSRC-23 macof MAC flood (malformed TCP, IP len 20)"; ip_proto:6; ipv4.hdr; byte_test:2,=,20,2; detection_filter:track by_dst, count 5, seconds 10; classtype:attempted-dos; sid:1000006; rev:1;)

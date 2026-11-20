@@ -1,0 +1,24 @@
+<beginning>
+<!-- Property 244: TII-SSRC-23 Mirai GREETH/GREIP DDoS: GRE packet rate >= 10/s.
+     Evidence pcap: pcap/malicious/mirai-botnet/mirai_ddos_greeth.pcap, mirai_ddos_greip.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="244" type_property="ATTACK"
+    description="TII-SSRC-23 GRE flood - Mirai GREETH/GREIP (rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="GRE packet"
+        boolean_expression="(( gre.proto >= 0 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check"
+        boolean_expression="( #em_rate_count( meta.utime, 10 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count( const void *data, double limit ){
+	static long last_sec = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 10;
+	if( t->tv_sec != last_sec ){ last_sec = t->tv_sec; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>
