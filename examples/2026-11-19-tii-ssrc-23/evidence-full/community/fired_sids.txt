@@ -1,0 +1,6 @@
+suricata/bruteforce_ftp: 2002383:41 
+suricata/bruteforce_ssh: 2001219:30 2003068:386 
+suricata/bruteforce_telnet: 2001904:58 2008230:58 2101251:2329 
+suricata/information_gathering: 2000538:4 2001219:4 2003068:6 2009582:20 2018489:12 
+suricata/mirai_scan_bruteforce: 2001904:15 2008230:15 
+suricata/syn_tcp_dos: 2019404:4 

@@ -229,7 +229,77 @@ and move no recall figure at these volumes.
 - Proto-0 (unflowed) keys collide across captures (§6) — scored once under union labels.
 - CICFlowMeter label noise propagates (e.g. Mirai-ACK's C2-like content).
 
-## 9. Reproduction
+## 9. Community-ruleset comparison
+
+To check whether public rules already cover this attack set, the **ET Open** ruleset
+(Suricata) and **Snort community rules** were searched for signatures matching every
+attack category, curated, lint-clean, and replayed over the same 32 full pcaps and the
+same flow-level scorer.
+
+**Curated subsets** (`evidence-full/community/`): 38 ET rules + 6 Snort-community
+rules. Notable: all ET NMAP scan signatures ship **disabled** (`#alert`) in ET Open —
+they were enabled for the test. Three `busybox` Mirai-bruteforce rules were dropped
+because their `flowbits` setter is a separate IRC/telnet family. Snort-community rules
+are Snort-2-era — 7 of 13 failed Snort 3 lint (`depth`, `offset`, `fast_pattern:only`
+unsupported) and were dropped, leaving: ICMP address-mask ×4, `synscan portscan`
+(`flags:SF`), `L3retriever HTTP Probe`.
+
+**Alert counts over full pcaps:**
+
+| pcap | Community rules that fired |
+|---|---|
+| bruteforce_telnet | GPL TELNET Bad Login ×2 329; Unusually-fast Telnet in/out ×116 |
+| bruteforce_ssh | ET SCAN SSH Scan in/out ×416 |
+| bruteforce_ftp | ET SCAN FTP Brute-Force response ×41 |
+| information_gathering | NMAP -sA / -sS w1024 / OS-probe / SSH-scan sids ×46 |
+| mirai_scan_bruteforce | Unusually-fast Telnet in/out ×30 |
+| syn_tcp_dos | ET DOS Tsunami SYN Flood ×4 |
+| all other 26 pcaps (incl. all benign) | **0 alerts** |
+
+**Flow-level recall** (two attributions: *strict* = exact alerted tuple; *pair* =
+alert attributes to all flows on the host pair — the analyst-level reading of
+incident-style alerts):
+
+| Subtype | ours-sno | comm-sno | ours-sur | comm-sur strict | comm-sur pair | ours-mmt |
+|---|---|---|---|---|---|---|
+| Bruteforce DNS | 1.00 | 0 | 0.93 | 0 | 0 | 1.00 |
+| Bruteforce FTP | 1.00 | 0 | 0.84 | 0.01 | **1.00** | 1.00 |
+| Bruteforce HTTP | 1.00 | 0 | 1.00 | 0 | 0.01 | 1.00 |
+| Bruteforce SSH | 0.89 | 0 | 0.65 | 0.21 | **1.00** | 1.00 |
+| Bruteforce Telnet | 1.00 | 0 | 0.66 | **1.00** | **1.00** | 1.00 |
+| Information Gathering | 1.00 | 0 | 0.42 | 0.00 | **1.00** | 1.00 |
+| Mirai Scan Bruteforce | 0.98 | 0 | 0.68 | 0 | 0.97 | 0.98 |
+| DoS SYN | 1.00 | 0 | 1.00 | 0 | 0.14 | 1.00 |
+| DoS UDP / HTTP / flag floods | 1.00 | 0 | ~1.00 | 0 | 0 | 1.00 |
+| DoS ICMP / MAC | 1.00 | 0 | 1.00 | 0 | 0 | 1.00 |
+| Mirai DDoS (all) | 0.17–1.00 | 0 | 0.002–0.99 | 0 | 0 | 0.008–1.00 |
+| Benign FP flows | 284 | 0 | 0 | 0 | **0** | 0 |
+
+**Findings:**
+
+1. **Generic volumetric DoS is essentially absent from public rules.** All 12 flag/
+   UDP/ICMP/HTTP/MAC flood categories score exactly 0 under every attribution — ET's
+   DoS coverage is named-campaign signatures (Tsunami, NTP amplification, WordPress
+   pingback), not flag/rate anomalies. The single flood hit (Tsunami SYN ×4) is a
+   specific-pattern rule catching a corner of the SYN flood.
+2. **Recon + login bruteforce are well covered** — and cleanly: ET detects telnet/ssh/
+   ftp bruteforce and port scans with **zero benign FPs** even under generous pair
+   attribution. On its covered classes, community quality is as good as ours.
+3. **Community rules report incidents, not packets** (`threshold: count 1` per 60 s):
+   strict-tuple recall understates them (46 scan alerts → ~0/39k flows); pair
+   attribution is the fairer read and matches how MMT incidents were scored.
+4. **Mirai coverage is C2/exploit-centric**: Mirai-tagged ET rules look for payload
+   URIs, CnC domains, and busybox shells — none present in the flood captures → 0.
+5. **Snort's public corpus is thin and stale**: community rules are Snort-2 syntax
+   (several won't parse in Snort 3), `flags:SF` synscan never matches the dataset's
+   SYN-only probes, and real portscan detection lives in the `sfPortscan`
+   preprocessor, not rules — outside this comparison by design.
+6. Net: on the classes public rules cover, community ≈ our rules (and both beat the
+   paper's ML on FPs); on the flood core of this dataset, **public rules detect
+   nothing** — the dataset's attack distribution (synthetic hping3 floods) is simply
+   outside what ET/community authors write signatures for.
+
+## 10. Reproduction
 
 ```bash
 # on lg-montimage; rules: {rules,rules-suricata,mmt-rules} as in report.md §9
