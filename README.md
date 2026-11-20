@@ -4,7 +4,7 @@
 
 # security-rule-generator
 
-Agent skills that write **tested** network-detection rules for [mmt-security](https://github.com/montimage/mmt-security), Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules. All five share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill.
+Agent skills that write **tested** network-detection rules for [mmt-security](https://github.com/montimage/mmt-security), Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules. All five share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill. Project release history: [CHANGELOG.md](CHANGELOG.md) (project releases are versioned independently of the per-skill versions in the table below).
 
 | Skill | Version | What it does |
 |---|---|---|

@@ -6,6 +6,28 @@ import { GITHUB } from "@/lib/site";
 type Group = "New" | "Improved" | "Fixed" | "Action needed";
 const RELEASES: { version: string; groups: Partial<Record<Group, string[]>> }[] = [
   {
+    version: "v0.1.0 — first release",
+    groups: {
+      New: [
+        "Generate a tested mmt-security rule from an attack description, CVE or ATT&CK id.",
+        "Generate tested Snort 3 and Suricata 7 rules from the same inputs.",
+        "Convert your existing Snort or Suricata rules into mmt-security rules.",
+        "Get lab traffic automatically from the cyberlab skill — or from a local cyberlab checkout when the dependency manager cannot provide it.",
+        "Compare a generated rule against your existing ruleset and replay external traces before you ship it.",
+        "Follow worked end-to-end examples, including three-engine evaluations of the TII-SSRC-23 and Cisco Expressway CVE-2026-76466 attacks benchmarked against public rulesets.",
+        "Browse the skills and generated rules on the new landing page and rule catalog.",
+      ],
+      Improved: [
+        "The skills now check their test engine and dependencies up front, so setup problems are reported clearly instead of failing mid-run.",
+      ],
+      Fixed: [
+        "Suricata-to-mmt conversion no longer mislabels size and port options on ICMP, UDP and IP rules.",
+        "Snort rules written with old-style modifiers are now rejected with a clear message instead of failing inside the test container.",
+        "Stale test expectations can no longer silently pass, and a mismatched test engine is reported instead of crashing.",
+      ],
+    },
+  },
+  {
     version: "Four new skills, 1.0.0",
     groups: {
       New: [

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Boxes, CircleCheck, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, ShieldAlert, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Boxes, CircleCheck, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, SearchCheck, ShieldAlert, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
@@ -30,6 +30,7 @@ const FEATURES = [
   { icon: GitCompareArrows, text: "The converters replay the original rule in Suricata 7.0.17 or Snort 3.7.3.0 and the converted rule in mmt-security on the same traces. They pass only when both engines alert on the attack and both stay silent on the benign trace." },
   { icon: Radar, text: "When MMT-DPI cannot see a field the rule needs, mmt-rule-generator writes a request for the MMT-DPI maintainers instead of a rule that can never fire." },
   { icon: Boxes, text: "Snort and Suricata run in pinned Docker containers with no network, no capabilities and a read-only filesystem; MMT runs in its own Linux container, never on the host." },
+  { icon: SearchCheck, text: "Before a rule ships, the generator searches public rulesets and external pcaps for the same attack, replays the closest existing rule on the same traces and reports a rule-by-rule comparison." },
 ];
 
 const SKILLS = [
