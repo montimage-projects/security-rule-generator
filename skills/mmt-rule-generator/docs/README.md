@@ -14,7 +14,7 @@
 - Accepts plain text, CVE ids, ATT&CK techniques, CAPEC ids or URLs; clarifies scope with the user before writing anything
 - Checks that MMT-DPI both **declares** and **actually extracts** every attribute the rule needs; drafts an mmt-dpi feature request (and optionally an issue on `montimage-projects/mmt-dpi`) when it does not
 - Proves the rule: `-Werror` compile, generated-C lint, runtime run, ≥1 alert on attack traffic, 0 alerts on benign traffic, no new `check/` regression
-- Finds evidence pcaps (repo, public sources) or gets attack/benign traces from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance); without cyberlab, a crafted pcap labelled synthetic
+- Gets attack/benign traces for every variant from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance) and also tests on evidence pcaps it finds (repo, public sources); without cyberlab, a variant an external pcap covers is tested on it and any other variant gets a crafted pcap labelled `crafted`
 - Looks for existing mmt-security rules and external pcaps covering the attack; runs the closest existing rule on the same generated and external traces, and reports results per trace plus a rule-by-rule comparison (or `None found — searched: …`)
 - Adds the `check/` regression test and opens a PR when everything passes
 
@@ -71,7 +71,7 @@ graph TD
 
 | Skill | Used for | Without it |
 |---|---|---|
-| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures when no pcap exists (acquired with `asm deps acquire` at first use, released at the end) | crafted pcap only, labelled `crafted`; window/rate/order detection UNTESTED, status at most PARTIAL |
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures for every variant (acquired with `asm deps acquire` at first use, released at the end) | a variant an external trace covers is tested on that trace; any other variant gets a crafted pcap, labelled `crafted`, which for a window, rate, order or framing rule proves only the fields (detection timing UNTESTED, status at most PARTIAL) |
 
 ## Output
 

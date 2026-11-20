@@ -168,7 +168,7 @@ Without human eval-viewer answers, understanding is unconfirmed.
 ## Edge Cases
 
 - No pcap and no cyberlab trace → PARTIAL, detection UNTESTED.
-- cyberlab unavailable → crafted pcap only, labelled `crafted`; timing UNTESTED, never silently skipped.
+- cyberlab unavailable → a variant an external trace covers is tested on that trace; any other variant gets a crafted pcap, labelled `crafted`, timing UNTESTED, never silently skipped.
 - Protocol only classified (e.g. `ssh`) → GAP or WORKAROUND, never a silent payload heuristic.
 
 ## Self-Improve
