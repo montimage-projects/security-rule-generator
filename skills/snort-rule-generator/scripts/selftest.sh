@@ -7,12 +7,21 @@
 # Usage: selftest.sh --lab DIR [--keep]
 #   DIR is a cyberlab FTP brute-force mission (template ftp-bruteforce) holding out/attack.pcap,
 #   out/benign.pcap, their out/<trace>.provenance.json and out/verify.json (both traces passed cyberlab's
-#   verify): attack.pcap has >= 5 server "530 " replies, benign.pcap one login and no "530 ". Files are
+#   verify): attack.pcap has >= 5 server "530 " replies, benign.pcap one login with a couple of refused
+#   "530 " replies before the success; a rule that alerts on any "530 " needs a rate gate (detection_filter)
+#   to stay quiet on it. Files are
 #   copied to a temp dir; the lab is never modified.
 #
 # Cases (each prints "PASS case <name>" when test_rule.sh gives the expected exit code and line):
 #   good            530 rule with detection_filter            -> RESULT PASS, PASS attack
-#   flowbits-pair   noalert setter + checker                  -> RESULT PASS
+#   flowbits-pair   noalert setter + checker                  -> PASS prelint, RESULT PASS
+#   prelint-classic classic separate content modifiers,       -> exit 2, a FAIL prelint per option naming its
+#                   docker replaced by a failing stub            content parameter; docker never called
+#   prelint-evidence  --evidence dir of prelint-classic       -> summary.txt: FAIL prelint, SHA256, RESULT FAIL
+#   prelint-params  the modifiers as content parameters,      -> PASS prelint, PASS lint, RESULT PASS
+#                   classic text only in strings and comments
+#   evidence        --evidence dir of prelint-params          -> summary.txt: every line, SHA256 of rule and pcaps
+#   evidence-files  the same dir                              -> lint.log, <label>.alerts.json, <label>.stdout.log
 #   broken          unknown rule keyword                      -> FAIL lint
 #   orphan-checker  flowbits:isset on a key nobody sets       -> FAIL lint
 #   empty           no rule in the file                       -> FAIL rule
@@ -117,7 +126,18 @@ GOOD='alert tcp any 21 -> any any (msg:"selftest FTP brute force"; flow:to_clien
 printf '%s\n' "$GOOD" > "$T/r/good.rules"
 cat > "$T/r/pair.rules" <<'EOF'
 alert tcp any any -> any 21 (msg:"selftest helper USER"; flow:to_server,established; content:"USER ",depth 5; flowbits:set,st_user; flowbits:noalert; sid:1000002; rev:1;)
-alert tcp any 21 -> any any (msg:"selftest 530 after USER"; flow:to_client,established; flowbits:isset,st_user; content:"530 ",depth 4; sid:1000001; rev:1;)
+alert tcp any 21 -> any any (msg:"selftest 530 after USER"; flow:to_client,established; flowbits:isset,st_user; content:"530 ",depth 4; detection_filter:track by_dst, count 5, seconds 60; sid:1000001; rev:1;)
+EOF
+# classic (Snort 2 / Suricata) content modifiers as separate options: Snort 3 knows none of them
+cat > "$T/r/classic.rules" <<'EOF'
+alert tcp any 21 -> any any (msg:"selftest classic"; flow:to_client,established; content:"530 "; nocase; offset:0; depth:4; content:"Login"; distance:0; within:20; fast_pattern; sid:1000001; rev:1;)
+alert tcp any any -> any 21 (msg:"selftest classic helper"; flow:to_server,established; content:"USER "; depth 5; fast_pattern:only; flowbits:set,st_user; flowbits:noalert; sid:1000002; rev:1;)
+EOF
+# the same modifiers as Snort 3 content parameters; the classic form appears only where Snort never
+# reads rule options: a comment line, a quoted string, a /* */ comment and a trailing # comment
+cat > "$T/r/params.rules" <<'EOF'
+# ported from: content:"530 "; nocase; offset:0; depth:4; content:"Login"; distance:0; within:20; fast_pattern;
+alert tcp any 21 -> any any (msg:"selftest params; depth:4; \"fast_pattern;\""; flow:to_client,established; /* content:"530 "; depth:4; */ content:"530 ",nocase,offset 0,depth 4; content:"Login",distance 0,within 20,fast_pattern; pcre:"/^530 [^\;]+/"; detection_filter:track by_dst, count 5, seconds 60; sid:1000001; rev:1;) # was: content:"530 "; depth:4; nocase;
 EOF
 echo 'alert tcp any any -> any any (msg:"selftest broken"; content:"530 "; nosuchkeyword:1; sid:1000001; rev:1;)' > "$T/r/broken.rules"
 echo 'alert tcp any 21 -> any any (msg:"selftest orphan"; flow:to_client,established; flowbits:isset,st_never_set; content:"530 ",depth 4; sid:1000001; rev:1;)' > "$T/r/orphan.rules"
@@ -165,7 +185,22 @@ case_run() {
 }
 LABARGS=(--attack "$A" --benign "$B")
 case_run good 0 '^PASS attack +attack\.pcap: [1-9][0-9]* alert' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 "${LABARGS[@]}"
-case_run flowbits-pair 0 '^PASS attack +attack\.pcap: [1-9]' '^PASS lint .*baseline [0-9]+ \+ 2' '^RESULT PASS$' -- --rule "$T/r/pair.rules" --sid 1000001 "${LABARGS[@]}"
+case_run flowbits-pair 0 '^PASS attack +attack\.pcap: [1-9]' '^PASS prelint ' '^PASS lint .*baseline [0-9]+ \+ 2' '^RESULT PASS$' -- --rule "$T/r/pair.rules" --sid 1000001 "${LABARGS[@]}"
+# prelint: a classic separate content modifier stops the run before any container starts. docker is
+# replaced by a stub that records the call and fails, so reaching Docker would give exit 1, not 2.
+{ mkdir -p "$T/nodocker" && cat > "$T/nodocker/docker" <<EOF && chmod +x "$T/nodocker/docker"; } || die "cannot create the docker stub in $T"
+#!/bin/sh
+echo "docker \$*" >> "$T/docker.calls"
+exit 1
+EOF
+# pl LINE OPTION PARAM: the FAIL prelint line for the separate OPTION that belongs in content:"...",PARAM;
+pl() { printf '%s' "^FAIL prelint +classic\.rules:$1: '$2' .*content:\"\.\.\.\",$3;"; }
+run_case prelint-classic 2 "$(pl 1 nocase nocase)" "$(pl 1 offset:0 'offset 0')" "$(pl 1 depth:4 'depth 4')" "$(pl 1 distance:0 'distance 0')" "$(pl 1 within:20 'within 20')" "$(pl 1 fast_pattern fast_pattern)" "$(pl 2 'depth 5' 'depth 5')" "$(pl 2 fast_pattern:only fast_pattern)" '^RESULT FAIL$' -- env PATH="$T/nodocker:$PATH" "$S/test_rule.sh" --rule "$T/r/classic.rules" --sid 1000001 "${LABARGS[@]}" --evidence "$T/ev-classic"
+if [ -e "$T/docker.calls" ]; then echo "FAIL case prelint-classic docker was called: $(tr '\n' ' ' < "$T/docker.calls")"; FAILS=$((FAILS + 1)); fi
+run_case prelint-evidence 0 '^FAIL prelint +classic\.rules:1: ' '^SHA256 [0-9a-f]{64} .*/classic\.rules$' '^SHA256 [0-9a-f]{64} .*/attack\.pcap$' '^RESULT FAIL$' -- cat "$T/ev-classic/summary.txt"
+case_run prelint-params 0 '^PASS prelint ' '^PASS lint .*baseline [0-9]+ \+ 1' '^PASS attack +attack\.pcap: [1-9]' '^PASS benign ' '^RESULT PASS$' -- --rule "$T/r/params.rules" --sid 1000001 "${LABARGS[@]}" --evidence "$T/ev-params"
+run_case evidence 0 '^INFO image ' '^PASS prelint ' '^SHA256 [0-9a-f]{64} .*/params\.rules$' '^SHA256 [0-9a-f]{64} .*/attack\.pcap$' '^SHA256 [0-9a-f]{64} .*/benign\.pcap$' '^RESULT PASS$' -- cat "$T/ev-params/summary.txt"
+run_case evidence-files 0 '^lint\.log$' '^attack1_attack\.alerts\.json$' '^attack1_attack\.stdout\.log$' '^benign1_benign\.alerts\.json$' '^benign1_benign\.stdout\.log$' '^summary\.txt$' -- ls "$T/ev-params"
 case_run broken 2 '^FAIL lint .*exit 1' 'unknown rule keyword' '^RESULT FAIL$' -- --rule "$T/r/broken.rules" --sid 1000001 "${LABARGS[@]}"
 case_run orphan-checker 2 '^FAIL lint .*flowbits' "flowbits key 'st_never_set'" '^RESULT FAIL$' -- --rule "$T/r/orphan.rules" --sid 1000001 "${LABARGS[@]}"
 case_run empty 2 '^FAIL rule +no rule in the file' '^RESULT FAIL$' -- --rule "$T/r/empty.rules" --sid 1000001 "${LABARGS[@]}"

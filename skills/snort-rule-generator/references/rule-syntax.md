@@ -1,8 +1,8 @@
 # Snort 3 rule syntax and patterns
 
-Read this in Step 5 (write the rule) and Step 6 (diagnose a failing test). Snort 3 syntax only; Snort 2 rules (`uricontent`, `http_uri` as a content modifier, `threshold:`) are out of scope. Source of truth: `$S/snort.sh module <option>` (the help of the pinned image) and the Snort 3 rule writing guide (https://docs.snort.org/rules/).
+Read this in Step 5 (write the rule) and Step 6 (diagnose a failing test). Snort 3 syntax only; Snort 2 rules (`uricontent`, `http_uri` as a content modifier, `threshold:`) are out of scope. A rule ported from Snort 2 or Suricata needs its content modifiers rewritten first: see [Content parameters](#content-parameters). Source of truth: `$S/snort.sh module <option>` (the help of the pinned image) and the Snort 3 rule writing guide (https://docs.snort.org/rules/).
 
-Contents: [File layout](#file-layout) · [Rule anatomy](#rule-anatomy) · [Buffers](#buffers-and-service) · [Options](#detection-options) · [Flowbits helpers](#flowbits-helper-rules) · [Lint](#lint-what-test_rulesh-runs) · [Patterns](#patterns-copy-the-closest-one) · [Troubleshooting](#troubleshooting)
+Contents: [File layout](#file-layout) · [Rule anatomy](#rule-anatomy) · [Buffers](#buffers-and-service) · [Options](#detection-options) · [Content parameters](#content-parameters) · [Flowbits helpers](#flowbits-helper-rules) · [Lint](#lint-what-test_rulesh-runs) · [Patterns](#patterns-copy-the-closest-one) · [Troubleshooting](#troubleshooting)
 
 ## File layout
 
@@ -56,7 +56,7 @@ Prefer a parsed buffer over `pkt_data`: it survives segmentation, encoding and p
 ## Detection options
 
 - `flow:to_server,established` / `to_client` — direction and state; nearly every TCP rule needs it.
-- `content:"abc"` with modifiers `nocase`, `depth N`, `offset N`, `distance N`, `within N`, `fast_pattern`; hex as `content:"|0d 0a|"`; negate with `content:!"x"`.
+- `content:"abc"` — bytes to find in the current buffer; hex as `content:"|0d 0a|"`; negate with `content:!"x"`. Its modifiers (`nocase`, `depth N`, `offset N`, `distance N`, `within N`, `fast_pattern`) are comma-separated parameters inside the same option, `content:"abc",nocase,depth 4;`, never options of their own: see [Content parameters](#content-parameters).
 - `pcre:"/regex/flags"` — always pair with a `content` so a fast pattern exists; flags `i s m U` (`U`/`R`/`B` as in Snort 3 help).
 - `bufferlen`, `isdataat`, `byte_test`, `byte_jump`, `byte_extract` — length and binary fields.
 - `flags:S`, `dsize`, `itype`, `icode`, `ttl`, `ip_proto` — header fields.
@@ -64,6 +64,39 @@ Prefer a parsed buffer over `pkt_data`: it survives segmentation, encoding and p
 - `service:http` — bind to a service regardless of port.
 
 Read any option's exact syntax with `$S/snort.sh module <option>` (e.g. `module detection_filter`, `module content`).
+
+## Content parameters
+
+In Snort 3 a `content` modifier is a **parameter of that `content` option**. It comes after the pattern, behind a comma; its value follows the name after a space:
+
+```
+content:"<pattern>",<parameter>[ <value>][,<parameter>[ <value>]]...;
+```
+
+| Parameter | Meaning (`snort.sh module content`) |
+|---|---|
+| `depth N` | search only the first N bytes of the buffer |
+| `offset N` | start the search N bytes into the buffer |
+| `distance N` | start the search N bytes after the cursor (the end of the previous match); N may be negative |
+| `within N` | search at most N bytes from the cursor |
+| `fast_pattern` | use this content for the fast pattern matcher instead of the one Snort picks; `fast_pattern_offset N` and `fast_pattern_length N` narrow it |
+| `nocase` | match upper and lower case |
+
+`N` is a number or a `byte_extract` variable. Example: `content:"USER ",nocase,offset 0,depth 5; content:"root",distance 0,within 16,fast_pattern;`
+
+These parameters are **never rule options of their own**. Snort 2 and Suricata write each modifier as a separate option after the content (`content:"abc"; depth:4;`). The pinned Snort 3 rejects every one of them (`ERROR: ... unknown rule keyword: depth.`), and `scripts/test_rule.sh` stops on them before it starts a container (`FAIL prelint`, below). When you port a Snort 2 or Suricata rule, move each modifier into the `content` it follows:
+
+| Classic (Snort 2 / Suricata) | Snort 3 |
+|---|---|
+| `content:"abc"; depth:4;` | `content:"abc",depth 4;` |
+| `content:"abc"; offset:2;` | `content:"abc",offset 2;` |
+| `content:"abc"; distance:1;` | `content:"abc",distance 1;` |
+| `content:"abc"; within:8;` | `content:"abc",within 8;` |
+| `content:"abc"; fast_pattern;` (or `fast_pattern:only;`) | `content:"abc",fast_pattern;` |
+| `content:"abc"; nocase;` | `content:"abc",nocase;` |
+| `content:"abc"; nocase; offset:2; depth:10;` | `content:"abc",nocase,offset 2,depth 10;` |
+
+Inside the parameter list the value separator is a space: `content:"abc",depth:4;` is a syntax error.
 
 ## Flowbits helper rules
 
@@ -78,7 +111,9 @@ The setter carries `flowbits:noalert` and its own local sid; only the checker (t
 
 ## Lint (what `test_rule.sh` runs)
 
-`snort.sh lint` runs `snort -c /etc/snort/snort.lua -R <file> -T --warn-rules --warn-vars --warn-flowbits` in the pinned image:
+First, on the host and before any container starts, `test_rule.sh` reads the rule text (`prelint` line). A `nocase`, `depth`, `offset`, `distance`, `within` or `fast_pattern` written as a separate option is a `FAIL prelint` line that names the option and its [content parameter](#content-parameters), then `RESULT FAIL` (exit 2) with no `INFO image` line. Quoted strings and comments are not read, and `flowbits:` and every other Snort 3 option pass.
+
+Then `snort.sh lint` runs `snort -c /etc/snort/snort.lua -R <file> -T --warn-rules --warn-vars --warn-flowbits` in the pinned image:
 
 - FAIL when Snort exits ≠ 0 (unknown keyword, bad option argument, undefined variable).
 - FAIL on a `duplicates previous rule` or `flowbits key` warning.
@@ -101,6 +136,7 @@ The setter carries `flowbits:noalert` and its own local sid; only the checker (t
 
 | Symptom (output of `scripts/test_rule.sh`) | Cause | Fix |
 |---|---|---|
+| `FAIL prelint ... 'depth:4' is a separate rule option` (no `INFO image` line) | a content modifier in the Snort 2 / Suricata form | move it into the `content` it follows, `content:"...",depth 4;` ([Content parameters](#content-parameters)) |
 | `FAIL lint ... exit 1` + `ERROR: ... unknown rule keyword: X` | Snort 2 keyword or typo | `snort.sh module X`; Snort 3 name (`http_uri;` sticky, `detection_filter` not `threshold`) |
 | `ERROR: ... Undefined variable` | `$VAR` not in stock `snort.lua` | use `any` or a stock variable |
 | `FAIL lint ... flowbits` | checker without setter (or reverse), or key typo | add the `noalert` setter in the same file; same key spelling |

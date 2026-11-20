@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test one Snort 3 rule file: shape, lint, cyberlab provenance, runtime, attack and benign alert counts.
+# Test one Snort 3 rule file: pre-lint, shape, lint, cyberlab provenance, runtime, attack and benign alert counts.
 #
 # Usage:
 #   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack A [--attack A2]... --benign B [--benign B2]...
@@ -7,6 +7,12 @@
 #   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap).
 #
 # Checks, one "PASS|FAIL|NOTE <check> <detail>" line each, after an "INFO image ..." line:
+#   prelint     text check on the host, before any container starts: no classic (Snort 2 / Suricata)
+#               content modifier written as a separate option (nocase; depth:N; offset:N; distance:N;
+#               within:N; fast_pattern;). Snort 3 rejects each one as an unknown rule keyword and takes
+#               them only as content parameters (content:"...",depth N;). Quoted strings and comments
+#               are not read. A finding prints one FAIL prelint line per option, then RESULT FAIL
+#               (exit 2): no INFO line, no container.
 #   rule        one alerting rule with sid:<sid>; and rev:, plus only flowbits:noalert helper rules
 #               with local sids (>= 1000000); NOTE when <sid> is below 1000000
 #   lint        snort.sh lint (exit 0, no duplicate-sid or flowbits warning, text rules = baseline + N)
@@ -61,15 +67,91 @@ command -v python3 >/dev/null 2>&1 || die "python3 not found on the host; it par
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/snort-test-rule.XXXXXX")" || die "cannot create a temp dir"
 trap '[ "$KEEP" = 1 ] && echo "work dir kept: $WORK" || rm -rf "$WORK"' EXIT
 SUM="$WORK/summary.txt"; : > "$SUM"
-FAILED=0
+FAILED=0; PARTIAL=0
 say() { printf '%s\n' "$*" | tee -a "$SUM"; }
 fail() { say "$(printf 'FAIL %-9s %s' "$1" "$2")"; FAILED=1; }
 pass() { say "$(printf 'PASS %-9s %s' "$1" "$2")"; }
 note() { say "$(printf 'NOTE %-9s %s' "$1" "$2")"; }
 # relay snort.sh output (exit 1 = environment error, stop; exit 2 = a check failed)
 relay() { local out rc; out="$("$@")"; rc=$?; [ -n "$out" ] && say "$out"; [ "$rc" = 1 ] && die "snort.sh failed (see the error above); fix the environment and re-run."; return "$rc"; }
+# finish: write the evidence files, print the RESULT line and exit
+finish() {
+  if [ -n "$EVID" ]; then
+    mkdir -p "$EVID" || die "cannot create evidence dir $EVID"
+    { echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$RULE") $RULE"
+      for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
+        echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$p") $p"
+      done; } >> "$SUM"
+    [ -f "$WORK/lint.log" ] && cp "$WORK/lint.log" "$EVID/lint.log"
+    for d in "$WORK"/run/*/; do
+      [ -d "$d" ] || continue
+      l="$(basename "$d")"
+      [ -f "$d/alert_json.txt" ] && cp "$d/alert_json.txt" "$EVID/$l.alerts.json"
+      [ -f "$d/snort.log" ] && cp "$d/snort.log" "$EVID/$l.stdout.log"
+    done
+  fi
+  if [ "$FAILED" != 0 ]; then say "RESULT FAIL"; R=2
+  elif [ "$PARTIAL" = 1 ]; then say "RESULT PARTIAL"; R=3
+  else say "RESULT PASS"; R=0; fi
+  [ -n "$EVID" ] && cp "$SUM" "$EVID/summary.txt"
+  exit "$R"
+}
+
+# 0. prelint (host only): classic content modifiers written as separate options
+prelint() { # $1 rule file -> one "<line>: ..." finding per such option, nothing when there is none
+  python3 -I - "$1" <<'PY'
+import re, sys
+text = open(sys.argv[1], "rb").read().decode("latin-1")
+# Split the text into options at ";", outside what Snort 3 never reads as rule options: the lines
+# from "#begin" to "#end", a quoted string (a backslash escapes the next character), a "#" comment
+# to the end of the line and a /* */ comment.
+SKIP = re.compile(r'(?P<block>(?mi:^[ \t]*#begin)(?s:.*?)(?:(?m:^#end)[^\n]*|\Z))'
+                  r'|(?P<string>"(?s:(?:\\.|[^"\\])*)(?:"|\\?\Z))'
+                  r'|(?P<hash>#[^\n]*)|(?P<c>/\*(?s:.*?)(?:\*/|\Z))')
+MOD = re.compile(r'(nocase|depth|offset|distance|within|fast_pattern)(?:\s*:\s*|\s+|\s*$)(.*?)\s*', re.S)
+options, live, first, line, i = [], [], 1, 1, 0
+boundary = True  # a comment opens only where a token can start, not inside a value (example.com/a#b)
+while i < len(text):
+    m = SKIP.match(text, i)
+    if m and (boundary or m.lastgroup in ("block", "string")):
+        end, piece = m.end(), '"' if m.lastgroup == "string" else " "
+    else:
+        end, piece = i + 1, text[i]
+    if piece == ";":  # the option separator
+        options.append((first, "".join(live))); live = []
+    elif live or not piece.isspace():
+        if not live:
+            first = line
+        live.append(piece)
+    boundary = piece.isspace() or piece in '"();:,!'
+    line += text.count("\n", i, end)
+    i = end
+options.append((first, "".join(live)))
+for first, option in options:
+    option = option.split(")", 1)[0]  # the last option of a rule may end with ")" instead of ";"
+    m = MOD.fullmatch(option)
+    if not m:
+        continue
+    key, value = m.groups()
+    shown = " ".join(option.split())
+    if not re.fullmatch(r"[A-Za-z0-9_ :,-]{1,40}", shown):
+        shown = key
+    param = key
+    if key not in ("nocase", "fast_pattern"):
+        param += " " + (value if re.fullmatch(r"-?[A-Za-z0-9_]{1,32}", value) else "N")
+    print(f"{first}: '{shown}' is a separate rule option (Snort 2 / Suricata form); Snort 3 rejects it as an unknown "
+          f"rule keyword. Make it a parameter of the content it follows: content:\"...\",{param}; "
+          f"(references/rule-syntax.md, Content parameters)")
+PY
+}
+PRE="$(prelint "$RULE")" || die "python3 failed while pre-linting $RULE"
+if [ -n "$PRE" ]; then
+  while IFS= read -r finding; do fail prelint "$(basename "$RULE"):$finding"; done <<<"$PRE"
+  finish
+fi
 
 relay "$S/snort.sh" info || exit 1
+pass prelint "no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)"
 
 # 1. rule shape
 SHAPE="$(awk -v sid="$SID" '
@@ -178,7 +260,6 @@ i=0; for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do i=$((i+1)); run_one attack "$i" 
 i=0; for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do i=$((i+1)); run_one benign "$i" "$p"; done
 i=0; for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do i=$((i+1)); run_one extra "$i" "$p"; done
 
-PARTIAL=0
 if [ "$NA" -eq 0 ] && [ "$NB" -eq 0 ]; then
   note provenance "UNTESTED: no cyberlab trace given (no-lab mode)"
   note attack "UNTESTED: no --attack pcap"
@@ -186,22 +267,4 @@ if [ "$NA" -eq 0 ] && [ "$NB" -eq 0 ]; then
   PARTIAL=1
 fi
 
-if [ -n "$EVID" ]; then
-  mkdir -p "$EVID" || die "cannot create evidence dir $EVID"
-  { echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$RULE") $RULE"
-    for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
-      echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$p") $p"
-    done; } >> "$SUM"
-  [ -f "$WORK/lint.log" ] && cp "$WORK/lint.log" "$EVID/lint.log"
-  for d in "$WORK"/run/*/; do
-    [ -d "$d" ] || continue
-    l="$(basename "$d")"
-    [ -f "$d/alert_json.txt" ] && cp "$d/alert_json.txt" "$EVID/$l.alerts.json"
-    [ -f "$d/snort.log" ] && cp "$d/snort.log" "$EVID/$l.stdout.log"
-  done
-fi
-if [ "$FAILED" != 0 ]; then say "RESULT FAIL"; R=2
-elif [ "$PARTIAL" = 1 ]; then say "RESULT PARTIAL"; R=3
-else say "RESULT PASS"; R=0; fi
-[ -n "$EVID" ] && cp "$SUM" "$EVID/summary.txt"
-exit "$R"
+finish

@@ -38,7 +38,7 @@ graph TD
     D --> E{"Snort feasibility on cyberlab traces"}
     E -- GAP --> J["Final report"]
     E -- SUPPORTED --> G["Write rules/<sid>.<name>.rules"]
-    G --> H["test_rule.sh: rule, lint, provenance, runtime, attack, benign (≤5 iterations)"]
+    G --> H["test_rule.sh: prelint, rule, lint, provenance, runtime, attack, benign (≤5 iterations)"]
     H --> K["Existing-rule re-check; compare new vs existing rule on cyberlab + external traces"]
     K --> I["tests/ registration, regression diff, PR"]
     I --> J
@@ -59,7 +59,7 @@ Run it inside a rules repo: a git repo with a `.snort-rule-generator` marker or 
 | Path | Description |
 |---|---|
 | `scripts/snort.sh` | the only Docker entry point: `image`, `info`, `lint`, `replay`, `count`, `probe`, `buffers`, `module`, `next-sid` |
-| `scripts/test_rule.sh` | rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR` |
+| `scripts/test_rule.sh` | host-side pre-lint (classic content modifiers written as separate options fail before any container starts) + rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR` |
 | `scripts/register_test.sh` | copy cyberlab traces into `tests/<sid>.<name>/` (`--variant <tag>` for another server's lab) and write `expect.json` atomically |
 | `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after); an unreadable `expect.json` fails |
 | `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule, register/regression catch regressions in a scratch repo, and no script hangs on a missing option value (`--lab <ftp-bruteforce lab>`) |
