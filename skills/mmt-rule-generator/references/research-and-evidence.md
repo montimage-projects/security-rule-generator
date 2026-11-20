@@ -15,19 +15,23 @@ Extract **network-observable indicators** only: protocol and port, message type,
 
 Use `curl -sL <url>` to read pages. When the network is unavailable, say so in `research.md`, continue from the user's description, and mark the affected indicators `unverified`.
 
-## Evidence traffic — search in this order
+## Existing rules
 
-Stop at the first source that yields a pcap containing the attack; record the URL/path and the SHA-256 (`sha256sum`).
+Search before designing: `references/existing-work.md` part 1 says where, how to record matches, and what counts as covering the same attack. Step 6 searches again once the rule exists.
 
-1. **This repo**: `ls check/pcap test/pcap` and `grep -ril <keyword> rules/*.xml` — an existing rule's comment often names its pcap source.
+## Evidence traffic — search every source
+
+Search sources 1 and 2 in full and record **every** pcap that holds the attack, not only the first. Record its URL or path and its SHA-256 (`sha256sum`) in `research.md` under `## External traces`. These external traces are tested alongside the generated ones (source 3); they replace a generated trace only when cyberlab is unavailable or BLOCKED.
+
+1. **This repo**: `ls check/pcap test/pcap` and `grep -ril <keyword> rules/*.xml`. An existing rule's comment often names its pcap source.
 2. **Purpose-built public pcaps**:
    - Wireshark SampleCaptures — https://wiki.wireshark.org/SampleCaptures
    - NETRESEC list of public pcap repositories — https://www.netresec.com/?page=PcapFiles
    - Malware-Traffic-Analysis.net — https://www.malware-traffic-analysis.net (zip password `infected`; pcaps only, never extract or run binaries)
    - `github.com/search?q=<CVE-id>+pcap&type=code` and repositories such as `nhnghia/log4shell-pcaps`, `chrissanders/packets`, `automayt/ICS-pcap`, `markofu/pcaps`
    - Datasets with labelled attacks: CIC-IDS2017/2018, UNSW-NB15, CTU-13 (large: download one day/one scenario, then trim)
-3. **Lab generation through cyberlab** (`references/lab-traffic.md`): plan the mission (variant, protocol, what each trace must show); cyberlab builds the lab, e.g. a vulnerable server image from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) with the published PoC stripped to the bytes a detector needs, or a tool-based generator for protocol-level attacks (scans, floods, malformed fields).
-4. **None available**: continue only if the user accepts that detection stays UNTESTED; the final report then says so in its first line.
+3. **Lab generation through cyberlab** (`references/lab-traffic.md`), for every variant, even one an external trace already covers: plan the mission (variant, protocol, what each trace must show); cyberlab builds the lab, e.g. a vulnerable server image from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) with the published PoC stripped to the bytes a detector needs, or a tool-based generator for protocol-level attacks (scans, floods, malformed fields).
+4. **None available** (no external trace and no lab): continue only if the user accepts that detection stays UNTESTED. The final report then says so in its first line.
 
 ## Benign traffic (false-positive check)
 

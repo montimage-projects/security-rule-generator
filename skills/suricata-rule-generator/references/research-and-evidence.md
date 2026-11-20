@@ -17,6 +17,8 @@ Use `curl -sL <url>` to read pages. When the network is unavailable, say so in `
 
 ## Prior art
 
+`references/existing-work.md` part 1 says where to search, how to record each match in `## Existing rules`, and what counts as covering the same attack. Step 6 searches again once the rule exists and runs the closest match on the same traces.
+
 - The rules repo: `grep -ril <keyword> rules/` — an existing rule may already cover a variant.
 - Rulesets the user has locally (ET Open, Suricata Traffic ID, Snort community rules for prior art only): `grep -i '<CVE-id>\|<keyword>' <path>/*.rules`. Use them to learn which buffer and anchor experts chose. **Cite, never copy**: those rules carry their own licences (GPL for community rules) and their sids are outside the local range. Write the new rule from the indicators.
 - Never download and run a ruleset updater; read rule text only.
@@ -25,7 +27,7 @@ Use `curl -sL <url>` to read pages. When the network is unavailable, say so in `
 
 Every `--attack` and `--benign` trace given to `test_rule.sh` comes from a cyberlab mission (`references/lab-traffic.md`), with its `out/<trace>.provenance.json` sidecar and a passing `out/verify.json` entry. `test_rule.sh` rejects any other pcap for those flags (`FAIL provenance`).
 
-Public or repo pcaps may still help (Wireshark SampleCaptures https://wiki.wireshark.org/SampleCaptures, NETRESEC https://www.netresec.com/?page=PcapFiles, Malware-Traffic-Analysis.net — pcaps only, never extract or run binaries): pass them as `--extra` for additional evidence. They are reported with URL and SHA-256, never counted as detection proof, and never committed to `tests/`.
+Public or repo pcaps are **external traces**: search for them anyway and record each one under `## External traces` in `research.md` (`references/existing-work.md`). Sources: (Wireshark SampleCaptures https://wiki.wireshark.org/SampleCaptures, NETRESEC https://www.netresec.com/?page=PcapFiles, Malware-Traffic-Analysis.net — pcaps only, never extract or run binaries): pass them as `--extra` for additional evidence. They are reported per trace with URL and SHA-256, never counted as detection proof, and never committed to `tests/`.
 
 ## Benign traffic (false-positive check)
 

@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.6.3
+  version: 1.7.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -50,7 +50,7 @@ Read the returned `skillMdPath` at once and set `CL="$(dirname <skillMdPath>)/sc
 [ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
 ```
 
-Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
+Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; a variant an external trace covers is tested on it, as before; otherwise write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
 
 ## Repo Sync Before Edits (mandatory)
 
@@ -88,14 +88,14 @@ Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID
 
 ## Step 2 — Gather context
 
-Read `references/research-and-evidence.md`. With a subagent tool, delegate this step (Input: brief + that file; Output: `research.md`).
+Read `references/research-and-evidence.md`. With a subagent tool, delegate this step (Input: brief + that file + `references/existing-work.md`; Output: `research.md`).
 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
-2. Search the repo first (`ls check/pcap`, `grep -il <keyword> rules/*.xml`); a matching repo pcap is preferred.
+2. Search existing rules and external traces (`references/existing-work.md` part 1); record every match or `None found — searched: …`.
 3. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
-4. Pick the evidence plan (repo → public → cyberlab lab → none) and a benign pcap.
+4. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, and a benign pcap. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, and a pcap or lab plan (or the user accepted "none").
+Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## Existing rules`, `## External traces`, and a pcap or lab plan (or the user accepted "none").
 
 ## Step 3 — Explain and design
 
@@ -131,10 +131,11 @@ $S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --attack <evidence 
 
 Expected output: a `PASS`/`FAIL` line per check, then `RESULT PASS` (exit 0).
 
-1. Each Step 2 variant needs an attack pcap and the rule a benign one: get missing ones from cyberlab per `references/lab-traffic.md` (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. Mark a variant UNTESTED only if cyberlab returns BLOCKED or is unavailable (say why).
+1. Each Step 2 variant needs an attack pcap and the rule a benign one. Get generated traces from cyberlab for every variant per `references/lab-traffic.md`, even when an external trace already covers it (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. When cyberlab returns BLOCKED or is unavailable (say why), an external trace of that variant is its evidence in the main run (`--attack`/`--benign`); mark a variant UNTESTED only when it has neither.
 2. For each `FAIL`, apply the fix from the troubleshooting table in `references/rule-syntax.md`, then re-run.
 3. After 5 failing runs, go to Step 8 and report BLOCKED.
 4. Run the last iteration with `--valgrind`.
+5. Existing work (`references/existing-work.md` parts 2–3): re-check for existing rules with the new rule's attributes, then run the new rule on the external traces and the closest existing rule on all traces. Not an iteration; fix or explain each external-trace miss or false alert.
 
 A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
 
@@ -144,9 +145,9 @@ Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence** (checks with commands and counts), **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (what to approve, or "No approval needed."). Print the short version.
+Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence** (checks with commands and counts, per-trace results, the existing-rule comparison), **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (what to approve, or "No approval needed."). Print the short version.
 
-Then archive the run: everything it produced is collected into `<dest>/examples/YYYY-MM-DD-<short-name>/` — `brief.md`, `research.md`, `report.md`, `rules/`, `check/pcap/`, `check/expect/`, `lab/` (with its pcaps), `regression-*.txt`, mirroring the mmt-security tree. `<dest>` defaults to `$INVOKE_DIR`, where the skill was invoked — unless that resolves inside the pinned mmt-security checkout (the documented cwd), where the default is `$WORK` instead; the bundle must never land inside the test bed it mirrors. Before writing, show the full destination path and ask the user to confirm it; use any other path they give instead, as long as it stays outside the checkout. Unattended → use the default without asking. Add a `| date | run | result | rule |` row to `<dest>/examples/README.md` only if that file exists and has a Runs table; otherwise skip the row and say so in the report. The example bundle is the canonical record of the run; the mmt-security checkout is only the test bed.
+Then archive the run: everything it produced is collected into `<dest>/examples/YYYY-MM-DD-<short-name>/` — `brief.md`, `research.md`, `report.md`, `rules/`, `check/pcap/`, `check/expect/`, `lab/` (with its pcaps), `compare/`, `regression-*.txt`, mirroring the mmt-security tree. `<dest>` defaults to `$INVOKE_DIR`, where the skill was invoked — unless that resolves inside the pinned mmt-security checkout (the documented cwd), where the default is `$WORK` instead; the bundle must never land inside the test bed it mirrors. Before writing, show the full destination path and ask the user to confirm it; use any other path they give instead, as long as it stays outside the checkout. Unattended → use the default without asking. Add a `| date | run | result | rule |` row to `<dest>/examples/README.md` only if that file exists and has a Runs table; otherwise skip the row and say so in the report. The example bundle is the canonical record of the run; the mmt-security checkout is only the test bed.
 
 ## Step 9 — Pull request
 
@@ -159,6 +160,7 @@ Expected output of a COMPLETE run: rule file, `check/expect/*.csv`, `RESULT PASS
 - the first line gives status and rule path;
 - each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a pcap (with provenance) and alert count;
+- results are listed per trace (generated or external), with the existing-rule comparison or `None found — searched: …`;
 - the end names the PR/issue to review, or "No approval needed".
 
 Without human eval-viewer answers, understanding is unconfirmed.

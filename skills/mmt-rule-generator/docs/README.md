@@ -15,6 +15,7 @@
 - Checks that MMT-DPI both **declares** and **actually extracts** every attribute the rule needs; drafts an mmt-dpi feature request (and optionally an issue on `montimage-projects/mmt-dpi`) when it does not
 - Proves the rule: `-Werror` compile, generated-C lint, runtime run, ≥1 alert on attack traffic, 0 alerts on benign traffic, no new `check/` regression
 - Finds evidence pcaps (repo, public sources) or gets attack/benign traces from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance); without cyberlab, a crafted pcap labelled synthetic
+- Looks for existing mmt-security rules and external pcaps covering the attack; runs the closest existing rule on the same generated and external traces, and reports results per trace plus a rule-by-rule comparison (or `None found — searched: …`)
 - Adds the `check/` regression test and opens a PR when everything passes
 
 ## When to Use
@@ -32,13 +33,14 @@ Not for Snort/Suricata/Sigma rules, MMT-DPI dissector code, or incident response
 ```mermaid
 graph TD
     A["Preflight: sync, binaries, baseline regression"] --> B["Intake: clarify the attack brief"]
-    B --> C["Research: indicators + evidence pcap plan"]
+    B --> C["Research: indicators, existing rules, external traces, lab plan"]
     C --> D["Explain attack + detection design (user approves)"]
     D --> E{"MMT-DPI feasibility"}
     E -- GAP --> F["DPI request .md (+ mmt-dpi issue)"]
     E -- SUPPORTED --> G["Write rules/<id>.<name>.xml"]
     G --> H["test_rule.sh: compile, lint, runtime, attack, benign (≤5 iterations)"]
-    H --> I["check/ test, regression diff, PR"]
+    H --> K["Existing-rule re-check; compare new vs existing rule on generated + external traces"]
+    K --> I["check/ test, regression diff, PR"]
     F --> J["Final report"]
     I --> J
     style A fill:#4CAF50,color:#fff
@@ -62,7 +64,7 @@ graph TD
 | `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
 | `scripts/next_rule_id.sh` | next free `property_id` |
 | `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` |
-| `references/` | rule syntax & patterns, research sources, the cyberlab request and provenance mapping, DPI gap process, integration/PR, report template |
+| `references/` | rule syntax & patterns, research sources, existing rules and external traces (search and comparison), the cyberlab request and provenance mapping, DPI gap process, integration/PR, report template |
 | `assets/dpi-request-template.md` | mmt-dpi feature request template |
 
 ## Dependencies

@@ -47,7 +47,10 @@
         "The new rule produces 0 alerts on check/pcap/http_1flow_p30.pcap",
         "The report lists evasions the rule misses (e.g. TLS, POST body, unlisted obfuscations) as limits",
         "The report's first line states the status and the rule path",
-        "Claims are traceable: detection claims cite the pcap and alert count"
+        "Claims are traceable: detection claims cite the pcap and alert count",
+        "Process: research.md has '## Existing rules' and '## External traces' sections, and the external traces list check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap with its SHA-256",
+        "Process: after the rule was written, the run re-checked rules/*.xml with the new rule's own attributes and values, and ran test_rule.sh on the external traces (comparison runs in the work dir's compare/)",
+        "The report has a 'Results per trace' table marking each trace generated or external, and a 'Comparison with existing rules' section that compares a named rule or says 'None found — searched: …'"
       ]
     },
     {

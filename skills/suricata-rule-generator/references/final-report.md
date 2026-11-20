@@ -12,6 +12,8 @@ Read this in Step 8. Write the report to `$WORK/report.md`; it is also the PR bo
 
 A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "working" because it loads.
 
+The two sections *Results per trace* and *Comparison with existing rules* (`references/existing-work.md`) report what was found; they do not change these status rules. A miss on an in-scope external attack trace that was neither fixed nor explained under Limits is a gap in the report, not a pass. The *Existing-rule search* and *External traces* rows of the Checks table are informational: `none found` there never counts as UNTESTED.
+
 ## Template
 
 ```markdown
@@ -34,11 +36,28 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 | False positives | `<lab>/out/benign.pcap` (same protocol) | 0 alerts | PASS / FAIL / UNTESTED |
 | Regression | `regression.sh` vs baseline (per-test tokens) | 0 unexplained new tokens; also-detects: <tests>; pre-existing: <test tokens> | PASS |
 | `tests/` registration | `register_test.sh` | `PASS tests/<sid>.<name>/expect.json` | PASS |
+| Existing-rule search | Step 2 search + post-generation re-check | <n> found, <n> compared / none found | — |
+| External traces | `test_rule.sh --extra` | <n> traces; misses/false alerts: <list or none> | NOTE (misses: <list>) / — (none found) |
+
+## Results per trace
+| Trace | Kind | Provenance | Role | Expected | New rule <sid> | Existing rule <sid> |
+|---|---|---|---|---|---|---|
+| `labs/<Name>/out/attack.pcap` | generated | lab capture, sha256 <12 hex> | attack (<variant>) | ≥1 | N | N / — |
+| `labs/<Name>/out/benign.pcap` | generated | lab capture, sha256 <12 hex> | benign | 0 | 0 | N / — |
+| `<path or URL>` | external | repo / public / user, sha256 <12 hex> | attack (<variant>) / benign | ≥1 / 0 | N (`--extra`) | N / — |
+
+<If there is no external trace: "External traces: None found — searched: <sources> for <terms>.">
+
+## Comparison with existing rules
+<For each compared rule: sid, rev, source URL or path (cited, never copied), how it was found (Step 2 / re-check), whether it ships disabled, the buffers, content, anchors, flow and threshold each rule uses, the variants each covers, where the counts above differ and why, and a verdict: `new rule adds coverage` | `equivalent` | `existing rule is better on <trace>` | `not comparable: <reason, e.g. not runnable here: first lint error>`. List related rules that were not compared, with the reason.>
+
+<If there is none: "Existing rules: None found — searched: $R/rules/, <rulesets and versions> for <terms>; the post-generation re-check found none either.">
 
 ## Artifacts
 - Rule: `rules/<sid>.<short_name>.rules`
 - Test: `tests/<sid>.<short_name>/` (traces, provenance, `expect.json`)
 - Lab: `labs/<sid>.<short_name>/` (cyberlab mission, expectations, provenance, `out/verify.json`)
+- Comparison runs: `$WORK/evidence/existing-<sid>/` (one per compared existing rule)
 - Evidence: `$WORK/evidence/iter-<n>/` (`summary.txt` with sha256 of rule and traces, `lint.log`, `<label>.alerts.json`, `<label>.stdout.log`)
 - PR: <URL | not opened: reason>
 
@@ -50,7 +69,7 @@ A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "workin
 - <evasions the rule misses (encoding, TLS, segmentation the buffer does not cover), thresholds chosen and why, NOTE lint-perf, assumptions labelled as such, untested items>
 
 ## Decision
-<the action the user must approve (e.g. merge PR <URL>); with `PR: no`, "Files left uncommitted in <rules repo>: <paths>. Review and commit them."; or "No approval needed.">
+<the action the user must approve (e.g. merge PR <URL>); with `PR: no`, "Files left uncommitted in <rules repo>: <paths>. Review and commit them."; or "No approval needed.". If an existing rule already detects everything the new rule does, say so here: the user may prefer to enable that rule instead.>
 ```
 
 ## Run summary

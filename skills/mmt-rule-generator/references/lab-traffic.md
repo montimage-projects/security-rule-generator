@@ -1,6 +1,6 @@
 # Lab traffic through cyberlab
 
-Read this in Step 6 when an attack variant (or the benign side) has no pcap, or in Step 4 when a DPI request needs one. The `cyberlab` skill owns the lab: it picks the generator, builds an isolated Docker lab, captures, verifies the traces against expectations, and tears the lab down. This skill writes the request, then consumes the traces and their provenance. Never build a Docker lab by hand.
+Read this in Step 6 to get the generated traces for every variant (external traces found in Step 2 are tested in addition, and replace a lab trace only when cyberlab is unavailable or BLOCKED), or in Step 4 when a DPI request needs one. The `cyberlab` skill owns the lab: it picks the generator, builds an isolated Docker lab, captures, verifies the traces against expectations, and tears the lab down. This skill writes the request, then consumes the traces and their provenance. Never build a Docker lab by hand.
 
 Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Provenance](#provenance-in-the-report) · [Without cyberlab](#without-cyberlab)
 
@@ -67,7 +67,7 @@ Calling a crafted pcap a lab capture is a false claim.
 
 ## Without cyberlab
 
-When `asm` is missing, the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently:
+When `asm` is missing, the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently. A variant that an external trace from Step 2 covers is tested on that trace in the main run, as before. For the other variants:
 
 - Field-level rules: write an offline crafted pcap (below), provenance `crafted`.
 - Window, rate, order or framing rules: the same crafted pcap only proves the fields; detection timing is UNTESTED and the status is at most PARTIAL.
