@@ -264,7 +264,7 @@ run_case deps-release-noop 0 '^silent$' -- env "PATH=$T/asmnew:$PATH" bash -c 'o
 run_case deps-release-old 0 'not released — asm 2\.7\.0 has no deps subcommand' -- "${OLDENV[@]}" "$D" release --session-file "$T/sf1"
 run_case deps-nomode 1 'a mode is required' -- "$D"
 run_case deps-nosession 1 'needs --session' -- "$D" acquire
-run_case deps-copies 0 '^identical$' -- bash -c 'for s in "$(dirname "$1")"/*/scripts/cyberlab_deps.sh; do [ "$s" = "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; done; echo identical' _ "$D"
+run_case deps-copies 0 '^identical$' -- bash -c 'n=0; for s in "$(dirname "$1")"/../../*/scripts/cyberlab_deps.sh; do [ "$s" -ef "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; n=$((n+1)); done; [ "$n" -gt 0 ] || { echo "no sibling copies"; exit 1; }; echo identical' _ "$D"
 
 # --- usage / parsing guards (20 s watchdog) -----------------------------------------------------
 LIMIT=20

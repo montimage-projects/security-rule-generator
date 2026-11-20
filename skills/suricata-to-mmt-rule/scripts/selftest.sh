@@ -315,7 +315,7 @@ check deps-acq-sibling "sibling checkout -> CL" deps_out "CL='$T/base/cyberlab/s
 check deps-acq-none "nothing reachable -> exit 2 + REASON" deps_rc 2 "REASON='asm 2\.7\.0" env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf5" --repo "$T/nosib/repo"
 check deps-release "session file -> asm deps release" deps_out 'release called' env -u CYBERLAB_DIR "PATH=$T/asmnew:$PATH" "$D" release --session-file "$T/sf1"
 check deps-release-old "old asm -> warn + exit 0" deps_out 'not released' env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH" "$D" release --session-file "$T/sf1"
-check deps-copies "skill copies identical" bash -c 'for s in "$(dirname "$1")"/*/scripts/cyberlab_deps.sh; do [ "$s" = "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || exit 1; done' _ "$D"
+check deps-copies "skill copies identical" bash -c 'n=0; for s in "$(dirname "$1")"/../../*/scripts/cyberlab_deps.sh; do [ "$s" -ef "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || exit 1; n=$((n+1)); done; [ "$n" -gt 0 ]' _ "$D"
 # shellcheck disable=SC2016  # literal Suricata variables
 printf 'alert dns $HOME_NET any -> any any (msg:"v"; dns.query; content:"x"; sid:7;)\n' > "$T/g/hv.rules"
 "$V" --print-vars --suricata-rule "$T/g/hv.rules" --sid 7 > "$T/g/hv.out" 2>&1
