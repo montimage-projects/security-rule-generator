@@ -33,7 +33,7 @@ function readRunTable() {
     const m = line.match(/^\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*\[([^\]]+)\]\(([^)]+)\/\)(.*?)\|\s*([^|]+)\|\s*([^|]+)\|/);
     if (!m) continue;
     const skill = (m[4].match(/`([a-z0-9-]+)`/) || [])[1] || null;
-    runs[m[3]] = { date: m[1], skill };
+    runs[m[3]] = { date: m[1], skill, status: m[5].trim() };
   }
   return runs;
 }
@@ -75,13 +75,13 @@ function parseReport(file) {
   if (!md) return null;
   const lines = md.split("\n");
   const title = (lines[0] || "").replace(/^#\s*/, "").trim();
-  const status = (title.match(/\b(COMPLETE|PARTIAL|BLOCKED)\b/) || [])[1] || "UNKNOWN";
   // Summary: the whole first paragraph after the title (hard-wrapped lines joined).
   const para = [];
   for (let i = 1; i < lines.length && !/^##\s/.test(lines[i]); i++) {
     if (lines[i].trim()) para.push(lines[i].trim());
     else if (para.length) break;
   }
+  const status = (title.match(/\b(COMPLETE|PARTIAL|BLOCKED)\b/) || para.join(" ").match(/\b(COMPLETE|PARTIAL|BLOCKED)\b/) || [])[1] || null;
   const summary = para.join(" ");
   const limitsHeading = md.match(/^##\s+(Limits[^\n]*)/m);
   const limits = limitsHeading ? bullets(section(md, limitsHeading[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))) : [];
@@ -273,7 +273,11 @@ const ATTACK_OF = {
   "2026-11-18-suricata-to-mmt-et-crimscanner-ua": "crimscanner-ua",
   "2026-11-19-phpaftershell": "phpaftershell",
   "2026-11-19-tii-ssrc-23": "tii-ssrc-23",
+  "2026-11-19-tii-ssrc-23/mmt-rules": "tii-ssrc-23",
+  "2026-11-19-tii-ssrc-23/rules-suricata": "tii-ssrc-23",
   "2026-11-20-cisco-expressway-cve-2026-76466": "cisco-expressway-erlang-rce",
+  "2026-11-20-cisco-expressway-cve-2026-76466/rules-snort": "cisco-expressway-erlang-rce",
+  "2026-11-20-cisco-expressway-cve-2026-76466/rules-suricata": "cisco-expressway-erlang-rce",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
@@ -332,11 +336,13 @@ function parseSig(text) {
     protocols: [...new Set([proto, ...(service ? [service] : [])].filter(Boolean))],
   };
 }
-function engineOf(file, runSkill) {
+function engineOf(file, runSkill, dirHint) {
   if (file.endsWith(".xml")) return "mmt-security";
   if (/snort/i.test(file)) return "snort";
   if (/suricata/i.test(file)) return "suricata";
+  if (dirHint) return dirHint;
   if (runSkill?.startsWith("snort")) return "snort";
+  if (runSkill?.startsWith("suricata")) return "suricata";
   return "suricata";
 }
 
@@ -423,16 +429,24 @@ function main() {
     const runDir = path.join(examples, run);
     if (!fs.statSync(runDir).isDirectory()) continue;
     const meta = table[run] || { date: run.slice(0, 10), skill: null };
+    const hasRuleFiles = (d) => fs.readdirSync(d).some((f) => /\.(xml|rules)$/.test(f));
     const ruleDirs = [];
     if (fs.existsSync(path.join(runDir, "rules"))) ruleDirs.push(runDir);
     for (const sub of fs.readdirSync(runDir)) {
       const d = path.join(runDir, sub);
-      if (fs.statSync(d).isDirectory() && fs.existsSync(path.join(d, "rules"))) ruleDirs.push(d);
+      if (!fs.statSync(d).isDirectory()) continue;
+      // A rules dir either nests its rules in rules/ or, named rules-<engine>/ or <engine>-rules/,
+      // holds the rule files directly.
+      if (fs.existsSync(path.join(d, "rules")) || (/^(?:rules-.+|.+-rules)$/.test(sub) && hasRuleFiles(d))) ruleDirs.push(d);
     }
 
     for (const dir of ruleDirs) {
-      const report = parseReport(path.join(dir, "report.md"));
-      const runReadme = read(path.join(runDir, "README.md")) + read(path.join(dir, "report.md"));
+      // A rules-only dir (rules-suricata/, mmt-rules/) shares the run's report; a sub-run dir
+      // (e2e broadworks/danfoss) keeps its own.
+      const dirReport = fs.existsSync(path.join(dir, "report.md")) ? path.join(dir, "report.md") : path.join(runDir, "report.md");
+      const report = parseReport(dirReport);
+      const runReadme = read(path.join(runDir, "README.md")) + read(dirReport);
+      const rulesDir = fs.existsSync(path.join(dir, "rules")) ? path.join(dir, "rules") : dir;
       // Skill: named in examples/README.md, else the skill the run's README/report names most often.
       let skill = meta.skill;
       if (!skill) {
@@ -441,8 +455,20 @@ function main() {
       }
       // Runs that predate the skill names in their README: an mmt-security run tested with
       // test_rule.sh (an mmt-rule-generator script) and no converter was made by mmt-rule-generator.
-      if (!skill && /test_rule\.sh/.test(runReadme) && fs.readdirSync(path.join(dir, "rules")).some((f) => f.endsWith(".xml"))) skill = "mmt-rule-generator";
-      const rulesDir = path.join(dir, "rules");
+      if (!skill && /test_rule\.sh/.test(runReadme) && fs.readdirSync(rulesDir).some((f) => f.endsWith(".xml"))) skill = "mmt-rule-generator";
+      // Engine hint for files whose name says neither snort nor suricata: the dir name, and for a
+      // bare rules/ dir the sibling that claims the other engine.
+      const dirBase = path.basename(rulesDir);
+      const siblings = new Set(fs.readdirSync(runDir));
+      const dirHint = /snort/i.test(dirBase)
+        ? "snort"
+        : /suricata/i.test(dirBase)
+          ? "suricata"
+          : dirBase === "rules" && siblings.has("rules-suricata") && !siblings.has("rules-snort")
+            ? "snort"
+            : dirBase === "rules" && siblings.has("rules-snort") && !siblings.has("rules-suricata")
+              ? "suricata"
+              : null;
       const licence = licenceOf(rulesDir);
       // A rule file the run's README or report says is kept "for comparison" (or superseded) is not
       // the run's rule: the report's status and checks belong to the rule that replaced it.
@@ -462,9 +488,12 @@ function main() {
         const original = read(abs);
         const { text, removed } = stripEvidence(original, file.endsWith(".xml"));
         if (removed.length) strippedLog[rel(abs)] = removed.map((l) => l.trim());
-        const engine = engineOf(file, skill);
+        const engine = engineOf(file, skill, dirHint);
         const parsed = engine === "mmt-security" ? parseMmt(text) : parseSig(text);
         const role = converter ? (engine === "mmt-security" ? "converted" : "source") : "generated";
+        // A generated rule is credited to its engine's generator skill; a converter run keeps the
+        // run's converter skill on both the source and the converted rule.
+        const ruleSkill = converter ? skill : { snort: "snort-rule-generator", suricata: "suricata-rule-generator", "mmt-security": "mmt-rule-generator" }[engine] ?? skill;
         const sitePath = rel(abs).replace(/^examples\//, "");
         fs.mkdirSync(path.dirname(path.join(outFiles, sitePath)), { recursive: true });
         fs.writeFileSync(path.join(outFiles, sitePath), text);
@@ -483,10 +512,10 @@ function main() {
           ...parsed,
           cves,
           plugin,
-          skill,
+          skill: ruleSkill,
           run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date },
-          status: report?.status || "UNKNOWN",
-          report: report && { summary: scrub(report.summary), limitGroups: groupLimits(detectionLimits(folderKey, report.limits, read(path.join(dir, "report.md"))), rel(abs)) },
+          status: report?.status || meta.status || "UNKNOWN",
+          report: report && { summary: scrub(report.summary), limitGroups: groupLimits(detectionLimits(folderKey, report.limits, read(dirReport)), rel(abs)) },
           ...referencesFor(folderKey, report?.sources ?? []),
           licence: { name: licence.name, url: licence.url },
           text,
