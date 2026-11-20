@@ -7,7 +7,9 @@
 # Usage: selftest.sh --lab DIR [--keep]
 #   DIR is a cyberlab FTP brute-force mission (template ftp-bruteforce) holding out/attack.pcap,
 #   out/benign.pcap, their out/<trace>.provenance.json and out/verify.json (both traces passed cyberlab's
-#   verify): attack.pcap has >= 5 server "530 " replies, benign.pcap one login and no "530 ". Files are
+#   verify): attack.pcap has >= 5 server "530 " replies, benign.pcap one login with a couple of refused
+#   "530 " replies before the success; a rule that alerts on any "530 " needs a rate gate (detection_filter)
+#   to stay quiet on it. Files are
 #   copied to a temp dir; the lab is never modified.
 #
 # Cases (each prints "PASS case <name>" when test_rule.sh gives the expected exit code and line):
@@ -124,7 +126,7 @@ GOOD='alert tcp any 21 -> any any (msg:"selftest FTP brute force"; flow:to_clien
 printf '%s\n' "$GOOD" > "$T/r/good.rules"
 cat > "$T/r/pair.rules" <<'EOF'
 alert tcp any any -> any 21 (msg:"selftest helper USER"; flow:to_server,established; content:"USER ",depth 5; flowbits:set,st_user; flowbits:noalert; sid:1000002; rev:1;)
-alert tcp any 21 -> any any (msg:"selftest 530 after USER"; flow:to_client,established; flowbits:isset,st_user; content:"530 ",depth 4; sid:1000001; rev:1;)
+alert tcp any 21 -> any any (msg:"selftest 530 after USER"; flow:to_client,established; flowbits:isset,st_user; content:"530 ",depth 4; detection_filter:track by_dst, count 5, seconds 60; sid:1000001; rev:1;)
 EOF
 # classic (Snort 2 / Suricata) content modifiers as separate options: Snort 3 knows none of them
 cat > "$T/r/classic.rules" <<'EOF'
@@ -135,7 +137,7 @@ EOF
 # reads rule options: a comment line, a quoted string, a /* */ comment and a trailing # comment
 cat > "$T/r/params.rules" <<'EOF'
 # ported from: content:"530 "; nocase; offset:0; depth:4; content:"Login"; distance:0; within:20; fast_pattern;
-alert tcp any 21 -> any any (msg:"selftest params; depth:4; \"fast_pattern;\""; flow:to_client,established; /* content:"530 "; depth:4; */ content:"530 ",nocase,offset 0,depth 4; content:"Login",distance 0,within 20,fast_pattern; pcre:"/^530 [^\;]+/"; sid:1000001; rev:1;) # was: content:"530 "; depth:4; nocase;
+alert tcp any 21 -> any any (msg:"selftest params; depth:4; \"fast_pattern;\""; flow:to_client,established; /* content:"530 "; depth:4; */ content:"530 ",nocase,offset 0,depth 4; content:"Login",distance 0,within 20,fast_pattern; pcre:"/^530 [^\;]+/"; detection_filter:track by_dst, count 5, seconds 60; sid:1000001; rev:1;) # was: content:"530 "; depth:4; nocase;
 EOF
 echo 'alert tcp any any -> any any (msg:"selftest broken"; content:"530 "; nosuchkeyword:1; sid:1000001; rev:1;)' > "$T/r/broken.rules"
 echo 'alert tcp any 21 -> any any (msg:"selftest orphan"; flow:to_client,established; flowbits:isset,st_never_set; content:"530 ",depth 4; sid:1000001; rev:1;)' > "$T/r/orphan.rules"
