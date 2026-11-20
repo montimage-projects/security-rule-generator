@@ -12,7 +12,7 @@ Read this in Step 8. Write the report to `$WORK/report.md`; it is also the PR bo
 
 A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "working" because it loads.
 
-The two sections *Results per trace* and *Comparison with existing rules* (`references/existing-work.md`) report what was found; they do not change these status rules. A miss on an in-scope external attack trace that was neither fixed nor explained under Limits is a gap in the report, not a pass.
+The two sections *Results per trace* and *Comparison with existing rules* (`references/existing-work.md`) report what was found; they do not change these status rules. A miss on an in-scope external attack trace that was neither fixed nor explained under Limits is a gap in the report, not a pass. The *Existing-rule search* and *External traces* rows of the Checks table are informational: `none found` there never counts as UNTESTED.
 
 ## Template
 
@@ -37,7 +37,7 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 | Regression | `regression.sh` vs baseline (per-test tokens) | 0 unexplained new tokens; also-detects: <tests>; pre-existing: <test tokens> | PASS |
 | `tests/` registration | `register_test.sh` | `PASS tests/<sid>.<name>/expect.json` | PASS |
 | Existing-rule search | Step 2 search + post-generation re-check | <n> found, <n> compared / none found | — |
-| External traces | `test_rule.sh --extra` | <n> traces; misses/false alerts: <list or none> | NOTE / UNTESTED (none found) |
+| External traces | `test_rule.sh --extra` | <n> traces; misses/false alerts: <list or none> | NOTE (misses: <list>) / — (none found) |
 
 ## Results per trace
 | Trace | Kind | Provenance | Role | Expected | New rule <sid> | Existing rule <sid> |

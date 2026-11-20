@@ -67,7 +67,7 @@ Calling a crafted pcap a lab capture is a false claim.
 
 ## Without cyberlab
 
-When `asm` is missing, the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently:
+When `asm` is missing, the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently. A variant that an external trace from Step 2 covers is tested on that trace in the main run, as before. For the other variants:
 
 - Field-level rules: write an offline crafted pcap (below), provenance `crafted`.
 - Window, rate, order or framing rules: the same crafted pcap only proves the fields; detection timing is UNTESTED and the status is at most PARTIAL.
