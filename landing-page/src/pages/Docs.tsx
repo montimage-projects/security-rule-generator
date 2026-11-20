@@ -40,8 +40,8 @@ export default function Docs() {
           <ul className="list-disc space-y-2 pl-5 marker:text-subtle">
             <li><Rich text="The skills bundle — it is shared on request, see [Install](#install). No installer is needed: each skill is a folder with a `SKILL.md`, its scripts and its docs." /></li>
             <li>Docker. MMT, Snort and Suricata only run inside Linux containers that the skills build and pin.</li>
-            <li>An agent such as Claude Code, that loads skills from `~/.agents/skills/` or a project's `.claude/skills/`.</li>
-            <li>Optional, for cyberlab: Node.js 22.20 or later for `npx skills`, or [asm (agent-skill-manager)](https://github.com/luongnv89/asm).</li>
+            <li><Rich text="An agent such as Claude Code, that loads skills from `~/.agents/skills/` or a project's `.claude/skills/`." /></li>
+            <li><Rich text="Optional, for cyberlab: Node.js 22.20 or later for `npx skills`, or [asm (agent-skill-manager)](https://github.com/luongnv89/asm)." /></li>
           </ul>
         </DocSection>
 
