@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.1.0
+  version: 1.1.1
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -27,27 +27,28 @@ Docker (Suricata runs only in the `$S/suricata.sh` container, never on the host)
 
 ## Dependency Preflight (mandatory)
 
-Test traces come from the `cyberlab` skill. In Step 0, before the first mutation:
+Test traces come from the `cyberlab` skill. In Step 0, before the first mutation, check how cyberlab is reachable — `asm deps` first, then a local checkout (`$CYBERLAB_DIR`, then a `cyberlab/` directory next to `$R`) when this host's `asm` has no `deps` subcommand (asm older than `deps`, e.g. 2.7.0, or asm missing entirely):
 
 ```bash
-if command -v asm >/dev/null; then asm deps discover <this skill's directory> --json || echo "discover failed"
-else echo "asm missing (npm install -g agent-skill-manager)"; fi
+"$S/cyberlab_deps.sh" probe --repo "$R"
 ```
 
-Either message: write `Lab: unavailable (<reason>)` in the brief; degrade (below). Acquire only when Step 4 needs a trace:
+prints `asm deps`, `local checkout: <dir>` (that checkout's `scripts/` is `$CL`; no lease), or `unavailable: <reason>`. `unavailable` → write `Lab: unavailable (<reason>)` in the brief; degrade (below). Acquire only when Step 4 needs a trace:
 
 ```bash
-SESSION="suricata-rule-generator-$(basename "$WORK")"; echo "$SESSION" > "$WORK/cyberlab-session"
-asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$SESSION" --json
+eval "$("$S/cyberlab_deps.sh" acquire --session "suricata-rule-generator-$(basename "$WORK")" \
+  --session-file "$WORK/cyberlab-session" --repo "$R")"
+if [ -n "${CL:-}" ]; then echo "CL=$CL" >> "$WORK/paths.env"   # asm lease and local checkout alike
+else echo "cyberlab unavailable: ${REASON:-acquire failed}"; fi
 ```
 
-Read the returned `skillMdPath`; append `CL=<its dir>/scripts` to `$WORK/paths.env`. Release in your `finally`/shutdown handling, after Step 8 and on every stop:
+`SOURCE` reports `asm lease <id>` or `local checkout <dir>`. Release in your `finally`/shutdown handling, after Step 8 and on every stop — a no-op on the local path:
 
 ```bash
-[ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
+"$S/cyberlab_deps.sh" release --session-file "$WORK/cyberlab-session"
 ```
 
-Without cyberlab (no `asm`, failed acquire, `$CL/cyberlab doctor` finds no Docker): `test_rule.sh` no-lab mode, at most PARTIAL.
+Without cyberlab (probe/acquire failed, `$CL/cyberlab doctor` finds no Docker): `test_rule.sh` no-lab mode, at most PARTIAL.
 
 ## Repo Sync Before Edits (mandatory)
 

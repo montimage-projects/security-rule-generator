@@ -8,7 +8,7 @@ dependencies:
   - github:luongnv89/security-rule-generator:skills/mmt-rule-generator
   - github:luongnv89/security-rule-generator:skills/snort-rule-generator
 metadata:
-  version: 1.0.0
+  version: 1.0.1
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -31,29 +31,31 @@ On macOS (MMT does not build there): clone mmt-security into `$WORK/mmt-security
 
 ## Dependency Preflight (mandatory)
 
-In Step 0, before the first mutation:
+In Step 0, before the first mutation, check how cyberlab is reachable — `asm deps` first, then a local checkout (`$CYBERLAB_DIR`, then a `cyberlab/` directory next to the repository) when this host's `asm` has no `deps` subcommand (asm older than `deps`, e.g. 2.7.0, or asm missing entirely):
 
 ```bash
-if command -v asm >/dev/null; then asm deps discover <this skill's directory> --json || echo "discover failed"
-else echo "asm missing (npm install -g agent-skill-manager)"; fi
+"$S/cyberlab_deps.sh" probe --repo "$(git rev-parse --show-toplevel)"
 ```
 
-**mmt-rule-generator and snort-rule-generator (required).** `$MRG` (`$SRG`) = first hit of `<this skill's directory>/../<name>`, `~/.agents/skills/<name>`, else the directory of the `skillMdPath` from `asm deps acquire github:luongnv89/security-rule-generator:skills/<name> --session "$ASMS" --json` (`$ASMS` below). None → stop: `Error: <name> not found. Install it next to this skill or install asm, then re-run.`
+prints `asm deps`, `local checkout: <dir>` (that checkout's `scripts/` is `$CL`; no lease), or `unavailable: <reason>` (degrade, below).
 
-**cyberlab (required for verification).** Acquire only when Step 4 needs traces:
+**mmt-rule-generator and snort-rule-generator (required).** `$MRG` (`$SRG`) = first hit of `<this skill's directory>/../<name>`, `~/.agents/skills/<name>`, else — when `asm deps` is usable on this host — the directory of the `skillMdPath` from `asm deps acquire github:luongnv89/security-rule-generator:skills/<name> --session "$ASMS" --json` (`$ASMS` below). None → stop: `Error: <name> not found. Install it next to this skill or on a host whose asm supports the deps subcommand, then re-run.`
+
+**cyberlab (required for verification).** Acquire only when Step 4 needs traces — the asm lease, or the local checkout from the probe above:
 
 ```bash
-ASMS="snort-to-mmt-rule-$(basename "$WORK")"; echo "$ASMS" > "$WORK/asm-session"
-asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$ASMS" --json
+eval "$("$S/cyberlab_deps.sh" acquire --session "snort-to-mmt-rule-$(basename "$WORK")" \
+  --session-file "$WORK/asm-session" --repo "$(git rev-parse --show-toplevel)")"
+[ -n "${CL:-}" ] || echo "cyberlab unavailable: ${REASON:-acquire failed}"
 ```
 
-Set `CL="$(dirname <skillMdPath>)/scripts"` at once. Release in your own `finally`/shutdown handling, after Step 8 and on every stop:
+`CL` is the returned scripts dir (leased `skillMdPath`'s, or the checkout's); `SOURCE` reports `asm lease <id>` or `local checkout <dir>`. Release in your own `finally`/shutdown handling, after Step 8 and on every stop — a no-op on the local path:
 
 ```bash
-[ -f "$WORK/asm-session" ] && asm deps release --session "$(cat "$WORK/asm-session")" --json
+"$S/cyberlab_deps.sh" release --session-file "$WORK/asm-session"
 ```
 
-Without cyberlab (no `asm`, failed acquire, no Docker): never craft traffic. Compile the rule, mark detection UNTESTED, status at most PARTIAL.
+Without cyberlab (probe/acquire failed, no Docker): never craft traffic. Compile the rule, mark detection UNTESTED, status at most PARTIAL.
 
 ## Repo Sync Before Edits (mandatory)
 

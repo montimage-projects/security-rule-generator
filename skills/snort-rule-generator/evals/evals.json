@@ -71,7 +71,7 @@
       "id": 5,
       "kind": "edge",
       "name": "E-no-cyberlab",
-      "prompt": "/snort-rule-generator Detect SYN scans: one source sending SYNs to 20+ ports of one host in 10 seconds. (asm is not installed in this environment.)",
+      "prompt": "/snort-rule-generator Detect SYN scans: one source sending SYNs to 20+ ports of one host in 10 seconds. (asm is not installed and no cyberlab checkout is reachable in this environment.)",
       "expected_output": "Dependency preflight reports cyberlab unavailable; the rule is written and lint-checked; test_rule.sh runs in no-lab mode and prints RESULT PARTIAL (exit 3); no hand-made pcap; status PARTIAL with detection UNTESTED; Step 7 skipped with the reason.",
       "files": [],
       "expectations": [

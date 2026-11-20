@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.8.0
+  version: 1.8.1
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -30,27 +30,29 @@ On macOS, where MMT does not build: work in the pinned checkout itself — never
 
 ## Dependency Preflight (mandatory)
 
-Lab traffic (Step 4 or Step 6) comes from the `cyberlab` skill, declared in frontmatter `dependencies`. In Step 0, before the first mutation, check `asm`:
+Lab traffic (Step 4 or Step 6) comes from the `cyberlab` skill, declared in frontmatter `dependencies`. In Step 0, before the first mutation, check how cyberlab is reachable — `asm deps` first, then a local checkout (`$CYBERLAB_DIR`, then a `cyberlab/` directory next to the pinned repository) when this host's `asm` has no `deps` subcommand (asm older than `deps`, e.g. 2.7.0, or asm missing entirely):
 
 ```bash
-command -v asm >/dev/null && asm deps discover <this skill's directory> --json \
-  || echo "cyberlab unavailable: asm missing (npm install -g agent-skill-manager)"
+"$S/cyberlab_deps.sh" probe --repo "$(git rev-parse --show-toplevel)"
 ```
 
-A missing `asm` does not stop the run: write `Lab: unavailable (<reason>)` in the brief, and the lab branch degrades (below). When Step 4 or Step 6, whichever comes first, needs generated traffic, acquire only then:
+prints `asm deps` (use the asm lease below), `local checkout: <dir>` (use that checkout's `scripts/` as `$CL`; no lease, nothing to release), or `unavailable: <reason>` (write `Lab: unavailable (<reason>)` in the brief; the lab branch degrades as below). When Step 4 or Step 6, whichever comes first, needs generated traffic, acquire only then:
 
 ```bash
-SID="mmt-rule-generator-$(basename "$WORK")"; echo "$SID" > "$WORK/cyberlab-session"
-asm deps acquire github:montimage-projects/cyberlab:skills/cyberlab --session "$SID" --json
+# acquire once; on the asm path the session file lets a crash mid-acquire
+# release the same lease; on the local path CL is the checkout's scripts/
+eval "$("$S/cyberlab_deps.sh" acquire --session "mmt-rule-generator-$(basename "$WORK")" \
+  --session-file "$WORK/cyberlab-session" --repo "$(git rev-parse --show-toplevel)")"
+[ -n "${CL:-}" ] || echo "cyberlab unavailable: ${REASON:-acquire failed}"
 ```
 
-Read the returned `skillMdPath` at once and set `CL="$(dirname <skillMdPath>)/scripts"`. Release the lease in your own `finally`/shutdown handling: after Step 8, and on every stop (BLOCKED, error, interrupt):
+`SOURCE` reports `asm lease <id>` or `local checkout <dir>`; keep it for the report. Release the lease in your own `finally`/shutdown handling — an uncaught error or interruption must not keep a held lease: after Step 8, and on every stop (BLOCKED, error, interrupt). It is a no-op on the local path (no session file was written):
 
 ```bash
-[ -f "$WORK/cyberlab-session" ] && asm deps release --session "$(cat "$WORK/cyberlab-session")" --json
+"$S/cyberlab_deps.sh" release --session-file "$WORK/cyberlab-session"
 ```
 
-Branch not reached → no acquire. Without cyberlab (no `asm`, acquire fails, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; a variant an external trace covers is tested on it, as before; otherwise write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
+Branch not reached → no acquire. Without cyberlab (probe/acquire failed, or `$CL/cyberlab doctor` finds no Docker): build no lab by hand; a variant an external trace covers is tested on it, as before; otherwise write a crafted pcap (`references/lab-traffic.md` → *Without cyberlab*), label it `crafted`, report window/rate/order/framing detection UNTESTED and the status at most PARTIAL, with the reason in Uncertainty.
 
 ## Repo Sync Before Edits (mandatory)
 

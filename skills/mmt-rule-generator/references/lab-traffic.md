@@ -16,7 +16,7 @@ State this dependency in the request: cyberlab picks lab or crafted from it. A r
 
 ## Request a mission
 
-Acquire cyberlab first (SKILL.md, Dependency Preflight), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
+Acquire cyberlab first (SKILL.md, Dependency Preflight — an `asm deps` lease, or a local checkout via `CYBERLAB_DIR`/sibling `cyberlab/` when `asm deps` is unavailable), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
 
 - **Lab directory:** `check/lab/<id>.<short_name>/` (unique per rule, so labs never collide). On macOS put it in the pinned checkout itself (the one mounted into the MMT container as `MMT_SEC_REPO`, never a copy or clone): cyberlab runs on the host (it needs only Docker), the `$S` scripts run in the MMT container and must see the pcaps.
 - **One mission = one goal = at most two traces:** `attack.pcap` and `benign.pcap` of one variant against the same server. Several variants that one generator can emit go in one mission with cyberlab's *variant set* shape (`attack.pcap` holds every variant, one expectation per variant marker). Variants that need another server or tool get their own mission in `check/lab/<id>.<short_name>-<variant>/`.
@@ -67,7 +67,7 @@ Calling a crafted pcap a lab capture is a false claim.
 
 ## Without cyberlab
 
-When `asm` is missing, the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently. A variant that an external trace from Step 2 covers is tested on that trace in the main run, as before. For the other variants:
+When the Dependency Preflight probe reports `unavailable` (no usable `asm deps` and no local checkout), the acquire fails, or `cyberlab doctor` reports no Docker, say so in the report (Uncertainty: `cyberlab unavailable: <reason>`) and degrade, never skip silently. A variant that an external trace from Step 2 covers is tested on that trace in the main run, as before. For the other variants:
 
 - Field-level rules: write an offline crafted pcap (below), provenance `crafted`.
 - Window, rate, order or framing rules: the same crafted pcap only proves the fields; detection timing is UNTESTED and the status is at most PARTIAL.

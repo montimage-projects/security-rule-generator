@@ -16,7 +16,7 @@ State this dependency in the request: cyberlab picks lab or crafted from it. A r
 
 ## Request a mission
 
-Acquire cyberlab first (SKILL.md, Dependency Preflight), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
+Acquire cyberlab first (SKILL.md, Dependency Preflight — an `asm deps` lease, or a local checkout via `CYBERLAB_DIR`/sibling `cyberlab/` when `asm deps` is unavailable), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
 
 - **Lab directory:** `labs/<sid>.<short_name>/` in the rules repo (unique per rule, so labs never collide). cyberlab runs on the host; it needs only Docker.
 - **One mission per server:** `attack.pcap` and `benign.pcap` against one server. Variants one generator can emit are extra traces in the same mission (cyberlab's *variant set* shape). A variant that needs another server gets its own mission in `labs/<sid>.<short_name>-<tag>/` (`<tag>`: letters, digits, `_`, `-`), registered with `register_test.sh --variant <tag>` (`integration-and-pr.md` part 1), which stores its traces as `tests/<sid>.<short_name>/<tag>-attack.pcap` / `<tag>-benign.pcap` so they never overwrite the main ones.

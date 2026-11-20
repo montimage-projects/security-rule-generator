@@ -48,7 +48,7 @@ Use `-s project` to install into the current project's `.claude/skills/` instead
 
 ### Dependencies
 
-- **cyberlab** gives every skill its lab traffic: `npx skills add montimage-projects/cyberlab --skill cyberlab` or `asm install github:montimage-projects/cyberlab --path skills/cyberlab`.
+- **cyberlab** gives every skill its lab traffic: `npx skills add montimage-projects/cyberlab --skill cyberlab` or `asm install github:montimage-projects/cyberlab --path skills/cyberlab`. At run time the skills lease it with `asm deps` when the subcommand exists (asm 2.7.0 does not have it); otherwise they use a local checkout — `CYBERLAB_DIR` first, then a `cyberlab/` directory next to the pinned repository.
 - **The converters reuse the generators' scripts.** `suricata-to-mmt-rule` needs `mmt-rule-generator`; `snort-to-mmt-rule` needs `mmt-rule-generator` and `snort-rule-generator`. They look for them next to themselves, then in `~/.agents/skills/`, then fetch them for the run with `asm deps acquire` if asm is installed. The simplest setup is to install all five skills together.
 - **Docker.** MMT, Snort and Suricata only run inside Linux containers that the skills build and pin.
 

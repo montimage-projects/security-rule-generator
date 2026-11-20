@@ -62,7 +62,8 @@ Run it inside a rules repo: a git repo with a `.suricata-rule-generator` marker 
 | `scripts/test_rule.sh` | rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR` |
 | `scripts/register_test.sh` | copy cyberlab traces into `tests/<sid>.<name>/` (`--variant <tag>` for another server's lab) and write `expect.json` atomically |
 | `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after); an unreadable `expect.json` fails |
-| `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule, register/regression catch regressions in a scratch repo, and no script hangs on a missing option value (`--lab <ftp-bruteforce lab>`) |
+| `scripts/cyberlab_deps.sh` | cyberlab reachability: `probe`/`acquire`/`release` via `asm deps`, or a local checkout (`CYBERLAB_DIR`, then a sibling `cyberlab/`) when `asm deps` is unavailable |
+| `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule, register/regression catch regressions in a scratch repo, and no script hangs on a missing option value (`--lab <ftp-bruteforce lab>` for the lab cases) |
 | `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
 | `references/` | Suricata 7 rule syntax & patterns, feasibility, research/evidence, existing rules and external traces (search and comparison), the cyberlab request and provenance, integration/PR, report template |
 
@@ -70,7 +71,7 @@ Run it inside a rules repo: a git repo with a `.suricata-rule-generator` marker 
 
 | Skill | Used for | Without it |
 |---|---|---|
-| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | every attack/benign test trace (acquired with `asm deps acquire` at first use, released at the end) | no-lab mode: lint + runtime only, detection UNTESTED, status at most PARTIAL |
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | every attack/benign test trace (leased with `asm deps acquire` when `asm deps` exists — asm 2.7.0 does not have it — else used from a local checkout, `CYBERLAB_DIR` then a sibling `cyberlab/`; an asm lease is released at the end) | no-lab mode: lint + runtime only, detection UNTESTED, status at most PARTIAL |
 
 ## Output
 

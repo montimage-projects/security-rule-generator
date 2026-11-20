@@ -4,7 +4,8 @@
 # in a scratch rules repo, and that every script stops on a missing option value. Run it after
 # editing any script of this skill.
 #
-# Usage: selftest.sh --lab DIR [--keep]
+# Usage: selftest.sh [--lab DIR] [--keep]
+#   Without --lab, only the lab-free cases run (deps-* below). With --lab, all cases run;
 #   DIR is a cyberlab FTP brute-force mission (template ftp-bruteforce) holding out/attack.pcap,
 #   out/benign.pcap, their out/<trace>.provenance.json and out/verify.json (both traces passed cyberlab's
 #   verify, the benign checks include the "230" login): attack.pcap has >= 6 server "530 " replies,
@@ -43,6 +44,11 @@
 #   reregister-preexisting  register_test.sh again with that rule  -> FAIL pre-existing
 #   regression-unreadable   expect.json with merge markers         -> FAIL (differs: unreadable:expect.json)
 #   regression-empty        empty expect.json                      -> FAIL (differs: unreadable:expect.json)
+# Lab-free cases (run with or without --lab):
+#   deps-*          cyberlab_deps.sh probe/acquire/release with stub asm 2.7.0
+#                   (no `deps` subcommand — the issue-37 environment), stub asm
+#                   with `deps`, and fixture local checkouts ($CYBERLAB_DIR and
+#                   a sibling cyberlab/ of --repo)
 # Missing option value (each run under a 20 s watchdog, so a parser loop cannot hang the selftest):
 #   novalue-<script>        a value-taking flag given last         -> exit 1, "needs a value"
 #   hardening       only suricata.sh starts containers, with every hardening flag and :ro inputs
@@ -60,15 +66,109 @@ while [ $# -gt 0 ]; do
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
   esac
 done
-[ -n "$LAB" ] || die "missing --lab <cyberlab FTP brute-force mission dir>, e.g. --lab <rules repo>/labs/1000001.ftp_bruteforce"
-for f in out/attack.pcap out/benign.pcap out/attack.provenance.json out/benign.provenance.json out/verify.json; do
-  [ -f "$LAB/$f" ] || die "$LAB/$f not found. Run the cyberlab mission first (references/lab-traffic.md)."
-done
 command -v python3 >/dev/null 2>&1 || die "python3 not found on the host (needed for provenance JSON)."
 
 T="$(mktemp -d "${TMPDIR:-/tmp}/suricata-selftest.XXXXXX")" || die "cannot create a temp dir"
+T="$(cd "$T" && pwd)"   # canonicalize ($TMPDIR may end in /; case regexes compare paths)
 trap '[ "$KEEP" = 1 ] && echo "work dir kept: $T" || rm -rf "$T"' EXIT
-mkdir -p "$T/lab" "$T/x" "$T/r"
+mkdir -p "$T/x" "$T/r"
+
+FAILS=0; LIMIT=0
+# guard SECS CMD...: run CMD; with SECS > 0, kill it after SECS seconds (exit 143). bash 3.2-safe,
+# no coreutils timeout needed.
+guard() {
+  local secs="$1" pid w rc; shift
+  [ "$secs" -gt 0 ] || { "$@"; return; }
+  "$@" & pid=$!
+  ( sleep "$secs"; kill -TERM "$pid" ) >/dev/null 2>&1 & w=$!
+  wait "$pid"; rc=$?
+  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return "$rc"
+}
+# run_case NAME EXPECTED_EXIT REGEX... -- CMD ARGS...   (output in $T/NAME.out; $LIMIT = watchdog secs)
+run_case() {
+  local name="$1" want="$2" res=() rc re miss=""; shift 2
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do res+=("$1"); shift; done
+  shift
+  guard "$LIMIT" "$@" > "$T/$name.out" 2>&1; rc=$?
+  for re in ${res[@]+"${res[@]}"}; do grep -qE -- "$re" "$T/$name.out" || miss="$miss [$re]"; done
+  if [ "$rc" = "$want" ] && [ -z "$miss" ]; then
+    printf 'PASS case %-15s exit %s; %s\n' "$name" "$rc" "$(grep -E -- "${res[0]}" "$T/$name.out" | head -1)"
+  else
+    printf 'FAIL case %-15s exit %s (want %s); missing line(s):%s\n' "$name" "$rc" "$want" "${miss:- none}"
+    sed 's/^/     | /' "$T/$name.out" | tail -15
+    FAILS=$((FAILS + 1))
+  fi
+}
+# case_run NAME EXPECTED_EXIT REGEX... -- test_rule.sh ARGS...
+case_run() {
+  local pre=()
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do pre+=("$1"); shift; done
+  shift
+  run_case "${pre[@]}" -- "$S/test_rule.sh" "$@"
+}
+report_result() {
+  if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; return 0; fi
+  echo "RESULT FAIL ($FAILS case(s))"; return 2
+}
+
+# --- cyberlab_deps.sh: capability probe + local-checkout fallback (lab-free) --------------------
+# Stubs: asm 2.7.0 (no `deps` subcommand — the issue-37 environment) and asm with
+# `deps`; a CYBERLAB_DIR checkout and a sibling cyberlab/ next to --repo.
+D="$S/cyberlab_deps.sh"
+{ mkdir -p "$T/asmold" "$T/asmnew" "$T/clroot/skills/cyberlab/scripts" \
+    "$T/leased/skills/cyberlab/scripts" "$T/nosib/repo" "$T/base/repo" \
+    "$T/base/cyberlab/skills/cyberlab/scripts" \
+  && : > "$T/clroot/skills/cyberlab/scripts/cyberlab" \
+  && : > "$T/leased/skills/cyberlab/scripts/cyberlab" \
+  && : > "$T/leased/skills/cyberlab/SKILL.md" \
+  && : > "$T/base/cyberlab/skills/cyberlab/scripts/cyberlab" \
+  && chmod +x "$T/clroot/skills/cyberlab/scripts/cyberlab" \
+    "$T/leased/skills/cyberlab/scripts/cyberlab" \
+    "$T/base/cyberlab/skills/cyberlab/scripts/cyberlab"; } || die "cannot create the cyberlab fixtures in $T"
+cat > "$T/asmold/asm" <<'EOF'
+#!/bin/sh
+if [ "$1" = deps ]; then echo 'Error: Unknown command: "deps"' >&2; exit 2; fi
+if [ "$1" = --version ]; then echo "asm v2.7.0 (stub)"; exit 0; fi
+echo "usage: asm <command>" >&2; exit 1
+EOF
+cat > "$T/asmnew/asm" <<EOF
+#!/bin/sh
+if [ "\$1" = deps ] && [ "\$2" = --help ]; then echo "Usage: asm deps <subcommand>"; exit 0; fi
+if [ "\$1" = deps ] && [ "\$2" = acquire ]; then printf '{"skillMdPath":"%s/leased/skills/cyberlab/SKILL.md"}\n' "$T"; exit 0; fi
+if [ "\$1" = deps ] && [ "\$2" = release ]; then echo "release called"; echo '{}'; exit 0; fi
+if [ "\$1" = --version ]; then echo "asm v2.25.0 (stub)"; exit 0; fi
+echo "usage: asm <command>" >&2; exit 1
+EOF
+chmod +x "$T/asmold/asm" "$T/asmnew/asm"
+OLDENV=(env -u CYBERLAB_DIR "PATH=$T/asmold:$PATH")
+NEWENV=(env -u CYBERLAB_DIR "PATH=$T/asmnew:$PATH")
+NOASM=(env -u CYBERLAB_DIR "PATH=/usr/bin:/bin")
+run_case deps-probe-asm 0 '^asm deps$' -- "${NEWENV[@]}" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-env 0 "local checkout: $T/clroot/skills/cyberlab/scripts\$" -- env "CYBERLAB_DIR=$T/clroot" "PATH=$T/asmold:$PATH" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-sibling 0 "local checkout: $T/base/cyberlab/skills/cyberlab/scripts\$" -- "${OLDENV[@]}" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-noasm 0 "local checkout: $T/base/cyberlab/skills/cyberlab/scripts\$" -- "${NOASM[@]}" "$D" probe --repo "$T/base/repo"
+run_case deps-probe-none 2 'unavailable: asm 2\.7\.0 has no deps subcommand' -- "${OLDENV[@]}" "$D" probe --repo "$T/nosib/repo"
+run_case deps-acq-asm 0 "^CL='$T/leased/skills/cyberlab/scripts'\$" "^SOURCE='asm lease selftest'\$" -- "${NEWENV[@]}" "$D" acquire --session selftest --session-file "$T/sf1" --repo "$T/base/repo"
+run_case deps-acq-env 0 "^CL='$T/clroot/skills/cyberlab/scripts'\$" "SOURCE='local checkout $T/clroot/skills/cyberlab/scripts'\$" -- env "CYBERLAB_DIR=$T/clroot" "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf2" --repo "$T/base/repo"
+run_case deps-acq-sibling 0 "^CL='$T/base/cyberlab/skills/cyberlab/scripts'\$" -- "${OLDENV[@]}" "$D" acquire --session selftest --session-file "$T/sf3" --repo "$T/base/repo"
+run_case deps-acq-badenv 0 "^CL='$T/base/cyberlab/skills/cyberlab/scripts'\$" -- env "CYBERLAB_DIR=$T/no-such-dir" "PATH=$T/asmold:$PATH" "$D" acquire --session selftest --session-file "$T/sf4" --repo "$T/base/repo"
+run_case deps-acq-none 2 "REASON='asm 2\.7\.0 has no deps subcommand" -- "${OLDENV[@]}" "$D" acquire --session selftest --session-file "$T/sf5" --repo "$T/nosib/repo"
+run_case deps-release 0 'release called' -- "${NEWENV[@]}" "$D" release --session-file "$T/sf1"
+run_case deps-release-noop 0 '^silent$' -- env "PATH=$T/asmnew:$PATH" bash -c 'o="$("$1" release --session-file "$2" 2>&1)"; [ -z "$o" ] && echo silent' _ "$D" "$T/no-such-file"
+run_case deps-release-old 0 'not released — asm 2\.7\.0 has no deps subcommand' -- "${OLDENV[@]}" "$D" release --session-file "$T/sf1"
+run_case deps-nomode 1 'a mode is required' -- "$D"
+run_case deps-nosession 1 'needs --session' -- "$D" acquire
+run_case deps-copies 0 '^identical$' -- bash -c 'n=0; for s in "$(dirname "$1")"/../../*/scripts/cyberlab_deps.sh; do [ "$s" -ef "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; n=$((n+1)); done; [ "$n" -gt 0 ] || { echo "no sibling copies"; exit 1; }; echo identical' _ "$D"
+
+# the cases below need a lab; without --lab the lab-free cases above stand alone
+if [ -z "$LAB" ]; then
+  report_result; exit $?
+fi
+for f in out/attack.pcap out/benign.pcap out/attack.provenance.json out/benign.provenance.json out/verify.json; do
+  [ -f "$LAB/$f" ] || die "$LAB/$f not found. Run the cyberlab mission first (references/lab-traffic.md), e.g. --lab <rules repo>/labs/1000001.ftp_bruteforce"
+done
+mkdir -p "$T/lab"
 cp "$LAB/out/attack.pcap" "$LAB/out/benign.pcap" "$LAB/out/attack.provenance.json" "$LAB/out/benign.provenance.json" "$LAB/out/verify.json" "$T/lab/"
 A="$T/lab/attack.pcap"; B="$T/lab/benign.pcap"
 
@@ -130,40 +230,6 @@ alert tcp any 21 -> any any (msg:"selftest target never"; flow:to_client,establi
 alert tcp any 21 -> any any (msg:"selftest other sid fires"; flow:to_client,established; content:"530 "; depth:4; sid:10000011; rev:1;)
 EOF
 
-FAILS=0; LIMIT=0
-# guard SECS CMD...: run CMD; with SECS > 0, kill it after SECS seconds (exit 143). bash 3.2-safe,
-# no coreutils timeout needed.
-guard() {
-  local secs="$1" pid w rc; shift
-  [ "$secs" -gt 0 ] || { "$@"; return; }
-  "$@" & pid=$!
-  ( sleep "$secs"; kill -TERM "$pid" ) >/dev/null 2>&1 & w=$!
-  wait "$pid"; rc=$?
-  kill "$w" 2>/dev/null; wait "$w" 2>/dev/null
-  return "$rc"
-}
-# run_case NAME EXPECTED_EXIT REGEX... -- CMD ARGS...   (output in $T/NAME.out; $LIMIT = watchdog secs)
-run_case() {
-  local name="$1" want="$2" res=() rc re miss=""; shift 2
-  while [ $# -gt 0 ] && [ "$1" != "--" ]; do res+=("$1"); shift; done
-  shift
-  guard "$LIMIT" "$@" > "$T/$name.out" 2>&1; rc=$?
-  for re in ${res[@]+"${res[@]}"}; do grep -qE -- "$re" "$T/$name.out" || miss="$miss [$re]"; done
-  if [ "$rc" = "$want" ] && [ -z "$miss" ]; then
-    printf 'PASS case %-15s exit %s; %s\n' "$name" "$rc" "$(grep -E -- "${res[0]}" "$T/$name.out" | head -1)"
-  else
-    printf 'FAIL case %-15s exit %s (want %s); missing line(s):%s\n' "$name" "$rc" "$want" "${miss:- none}"
-    sed 's/^/     | /' "$T/$name.out" | tail -15
-    FAILS=$((FAILS + 1))
-  fi
-}
-# case_run NAME EXPECTED_EXIT REGEX... -- test_rule.sh ARGS...
-case_run() {
-  local pre=()
-  while [ $# -gt 0 ] && [ "$1" != "--" ]; do pre+=("$1"); shift; done
-  shift
-  run_case "${pre[@]}" -- "$S/test_rule.sh" "$@"
-}
 LABARGS=(--attack "$A" --benign "$B")
 case_run good 0 '^PASS attack +attack\.pcap: [1-9][0-9]* alert' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 "${LABARGS[@]}"
 case_run flowbits-pair 0 '^PASS attack +attack\.pcap: [1-9]' '^PASS lint +2 rule\(s\) loaded, 0 failed' '^RESULT PASS$' -- --rule "$T/r/pair.rules" --sid 1000001 "${LABARGS[@]}"
@@ -236,5 +302,4 @@ rw="$(grep -oE -- '-v "[^"]*"' "$S/suricata.sh" | grep -vE ':ro"$' | grep -vE ':
 if [ -z "$H" ]; then echo "PASS case hardening       one container entry point in suricata.sh with every flag; inputs :ro"
 else echo "FAIL case hardening      $H"; FAILS=$((FAILS + 1)); fi
 
-if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi
-echo "RESULT FAIL ($FAILS case(s))"; exit 2
+report_result; exit $?

@@ -64,6 +64,7 @@ graph TD
 | `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
 | `scripts/next_rule_id.sh` | next free `property_id` (scans `rules/` and `check/`; `--series N` for the 230+ example series) |
 | `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` (warns on uncompiled rules; `--regen` refreshes a stale expect) |
+| `scripts/cyberlab_deps.sh` | cyberlab reachability: `probe`/`acquire`/`release` via `asm deps`, or a local checkout (`CYBERLAB_DIR`, then a sibling `cyberlab/`) when `asm deps` is unavailable |
 | `scripts/selftest.sh` | self-test of the scripts' guards — run after editing any script of this skill |
 | `references/` | rule syntax & patterns, research sources, existing rules and external traces (search and comparison), the cyberlab request and provenance mapping, DPI gap process, integration/PR, report template |
 | `assets/dpi-request-template.md` | mmt-dpi feature request template |
@@ -72,7 +73,7 @@ graph TD
 
 | Skill | Used for | Without it |
 |---|---|---|
-| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures for every variant (acquired with `asm deps acquire` at first use, released at the end) | a variant an external trace covers is tested on that trace; any other variant gets a crafted pcap, labelled `crafted`, which for a window, rate, order or framing rule proves only the fields (detection timing UNTESTED, status at most PARTIAL) |
+| [cyberlab](https://github.com/montimage-projects/cyberlab) (`github:montimage-projects/cyberlab:skills/cyberlab`) | attack/benign lab captures for every variant (leased with `asm deps acquire` when `asm deps` exists — asm 2.7.0 does not have it — else used from a local checkout, `CYBERLAB_DIR` then a sibling `cyberlab/`; an asm lease is released at the end) | a variant an external trace covers is tested on that trace; any other variant gets a crafted pcap, labelled `crafted`, which for a window, rate, order or framing rule proves only the fields (detection timing UNTESTED, status at most PARTIAL) |
 
 ## Output
 
