@@ -1,0 +1,2 @@
+engine=suricata	name=udp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/udp_dos.pcap
+rc=0	analyzed=1909835	seconds=13

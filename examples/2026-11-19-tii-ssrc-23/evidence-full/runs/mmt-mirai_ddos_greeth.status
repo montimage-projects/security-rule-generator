@@ -1,0 +1,2 @@
+engine=mmt	name=mirai_ddos_greeth	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_greeth.pcap
+rc=0	analyzed=?	seconds=0

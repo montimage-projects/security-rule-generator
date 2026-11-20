@@ -1,0 +1,2 @@
+engine=suricata	name=bruteforce_http	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_http.pcap
+rc=0	analyzed=859051	seconds=3

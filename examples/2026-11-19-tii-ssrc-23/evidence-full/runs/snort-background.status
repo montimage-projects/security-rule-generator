@@ -1,0 +1,2 @@
+engine=snort	name=background	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/background/background.pcap
+rc=0	analyzed=317	seconds=0

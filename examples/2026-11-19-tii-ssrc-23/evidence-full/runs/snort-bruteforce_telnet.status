@@ -1,0 +1,2 @@
+engine=snort	name=bruteforce_telnet	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_telnet.pcap
+rc=0	analyzed=197977	seconds=3

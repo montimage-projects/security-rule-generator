@@ -1,0 +1,2 @@
+engine=mmt	name=syn_tcp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/syn_tcp_dos.pcap
+rc=0	analyzed=?	seconds=33

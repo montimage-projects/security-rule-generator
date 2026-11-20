@@ -4,6 +4,10 @@ Comparative evaluation of hand-written detection rules for **mmt-security**, **S
 and **Suricata 7** against the TII-SSRC-23 dataset (Herzalla, Lunardi, Andreoni Lopez —
 arXiv:2310.10661), and a comparison against the paper's machine-learning baselines.
 
+> **Note (full-pcap follow-up):** this report evaluates 300k-packet *slices* of each
+> capture. `report-full.md` replays all 32 pcaps in full (~26 GB, ~43.6M packets) with
+> the same rules and an improved scorer; its numbers supersede these where they differ.
+
 ## 1. Environment and method
 
 | Component | Version / build |

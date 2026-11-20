@@ -1,0 +1,2 @@
+engine=snort	name=mirai_scan_bruteforce	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_scan_bruteforce.pcap
+rc=0	analyzed=157594	seconds=8

@@ -1,0 +1,2 @@
+engine=mmt	name=icmp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/icmp_dos.pcap
+rc=0	analyzed=?	seconds=9
