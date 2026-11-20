@@ -1,6 +1,6 @@
 import * as React from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { FOOTER, GITHUB, NAV, type PageId } from "@/lib/site";
+import { Mail, Menu, X } from "lucide-react";
+import { CONTACT, FOOTER, NAV, type PageId } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function Wordmark() {
@@ -38,8 +38,8 @@ export function Layout({ page, children }: { page: PageId; children: React.React
                 {n.label}
               </a>
             ))}
-            <a href={GITHUB} className="ml-2 inline-flex items-center gap-1 rounded-md border border-line-strong px-3 py-1.5 text-sm text-ink transition-colors hover:border-signal">
-              GitHub <ArrowUpRight className="size-3.5" />
+            <a href={CONTACT} className="ml-2 inline-flex items-center gap-1 rounded-md border border-line-strong px-3 py-1.5 text-sm text-ink transition-colors hover:border-signal">
+              Contact <Mail className="size-3.5" />
             </a>
           </nav>
           <button
@@ -55,7 +55,7 @@ export function Layout({ page, children }: { page: PageId; children: React.React
         </div>
         {open && (
           <nav id="mobile-nav" aria-label="Main" className="border-t border-line px-4 pb-4 pt-2 md:hidden">
-            {[...NAV, { id: "gh", label: "GitHub", href: GITHUB }].map((n) => (
+            {[...NAV, { id: "contact", label: "Contact", href: CONTACT }].map((n) => (
               <a key={n.id} href={n.href} aria-current={page === n.id ? "page" : undefined} className={cn("block rounded-md px-2 py-3 text-[15px] text-muted hover:text-ink", page === n.id && "text-ink")}>
                 {n.label}
               </a>
@@ -80,8 +80,8 @@ export function Layout({ page, children }: { page: PageId; children: React.React
                 {f.label}
               </a>
             ))}
-            <a href={GITHUB} className="text-muted transition-colors hover:text-ink">
-              GitHub
+            <a href={CONTACT} className="text-muted transition-colors hover:text-ink">
+              Contact
             </a>
           </nav>
         </div>

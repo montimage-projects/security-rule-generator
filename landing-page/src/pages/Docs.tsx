@@ -1,28 +1,19 @@
 import { Layout } from "@/components/Layout";
 import { CodeBlock } from "@/components/CodeBlock";
 import { DocPage, DocSection, Toc } from "@/components/Prose";
-import { Gap, Rich } from "@/components/Rich";
-import { tree } from "@/lib/site";
+import { Rich } from "@/components/Rich";
+import { skillsRequestHref } from "@/lib/site";
 
-// Every command below is copied verbatim from README.md → Install, or from the
-// Usage block of skills/<name>/docs/README.md.
-const NPX = `# Pick skills and agents interactively (installs into the current project)
-npx skills add luongnv89/security-rule-generator
+// The skills repository is private: the bundle is sent on request (see Install).
+// cyberlab stays public — its commands install it from montimage-projects/cyberlab.
+const UNPACK = `# Unpack the bundle where your agent loads skills, so each skill sits at
+# $SKILLS/<skill-name> — globally under ~/.agents/skills …
+mkdir -p ~/.agents/skills
+tar -xzf secrulgen-skills.tar.gz -C ~/.agents/skills
+export SKILLS=~/.agents/skills
 
-# List the skills in the repo without installing
-npx skills add luongnv89/security-rule-generator --list
-
-# One skill, for Claude Code, available in every project (-g)
-npx skills add luongnv89/security-rule-generator --skill mmt-rule-generator -a claude-code -g
-
-# All five skills, for Claude Code, available in every project
-npx skills add luongnv89/security-rule-generator --skill '*' -a claude-code -g -y`;
-
-const ASM = `# All five skills, for Claude Code, available in every project
-asm install github:luongnv89/security-rule-generator --all -p claude -s global -y
-
-# One skill
-asm install github:luongnv89/security-rule-generator --path skills/mmt-rule-generator -p claude -s global`;
+# … or into the current project only:
+# mkdir -p .claude/skills && tar -xzf secrulgen-skills.tar.gz -C .claude/skills`;
 
 const COMMANDS = [
   { name: "mmt-rule-generator", usage: "/mmt-rule-generator <attack description | CVE-id | ATT&CK id | URL>", where: "an mmt-security checkout" },
@@ -44,32 +35,33 @@ const TOC = [
 export default function Docs() {
   return (
     <Layout page="docs">
-      <DocPage title="Getting started" lead="Install the five skills, add cyberlab for lab traffic, and run your first rule." aside={<Toc items={TOC} />}>
+      <DocPage title="Getting started" lead="Request the five skills, add cyberlab for lab traffic, and run your first rule." aside={<Toc items={TOC} />}>
         <DocSection id="requirements" title="Requirements">
           <ul className="list-disc space-y-2 pl-5 marker:text-subtle">
-            <li><Rich text="Node.js 22.20 or later for `npx skills`, or [asm (agent-skill-manager)](https://github.com/luongnv89/asm)." /></li>
+            <li><Rich text="The skills bundle — it is shared on request, see [Install](#install). No installer is needed: each skill is a folder with a `SKILL.md`, its scripts and its docs." /></li>
             <li>Docker. MMT, Snort and Suricata only run inside Linux containers that the skills build and pin.</li>
-            <li>An agent such as Claude Code.</li>
+            <li>An agent such as Claude Code, that loads skills from `~/.agents/skills/` or a project's `.claude/skills/`.</li>
+            <li>Optional, for cyberlab: Node.js 22.20 or later for `npx skills`, or [asm (agent-skill-manager)](https://github.com/luongnv89/asm).</li>
           </ul>
         </DocSection>
 
         <DocSection id="install" title="Install">
-          <p><Rich text="You can install the skills with either [`npx skills`](https://www.npmjs.com/package/skills) or `asm`. Both find every skill under `skills/`." /></p>
-          <h3 className="pt-2 font-display text-lg font-semibold text-ink">With npx</h3>
-          <CodeBlock code={NPX} title="npx skills" label="Install the skills with npx skills" />
-          <h3 className="pt-2 font-display text-lg font-semibold text-ink">With asm</h3>
-          <CodeBlock code={ASM} title="asm" label="Install the skills with asm" />
-          <h3 className="pt-2 font-display text-lg font-semibold text-ink">cyberlab, for lab traffic</h3>
-          <p><Rich text="cyberlab gives every skill its lab traffic. At run time the skills lease it with `asm deps` when the subcommand exists (asm 2.7.0 does not have it); otherwise they use a local checkout — `CYBERLAB_DIR` first, then a `cyberlab/` directory next to the pinned repository." /></p>
+          <h3 className="pt-2 font-display text-lg font-semibold text-ink">The five skills, on request</h3>
+          <p>
+            <Rich text={`The skills repository is private, so there is no public install command: [request the skills bundle](${skillsRequestHref()}) and we send you the five skill folders (mmt-rule-generator, snort-rule-generator, suricata-rule-generator, suricata-to-mmt-rule, snort-to-mmt-rule). Then unpack it where your agent loads skills:`} />
+          </p>
+          <CodeBlock code={UNPACK} title="unpack the bundle" label="Unpack the skills bundle" />
+          <h3 className="pt-2 font-display text-lg font-semibold text-ink">cyberlab, for lab traffic (public)</h3>
+          <p><Rich text="cyberlab gives every skill its lab traffic, and it is public: install it with either [`npx skills`](https://www.npmjs.com/package/skills) or `asm`. At run time the skills lease it with `asm deps` when the subcommand exists (asm 2.7.0 does not have it); otherwise they use a local checkout — `CYBERLAB_DIR` first, then a `cyberlab/` directory next to the pinned repository." /></p>
           <CodeBlock code="npx skills add montimage-projects/cyberlab --skill cyberlab" title="npx skills" label="Install cyberlab with npx skills" />
           <CodeBlock code="asm install github:montimage-projects/cyberlab --path skills/cyberlab" title="asm" label="Install cyberlab with asm" />
         </DocSection>
 
         <DocSection id="configure" title="Configure">
           <ul className="list-disc space-y-2 pl-5 marker:text-subtle">
-            <li><Rich text="Use `-s project` to install into the current project's `.claude/skills/` instead, and `-p all` to install for every supported agent." /></li>
+            <li><Rich text="Unpack into `~/.agents/skills/` to make the skills available in every project, or into a project's `.claude/skills/` for that project only." /></li>
             <li>
-              <Rich text="**The converters reuse the generators' scripts.** `suricata-to-mmt-rule` needs `mmt-rule-generator`; `snort-to-mmt-rule` needs `mmt-rule-generator` and `snort-rule-generator`. They look for them next to themselves, then in `~/.agents/skills/`, then fetch them for the run with `asm deps acquire` if asm is installed. The simplest setup is to install all five skills together." />
+              <Rich text="**The converters reuse the generators' scripts.** `suricata-to-mmt-rule` needs `mmt-rule-generator`; `snort-to-mmt-rule` needs `mmt-rule-generator` and `snort-rule-generator`. They look for them next to themselves, then in `~/.agents/skills/`. The simplest setup is to unpack all five skills together." />
             </li>
           </ul>
         </DocSection>
@@ -87,10 +79,8 @@ export default function Docs() {
             {COMMANDS.map((c) => (
               <div key={c.name}>
                 <p className="mb-2 text-sm">
-                  <a href={tree(`skills/${c.name}/docs/README.md`).replace("/tree/", "/blob/")} className="font-mono text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-                    {c.name}
-                  </a>{" "}
-                  <span className="text-subtle">— run inside <Rich text={c.where} /></span>
+                  <span className="font-mono text-ink">{c.name}</span>{" "}
+                  <span className="text-subtle">— run inside <Rich text={c.where} />; <span className="font-mono">{c.name}/docs/README.md</span> in the bundle covers inputs, outputs and options</span>
                 </p>
                 <CodeBlock code={c.usage} title="usage" label={`usage: ${c.name}`} />
               </div>
@@ -99,7 +89,7 @@ export default function Docs() {
         </DocSection>
 
         <DocSection id="uninstall" title="Uninstall">
-          <p><Gap>[proof needed — uninstall command for npx skills and asm]</Gap></p>
+          <p><Rich text="Delete the skill folders you unpacked — under `~/.agents/skills/` or the project's `.claude/skills/`. A skill is only a folder; nothing else is written on your machine." /></p>
         </DocSection>
       </DocPage>
     </Layout>

@@ -10,7 +10,7 @@ export function Gap({ children }: { children: React.ReactNode }) {
   );
 }
 
-const TOKEN = /(\[proof needed[^\]]*\])|`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+const TOKEN = /(\[proof needed[^\]]*\])|`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\(((?:https?:\/\/|mailto:|#)[^)\s]+)\)/g;
 
 /** Inline formatter for copy and report text: `code`, **bold**, [links](url) and gap markers. */
 export function Rich({ text, className }: { text: string; className?: string }) {
