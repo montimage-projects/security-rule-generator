@@ -58,7 +58,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 libxml2
 docker build -t mmt-rulegen-dev:local - < Dockerfile.mmt && export MMT_IMAGE=mmt-rulegen-dev:local
 ```
 
-Build the mmt-security tools in the clone inside that image (`$MRG/SKILL.md` Step 0). The script mounts the checkout read-only and runs `test_rule.sh` with `--network none`.
+`mmt-rulegen-dev:local` is the image tag the run expects to work. The scripts run the checkout's **own** `compile_rule`, `mmt_sec_standalone` and `rule_info`, never the image's — so a stale committed or prebuilt binary in the checkout shadows the image's tools and can crash on every pcap (ABI-mismatched with its `libmmt_core`), looking like a rule bug. Build (or rebuild) the mmt-security tools in the clone inside that image before `verify_conversion.sh` runs (`$MRG/SKILL.md` Step 0): the script mounts the checkout read-only, so the rebuild must already have happened. `test_rule.sh` sanity-checks the engine on a stock pcap first and stops as an environment error when it crashes.
 
 ## Evidence
 

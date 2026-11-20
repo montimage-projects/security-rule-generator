@@ -6,21 +6,24 @@ Read parts 1–2 in Step 7 and part 3 in Step 9. Integration starts only after S
 
 `make _check.<name>` runs `./mmt_sec_standalone -t check/pcap/<name>.pcap` from the repo root with **every** compiled `rules/*.so` and diffs **all** alerts (columns 5+) against `check/expect/<name>.csv` (its `grep -e ""` matches every line). Consequences:
 
-- An expect file holds the alerts of every rule for that pcap, in output order. Never hand-edit or append to it; never copy `/tmp/mmt-security-result.csv` into it (that file lacks columns 1–4).
+- An expect file holds the alerts of every compiled rule for that pcap, in output order. Never hand-edit or append to it; never copy `/tmp/mmt-security-result.csv` into it (that file lacks columns 1–4).
+- Unrelated stock-rule alerts belong in the expect file too: an existing rule that fires on your new pcap (e.g. rule 56's SYN-flood heuristic on a short lab handshake) is expected output, not an error. If its alert is a false positive for that traffic, that is a stock-rule problem to report, not something to hide.
+- An expect written while most `rules/*.so` are missing holds only the compiled rules' alerts and goes stale the moment the rest are built: `add_check.sh` warns in that state — build the rules first (`make sample_rules`), or refresh the stale file later with `add_check.sh --regen`.
 - A new rule that fires on **any** existing check pcap makes that test fail until its alerts are registered or the rule is fixed.
 - The harness writes fixed `/tmp/mmt-security*.csv` files: never run two harness runs at once.
-- Do **not** run `make check` or `make _prepare`: they relink `compile_rule` and the relink can fail (missing `-l:libmmt_core.so`) and delete the binary. Rebuild with `make compile_rule LIBS="-ldl -lpthread -lxml2 -l:libmmt_tcpip.so -l:libmmt_core.so"` if it is missing.
+- Do **not** run `make check` or `make _prepare`: they relink `compile_rule` and the relink can fail (missing `-l:libmmt_core.so`) and delete the binary. Rebuild with `make compile_rule LIBS="-ldl -lpthread -lxml2 -l:libmmt_tcpip.so -l:libmmt_core.so"` if it is missing. `make check` is not a reliable full-suite gate anyway: in a working checkout it stops at the first pre-existing failure (e.g. an uncompilable untracked rule) and never reaches the rest — the per-entry `make _check.<name>` is the gate.
 
 ## 1. Register the rule's evidence pcap
 
-Run `scripts/add_check.sh`. It compiles `rules/<id>.*.xml`, regenerates the expect file from the full output, refuses when other rules' alerts differ from the old file (a pre-existing failure it must not hide), and requires `make _check.<name>` to print `=> OK`.
+Run `scripts/add_check.sh`. It compiles `rules/<id>.*.xml`, warns when most `rules/*.so` are missing (the expect it writes then goes stale), regenerates the expect file from the full output, refuses when other rules' alerts differ from the old file (a pre-existing failure it must not hide — or a stale expect, which `--regen` rewrites), and requires `make _check.<name>` to print `=> OK`.
 
 | Evidence pcap | Command |
 |---|---|
 | already in `check/pcap/` | `$S/add_check.sh --id <id> --pcap check/pcap/<name>.pcap` |
 | lab or downloaded (trimmed, see `research-and-evidence.md`) | `$S/add_check.sh --id <id> --pcap <file> --name <id>.<short_name>` |
+| refresh a stale expect | `$S/add_check.sh --id <id> --pcap check/pcap/<name>.pcap --regen` |
 
-Done when it prints `PASS check/expect/<name>.csv: N line(s) for rule <id> added`. If it prints `FAIL pre-existing`, register a separate copy with `--name <id>.<short_name>` and list the pre-existing failure in the report.
+Done when it prints `PASS check/expect/<name>.csv: N line(s) for rule <id> added`. The line also says what was verified for the other rules: `unchanged (verified against previous expect)`, `regenerated` under `--regen`, or `as compiled` when there was no previous expect — it never claims other rules were checked when they were not. If it prints `FAIL pre-existing`, register a separate copy with `--name <id>.<short_name>` and list the pre-existing failure in the report; if the old expect went stale instead, re-run with `--regen` and report the rule ids it accepted.
 
 ## 2. Regression against the baseline, and classify new failures
 

@@ -16,7 +16,7 @@
 - Proves the rule: `-Werror` compile, generated-C lint, runtime run, ≥1 alert on attack traffic, 0 alerts on benign traffic, no new `check/` regression
 - Gets attack/benign traces for every variant from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill (isolated Docker lab, verified, with provenance) and also tests on evidence pcaps it finds (repo, public sources); without cyberlab, a variant an external pcap covers is tested on it and any other variant gets a crafted pcap labelled `crafted`
 - Looks for existing mmt-security rules and external pcaps covering the attack; runs the closest existing rule on the same generated and external traces, and reports results per trace plus a rule-by-rule comparison (or `None found — searched: …`)
-- Adds the `check/` regression test and opens a PR when everything passes
+- Adds the `check/` regression test and opens a PR when everything passes; verifies the engine itself first so an environment fault is never reported as a rule bug
 
 ## When to Use
 
@@ -57,13 +57,14 @@ graph TD
 
 | Path | Description |
 |---|---|
-| `scripts/test_rule.sh` | isolated compile (`-Werror`) + lint + runtime + attack/benign alert checks |
+| `scripts/test_rule.sh` | engine sanity pass on a stock pcap (stops as an environment error, never a rule bug) + isolated compile (`-Werror`) + lint + runtime + attack/benign alert checks |
 | `scripts/dpi_lookup.py` | look up protocols/attributes in `src/dpi/mmt_dpi.h` |
 | `scripts/probe_attrs.sh` | show which attributes MMT-DPI really extracts from a pcap |
 | `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
 | `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
-| `scripts/next_rule_id.sh` | next free `property_id` |
-| `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` |
+| `scripts/next_rule_id.sh` | next free `property_id` (scans `rules/` and `check/`; `--series N` for the 230+ example series) |
+| `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` (warns on uncompiled rules; `--regen` refreshes a stale expect) |
+| `scripts/selftest.sh` | self-test of the scripts' guards — run after editing any script of this skill |
 | `references/` | rule syntax & patterns, research sources, existing rules and external traces (search and comparison), the cyberlab request and provenance mapping, DPI gap process, integration/PR, report template |
 | `assets/dpi-request-template.md` | mmt-dpi feature request template |
 

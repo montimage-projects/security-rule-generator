@@ -8,7 +8,7 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 
 | Skill | Version | What it does |
 |---|---|---|
-| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.7.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.8.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
 | [`snort-rule-generator`](skills/snort-rule-generator/) | 1.1.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
 | [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.1.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
 | [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.0.0 | Suricata rule → mmt-security XML rule |
