@@ -1,0 +1,3 @@
+# TII-SSRC-23: nmap FIN / Maimon stealth scan (FIN or FIN+ACK to real ports)
+# Evidence: pcap/malicious/information-gathering/information_gathering.pcap
+alert tcp any any -> any any (msg:"TII-SSRC-23 TCP FIN/Maimon scan"; flow:stateless; flags:F,SRAPUCE; detection_filter:track by_src, count 10, seconds 10; sid:1000010; rev:1; classtype:attempted-recon;)

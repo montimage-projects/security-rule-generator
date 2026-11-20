@@ -1,0 +1,5 @@
+# TII-SSRC-23: Mirai GREETH/GREIP DDoS - GRE (proto 47) packet flood
+# Evidence: pcap/malicious/mirai-botnet/mirai_ddos_greeth.pcap, mirai_ddos_greip.pcap
+# NOTE: does not fire -- Snort3 decapsulates GRE before rule eval; ip_proto sees inner proto.
+# Documented engine limitation. Kept for completeness.
+alert ip any any -> any any (msg:"TII-SSRC-23 GRE flood (Mirai GREETH/GREIP)"; ip_proto:47; detection_filter:track by_dst, count 10, seconds 1; classtype:attempted-dos; sid:1000018; rev:1;)

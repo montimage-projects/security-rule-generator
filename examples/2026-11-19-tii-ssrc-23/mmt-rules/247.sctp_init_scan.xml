@@ -1,0 +1,25 @@
+<beginning>
+<!-- Property 247: TII-SSRC-23 nmap SCTP INIT ping scan: SCTP packets (any port), >= 5 in a 10 s window.
+     Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="247" type_property="ATTACK"
+    description="TII-SSRC-23 SCTP INIT scan">
+    <event value="COMPUTE" event_id="1"
+        description="SCTP packet"
+        boolean_expression="(( sctp.dest_port >= 0 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check, 10 s window"
+        boolean_expression="( #em_rate_count_win( meta.utime, 5, 10 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count_win( const void *data, double limit, double secs ){
+	static long last_win = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 5;
+	long win = ( secs > 0 ) ? ( t->tv_sec / (long) secs ) : t->tv_sec;
+	if( win != last_win ){ last_win = win; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

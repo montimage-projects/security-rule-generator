@@ -1,0 +1,25 @@
+<beginning>
+<!-- Property 230: TII-SSRC-23 hping3 TCP flag floods to dst port 0 (ACK/CWR/ECN/FIN/PSH/RST/URG/SYN).
+     Alerts when the rate of TCP packets to dst port 0 reaches 20 per second.
+     Evidence pcap: pcap/malicious/dos/{ack,cwr,ecn,fin,psh,rst,urg}_tcp_dos.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="TII-SSRC-23 TCP packet flood to destination port 0 (rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP packet to dst port 0"
+        boolean_expression="(( tcp.dest_port == 0 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check"
+        boolean_expression="( #em_rate_count( meta.utime, 20 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count( const void *data, double limit ){
+	static long last_sec = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 20;
+	if( t->tv_sec != last_sec ){ last_sec = t->tv_sec; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

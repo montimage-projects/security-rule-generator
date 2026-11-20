@@ -1,0 +1,3 @@
+# TII-SSRC-23: nmap SCTP INIT ping scan (proto 132, INIT chunk type 1)
+# Evidence: pcap/malicious/information-gathering/information_gathering.pcap
+alert ip any any -> any any (msg:"TII-SSRC-23 SCTP INIT scan"; ip_proto:132; detection_filter:track by_src, count 5, seconds 10; sid:1000012; rev:1; classtype:attempted-recon;)

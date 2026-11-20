@@ -1,0 +1,25 @@
+<beginning>
+<!-- Property 233: TII-SSRC-23 TCP SYN flood: packets with only the SYN flag at high rate
+     (hping3 DoS/SYN, Mirai DDoS SYN, also catches nmap SYN scans and bruteforce connection storms).
+     Evidence pcap: pcap/malicious/dos/syn_tcp_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="233" type_property="ATTACK"
+    description="TII-SSRC-23 TCP SYN flood (rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP SYN-only packet"
+        boolean_expression="(( tcp.flags == 2 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check"
+        boolean_expression="( #em_rate_count( meta.utime, 40 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count( const void *data, double limit ){
+	static long last_sec = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 40;
+	if( t->tv_sec != last_sec ){ last_sec = t->tv_sec; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

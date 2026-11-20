@@ -1,0 +1,24 @@
+<beginning>
+<!-- Property 243: TII-SSRC-23 Patator DNS forward/reverse bruteforce: DNS query rate >= 30/s.
+     Evidence pcap: pcap/malicious/bruteforce/bruteforce_dns.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="243" type_property="ATTACK"
+    description="TII-SSRC-23 DNS query flood (rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="DNS query"
+        boolean_expression="(( dns.qr == 0 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check"
+        boolean_expression="( #em_rate_count( meta.utime, 30 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count( const void *data, double limit ){
+	static long last_sec = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 30;
+	if( t->tv_sec != last_sec ){ last_sec = t->tv_sec; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,3 @@
+# TII-SSRC-23: hping3 TCP SYN flood (DoS/SYN) + Mirai DDoS SYN variants
+# Evidence: pcap/malicious/dos/syn_tcp_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap
+alert tcp any any -> any any (msg:"TII-SSRC-23 TCP SYN flood"; flow:stateless; flags:S,FRPUCE; detection_filter:track by_dst, count 40, seconds 1; classtype:attempted-dos; sid:1000001; rev:1;)

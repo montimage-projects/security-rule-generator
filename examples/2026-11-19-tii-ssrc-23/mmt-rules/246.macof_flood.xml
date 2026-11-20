@@ -1,0 +1,26 @@
+<beginning>
+<!-- Property 246: TII-SSRC-23 macof MAC flood: IPv4 packets claiming TCP (proto 6) with IP total
+     length 20, i.e. no TCP header — the macof signature. >= 5 in a 10 s window.
+     Evidence pcap: pcap/malicious/dos/mac_dos.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="246" type_property="ATTACK"
+    description="TII-SSRC-23 macof MAC flood (malformed TCP, IP len 20)">
+    <event value="COMPUTE" event_id="1"
+        description="IPv4 packet, total length 20"
+        boolean_expression="(( ip.tot_len == 20 ) &amp;&amp; ( ip.src != ip.dst ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check, 10 s window"
+        boolean_expression="( #em_rate_count_win( meta.utime, 5, 10 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count_win( const void *data, double limit, double secs ){
+	static long last_win = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 5;
+	long win = ( secs > 0 ) ? ( t->tv_sec / (long) secs ) : t->tv_sec;
+	if( win != last_win ){ last_win = win; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

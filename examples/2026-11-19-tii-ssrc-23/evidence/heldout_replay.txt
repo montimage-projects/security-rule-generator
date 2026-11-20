@@ -1,0 +1,12 @@
+# Held-out replay (packets 300k-600k; bruteforce_telnet 100k-250k) - alert counts
+bruteforce_telnet_heldout  snort=22443  suricata=724    mmt=1122
+fin_tcp_dos_heldout        snort=543529 suricata=487216 mmt=19
+http_dos_heldout           snort=193825 suricata=43555  mmt=6674
+information_gathering_heldout snort=128551 suricata=64830 mmt=744
+syn_tcp_dos_heldout        snort=524625 suricata=469414 mmt=46
+udp_dos_heldout            snort=180517 suricata=64265  mmt=31
+# Spot checks:
+#  - snort 1000008 XMAS: frames 812,824 on alerted tuple carry tcp.flags=0x29 (FIN+PSH+URG)
+#  - mmt 230 port-0: frames 1-2 tcp.dstport==0 flags SYN
+#  - suricata 1000018 GRE: 6887 proto-47 frames, 1070 outer 192.168.1.177->192.168.1.59
+#  - snort 1000006 FP on benign http: 125572 zero-payload pure-ACK frames -> dsize:0 fires

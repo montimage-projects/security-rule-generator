@@ -1,0 +1,3 @@
+# TII-SSRC-23: Patator HTTP bruteforce on phpMyAdmin (POST /phpmyadmin/index.php)
+# Evidence: pcap/malicious/bruteforce/bruteforce_http.pcap
+alert http any any -> any any (msg:"TII-SSRC-23 HTTP bruteforce phpMyAdmin POST"; flow:to_server; http.method; content:"POST"; http.uri; content:"phpmyadmin"; detection_filter:track by_dst, count 10, seconds 10; classtype:attempted-dos; sid:1000016; rev:1;)

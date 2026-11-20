@@ -1,0 +1,6 @@
+# TII-SSRC-23: nmap UDP port scan. Signature: storm of ICMP type 3 code 3
+# (port-unreachable) replies from the scanned host. A UDP "scan" has no
+# flag/payload signature of its own, and naive UDP-rate rules fire on benign
+# RTP/video streams -- the unreachable replies are the reliable indicator.
+# Evidence: pcap/malicious/information-gathering/information_gathering.pcap
+alert icmp any any -> any any (msg:"TII-SSRC-23 UDP port scan (ICMP port-unreachable storm)"; itype:3; icode:3; detection_filter:track by_src, count 10, seconds 10; classtype:attempted-recon; sid:1000020; rev:1;)

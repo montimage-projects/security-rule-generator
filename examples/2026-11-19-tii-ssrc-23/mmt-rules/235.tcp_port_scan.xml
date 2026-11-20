@@ -1,0 +1,37 @@
+<beginning>
+<!-- Property 235: TII-SSRC-23 nmap TCP SYN scan: >= 20 distinct destination ports probed with
+     SYN-only packets within a 10 s window. Event 1 is a one-shot initializer so that exactly
+     one verification instance exists; the fan-out counter keeps real "distinct ports"
+     semantics without accumulating pending instances on uniform floods.
+     Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="3600" property_id="235" type_property="ATTACK"
+    description="TII-SSRC-23 TCP SYN port scan (20 distinct ports in 10s)">
+    <event value="COMPUTE" event_id="1"
+        description="one-shot context"
+        boolean_expression="( #em_once( meta.utime ) )"/>
+   <event value="COMPUTE" event_id="2"
+        description="SYN-only packet to a new destination port"
+        boolean_expression="(( tcp.flags == 2 ) &amp;&amp; (( ip.src != ip.dst ) &amp;&amp; ( #em_scan_fanout( tcp.dest_port, meta.utime, 20, 10 ) ) ))"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_once( const void *data ){
+	static int fired = 0;
+	if( fired ) return false;
+	fired = 1;
+	return true;
+}
+static inline bool em_scan_fanout( double p, const void *time_data, double limit, double secs ){
+	static long win = -1;
+	static unsigned short ports[64];
+	static int n = 0;
+	struct timeval *t = (struct timeval *) time_data;
+	int lim = ( limit > 0 ) ? (int) limit : 20;
+	long w = ( secs > 0 ) ? ( t->tv_sec / (long) secs ) : t->tv_sec;
+	int i;
+	if( w != win ){ win = w; n = 0; }
+	for( i = 0; i < n; i++ ) if( ports[i] == (unsigned short) p ) return false;
+	if( n < 64 ) ports[n++] = (unsigned short) p;
+	return ( n == lim );
+}
+]]></embedded_functions>
+</beginning>

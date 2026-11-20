@@ -1,0 +1,27 @@
+<beginning>
+<!-- Property 249: TII-SSRC-23 nmap UDP port scan. Signature = storm of ICMP type 3 code 3
+     (port-unreachable) replies from the scanned host, >= 20 in a 5 s window.
+     A bare UDP-rate rule would fire on benign RTP/video streams.
+     Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="249" type_property="ATTACK"
+    description="TII-SSRC-23 UDP port scan (ICMP port-unreachable storm)">
+    <event value="COMPUTE" event_id="1"
+        description="ICMP port-unreachable reply"
+        boolean_expression="(( icmp.type == 3 ) &amp;&amp; ( icmp.code == 3 ))"/>
+   <event value="COMPUTE" event_id="2"
+        description="Rate check, 5 s window"
+        boolean_expression="( #em_rate_count_win( meta.utime, 20, 5 ) )"/>
+</property>
+<embedded_functions><![CDATA[
+static inline bool em_rate_count_win( const void *data, double limit, double secs ){
+	static long last_win = -1;
+	static unsigned long counter = 0;
+	struct timeval *t = (struct timeval *) data;
+	unsigned long lim = ( limit > 0 ) ? (unsigned long) limit : 20;
+	long win = ( secs > 0 ) ? ( t->tv_sec / (long) secs ) : t->tv_sec;
+	if( win != last_win ){ last_win = win; counter = 0; }
+	counter++;
+	return ( counter == lim );
+}
+]]></embedded_functions>
+</beginning>

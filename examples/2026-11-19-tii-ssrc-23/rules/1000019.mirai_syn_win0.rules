@@ -1,0 +1,3 @@
+# TII-SSRC-23: Mirai DDoS SYN variant - SYN packets with window size 0 to random ports
+# Evidence: pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap
+alert tcp any any -> any any (msg:"TII-SSRC-23 Mirai SYN flood (window 0)"; flow:stateless; flags:S,FRPUCE; window:0; detection_filter:track by_dst, count 10, seconds 1; classtype:attempted-dos; sid:1000019; rev:1;)
