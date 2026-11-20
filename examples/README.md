@@ -42,3 +42,4 @@ cp check/expect/<id>.<short_name>.csv       <mmt-security>/check/expect/
 | 2026-11-18 | [Snort → mmt-security: community sid 1:42886, HttpBrowser User-Agent](2026-11-18-snort-to-mmt-httpbrowser-ua/) — `snort-to-mmt-rule` | COMPLETE | 230 (work clone id) |
 | 2026-11-19 | [phpAfterShell (CVE-2026-126714): PHP session upload-progress trigger](2026-11-19-phpaftershell/) | COMPLETE | 230 |
 | 2026-11-19 | [TII-SSRC-23: all attack categories, 3 engines, dataset replay](2026-11-19-tii-ssrc-23/) — `mmt-rule-generator` + `snort-rule-generator` + `suricata-rule-generator` | PARTIAL | mmt 230–249, Snort/Suricata sids 1000001–1000021 |
+| 2026-11-20 | [Cisco Expressway CVE-2026-76466 Erlang-RPC RCE](2026-11-20-cisco-expressway-cve-2026-76466/) — `mmt-rule-generator` + `snort-rule-generator` + `suricata-rule-generator` + cyberlab | COMPLETE | mmt 250–253, Snort/Suricata sids 1000001–1000004 |
