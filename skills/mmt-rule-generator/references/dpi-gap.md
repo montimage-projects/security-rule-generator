@@ -41,7 +41,7 @@ The local MMT-DPI source (`../mmt-dpi`, if present) documents how protocols are 
 
 ## Filing the issue
 
-Only when `grep -qx 'Issue: yes' "$WORK/brief.md"` succeeds (the user answered yes in Step 1; never in an unattended run). Show the user the request file path before filing.
+Only when `grep -qx 'Issue: yes' "$WORK/brief.md"` succeeds (the user answered yes in Step 1; never in an unattended run). `Issue: yes` authorizes reaching this point, not the act itself: show the user the request file path, the target repo and the issue title, and get their explicit confirmation immediately before running `gh issue create`. No confirmation → keep the Markdown file and report the issue as NOT FILED.
 
 ```bash
 gh issue create --repo montimage-projects/mmt-dpi \

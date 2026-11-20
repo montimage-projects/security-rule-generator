@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.6.0
+  version: 1.6.3
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -26,7 +26,7 @@ The user ran `/mmt-rule-generator` with an attack to detect. Deliver one **prove
 
 mmt-security checkout as cwd, MMT-DPI in `/opt/mmt/dpi`, `python3`, `xmllint`; optional `gh`, `docker`, `tshark`, `valgrind`.
 
-On macOS, where MMT does not build: clone the mmt-security checkout into `$WORK/mmt-security`, set its `origin` to the upstream URL before the repo sync, and run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`. Mount `$WORK` and this skill, and set `MMT_SEC_REPO`. cyberlab runs on the host, not in that container: it needs only Docker.
+On macOS, where MMT does not build: work in the pinned checkout itself — never a copy or clone — so everything the run produces (`rules/`, `check/`, lab files, built binaries) lands in the test bed the bundle is collected from (Step 8). Run every `$S` script inside a container built `FROM mmt/mmt-security:<tag>`, adding `python3 python3-scapy libxml2-utils libxml2-dev valgrind tshark`; mount the checkout read-write as the repo root, plus `$WORK` and this skill, and set `MMT_SEC_REPO` to the mount point. If the base image has no `/opt/mmt/security/include` (e.g. built FROM an mmt-dpi image), stage `src/lib/*.h` and `src/dpi/*.h` there first: `compile_rule` resolves generated code against that path. cyberlab runs on the host, not in that container: it needs only Docker.
 
 ## Dependency Preflight (mandatory)
 
@@ -67,10 +67,10 @@ Example: `/mmt-rule-generator CVE-2021-44228` runs Steps 0–9 below. Print a St
 ## Step 0 — Preflight
 
 1. Create the work dir: `WORK="${XDG_CACHE_HOME:-$HOME/.cache}/mmt-rule-generator/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$WORK"; echo "$WORK"`.
-2. Pin the repo: `cd "$(git rev-parse --show-toplevel)" && test -f src/main_gen_plugin.c`. If that fails, ask the user for the checkout path; never search the filesystem for another copy. Work only in this repo and `$WORK`.
+2. Record where the skill was invoked, then pin the repo: `INVOKE_DIR="$PWD"; cd "$(git rev-parse --show-toplevel)" && test -f src/main_gen_plugin.c`. If that fails, ask the user for the checkout path; never search the filesystem for another copy. Work only in this repo, `$WORK` and the Step 8 archive destination.
 3. Run the repo sync.
 4. Check `ls compile_rule mmt_sec_standalone rule_info`; if missing, run `make compile_rule standalone rule_info LIBS="-ldl -lpthread -lxml2 -l:libmmt_tcpip.so -l:libmmt_core.so"`. If that fails, stop and report it.
-5. Note the MMT-DPI version (line 1 of `src/dpi/mmt_dpi.h`).
+5. Note the MMT-DPI version under test — from the environment's SDK: `strings /opt/mmt/dpi/lib/libmmt_core.so | grep -m1 -E '^[0-9]+\.[0-9]+\.[0-9]+( \(.*\))?$'` prints the compiled-in version (e.g. `1.7.10 (4ab03c13)`); if the library is absent, `grep -m1 '^#define VERSION ' /opt/mmt/dpi/include/mmt_core.h`. Never `src/dpi/mmt_dpi.h`: that file's stamp only says which DPI generated the committed snapshot and can be much older than the libraries the binaries link. Prefer the library over the header: `VERSION` in `mmt_core.h` sits inside `#ifndef VERSION`, a fallback that lags whenever the build sets `VERSION` at compile time (seen: header `1.7.0.0` vs compiled `1.7.10`).
 6. Run `$S/regression.sh --out "$WORK/regression-baseline.txt"` (lists pre-existing failures).
 
 Never run `make check`/`make _prepare` (can delete `compile_rule`) or two regressions at once.
@@ -82,7 +82,7 @@ Empty input → print usage and stop. Ask, in **one** message, only what the inp
 - the variant or stage to detect, and the protocol/port if not stated;
 - rule intent: `ATTACK` (match the attack), `SECURITY` (alert when normal behaviour is violated) or `EVASION`;
 - thresholds (rate, count, window), or "let the skill propose";
-- may the run open a PR and file an mmt-dpi issue? Record `PR: yes|no` and `Issue: yes|no` in the brief from the user's explicit answer only; unattended or unanswered → `no`.
+- may the run open a PR and file an mmt-dpi issue? Record `PR: yes|no` and `Issue: yes|no` in the brief from the user's explicit answer only; unattended or unanswered → `no`. `yes` is intent only: Step 4 and Step 9 still ask explicit confirmation immediately before filing/opening, on any repo.
 
 Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID: <n>` from `$S/next_rule_id.sh` (or the user's id, verified with `--check`) for every later file. Done when confirmed.
 
@@ -109,7 +109,7 @@ Read `references/dpi-gap.md`.
 2. If an evidence pcap exists, run `$S/probe_attrs.sh <pcap> <same attributes>`.
 3. Assign SUPPORTED, WORKAROUND or GAP. Claim a DPI limitation only when `probe_attrs.sh` printed count 0; no alert on an extracted attribute means a condition bug.
 4. WORKAROUND: ask the user to accept it or treat it as GAP. Either way write the DPI request below; a WORKAROUND caps the status at PARTIAL.
-5. Write the request per `references/dpi-gap.md` to `docs/dpi-requests/<id>.<short_name>.md`. File the issue only if `grep -qx 'Issue: yes' "$WORK/brief.md"` succeeds. GAP: go to Step 8 as BLOCKED unless the user accepts a partial rule.
+5. Write the request per `references/dpi-gap.md` to `docs/dpi-requests/<id>.<short_name>.md`. File the issue only if `grep -qx 'Issue: yes' "$WORK/brief.md"` succeeds — and even then, show the file and get explicit confirmation immediately before `gh issue create` (never in an unattended run). GAP: go to Step 8 as BLOCKED unless the user accepts a partial rule.
 
 ## Step 5 — Write the rule
 
@@ -146,9 +146,11 @@ Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `
 
 Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence** (checks with commands and counts), **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (what to approve, or "No approval needed."). Print the short version.
 
+Then archive the run: everything it produced is collected into `<dest>/examples/YYYY-MM-DD-<short-name>/` — `brief.md`, `research.md`, `report.md`, `rules/`, `check/pcap/`, `check/expect/`, `lab/` (with its pcaps), `regression-*.txt`, mirroring the mmt-security tree. `<dest>` defaults to `$INVOKE_DIR`, where the skill was invoked — unless that resolves inside the pinned mmt-security checkout (the documented cwd), where the default is `$WORK` instead; the bundle must never land inside the test bed it mirrors. Before writing, show the full destination path and ask the user to confirm it; use any other path they give instead, as long as it stays outside the checkout. Unattended → use the default without asking. Add a `| date | run | result | rule |` row to `<dest>/examples/README.md` only if that file exists and has a Runs table; otherwise skip the row and say so in the report. The example bundle is the canonical record of the run; the mmt-security checkout is only the test bed.
+
 ## Step 9 — Pull request
 
-Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds, every check passed, and `gh auth status` succeeds. Otherwise follow `references/integration-and-pr.md` part 3: stage explicit paths, confirm `git status --short` shows only this run's files, push, `gh pr create --body-file "$WORK/report.md"`, add the PR URL to the report.
+Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"` succeeds, every check passed, and `gh auth status` succeeds. `PR: yes` only makes the run eligible: before pushing or running `gh pr create` — on this repo or any other — show the branch, target repo and staged file list and get the user's explicit confirmation for that action (a Step-1 answer is not it; unattended → skip). Otherwise follow `references/integration-and-pr.md` part 3: stage explicit paths, confirm `git status --short` shows only this run's files, push, `gh pr create --body-file "$WORK/report.md"`, add the PR URL to the report.
 
 ## Acceptance Criteria
 

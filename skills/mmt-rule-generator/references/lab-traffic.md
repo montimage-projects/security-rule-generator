@@ -18,7 +18,7 @@ State this dependency in the request: cyberlab picks lab or crafted from it. A r
 
 Acquire cyberlab first (SKILL.md, Dependency Preflight), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
 
-- **Lab directory:** `check/lab/<id>.<short_name>/` (unique per rule, so labs never collide). On macOS put it under the mounted `$WORK/mmt-security` checkout: cyberlab runs on the host (it needs only Docker), the `$S` scripts run in the MMT container and must see the pcaps.
+- **Lab directory:** `check/lab/<id>.<short_name>/` (unique per rule, so labs never collide). On macOS put it in the pinned checkout itself (the one mounted into the MMT container as `MMT_SEC_REPO`, never a copy or clone): cyberlab runs on the host (it needs only Docker), the `$S` scripts run in the MMT container and must see the pcaps.
 - **One mission = one goal = at most two traces:** `attack.pcap` and `benign.pcap` of one variant against the same server. Several variants that one generator can emit go in one mission with cyberlab's *variant set* shape (`attack.pcap` holds every variant, one expectation per variant marker). Variants that need another server or tool get their own mission in `check/lab/<id>.<short_name>-<variant>/`.
 
 Write `<lab>/mission.md` and `<lab>/expect.json` before cyberlab builds anything; cyberlab's `references/mission.md` gives the format. What this skill puts in them:

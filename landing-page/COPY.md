@@ -53,7 +53,7 @@ SOLUTION
 Five agent skills share one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR.
 
 Skills (README.md table):
-  mmt-rule-generator 1.6.0 — Attack description, CVE or ATT&CK id → mmt-security XML rule
+  mmt-rule-generator 1.6.3 — Attack description, CVE or ATT&CK id → mmt-security XML rule
   snort-rule-generator 1.0.0 — Attack description, CVE or ATT&CK id → Snort 3 rule
   suricata-rule-generator 1.0.0 — Attack description, CVE or ATT&CK id → Suricata 7 rule
   suricata-to-mmt-rule 1.0.0 — Suricata rule → mmt-security XML rule

@@ -120,6 +120,7 @@ const RUN_DETAIL = [
   [/in this capture\b/i, "one capture of the run"],
   // Test evidence: what the run's traffic and victim were, not what the rule detects.
   [/^synthetic (evidence|traffic)|^crafted traffic only|^victim\.|^the victim is|^no real broadworks|^one server\.|^one rule(, | replayed)/i, "test evidence"],
+  [/cyberlab ran|isolation was Docker/i, "lab environment"],
 ];
 // Run and experiment references inside a KEPT summary or limit (test-case and probe ids, the run's
 // user and process, lab-only clauses) are scrubbed without changing what the text says about the rule.
@@ -270,6 +271,7 @@ const ATTACK_OF = {
   "2026-11-18-snort-to-mmt-httpbrowser-ua": "httpbrowser-ua",
   "2026-11-18-suricata-ftp-bruteforce": "ftp-bruteforce",
   "2026-11-18-suricata-to-mmt-et-crimscanner-ua": "crimscanner-ua",
+  "2026-11-19-phpaftershell": "phpaftershell",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
