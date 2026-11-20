@@ -457,5 +457,140 @@
         "why": "ATT&CK technique for exploiting a weakness in an internet-facing application — the class of attack this rule's unauthenticated trigger POST belongs to"
       }
     ]
+  },
+  "tii-ssrc-23": {
+    "note": "TII-SSRC-23 (Herzalla, Lunardi, Andreoni Lopez) is a public benchmark dataset of labelled attack and benign captures — 24 pcaps plus a 5 GB CICFlowMeter CSV — covering DoS/DDoS floods, brute-force attempts and port scans, published with supervised and unsupervised intrusion-detection baselines.",
+    "tags": [
+      {
+        "label": "DoS/DDoS",
+        "aliases": [
+          "denial of service",
+          "flood",
+          "syn flood",
+          "udp flood"
+        ]
+      },
+      {
+        "label": "Brute force",
+        "aliases": [
+          "password guessing",
+          "ssh bruteforce",
+          "ftp bruteforce"
+        ]
+      },
+      {
+        "label": "Port scan",
+        "aliases": [
+          "network scan",
+          "reconnaissance",
+          "xmas scan"
+        ]
+      },
+      {
+        "label": "Benchmark dataset",
+        "aliases": [
+          "evaluation dataset",
+          "labelled pcaps",
+          "intrusion detection dataset"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "TII-SSRC-23 Dataset: Typological Exploration of Diverse Traffic Patterns for Intrusion Detection",
+        "publisher": "arXiv (Herzalla, Lunardi, Andreoni Lopez)",
+        "type": "research",
+        "date": "2023-09-14",
+        "url": "https://arxiv.org/abs/2310.10661",
+        "why": "Paper introducing the dataset these rules are evaluated on: diverse attack and benign traffic types with supervised and unsupervised intrusion-detection baselines"
+      },
+      {
+        "title": "TII-SSRC-23",
+        "publisher": "Kaggle (Dania Herzalla)",
+        "type": "research",
+        "date": null,
+        "url": "https://www.kaggle.com/datasets/daniaherzalla/tii-ssrc-23",
+        "why": "Public download of the dataset used in the evaluation: 24 pcaps and the 5 GB per-flow CSV whose labels score the rules"
+      }
+    ]
+  },
+  "cisco-expressway-erlang-rce": {
+    "note": "CVE-2026-76466 (CVSS 9.8): persistent cookies plus missing client-certificate validation let an unauthenticated attacker reach the Expressway cluster database service over Erlang distribution (epmd 4369, dist 4371–4372) and run os:cmd as root. Cisco fixed it in X15.5.20 on 2026-10-21; F6 reported the first in-the-wild exploitation in November 2026.",
+    "tags": [
+      {
+        "label": "RCE",
+        "aliases": [
+          "remote code execution",
+          "os command injection",
+          "os:cmd"
+        ]
+      },
+      {
+        "label": "Erlang-RPC",
+        "aliases": [
+          "erlang distribution",
+          "epmd",
+          "etf"
+        ]
+      },
+      {
+        "label": "VoIP/Telecom",
+        "aliases": [
+          "cisco expressway",
+          "collaboration gateway",
+          "vcs"
+        ]
+      },
+      {
+        "label": "Exploited in the wild",
+        "aliases": [
+          "in the wild",
+          "f6",
+          "actively exploited"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Cisco Expressway Series Remote Code Execution Vulnerability",
+        "publisher": "Cisco",
+        "type": "advisory",
+        "date": "2026-10-21",
+        "url": "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-vcs-static-cred-hr7EWZ8t.html",
+        "why": "Vendor advisory cisco-sa-vcs-static-cred-hr7EWZ8t for CVE-2026-76466 (CVSS 9.8): root cause is persistent cookies plus unvalidated client certificates when TLS Verify Mode is enabled for clustering; fixed in X15.5.20, X14 and earlier must migrate to a fixed release"
+      },
+      {
+        "title": "CVE-2026-76466",
+        "publisher": "CVE Program (MITRE)",
+        "type": "cve",
+        "date": null,
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-76466",
+        "why": "CVE record for the Expressway cluster database-service RCE the rules detect"
+      },
+      {
+        "title": "F6 зафиксировала первый случай эксплуатации критической уязвимости CVE-2026-76466 в Cisco Expressway",
+        "publisher": "F6",
+        "type": "research",
+        "date": "2026-11-19",
+        "url": "https://www.f6.ru/media-center/press-releases/cisco-cve-2026-76466/",
+        "why": "F6's report (in Russian) of the first in-the-wild exploitation: two internet-facing X15.5.3 nodes compromised, then two internal cluster nodes; published the IoCs the IP rule uses (66.179.31.32, 18.130.47.116) and the wombat@127.0.0.1 node name"
+      },
+      {
+        "title": "Hackers Exploit Critical Cisco Expressway Flaw, Breach Four Devices and Reach Internal Network",
+        "publisher": "The Hacker News",
+        "type": "news",
+        "date": "2026-11-20",
+        "url": "https://thehackernews.com/2026/11/hackers-exploit-critical-cisco.html",
+        "why": "News coverage of the F6 disclosure and the Cisco fix: post-exploitation used custom Python scripts for lateral movement and credential theft"
+      },
+      {
+        "title": "Erlang Distribution Protocol specification",
+        "publisher": "Erlang/OTP documentation",
+        "type": "rule-doc",
+        "date": null,
+        "url": "https://www.erlang.org/doc/apps/erts/erl_dist_protocol.html",
+        "why": "Protocol spec for the epmd handshake and ETF atom encodings the signatures match on (NAMES_REQ, rex call atoms)"
+      }
+    ]
   }
 }

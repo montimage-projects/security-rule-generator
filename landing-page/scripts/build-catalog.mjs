@@ -272,6 +272,8 @@ const ATTACK_OF = {
   "2026-11-18-suricata-ftp-bruteforce": "ftp-bruteforce",
   "2026-11-18-suricata-to-mmt-et-crimscanner-ua": "crimscanner-ua",
   "2026-11-19-phpaftershell": "phpaftershell",
+  "2026-11-19-tii-ssrc-23": "tii-ssrc-23",
+  "2026-11-20-cisco-expressway-cve-2026-76466": "cisco-expressway-erlang-rce",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
