@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 96
+  },
+  "report": {
+    "type": "false_positive",
+    "text": "review and fix the rule 96, there are so many false positive"
+  }
+}
