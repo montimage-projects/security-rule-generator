@@ -1,0 +1,46 @@
+$ recall_guard.sh --original rules/1.ssh.xml --fixed <fixed>/1.ssh.xml --id 1 --fix-class state \
+    --attack hydra-ssh=<trace> --attack stock-ssh-brute=<trace> \
+    --expect-attack stock-ssh-brute=3 --reason "the 4th upstream alert is made of the SYNs of two refused sessions and of the session that logs in; the fixed rule counts the 5 short sessions only: 3 windows of three" \
+    --boundary-attack three-conn=<trace> --boundary-attack spaced=<trace> \
+    --attack staggered-close=<trace> --attack slow=<trace> \
+    --benign four-logins=<trace> --benign one-login=<trace> --benign stock-ssh-single=<trace> --benign banner-check=<trace> \
+    --known-evasion "sessions closed 6 s or more apart are not counted: staggered-close goes from 1 alert to 0" \
+    --known-evasion "one connection every 6 s or more evades the upstream rule and this one: slow gives 0 and 0" \
+    --known-evasion "a client can make the server send more than the byte limit before it closes (no trace covers it)" \
+    --known-evasion "a session that is never closed (no FIN, no RST seen) is never counted (no trace covers it)" \
+    --valgrind
+exit code: 2
+
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 1 built
+PASS compile   fixed rule 1 built with -Werror
+-- rule 1, fix class state: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE hydra-ssh                attack         1      3
+TRACE stock-ssh-brute          attack         4      3
+TRACE three-conn               boundary       1      1
+TRACE spaced                   boundary       1      3
+TRACE staggered-close          attack         1      0
+TRACE slow                     attack         0      0
+TRACE four-logins              benign         2      0
+TRACE one-login                benign         0      0
+TRACE stock-ssh-single         benign         0      0
+TRACE banner-check             benign         2      0
+PASS recall    hydra-ssh: 1 -> 3 alert(s)
+NOTE expect    stock-ssh-brute: >= 3 alert(s) expected; reason given: the 4th upstream alert is made of the SYNs of two refused sessions and of the session that logs in; the fixed rule counts the 5 short sessions only: 3 windows of three
+PASS recall    stock-ssh-brute: 4 -> 3 alert(s), expected >= 3
+PASS recall    three-conn: 1 -> 1 alert(s)
+PASS recall    spaced: 1 -> 3 alert(s)
+FAIL recall    staggered-close: 1 -> 0 alert(s), detection reduced (RECALL_LOSS)
+FAIL recall    slow: the original rule gives 0 alerts (after: 0) and no --expect-attack states what the fix must reach (RECALL_UNTESTED)
+PASS benign    four-logins: 2 -> 0 alert(s)
+NOTE benign    one-login: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    one-login: 0 -> 0 alert(s)
+NOTE benign    stock-ssh-single: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    stock-ssh-single: 0 -> 0 alert(s)
+PASS benign    banner-check: 2 -> 0 alert(s)
+FAIL evasion   sessions closed 6 s or more apart are not counted: staggered-close goes from 1 alert to 0 (KNOWN_EVASION)
+FAIL evasion   one connection every 6 s or more evades the upstream rule and this one: slow gives 0 and 0 (KNOWN_EVASION)
+FAIL evasion   a client can make the server send more than the byte limit before it closes (no trace covers it) (KNOWN_EVASION)
+FAIL evasion   a session that is never closed (no FIN, no RST seen) is never counted (no trace covers it) (KNOWN_EVASION)
+VERDICT PARTIAL (RECALL_LOSS, RECALL_UNTESTED, KNOWN_EVASION)

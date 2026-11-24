@@ -1,0 +1,144 @@
+# Candidate fixes of rule 77, each measured with recall_guard.sh (--fix-class logic --valgrind, no expectation given)
+# against the original rule on the same traces. Only the TRACE lines are kept: label, kind, before, after.
+# The trace old-list-16 was added after these runs: it is measured for the original and the chosen rule only (recall-guard.txt).
+# Every run: engine exit 0, valgrind clean, fixed side built with -Werror.
+
+## ORIGINAL (the upstream rule against itself: the BEFORE counts)
+TRACE lookups-10               attack         4      4
+TRACE plain-ldap-ua            attack         0      0
+TRACE urlenc-ldap-uri          attack         0      0
+TRACE plain-rmi-ua             attack         0      0
+TRACE plain-dns-ua             attack         0      0
+TRACE lower-nested-ua          attack         1      1
+TRACE default-nested-ua        attack         1      1
+TRACE lower-upper-nested-ua    attack         1      1
+TRACE env-default-ua           attack         0      0
+TRACE urlenc-default-rmi-uri   attack         1      1
+TRACE plain-ldap-other-header  attack         0      0
+TRACE stock-check-77           attack         1      1
+TRACE uri-no-user-agent        attack         0      0
+TRACE plain-ldaps-referer      attack         0      0
+TRACE date-nested-ua           attack         0      0
+TRACE sys-default-mixed-case   attack         0      0
+TRACE split-two-segments       attack         0      0
+TRACE body-second-segment      attack         0      0
+TRACE benign-http              benign         0      0
+TRACE benign-jndi-words        benign         0      0
+TRACE benign-shell-vars        benign         0      0
+TRACE benign-doc-download      benign         0      0
+TRACE other-nikto-scan         benign         0      0
+TRACE other-trojan-uris        benign         0      0
+TRACE other-long-user-agent    benign         0      0
+TRACE other-eicar-upload       benign         0      0
+
+## A - signature list extended: plain ldap/rmi/dns strings added, the env string lower-cased; still http.uri and http.user_agent
+TRACE lookups-10               attack         4      9
+TRACE plain-ldap-ua            attack         0      1
+TRACE urlenc-ldap-uri          attack         0      1
+TRACE plain-rmi-ua             attack         0      1
+TRACE plain-dns-ua             attack         0      1
+TRACE lower-nested-ua          attack         1      1
+TRACE default-nested-ua        attack         1      1
+TRACE lower-upper-nested-ua    attack         1      1
+TRACE env-default-ua           attack         0      1
+TRACE urlenc-default-rmi-uri   attack         1      1
+TRACE plain-ldap-other-header  attack         0      0
+TRACE stock-check-77           attack         1      1
+TRACE uri-no-user-agent        attack         0      0
+TRACE plain-ldaps-referer      attack         0      0
+TRACE date-nested-ua           attack         0      0
+TRACE sys-default-mixed-case   attack         0      0
+TRACE split-two-segments       attack         0      0
+TRACE body-second-segment      attack         0      0
+TRACE benign-http              benign         0      0
+TRACE benign-jndi-words        benign         0      0
+TRACE benign-shell-vars        benign         0      0
+TRACE benign-doc-download      benign         0      0
+TRACE other-nikto-scan         benign         0      0
+TRACE other-trojan-uris        benign         0      0
+TRACE other-long-user-agent    benign         0      0
+TRACE other-eicar-upload       benign         0      0
+
+## B - normaliser (nested lookups resolved, then any "${jndi:"), still on http.uri and http.user_agent
+TRACE lookups-10               attack         4      9
+TRACE plain-ldap-ua            attack         0      1
+TRACE urlenc-ldap-uri          attack         0      1
+TRACE plain-rmi-ua             attack         0      1
+TRACE plain-dns-ua             attack         0      1
+TRACE lower-nested-ua          attack         1      1
+TRACE default-nested-ua        attack         1      1
+TRACE lower-upper-nested-ua    attack         1      1
+TRACE env-default-ua           attack         0      1
+TRACE urlenc-default-rmi-uri   attack         1      1
+TRACE plain-ldap-other-header  attack         0      0
+TRACE stock-check-77           attack         1      1
+TRACE uri-no-user-agent        attack         0      0
+TRACE plain-ldaps-referer      attack         0      0
+TRACE date-nested-ua           attack         0      1
+TRACE sys-default-mixed-case   attack         0      0
+TRACE split-two-segments       attack         0      0
+TRACE body-second-segment      attack         0      0
+TRACE benign-http              benign         0      0
+TRACE benign-jndi-words        benign         0      0
+TRACE benign-shell-vars        benign         0      0
+TRACE benign-doc-download      benign         0      0
+TRACE other-nikto-scan         benign         0      0
+TRACE other-trojan-uris        benign         0      0
+TRACE other-long-user-agent    benign         0      0
+TRACE other-eicar-upload       benign         0      0
+
+## C - normaliser on the first segment of the request (http.method, tcp.p_payload, tcp.payload_len)  [CHOSEN: rules/77.log4shell_attack.xml]
+TRACE lookups-10               attack         4     10
+TRACE plain-ldap-ua            attack         0      1
+TRACE urlenc-ldap-uri          attack         0      1
+TRACE plain-rmi-ua             attack         0      1
+TRACE plain-dns-ua             attack         0      1
+TRACE lower-nested-ua          attack         1      1
+TRACE default-nested-ua        attack         1      1
+TRACE lower-upper-nested-ua    attack         1      1
+TRACE env-default-ua           attack         0      1
+TRACE urlenc-default-rmi-uri   attack         1      1
+TRACE plain-ldap-other-header  attack         0      1
+TRACE stock-check-77           attack         1      1
+TRACE uri-no-user-agent        attack         0      1
+TRACE plain-ldaps-referer      attack         0      1
+TRACE date-nested-ua           attack         0      1
+TRACE sys-default-mixed-case   attack         0      1
+TRACE split-two-segments       attack         0      0
+TRACE body-second-segment      attack         0      0
+TRACE benign-http              benign         0      0
+TRACE benign-jndi-words        benign         0      0
+TRACE benign-shell-vars        benign         0      0
+TRACE benign-doc-download      benign         0      0
+TRACE other-nikto-scan         benign         0      0
+TRACE other-trojan-uris        benign         0      0
+TRACE other-long-user-agent    benign         0      0
+TRACE other-eicar-upload       benign         0      0
+
+## D - normaliser on every HTTP payload packet, both directions (http.p_payload, tcp.payload_len)
+TRACE lookups-10               attack         4     10
+TRACE plain-ldap-ua            attack         0      1
+TRACE urlenc-ldap-uri          attack         0      1
+TRACE plain-rmi-ua             attack         0      1
+TRACE plain-dns-ua             attack         0      1
+TRACE lower-nested-ua          attack         1      1
+TRACE default-nested-ua        attack         1      1
+TRACE lower-upper-nested-ua    attack         1      1
+TRACE env-default-ua           attack         0      1
+TRACE urlenc-default-rmi-uri   attack         1      1
+TRACE plain-ldap-other-header  attack         0      1
+TRACE stock-check-77           attack         1      1
+TRACE uri-no-user-agent        attack         0      1
+TRACE plain-ldaps-referer      attack         0      1
+TRACE date-nested-ua           attack         0      1
+TRACE sys-default-mixed-case   attack         0      1
+TRACE split-two-segments       attack         0      0
+TRACE body-second-segment      attack         0      1
+TRACE benign-http              benign         0      0
+TRACE benign-jndi-words        benign         0      0
+TRACE benign-shell-vars        benign         0      0
+TRACE benign-doc-download      benign         0      1
+TRACE other-nikto-scan         benign         0      0
+TRACE other-trojan-uris        benign         0      0
+TRACE other-long-user-agent    benign         0      0
+TRACE other-eicar-upload       benign         0      0

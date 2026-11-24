@@ -1,0 +1,4 @@
+# Stock checks of the test bed on which rule 77 alerts, before or after the fix.
+# attack = the rule must alert there, benign = any alert of rule 77 there is a false positive.
+# The upstream capture of a Log4Shell exploit: one GET whose URI holds a URL-encoded nested lookup.
+77.log4shel_ldap_uri_params_ev0_1request attack

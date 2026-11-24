@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 44
+  },
+  "report": {
+    "type": "false_positive",
+    "source": "lab_reproduction",
+    "text": "review and fix the rule 44, there are so many false positive on long-lived HTTPS streams"
+  }
+}

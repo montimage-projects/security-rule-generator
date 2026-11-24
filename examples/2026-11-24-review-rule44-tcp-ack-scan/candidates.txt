@@ -1,0 +1,76 @@
+=== candidate A.srcport (recall_guard.sh, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 44 built with -Werror
+TRACE nmap-ack-scan            attack        97     97
+TRACE ack-scan-sport443        attack        97      0
+TRACE ack-scan-silent          attack        97     97
+TRACE ack-scan-sport443-silent attack        97      0
+TRACE ack-scan-payload         attack        97     97
+TRACE ack-scan-primed          attack        97     97
+TRACE ack-scan-primed-silent   attack        97     97
+TRACE keepalive-http           benign        10      0
+TRACE keepalive-no-handshake   benign        10      0
+TRACE https-midstream          benign       317      0
+TRACE https-midstream-oneway   benign       317      0
+TRACE syn-scan                 benign         0      0
+TRACE fin-scan                 benign         0      0
+TRACE maimon-scan              benign         0      0
+TRACE null-scan                benign         0      0
+TRACE xmas-scan                benign         0      0
+VERDICT PARTIAL (RECALL_LOSS)
+=== candidate B.rst (recall_guard.sh, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 44 built with -Werror
+TRACE nmap-ack-scan            attack        97     97
+TRACE ack-scan-sport443        attack        97     97
+TRACE ack-scan-silent          attack        97      0
+TRACE ack-scan-sport443-silent attack        97      0
+TRACE ack-scan-payload         attack        97     97
+TRACE ack-scan-primed          attack        97     97
+TRACE ack-scan-primed-silent   attack        97      0
+TRACE keepalive-http           benign        10      0
+TRACE keepalive-no-handshake   benign        10      0
+TRACE https-midstream          benign       317      0
+TRACE https-midstream-oneway   benign       317      0
+TRACE syn-scan                 benign         0      0
+TRACE fin-scan                 benign         0      0
+TRACE maimon-scan              benign         0      0
+TRACE null-scan                benign         0      0
+TRACE xmas-scan                benign         0      0
+VERDICT PARTIAL (RECALL_LOSS)
+=== candidate C.flowstate (recall_guard.sh, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 44 built with -Werror
+TRACE nmap-ack-scan            attack        97     97
+TRACE ack-scan-sport443        attack        97     97
+TRACE ack-scan-silent          attack        97     97
+TRACE ack-scan-sport443-silent attack        97     97
+TRACE ack-scan-payload         attack        97     97
+TRACE ack-scan-primed          attack        97     97
+TRACE ack-scan-primed-silent   attack        97      0
+TRACE keepalive-http           benign        10      0
+TRACE keepalive-no-handshake   benign        10      0
+TRACE https-midstream          benign       317      0
+TRACE https-midstream-oneway   benign       317     37
+TRACE syn-scan                 benign         0      0
+TRACE fin-scan                 benign         0      0
+TRACE maimon-scan              benign         0      0
+TRACE null-scan                benign         0      0
+TRACE xmas-scan                benign         0      0
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS)
+=== candidate D.dstport (recall_guard.sh, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 44 built with -Werror
+TRACE nmap-ack-scan            attack        97     90
+TRACE ack-scan-sport443        attack        97     97
+TRACE ack-scan-silent          attack        97     97
+TRACE ack-scan-sport443-silent attack        97     97
+TRACE ack-scan-payload         attack        97     97
+TRACE ack-scan-primed          attack        97     97
+TRACE ack-scan-primed-silent   attack        97     97
+TRACE keepalive-http           benign        10      0
+TRACE keepalive-no-handshake   benign        10      0
+TRACE https-midstream          benign       317      0
+TRACE https-midstream-oneway   benign       317      0
+TRACE syn-scan                 benign         0      0
+TRACE fin-scan                 benign         0      0
+TRACE maimon-scan              benign         0      0
+TRACE null-scan                benign         0      0
+TRACE xmas-scan                benign         0      0
+VERDICT PARTIAL (RECALL_LOSS)

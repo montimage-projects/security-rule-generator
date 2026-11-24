@@ -1,0 +1,7 @@
+# stock checks on which rule 56 alerts: none of them is a SYN flood
+10.http.port benign
+15.nikto benign
+29.http_0.9 benign
+30.31.nfs_upload benign
+37.WannaCry benign
+77.log4shel_ldap_uri_params_ev0_1request benign

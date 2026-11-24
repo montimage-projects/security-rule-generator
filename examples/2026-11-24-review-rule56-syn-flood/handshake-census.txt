@@ -1,0 +1,33 @@
+# Handshake census of every trace (scapy script, see traces.md). completed = the client ACK that acknowledges the server SYN/ACK was seen.
+# top-dst conns = connections to the busiest destination address and port; max-SYN-in-100ms = most SYNs to it in any 100 ms.
+CENSUS synflood frames=1800 dur=0.69s conns=596 completed=0 uncompleted=596 (clientRST=596 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=596 max-SYN-in-100ms=91
+CENSUS parallel-keepalive-http frames=448 dur=1.02s conns=16 completed=16 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=16 max-SYN-in-100ms=8
+CENSUS browsing-6-parallel frames=209 dur=0.91s conns=14 completed=14 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=14 max-SYN-in-100ms=6
+CENSUS six-http-gets frames=82 dur=3.62s conns=6 completed=6 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=6 max-SYN-in-100ms=6
+CENSUS nikto-http-scan frames=4082 dur=1.45s conns=25 completed=25 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=25 max-SYN-in-100ms=5
+CENSUS hydra-ssh frames=133 dur=0.40s conns=5 completed=5 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=5 max-SYN-in-100ms=4
+CENSUS h2-request-flood frames=7044 dur=0.42s conns=4 completed=4 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=4 max-SYN-in-100ms=4
+CENSUS nmap-syn-scan frames=201 dur=0.00s conns=100 completed=0 uncompleted=100 (clientRST=1 serverRST=99 noSYNACK=99) clients=1 dsts=100 top-dst conns=1 max-SYN-in-100ms=1
+CENSUS flood-200-per-s frames=1200 dur=2.00s conns=398 completed=0 uncompleted=398 (clientRST=398 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=398 max-SYN-in-100ms=21
+CENSUS flood-20-per-s frames=600 dur=9.95s conns=200 completed=0 uncompleted=200 (clientRST=200 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=200 max-SYN-in-100ms=3
+CENSUS flood-10-per-s frames=600 dur=19.90s conns=200 completed=0 uncompleted=200 (clientRST=200 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=200 max-SYN-in-100ms=2
+CENSUS flood-5-per-s frames=300 dur=19.80s conns=100 completed=0 uncompleted=100 (clientRST=100 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=100 max-SYN-in-100ms=1
+CENSUS flood-spoofed frames=1200 dur=0.60s conns=600 completed=0 uncompleted=600 (clientRST=0 serverRST=0 noSYNACK=0) clients=599 dsts=1 top-dst conns=600 max-SYN-in-100ms=101
+CENSUS flood-silent-server frames=600 dur=0.60s conns=600 completed=0 uncompleted=600 (clientRST=0 serverRST=0 noSYNACK=600) clients=600 dsts=1 top-dst conns=600 max-SYN-in-100ms=101
+CENSUS flood-blind-ack frames=2400 dur=0.60s conns=600 completed=0 uncompleted=600 (clientRST=0 serverRST=600 noSYNACK=0) clients=600 dsts=1 top-dst conns=600 max-SYN-in-100ms=101
+CENSUS flood-blind-ack-oneway frames=1200 dur=0.60s conns=600 completed=0 uncompleted=600 (clientRST=0 serverRST=0 noSYNACK=600) clients=600 dsts=1 top-dst conns=600 max-SYN-in-100ms=101
+CENSUS connection-flood frames=1800 dur=0.60s conns=596 completed=596 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=596 max-SYN-in-100ms=101
+CENSUS browser-burst frames=270 dur=0.12s conns=30 completed=30 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=30 max-SYN-in-100ms=30
+CENSUS busy-client frames=540 dur=0.70s conns=60 completed=60 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=60 top-dst conns=1 max-SYN-in-100ms=1
+CENSUS tunnel-180ms frames=1800 dur=5.39s conns=200 completed=200 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=200 max-SYN-in-100ms=5
+CENSUS dead-server frames=24 dur=7.01s conns=6 completed=0 uncompleted=6 (clientRST=0 serverRST=0 noSYNACK=6) clients=1 dsts=1 top-dst conns=6 max-SYN-in-100ms=6
+CENSUS refused-port frames=160 dur=1.98s conns=80 completed=0 uncompleted=80 (clientRST=0 serverRST=80 noSYNACK=80) clients=1 dsts=1 top-dst conns=80 max-SYN-in-100ms=5
+CENSUS slow-path-busy frames=5400 dur=4.40s conns=900 completed=900 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=900 dsts=1 top-dst conns=900 max-SYN-in-100ms=31
+CENSUS check:10.http.port frames=57 dur=29.74s conns=4 completed=4 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=4 max-SYN-in-100ms=3
+CENSUS check:15.nikto frames=2642 dur=5.64s conns=195 completed=195 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=195 max-SYN-in-100ms=5
+CENSUS check:29.http_0.9 frames=74 dur=2.78s conns=8 completed=8 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=8 max-SYN-in-100ms=4
+CENSUS check:30.31.nfs_upload frames=133 dur=17.77s conns=5 completed=5 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=1 dsts=1 top-dst conns=5 max-SYN-in-100ms=3
+CENSUS check:37.WannaCry frames=1627 dur=0.18s conns=25 completed=23 uncompleted=2 (clientRST=0 serverRST=0 noSYNACK=2) clients=6 dsts=2 top-dst conns=24 max-SYN-in-100ms=24
+CENSUS check:77.log4shel_ldap_uri_params_ev0_1request frames=35 dur=0.02s conns=4 completed=4 uncompleted=0 (clientRST=0 serverRST=0 noSYNACK=0) clients=2 dsts=3 top-dst conns=2 max-SYN-in-100ms=2
+CENSUS check:3.SYNwithoutACK frames=5 dur=0.01s conns=1 completed=0 uncompleted=1 (clientRST=0 serverRST=0 noSYNACK=1) clients=1 dsts=1 top-dst conns=1 max-SYN-in-100ms=1
+CENSUS check:16.two_successive_SYN frames=4 dur=0.02s conns=2 completed=0 uncompleted=2 (clientRST=0 serverRST=2 noSYNACK=2) clients=1 dsts=2 top-dst conns=1 max-SYN-in-100ms=1

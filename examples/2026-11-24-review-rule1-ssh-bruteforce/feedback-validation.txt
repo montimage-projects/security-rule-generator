@@ -1,0 +1,10 @@
+$ validate_feedback.py feedback.json --original rules/1.ssh.upstream.xml
+
+PASS schema rule 1, type false_positive, schema_version 1
+PASS paths every path stays inside the work directory
+NOTE xml the report carries no rule.xml: nothing to compare with --original
+WARN MISSING_EVIDENCE evidence.pcaps: optional: captures that reproduce the complaint; without them the review finds its own traces
+WARN MISSING_EVIDENCE evidence.alert_counts: optional: alert counts over time, to size the problem
+WARN MISSING_EVIDENCE evidence.sample_alerts: optional: a few alerts, to see which traffic fires the rule
+WARN MISSING_EVIDENCE environment.engine_version: optional: the engine version, to fetch the matching original rule
+RESULT VALID (4 warning(s))

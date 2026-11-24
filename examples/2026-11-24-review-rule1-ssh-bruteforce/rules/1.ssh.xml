@@ -1,0 +1,122 @@
+<beginning>
+<!-- Property 1: Several short-lived ssh sessions between the same two hosts (brute force attack).
+
+     MODIFIED COPY of rules/1.ssh.xml of Montimage/mmt-security v1.2.20 (Apache-2.0). Changed on 2026-11-24.
+     What changed: the upstream rule counted three SYN packets to port 22. This copy counts three ssh
+       sessions that finished the key exchange and were then CLOSED (first FIN or RST) before the
+       server had sent MMT_SEC_SSH_SHORT_SESSION_BYTES bytes (default 1024) after its SSH_MSG_NEWKEYS. The count stays at three; the 5 s window now runs
+       between two successive closes instead of between SYN packets.
+     Why: the upstream rule alerts on any three ssh connections in a few seconds, also when every login
+       succeeds (automation, git over ssh).
+     What this rule does NOT do: it does not see a failed login. ssh authentication is encrypted. The
+       number of encrypted bytes sent by the server is a proxy: a session that ends in the authentication
+       stage carries a few hundred of them, a session that logged in and did some work carries more.
+     Known limits: a session that is never closed is never counted; one connection every 6 s or more is
+       not counted (as upstream); a client can make the server send more bytes before it closes; a
+       successful session that transfers almost nothing may look short. A connection that is closed before
+       the server's NEWKEYS (banner grab, port check, refused connection) is not counted: no password
+       can be tried before the key exchange ends. The same holds when NEWKEYS is not recognised
+       (padding other than the minimal 10 bytes, or its 6-byte header split over two TCP segments).
+     State: one fixed table of EM_SSH_SLOTS flows, shared by all threads, no allocation. Two flows that
+       hash to the same slot overwrite each other. -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="5" property_id="1" type_property="ATTACK"
+    description="Several short-lived ssh sessions between the same two hosts: each was closed before the server sent more than a few encrypted bytes (brute force attack). Source address is either infected machine or attacker (no spoofing is possible).">
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="5">
+      <event value="COMPUTE" event_id="1"
+             description="1st short ssh session closed"
+             boolean_expression="((#em_ssh_short_close(ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.seq_nb, meta.packet_index, (#is_exist(tcp.payload_len) + #is_exist(tcp.p_payload)), tcp.payload_len, tcp.p_payload) == 1)&amp;&amp;(ip.src != ip.dst))"/>
+      <event value="COMPUTE" event_id="2"
+             description="2nd short ssh session closed"
+             boolean_expression="((#em_ssh_short_close(ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.seq_nb, meta.packet_index, (#is_exist(tcp.payload_len) + #is_exist(tcp.p_payload)), tcp.payload_len, tcp.p_payload) == 1)&amp;&amp;(((ip.src == ip.src.1)&amp;&amp;(ip.dst == ip.dst.1))||((ip.src == ip.dst.1)&amp;&amp;(ip.dst == ip.src.1))))"/>
+    </operator>
+    <event value="COMPUTE" event_id="3"
+           description="3rd short ssh session closed"
+           boolean_expression="((#em_ssh_short_close(ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.seq_nb, meta.packet_index, (#is_exist(tcp.payload_len) + #is_exist(tcp.p_payload)), tcp.payload_len, tcp.p_payload) == 1)&amp;&amp;(((ip.src == ip.src.1)&amp;&amp;(ip.dst == ip.dst.1))||((ip.src == ip.dst.1)&amp;&amp;(ip.dst == ip.src.1))))"/>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+
+#define EM_SSH_SLOTS 4096
+#define EM_SSH_PORT  22
+
+/* state of one ssh connection, created when the server answers SYN/ACK */
+struct em_ssh_flow {
+   uint32_t client, server;  /* IPv4 addresses as they are on the wire */
+   uint16_t port;            /* client port */
+   uint8_t  state;           /* 0 free, 1 open, 2 server NEWKEYS seen, 3 closed */
+   uint32_t srv_next;        /* next sequence number expected from the server */
+   uint32_t enc_start;       /* server sequence number right after its NEWKEYS */
+};
+
+static struct em_ssh_flow em_ssh_table[ EM_SSH_SLOTS ];
+static uint32_t em_ssh_limit      = 1024; /* bytes; MMT_SEC_SSH_SHORT_SESSION_BYTES */
+static uint64_t em_ssh_last_index = 0;    /* a packet is handled once, whatever the number of events */
+static int      em_ssh_last_ret   = 0;
+
+static inline struct em_ssh_flow *em_ssh_slot( uint32_t client, uint32_t server, uint16_t port ){
+   uint32_t h = client ^ (server * 31u) ^ ((uint32_t) port * 2654435761u);
+   return &em_ssh_table[ (h ^ (h >> 16)) % EM_SSH_SLOTS ];
+}
+
+/* offset just after an unencrypted SSH_MSG_NEWKEYS packet (length 12, padding 10, type 21), or 0 */
+static inline uint32_t em_ssh_after_newkeys( const uint8_t *p, uint32_t n ){
+   static const uint8_t newkeys[6] = { 0, 0, 0, 12, 10, 21 };
+   uint32_t i;
+   if( p == NULL || n < 16 ) return 0;
+   for( i = 0; i + 16 <= n; i++ )
+      if( p[i + 5] == 21 && memcmp( p + i, newkeys, 6 ) == 0 ) return i + 16;
+   return 0;
+}
+
+/* returns 1 when this packet is the first FIN or RST of an ssh session that finished its key
+   exchange and stayed short, 0 otherwise */
+static inline int em_ssh_short_close( const void *src, const void *dst, double sport, double dport,
+      double flags, double seq, double index, double has_payload, double len, const void *payload ){
+   uint32_t s, d, sq = (uint32_t) seq, n = 0, off;
+   int f = (int) flags, from_server;
+   struct em_ssh_flow *fl;
+
+   if( (uint64_t) index == em_ssh_last_index ) return em_ssh_last_ret;
+   em_ssh_last_index = (uint64_t) index;
+   em_ssh_last_ret   = 0;
+
+   from_server = ((int) sport == EM_SSH_PORT);
+   if( src == NULL || dst == NULL || (!from_server && (int) dport != EM_SSH_PORT) ) return 0;
+   memcpy( &s, src, 4 );
+   memcpy( &d, dst, 4 );
+   if( has_payload == 2 && payload != NULL ) n = (uint32_t) len;
+
+   if( from_server && (f & 0x12) == 0x12 ){  /* SYN/ACK: a new connection */
+      fl = em_ssh_slot( d, s, (uint16_t) dport );
+      fl->client = d; fl->server = s; fl->port = (uint16_t) dport;
+      fl->state  = 1; fl->srv_next = sq + 1; fl->enc_start = 0;
+      return 0;
+   }
+
+   fl = from_server ? em_ssh_slot( d, s, (uint16_t) dport ) : em_ssh_slot( s, d, (uint16_t) sport );
+   if( fl->state != 1 && fl->state != 2 ) return 0;
+   if( from_server ){
+      if( fl->client != d || fl->server != s || fl->port != (uint16_t) dport ) return 0;
+      if( n > 0 ){
+         if( fl->state == 1 && (off = em_ssh_after_newkeys( payload, n )) != 0 ){
+            fl->state = 2; fl->enc_start = sq + off;
+         }
+         if( (int32_t)( sq + n - fl->srv_next ) > 0 ) fl->srv_next = sq + n;
+      }
+   } else if( fl->client != s || fl->server != d || fl->port != (uint16_t) sport ) return 0;
+
+   if( f & 0x05 ){  /* FIN or RST: the session is over, judge it once */
+      if( fl->state == 2 ) em_ssh_last_ret = ( fl->srv_next - fl->enc_start < em_ssh_limit );
+      fl->state = 3;
+   }
+   return em_ssh_last_ret;
+}
+
+void on_load(){
+   const char *v = getenv( "MMT_SEC_SSH_SHORT_SESSION_BYTES" );
+   long x;
+   if( v != NULL && (x = atol( v )) > 0 ) em_ssh_limit = (uint32_t) x;
+   mmt_info( "Rule 1.ssh: a session is short below %u encrypted server bytes", (unsigned) em_ssh_limit );
+}
+]]></embedded_functions>
+</beginning>

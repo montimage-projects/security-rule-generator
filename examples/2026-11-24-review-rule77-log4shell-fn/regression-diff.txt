@@ -1,0 +1,8 @@
+PASS snapshot  36 check(s) in both snapshots
+PASS other     no alert line of any other rule changed
+-- rule 77 on the stock checks (before = original rule, after = fixed rule)
+--    check                                            class   before  after
+CHECK 77.log4shel_ldap_uri_params_ev0_1request         attack       1      1
+NOTE reviewed  77.log4shel_ldap_uri_params_ev0_1request: attack check, same count (1) but the alert content changed
+EXPECT check/expect/77.log4shel_ldap_uri_params_ev0_1request.csv
+VERDICT COMPLETE

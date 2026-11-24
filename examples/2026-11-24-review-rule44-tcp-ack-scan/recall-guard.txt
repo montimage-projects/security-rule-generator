@@ -1,0 +1,64 @@
+$ recall_guard.sh --original <upstream rule 44> --fixed <fixed rule 44> --id 44 --fix-class state \
+  --attack nmap-ack-scan=<trace> \
+  --attack ack-scan-sport443=<trace> \
+  --attack ack-scan-silent=<trace> \
+  --attack ack-scan-sport443-silent=<trace> \
+  --attack ack-scan-payload=<trace> \
+  --attack ack-scan-primed=<trace> \
+  --attack ack-scan-primed-silent=<trace> \
+  --benign keepalive-http=<trace> \
+  --benign keepalive-no-handshake=<trace> \
+  --benign https-midstream=<trace> \
+  --benign https-midstream-oneway=<trace> \
+  --benign syn-scan=<trace> --benign fin-scan=<trace> \
+  --benign maimon-scan=<trace> --benign null-scan=<trace> \
+  --benign xmas-scan=<trace> \
+  --known-evasion "priming: a scanner that sends one payload segment or a SYN on each port pair before the ACK is not counted when the target does not answer RST (trace ack-scan-primed-silent)" \
+  --known-evasion "no expiry: an ACK scan that reuses the address and port pair of an earlier connection that did not end with a RST is not counted (no trace covers this)" \
+  --valgrind
+
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 44 built
+PASS compile   fixed rule 44 built with -Werror
+-- rule 44, fix class state: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE nmap-ack-scan            attack        97     97
+TRACE ack-scan-sport443        attack        97     97
+TRACE ack-scan-silent          attack        97     97
+TRACE ack-scan-sport443-silent attack        97     97
+TRACE ack-scan-payload         attack        97     97
+TRACE ack-scan-primed          attack        97     97
+TRACE ack-scan-primed-silent   attack        97      0
+TRACE keepalive-http           benign        10      0
+TRACE keepalive-no-handshake   benign        10      0
+TRACE https-midstream          benign       317      0
+TRACE https-midstream-oneway   benign       317     37
+TRACE syn-scan                 benign         0      0
+TRACE fin-scan                 benign         0      0
+TRACE maimon-scan              benign         0      0
+TRACE null-scan                benign         0      0
+TRACE xmas-scan                benign         0      0
+PASS recall    nmap-ack-scan: 97 -> 97 alert(s)
+PASS recall    ack-scan-sport443: 97 -> 97 alert(s)
+PASS recall    ack-scan-silent: 97 -> 97 alert(s)
+PASS recall    ack-scan-sport443-silent: 97 -> 97 alert(s)
+PASS recall    ack-scan-payload: 97 -> 97 alert(s)
+PASS recall    ack-scan-primed: 97 -> 97 alert(s)
+FAIL recall    ack-scan-primed-silent: 97 -> 0 alert(s), detection reduced (RECALL_LOSS)
+PASS benign    keepalive-http: 10 -> 0 alert(s)
+PASS benign    keepalive-no-handshake: 10 -> 0 alert(s)
+PASS benign    https-midstream: 317 -> 0 alert(s)
+FAIL benign    https-midstream-oneway: 317 -> 37 alert(s), the false positive is not removed (FP_REMAINS)
+NOTE benign    syn-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    syn-scan: 0 -> 0 alert(s)
+NOTE benign    fin-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    fin-scan: 0 -> 0 alert(s)
+NOTE benign    maimon-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    maimon-scan: 0 -> 0 alert(s)
+NOTE benign    null-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    null-scan: 0 -> 0 alert(s)
+NOTE benign    xmas-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    xmas-scan: 0 -> 0 alert(s)
+FAIL evasion   priming: a scanner that sends one payload segment or a SYN on each port pair before the ACK is not counted when the target does not answer RST (trace ack-scan-primed-silent) (KNOWN_EVASION)
+FAIL evasion   no expiry: an ACK scan that reuses the address and port pair of an earlier connection that did not end with a RST is not counted (no trace covers this) (KNOWN_EVASION)
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)

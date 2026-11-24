@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 1
+  },
+  "report": {
+    "type": "false_positive",
+    "text": "review and fix the rule 1, there are so many false positive: git over SSH triggers it",
+    "source": "lab_reproduction"
+  }
+}

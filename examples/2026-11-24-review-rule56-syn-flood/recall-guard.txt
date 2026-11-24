@@ -1,0 +1,90 @@
+# Final recall guard run for rule 56 (inside the Linux container, network disabled).
+# Command (each <trace> is a capture path; only labels are printed):
+#   recall_guard.sh --original <upstream 56.syn_flooding.xml> --fixed rules/56.syn_flooding.xml --id 56 --fix-class state --valgrind \
+#     --attack synflood=<trace> --expect-attack synflood=1 --reason "<de-duplication>" \
+#     --attack flood-200-per-s=<trace> --expect-attack flood-200-per-s=1 --reason "<de-duplication>" \
+#     --boundary-attack flood-20-per-s=<trace> --expect-attack flood-20-per-s=1 --reason "<de-duplication>" \
+#     --attack flood-10-per-s=<trace> --expect-attack flood-10-per-s=1 --reason "<original gives 0>" \
+#     --attack flood-5-per-s=<trace> --expect-attack flood-5-per-s=1 --reason "<original gives 0>" \
+#     --attack flood-spoofed=<trace> --expect-attack flood-spoofed=1 --reason "<original gives 0>" \
+#     --attack flood-silent-server=<trace> --expect-attack flood-silent-server=1 --reason "<original gives 0>" \
+#     --attack flood-blind-ack=<trace> --expect-attack flood-blind-ack=1 --reason "<original gives 0>" \
+#     --attack flood-blind-ack-oneway=<trace> --expect-attack flood-blind-ack-oneway=1 --reason "<original gives 0>" \
+#     --attack connection-flood=<trace> \
+#     --benign parallel-keepalive-http=<trace> --benign browsing-6-parallel=<trace> --benign six-http-gets=<trace> \
+#     --benign nikto-http-scan=<trace> --benign hydra-ssh=<trace> --benign h2-request-flood=<trace> --benign nmap-syn-scan=<trace> \
+#     --benign browser-burst=<trace> --benign busy-client=<trace> --benign tunnel-180ms=<trace> --benign dead-server=<trace> \
+#     --benign refused-port=<trace> --benign slow-path-busy=<trace> \
+#     --known-evasion "<four texts, printed below as FAIL evasion lines>"
+# The full --reason texts are echoed in the NOTE expect lines. Last line: the script's exit code.
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 56 built
+PASS compile   fixed rule 56 built with -Werror
+-- rule 56, fix class state: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE synflood                 attack       598      1
+TRACE flood-200-per-s          attack       398      2
+TRACE flood-20-per-s           boundary     198      8
+TRACE flood-10-per-s           attack         0     15
+TRACE flood-5-per-s            attack         0      0
+TRACE flood-spoofed            attack         0      1
+TRACE flood-silent-server      attack         0      1
+TRACE flood-blind-ack          attack         0      1
+TRACE flood-blind-ack-oneway   attack         0      0
+TRACE connection-flood         attack       598      0
+TRACE parallel-keepalive-http  benign        12      0
+TRACE browsing-6-parallel      benign         8      0
+TRACE six-http-gets            benign         4      0
+TRACE nikto-http-scan          benign         4      0
+TRACE hydra-ssh                benign         2      0
+TRACE h2-request-flood         benign         1      0
+TRACE nmap-syn-scan            benign         0      0
+TRACE browser-burst            benign        28      0
+TRACE busy-client              benign         0      0
+TRACE tunnel-180ms             benign       198      0
+TRACE dead-server              benign         0      0
+TRACE refused-port             benign         0      0
+TRACE slow-path-busy           benign         0      3
+NOTE expect    synflood: >= 1 alert(s) expected; reason given: de-duplication: the fixed rule raises at most one alert per victim per second, the original one per SYN
+PASS recall    synflood: 598 -> 1 alert(s), expected >= 1
+NOTE expect    flood-200-per-s: >= 1 alert(s) expected; reason given: de-duplication: the fixed rule raises at most one alert per victim per second, the original one per SYN
+PASS recall    flood-200-per-s: 398 -> 2 alert(s), expected >= 1
+NOTE expect    flood-20-per-s: >= 1 alert(s) expected; reason given: de-duplication: the fixed rule raises at most one alert per victim per second, the original one per SYN
+PASS recall    flood-20-per-s: 198 -> 8 alert(s), expected >= 1
+NOTE expect    flood-10-per-s: >= 1 alert(s) expected; reason given: the original rule gives 0 alerts on this flood; the fixed rule must detect it at least once
+PASS recall    flood-10-per-s: 0 -> 15 alert(s), expected >= 1
+NOTE expect    flood-5-per-s: >= 1 alert(s) expected; reason given: the original rule gives 0 alerts on this flood; the fixed rule must detect it at least once
+FAIL recall    flood-5-per-s: 0 -> 0 alert(s), expected >= 1 (EXPECT_NOT_MET)
+NOTE expect    flood-spoofed: >= 1 alert(s) expected; reason given: the original rule gives 0 alerts on this flood; the fixed rule must detect it at least once
+PASS recall    flood-spoofed: 0 -> 1 alert(s), expected >= 1
+NOTE expect    flood-silent-server: >= 1 alert(s) expected; reason given: the original rule gives 0 alerts on this flood; the fixed rule must detect it at least once
+PASS recall    flood-silent-server: 0 -> 1 alert(s), expected >= 1
+NOTE expect    flood-blind-ack: >= 1 alert(s) expected; reason given: the original rule gives 0 alerts on this flood; the fixed rule must detect it at least once
+PASS recall    flood-blind-ack: 0 -> 1 alert(s), expected >= 1
+NOTE expect    flood-blind-ack-oneway: >= 1 alert(s) expected; reason given: the original rule gives 0 alerts on this flood; the fixed rule must detect it at least once
+FAIL recall    flood-blind-ack-oneway: 0 -> 0 alert(s), expected >= 1 (EXPECT_NOT_MET)
+FAIL recall    connection-flood: 598 -> 0 alert(s), detection reduced (RECALL_LOSS)
+PASS benign    parallel-keepalive-http: 12 -> 0 alert(s)
+PASS benign    browsing-6-parallel: 8 -> 0 alert(s)
+PASS benign    six-http-gets: 4 -> 0 alert(s)
+PASS benign    nikto-http-scan: 4 -> 0 alert(s)
+PASS benign    hydra-ssh: 2 -> 0 alert(s)
+PASS benign    h2-request-flood: 1 -> 0 alert(s)
+NOTE benign    nmap-syn-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    nmap-syn-scan: 0 -> 0 alert(s)
+PASS benign    browser-burst: 28 -> 0 alert(s)
+NOTE benign    busy-client: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    busy-client: 0 -> 0 alert(s)
+PASS benign    tunnel-180ms: 198 -> 0 alert(s)
+NOTE benign    dead-server: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    dead-server: 0 -> 0 alert(s)
+NOTE benign    refused-port: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+PASS benign    refused-port: 0 -> 0 alert(s)
+NOTE benign    slow-path-busy: the original rule gives 0 alerts, so this trace does not reproduce the false positive
+FAIL benign    slow-path-busy: 0 -> 3 alert(s), the false positive is not removed (FP_REMAINS)
+FAIL evasion   flood slower than about 7 SYN per second (limit 50 over the 7.5 s that are counted): flood-5-per-s gives 0 alerts (KNOWN_EVASION)
+FAIL evasion   handshakes completed by the attacker (connection flood, no half-open state): connection-flood goes from 598 alerts to 0; not a SYN flood, outside what this rule can see (KNOWN_EVASION)
+FAIL evasion   capture without the server replies: a blind ACK after each spoofed SYN hides the flood (flood-blind-ack-oneway, 0 alerts) (KNOWN_EVASION)
+FAIL evasion   IPv6 floods: not covered, as in the original; no trace (KNOWN_EVASION)
+VERDICT PARTIAL (EXPECT_NOT_MET, RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)
+exit=2
