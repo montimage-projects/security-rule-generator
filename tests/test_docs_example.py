@@ -28,7 +28,10 @@ def test_the_offline_example_of_the_api_docs_runs(tmp_path: Path) -> None:
     assert run.returncode == 0, run.stderr
     lines = run.stdout.splitlines()
     assert lines[0] == str(["mmt-rule-generator", "mmt-rule-review", "snort-rule-generator", "snort-to-mmt-rule", "suricata-rule-generator", "suricata-to-mmt-rule"])
-    assert [line.split(" ")[0] for line in lines[1:5]] == ["run_started", "question", "command", "run_finished"]
+    event_types = [line.split(" ")[0] for line in lines[1:] if line.split(" ")[0] in {"run_started", "skill_loaded", "step", "command", "test_result", "question", "run_finished"}]
+    assert event_types[:3] == ["run_started", "question", "command"]
+    assert event_types[-1] == "run_finished"
+    assert event_types[3:-1] == ["step"] * 10
     assert "COMPLETE 0 ['230.demo.xml']" in lines
     assert "Approve the design?" in run.stdout
     assert "Answer used: yes" in run.stdout

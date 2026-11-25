@@ -54,6 +54,7 @@ def test_stream_yields_an_event_for_each_of_the_ten_printed_steps(make_agent, wo
     assert events[-1].data == agent.result.to_dict()
     printed = [(e.step, e.name, e.data["result"]) for e in events if e.type == "step" and e.data["source"] == "report"]
     assert printed == [(number, name, "PASS") for number, name in enumerate(GENERATOR_STEPS)]
+    assert not [e for e in events if e.type == "step" and e.data["source"] == "inferred"]
     assert [e.name for e in events if e.type == "skill_loaded"] == ["mmt-rule-generator"]
     assert [e.data["command"] for e in events if e.type == "command"] == ["printf 'PASS compile\\nFAIL detection 0 alerts\\nRESULT FAIL\\n'"]
     assert [(e.data["status"], e.data["check"]) for e in events if e.type == "test_result"] == [
@@ -80,7 +81,11 @@ def test_steps_are_derived_from_tool_activity_for_a_skill_that_prints_no_blocks(
 
     events = list(agent.stream("mmt-rule-review", "rule 1 fires on git over ssh"))
 
-    derived = [(e.step, e.name, e.data["file"]) for e in events if e.type == "step"]
+    derived = [
+        (e.step, e.name, e.data["file"])
+        for e in events
+        if e.type == "step" and e.data["source"] == "tool"
+    ]
     assert derived == [
         (1, "Input: one sentence or a JSON report", "validate_feedback.py"),
         (3, "Audit: reproduce the complaint", "root-causes.md"),
@@ -88,7 +93,10 @@ def test_steps_are_derived_from_tool_activity_for_a_skill_that_prints_no_blocks(
         (6, "Verify: recall guard + regression diff", "recall_guard.sh"),
         (7, "Report and bundle", "review-report.md"),
     ]
-    assert all(e.data["source"] == "tool" for e in events if e.type == "step")
+    inferred = [(e.step, e.data["result"], e.data["reason"]) for e in events if e.type == "step" and e.data["source"] == "inferred"]
+    assert [step for step, _, _ in inferred] == [0, 2, 5, 8]
+    assert all(result is None and reason for _, result, reason in inferred)
+    assert {e.step for e in events if e.type == "step"} == set(range(9))
     assert agent.result.status == "WONT_FIX"
 
 

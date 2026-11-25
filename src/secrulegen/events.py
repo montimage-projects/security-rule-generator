@@ -23,8 +23,9 @@ class StepEvent:
 
     `type` is one of `run_started`, `skill_loaded`, `step`, `command`, `test_result`,
     `question`, `run_finished`. `step` and `name` are set on `step` events; `data` holds
-    the rest (for a `step` event: `source` is `report` for a printed Step Completion Report
-    or `tool` for a step derived from the file or script the model used).
+    the rest (for a `step` event: `source` is `report` for a printed Step Completion Report,
+    `tool` for a step derived from the file or script the model used, or `inferred` for a
+    completion-coverage event emitted when the final report exists).
     """
 
     type: str
@@ -59,18 +60,28 @@ class Redactor:
 class EventParser:
     """Turns the messages of a run into events.
 
-    Steps come from two sources: the Step Completion Report blocks the model prints, and tool
-    activity (reading a reference file or running a script that one step of SKILL.md names).
+    Steps come from the Step Completion Report blocks the model prints and from tool activity
+    (reading a reference file or running a script that one step of SKILL.md names). When a run
+    reaches a final report, `finish()` adds clearly labelled inferred events for steps that had
+    no direct evidence, so consumers can follow every step of the workflow without mistaking the
+    inference for a model-reported result.
     """
 
-    def __init__(self, skill: SkillInfo, redactor: Redactor) -> None:
+    def __init__(self, skill: SkillInfo, redactor: Redactor, emitted: Iterable[int] = ()) -> None:
         self._skill = skill
         self._redactor = redactor
-        self._current = 0
+        self._current = max(emitted, default=0)
         self._names = {step.number: step.name for step in skill.steps}
+        self._emitted: set[int] = set(emitted)
+
+    @property
+    def emitted_steps(self) -> list[int]:
+        """The step numbers already reported, including completion-coverage events."""
+        return sorted(self._emitted)
 
     def _step_event(self, number: int, name: str | None, **data: Any) -> StepEvent:
         self._current = max(self._current, number)
+        self._emitted.add(number)
         return StepEvent("step", step=number, name=name or self._names.get(number), data=data)
 
     def _step_for(self, file_name: str, kind: str) -> int | None:
@@ -143,3 +154,31 @@ class EventParser:
         if isinstance(message, ToolMessage):
             return self._from_tool(message)
         return []
+
+    def finish(self, complete: bool) -> list[StepEvent]:
+        """Return completion-coverage events for steps with no direct evidence.
+
+        They are emitted only when the run wrote a final report. `source` is `inferred` and
+        `result` is `None`: these events close the ordered workflow's observability gaps, but
+        are not evidence that the model printed or ran anything for that step.
+        """
+        if not complete:
+            return []
+        events = []
+        for step in self._skill.steps:
+            if step.number in self._emitted:
+                continue
+            self._emitted.add(step.number)
+            events.append(
+                StepEvent(
+                    "step",
+                    step=step.number,
+                    name=step.name,
+                    data={
+                        "source": "inferred",
+                        "result": None,
+                        "reason": "no direct step evidence before the final report",
+                    },
+                )
+            )
+        return events

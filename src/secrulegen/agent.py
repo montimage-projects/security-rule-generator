@@ -27,7 +27,7 @@ from .graph import MODES, build_graph
 from .guard import DEFAULT_SHELL_TIMEOUT
 from .hitl import QUESTIONS_FILE, Mode, OnQuestion, Question, record_question
 from .models import API_KEY_FILE_ENV, MODEL_ENV, model_label, preflight_model, resolve_model
-from .result import RunResult, find_report, parse_report
+from .result import SKILL_STATUSES, RunResult, find_report, parse_report
 from .skills import SkillInfo, discover_skills, resolve_skills_dir, skill_sources
 
 CHECKOUT_ENV = "SECRULEGEN_CHECKOUT"
@@ -370,7 +370,7 @@ class RuleAgent:
     def _drive(self, payload: Any, info: SkillInfo, state: dict[str, Any]) -> Iterator[StepEvent]:
         self.build_graph()
         redactor = self._redactor()
-        parser = EventParser(info, redactor)
+        parser = EventParser(info, redactor, state.get("steps_seen", []))
         state["pending"] = None
         state["interrupt_id"] = None
         try:
@@ -413,6 +413,8 @@ class RuleAgent:
                 )
         except Exception as exc:  # a run reports any failure as a typed ERROR result
             result = self._base_result(state, "ERROR", reason=redactor.clean(f"{type(exc).__name__}: {exc}"))
+        yield from parser.finish(result.status in SKILL_STATUSES)
+        state["steps_seen"] = parser.emitted_steps
         self._state_path().write_text(json.dumps(state), encoding="utf-8")
         self._result = result
         yield StepEvent("run_finished", name=info.name, data=result.to_dict())

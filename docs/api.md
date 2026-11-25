@@ -100,7 +100,7 @@ print(result.status, result.exit_code, [Path(rule).name for rule in result.rules
 print((work / "questions.md").read_text())
 ```
 
-It prints the six skill names, the events `run_started`, `question`, `command`, `run_finished`, then `COMPLETE 0 ['230.demo.xml']` and the question the unattended run logged with the answer it used.
+It prints the six skill names, then `run_started`, `question`, `command`, one inferred `step` event for each of the ten `mmt-rule-generator` steps (the scripted demo has no direct step evidence), `run_finished`, then `COMPLETE 0 ['230.demo.xml']` and the question the unattended run logged with the answer it used.
 
 ## RuleAgent
 
@@ -195,10 +195,13 @@ The report is looked up in the work dir, then in a directory the run created und
 | `question` | the run asked a question | `question`, `recommended_answer` |
 | `run_finished` | last | the result, as `to_dict()` |
 
-Step events come from two sources:
+Step events come from three sources:
 
 - `source: "report"`: the model printed a Step Completion Report block (`◆ Step N — <name>` … `Result: PASS | FAIL | PARTIAL`). `mmt-rule-generator`, `snort-rule-generator`, `suricata-rule-generator`, `snort-to-mmt-rule` and `suricata-to-mmt-rule` define these blocks.
-- `source: "tool"`: the model read a reference file or ran a script that a step of `SKILL.md` names. `mmt-rule-review` prints no step blocks, so its steps are reported this way. A step that names no file of its own (its Step 0, Step 2, Step 5 and Step 8) produces no event.
+- `source: "tool"`: the model read a reference file or ran a script that a step of `SKILL.md` names. `mmt-rule-review` prints no step blocks, so most of its directly evidenced steps are reported this way.
+- `source: "inferred"`: the run reached a final report but a step had no direct evidence. This covers fileless steps such as `mmt-rule-review` Steps 0, 2, 5 and 8, and any other ordered-workflow gap. The event's `result` is `None` and its `reason` says why it was emitted; it is an observability event, not a claim that the step passed.
+
+A completed run therefore yields at least one `step` event for every step of the loaded skill. A run that ends `WAITING`, `NO_REPORT` or `ERROR` does not infer steps after the point where it stopped.
 
 ## Run modes, questions and approvals
 
