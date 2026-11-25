@@ -7,7 +7,7 @@
 #   scripts/live_run.sh --model PROVIDER:MODEL [options]
 #
 # Options:
-#   --model PROVIDER:MODEL   required, e.g. ollama:<tag>, openai:<served-name>, anthropic:<model>
+#   --model PROVIDER:MODEL   required, e.g. anthropic:<model>, ollama:<tag>, openai:<served-name>
 #   --input TEXT             the skill input (default: CVE-2021-44228)
 #   --skill NAME             the skill to run (default: mmt-rule-generator)
 #   --out DIR                evidence directory, created (default: live-run-<timestamp>)
@@ -17,6 +17,10 @@
 #   --num-ctx TOKENS         Ollama context window (default: 32768)
 #   --context-window TOKENS  context window of an OpenAI-compatible model
 #   --api-key-file FILE      provider key file, mounted read-only into the container
+#
+# Example (an Anthropic model):
+#   scripts/live_run.sh --model anthropic:<model-id> --api-key-file ~/.secrets/anthropic.key \
+#     --input CVE-2021-44228 --out <evidence dir>
 #
 # Output in DIR: preflight.txt, result.json, run.stderr.txt, model.json (Ollama tag and
 # digest), compile.txt (one "<exit> <PASS|FAIL> <rule>" line per rule), rules/, work/
@@ -132,8 +136,13 @@ status="NO_RESULT"
 [ "$inner" = 2 ] && status="PREFLIGHT_FAILED"
 report=""
 if [ -s "$OUT/result.json" ]; then
-  status="$(docker run --rm -i --entrypoint python3 "$IMAGE" -c 'import json,sys; print(json.load(sys.stdin)["status"])' <"$OUT/result.json")"
-  [ -f "$OUT/work/report.md" ] && report="work/report.md"
+  # result.json gives the status and report_path; report_path is a container path under /out/.
+  parsed="$(docker run --rm -i --entrypoint python3 "$IMAGE" -c 'import json,sys; r=json.load(sys.stdin); print(r["status"]); print(r.get("report_path") or "")' <"$OUT/result.json")"
+  status="$(printf '%s\n' "$parsed" | sed -n 1p)"
+  report_path="$(printf '%s\n' "$parsed" | sed -n 2p)"
+  case "$report_path" in
+    /out/?*) [ -f "$OUT/${report_path#/out/}" ] && report="${report_path#/out/}";;
+  esac
 fi
 {
   echo "# Live run: $SKILL, $MODEL"
@@ -142,7 +151,10 @@ fi
   echo "- Image: $IMAGE ($(docker image inspect --format '{{.Id}}' "$IMAGE"))"
   echo "- Model: $MODEL"
   [ -f "$OUT/model.json" ] && echo "- Model details: $(tr -d '\n' <"$OUT/model.json" | tr -s ' ')"
-  echo "- Context window: num_ctx=$NUM_CTX${CONTEXT_WINDOW:+, context_window=$CONTEXT_WINDOW}"
+  case "$MODEL" in
+    ollama:*) echo "- Context window: num_ctx=$NUM_CTX${CONTEXT_WINDOW:+, context_window=$CONTEXT_WINDOW}";;
+    *) [ -z "$CONTEXT_WINDOW" ] || echo "- Context window: context_window=$CONTEXT_WINDOW";;
+  esac
   echo "- Command (in the container, no Docker socket): \`$COMMAND\`"
   echo "- Final status: $status"
   echo "- report.md: ${report:-not produced}"
