@@ -45,7 +45,7 @@ Optional. Replace or summarise real addresses and host names before sharing — 
 | `direction` | enum | `inbound`, `outbound`, `internal`, `unknown` — direction of the alerting traffic relative to the monitored network. |
 | `initiator` | enum | `client`, `server`, `unknown` — which side opens the alerting connections. A `client`-initiated false positive argues for an initiator/direction fix class. |
 | `sample_alerts` | array | A few alerts as the engine wrote them — STIX objects or the JSON of an alert line. |
-| `pcaps` | array | `{label, path, kind, description}` — captures that reproduce the complaint. `label` is a short generic name printed in reports instead of the path; `kind` is `attack` (the rule must alert) or `benign` (it must stay silent). |
+| `pcaps` | array | `{label, path, kind, description}` — captures that reproduce the complaint. `label` is a short generic name printed in reports instead of the path; `path` matches `^[A-Za-z0-9._/-]+$` and must resolve inside the work root — a missing file is `WARN MISSING_FILE`, not a failure; `kind` is `attack` (the rule must alert) or `benign` (it must stay silent). |
 
 ## environment
 
@@ -59,6 +59,6 @@ Optional. Replace or summarise real addresses and host names before sharing — 
 
 ## Validator output
 
-One `PASS|WARN|NOTE|FAIL <CODE> <where>: <why>` line per check, then `RESULT VALID` or `RESULT INVALID`. Codes: `SCHEMA` (JSON pointer to the mismatch), `PATH_TRAVERSAL` (`..` segment), `PATH_OUTSIDE_ROOT` (resolves outside `--root`, symlinks followed), `XML_MISMATCH`, `PUBLIC_ADDRESS` (WARN), `MISSING_EVIDENCE` (WARN, the optional evidence a richer report would add). Exit codes: 0 valid / report built, 2 invalid or ambiguous, 1 usage or environment error.
+One `PASS|WARN|NOTE|FAIL <CODE> <where>: <why>` line per check, then `RESULT VALID` or `RESULT INVALID`. Codes: `SCHEMA` (JSON pointer to the mismatch), `PATH_TRAVERSAL` (`..` segment), `PATH_OUTSIDE_ROOT` (resolves outside `--root`, symlinks followed), `XML_MISMATCH`, `PUBLIC_ADDRESS` (WARN), `MISSING_FILE` (WARN, a pcap path inside the work root that does not exist), `MISSING_EVIDENCE` (WARN, the optional evidence a richer report would add). Exit codes: 0 valid / report built, 2 invalid or ambiguous, 1 usage or environment error.
 
-`--from-text "<sentence>"` builds a minimal report: id from `rule <n>`, type from complaint words. Ambiguous id or type → nothing is written and the message says what is missing.
+`--from-text "<sentence>"` builds a minimal report — or `--from-text -` reads the sentence from stdin: id from `rule <n>`, type from complaint words. Ambiguous id or type → nothing is written and the message says what is missing.

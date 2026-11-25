@@ -23,7 +23,7 @@ Sections (see `examples/2026-11-24-review-rule1-ssh-bruteforce/report.md`):
 - **Limits and assumptions** — every PARTIAL code in plain words: known evasions (`KNOWN_EVASION`), accepted reductions (`ALERTS_REDUCED`/`EXPECT_NOT_MET`), what was not measured (`*_UNTESTED`).
 - **Decision** — the recommended next step (adopt the fix / keep the original), or the questions an unattended run would have asked.
 
-**Superseded original.** When a fix ships, the bundle marks `rules/original.xml` as superseded (the marker `check_bundle.sh` looks for) — the fixed rule keeps the same `property_id` and file name and *replaces* the original in `rules/`; two rules with one id must never be loaded together. A WONT_FIX bundle carries no marker and no `fixed.xml`.
+**Superseded original.** When a fix ships, the bundle keeps the original as `rules/<id>.<name>.upstream.xml` beside the fixed `rules/<id>.<name>.xml`, and a README.md or report.md line names the upstream file 'superseded' (the marker `check_bundle.sh` and the catalog build look for) — the fixed rule keeps the same `property_id` and file name and *replaces* the original in `rules/`; two rules with one id must never be loaded together. A WONT_FIX bundle carries no marker and no upstream file — just the unchanged original.
 
 ## Bundle layout
 

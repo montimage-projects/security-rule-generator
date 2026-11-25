@@ -30,10 +30,16 @@
 #   - a COMPLETE or PARTIAL bundle must save recall-guard.txt and regression-diff.txt from
 #     the current guard: a "GUARD recall_guard 2" line, a "PASS valgrind" line and a
 #     VERDICT COMPLETE or PARTIAL line in each; a FAIL or missing verdict fails the bundle.
-#     The "report type <t>" printed by the guard must equal feedback.json's report.type
+#     The "report type <t>" printed by the guard must equal feedback.json's report.type.
+#     Its rules/ holds the fixed <id>.<name>.xml plus exactly one <id>.<name>.upstream.xml,
+#     named 'superseded' on a README.md or report.md line that does not also name the
+#     fixed file (the catalog build publishes the fixed file only when the original is
+#     marked that way)
 #   - a WONT_FIX bundle publishes the unchanged original only: exactly one rules/*.xml,
 #     no "superseded" marker anywhere, and a candidates.txt holding the before counts plus
-#     the measured after counts of every rejected candidate fix
+#     the measured after counts of every rejected candidate fix. The verdict checks above
+#     do not apply to it: a FAIL regression diff or an unproven guard is what a WONT_FIX
+#     report documents
 #
 # Output: one "<file>:<line>: <shape>" per leak hit (line 0 = the file itself or its name;
 # the matched text is not printed), one "FAIL <file>: <reason>" per consistency failure,
@@ -120,7 +126,7 @@ verdict_of() { # $1 file -> COMPLETE|PARTIAL|FAIL or empty (last VERDICT line wi
 }
 
 review_bundle() { # $1 directory holding feedback.json
-  local B="$1" fb="$1/feedback.json" rep="$1/report.md" ftype status gfile dfile gv dv gtype worst n
+  local B="$1" fb="$1/feedback.json" rep="$1/report.md" ftype status gfile dfile gv dv gtype worst n ups nup nfx ubn fbn marked doc
   ftype="$(python3 -c 'import json,sys
 try: print(json.load(open(sys.argv[1], encoding="utf-8"))["report"]["type"])
 except Exception: sys.exit(1)' "$fb" 2>/dev/null)" || { cfail "$fb" "unreadable JSON or no report.type"; ftype=""; }
@@ -137,10 +143,27 @@ except Exception: sys.exit(1)' "$fb" 2>/dev/null)" || { cfail "$fb" "unreadable 
   else
     [ -f "$gfile" ] || cfail "$gfile" "missing: a $status review saves the recall_guard run"
     [ -f "$dfile" ] || cfail "$dfile" "missing: a $status review saves the regression diff"
+    # rules/ holds the fixed <id>.<name>.xml plus exactly one superseded original
+    # <id>.<name>.upstream.xml, marked 'superseded' on a README.md or report.md
+    # line that does not also name the fixed file (the catalog build publishes the
+    # fixed file only when the original is marked that way).
+    ups="$(find "$B/rules" -name '*.upstream.xml' -type f 2>/dev/null)"
+    nup="$(printf '%s\n' "$ups" | grep -c '\.upstream\.xml')"
+    [ "$nup" = "1" ] || cfail "$B/rules" "a $status bundle keeps exactly one superseded original, <id>.<name>.upstream.xml ($nup upstream.xml file(s) found)"
+    nfx="$(find "$B/rules" -name '*.xml' -type f ! -name '*.upstream.xml' 2>/dev/null | wc -l | tr -d ' ')"
+    [ "$nfx" = "1" ] || cfail "$B/rules" "a $status bundle publishes the fixed rule <id>.<name>.xml ($nfx non-upstream .xml file(s) found)"
+    if [ "$nup" = "1" ]; then
+      ubn="$(basename "$ups")"; fbn="${ubn%.upstream.xml}.xml"; marked=0
+      for doc in "$B/README.md" "$B/report.md"; do
+        [ -f "$doc" ] || continue
+        grep -iF 'superseded' "$doc" | grep -F "$ubn" | grep -qvF "$fbn" && marked=1
+      done
+      [ "$marked" = 1 ] || cfail "$B/README.md" "no README.md or report.md line names $ubn 'superseded' without also naming the fixed file $fbn"
+    fi
   fi
   if [ -f "$gfile" ]; then
     grep -q '^GUARD recall_guard 2$' "$gfile" || cfail "$gfile" "no 'GUARD recall_guard 2' line: the saved output comes from an older guard; re-measure"
-    grep -q '^PASS valgrind ' "$gfile" || cfail "$gfile" "no 'PASS valgrind' line: re-measure with --valgrind in the container"
+    [ "$status" = WONT_FIX ] || grep -q '^PASS valgrind ' "$gfile" || cfail "$gfile" "no 'PASS valgrind' line: re-measure with --valgrind in the container"
     gtype="$(grep -oE 'report type [a-z_]+' "$gfile" | head -1 | awk '{print $3}')"
     [ -n "$gtype" ] || cfail "$gfile" "no 'report type <t>' line: re-measure with the current guard"
     [ -n "$ftype" ] && [ -n "$gtype" ] && [ "$gtype" != "$ftype" ] && cfail "$gfile" "the guard ran as report type '$gtype' but feedback.json reports '$ftype'"
@@ -149,7 +172,7 @@ except Exception: sys.exit(1)' "$fb" 2>/dev/null)" || { cfail "$fb" "unreadable 
       case "$gv" in COMPLETE|PARTIAL) ;; *) cfail "$gfile" "no VERDICT COMPLETE|PARTIAL line${gv:+ (found $gv)}: a FAIL or missing verdict cannot support a $status report";; esac
     fi
   fi
-  if [ -f "$dfile" ]; then
+  if [ "$status" != WONT_FIX ] && [ -f "$dfile" ]; then
     dv="$(verdict_of "$dfile")"
     case "$dv" in COMPLETE|PARTIAL) ;; *) cfail "$dfile" "no VERDICT COMPLETE|PARTIAL line${dv:+ (found $dv)}: a FAIL or missing verdict cannot support a $status report";; esac
   fi

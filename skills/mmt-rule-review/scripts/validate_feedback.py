@@ -9,6 +9,7 @@ run instead of being ignored. Standard library only.
 Usage:
   validate_feedback.py REPORT.json [--root DIR] [--original RULE.xml] [--schema FILE]
   validate_feedback.py --from-text "review and fix the rule 96, so many false positive" [--out FILE]
+  validate_feedback.py --from-text - [--out FILE]  # SENTENCE read from stdin
 
 Checks on a report (one line each: PASS, WARN, NOTE or FAIL <CODE> <where>: <why>):
   SCHEMA             the report does not match the schema (where = JSON pointer)
@@ -18,13 +19,16 @@ Checks on a report (one line each: PASS, WARN, NOTE or FAIL <CODE> <where>: <why
   XML_MISMATCH       rule.xml differs from the --original rule file; the XML of a
                      report is only compared, never compiled
   PUBLIC_ADDRESS     (WARN) a public IP address; replace it before sharing
+  MISSING_FILE       (WARN) a pcap path stays inside the work directory but no
+                     file sits there; use only traces that exist
   MISSING_EVIDENCE   (WARN) optional evidence a richer report would add
 The last line is "RESULT VALID" or "RESULT INVALID".
 
 --from-text turns one sentence into a minimal report: the rule id comes from
 "rule <n>", the type from words such as "false positive", "missed", "noisy",
 "slow", "crash". When the id or the type cannot be told, nothing is written and
-the message says what is missing.
+the message says what is missing. Pass the sentence as '-' to read it from
+stdin, so shell quoting cannot eat characters such as '$' or backticks.
 
 Exit codes: 0 = valid (warnings allowed) or report built, 2 = invalid report or
 ambiguous sentence, 1 = usage or environment error (unreadable file, schema
@@ -352,12 +356,14 @@ def main():
     parser.add_argument("--original", help="the original rule XML, fetched from the declared origin; rule.xml is compared with it")
     parser.add_argument("--schema", default=os.path.join(here, "..", "assets", "rule-feedback.schema.json"),
                         help="schema file (default: assets/rule-feedback.schema.json of this skill)")
-    parser.add_argument("--from-text", metavar="SENTENCE", help="build a minimal report from a plain request instead of validating one")
+    parser.add_argument("--from-text", metavar="SENTENCE", help="build a minimal report from a plain request instead of validating one ('-' reads the sentence from stdin)")
     parser.add_argument("--out", help="with --from-text: write the report to this file instead of stdout")
     args = parser.parse_args()
     if args.from_text is not None:
         if args.report or args.root or args.original:
             parser.error("--from-text builds a report; it takes no REPORT, --root or --original")
+        if args.from_text == "-":
+            args.from_text = sys.stdin.read().rstrip("\n")
         return from_text(args)
     if not args.report:
         parser.error("give a REPORT.json to validate, or --from-text \"<sentence>\"")

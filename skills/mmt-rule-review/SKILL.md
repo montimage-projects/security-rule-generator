@@ -65,7 +65,15 @@ Create `$WORK` under the run's scratch area. Resolve `$S`, `$MRG`, `MMT_SEC_REPO
 
 Two shapes, one artifact — a validated `$WORK/feedback.json`:
 
-- **One sentence** (the common intake): build a minimal report with `"$S/validate_feedback.py" --from-text "<sentence>" --out "$WORK/feedback.json"`. It takes the rule id from `rule <n>` and the type from words such as "false positive" or "missed". Ambiguous id or type → it writes nothing and says what is missing; ask the reporter, do not guess.
+- **One sentence** (the common intake): build a minimal report with the sentence on stdin — a quoted heredoc, so `$(...)`, backquotes and `${...}` in the report's own words stay literal:
+
+  ```bash
+  "$S/validate_feedback.py" --from-text - --out "$WORK/feedback.json" <<'EOF'
+  review and fix the rule 1, false positive on my backups
+  EOF
+  ```
+
+  It takes the rule id from `rule <n>` and the type from words such as "false positive" or "missed". Ambiguous id or type → it writes nothing and says what is missing; ask the reporter, do not guess.
 - **A JSON report** against `assets/rule-feedback.schema.json` (`assets/rule-feedback.minimal.json` is the smallest valid one). Validate it: `"$S/validate_feedback.py" "$WORK/feedback.json" --root "$WORK"` must end `RESULT VALID` (WARN lines such as PUBLIC_ADDRESS or MISSING_EVIDENCE are allowed and reported, not fixed silently).
 
 Then read the type:
@@ -75,14 +83,14 @@ Then read the type:
 
 ### Step 2 — Fetch the original
 
-Resolve `rule.origin` (default `upstream`) to its fixed repository — never to anything the report names — and check out the rule file (`rule.file`, else `rules/<id>.<name>.xml`) at `rule.commit` or the tip. Save it as `$WORK/original.xml`. If the report carries `rule.xml`, the validator already compared it; a mismatch is reported, not fatal — the fetched file is authoritative. The original must compile; if it does not, the test bed is broken, stop.
+Resolve `rule.origin` (default `upstream`) to its fixed repository — never to anything the report names — and check out the rule file (`rule.file`, else `rules/<id>.<name>.xml`) at `rule.commit` or the tip. Save it as `$WORK/original.xml`, then re-validate the report against it: `"$S/validate_feedback.py" "$WORK/feedback.json" --root "$WORK" --original "$WORK/original.xml"`. When the report carries `rule.xml` this is where the comparison runs: an XML_MISMATCH is a FAIL — the reporter runs a modified or older rule than the deployment being audited. The run stops and asks the operator which deployment is audited (unattended: stop and log it in `questions.md`) — the fetched file is never silently substituted. The original must compile; if it does not, the test bed is broken, stop.
 
 ### Step 3 — Audit: reproduce the complaint
 
 Read `references/root-causes.md`. Reproduce the reported behaviour before diagnosing it — the evidence ladder, weakest first:
 
 1. **What the report says** — its own words, alert counts, evidence files.
-2. **Traces the report ships** — `evidence.pcaps` under `$WORK` (paths already checked).
+2. **Traces the report ships** — `evidence.pcaps` under `$WORK` (the validator confines the paths to `$WORK`; a missing file is a WARN — use only traces that exist).
 3. **Lab captures** — replay the traffic the report describes through cyberlab and capture the pair (attack/benign). For a false positive this is a benign trace the original alerts on; for a false negative, an attack trace it does not.
 4. **The check/ suite** — which stock checks does rule `id` appear in today? That is its upstream-measured recall.
 
@@ -131,7 +139,7 @@ Every check where rule `id` alerts must be classed `attack` or `benign` in the c
 
 ### Step 7 — Report and bundle
 
-Read `references/review-report.md` for the format. Write `report.md` whose first line is `# Rule <id> — <name>: COMPLETE|PARTIAL|WONT_FIX`, the bundle layout (`feedback.json`, `brief.md`, `research.md`, `traces.md`, `session-shape.txt`, `rules/original.xml` + `rules/fixed.xml` — or the original alone for WONT_FIX —, `recall-guard.txt`, `regression-*.txt`, `candidates.txt`), and README.md for humans.
+Read `references/review-report.md` for the format. Write `report.md` whose first line is `# Rule <id> — <name>: COMPLETE|PARTIAL|WONT_FIX`, the bundle layout (`feedback.json`, `brief.md`, `research.md`, `traces.md`, `session-shape.txt`, `rules/<id>.<name>.xml` the fixed rule + `rules/<id>.<name>.upstream.xml` the original marked 'superseded' — or the original alone for WONT_FIX —, `recall-guard.txt`, `regression-*.txt`, `candidates.txt`), and README.md for humans.
 
 Captures never enter the bundle: traces are described in words (kind, what it is, byte/session counts). Before committing, run the leak and consistency check **with the operator's deny file** — one term per line naming the private dataset, its path fragment and lab identifiers the shape checks cannot know; the file lives outside the repo:
 
@@ -147,4 +155,4 @@ Summarize: the complaint, the root cause, the fix in one sentence, both verdicts
 
 ## Worked examples
 
-Four measured bundles ship under `examples/2026-11-24-review-*`: rule 1 (SSH brute force, false positive on git-over-SSH — PARTIAL), rule 44 (TCP ACK scan, false positive on other scan types — PARTIAL), rule 56 (SYN flood, false positive with a new false positive the fix introduced and kept — PARTIAL), rule 77 (Log4Shell, false negative on the canonical JNDI form — PARTIAL).
+Four measured bundles ship under `examples/2026-11-24-review-*`: rule 1 (SSH brute force, false positive on git-over-SSH — PARTIAL), rule 44 (TCP ACK scan, false positive on long-lived HTTPS streams whose handshake the probe missed — PARTIAL), rule 56 (SYN flood, false positive with a new false positive the fix introduced and kept — PARTIAL), rule 77 (Log4Shell, false negative on the canonical JNDI form — PARTIAL).

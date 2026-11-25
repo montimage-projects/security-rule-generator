@@ -39,7 +39,7 @@ Steps 0–8: preflight (test bed, cyberlab, `mmt-rule-generator`), input validat
 
 ## Outputs
 
-A review bundle like `examples/2026-11-24-review-rule1-ssh-bruteforce/`: `feedback.json`, `brief.md`, `research.md`, `traces.md`, `session-shape.txt`, `rules/original.xml` and `rules/fixed.xml` (original alone when WONT_FIX), `recall-guard.txt`, `regression-before/after/diff.txt`, `candidates.txt`, `report.md` (first line `# Rule <id> — <name>: COMPLETE|PARTIAL|WONT_FIX`), README.md. Captures are never committed — traces are described in words.
+A review bundle like `examples/2026-11-24-review-rule1-ssh-bruteforce/`: `feedback.json`, `brief.md`, `research.md`, `traces.md`, `session-shape.txt`, `rules/<id>.<name>.xml` (the fixed rule) and `rules/<id>.<name>.upstream.xml` (the original, marked 'superseded' — the original file alone when WONT_FIX), `recall-guard.txt`, `regression-before/after/diff.txt`, `candidates.txt`, `report.md` (first line `# Rule <id> — <name>: COMPLETE|PARTIAL|WONT_FIX`), README.md. Captures are never committed — traces are described in words.
 
 ## Status
 
