@@ -158,7 +158,7 @@ Use one work dir per run. The runner creates it, exports it as `$WORK` and `$XDG
 | `skill`, `input`, `mode`, `model` | what was run; `model` is the model string or the class name of a model object |
 | `report_path` | the run's `report.md`, or `None` |
 | `rule_id`, `title` | from the status line of the report (its first `#` heading) |
-| `rules` | absolute paths of the rule files the report names, when they exist |
+| `rules` | absolute paths of the rule files the run produced, when they exist: the `rules/*.xml` the report's `## Artifacts` section names (a rule cited elsewhere, such as an existing rule under `## Comparison with existing rules`, is not one), plus any `rules/*.xml` beside the report. A report with no such section names its rules by file name: those starting with `<rule_id>.`, or all of them when there is no rule id |
 | `evidence` | absolute paths of the test files the report names and of the saved outputs (`regression-*.txt`, `compare/*.txt`, `recall-guard.txt`, `candidates.txt`) |
 | `questions_path` | `$WORK/questions.md` when the run logged a question |
 | `work_dir`, `thread_id` | where the run worked and the thread to resume |

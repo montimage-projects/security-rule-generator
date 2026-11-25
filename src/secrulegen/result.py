@@ -32,6 +32,7 @@ _FIRST_LINE = re.compile(r"^#\s*(?:[A-Za-z][\w-]*\s+)?[Rr]ule\s+(\S+)\s+[—–-
 _STATUS_WORD = re.compile(r"(?<![\w-])(" + _STATUS + r")(?![\w-])")
 _RULE_ID = re.compile(r"^#.*?\b[Rr]ule\s+(\d+)\b")
 _BACKTICKED = re.compile(r"`([^`\s]+)`")
+_ARTIFACTS = re.compile(r"^##\s+Artifacts\b")
 _EVIDENCE_GLOBS = ("regression-*.txt", "recall-guard.txt", "compare/*.txt", "candidates.txt")
 
 
@@ -112,6 +113,41 @@ def _status_line(text: str) -> str:
     return next((line for line in lines if line.startswith("#")), lines[0])
 
 
+def _artifacts_section(text: str) -> str:
+    """The body of the report's `## Artifacts` section, up to the next `#`/`##` heading; "" when there is none."""
+    body: list[str] | None = None
+    for line in text.split("\n"):
+        if body is None:
+            if _ARTIFACTS.match(line.strip()):
+                body = []
+        elif re.match(r"#{1,2}\s", line):
+            break
+        else:
+            body.append(line)
+    return "\n".join(body or [])
+
+
+def _rule_names(names: list[str]) -> list[str]:
+    stripped = (n.replace("$WORK/", "") for n in names)
+    return [n for n in stripped if n.startswith("rules/") and n.endswith(".xml")]
+
+
+def _produced_rule_names(text: str, rule_id: str | None) -> list[str]:
+    """The rules/*.xml the run produced.
+
+    The ones the `## Artifacts` section names; a rule cited elsewhere (an existing rule in
+    `## Comparison with existing rules`) is not the run's. Without such names: the rules whose
+    file name starts with `<rule_id>.`, or every rules/*.xml the report names when no id is known.
+    """
+    artifacts = _rule_names(_BACKTICKED.findall(_artifacts_section(text)))
+    if artifacts:
+        return artifacts
+    named = _rule_names(_BACKTICKED.findall(text))
+    if rule_id is None:
+        return named
+    return [n for n in named if Path(n).name.startswith(f"{rule_id}.")]
+
+
 def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedReport:
     """Read the status line of report.md and resolve the rule and evidence files it names.
 
@@ -123,9 +159,6 @@ def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedRepor
     match = _FIRST_LINE.match(first_line)
     names = [n.replace("$WORK/", "") for n in _BACKTICKED.findall(text)]
     roots = [report.parent, checkout, work_dir]
-    rule_names = [n for n in names if n.startswith("rules/") and n.endswith(".xml")]
-    rules = _existing(rule_names, roots)
-    rules += [str(p.resolve()) for p in sorted(report.parent.glob("rules/*.xml")) if str(p.resolve()) not in rules]
     evidence_names = [n for n in names if n.startswith(("check/", "compare/")) or n.endswith(".txt")]
     evidence = _existing(evidence_names, roots)
     for root in dict.fromkeys((report.parent, work_dir)):
@@ -139,6 +172,8 @@ def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedRepor
             status = words.pop()
             numbered = _RULE_ID.match(first_line)
             rule_id = numbered.group(1) if numbered else None
+    rules = _existing(_produced_rule_names(text, rule_id), roots)
+    rules += [str(p.resolve()) for p in sorted(report.parent.glob("rules/*.xml")) if str(p.resolve()) not in rules]
     return ParsedReport(
         status=status,
         rule_id=rule_id,

@@ -291,6 +291,99 @@ def test_only_the_first_heading_is_read(tmp_path: Path) -> None:
     assert (parsed.status, parsed.first_line) == (None, "## Checks")
 
 
+LOG4SHELL_REPORT = """# Rule 230 — Log4Shell (CVE-2021-44228) JNDI lookup in HTTP: PARTIAL
+
+Rule path: `rules/230.log4shell_jndi_http.xml`.
+
+## Comparison with existing rules
+- `rules/77.log4shell_attack.xml` (found in Step 2; same indicator): verdict new rule adds coverage.
+- `rules/222.detect_patient_data_injection.xml`: DICOM, related, not compared.
+
+## Artifacts
+- Rule: `rules/230.log4shell_jndi_http.xml`
+- Test: `check/pcap/230.log4shell_jndi_http.pcap`
+
+## Decision
+Retire `rules/77.log4shell_attack.xml` after review.
+"""
+
+
+def checkout_rules(checkout: Path, *names: str) -> dict[str, str]:
+    (checkout / "rules").mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for name in names:
+        rule = checkout / "rules" / name
+        rule.write_text("<beginning/>", encoding="utf-8")
+        paths[name] = str(rule.resolve())
+    return paths
+
+
+def test_only_the_rules_the_artifacts_section_names_are_the_runs(tmp_path: Path) -> None:
+    checkout, work = tmp_path / "checkout", tmp_path / "work"
+    work.mkdir()
+    paths = checkout_rules(
+        checkout, "230.log4shell_jndi_http.xml", "77.log4shell_attack.xml", "222.detect_patient_data_injection.xml"
+    )
+    report = work / "report.md"
+    report.write_text(LOG4SHELL_REPORT, encoding="utf-8")
+
+    parsed = parse_report(report, work_dir=work, checkout=checkout)
+
+    assert parsed.rules == [paths["230.log4shell_jndi_http.xml"]]
+
+
+def test_without_an_artifacts_section_the_rules_of_the_report_id_are_the_runs(tmp_path: Path) -> None:
+    checkout, work = tmp_path / "checkout", tmp_path / "work"
+    work.mkdir()
+    paths = checkout_rules(checkout, "230.log4shell_jndi_http.xml", "77.log4shell_attack.xml")
+    report = work / "report.md"
+    report.write_text(LOG4SHELL_REPORT.split("## Artifacts")[0], encoding="utf-8")
+
+    parsed = parse_report(report, work_dir=work, checkout=checkout)
+
+    assert parsed.rules == [paths["230.log4shell_jndi_http.xml"]]
+
+
+def test_without_an_artifacts_section_or_an_id_every_named_rule_is_kept(tmp_path: Path) -> None:
+    checkout, work = tmp_path / "checkout", tmp_path / "work"
+    work.mkdir()
+    paths = checkout_rules(checkout, "250.a.xml", "251.b.xml")
+    report = work / "report.md"
+    report.write_text("# Report — two rules\n\n- `rules/250.a.xml`\n- `rules/251.b.xml`\n", encoding="utf-8")
+
+    parsed = parse_report(report, work_dir=work, checkout=checkout)
+
+    assert parsed.rules == [paths["250.a.xml"], paths["251.b.xml"]]
+
+
+def test_rules_beside_the_report_are_kept_whatever_the_artifacts_section_names(tmp_path: Path) -> None:
+    paths = checkout_rules(tmp_path, "77.log4shell_attack.xml", "77.log4shell_attack.upstream.xml")
+    report = tmp_path / "report.md"
+    report.write_text(
+        "# Rule 77 — Log4Shell missed: PARTIAL\n\n## Artifacts\n- Fixed rule: `rules/77.log4shell_attack.xml`\n",
+        encoding="utf-8",
+    )
+
+    parsed = parse_report(report, work_dir=tmp_path, checkout=tmp_path)
+
+    assert parsed.rules == [paths["77.log4shell_attack.xml"], paths["77.log4shell_attack.upstream.xml"]]
+
+
+@pytest.mark.parametrize(
+    ("example", "expected"),
+    [
+        ("2026-11-16-danfoss-storeview-auth-bypass", {"230.danfoss_storeview_auth_bypass.xml"}),
+        ("2026-11-24-review-rule77-log4shell-fn", {"77.log4shell_attack.xml", "77.log4shell_attack.upstream.xml"}),
+    ],
+)
+def test_the_rules_of_committed_example_reports_stay_right(example: str, expected: set[str], tmp_path: Path) -> None:
+    bundle = REAL_SKILLS.parent / "examples" / example
+
+    parsed = parse_report(bundle / "report.md", work_dir=tmp_path, checkout=tmp_path)
+
+    assert {Path(rule).name for rule in parsed.rules} == expected
+
+
 def test_report_is_found_in_a_directory_the_run_created_under_the_work_dir(tmp_path: Path) -> None:
     start = time.time()
     nested = tmp_path / "work" / "mmt-rule-generator" / "20261125-101010"
