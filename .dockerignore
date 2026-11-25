@@ -1,0 +1,11 @@
+# The image needs the package, its lock file and the skills. Everything else stays out of the
+# build context: .env files, work directories, the landing page, examples, local agent settings.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!skills/
+**/__pycache__
+**/*.pyc
