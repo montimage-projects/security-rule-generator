@@ -58,3 +58,4 @@ the example series explicitly with `next_rule_id.sh --series 230`.
 | 2026-11-25 | [Review of rule 40: false negative on slow and rate-capped nmap SYN scans](2026-11-25-review-rule40-syn-scan-fn/) — `mmt-rule-review` | PARTIAL | fork rule 40 |
 | 2026-11-25 | [Review of rule 25: false negative on overlapping fragments with IP ID 0](2026-11-25-review-rule25-frag-ipid0-fn/) — `mmt-rule-review` | PARTIAL | fork rule 25 |
 | 2026-11-25 | [Review of rule 214: false positive on every normal A-ABORT](2026-11-25-review-rule214-a-abort-fp/) — `mmt-rule-review` | PARTIAL | fork rule 214 |
+| 2026-11-25 | [Review of rule 27: false positive on Tailscale path discovery and LAN discovery broadcasts (UDP scan)](2026-11-25-review-rule27-udp-scan-fp/) — `mmt-rule-review` | PARTIAL | fork rule 27 |

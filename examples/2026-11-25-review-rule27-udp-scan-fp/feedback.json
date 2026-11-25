@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 27,
+    "origin": "fork",
+    "file": "rules/27.udp_scan.xml",
+    "commit": "1f4a60311294e03e9a8e83ed300c3bf3326daf34"
+  },
+  "report": {
+    "type": "false_positive",
+    "source": "field",
+    "text": "review for the rules that have lots of alerts in the last few days only: rule 27 (UDP scan) fired 651 times on one monitored workstation and 58 times on a second host since the fork engine went live (2026-11-24 21:43Z), 1,583 times over 3 days. The alerts are HIGH and mostly outbound: the monitored host itself is named as the scanner of the public address of a peer of its peer-to-peer VPN (Tailscale), or a LAN host is named as scanning 255.255.255.255. The rule is ignored for the deployment's verdict but floods the dashboards and the noisy-rule notices."
+  },
+  "evidence": {
+    "alert_counts": [
+      {"period": "2026-11-24T21:43Z to 2026-11-25T17:00Z, affected host", "count": 651},
+      {"period": "2026-11-24T21:43Z to 2026-11-25T17:00Z, second host", "count": 77},
+      {"period": "3 days before 2026-11-25T17:00Z, both hosts", "count": 1583}
+    ],
+    "top_sources": [
+      {"address": "the monitored host, system Tailscale daemon (UDP 41641)", "count": 451, "role": "client: path-discovery pings to many ports of one peer site's public address"},
+      {"address": "the monitored host, userspace Tailscale daemon (random port)", "count": 181, "role": "client: path-discovery pings to many ports of another peer's public address"},
+      {"address": "a LAN host", "count": 19, "role": "discovery broadcasts to 255.255.255.255 on several ports"},
+      {"address": "the second host, Tailscale daemon (UDP 41641)", "count": 77, "role": "client: path-discovery pings to many ports of one peer's public address"}
+    ],
+    "direction": "outbound",
+    "initiator": "client",
+    "sample_alerts": [
+      {
+        "type": "bundle",
+        "note": "STIX bundle as written by the probe and relayed; ids, identity and addresses replaced (192.0.2.10 = the monitored host, 198.51.100.7 = a Tailscale peer site's public address). The session object is the last session the relay saw for the address pair, not necessarily the alerting packet's.",
+        "objects": [
+          {"type": "observed-data", "first_observed": "2026-11-25T07:13:12.335909Z", "last_observed": "2026-11-25T07:13:12.335909Z", "number_observed": 1},
+          {"type": "ipv4-addr", "value": "192.0.2.10"},
+          {"type": "ipv4-addr", "value": "198.51.100.7"},
+          {"type": "x-attack-type", "name": "Probable UDP protocol scan (4 different attempts in a row on different ports).", "external_references": [{"source_name": "mmt-security", "external_id": "27"}], "extensions": {"x-attack-type-ext": {"extension_type": "new-sdo", "priority": "high", "verdict": "detected", "rule_type": "attack"}}},
+          {"type": "x-mmt-session", "client": "192.0.2.10", "cport": 41641, "server": "198.51.100.7", "sport": 6334}
+        ]
+      },
+      {
+        "type": "bundle",
+        "note": "Same format; 192.0.2.20 = a LAN host. Its session object names the last session seen for that pair.",
+        "objects": [
+          {"type": "observed-data", "first_observed": "2026-11-24T23:33:27.759722Z", "last_observed": "2026-11-24T23:33:27.759722Z", "number_observed": 1},
+          {"type": "ipv4-addr", "value": "192.0.2.20"},
+          {"type": "ipv4-addr", "value": "255.255.255.255"},
+          {"type": "x-attack-type", "name": "Probable UDP protocol scan (4 different attempts in a row on different ports).", "external_references": [{"source_name": "mmt-security", "external_id": "27"}], "extensions": {"x-attack-type-ext": {"extension_type": "new-sdo", "priority": "high", "verdict": "detected", "rule_type": "attack"}}},
+          {"type": "x-mmt-session", "client": "192.0.2.20", "cport": 59645, "server": "255.255.255.255", "sport": 27015}
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "engine_version": "mmt-security fork 1.2.22 @ 1f4a603",
+    "dpi_version": "1.10.3",
+    "probe_version": "1.6.5",
+    "deployment": "Two workstations of one LAN, each monitored on its own LAN interface by an mmt-probe container; alerts go to a local Loki. Both run Tailscale; the affected host runs two Tailscale daemons (the system one on UDP 41641 and a userspace one on a random port).",
+    "notes": "Counts are rule 27 alerts read from the deployment's Loki (origin live). Before the fork engine went live, 652 of the 3-day alerts on the affected host named the LAN gateway's DNS replies (port 53 to the host's ephemeral ports); the fork's initiator condition already removed those. The rule-27 .so of the deployed probe image embeds the sha256 of the fetched original XML."
+  }
+}

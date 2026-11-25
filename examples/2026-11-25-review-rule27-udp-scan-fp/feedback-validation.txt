@@ -1,0 +1,5 @@
+PASS schema rule 27, type false_positive, schema_version 1
+PASS paths every path stays inside the work directory
+NOTE xml the report carries no rule.xml: nothing to compare with --original
+WARN MISSING_EVIDENCE evidence.pcaps: optional: captures that reproduce the complaint; without them the review finds its own traces
+RESULT VALID (1 warning(s))
