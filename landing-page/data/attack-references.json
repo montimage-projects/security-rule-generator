@@ -1014,6 +1014,56 @@
       }
     ]
   },
+  "udp-port-scan": {
+    "note": "This is a reviewed version of rule 27 of the montimage-projects/mmt-security fork. The references describe the scan technique and the benign traffic of the same shape the review measured, not a named campaign.",
+    "tags": [
+      {
+        "label": "Port scan",
+        "aliases": [
+          "network scan",
+          "udp scan",
+          "nmap"
+        ]
+      },
+      {
+        "label": "Reconnaissance",
+        "aliases": [
+          "recon",
+          "probing"
+        ]
+      },
+      {
+        "label": "UDP",
+        "aliases": []
+      }
+    ],
+    "refs": [
+      {
+        "title": "UDP Scan (-sU)",
+        "publisher": "Nmap Network Scanning",
+        "type": "research",
+        "date": null,
+        "url": "https://nmap.org/book/scan-methods-udp-scan.html",
+        "why": "Describes the UDP scan the rule detects: one datagram per port, ICMP port unreachable for closed ports, protocol payloads for known ports"
+      },
+      {
+        "title": "How NAT traversal works",
+        "publisher": "Tailscale",
+        "type": "research",
+        "date": null,
+        "url": "https://tailscale.com/blog/how-nat-traversal-works",
+        "why": "Explains why a peer-to-peer VPN probes every candidate address and port of a peer at once, the benign traffic the review removed"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK technique for port scans that list the services running on remote hosts"
+      }
+    ]
+  },
   "kitsune": {
     "note": "Kitsune (Mirsky, Doitshman, Elovici, Shabtai, NDSS 2018) is a public dataset of nine labelled attack captures from an IP-camera surveillance network and an IoT Wi-Fi network (OS scan, fuzzing, video injection, ARP MitM, active wiretap, SSDP flood, SYN DoS, SSL renegotiation, Mirai), with 200-byte-truncated packets and per-packet labels, published with a Suricata + Emerging Threats baseline and the Kitsune autoencoder's results.",
     "tags": [

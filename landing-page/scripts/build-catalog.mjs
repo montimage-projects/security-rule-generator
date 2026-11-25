@@ -310,6 +310,7 @@ const ATTACK_OF = {
   "2026-11-25-review-rule40-syn-scan-fn": "tcp-syn-scan",
   "2026-11-25-review-rule313-fin-scan-fp": "tcp-fin-scan",
   "2026-11-25-review-rule309-http-flood-fp": "http-request-flood",
+  "2026-11-25-review-rule27-udp-scan-fp": "udp-port-scan",
   "2026-11-26-secrulegen-ftp-password-guessing": "ftp-bruteforce",
   "2026-12-02-kitsune": "kitsune",
   "2026-12-02-kitsune/mmt-rules": "kitsune",
