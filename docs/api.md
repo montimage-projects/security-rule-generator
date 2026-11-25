@@ -157,7 +157,7 @@ Use one work dir per run. The runner creates it, exports it as `$WORK` and `$XDG
 | `status` | see the table below |
 | `skill`, `input`, `mode`, `model` | what was run; `model` is the model string or the class name of a model object |
 | `report_path` | the run's `report.md`, or `None` |
-| `rule_id`, `title` | from the first line of the report |
+| `rule_id`, `title` | from the status line of the report (its first `#` heading) |
 | `rules` | absolute paths of the rule files the report names, when they exist |
 | `evidence` | absolute paths of the test files the report names and of the saved outputs (`regression-*.txt`, `compare/*.txt`, `recall-guard.txt`, `candidates.txt`) |
 | `questions_path` | `$WORK/questions.md` when the run logged a question |
@@ -166,7 +166,7 @@ Use one work dir per run. The runner creates it, exports it as `$WORK` and `$XDG
 | `question` | the pending question of a `WAITING` run: `kind`, `question`, `recommended_answer`, `command` |
 | `exit_code` | the process exit code for this status |
 
-The status comes from the first line of `report.md`, which the skills define: `# Rule <id> — <name>: <STATUS>` for the mmt-security skills, `# Snort rule <sid> — <name>: <STATUS>` and `# Suricata rule <sid> — <name>: <STATUS>` for the other two. Text after the status (`: PARTIAL — `rules/232.x.xml``) is allowed. A first line of another shape still gives the status when it carries exactly one status word; `title` is then `None`. The runner adds three statuses of its own.
+The status comes from the status line of `report.md`, its first `#` heading, which the skills define: `# Rule <id> — <name>: <STATUS>` for the mmt-security skills, `# Snort rule <sid> — <name>: <STATUS>` and `# Suricata rule <sid> — <name>: <STATUS>` for the other two. Text after the status (`: PARTIAL — `rules/232.x.xml``) is allowed. Lines before that heading (a preamble some models write) are skipped, and a status word outside the heading is never used. A heading of another shape still gives the status when it carries exactly one status word; `title` is then `None`. The runner adds three statuses of its own.
 
 | Status | Exit code | Meaning |
 |---|---|---|
@@ -174,7 +174,7 @@ The status comes from the first line of `report.md`, which the skills define: `#
 | `PARTIAL` | 1 | the skill's own status |
 | `BLOCKED` | 2 | the skill's own status |
 | `WONT_FIX` | 3 | the skill's own status (`mmt-rule-review`) |
-| `NO_REPORT` | 4 | the run ended with no `report.md`, or its first line carries no status |
+| `NO_REPORT` | 4 | the run ended with no `report.md`, or its first `#` heading carries no status |
 | `ERROR` | 5 | the run raised an exception; `reason` holds the message |
 | `WAITING` | 6 | an interactive run stopped at a question; continue it with `resume()` |
 | (usage error) | 64 | a wrong option, path, skill name or model; the CLI prints the error and a hint on stderr |

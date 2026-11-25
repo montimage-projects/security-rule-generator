@@ -11,7 +11,7 @@ from typing import Any
 REPORT_FILE = "report.md"
 
 SKILL_STATUSES = ("COMPLETE", "PARTIAL", "BLOCKED", "WONT_FIX")
-"""The statuses the skills write on the first line of report.md."""
+"""The statuses the skills write on the status line of report.md (its first `#` heading)."""
 
 EXIT_CODES = {
     "COMPLETE": 0,
@@ -106,10 +106,20 @@ def _existing(names: list[str], roots: list[Path]) -> list[str]:
     return list(found)
 
 
+def _status_line(text: str) -> str:
+    """The first `#` heading of the report, after any preamble; line 1 when there is no heading."""
+    lines = [line.strip() for line in text.split("\n")]
+    return next((line for line in lines if line.startswith("#")), lines[0])
+
+
 def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedReport:
-    """Read the status line of report.md and resolve the rule and evidence files it names."""
+    """Read the status line of report.md and resolve the rule and evidence files it names.
+
+    The status line is the first `#` heading: a preamble a model writes before it is skipped,
+    and a status word outside that heading is never used.
+    """
     text = report.read_text(encoding="utf-8", errors="replace")
-    first_line = text.split("\n", 1)[0].strip()
+    first_line = _status_line(text)
     match = _FIRST_LINE.match(first_line)
     names = [n.replace("$WORK/", "") for n in _BACKTICKED.findall(text)]
     roots = [report.parent, checkout, work_dir]

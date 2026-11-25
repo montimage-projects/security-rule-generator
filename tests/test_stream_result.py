@@ -253,6 +253,44 @@ def test_a_first_line_without_one_clear_status_gives_none(first_line: str, tmp_p
     assert first_line_report(tmp_path, first_line).status is None
 
 
+def written_report(tmp_path: Path, text: str):
+    report = tmp_path / "report.md"
+    report.write_text(text, encoding="utf-8")
+    return parse_report(report, work_dir=tmp_path, checkout=tmp_path)
+
+
+def test_a_preamble_before_the_status_heading_is_skipped(tmp_path: Path) -> None:
+    rule = tmp_path / "rules" / "230.log4shell_jndi_http.xml"
+    rule.parent.mkdir()
+    rule.write_text("<beginning/>", encoding="utf-8")
+    text = (
+        "PARTIAL — rules/230.log4shell_jndi_http.xml\n"
+        "\n"
+        "# Rule 230 — Log4Shell (CVE-2021-44228): PARTIAL\n"
+        "\n"
+        "Rule: `rules/230.log4shell_jndi_http.xml`\n"
+    )
+
+    parsed = written_report(tmp_path, text)
+
+    assert (parsed.status, parsed.rule_id, parsed.title) == ("PARTIAL", "230", "Log4Shell (CVE-2021-44228)")
+    assert parsed.first_line == "# Rule 230 — Log4Shell (CVE-2021-44228): PARTIAL"
+    assert parsed.rules == [str(rule.resolve())]
+
+
+def test_a_status_word_outside_a_heading_is_never_used(tmp_path: Path) -> None:
+    parsed = written_report(tmp_path, "PARTIAL — rules/230.x.xml\nThe run is COMPLETE.\n")
+
+    assert parsed.status is None
+    assert parsed.first_line == "PARTIAL — rules/230.x.xml"
+
+
+def test_only_the_first_heading_is_read(tmp_path: Path) -> None:
+    parsed = written_report(tmp_path, "Preamble\n## Checks\n\n# Rule 230 — Demo: COMPLETE\n## Result: PARTIAL\n")
+
+    assert (parsed.status, parsed.first_line) == (None, "## Checks")
+
+
 def test_report_is_found_in_a_directory_the_run_created_under_the_work_dir(tmp_path: Path) -> None:
     start = time.time()
     nested = tmp_path / "work" / "mmt-rule-generator" / "20261125-101010"
