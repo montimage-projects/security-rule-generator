@@ -1,0 +1,127 @@
+"""The typed result of a run, its JSON form, and the report.md parser."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+REPORT_FILE = "report.md"
+
+SKILL_STATUSES = ("COMPLETE", "PARTIAL", "BLOCKED", "WONT_FIX")
+"""The statuses the skills write on the first line of report.md."""
+
+EXIT_CODES = {
+    "COMPLETE": 0,
+    "PARTIAL": 1,
+    "BLOCKED": 2,
+    "WONT_FIX": 3,
+    "NO_REPORT": 4,
+    "ERROR": 5,
+    "WAITING": 6,
+}
+"""Process exit code per status. `NO_REPORT`, `ERROR` and `WAITING` are the runner's own statuses."""
+
+USAGE_EXIT_CODE = 64
+
+_FIRST_LINE = re.compile(r"^#\s*Rule\s+(\S+)\s+[—–-]\s+(.*?):\s*(" + "|".join(SKILL_STATUSES) + r")\s*$")
+_BACKTICKED = re.compile(r"`([^`\s]+)`")
+_EVIDENCE_GLOBS = ("regression-*.txt", "recall-guard.txt", "compare/*.txt", "candidates.txt")
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """The outcome of one run. `to_dict()` is the CLI's `--json` output."""
+
+    status: str
+    skill: str
+    input: str
+    mode: str
+    model: str
+    work_dir: str
+    thread_id: str
+    report_path: str | None = None
+    rule_id: str | None = None
+    title: str | None = None
+    rules: list[str] = field(default_factory=list)
+    evidence: list[str] = field(default_factory=list)
+    questions_path: str | None = None
+    reason: str | None = None
+    question: dict[str, Any] | None = None
+
+    @property
+    def exit_code(self) -> int:
+        return EXIT_CODES[self.status]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "exit_code": self.exit_code}
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict(), indent=2, ensure_ascii=False)
+
+
+@dataclass(frozen=True)
+class ParsedReport:
+    """What report.md states: its status line and the files it points to."""
+
+    status: str | None
+    rule_id: str | None
+    title: str | None
+    first_line: str
+    rules: list[str]
+    evidence: list[str]
+
+
+def find_report(work_dir: Path, checkout: Path, *, since: float) -> Path | None:
+    """Locate the run's report.md.
+
+    The work dir first, then the newest report.md the run wrote in a directory under the work
+    dir, then under the checkout's `examples/` (where mmt-rule-review writes its bundle).
+    Files older than `since` belong to an earlier run and are ignored.
+    """
+    direct = work_dir / REPORT_FILE
+    if direct.is_file() and direct.stat().st_mtime >= since:
+        return direct
+    for root, pattern in ((work_dir, f"**/{REPORT_FILE}"), (checkout, f"examples/*/{REPORT_FILE}")):
+        fresh = [p for p in root.glob(pattern) if p.is_file() and p.stat().st_mtime >= since]
+        if fresh:
+            return max(fresh, key=lambda p: p.stat().st_mtime)
+    return None
+
+
+def _existing(names: list[str], roots: list[Path]) -> list[str]:
+    found: dict[str, None] = {}
+    for name in names:
+        for root in roots:
+            candidate = root / name
+            if candidate.exists():
+                found[str(candidate.resolve())] = None
+                break
+    return list(found)
+
+
+def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedReport:
+    """Read the status line of report.md and resolve the rule and evidence files it names."""
+    text = report.read_text(encoding="utf-8", errors="replace")
+    first_line = text.split("\n", 1)[0].strip()
+    match = _FIRST_LINE.match(first_line)
+    names = [n.replace("$WORK/", "") for n in _BACKTICKED.findall(text)]
+    roots = [report.parent, checkout, work_dir]
+    rule_names = [n for n in names if n.startswith("rules/") and n.endswith(".xml")]
+    rules = _existing(rule_names, roots)
+    rules += [str(p.resolve()) for p in sorted(report.parent.glob("rules/*.xml")) if str(p.resolve()) not in rules]
+    evidence_names = [n for n in names if n.startswith(("check/", "compare/")) or n.endswith(".txt")]
+    evidence = _existing(evidence_names, roots)
+    for root in dict.fromkeys((report.parent, work_dir)):
+        for pattern in _EVIDENCE_GLOBS:
+            evidence += [str(p.resolve()) for p in sorted(root.glob(pattern)) if str(p.resolve()) not in evidence]
+    return ParsedReport(
+        status=match.group(3) if match else None,
+        rule_id=match.group(1) if match else None,
+        title=match.group(2) if match else None,
+        first_line=first_line,
+        rules=rules,
+        evidence=evidence,
+    )

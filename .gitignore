@@ -8,3 +8,13 @@ __pycache__/
 .hermes/
 .vercel
 .env*
+
+# secrulegen: virtual environment, build output, run and eval directories
+.venv/
+dist/
+*.egg-info
+work/
+eval-results/
+live-run-*/
+*.sqlite
+.pytest_cache/
