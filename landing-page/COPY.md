@@ -50,7 +50,8 @@ Consequence 3: A one-frame-per-segment test pcap hides a dissector gap that a re
 SOLUTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Six agent skills: five share one workflow — preflight, intake, research, design, feasibility, write, test, integrate, report, PR. The sixth, mmt-rule-review, audits a deployed mmt-security rule against a complaint and runs its own workflow: preflight, input, fetch the original rule, audit, review, fix, verify, report, hand-off.
+Heading: Six agent skills. Five write or convert a rule in one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR.
+Intro: The sixth closes the loop: when a deployed rule raises false alerts or misses an attack, mmt-rule-review reproduces the problem, fixes the rule and reports the alert counts before and after. Its own workflow: preflight, input, fetch the original rule, audit, review, fix, verify, report, hand-off.
 
 Skills (README.md table):
   mmt-rule-generator 1.6.3 — Attack description, CVE or ATT&CK id → mmt-security XML rule
@@ -58,14 +59,14 @@ Skills (README.md table):
   suricata-rule-generator 1.0.0 — Attack description, CVE or ATT&CK id → Suricata 7 rule
   suricata-to-mmt-rule 1.0.0 — Suricata rule → mmt-security XML rule
   snort-to-mmt-rule 1.0.0 — Snort 3 (or Snort 2) rule → mmt-security XML rule
-  mmt-rule-review 1.0.0 — Complaint about an mmt-security rule → audited fix + measured review bundle
+  mmt-rule-review 1.0.0 — Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after
 
 Feature 1: Every rule ships with its evidence: alert counts on the attack and benign traces, the sha256 of each pcap, and a RESULT line you can re-run.
 Feature 2: Test traffic comes from cyberlab, an isolated Docker lab that runs the attack against a real server, such as ProFTPD, and records each capture with its provenance.
 Feature 3: The converters replay the original rule in Suricata 7.0.17 or Snort 3.7.3.0 and the converted rule in mmt-security on the same traces. They pass only when both engines alert on the attack and both stay silent on the benign trace.
 Feature 4: When MMT-DPI cannot see a field the rule needs, mmt-rule-generator writes a request for the MMT-DPI maintainers instead of a rule that can never fire.
 Feature 5: Snort and Suricata run in pinned Docker containers with no network, no capabilities and a read-only filesystem; MMT runs in its own Linux container, never on the host.
-Feature 6: mmt-rule-review audits a rule you already run: it reproduces your false positive or missed attack on lab traces, fixes the rule, and proves the fix loses no recall and changes no other rule — or reports WONT_FIX with the measured evidence.
+Feature 6: mmt-rule-review audits a rule you already run: it reproduces your false positive or missed attack on lab traces, fixes the rule, and reports the alert counts before and after — a fix that detects less on any trace, still raises a false alert or was not measured comes out PARTIAL, and an unprovable fix comes out WONT_FIX with the measured evidence.
 
 Why it beats alternatives: A chat assistant hands you rule text. These skills hand you the rule, the traces it was replayed on and the alert counts, and they stop at PARTIAL when they cannot prove it.
 
@@ -104,6 +105,9 @@ Heading: Questions engineers ask first
 Q: Which agents can run the skills?
 A: Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent.
 
+Q: A deployed rule raises false alerts. Can a skill fix it?
+A: Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE.
+
 Q: Do I need Docker?
 A: Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin.
 
@@ -117,7 +121,7 @@ Q: Will it push code or open issues on its own?
 A: No. PR and issue actions need `PR: yes` or `Issue: yes` from you. That gate was added after a test run filed a real GitHub issue in unattended mode.
 
 Q: What has not been verified yet?
-A: The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-review was exercised end to end on four upstream rules but has no eval runs either. mmt-rule-generator has no baseline runs, and the real PR path (push and `gh pr create`) is untested.
+A: The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-review has four reviews, all PARTIAL and all on lab traffic, not field traffic, and its eval prompts have had no runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested.
 
 Q: How is it licensed?
 A: Apache-2.0. Third-party rules in the examples keep their own licence: Emerging Threats Open (BSD) and the Snort 3 Community Ruleset (GPL v2).
@@ -198,7 +202,7 @@ New
 • Convert a Snort 3 or Snort 2 rule to mmt-security with snort-to-mmt-rule, verified the same way.
 Improved
 • suricata-to-mmt-rule grades dsize, bsize and ports per protocol.
-• All six skills live under one repository, security-rule-generator, in skills/.
+• All five skills live under one repository, security-rule-generator, in skills/.
 
 mmt-rule-generator 1.6.0 — [proof needed — release date]
 New
@@ -225,6 +229,7 @@ Install: The six skills, on request — mailto to contact@montimage.eu ("request
 Configure: Unpack globally under `~/.agents/skills/` or per-project under `.claude/skills/`. The converters need the generators unpacked next to them.
 First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
 Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the bundle
+Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raises false alerts or misses an attack — one sentence is enough, and a report file (`rule-feedback.schema.json`, minimal and full examples beside it) makes the review faster. Every review ends COMPLETE, PARTIAL or WONT_FIX, and four reviews are in the rule catalog.
 Troubleshooting: none documented
 Uninstall: delete the unpacked skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
 ```

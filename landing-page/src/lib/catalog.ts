@@ -13,6 +13,8 @@ export type ReviewStatus = "COMPLETE" | "PARTIAL" | "WONT_FIX";
 export type Status = RunStatus | ReviewStatus;
 /** Where the rule a review run looked at comes from (feedback.json, rule.origin). */
 export type Origin = "upstream" | "fork" | "generated";
+/** The complaint a review run answers (feedback.json, report.type). */
+export type ReportType = "false_positive" | "false_negative";
 
 export type RefType = "advisory" | "cve" | "cert" | "kev" | "research" | "news" | "mitre" | "rule-doc" | "source";
 /** A public reference about the attack a rule detects (data/attack-references.json), or a Source from the run report. */
@@ -53,13 +55,16 @@ export interface MadeRule extends RuleBase {
   status: RunStatus;
   /** Only a reviewed rule carries an origin. */
   origin?: never;
+  /** Only a reviewed rule carries the complaint it answers. */
+  reportType?: never;
 }
 
-/** A rule an mmt-rule-review run audited: origin and a review status are both required. */
+/** A rule an mmt-rule-review run audited: origin, report type and a review status are all required. */
 export interface ReviewedRule extends RuleBase {
   role: "reviewed";
   status: ReviewStatus;
   origin: Origin;
+  reportType: ReportType;
 }
 
 export type Rule = MadeRule | ReviewedRule;
@@ -324,7 +329,7 @@ export function usageSteps(r: Rule): UsageStep[] {
       {
         section: "rule",
         title: "Compile it and replay it on your traffic.",
-        body: `${OWN_PCAPS}${reviewed ? " Use the traffic that raised the complaint as the benign pcap." : ""} test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.`,
+        body: `${OWN_PCAPS}${reviewed ? (r.reportType === "false_positive" ? " Use the traffic that raised the false alerts as the benign pcap." : " Use the attack traffic the original rule missed as the attack pcap.") : ""} test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.`,
         code: `"$SKILLS"/mmt-rule-generator/scripts/test_rule.sh --rule "$RULE" --id "$ID" \\\n  --attack /path/to/attack.pcap --benign /path/to/benign.pcap`,
         requestTrace: true,
       },

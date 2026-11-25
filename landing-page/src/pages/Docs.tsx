@@ -109,7 +109,11 @@ export default function Docs() {
             <li><Rich text="**WONT_FIX**: the problem was not reproduced, or no fix could be proven. The rule is left unchanged, and the report says what was tried and what to tune or send." /></li>
           </ul>
           <p>
-            <Rich text="A fix that lowers detection, or whose detection was not measured, is never reported COMPLETE: it is PARTIAL, and the report gives the alert counts before and after. Four reviews are in the [rule catalog](catalog.html): rules 1, 44, 56 and 77." />
+            <Rich text="A fix that lowers detection, or whose detection was not measured, is never reported COMPLETE: it is PARTIAL, and the report gives the alert counts before and after. Four reviews are in the" />{" "}
+            <a className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal" href="catalog.html">
+              rule catalog
+            </a>
+            : rules 1, 44, 56 and 77.
           </p>
         </DocSection>
 

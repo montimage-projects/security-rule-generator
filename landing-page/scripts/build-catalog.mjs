@@ -448,13 +448,17 @@ function licenceOf(rulesDir) {
 // WONT_FIX: the original is published unchanged, so nothing is marked superseded. A review run with
 // no published rule, or with a status outside the three, stops the build.
 const REVIEW_ORIGINS = ["upstream", "fork", "generated"];
-function reviewOrigin(runDir, folder) {
+const REVIEW_REPORT_TYPES = ["false_positive", "false_negative"];
+function reviewMeta(runDir, folder) {
   const file = path.join(runDir, "feedback.json");
   if (!fs.existsSync(file)) throw new Error(`build-catalog: review run "${folder}" has no feedback.json.`);
+  const fb = JSON.parse(read(file));
   // The schema's default (skills/mmt-rule-review/assets/rule-feedback.schema.json): upstream.
-  const origin = JSON.parse(read(file)).rule?.origin ?? "upstream";
+  const origin = fb.rule?.origin ?? "upstream";
   if (!REVIEW_ORIGINS.includes(origin)) throw new Error(`build-catalog: review run "${folder}": unknown rule.origin "${origin}" in feedback.json.`);
-  return origin;
+  const reportType = fb.report?.type;
+  if (!REVIEW_REPORT_TYPES.includes(reportType)) throw new Error(`build-catalog: review run "${folder}": unknown report.type "${reportType}" in feedback.json; a review answers ${REVIEW_REPORT_TYPES.join(" or ")}.`);
+  return { origin, reportType };
 }
 function assertReview({ folder, status, published, superseded, rulesDir }) {
   const fail = (m) => {
@@ -544,7 +548,7 @@ function main() {
       const converter = skill === "snort-to-mmt-rule" || skill === "suricata-to-mmt-rule";
       const review = skill === REVIEW_SKILL;
       const folderKey = dir === runDir ? run : `${run}/${path.basename(dir)}`;
-      const origin = review ? reviewOrigin(runDir, folderKey) : null;
+      const reviewInfo = review ? reviewMeta(runDir, folderKey) : null;
       const firstOfDir = rules.length;
 
       for (const file of files) {
@@ -577,8 +581,9 @@ function main() {
           file,
           engine,
           role,
-          // A reviewed rule: where the rule it reviews comes from (feedback.json, rule.origin).
-          ...(origin && { origin }),
+          // A reviewed rule: where the rule it reviews comes from and the complaint it answers
+          // (feedback.json, rule.origin and report.type).
+          ...(reviewInfo && { origin: reviewInfo.origin, reportType: reviewInfo.reportType }),
           ...parsed,
           cves,
           plugin,
@@ -599,14 +604,16 @@ function main() {
   reviews.forEach(assertReview);
 
   // catalog.ts types Rule as a role-discriminated union: a reviewed rule must carry a valid
-  // origin and a review status, and no other rule may carry either. catalog.json is imported as a
-  // cast, so this is the runtime guard for what the type system cannot see.
+  // origin, report type and review status, and no other rule may carry any of them. catalog.json
+  // is imported as a cast, so this is the runtime guard for what the type system cannot see.
   for (const r of rules) {
     if (r.role === "reviewed") {
       if (!REVIEW_ORIGINS.includes(r.origin)) throw new Error(`build-catalog: reviewed rule "${r.file}" (run "${r.run.folder}") has no valid origin: ${JSON.stringify(r.origin)}. A reviewed rule comes from ${REVIEW_ORIGINS.join(", ")}.`);
+      if (!REVIEW_REPORT_TYPES.includes(r.reportType)) throw new Error(`build-catalog: reviewed rule "${r.file}" (run "${r.run.folder}") has no valid reportType: ${JSON.stringify(r.reportType)}. A review answers ${REVIEW_REPORT_TYPES.join(" or ")}.`);
       if (!REVIEW_STATUS.includes(r.status)) throw new Error(`build-catalog: reviewed rule "${r.file}" (run "${r.run.folder}") has status "${r.status}"; a review ends ${REVIEW_STATUS.join(", ")}.`);
     } else {
       if (r.origin !== undefined) throw new Error(`build-catalog: ${r.role} rule "${r.file}" (run "${r.run.folder}") carries origin "${r.origin}"; only a reviewed rule has one.`);
+      if (r.reportType !== undefined) throw new Error(`build-catalog: ${r.role} rule "${r.file}" (run "${r.run.folder}") carries reportType "${r.reportType}"; only a reviewed rule has one.`);
       if (r.status === "WONT_FIX") throw new Error(`build-catalog: ${r.role} rule "${r.file}" (run "${r.run.folder}") is WONT_FIX; only a reviewed rule can be.`);
     }
   }
