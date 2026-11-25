@@ -1,3 +1,5 @@
+# regression_diff.py --before <work>/snap-before --after <work>/snap-after --id 56 --classes regression-classes.txt
+
 PASS snapshot  36 check(s) in both snapshots
 PASS other     no alert line of any other rule changed
 -- rule 56 on the stock checks (before = original rule, after = fixed rule)

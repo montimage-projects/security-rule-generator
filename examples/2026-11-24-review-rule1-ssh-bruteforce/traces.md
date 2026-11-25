@@ -9,9 +9,10 @@ Rung 1 is empty: the request came with no trace.
 | Label | Kind | Rung | Origin | Content |
 |---|---|---|---|---|
 | `stock-ssh-brute` | attack | 2 | stock check `1.ssh_brute` of mmt-security v1.2.20 | 233 frames, 11.7 s. Six ssh connections from one client to one server, one after the other. Five end in the authentication stage (200 encrypted server bytes each). The sixth logs in and stays open. |
-| `stock-ssh-single` | benign | 2 | stock check `2.ssh` of mmt-security v1.2.20 | 29 frames. One ssh connection, plus two stray frames from port 20. The check belongs to rule 2. Rule 1 must stay silent. |
+| `stock-ssh-single` | other rule's traffic | 2 | stock check `2.ssh` of mmt-security v1.2.20 | 29 frames. One ssh connection, plus two stray frames from port 20. The check belongs to rule 2. Rule 1 must stay silent. |
 | `hydra-ssh` | attack | 3 | lab capture | 133 frames, 0.40 s. Hydra 9.5 (libssh 0.10.6) against OpenSSH 9.7, password login on. 5 connections within 0.31 s: one target check, then 4 parallel connections with about 3 refused passwords each. The client closes each one. |
-| `four-logins` | benign | 3 | lab capture | 174 frames, 0.91 s. Four successful password logins by the OpenSSH client, one after the other, about 0.23 s apart, each running one command line. Stand-in for automation such as git over ssh. |
+| `git-ssh` | benign | 3 | lab capture | 131 frames, 0.28 s. Three `git` operations over SSH (`ls-remote`, `fetch`, `ls-remote`) by a real git client against a real sshd, key auth, one after the other within 0.28 s. The reported traffic itself: the original rule gives 1 alert on it. |
+| `four-logins` | benign | 3 | lab capture | 174 frames, 0.91 s. Four successful password logins by the OpenSSH client, one after the other, about 0.23 s apart, each running one command line. Same kind of automation as the reported git traffic, with password login. |
 | `one-login` | benign | 3 | lab capture | 44 frames. One successful login, two commands, logout. |
 | `three-conn` | attack (boundary) | 4 | EDITED from `hydra-ssh` | 79 frames. The first three connections only: exactly the count the rule needs. |
 | `spaced` | attack (boundary) | 4 | EDITED from `hydra-ssh` | 133 frames. Connection k delayed by k × 2.5 s: a brute force at one connection every 2.5 s. |
@@ -28,6 +29,7 @@ Lab traces (cyberlab): one isolated network, a victim container running OpenSSH 
 - `hydra-ssh`: run Hydra's ssh module from the attacker container with a list of 12 wrong passwords for the user and 4 parallel tasks.
 - `four-logins`: from the client container, run `sshpass -p <password> ssh <user>@<victim> '<command>'` four times in a loop.
 - `one-login`: the same command once.
+- `git-ssh`: on an internal network, run an sshd container with `git` installed, a bare repository under the login user and key-only auth. From a client container with git and the private key, run `git ls-remote`, `git fetch`, `git ls-remote` on `ssh://<user>@<host>/<repo>` one after the other, and capture TCP port 22 server-side with tcpdump.
 
 Stock checks: `check/pcap/` of the mmt-security source tree, names `1.ssh_brute` and `2.ssh`.
 

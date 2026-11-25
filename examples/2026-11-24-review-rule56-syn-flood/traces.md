@@ -29,10 +29,10 @@ All made with cyberlab 1.2.0 on isolated networks, one generator container and o
 | `parallel-keepalive-http` | benign | A browser-like Python client opens 8 parallel keep-alive HTTP connections to nginx, 5 requests each, closes them, and repeats once. 16 connections, all completed, 448 frames. |
 | `browsing-6-parallel` | benign | Page and assets fetched over 6 parallel keep-alive connections, a form POST, a download. 14 connections, all completed, 209 frames. |
 | `six-http-gets` | benign | 6 HTTP GETs on 6 connections, 4 pings, 4 UDP datagrams. 82 frames. |
-| `nikto-http-scan` | not a flood | The Nikto web scanner against one server: 25 connections, all completed, 4082 frames. Another rule's traffic. |
-| `hydra-ssh` | not a flood | Hydra password guessing: 5 connections to port 22 within 0.4 s, all completed, 133 frames. Another rule's traffic. |
-| `h2-request-flood` | not a SYN flood | 2000 HTTP/2 requests over 4 connections, all completed, 7044 frames. An application-layer flood: another rule's traffic. |
-| `nmap-syn-scan` | not a flood | `nmap -sS` (7.95) on the 100 most common ports: one SYN per port, 99 refused, 201 frames. Another rule's traffic. |
+| `nikto-http-scan` | must stay silent | The Nikto web scanner against one server: 25 connections, all completed, 4082 frames. Another rule's traffic. |
+| `hydra-ssh` | must stay silent | Hydra password guessing: 5 connections to port 22 within 0.4 s, all completed, 133 frames. Another rule's traffic. |
+| `h2-request-flood` | must stay silent | 2000 HTTP/2 requests over 4 connections, all completed, 7044 frames. An application-layer flood: another rule's traffic. |
+| `nmap-syn-scan` | must stay silent | `nmap -sS` (7.95) on the 100 most common ports: one SYN per port, 99 refused, 201 frames. Another rule's traffic. |
 
 To regenerate equivalents: a cyberlab mission with one nginx target and one generator image holding Python, nmap, Nikto and Hydra. Run a raw-socket SYN sender (600 SYNs, 1 ms sleep, own address) for the flood, a threaded keep-alive HTTP client for the benign traces, and the three tools for the others. Capture in the target's network namespace.
 

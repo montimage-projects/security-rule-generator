@@ -1,6 +1,6 @@
 # Rule 77 — Log4Shell (CVE-2021-44228): PARTIAL
 
-Rule 77 is meant to catch Log4Shell: a `${jndi:…}` lookup that an attacker puts in an HTTP request so that a vulnerable Java server loads code from the attacker. The original rule only knew 16 obfuscated spellings and only looked at the URI and the User-Agent, so the plain spelling and any other header went through. The fixed rule reads the whole first segment of the request, undoes the nesting tricks, and alerts on any `${jndi:`. In the lab it catches 10 of 10 lookups (the original: 4) and stays silent on 8 benign traces. The result is PARTIAL, not complete: a lookup cut across two TCP segments, or placed in a body sent after the headers, is still missed (2 crafted traces, 0 alerts each).
+Rule 77 is meant to catch Log4Shell: a `${jndi:…}` lookup that an attacker puts in an HTTP request so that a vulnerable Java server loads code from the attacker. The original rule only knew 16 obfuscated spellings and only looked at the URI and the User-Agent, so the plain spelling and any other header went through. The fixed rule reads the whole first segment of the request, undoes the nesting tricks, and alerts on any `${jndi:`. In the lab it catches 10 of 10 lookups (the original: 4) and stays silent on the 4 benign traces and the 4 traces of other rules' attacks. The result is PARTIAL, not complete: a lookup cut across two TCP segments, or placed in a body sent after the headers, is still missed (2 crafted traces, 0 alerts each).
 
 ## What was reported
 
@@ -48,13 +48,14 @@ Four candidates were built and measured on the same traces (`candidates.txt`; di
 | DPI declared | `dpi_lookup.py check …` (`attribute-probe.txt`) | 7/7 found | PASS |
 | DPI extracted | `probe_attrs.sh` on the 10-lookup trace (`attribute-probe.txt`) | `http.method` 10 packets, `tcp.p_payload` 20, `tcp.payload_len` 130; `http.header` cannot be used in a rule | PASS (gap noted) |
 | Compile | `recall_guard.sh` | original built; fixed built with `-Werror` | PASS |
-| Runtime + memory | `recall_guard.sh --valgrind` | engine exit 0 on all 27 traces; valgrind reported no error | PASS |
+| Runtime + memory | `recall-guard.txt` | `PASS valgrind 27 run(s) clean`, one run per trace | PASS |
 | Complaint reproduced | original rule on `lookups-10` | 4 alerts for 10 lookups | PASS |
 | Expected count (10 named forms) | `--expect-attack lookups-10=10` | 4 → 10 | PASS |
 | No recall loss | 4 forms the original caught, `stock-check-77`, `old-list-16` | 1 → 1 each; 1 → 1; 14 → 16 | PASS |
 | Forms outside the lab trace | 4 crafted traces | 0 → 1 each | PASS |
 | Evasions | `split-two-segments`, `body-second-segment` | 0 → 0 each, expected 1 | FAIL (`EXPECT_NOT_MET`, `KNOWN_EVASION`) |
-| False positives | 8 benign traces | 0 → 0 each | PASS |
+| False positives | 4 benign traces | 0 → 0 each | PASS |
+| Other rules' traffic | 4 `--silent` traces (Nikto scan, trojan URIs, long User-Agent, EICAR upload) | 0 → 0 each | PASS |
 | Regression, other rules | `regression_snapshot.sh` twice + `regression_diff.py` | 36 checks, 95 rules; no alert line of another rule changed | PASS |
 | Regression, rule 77 | `regression_diff.py --id 77 --classes regression-classes.txt` | 1 attack check, 1 → 1; `VERDICT COMPLETE` | PASS |
 | Run time | — | not measured | UNTESTED |
@@ -90,10 +91,10 @@ Alert counts of rule 77, from `recall-guard.txt`. before = original rule, after 
 | `benign-jndi-words` (crafted) | benign | 0 | 0 |
 | `benign-shell-vars` (crafted) | benign | 0 | 0 |
 | `benign-doc-download` (crafted) | benign | 0 | 0 |
-| `other-nikto-scan` (lab) | benign for rule 77 | 0 | 0 |
-| `other-trojan-uris` (lab) | benign for rule 77 | 0 | 0 |
-| `other-long-user-agent` (lab) | benign for rule 77 | 0 | 0 |
-| `other-eicar-upload` (lab) | benign for rule 77 | 0 | 0 |
+| `other-nikto-scan` (lab) | other rule's traffic, must stay silent | 0 | 0 |
+| `other-trojan-uris` (lab) | other rule's traffic, must stay silent | 0 | 0 |
+| `other-long-user-agent` (lab) | other rule's traffic, must stay silent | 0 | 0 |
+| `other-eicar-upload` (lab) | other rule's traffic, must stay silent | 0 | 0 |
 
 The ten labels from `plain-ldap-ua` to `plain-ldap-other-header` are the ten requests of `lookups-10`, one capture each.
 

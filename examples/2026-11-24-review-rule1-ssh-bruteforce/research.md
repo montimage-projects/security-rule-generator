@@ -33,10 +33,10 @@ Root cause of the report: (a), and it cannot be fixed properly because of (b). C
 
 - Rung 1, supplied traces: none.
 - Rung 2, stock checks: `stock-ssh-brute` (the rule's own attack check) and `stock-ssh-single`. The before snapshot of all 36 stock checks shows rule 1 on one check only, `1.ssh_brute`, with 4 alerts (`regression-before.txt`). No stock check shows the false positive.
-- Rung 3, lab traces: `hydra-ssh` (attack), `four-logins` (the reported kind of traffic), `one-login`.
+- Rung 3, lab traces: `hydra-ssh` (attack), `git-ssh` (the reported traffic: three git operations over SSH, key auth), `four-logins` (the same kind of automation with password login), `one-login`.
 - Rung 4, edited or crafted: `three-conn`, `spaced`, `slow`, `staggered-close` (EDITED from `hydra-ssh`), `banner-check` (CRAFTED). Recipes in `traces.md`.
 
-Reproduction with the original rule (`candidates.txt`, block `original`): `four-logins` 2 alerts, `one-login` 0, `hydra-ssh` 1, `stock-ssh-brute` 4. The complaint is reproduced: four good logins in a row raise two brute-force alerts.
+Reproduction with the original rule (`candidates.txt`, block `original`): `git-ssh` 1 alert, `four-logins` 2 alerts, `one-login` 0, `hydra-ssh` 1, `stock-ssh-brute` 4. The complaint is reproduced: three git operations over SSH in 0.3 s raise one brute-force alert, and four good logins in a row raise two.
 
 The crafted `banner-check` trace shows assumption (c): 2 alerts from the original rule for four port checks.
 
@@ -54,8 +54,10 @@ Why `hydra-ssh` gives 1 alert with five connections and `stock-ssh-brute` gives 
 | `stock-ssh-brute` | logged in, still open at the end | 1184 |
 | `four-logins` | logged in, one command line | 1748 (four sessions) |
 | `one-login` | logged in, two commands | 1920 |
+| `git-ssh` | `ls-remote` | 1712 (two sessions) |
+| `git-ssh` | `fetch` | 2880 |
 
-Refused sessions: 200 to 632. Sessions that logged in: 1184 to 1920. The gap exists in these traces. It is not a law: see the limits below.
+Refused sessions: 200 to 632. Sessions that logged in: 1184 to 2880. The gap exists in these traces. It is not a law: see the limits below.
 
 Other shapes were looked at in the same file and do not separate the two groups:
 
@@ -76,9 +78,10 @@ All numbers from `candidates.txt` (alerts of rule 1; attack traces should be > 0
 | `spaced` | attack, boundary | 1 | 0 | 0 | 3 | 3 |
 | `slow` | attack, evasion | 0 | 0 | 0 | 0 | 0 |
 | `staggered-close` | attack, evasion | 1 | 1 | 1 | 0 | 0 |
+| `git-ssh` | benign, reported traffic | 1 | 0 | 1 | 0 | 0 |
 | `four-logins` | benign | 2 | 0 | 2 | 0 | 0 |
 | `one-login` | benign | 0 | 0 | 0 | 0 | 0 |
-| `stock-ssh-single` | benign | 0 | 0 | 0 | 0 | 0 |
+| `stock-ssh-single` | other rule's traffic | 0 | 0 | 0 | 0 | 0 |
 | `banner-check` | benign | 2 | 0 | 2 | 2 | 0 |
 
 - **A — raise the count to 5 SYNs** (two more SYN events, same windows). Fix class `threshold`. Silent on `four-logins` only because that trace has four connections; a fifth login would alert again. Loses `three-conn` and `spaced` and half of the stock check (4 → 2). Rejected: it moves the problem and loses recall on both boundary traces.
@@ -88,14 +91,14 @@ All numbers from `candidates.txt` (alerts of rule 1; attack traces should be > 0
 
 Sensitivity of B to its byte limit (`MMT_SEC_SSH_SHORT_SESSION_BYTES`, `candidates.txt`):
 
-| Limit | `hydra-ssh` | `stock-ssh-brute` | `four-logins` |
-|---|---|---|---|
-| 300 | 0 | 3 | 0 |
-| 512 | 0 | 3 | 0 |
-| 700 | 3 | 3 | 0 |
-| 1024 (default) | 3 | 3 | 0 |
-| 1500 | 3 | 3 | 0 |
-| 2000 | 3 | 3 | 2 |
+| Limit | `hydra-ssh` | `stock-ssh-brute` | `four-logins` | `git-ssh` |
+|---|---|---|---|---|
+| 300 | 0 | 3 | 0 | 0 |
+| 512 | 0 | 3 | 0 | 0 |
+| 700 | 3 | 3 | 0 | 0 |
+| 1024 (default) | 3 | 3 | 0 | 0 |
+| 1500 | 3 | 3 | 0 | 0 |
+| 2000 | 3 | 3 | 2 | 0 |
 
 The default sits between the largest refused session (632) and the smallest logged-in one (1184). Too low loses the Hydra trace, too high brings the false positive back.
 

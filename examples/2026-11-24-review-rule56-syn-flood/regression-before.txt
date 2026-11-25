@@ -1,3 +1,5 @@
+# regression_snapshot.sh --out <work>/snap-before (whole rule set, original rule 56)
+
 SNAP 1.ssh_brute                                      4
 SNAP 10.http.port                                     1
 SNAP 11.ip_size                                       0

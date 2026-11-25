@@ -11,6 +11,7 @@ spaced             1
 slow               0
 staggered-close    1
 banner-check       2
+git-ssh            1
 ## candidate A-count-5-syn
 hydra-ssh          1
 four-logins        0
@@ -22,6 +23,7 @@ spaced             0
 slow               0
 staggered-close    1
 banner-check       0
+git-ssh            0
 ## candidate A2-window-1s
 hydra-ssh          1
 four-logins        2
@@ -33,6 +35,7 @@ spaced             0
 slow               0
 staggered-close    1
 banner-check       2
+git-ssh            1
 ## candidate B0-shape-count-no-newkeys
 hydra-ssh          3
 four-logins        0
@@ -44,6 +47,7 @@ spaced             3
 slow               0
 staggered-close    0
 banner-check       2
+git-ssh            0
 ## candidate B-shape
 hydra-ssh          3
 four-logins        0
@@ -55,6 +59,7 @@ spaced             3
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0
 ## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=300
 hydra-ssh          0
 four-logins        0
@@ -66,6 +71,7 @@ spaced             0
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0
 ## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=512
 hydra-ssh          0
 four-logins        0
@@ -77,6 +83,7 @@ spaced             0
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0
 ## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=700
 hydra-ssh          3
 four-logins        0
@@ -88,6 +95,7 @@ spaced             3
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0
 ## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=1024
 hydra-ssh          3
 four-logins        0
@@ -99,6 +107,7 @@ spaced             3
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0
 ## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=1500
 hydra-ssh          3
 four-logins        0
@@ -110,6 +119,7 @@ spaced             3
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0
 ## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=2000
 hydra-ssh          3
 four-logins        2
@@ -121,3 +131,4 @@ spaced             3
 slow               0
 staggered-close    0
 banner-check       0
+git-ssh            0

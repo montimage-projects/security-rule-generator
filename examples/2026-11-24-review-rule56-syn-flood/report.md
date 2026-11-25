@@ -41,16 +41,16 @@ A cannot separate a browser burst from a slow flood. B detects the lab tool's RS
 | Request is a valid report | `validate_feedback.py feedback.json` | `RESULT VALID (4 warning(s))`, all `MISSING_EVIDENCE` | PASS |
 | Original rule unchanged | `rules/56.syn_flooding.upstream.xml`, byte-identical to the test bed's file | compiles in the guard | PASS |
 | Compile (-Werror) | `recall-guard.txt` | `fixed rule 56 built with -Werror` | PASS |
-| Recall, lab flood | `recall-guard.txt`, `synflood` | 598 → 1, expected ≥ 1 (one alert per victim per second) | PASS |
-| Recall, floods the original sees | `flood-200-per-s`, `flood-20-per-s` (boundary) | 398 → 2, 198 → 8 | PASS |
+| Recall, lab flood | `recall-guard.txt`, `synflood` | 598 → 1, expected ≥ 1 (one alert per victim per second); the expected count is below the original's 598 (`ALERTS_REDUCED`) | PARTIAL |
+| Recall, floods the original sees | `flood-200-per-s`, `flood-20-per-s` (boundary) | 398 → 2, 198 → 8; both expected counts below the original's (`ALERTS_REDUCED`) | PARTIAL |
 | Recall, floods the original misses | `flood-10-per-s`, `flood-spoofed`, `flood-silent-server`, `flood-blind-ack` | 0 → 15, 0 → 1, 0 → 1, 0 → 1 | PASS |
 | Recall, slow flood | `flood-5-per-s` | 0 → 0, `EXPECT_NOT_MET` | PARTIAL |
 | Recall, one-way blind ACK | `flood-blind-ack-oneway` | 0 → 0, `EXPECT_NOT_MET` | PARTIAL |
 | Recall, completed handshakes | `connection-flood` | 598 → 0, `RECALL_LOSS` | PARTIAL |
 | False positives, reproduced ones | the eight traces without a SYN flood that alert before | all at 0 | PASS |
-| False positives, new | `slow-path-busy` | 0 → 3, `FP_REMAINS` | PARTIAL |
-| Memory errors | `recall_guard.sh --valgrind` | run reached a verdict (a valgrind error stops it without one) | PASS |
-| Guard verdict | `recall-guard.txt` | `VERDICT PARTIAL (EXPECT_NOT_MET, RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)` | PARTIAL |
+| False positives, new | `slow-path-busy` | 0 → 3, `NEW_FALSE_POSITIVE` | PARTIAL |
+| Memory errors | `recall-guard.txt` | `PASS valgrind 23 run(s) clean`, one run per trace | PASS |
+| Guard verdict | `recall-guard.txt` | `VERDICT PARTIAL (ALERTS_REDUCED, EXPECT_NOT_MET, RECALL_LOSS, NEW_FALSE_POSITIVE, KNOWN_EVASION)` | PARTIAL |
 | Regression, other rules | `regression-diff.txt` | 36 checks in both snapshots; no alert line of any other rule changed | PASS |
 | Regression, rule 56 | `regression-diff.txt` | six benign checks go to 0; `VERDICT COMPLETE` | PASS |
 

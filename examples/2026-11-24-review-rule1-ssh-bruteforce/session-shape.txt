@@ -13,6 +13,10 @@ conn start   0.452 dur  0.235 srv_bytes  4137 cli_bytes  3505 srv_enc  1748 (11 
 conn start   0.693 dur  0.212 srv_bytes  4137 cli_bytes  3505 srv_enc  1748 (10 pk) cli_enc   724 (9 pk) firstfin cli rst 0
 == one-login
 conn start   0.000 dur  0.237 srv_bytes  4309 cli_bytes  3505 srv_enc  1920 (11 pk) cli_enc   724 (9 pk) firstfin cli rst 0
+== git-ssh
+conn start   0.000 dur  0.096 srv_bytes  4041 cli_bytes  3917 srv_enc  1712 (10 pk) cli_enc  1060 (10 pk) firstfin cli rst 0
+conn start   0.106 dur  0.087 srv_bytes  5209 cli_bytes  4057 srv_enc  2880 (13 pk) cli_enc  1200 (9 pk) firstfin cli rst 0
+conn start   0.205 dur  0.076 srv_bytes  4041 cli_bytes  3917 srv_enc  1712 (10 pk) cli_enc  1060 (10 pk) firstfin cli rst 0
 == stock-ssh-brute
 conn start   0.000 dur  0.146 srv_bytes  2169 cli_bytes  2009 srv_enc   200 (4 pk) cli_enc   568 (4 pk) firstfin cli rst 0
 conn start   0.250 dur  1.613 srv_bytes  2169 cli_bytes  2073 srv_enc   200 (4 pk) cli_enc   632 (4 pk) firstfin cli rst 0

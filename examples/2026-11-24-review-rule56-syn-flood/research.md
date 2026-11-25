@@ -38,7 +38,7 @@ Rung 3, lab captures. `synflood` is the only attack trace: 598 alerts with the o
 
 Rung 4, crafted traces, one per open question: a larger browser burst, a client reaching many servers, a tunnel end point on a long path, a dead server, a refused port, a busy server on a very long path; floods at four rates, from spoofed sources, against a silent server, with blind ACKs, and one where the attacker completes the handshakes. Recipes are in `traces.md`.
 
-The complaint is reproduced: 8 of the 13 benign traces alert with the original rule (`recall-guard.txt`, column "before").
+The complaint is reproduced: 8 of the 13 traces without a SYN flood alert with the original rule (`recall-guard.txt`, column "before").
 
 ## 4. Root cause
 

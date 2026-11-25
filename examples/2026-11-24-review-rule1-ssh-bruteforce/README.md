@@ -1,7 +1,8 @@
 # Review of mmt-security rule 1 (ssh brute force) — false positive on repeated good logins
 
 A worked example of the `mmt-rule-review` skill, started from a one-sentence request with no evidence.
-Result: PARTIAL. The fixed rule is silent on four successful logins in a row and still alerts on the
+Result: PARTIAL. The fixed rule is silent on the reported traffic (three git operations over SSH,
+1 alert before, 0 after) and on four successful logins in a row, and still alerts on the
 brute-force traces, but it has measured evasions. Read `report.md` first.
 
 - `rules/1.ssh.xml` — the fixed rule (same property id, counts short ssh sessions instead of SYN packets)

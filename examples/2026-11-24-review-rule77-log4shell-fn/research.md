@@ -39,7 +39,7 @@ From `candidates.txt`, section ORIGINAL, and `recall-guard.txt`:
 - The complaint is reproduced: the plain User-Agent lookup gives 0 alerts, the lookup in another header gives 0 alerts.
 - `old-list-16`: 14 alerts for 16 requests. The two `env` strings of the rule's own list are dead (assumption 2).
 - `uri-no-user-agent`: 0. `attribute-probe.txt` shows `http.uri` extracted on 1 packet and `http.user_agent` on 0 (assumption 5).
-- `benign-http` and every other benign trace: 0.
+- `benign-http`, the other benign traces and the four traces of other HTTP attacks: 0.
 
 ## 5. Root cause
 
@@ -51,7 +51,7 @@ From `candidates.txt`, section ORIGINAL, and `recall-guard.txt`:
 
 ## 6. Candidates (all measured, `candidates.txt`)
 
-"Crafted attacks" are the 6 crafted single-lookup traces (`uri-no-user-agent`, `plain-ldaps-referer`, `date-nested-ua`, `sys-default-mixed-case`, `split-two-segments`, `body-second-segment`). "Benign" is the 8 benign traces.
+"Crafted attacks" are the 6 crafted single-lookup traces (`uri-no-user-agent`, `plain-ldaps-referer`, `date-nested-ua`, `sys-default-mixed-case`, `split-two-segments`, `body-second-segment`). "Benign" is the 4 benign traces; the 4 traces of other rules' attacks are measured too and stay silent.
 
 | Candidate | `lookups-10` (of 10) | Crafted attacks caught (of 6) | Benign traces alerting (of 8) |
 |---|---|---|---|

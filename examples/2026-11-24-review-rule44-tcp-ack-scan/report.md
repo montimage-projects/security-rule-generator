@@ -37,8 +37,8 @@ C is the only option whose misses need a purpose-built scanner. A and D are defe
 | Recall, lab scan | `recall-guard.txt`, `nmap-ack-scan` | 97 → 97 | PASS |
 | Recall, crafted scans | `recall-guard.txt`, six variants | five keep 97; `ack-scan-primed-silent` 97 → 0 | PARTIAL |
 | False positives | `recall-guard.txt`, four benign traces | three at 0; `https-midstream-oneway` 317 → 37 | PARTIAL |
-| Other scan types stay silent | `recall-guard.txt`, SYN, FIN, Maimon, NULL, XMAS | 0 → 0 on each | PASS |
-| Memory errors | `recall_guard.sh --valgrind` | run reached a verdict (a valgrind error stops it without one) | PASS |
+| Other scan types stay silent | `recall-guard.txt`, SYN, FIN, Maimon, NULL, XMAS (`--silent`) | `NOTE silent`, 0 → 0 on each | PASS |
+| Memory errors | `recall-guard.txt` | `PASS valgrind 16 run(s) clean`, one run per trace | PASS |
 | Guard verdict | `recall-guard.txt` | `VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)` | PARTIAL |
 | Regression, other rules | `regression-diff.txt` | 36 checks in both snapshots; no alert line of any other rule changed | PASS |
 | Regression, rule 44 | `regression-diff.txt` | `29.http_0.9` (benign) 2 → 0; `VERDICT COMPLETE` | PASS |

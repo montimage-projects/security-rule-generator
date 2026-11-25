@@ -1,6 +1,6 @@
 # Command (run in the Linux test container, network disabled; every capture path replaced by <trace>):
 #
-#   recall_guard.sh --original <upstream rule 77> --fixed rules/77.log4shell_attack.xml --id 77 --fix-class logic --valgrind \
+#   recall_guard.sh --original <upstream rule 77> --fixed rules/77.log4shell_attack.xml --id 77 --fix-class logic --report-type false_negative --valgrind \
 #     --attack lookups-10=<trace> \
 #     --attack plain-ldap-ua=<trace> \
 #     --attack urlenc-ldap-uri=<trace> \
@@ -24,34 +24,20 @@
 #     --benign benign-jndi-words=<trace> \
 #     --benign benign-shell-vars=<trace> \
 #     --benign benign-doc-download=<trace> \
-#     --benign other-nikto-scan=<trace> \
-#     --benign other-trojan-uris=<trace> \
-#     --benign other-long-user-agent=<trace> \
-#     --benign other-eicar-upload=<trace> \
-#     --expect-attack lookups-10=10 --reason "<see the NOTE expect line>" \
-#     --expect-attack old-list-16=16 --reason "<see the NOTE expect line>" \
-#     --expect-attack plain-ldap-ua=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack urlenc-ldap-uri=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack plain-rmi-ua=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack plain-dns-ua=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack env-default-ua=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack plain-ldap-other-header=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack uri-no-user-agent=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack plain-ldaps-referer=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack date-nested-ua=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack sys-default-mixed-case=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack split-two-segments=1 --reason "<see the NOTE expect line>" \
-#     --expect-attack body-second-segment=1 --reason "<see the NOTE expect line>" \
-#     --known-evasion "<see the first FAIL evasion line>" \
-#     --known-evasion "<see the second FAIL evasion line>"
-#
+#     --silent other-nikto-scan=<trace> \
+#     --silent other-trojan-uris=<trace> \
+#     --silent other-long-user-agent=<trace> \
+#     --silent other-eicar-upload=<trace> \
+#     --expect-attack <label>=<count> --reason "<text>"   (one per trace; the NOTE expect lines carry the full texts) \
+#     --known-evasion "a lookup split over two TCP segments is not seen: the engine gives the rule one segment at a time (trace split-two-segments)" \
+#     --known-evasion "a lookup in a later segment of the request, for example a body sent after the headers, is not seen: only the segment with the method is read (trace body-second-segment)"
 # exit code: 2
-# Output:
-
+GUARD recall_guard 2
 PASS sanity    engine baseline run exit=0
 PASS compile   original rule 77 built
 PASS compile   fixed rule 77 built with -Werror
--- rule 77, fix class logic: alerts per trace (before = original rule, after = fixed rule)
+PASS valgrind  27 run(s) clean (fixed rule, one per trace)
+-- rule 77, fix class logic, report type false_negative: alerts per trace (before = original rule, after = fixed rule)
 --    label                    kind      before  after
 TRACE lookups-10               attack         4     10
 TRACE plain-ldap-ua            attack         0      1
@@ -76,10 +62,10 @@ TRACE benign-http              benign         0      0
 TRACE benign-jndi-words        benign         0      0
 TRACE benign-shell-vars        benign         0      0
 TRACE benign-doc-download      benign         0      0
-TRACE other-nikto-scan         benign         0      0
-TRACE other-trojan-uris        benign         0      0
-TRACE other-long-user-agent    benign         0      0
-TRACE other-eicar-upload       benign         0      0
+TRACE other-nikto-scan         silent         0      0
+TRACE other-trojan-uris        silent         0      0
+TRACE other-long-user-agent    silent         0      0
+TRACE other-eicar-upload       silent         0      0
 NOTE expect    lookups-10: >= 10 alert(s) expected; reason given: ten JNDI lookups, one per request: plain ldap, rmi and dns in the User-Agent, URL-encoded ldap in the URI, lower-nested, default-nested, lower-upper-nested and env-default forms in the User-Agent, URL-encoded default-nested rmi in the URI, plain ldap in another header; the payload scan of the request segment sees all ten
 PASS recall    lookups-10: 4 -> 10 alert(s), expected >= 10
 NOTE expect    plain-ldap-ua: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
@@ -113,22 +99,14 @@ NOTE expect    split-two-segments: >= 1 alert(s) expected; reason given: one loo
 FAIL recall    split-two-segments: 0 -> 0 alert(s), expected >= 1 (EXPECT_NOT_MET)
 NOTE expect    body-second-segment: >= 1 alert(s) expected; reason given: one lookup is sent, so one alert is the target; the rule reads one segment at a time and is expected to miss it (measured as a known evasion)
 FAIL recall    body-second-segment: 0 -> 0 alert(s), expected >= 1 (EXPECT_NOT_MET)
-NOTE benign    benign-http: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    benign-http: 0 -> 0 alert(s)
-NOTE benign    benign-jndi-words: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    benign-jndi-words: 0 -> 0 alert(s)
-NOTE benign    benign-shell-vars: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    benign-shell-vars: 0 -> 0 alert(s)
-NOTE benign    benign-doc-download: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    benign-doc-download: 0 -> 0 alert(s)
-NOTE benign    other-nikto-scan: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    other-nikto-scan: 0 -> 0 alert(s)
-NOTE benign    other-trojan-uris: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    other-trojan-uris: 0 -> 0 alert(s)
-NOTE benign    other-long-user-agent: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    other-long-user-agent: 0 -> 0 alert(s)
-NOTE benign    other-eicar-upload: the original rule gives 0 alerts, so this trace does not reproduce the false positive
-PASS benign    other-eicar-upload: 0 -> 0 alert(s)
+NOTE benign    benign-http: 0 -> 0 alert(s), silent before and after
+NOTE benign    benign-jndi-words: 0 -> 0 alert(s), silent before and after
+NOTE benign    benign-shell-vars: 0 -> 0 alert(s), silent before and after
+NOTE benign    benign-doc-download: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-nikto-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-trojan-uris: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-long-user-agent: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-eicar-upload: 0 -> 0 alert(s), silent before and after
 FAIL evasion   a lookup split over two TCP segments is not seen: the engine gives the rule one segment at a time (trace split-two-segments) (KNOWN_EVASION)
 FAIL evasion   a lookup in a later segment of the request, for example a body sent after the headers, is not seen: only the segment with the method is read (trace body-second-segment) (KNOWN_EVASION)
 VERDICT PARTIAL (EXPECT_NOT_MET, KNOWN_EVASION)
