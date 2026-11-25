@@ -305,6 +305,7 @@ const ATTACK_OF = {
   "2026-11-25-review-rule25-frag-ipid0-fn": "ip-fragment-overlap",
   "2026-11-25-review-rule40-syn-scan-fn": "tcp-syn-scan",
   "2026-11-25-review-rule313-fin-scan-fp": "tcp-fin-scan",
+  "2026-11-25-review-rule309-http-flood-fp": "tii-ssrc-23",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");

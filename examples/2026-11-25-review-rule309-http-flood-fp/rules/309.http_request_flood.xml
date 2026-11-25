@@ -1,0 +1,82 @@
+<beginning>
+<!-- Property 309: TII-SSRC-23 HTTP request flood (GoldenEye DoS/HTTP, Mirai DDoS HTTP).
+     Evidence pcap: pcap/malicious/dos/http_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_http.pcap
+
+  MODIFIED 2026-11-25 from the generated rule 234 of the 2026-11-19 TII-SSRC-23 example
+  (renumbered 309 when vendored). What changed:
+    1. The count is kept per target (the request's destination address), over every source. The original
+       counted every HTTP request packet on the link, from any host to any host, in one global counter.
+    2. The alert names the 20th request to that target in one second, so it names a client of the flooded
+       server; the original named whichever request on the link came 20th.
+  Unchanged: the threshold (20 IPv4 packets carrying an HTTP request, within one wall-clock second), at most
+    one alert per target and second, and ip.src != ip.dst.
+  Why: a workstation's ordinary HTTP clients send short bursts of requests to several servers at once (a
+    package manager fetching from two mirrors, a VPN daemon's connectivity check to five relay servers, two
+    such daemons on one host). Together they reached 20 in one second although no server received more than
+    12 of them.
+  Limits: IPv4 only, as before. The target table is fixed-size and direct-mapped (a colliding target replaces
+    the older one), shared by all engine threads without locks. A packet that carries several pipelined
+    requests counts once, as before (MMT-DPI reports the first request of a segment). A client burst of 20
+    or more requests to one server in one second (a page with many assets) still alerts.
+-->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="309" type_property="ATTACK"
+    description="TII-SSRC-23 HTTP request flood (rate limit reached)">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request that brings the requests to its target within one second to 20"
+        boolean_expression="(( #em309_flood( meta.packet_index, meta.utime, ip.dst ) == 1 ) &amp;&amp; (( http.method != 'x' ) &amp;&amp; ( ip.src != ip.dst )))"/>
+    <event value="COMPUTE" event_id="2"
+        description="the same packet"
+        boolean_expression="( ip.src != ip.dst )"/>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+#include <sys/time.h>
+
+#define EM309_LIMIT    20      /* HTTP request packets to one target within one wall-clock second */
+#define EM309_TARGETS  4096    /* target slots */
+
+typedef struct {
+	uint32_t dst;
+	long     sec;       /* the second being counted */
+	uint32_t n;         /* request packets to dst in that second */
+	uint8_t  used;
+} em309_target_t;
+
+static em309_target_t em309_targets[ EM309_TARGETS ];
+static uint64_t em309_last_packet  = 0;
+static int      em309_last_verdict = 0;
+
+/* 32-bit finaliser (MurmurHash3 fmix32), so that the addresses of one subnet spread over the table */
+static inline uint32_t em309_mix( uint32_t h ){
+	h ^= h >> 16; h *= 0x85ebca6bu;
+	h ^= h >> 13; h *= 0xc2b2ae35u;
+	h ^= h >> 16;
+	return h;
+}
+
+/* Called for packets that carry an HTTP request (the engine evaluates the expression only when http.method is
+ * present). Returns 1 when this packet is the 20th request packet to its target within the current second. */
+static inline int em309_flood( double packet_index, const void *time_data, const void *ip_dst ){
+	const struct timeval *t = (const struct timeval *) time_data;
+	uint64_t index = (uint64_t) packet_index;
+	em309_target_t *e;
+	uint32_t d;
+
+	if( t == NULL || ip_dst == NULL )
+		return 0;
+	if( index == em309_last_packet )
+		return em309_last_verdict;
+	em309_last_packet  = index;
+	em309_last_verdict = 0;
+
+	memcpy( &d, ip_dst, sizeof( d ) );
+	e = &em309_targets[ em309_mix( d ) % EM309_TARGETS ];
+	if( !e->used || e->dst != d || e->sec != t->tv_sec ){
+		e->dst = d; e->sec = t->tv_sec; e->n = 0; e->used = 1;
+	}
+	e->n++;
+	em309_last_verdict = ( e->n == EM309_LIMIT );
+	return em309_last_verdict;
+}
+]]></embedded_functions>
+</beginning>

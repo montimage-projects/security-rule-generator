@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 309,
+    "origin": "generated",
+    "file": "rules/309.http_request_flood.xml"
+  },
+  "report": {
+    "type": "false_positive",
+    "source": "field",
+    "text": "review for the rules that have lots of alerts in the last few days only: rule 309 (TII-SSRC-23 HTTP request flood) fired 192 times over 3 days on two monitored workstations, 20 times since the fork engine went live (2026-11-24 21:43Z). The alerts are HIGH and outbound: they name the workstation as the source of an HTTP flood against an Ubuntu package mirror (Canonical, or a CDN in front of it) or a Tailscale relay server, during ordinary package updates and the VPN's connectivity checks."
+  },
+  "evidence": {
+    "alert_counts": [
+      {
+        "period": "2026-11-24T21:43Z to 2026-11-25T17:00Z, second host",
+        "count": 17
+      },
+      {
+        "period": "2026-11-24T21:43Z to 2026-11-25T17:00Z, affected host",
+        "count": 3
+      },
+      {
+        "period": "3 days before 2026-11-25T17:00Z, both hosts",
+        "count": 192
+      }
+    ],
+    "top_sources": [
+      {
+        "address": "the second host, apt to Ubuntu mirrors (HTTP 80)",
+        "count": 17,
+        "role": "client: package downloads (since the fork engine)"
+      },
+      {
+        "address": "the monitored host, Tailscale captive-portal check",
+        "count": 3,
+        "role": "client: GET /generate_204 to relay servers (since the fork engine)"
+      },
+      {
+        "address": "the monitored host, apt to Ubuntu mirrors (HTTP 80)",
+        "count": 139,
+        "role": "client: package downloads (before the fork engine)"
+      },
+      {
+        "address": "the monitored host, Tailscale captive-portal check",
+        "count": 26,
+        "role": "client: relay servers (before the fork engine)"
+      },
+      {
+        "address": "the second host, apt to Ubuntu mirrors (HTTP 80)",
+        "count": 7,
+        "role": "client: package downloads (before the fork engine)"
+      }
+    ],
+    "direction": "outbound",
+    "initiator": "client",
+    "sample_alerts": [
+      {
+        "type": "bundle",
+        "note": "STIX bundle as written by the probe and relayed; ids, identity and addresses replaced (192.0.2.11 = the second monitored host, 198.51.100.40 = a CDN address of an Ubuntu mirror). The session object is the last session the relay saw for the address pair.",
+        "objects": [
+          {
+            "type": "observed-data",
+            "first_observed": "2026-11-25T13:28:28.962164Z",
+            "last_observed": "2026-11-25T13:28:28.962164Z",
+            "number_observed": 1
+          },
+          {
+            "type": "ipv4-addr",
+            "value": "192.0.2.11"
+          },
+          {
+            "type": "ipv4-addr",
+            "value": "198.51.100.40"
+          },
+          {
+            "type": "x-attack-type",
+            "name": "TII-SSRC-23 HTTP request flood (rate limit reached)",
+            "external_references": [
+              {
+                "source_name": "mmt-security",
+                "external_id": "309"
+              }
+            ],
+            "extensions": {
+              "x-attack-type-ext": {
+                "extension_type": "new-sdo",
+                "priority": "high",
+                "verdict": "detected",
+                "rule_type": "attack"
+              }
+            }
+          },
+          {
+            "type": "x-mmt-session",
+            "client": "192.0.2.11",
+            "cport": 48496,
+            "server": "198.51.100.40",
+            "sport": 80
+          }
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "engine_version": "mmt-security fork 1.2.22 @ 1f4a603",
+    "dpi_version": "1.10.3",
+    "probe_version": "1.6.5",
+    "deployment": "Two workstations of one LAN, each monitored on its own LAN interface by an mmt-probe container; alerts go to a local Loki. The rule is vendored from this repository's TII-SSRC-23 example (rule 234, renumbered 309). Both hosts run apt over plain HTTP and Tailscale; the affected host runs two Tailscale daemons.",
+    "notes": "Counts are rule 309 alerts read from the deployment's Loki (origin live). The destinations' names come from the probe's own session reports in the same Loki (peer_name, application): Ubuntu archive, security and ports mirrors (Canonical addresses and a CDN), a French university mirror, and Tailscale relay servers."
+  }
+}
