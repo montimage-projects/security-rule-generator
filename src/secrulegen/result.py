@@ -26,7 +26,11 @@ EXIT_CODES = {
 
 USAGE_EXIT_CODE = 64
 
-_FIRST_LINE = re.compile(r"^#\s*Rule\s+(\S+)\s+[—–-]\s+(.*?):\s*(" + "|".join(SKILL_STATUSES) + r")\s*$")
+_STATUS = "|".join(SKILL_STATUSES)
+# "# Rule 230 — name: STATUS", "# Snort rule 1000001 — name: STATUS", and text after the status.
+_FIRST_LINE = re.compile(r"^#\s*(?:[A-Za-z][\w-]*\s+)?[Rr]ule\s+(\S+)\s+[—–-]\s+(.*?):\s*(" + _STATUS + r")(?=\s|$)")
+_STATUS_WORD = re.compile(r"(?<![\w-])(" + _STATUS + r")(?![\w-])")
+_RULE_ID = re.compile(r"^#.*?\b[Rr]ule\s+(\d+)\b")
 _BACKTICKED = re.compile(r"`([^`\s]+)`")
 _EVIDENCE_GLOBS = ("regression-*.txt", "recall-guard.txt", "compare/*.txt", "candidates.txt")
 
@@ -117,10 +121,18 @@ def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedRepor
     for root in dict.fromkeys((report.parent, work_dir)):
         for pattern in _EVIDENCE_GLOBS:
             evidence += [str(p.resolve()) for p in sorted(root.glob(pattern)) if str(p.resolve()) not in evidence]
+    status, rule_id, title = match.group(3, 1, 2) if match else (None, None, None)
+    if match is None and first_line.startswith("#"):
+        # Another heading shape: the status is the one status word the line carries.
+        words = set(_STATUS_WORD.findall(first_line))
+        if len(words) == 1:
+            status = words.pop()
+            numbered = _RULE_ID.match(first_line)
+            rule_id = numbered.group(1) if numbered else None
     return ParsedReport(
-        status=match.group(3) if match else None,
-        rule_id=match.group(1) if match else None,
-        title=match.group(2) if match else None,
+        status=status,
+        rule_id=rule_id,
+        title=title,
         first_line=first_line,
         rules=rules,
         evidence=evidence,

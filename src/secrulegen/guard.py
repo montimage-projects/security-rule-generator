@@ -42,8 +42,11 @@ ENV_DENY_PATTERNS = (
 _SHELL_LAUNCHERS = frozenset({"sh", "bash", "zsh", "dash", "ksh", "eval", "su", "ssh", "xargs", "watch"})
 _GIT_VALUE_OPTIONS = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"})
 _GIT_GATED = frozenset({"push", "send-pack"})
-_GH_GATED_GROUPS = frozenset({"pr", "issue", "release", "repo", "gist"})
+_GH_GATED_GROUPS = frozenset({"pr", "issue", "release", "repo", "gist", "workflow", "label", "secret"})
 _GH_READ_ONLY = frozenset({"list", "view", "status", "diff", "checks", "clone"})
+_GH_CLONE_WRITES = frozenset({"label"})
+"""Groups whose `clone` writes to a repository on GitHub instead of reading one."""
+_CONTINUATION = re.compile(r"\\\r?\n")
 _GH_API_WRITE_FLAGS = frozenset({"-f", "-F", "--field", "--raw-field", "--input"})
 _SEPARATORS = re.compile(r"^[;&|()<>]+$")
 
@@ -79,13 +82,18 @@ def build_shell_env(
 
 
 def _tokens(command: str) -> list[str]:
+    # The shell joins a backslash-newline before it reads words: do the same.
+    command = _CONTINUATION.sub("", command)
     lexer = shlex.shlex(command.replace("`", " ; "), posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
+    # shlex drops the rest of the line after any "#", the shell only after one that starts a word.
+    lexer.commenters = ""
     try:
-        return list(lexer)
+        words = list(lexer)
     except ValueError:
         # Unbalanced quotes: still look at the words.
-        return re.split(r"[\s;&|()<>'\"]+", command)
+        words = re.split(r"[\s;&|()<>'\"]+", command)
+    return [word for word in words if word]
 
 
 def _git_subcommand(args: list[str]) -> str | None:
@@ -113,16 +121,22 @@ def _gh_gate(args: list[str]) -> str | None:
         if method is not None:
             return None if method.upper() == "GET" else "gh api (write)"
         return "gh api (write)" if any(word in _GH_API_WRITE_FLAGS for word in args) else None
-    if words[0] in _GH_GATED_GROUPS and len(words) > 1 and words[1] not in _GH_READ_ONLY:
-        return f"gh {words[0]} {words[1]}"
+    if words[0] in _GH_GATED_GROUPS and len(words) > 1:
+        if words[1] not in _GH_READ_ONLY or (words[1] == "clone" and words[0] in _GH_CLONE_WRITES):
+            return f"gh {words[0]} {words[1]}"
     return None
 
 
 def _segment_gate(segment: list[str]) -> str | None:
     for index, word in enumerate(segment):
         program = os.path.basename(word)
-        if program == "git" and _git_subcommand(segment[index + 1 :]) in _GIT_GATED:
-            return "git push"
+        if program == "git":
+            args = segment[index + 1 :]
+            subcommand = _git_subcommand(args)
+            if subcommand in _GIT_GATED:
+                return "git push"
+            if subcommand == "subtree" and "push" in args[args.index("subtree") + 1 :]:
+                return "git subtree push"
         if program == "gh":
             kind = _gh_gate(segment[index + 1 :])
             if kind:
@@ -135,8 +149,9 @@ def gated_command(command: str) -> str | None:
 
     Covers `git push` with options before the subcommand (`git -C x push`), a wrapped
     command (`env X=1 git push`), a shell string (`sh -c 'git push'`), a command
-    substitution, and the writing forms of `gh pr`, `gh issue`, `gh release`,
-    `gh repo`, `gh gist` and `gh api`.
+    substitution, a backslash-newline continuation, `git subtree push`, and the writing
+    forms of `gh pr`, `gh issue`, `gh release`, `gh repo`, `gh gist`, `gh workflow`,
+    `gh label`, `gh secret` and `gh api`.
     """
     segment: list[str] = []
     segments = [segment]

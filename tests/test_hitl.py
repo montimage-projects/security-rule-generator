@@ -26,6 +26,16 @@ GATED = [
     ("gh issue create --title t --body b", "gh issue create"),
     ("gh api repos/o/r/issues -X POST", "gh api (write)"),
     ("gh api repos/o/r/issues -f title=t", "gh api (write)"),
+    ("echo issue#12 && git push", "git push"),
+    ("echo $# ; gh pr create", "gh pr create"),
+    ("git -C repo \\\n push origin b", "git push"),
+    ("git pu\\\nsh origin b", "git push"),
+    ("gh pr \\\n create", "gh pr create"),
+    ("git subtree push --prefix=docs origin b", "git subtree push"),
+    ("gh workflow run ci.yml", "gh workflow run"),
+    ("gh label create bug", "gh label create"),
+    ("gh label clone o/r", "gh label clone"),
+    ("gh secret set NAME --body v", "gh secret set"),
 ]
 NOT_GATED = [
     "git stash push",
@@ -38,6 +48,13 @@ NOT_GATED = [
     "gh issue list",
     "gh api repos/o/r/issues",
     "gh api -X GET repos/o/r/issues",
+    "echo issue#12 && git status",
+    "git subtree pull --prefix=docs origin b",
+    "git log \\\n --oneline",
+    "gh workflow list",
+    "gh label list",
+    "gh secret list",
+    "gh repo clone o/r",
 ]
 
 

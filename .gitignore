@@ -13,8 +13,9 @@ __pycache__/
 .venv/
 dist/
 *.egg-info
-work/
-eval-results/
-live-run-*/
+/work/
+/eval-results/
+/live-run-*/
 *.sqlite
+!/examples/**/*.sqlite
 .pytest_cache/

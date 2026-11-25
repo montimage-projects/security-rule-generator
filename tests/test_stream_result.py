@@ -182,6 +182,77 @@ def test_each_skill_status_is_read_from_the_first_line(status: str, tmp_path: Pa
     assert parse_report(report, work_dir=tmp_path, checkout=tmp_path).status == status
 
 
+TEMPLATE_HEADINGS = [
+    ("mmt-rule-generator/references/final-report.md", "<COMPLETE | PARTIAL | BLOCKED>", ("COMPLETE", "PARTIAL", "BLOCKED"), "<id>"),
+    ("mmt-rule-review/references/review-report.md", "COMPLETE|PARTIAL|WONT_FIX", ("COMPLETE", "PARTIAL", "WONT_FIX"), "<id>"),
+    ("snort-rule-generator/references/final-report.md", "<COMPLETE | PARTIAL | BLOCKED>", ("COMPLETE", "PARTIAL", "BLOCKED"), "<sid>"),
+    ("suricata-rule-generator/references/final-report.md", "<COMPLETE | PARTIAL | BLOCKED>", ("COMPLETE", "PARTIAL", "BLOCKED"), "<sid>"),
+]
+TEMPLATE_CASES = [(*case[:2], status, case[3]) for case in TEMPLATE_HEADINGS for status in case[2]]
+
+
+def first_line_report(tmp_path: Path, first_line: str):
+    report = tmp_path / "report.md"
+    report.write_text(f"{first_line}\nbody\n", encoding="utf-8")
+    return parse_report(report, work_dir=tmp_path, checkout=tmp_path)
+
+
+@pytest.mark.parametrize(("template", "placeholder", "status", "rule_id"), TEMPLATE_CASES)
+def test_the_first_line_of_each_skill_report_template_is_read(template: str, placeholder: str, status: str, rule_id: str, tmp_path: Path) -> None:
+    lines = (REAL_SKILLS / template).read_text(encoding="utf-8").splitlines()
+    (heading,) = [line for line in lines if line.startswith("# ") and placeholder in line]
+
+    parsed = first_line_report(tmp_path, heading.replace(placeholder, status))
+
+    assert (parsed.status, parsed.rule_id) == (status, rule_id)
+    assert parsed.title
+
+
+EXAMPLE_REPORTS = {
+    "2026-11-16-danfoss-storeview-auth-bypass": ("COMPLETE", "230"),
+    "2026-11-17-broadworks-oci-xxe": ("PARTIAL", "232"),
+    "2026-11-17-ocip-plugin-rule231": ("COMPLETE", "232"),
+    "2026-11-18-e2e-v160-cyberlab-rerun/broadworks": ("PARTIAL", "232"),
+    "2026-11-18-e2e-v160-cyberlab-rerun/danfoss": ("PARTIAL", "230"),
+    "2026-11-18-snort-to-mmt-httpbrowser-ua": ("COMPLETE", "230"),
+    "2026-11-18-suricata-ftp-bruteforce": ("COMPLETE", "1000001"),
+    "2026-11-18-suricata-to-mmt-et-crimscanner-ua": ("COMPLETE", "230"),
+    "2026-11-19-phpaftershell": ("COMPLETE", "230"),
+    "2026-11-19-tii-ssrc-23": (None, None),
+    "2026-11-20-cisco-expressway-cve-2026-76466": (None, None),
+    "2026-11-24-review-rule1-ssh-bruteforce": ("PARTIAL", "1"),
+    "2026-11-24-review-rule44-tcp-ack-scan": ("PARTIAL", "44"),
+    "2026-11-24-review-rule56-syn-flood": ("PARTIAL", "56"),
+    "2026-11-24-review-rule77-log4shell-fn": ("PARTIAL", "77"),
+    "2026-11-25-review-rule214-a-abort-fp": ("PARTIAL", "214"),
+    "2026-11-25-review-rule229-pdv-pdu-mismatch-fp": ("PARTIAL", "229"),
+    "2026-11-25-review-rule25-frag-ipid0-fn": ("PARTIAL", "25"),
+    "2026-11-25-review-rule40-syn-scan-fn": ("PARTIAL", "40"),
+}
+
+
+@pytest.mark.parametrize(("example", "expected"), EXAMPLE_REPORTS.items())
+def test_the_first_line_of_each_committed_example_report_is_read(example: str, expected: tuple[str | None, str | None], tmp_path: Path) -> None:
+    first_line = (REAL_SKILLS.parent / "examples" / example / "report.md").read_text(encoding="utf-8").split("\n", 1)[0]
+
+    parsed = first_line_report(tmp_path, first_line)
+
+    assert (parsed.status, parsed.rule_id) == expected
+
+
+@pytest.mark.parametrize(
+    "first_line",
+    [
+        "# Rule 230 — Demo attack: COMPLETELY wrong",
+        "# Report on rule 230: COMPLETE or PARTIAL",
+        "# Rule <id> — <attack name>: <COMPLETE | PARTIAL | BLOCKED>",
+        "Rule 230 is COMPLETE",
+    ],
+)
+def test_a_first_line_without_one_clear_status_gives_none(first_line: str, tmp_path: Path) -> None:
+    assert first_line_report(tmp_path, first_line).status is None
+
+
 def test_report_is_found_in_a_directory_the_run_created_under_the_work_dir(tmp_path: Path) -> None:
     start = time.time()
     nested = tmp_path / "work" / "mmt-rule-generator" / "20261125-101010"

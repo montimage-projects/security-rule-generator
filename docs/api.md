@@ -166,7 +166,7 @@ Use one work dir per run. The runner creates it, exports it as `$WORK` and `$XDG
 | `question` | the pending question of a `WAITING` run: `kind`, `question`, `recommended_answer`, `command` |
 | `exit_code` | the process exit code for this status |
 
-The status comes from the first line of `report.md` (`# Rule <id> — <name>: <STATUS>`), which the skills define. The runner adds three statuses of its own.
+The status comes from the first line of `report.md`, which the skills define: `# Rule <id> — <name>: <STATUS>` for the mmt-security skills, `# Snort rule <sid> — <name>: <STATUS>` and `# Suricata rule <sid> — <name>: <STATUS>` for the other two. Text after the status (`: PARTIAL — `rules/232.x.xml``) is allowed. A first line of another shape still gives the status when it carries exactly one status word; `title` is then `None`. The runner adds three statuses of its own.
 
 | Status | Exit code | Meaning |
 |---|---|---|
@@ -235,7 +235,7 @@ A later process resumes with a new `RuleAgent` on the same `work_dir`: the threa
 
 A model that ends its turn on a plain-text question instead of calling `ask_user` is handled the same way, up to five times per run.
 
-The push gate matches `git push` and the writing forms of `gh pr`, `gh issue`, `gh release`, `gh repo`, `gh gist` and `gh api`, including `git -C dir push`, `env X=1 git push` and `sh -c 'git push'`. It runs in the shell backend, below the agent and its subagents. It reads shell text, so it is best effort: an alias, a script file or an encoded command gets past it. For that reason the container image holds no push credentials and `gh` is not logged in.
+The push gate matches `git push` and the writing forms of `gh pr`, `gh issue`, `gh release`, `gh repo`, `gh gist`, `gh workflow`, `gh label`, `gh secret` and `gh api`, including `git -C dir push`, `git subtree push`, `env X=1 git push`, `sh -c 'git push'` and a command continued over a backslash-newline. It runs in the shell backend, below the agent and its subagents. It reads shell text, so it is best effort: an alias, a script file or an encoded command gets past it. For that reason the container image holds no push credentials and `gh` is not logged in.
 
 ## Model configuration
 
