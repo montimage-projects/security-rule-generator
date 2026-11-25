@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- Add `mmt-rule-review` skill: audit an existing mmt-security rule against a complaint (one sentence or a JSON feedback report), reproduce a false positive or a missed attack on lab traffic, fix the rule, and publish a measured review bundle (#48) @luongnv89
+- Rule feedback schema (`skills/mmt-rule-review/assets/rule-feedback.schema.json`) and validator that treats the report as untrusted input: report XML is compared, never compiled; paths are confined to the work dir; the original is fetched from the declared origin only (#48) @luongnv89
+- Worked examples: four upstream rules reviewed end to end — rule 1 (SSH brute force, git-over-SSH false positive), rule 44 (TCP ACK scan), rule 56 (SYN flood), rule 77 (Log4Shell false negative) — `examples/2026-11-24-review-*/` (#48) @luongnv89
+- Landing-page catalog gains the `reviewed` role and the `WONT_FIX` status: reviewed rules carry their origin (upstream, fork or generated) and a review status (#48) @luongnv89
+
 ## v0.1.0 — 2026-11-20
 
 First release: **SecRulgen** — agent skills that write tested network-detection rules for mmt-security, Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules.

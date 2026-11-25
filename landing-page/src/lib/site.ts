@@ -1,4 +1,4 @@
-// The skills repository is private: everything it holds (the five skills, their scripts,
+// The skills repository is private: everything it holds (the six skills, their scripts,
 // run reports and traces) is shared on request instead of linked.
 export const CONTACT_EMAIL = "contact@montimage.eu";
 export const CONTACT = `mailto:${CONTACT_EMAIL}`;
@@ -12,14 +12,14 @@ export function mailtoHref(subject: string, body: string): string {
   return `${CONTACT}?subject=${enc(subject)}&body=${enc(body)}`;
 }
 
-/** mailto: asking Montimage for the skills bundle (the five skills, or a named subset). */
+/** mailto: asking Montimage for the skills bundle (the six skills, or a named subset). */
 export function skillsRequestHref(): string {
   const body = [
     "Hello Montimage team,",
     "",
-    "I would like the SecRulgen skills bundle (the five agent skills and their scripts).",
+    "I would like the SecRulgen skills bundle (the six agent skills and their scripts).",
     "",
-    "Skill(s) I am interested in (or \"all five\"): ",
+    "Skill(s) I am interested in (or \"all six\"): ",
     "Agent I use (e.g. Claude Code, Pi): ",
     "Intended use: ",
     "",

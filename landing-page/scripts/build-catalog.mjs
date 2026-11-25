@@ -24,7 +24,12 @@ const refsFile = path.join(site, "data/attack-references.json");
 
 const rel = (abs) => path.relative(repo, abs).split(path.sep).join("/");
 const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "");
-const SKILLS = ["mmt-rule-generator", "snort-rule-generator", "suricata-rule-generator", "suricata-to-mmt-rule", "snort-to-mmt-rule"];
+const SKILLS = ["mmt-rule-generator", "snort-rule-generator", "suricata-rule-generator", "suricata-to-mmt-rule", "snort-to-mmt-rule", "mmt-rule-review"];
+// A review run (mmt-rule-review) publishes a reviewed rule: a fix of an existing rule, or, when the
+// review ends WONT_FIX, the existing rule unchanged.
+const REVIEW_SKILL = "mmt-rule-review";
+const REVIEW_STATUS = ["COMPLETE", "PARTIAL", "WONT_FIX"];
+const STATUS = /\b(COMPLETE|PARTIAL|BLOCKED|WONT_FIX)\b/;
 
 // ---- examples/README.md run table: | Date | [Title](folder/) — `skill` | Result | Rule |
 function readRunTable() {
@@ -81,7 +86,7 @@ function parseReport(file) {
     if (lines[i].trim()) para.push(lines[i].trim());
     else if (para.length) break;
   }
-  const status = (title.match(/\b(COMPLETE|PARTIAL|BLOCKED)\b/) || para.join(" ").match(/\b(COMPLETE|PARTIAL|BLOCKED)\b/) || [])[1] || null;
+  const status = (title.match(STATUS) || para.join(" ").match(STATUS) || [])[1] || null;
   const summary = para.join(" ");
   const limitsHeading = md.match(/^##\s+(Limits[^\n]*)/m);
   const limits = limitsHeading ? bullets(section(md, limitsHeading[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))) : [];
@@ -251,8 +256,21 @@ function guardTraces(rules) {
 }
 
 // ---- leak guard: run-log and process strings that must never reach the site. One list; the
-// build throws if catalog.json matches any of them. A 64-hex sha256 does not match the 17-hex id.
-const LEAKS = [/req_[0-9A-Za-z]{10,}/, /\b[a-f0-9]{17}\b/, /subagent/i, /\badvisor\b/i, /safeguard/i, /pre-existing repo state/i, /compose project/i, /\(([AV]\d+|FP-\d+|Q\d+)[^)]*\)/, /questions\.md/, /check\/pcap\//, /check\/lab\//, /verify_conversion/];
+// build throws if catalog.json matches any of them. The 17-hex id is word-bounded, so a longer hex
+// string does not match it.
+// The last four are shapes of private test data, the same ones skills/mmt-rule-review/scripts/
+// check_bundle.sh scans a bundle for: a 64-hex digest (a capture checksum), a lab-run id (8-digit
+// date, then dash-separated words), an absolute path below a user home or the private temp root,
+// and a path below a container's capture mount. A path counts only where it starts, so the same
+// words inside a URL or a relative path do not match.
+const PATH_START = "(?<![A-Za-z0-9._~-])";
+const LEAKS = [
+  /req_[0-9A-Za-z]{10,}/, /\b[a-f0-9]{17}\b/, /subagent/i, /\badvisor\b/i, /safeguard/i, /pre-existing repo state/i, /compose project/i, /\(([AV]\d+|FP-\d+|Q\d+)[^)]*\)/, /questions\.md/, /check\/pcap\//, /check\/lab\//, /verify_conversion/,
+  /(?<![0-9A-Fa-f])[0-9A-Fa-f]{64}(?![0-9A-Fa-f])/,
+  /(?<![A-Za-z0-9])20\d{6}-[a-z0-9]+-[a-z0-9]+/,
+  new RegExp(`${PATH_START}/(Users|home|private/tmp)/`),
+  new RegExp(`${PATH_START}/data/`),
+];
 function guardLeaks(json) {
   const found = LEAKS.map((re) => json.match(re)?.[0] && `${re} -> "${json.match(re)[0]}"`).filter(Boolean);
   if (found.length) throw new Error(`build-catalog: catalog.json would publish run detail:\n  ${found.join("\n  ")}`);
@@ -278,6 +296,10 @@ const ATTACK_OF = {
   "2026-11-20-cisco-expressway-cve-2026-76466": "cisco-expressway-erlang-rce",
   "2026-11-20-cisco-expressway-cve-2026-76466/rules-snort": "cisco-expressway-erlang-rce",
   "2026-11-20-cisco-expressway-cve-2026-76466/rules-suricata": "cisco-expressway-erlang-rce",
+  "2026-11-24-review-rule1-ssh-bruteforce": "ssh-bruteforce",
+  "2026-11-24-review-rule44-tcp-ack-scan": "tcp-ack-scan",
+  "2026-11-24-review-rule56-syn-flood": "tcp-syn-flood",
+  "2026-11-24-review-rule77-log4shell-fn": "log4shell",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
@@ -420,9 +442,48 @@ function licenceOf(rulesDir) {
   return { name, url: `rules/${rel(path.join(rulesDir, "NOTICE.md")).replace(/^examples\//, "")}`, files: ["NOTICE.md", lic] };
 }
 
+// ---- review runs: what a review publishes follows from its report status, checked per run after
+// every rule file is written. PARTIAL or COMPLETE: the fixed rule is published, and the original it
+// replaces (kept in the bundle, named on a README line with the word "superseded") is not.
+// WONT_FIX: the original is published unchanged, so nothing is marked superseded. A review run with
+// no published rule, or with a status outside the three, stops the build.
+const REVIEW_ORIGINS = ["upstream", "fork", "generated"];
+function reviewOrigin(runDir, folder) {
+  const file = path.join(runDir, "feedback.json");
+  if (!fs.existsSync(file)) throw new Error(`build-catalog: review run "${folder}" has no feedback.json.`);
+  // The schema's default (skills/mmt-rule-review/assets/rule-feedback.schema.json): upstream.
+  const origin = JSON.parse(read(file)).rule?.origin ?? "upstream";
+  if (!REVIEW_ORIGINS.includes(origin)) throw new Error(`build-catalog: review run "${folder}": unknown rule.origin "${origin}" in feedback.json.`);
+  return origin;
+}
+function assertReview({ folder, status, published, superseded, rulesDir }) {
+  const fail = (m) => {
+    throw new Error(`build-catalog: review run "${folder}": ${m}`);
+  };
+  if (!REVIEW_STATUS.includes(status)) fail(`report.md must state one of ${REVIEW_STATUS.join(", ")}; found "${status}".`);
+  if (!published.length) fail("no rule is published. A review run publishes its fixed rule, or the unchanged original when it ends WONT_FIX.");
+  for (const r of published) {
+    if (r.role !== "reviewed" || r.skill !== REVIEW_SKILL || r.status !== status) fail(`${r.file} is published with role "${r.role}", skill "${r.skill}", status "${r.status}"; expected role "reviewed", skill "${REVIEW_SKILL}", status "${status}".`);
+  }
+  const ids = published.map((r) => r.ruleId);
+  if (new Set(ids).size !== ids.length) fail(`two published rules share a property_id (${published.map((r) => `${r.file}: ${r.ruleId}`).join(", ")}). Name the original on its own README.md line with the word "superseded".`);
+  if (status === "WONT_FIX") {
+    if (superseded.length) fail(`the status is WONT_FIX, but ${superseded.join(", ")} is marked superseded. A WONT_FIX run publishes the unchanged original.`);
+    return;
+  }
+  if (!superseded.length) fail(`the status is ${status}, but no rule file is marked superseded. Keep the original beside the fixed rule and name it on its own README.md line with the word "superseded".`);
+  for (const f of superseded) {
+    const abs = path.join(rulesDir, f);
+    const id = parseMmt(read(abs)).ruleId;
+    if (!ids.includes(id)) fail(`superseded ${f} (property_id ${id}) has no published fixed rule with that id.`);
+    if (fs.existsSync(path.join(outFiles, rel(abs).replace(/^examples\//, "")))) fail(`superseded ${f} is in public/rules.`);
+  }
+}
+
 function main() {
   const table = readRunTable();
   const rules = [];
+  const reviews = [];
   fs.rmSync(outFiles, { recursive: true, force: true });
 
   for (const run of fs.readdirSync(examples).sort()) {
@@ -481,7 +542,10 @@ function main() {
       const files = all.filter((f) => !comparisonOnly(f));
       for (const f of all) if (!files.includes(f)) console.log(`  skipped  ${rel(path.join(rulesDir, f))} (kept for comparison, not the run's rule)`);
       const converter = skill === "snort-to-mmt-rule" || skill === "suricata-to-mmt-rule";
+      const review = skill === REVIEW_SKILL;
       const folderKey = dir === runDir ? run : `${run}/${path.basename(dir)}`;
+      const origin = review ? reviewOrigin(runDir, folderKey) : null;
+      const firstOfDir = rules.length;
 
       for (const file of files) {
         const abs = path.join(rulesDir, file);
@@ -490,17 +554,21 @@ function main() {
         if (removed.length) strippedLog[rel(abs)] = removed.map((l) => l.trim());
         const engine = engineOf(file, skill, dirHint);
         const parsed = engine === "mmt-security" ? parseMmt(text) : parseSig(text);
-        const role = converter ? (engine === "mmt-security" ? "converted" : "source") : "generated";
+        const role = review ? "reviewed" : converter ? (engine === "mmt-security" ? "converted" : "source") : "generated";
         // A generated rule is credited to its engine's generator skill; a converter run keeps the
-        // run's converter skill on both the source and the converted rule.
-        const ruleSkill = converter ? skill : { snort: "snort-rule-generator", suricata: "suricata-rule-generator", "mmt-security": "mmt-rule-generator" }[engine] ?? skill;
+        // run's converter skill on both the source and the converted rule, and a review run keeps
+        // the review skill on the rule it reviewed.
+        const ruleSkill = converter || review ? skill : { snort: "snort-rule-generator", suricata: "suricata-rule-generator", "mmt-security": "mmt-rule-generator" }[engine] ?? skill;
         const sitePath = rel(abs).replace(/^examples\//, "");
         fs.mkdirSync(path.dirname(path.join(outFiles, sitePath)), { recursive: true });
         fs.writeFileSync(path.join(outFiles, sitePath), text);
         const download = `rules/${sitePath}`;
         for (const lf of licence.files) fs.copyFileSync(path.join(rulesDir, lf), path.join(path.dirname(path.join(outFiles, sitePath)), lf));
 
-        const cves = [...new Set([...(text + (report?.title || "")).matchAll(/CVE-\d{4}-\d{4,}/g)].map((m) => m[0]))];
+        // A reviewed rule's comments say what changed from the original and may name a CVE the
+        // original cited by mistake, so only its rule logic and the report title are read for CVE ids.
+        const cveText = review ? text.replace(XML_COMMENT, "") : text;
+        const cves = [...new Set([...(cveText + (report?.title || "")).matchAll(/CVE-\d{4}-\d{4,}/g)].map((m) => m[0]))];
         // A rule that reads attributes of the ocip protocol needs the run's MMT-DPI plugin (sent on request).
         const plugin = parsed.protocols.includes("ocip") && fs.existsSync(path.join(dir, "plugin")) ? { name: "ocip" } : null;
 
@@ -509,6 +577,8 @@ function main() {
           file,
           engine,
           role,
+          // A reviewed rule: where the rule it reviews comes from (feedback.json, rule.origin).
+          ...(origin && { origin }),
           ...parsed,
           cves,
           plugin,
@@ -523,6 +593,21 @@ function main() {
           download,
         });
       }
+      if (review) reviews.push({ folder: folderKey, status: report?.status ?? null, published: rules.slice(firstOfDir), superseded: all.filter((f) => !files.includes(f)), rulesDir });
+    }
+  }
+  reviews.forEach(assertReview);
+
+  // catalog.ts types Rule as a role-discriminated union: a reviewed rule must carry a valid
+  // origin and a review status, and no other rule may carry either. catalog.json is imported as a
+  // cast, so this is the runtime guard for what the type system cannot see.
+  for (const r of rules) {
+    if (r.role === "reviewed") {
+      if (!REVIEW_ORIGINS.includes(r.origin)) throw new Error(`build-catalog: reviewed rule "${r.file}" (run "${r.run.folder}") has no valid origin: ${JSON.stringify(r.origin)}. A reviewed rule comes from ${REVIEW_ORIGINS.join(", ")}.`);
+      if (!REVIEW_STATUS.includes(r.status)) throw new Error(`build-catalog: reviewed rule "${r.file}" (run "${r.run.folder}") has status "${r.status}"; a review ends ${REVIEW_STATUS.join(", ")}.`);
+    } else {
+      if (r.origin !== undefined) throw new Error(`build-catalog: ${r.role} rule "${r.file}" (run "${r.run.folder}") carries origin "${r.origin}"; only a reviewed rule has one.`);
+      if (r.status === "WONT_FIX") throw new Error(`build-catalog: ${r.role} rule "${r.file}" (run "${r.run.folder}") is WONT_FIX; only a reviewed rule can be.`);
     }
   }
 

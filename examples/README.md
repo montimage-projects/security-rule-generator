@@ -49,3 +49,7 @@ the example series explicitly with `next_rule_id.sh --series 230`.
 | 2026-11-19 | [phpAfterShell (CVE-2026-126714): PHP session upload-progress trigger](2026-11-19-phpaftershell/) | COMPLETE | 230 |
 | 2026-11-19 | [TII-SSRC-23: all attack categories, 3 engines, dataset replay](2026-11-19-tii-ssrc-23/) — `mmt-rule-generator` + `snort-rule-generator` + `suricata-rule-generator` | PARTIAL | mmt 230–249, Snort/Suricata sids 1000001–1000021 |
 | 2026-11-20 | [Cisco Expressway CVE-2026-76466 Erlang-RPC RCE](2026-11-20-cisco-expressway-cve-2026-76466/) — `mmt-rule-generator` + `snort-rule-generator` + `suricata-rule-generator` + cyberlab | COMPLETE | mmt 250–253, Snort/Suricata sids 1000001–1000004 |
+| 2026-11-24 | [Review of rule 1: false positive on git over SSH (successful logins counted as brute force)](2026-11-24-review-rule1-ssh-bruteforce/) — `mmt-rule-review` | PARTIAL | upstream rule 1 |
+| 2026-11-24 | [Review of rule 44: false positive on other TCP scan types (ACK/Window scan)](2026-11-24-review-rule44-tcp-ack-scan/) — `mmt-rule-review` | PARTIAL | upstream rule 44 |
+| 2026-11-24 | [Review of rule 56: false positive on benign SYN bursts (SYN flood)](2026-11-24-review-rule56-syn-flood/) — `mmt-rule-review` | PARTIAL | upstream rule 56 |
+| 2026-11-24 | [Review of rule 77: false negative on the canonical Log4Shell JNDI form](2026-11-24-review-rule77-log4shell-fn/) — `mmt-rule-review` | PARTIAL | upstream rule 77 |
