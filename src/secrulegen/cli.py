@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 import time
 from collections.abc import Iterable, Sequence
@@ -80,7 +81,7 @@ def _progress(event: StepEvent) -> None:
         print(f"  {event.data['status']} {event.data['check']}", file=sys.stderr)
 
 
-def _print_result(result: RunResult, as_json: bool) -> None:
+def _print_result(result: RunResult, as_json: bool, model: str | None = None) -> None:
     if as_json:
         print(result.to_json())
         return
@@ -97,7 +98,9 @@ def _print_result(result: RunResult, as_json: bool) -> None:
         if value:
             print(f"{label + ':':<10} {value}")
     if result.status == "WAITING":
-        print(f"resume with: secrulegen resume --work {result.work_dir} --answer '<answer>'")
+        # The model name only: a key comes from the environment or --api-key-file, never from this line.
+        model_option = f" --model {shlex.quote(model)}" if model else ""
+        print(f"resume with: secrulegen resume --work {result.work_dir}{model_option} --answer '<answer>'")
 
 
 def _ask_terminal(result: RunResult) -> str | None:
@@ -111,7 +114,7 @@ def _ask_terminal(result: RunResult) -> str | None:
     return line.strip() if line else None
 
 
-def _finish(agent: RuleAgent, events: Iterable[StepEvent], as_json: bool) -> int:
+def _finish(agent: RuleAgent, events: Iterable[StepEvent], as_json: bool, model: str | None = None) -> int:
     for event in events:
         _progress(event)
     result = agent.result
@@ -122,7 +125,7 @@ def _finish(agent: RuleAgent, events: Iterable[StepEvent], as_json: bool) -> int
         for event in agent.stream_resume(answer):
             _progress(event)
         result = agent.result
-    _print_result(result, as_json)
+    _print_result(result, as_json, model)
     return result.exit_code
 
 
@@ -136,12 +139,12 @@ def _cmd_run(args: argparse.Namespace) -> int:
         thread_id=args.thread_id,
         **_agent_options(args),
     ) as agent:
-        return _finish(agent, agent.stream(args.skill, args.input), args.json)
+        return _finish(agent, agent.stream(args.skill, args.input), args.json, args.model)
 
 
 def _cmd_resume(args: argparse.Namespace) -> int:
     with RuleAgent(args.model, checkout=args.checkout, work_dir=args.work, mode="interactive", **_agent_options(args)) as agent:
-        return _finish(agent, agent.stream_resume(args.answer), args.json)
+        return _finish(agent, agent.stream_resume(args.answer), args.json, args.model)
 
 
 def _cmd_list(args: argparse.Namespace) -> int:

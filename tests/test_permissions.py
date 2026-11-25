@@ -138,3 +138,22 @@ def test_result_events_and_logs_carry_no_key_the_agent_printed(
     assert KEY not in agent.result.to_json()
     assert KEY not in caplog.text
     assert "[redacted]" in repr([event.to_dict() for event in events])
+
+
+def test_only_secret_bearing_variables_are_redacted(make_agent, monkeypatch: pytest.MonkeyPatch) -> None:
+    token = "ghp_0123456789abcdefghij"
+    password = "correct-horse-battery"
+    monkeypatch.setenv("GITHUB_SERVER_URL", "https://github.com")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/some-repository")
+    monkeypatch.setenv("GH_HOST", "github.example.org")
+    monkeypatch.setenv("GH_TOKEN", token)
+    monkeypatch.setenv("DB_PASSWORD", password)
+    monkeypatch.setenv("SHORT_TOKEN", "rule")
+    command = f"echo https://github.com/owner/some-repository github.example.org {token} {password} rule"
+    agent = make_agent([tool_call("execute", command=command), say("done")])
+
+    shown = repr([event.to_dict() for event in agent.stream("demo-skill", "an attack")])
+
+    assert token not in shown
+    assert password not in shown
+    assert "echo https://github.com/owner/some-repository github.example.org [redacted] [redacted] rule" in shown

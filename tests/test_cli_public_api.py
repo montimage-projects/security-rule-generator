@@ -143,7 +143,7 @@ def test_interactive_cli_without_an_answer_leaves_the_run_waiting_and_resume_fin
     monkeypatch.setattr("sys.stdin", __import__("io").StringIO(""))
 
     assert main(["run", "demo-skill", "x", "--interactive", *common]) == 6
-    assert f"resume with: secrulegen resume --work {work_dir}" in capsys.readouterr().out
+    assert f"resume with: secrulegen resume --work {work_dir} --model stub:m --answer '<answer>'" in capsys.readouterr().out
 
     second = [tool_call("write_file", file_path=str(work_dir / "report.md"), content="# Rule 230 — Demo: BLOCKED\n"), say("done")]
     monkeypatch.setattr("secrulegen.agent.resolve_model", lambda model, **options: scripted_model(second))

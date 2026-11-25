@@ -231,7 +231,9 @@ while result.status == "WAITING":
     result = agent.resume(input("> "))
 ```
 
-A later process resumes with a new `RuleAgent` on the same `work_dir`: the thread id and the checkpoints are stored there. On the command line, `secrulegen run … --interactive` asks on the terminal, and `secrulegen resume --work DIR --answer TEXT` continues a run that was left waiting.
+A `WAITING` result carries one question. When one model turn asks several (two `ask_user` calls, or a question and a push), each `resume()` answers the question shown and the run returns `WAITING` again with the next one, until none is left. An approval is never answered by the answer to another question.
+
+A later process resumes with a new `RuleAgent` on the same `work_dir`: the thread id and the checkpoints are stored there. On the command line, `secrulegen run … --interactive` asks on the terminal, and `secrulegen resume --work DIR --model PROVIDER:MODEL --answer TEXT` continues a run that was left waiting; the `WAITING` output prints that command with the model of the run.
 
 A model that ends its turn on a plain-text question instead of calling `ask_user` is handled the same way, up to five times per run.
 

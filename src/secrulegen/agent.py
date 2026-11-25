@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import fnmatch
 import json
 import os
 import sqlite3
@@ -23,7 +24,7 @@ from .doctor import DoctorCheck, run_doctor
 from .errors import UsageError
 from .events import EventParser, Redactor, StepEvent, message_text
 from .graph import MODES, build_graph
-from .guard import DEFAULT_SHELL_TIMEOUT, is_denied_env_name
+from .guard import DEFAULT_SHELL_TIMEOUT
 from .hitl import QUESTIONS_FILE, Mode, OnQuestion, Question, record_question
 from .models import API_KEY_FILE_ENV, MODEL_ENV, model_label, preflight_model, resolve_model
 from .result import RunResult, find_report, parse_report
@@ -37,10 +38,25 @@ CHECKPOINT_FILE = "secrulegen-checkpoints.sqlite"
 MAX_TEXT_QUESTIONS = 5
 """How many times a run may end its turn on a plain-text question before it is stopped."""
 
+SECRET_ENV_PATTERNS = ("*_API_KEY", "*_TOKEN", "*_SECRET", "*_PASSWORD")
+"""Names whose values are redacted from events, questions and results.
+
+Narrower than the shell deny list: `GITHUB_SERVER_URL` or `GH_HOST` stay out of the agent shell
+but hold no secret, and redacting their values would blank ordinary text.
+"""
+
+MIN_SECRET_LENGTH = 8
+"""A shorter value is not redacted: it would match ordinary words."""
+
 _UNATTENDED_REPLY = (
     "No user is available in this unattended run. Use your recommended answer, record the "
     "question with the ask_user tool, and continue the skill to its final report."
 )
+
+
+def is_secret_env_name(name: str) -> bool:
+    """True when the variable `name` holds a secret by its name (case-insensitive)."""
+    return any(fnmatch.fnmatchcase(name.upper(), pattern) for pattern in SECRET_ENV_PATTERNS)
 
 
 def _default_work_dir(skill_hint: str = "run") -> Path:
@@ -256,7 +272,14 @@ class RuleAgent:
             raise UsageError(f"thread {state['thread_id']} is not waiting for an answer")
         self.thread_id = state["thread_id"]
         info = self._skill(state["skill"])
-        payload: Any = Command(resume=answer) if state["pending"] == "interrupt" else {"messages": [HumanMessage(answer)]}
+        payload: Any
+        if state["pending"] != "interrupt":
+            payload = {"messages": [HumanMessage(answer)]}
+        elif state.get("interrupt_id"):
+            # By id: one model turn can leave several questions pending, and this answers the one shown.
+            payload = Command(resume={state["interrupt_id"]: answer})
+        else:
+            payload = Command(resume=answer)
         yield from self._drive(payload, info, state)
 
     # --- internals -------------------------------------------------------
@@ -280,11 +303,11 @@ class RuleAgent:
         return state
 
     def _redactor(self) -> Redactor:
-        secrets = [value for name, value in os.environ.items() if is_denied_env_name(name)]
+        secrets = [value for name, value in os.environ.items() if is_secret_env_name(name)]
         key_file = self._model_options["api_key_file"] or os.environ.get(API_KEY_FILE_ENV)
         if key_file and Path(key_file).is_file():
             secrets.append(Path(key_file).read_text(encoding="utf-8").strip())
-        return Redactor(secrets)
+        return Redactor(secret for secret in secrets if len(secret) >= MIN_SECRET_LENGTH)
 
     def _base_result(self, state: dict[str, Any], status: str, **fields: Any) -> RunResult:
         questions = self.work_dir / QUESTIONS_FILE
@@ -322,8 +345,11 @@ class RuleAgent:
             evidence=parsed.evidence,
         )
 
-    def _waiting(self, state: dict[str, Any], question: Question, pending: str, redactor: Redactor) -> RunResult:
+    def _waiting(
+        self, state: dict[str, Any], question: Question, pending: str, redactor: Redactor, interrupt_id: str | None = None
+    ) -> RunResult:
         state["pending"] = pending
+        state["interrupt_id"] = interrupt_id
         shown = {k: redactor.clean(v) if isinstance(v, str) else v for k, v in question.to_dict().items()}
         return self._base_result(state, "WAITING", question=shown, reason="the run is waiting for an answer")
 
@@ -346,19 +372,23 @@ class RuleAgent:
         redactor = self._redactor()
         parser = EventParser(info, redactor)
         state["pending"] = None
+        state["interrupt_id"] = None
         try:
             for _ in range(MAX_TEXT_QUESTIONS + 1):
                 turn: dict[str, Any] = {"interrupts": [], "text": ""}
                 yield from self._advance(payload, parser, turn)
                 if turn["interrupts"]:
-                    value = turn["interrupts"][0].value
+                    # Several tool calls of one model turn can each interrupt. One question is shown
+                    # per WAITING result; the others stay pending and come back after its answer.
+                    pending = turn["interrupts"][0]
+                    value = pending.value
                     question = Question(
                         text=value["question"],
                         recommended_answer=value["recommended_answer"],
                         kind=value["kind"],
                         command=value["command"],
                     )
-                    result = self._waiting(state, question, "interrupt", redactor)
+                    result = self._waiting(state, question, "interrupt", redactor, pending.id)
                     break
                 text = turn["text"].strip()
                 answered = find_report(self.work_dir, self.checkout, since=state["started"]) is not None

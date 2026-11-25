@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from helpers import report_call, tool_results
+from langchain_core.messages import AIMessage
 
 from secrulegen import Question, RuleAgent, UsageError
 from secrulegen.guard import BLOCKED_EXIT_CODE, GuardedShellBackend, build_shell_env, gated_command
@@ -184,6 +185,59 @@ def test_interactive_run_does_not_push_when_the_answer_is_no(make_agent, marker:
     ((_, output),) = tool_results(agent)
     assert "the user did not approve it" in output
     assert not marker.exists()
+
+
+def two_calls(*calls: tuple[str, dict[str, str]]) -> AIMessage:
+    """One model turn that makes several tool calls."""
+    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": f"multi-{i}"} for i, (name, args) in enumerate(calls)])
+
+
+def test_two_questions_in_one_model_turn_are_each_answered_by_their_own_resume(make_agent, work_dir: Path) -> None:
+    turn = two_calls(
+        ("ask_user", {"question": "Which port?", "recommended_answer": "80"}),
+        ("ask_user", {"question": "Which method?", "recommended_answer": "GET"}),
+    )
+    agent = make_agent([turn, report_call(work_dir), say("done")], mode="interactive")
+    answers = {"Which port?": "port 8080", "Which method?": "POST only"}
+
+    result = agent.run("demo-skill", "an attack")
+    asked = []
+    while result.status == "WAITING":
+        assert result.question is not None
+        asked.append(str(result.question["question"]))
+        result = agent.resume(answers[asked[-1]])
+
+    assert sorted(asked) == ["Which method?", "Which port?"]
+    assert result.status == "COMPLETE"
+    assert tool_results(agent)[:2] == [("ask_user", "port 8080"), ("ask_user", "POST only")]
+
+
+@pytest.mark.parametrize("push_answer", ["yes", "no"])
+def test_a_question_and_a_push_in_one_model_turn_are_answered_separately(make_agent, marker: Path, work_dir: Path, push_answer: str) -> None:
+    turn = two_calls(
+        ("ask_user", {"question": DESIGN_QUESTION, "recommended_answer": "yes"}),
+        ("execute", {"command": "git push origin main"}),
+    )
+    agent = make_agent([turn, report_call(work_dir), say("done")], mode="interactive")
+
+    result = agent.run("demo-skill", "an attack")
+    kinds = []
+    while result.status == "WAITING":
+        assert result.question is not None
+        # The design approval is a yes: it must not approve the push asked in the same turn.
+        assert marker.exists() == (push_answer == "yes" and "approval" in kinds)
+        kinds.append(result.question["kind"])
+        result = agent.resume("yes" if result.question["kind"] == "question" else push_answer)
+
+    assert sorted(kinds) == ["approval", "question"]
+    assert result.status == "COMPLETE"
+    results = dict(tool_results(agent)[:2])
+    assert results["ask_user"] == "yes"
+    if push_answer == "yes":
+        assert marker.read_text(encoding="utf-8") == "git push origin main\n"
+    else:
+        assert "the user did not approve it" in results["execute"]
+        assert not marker.exists()
 
 
 def test_interactive_run_stops_at_the_design_approval_and_resumes_by_thread_id(
