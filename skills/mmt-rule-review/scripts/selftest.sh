@@ -15,19 +15,29 @@
 #
 # Cases (each prints "PASS case <name>" when the command gives the expected exit code and lines):
 #   t1-*      recall_guard.sh: clean fix -> COMPLETE; lost trace, fewer alerts, missed expected
-#             count, threshold without boundary trace, no attack trace, original at 0 without an
-#             expectation, remaining false positive, known evasion -> PARTIAL with the numbers;
-#             missing --fix-class, engine crash, missing alert file, rule that does not compile,
-#             usage errors -> exit 1 and no verdict; labels only, never a path
+#             count, an accepted count below the original's (ALERTS_REDUCED), moved threshold
+#             without boundary trace (--fix-class threshold or --moves-threshold), no attack
+#             trace, original at 0 without an expectation, remaining false positive, new false
+#             positive, alert on a --silent trace, known evasion, --evasion-attack trace ->
+#             PARTIAL with the numbers; --report-type reproduction (FP_NOT_REPRODUCED,
+#             FN_NOT_REPRODUCED); missing --fix-class or --report-type, engine crash, missing
+#             alert file, rule that does not compile, valgrind error, usage errors -> exit 1
+#             and no verdict; the GUARD recall_guard 2 first line; --valgrind proved by a PASS
+#             line (stub valgrind) or a NOTE when it is not installed; labels only, never a path
 #   snap-*    regression_snapshot.sh: per-check files, --replace, crash, stale --out, test bed
 #             left untouched, `make` never called
 #   t2-*      regression_diff.py: other rule changed or newly firing -> FAIL; reviewed rule lost
-#             on an attack check -> PARTIAL; unclassed check -> FAIL; removed false positives
+#             on an attack check -> PARTIAL; unclassed check -> FAIL; removed false positives;
+#             a benign class on the reviewed rule's own check -> CLASS_CONFLICT
 #   fb-*      validate_feedback.py: both shipped examples, one report per type, every rejection
 #             (unknown type, missing id, traversal, outside root, symlink, XML mismatch, schema
 #             keyword outside the subset), warnings
 #   ft-*      validate_feedback.py --from-text: the one-sentence request and its ambiguous forms
-#   bundle-*  check_bundle.sh: every shape hit, a clean directory, the skill directory itself
+#   bundle-*  check_bundle.sh: every shape hit, a clean directory, the skill directory itself,
+#             --deny-file hits and a clean run
+#   review-*  check_bundle.sh consistency: a stale guard output, a FAIL or missing verdict, a
+#             status better than the saved verdicts, a report-type mismatch, the WONT_FIX
+#             shape, a conservative PARTIAL -> RESULT INCONSISTENT or CLEAN
 #   deps-copies, syntax-*   cyberlab_deps.sh identical to its sibling copies; scripts parse
 # Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
 set -u
@@ -159,14 +169,16 @@ mkrule "$X/orig.xml" 1 "${ORIG_D[@]}"
 mkrule "$X/clean.xml" 1 "stub-alerts attack.pcap 1 5" "stub-alerts attack.pcap 10 7" "stub-alerts slow.pcap 1 2" "stub-alerts lookups.pcap 1 10"
 mkrule "$X/lost.xml" 1 "stub-alerts lookups.pcap 1 4"
 mkrule "$X/fewer.xml" 1 "stub-alerts attack.pcap 1 3"
+mkrule "$X/onealert.xml" 1 "stub-alerts attack.pcap 1 1"
 mkrule "$X/fnshort.xml" 1 "stub-alerts lookups.pcap 1 6"
 mkrule "$X/thr.xml" 1 "stub-alerts attack.pcap 1 5"
 mkrule "$X/fp.xml" 1 "stub-alerts attack.pcap 1 5" "stub-alerts benign.pcap 1 3"
+mkrule "$X/newfp.xml" 1 "stub-alerts attack.pcap 1 5" "stub-alerts quiet.pcap 1 2"
 mkrule "$X/crash.xml" 1 "stub-crash attack.pcap"
 mkrule "$X/orig-bad.xml" 1 "stub-nocompile"
 mkrule "$X/orig-warn.xml" 1 "stub-warning" "${ORIG_D[@]}"
 mkrule "$X/fixed-warn.xml" 1 "stub-warning" "stub-alerts attack.pcap 1 5"
-G=(env "MMT_SEC_REPO=$R" "$S/recall_guard.sh" --id 1)
+G=(env "MMT_SEC_REPO=$R" "$S/recall_guard.sh" --id 1 --report-type false_positive)
 ATK=(--attack "guessing=$P/attack.pcap"); BEN=(--benign "four-logins=$P/benign.pcap")
 
 run_case t1-clean 0 '^VERDICT COMPLETE$' '^TRACE guessing +attack +5 +5$' '^TRACE four-logins +benign +3 +0$' '^PASS recall +guessing: 5 -> 5 ' '^PASS benign +four-logins: 3 -> 0 ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
@@ -174,8 +186,9 @@ absent t1-clean "$T"
 absent t1-clean 'attack\.pcap|benign\.pcap'
 run_case t1-lost 2 '^VERDICT PARTIAL \(RECALL_LOSS\)$' '^TRACE guessing +attack +5 +0$' '^FAIL recall +guessing: 5 -> 0 alert' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/lost.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
 run_case t1-fewer 2 '^VERDICT PARTIAL \(RECALL_LOSS\)$' '^FAIL recall +guessing: 5 -> 3 alert' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/fewer.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
-run_case t1-fewer-accepted 0 '^VERDICT COMPLETE$' '^NOTE expect +guessing: >= 3 alert\(s\) expected; reason given: one alert per source$' '^PASS recall +guessing: 5 -> 3 ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/fewer.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --expect-attack guessing=3 --reason "one alert per source"
-FN=(--attack "lookups=$P/lookups.pcap" --expect-attack lookups=10 --reason "ten lookups in the trace")
+run_case t1-fewer-accepted 2 '^VERDICT PARTIAL \(ALERTS_REDUCED\)$' '^NOTE expect +guessing: >= 3 alert\(s\) expected; reason given: one alert per source$' '^PASS recall +guessing: 5 -> 3 ' '^FAIL expect +guessing: the expected count 3 accepts fewer alerts than the original' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/fewer.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --expect-attack guessing=3 --reason "one alert per source"
+run_case t1-alerts-reduced-one 2 '^VERDICT PARTIAL \(ALERTS_REDUCED\)$' '^PASS recall +guessing: 5 -> 1 alert\(s\), expected >= 1' '^FAIL expect +guessing: .* accepts fewer alerts than the original' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/onealert.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --expect-attack guessing=1 --reason "one alert per source suffices"
+FN=(--report-type false_negative --attack "lookups=$P/lookups.pcap" --expect-attack lookups=10 --reason "ten lookups in the trace")
 run_case t1-fn-missed 2 '^VERDICT PARTIAL \(EXPECT_NOT_MET\)$' '^FAIL recall +lookups: 4 -> 6 alert\(s\), expected >= 10 ' 'reason given: ten lookups in the trace' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/fnshort.xml" --fix-class logic "${FN[@]}" "${BEN[@]}"
 run_case t1-fn-met 0 '^VERDICT COMPLETE$' '^PASS recall +lookups: 4 -> 10 ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${FN[@]}" "${BEN[@]}"
 run_case t1-threshold-nobound 2 '^VERDICT PARTIAL \(THRESHOLD_UNBOUNDED\)$' '^FAIL threshold ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class threshold "${ATK[@]}" "${BEN[@]}"
@@ -184,8 +197,69 @@ run_case t1-threshold-lost 2 '^VERDICT PARTIAL \(RECALL_LOSS, THRESHOLD_UNBOUNDE
 run_case t1-noattack 2 '^VERDICT PARTIAL \(RECALL_UNTESTED\)$' '^FAIL recall +no --attack trace given' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${BEN[@]}"
 run_case t1-before0 2 '^VERDICT PARTIAL \(RECALL_UNTESTED\)$' '^TRACE silent +attack +0 +0$' '^FAIL recall +silent: the original rule gives 0 alerts' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic --attack "silent=$P/quiet.pcap" "${BEN[@]}"
 run_case t1-fp-remains 2 '^VERDICT PARTIAL \(FP_REMAINS\)$' '^FAIL benign +four-logins: 3 -> 3 alert' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/fp.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
-run_case t1-nobenign 2 '^VERDICT PARTIAL \(FP_UNTESTED\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}"
+run_case t1-nobenign 2 '^VERDICT PARTIAL \(FP_UNTESTED, FP_NOT_REPRODUCED\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}"
 run_case t1-evasion 2 '^VERDICT PARTIAL \(KNOWN_EVASION\)$' '^FAIL evasion +one guess per minute stays below the rate \(KNOWN_EVASION\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --known-evasion "one guess per minute stays below the rate"
+# a benign trace that was silent and now alerts is a NEW false positive, not a remaining one
+QUIET=(--benign "idle=$P/quiet.pcap")
+run_case t1-new-fp 2 '^VERDICT PARTIAL \(NEW_FALSE_POSITIVE\)$' '^TRACE idle +benign +0 +2$' '^FAIL benign +idle: 0 -> 2 alert\(s\), a new false positive introduced by the fix \(NEW_FALSE_POSITIVE\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/newfp.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" "${QUIET[@]}"
+run_case t1-benign-quiet 0 '^VERDICT COMPLETE$' '^NOTE benign +idle: 0 -> 0 alert\(s\), silent before and after$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" "${QUIET[@]}"
+absent t1-benign-quiet 'false positive'
+# --silent: other rules' traffic. It must stay silent and never stands in for a --benign trace
+SIL=(--silent "other-scan=$P/quiet.pcap")
+run_case t1-silent-quiet 0 '^VERDICT COMPLETE$' '^TRACE other-scan +silent +0 +0$' '^NOTE silent +other-scan: 0 -> 0 alert\(s\), silent before and after$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" "${SIL[@]}"
+run_case t1-silent-new-fp 2 '^VERDICT PARTIAL \(NEW_FALSE_POSITIVE\)$' '^FAIL silent +other-scan: 0 -> 2 alert\(s\), a new false positive introduced by the fix ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/newfp.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" "${SIL[@]}"
+run_case t1-silent-remains 2 '^VERDICT PARTIAL \(FP_REMAINS, FP_UNTESTED, FP_NOT_REPRODUCED\)$' '^FAIL silent +other-scan: 3 -> 3 alert\(s\), the rule still alerts on this trace \(FP_REMAINS\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/fp.xml" --fix-class logic "${ATK[@]}" --silent "other-scan=$P/benign.pcap"
+run_case t1-silent-only 2 '^VERDICT PARTIAL \(FP_UNTESTED, FP_NOT_REPRODUCED\)$' '^PASS silent +other-scan: 3 -> 0 alert\(s\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" --silent "other-scan=$P/benign.pcap"
+# --evasion-attack: evidence of a known evasion; never COMPLETE, never RECALL_UNTESTED or EXPECT_NOT_MET
+EV=(--known-evasion "one guess per minute stays below the rate")
+run_case t1-evasion-trace 2 '^VERDICT PARTIAL \(KNOWN_EVASION\)$' '^TRACE one-per-minute +evasion +0 +0$' '^NOTE evasion +one-per-minute: 0 -> 0 alert\(s\), evidence of a known evasion' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --evasion-attack "one-per-minute=$P/quiet.pcap" "${EV[@]}"
+run_case t1-evasion-kept 2 '^VERDICT PARTIAL \(KNOWN_EVASION\)$' '^NOTE evasion +slow: 2 -> 2 alert' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --evasion-attack "slow=$P/slow.pcap" "${EV[@]}"
+run_case t1-evasion-loss 2 '^VERDICT PARTIAL \(RECALL_LOSS, KNOWN_EVASION\)$' '^TRACE slow +evasion +2 +0$' '^FAIL recall +slow: 2 -> 0 alert\(s\), detection reduced on an evasion trace \(RECALL_LOSS\)$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/thr.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --evasion-attack "slow=$P/slow.pcap" "${EV[@]}"
+run_case t1-evasion-only 2 '^VERDICT PARTIAL \(RECALL_UNTESTED, KNOWN_EVASION\)$' '^FAIL recall +no --attack trace given' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${BEN[@]}" --evasion-attack "slow=$P/slow.pcap" "${EV[@]}"
+run_case t1-evasion-noknown 1 '--evasion-attack slow needs at least one --known-evasion' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --evasion-attack "slow=$P/slow.pcap"
+absent t1-evasion-noknown 'VERDICT'
+run_case t1-evasion-expect 1 '--expect-attack slow: an --evasion-attack trace takes no expected count' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --evasion-attack "slow=$P/slow.pcap" "${EV[@]}" --expect-attack slow=1 --reason "it should"
+# --report-type is required, and the run must reproduce the complaint it answers:
+# a false_positive report needs one --benign trace the original alerts on, a
+# false_negative report needs one attack trace whose --expect-attack is above the original's
+run_case t1-fp-notreproduced 2 '^VERDICT PARTIAL \(FP_NOT_REPRODUCED\)$' '^FAIL report-type +false_positive report: the original rule gives 0 alerts on every --benign trace' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${QUIET[@]}"
+run_case t1-fn-notreproduced 2 '^VERDICT PARTIAL \(FN_NOT_REPRODUCED\)$' '^FAIL report-type +false_negative report: no attack trace has an --expect-attack above the original' -- "${G[@]}" --report-type false_negative --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
+run_case t1-noreporttype 1 'missing --report-type' -- env "MMT_SEC_REPO=$R" "$S/recall_guard.sh" --id 1 --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
+absent t1-noreporttype 'VERDICT'
+run_case t1-badreporttype 1 "--report-type 'noise' is not known" -- "${G[@]}" --report-type noise --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
+# the semantics line is always the first line of output
+run_case t1-guard-first 0 '^first$' -- bash -c '[ "$(head -1 "$1")" = "GUARD recall_guard 2" ] && echo first' _ "$T/t1-clean.out"
+# a fix of another class that also moves a count or a time limit needs its boundary trace too
+run_case t1-moves-nobound 2 '^VERDICT PARTIAL \(THRESHOLD_UNBOUNDED\)$' '^FAIL threshold +a moved threshold needs a --boundary-attack trace' '^-- rule 1, fix class state, report type false_positive: ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class state --moves-threshold "${ATK[@]}" "${BEN[@]}"
+run_case t1-moves-bound 0 '^VERDICT COMPLETE$' '^PASS threshold .* slow ' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class state --moves-threshold "${ATK[@]}" "${BEN[@]}" --boundary-attack "slow=$P/slow.pcap"
+run_case t1-state-nomoves 0 '^VERDICT COMPLETE$' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class state "${ATK[@]}" "${BEN[@]}"
+absent t1-state-nomoves 'threshold'
+# --valgrind: a saved output must prove the memory check ran. The stub valgrind logs each call,
+# then runs the engine; STUB_VG=error stands for a memory error (exit 99).
+mkdir -p "$T/vgbin" "$T/novg"
+cat > "$T/vgbin/valgrind" <<'EOF'
+#!/usr/bin/env bash
+echo run >> "$STUB_VG_LOG"
+[ "${STUB_VG:-}" = error ] && exit 99
+while [ $# -gt 0 ]; do case "$1" in -*) shift;; *) break;; esac; done
+exec "$@"
+EOF
+chmod +x "$T/vgbin/valgrind"
+VG=(env "MMT_SEC_REPO=$R" "STUB_VG_LOG=$T/vg.log" "PATH=$T/vgbin:$PATH" "$S/recall_guard.sh" --id 1 --report-type false_positive --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic)
+run_case t1-valgrind-pass 0 '^PASS valgrind  2 run\(s\) clean ' '^VERDICT COMPLETE$' -- "${VG[@]}" "${ATK[@]}" "${BEN[@]}" --valgrind
+run_case t1-valgrind-fixed-only 0 '^2$' -- bash -c 'wc -l < "$1" | tr -d " "' _ "$T/vg.log"
+absent t1-clean 'valgrind'
+run_case t1-valgrind-error 1 "valgrind reports a memory error on trace 'guessing' with the fixed rule" -- env STUB_VG=error "${VG[@]}" "${ATK[@]}" "${BEN[@]}" --valgrind
+absent t1-valgrind-error 'VERDICT|PASS valgrind'
+run_case t1-valgrind-notrace 2 '^NOTE valgrind +no trace given: memory check UNTESTED$' -- "${VG[@]}" --valgrind
+absent t1-valgrind-notrace 'PASS valgrind'
+# without valgrind on the PATH: a PATH that holds only the tools the guard and the stubs need
+for t in bash sh env awk tail head mktemp grep cat wc tr sed ls dirname basename mkdir rm cp; do
+  tp="$(command -v "$t")" || die "$t not found"
+  ln -s "$tp" "$T/novg/$t"
+done
+run_case t1-valgrind-absent 0 '^NOTE valgrind +not installed: memory check UNTESTED ' '^VERDICT COMPLETE$' -- env "MMT_SEC_REPO=$R" "PATH=$T/novg" "$S/recall_guard.sh" --id 1 --report-type false_positive --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}" --valgrind
+absent t1-valgrind-absent 'PASS valgrind'
 run_case t1-orig-warning 0 '^VERDICT COMPLETE$' '^PASS compile +original rule 1 built$' -- "${G[@]}" --original "$X/orig-warn.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}" "${BEN[@]}"
 # no verdict when the measurement is not valid
 run_case t1-nofixclass 1 'missing --fix-class' 'logic threshold state attribute tuning' -- "${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" "${ATK[@]}" "${BEN[@]}"
@@ -204,18 +278,19 @@ run_case t1-fixed-nocompile 1 '^FIXED_DOES_NOT_COMPILE rule 1' '^PASS compile +o
 absent t1-fixed-nocompile 'VERDICT'
 # usage
 GU=("${G[@]}" --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic)
-run_case t1-wrong-id 1 'property_id="9" not found in the --original rule' -- env "MMT_SEC_REPO=$R" "$S/recall_guard.sh" --id 9 --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}"
+run_case t1-wrong-id 1 'property_id="9" not found in the --original rule' -- env "MMT_SEC_REPO=$R" "$S/recall_guard.sh" --id 9 --report-type false_positive --original "$X/orig.xml" --fixed "$X/clean.xml" --fix-class logic "${ATK[@]}"
 run_case t1-dup-label 1 "label 'guessing' is used twice" -- "${GU[@]}" "${ATK[@]}" --benign "guessing=$P/benign.pcap"
 run_case t1-bad-label 1 'is not valid' -- "${GU[@]}" --attack "$P/attack.pcap=$P/attack.pcap"
 absent t1-bad-label "$P"
 run_case t1-nolabel 1 'takes <label>=<pcap>' -- "${GU[@]}" --attack "$P/attack.pcap"
+run_case t1-nolabel-evasion 1 '--evasion-attack takes <label>=<pcap>, e.g. --evasion-attack ' -- "${GU[@]}" --evasion-attack "$P/attack.pcap"
 run_case t1-missing-pcap 1 "the pcap of trace 'gone' was not found" -- "${GU[@]}" --attack "gone=$P/gone.pcap"
 absent t1-missing-pcap "$P"
 run_case t1-expect-noreason 1 'has no --reason' -- "${GU[@]}" "${ATK[@]}" --expect-attack guessing=3
 run_case t1-expect-zero 1 'must be a number >= 1' -- "${GU[@]}" "${ATK[@]}" --expect-attack guessing=0 --reason "none"
 run_case t1-expect-unknown 1 'no --attack or --boundary-attack trace has that label' -- "${GU[@]}" "${ATK[@]}" "${BEN[@]}" --expect-attack four-logins=1 --reason "benign label"
 run_case t1-reason-alone 1 'must come right after the --expect-attack' -- "${GU[@]}" "${ATK[@]}" --reason "orphan"
-run_case t1-help 0 '^Usage:' 'RECALL_UNTESTED' -- "$S/recall_guard.sh" --help
+run_case t1-help 0 '^Usage:' 'RECALL_UNTESTED' 'NEW_FALSE_POSITIVE' 'ALERTS_REDUCED' 'FP_NOT_REPRODUCED' 'FN_NOT_REPRODUCED' 'GUARD recall_guard 2' '^  --report-type ' '^  --silent ' '^  --evasion-attack ' '^  --moves-threshold ' 'PASS valgrind' -- "$S/recall_guard.sh" --help
 LIMIT=20
 run_case t1-novalue 1 '--fix-class needs a value' -- env "MMT_SEC_REPO=$R" "$S/recall_guard.sh" --id 1 --fix-class
 LIMIT=0
@@ -284,6 +359,15 @@ run_case t2-newly-firing 2 '^VERDICT FAIL \(OTHER_RULE_CHANGED\)$' '^FAIL other 
 run_case t2-new-fp 2 '^VERDICT FAIL \(NEW_FALSE_POSITIVE\)$' '^CHECK web +benign +0 +1$' '^FAIL reviewed +web: benign check, 0 -> 1 ' -- "${DC[@]}" --after "$T/d-newfp"
 run_case t2-benign-drop 0 '^VERDICT COMPLETE$' '^NOTE reviewed +keepalive: benign check, 2 -> 0 alert\(s\), removed false positive' '^EXPECT check/expect/keepalive\.csv$' -- "${DC[@]}" --after "$T/d-benigndrop"
 run_case t2-one-sided 2 '^VERDICT FAIL \(SNAPSHOT_MISMATCH\)$' "^FAIL snapshot +check 'web' is only in the before snapshot" -- "${DC[@]}" --after "$T/d-short"
+# a check named after the reviewed rule is that rule's attack check: 'benign' is refused
+snap "$T/c-base" "1.scan:1x3" "34.35.36.user_agent:1x1" "web:"
+snap "$T/c-same" "1.scan:1x3" "34.35.36.user_agent:1x1" "web:"
+printf '%s\n' '1.scan benign' '34.35.36.user_agent attack' 'web benign' > "$T/classes-conflict.txt"
+run_case t2-class-conflict 2 '^VERDICT FAIL \(CLASS_CONFLICT\)$' '^FAIL reviewed +1\.scan: classed benign but the check' -- "${D[@]}" --before "$T/c-base" --after "$T/c-same" --id 1 --classes "$T/classes-conflict.txt"
+printf '%s\n' '34.35.36.user_agent benign' 'web benign' > "$T/classes-conflict35.txt"
+run_case t2-class-conflict-mid 2 '^VERDICT FAIL \(CLASS_CONFLICT\)$' '^FAIL reviewed +34\.35\.36\.user_agent: classed benign' -- "${D[@]}" --before "$T/c-base" --after "$T/c-same" --id 35 --classes "$T/classes-conflict35.txt"
+printf '%s\n' '1.scan attack' '34.35.36.user_agent attack' 'web benign' > "$T/classes-no-conflict.txt"
+run_case t2-no-conflict-attack 0 '^VERDICT COMPLETE$' '^CHECK 1\.scan +attack +3 +3$' -- "${D[@]}" --before "$T/c-base" --after "$T/c-same" --id 1 --classes "$T/classes-no-conflict.txt"
 printf '%s\n' 'scan maybe' > "$T/classes-bad.txt"
 run_case t2-bad-classes 1 "--classes line 1: expected '<check name> attack\|benign'" -- "${D[@]}" --before "$T/d-base" --after "$T/d-same" --id 1 --classes "$T/classes-bad.txt"
 run_case t2-no-dir 1 '--after is not a directory' -- "${D[@]}" --before "$T/d-base" --after "$T/nowhere" --id 1
@@ -426,7 +510,61 @@ run_case bundle-both 2 '^RESULT LEAK \(1 hit\(s\)\)$' -- "${CB[@]}" "$C" "$L/mou
 run_case bundle-self 0 '^RESULT CLEAN$' -- bash -c 'cd "$1/.." && bash scripts/check_bundle.sh .' _ "$S"
 run_case bundle-usage 1 'give at least one directory or file' -- "${CB[@]}"
 run_case bundle-notfound 1 'not found' -- "${CB[@]}" "$T/nowhere"
-run_case bundle-help 0 '^Usage:' 'capture-file' -- "${CB[@]}" --help
+run_case bundle-help 0 '^Usage:' 'capture-file' 'deny' 'consistency' -- "${CB[@]}" --help
+# --deny-file: operator terms matched case-insensitively in file names and content, never printed
+printf '%s\n' 'labnet-capture' 'mmt-rules-vault' > "$T/deny.txt"
+mkdir -p "$T/bundle-deny"
+printf 'measured on the LABNET-CAPTURE run\n' > "$T/bundle-deny/d.md"
+: > "$T/bundle-deny/mmt-rules-vault-note.md"
+run_case bundle-deny-hit 2 'd\.md:1: deny-term' 'note\.md:0: deny-term' '^RESULT LEAK \(2 hit\(s\)\)$' -- "${CB[@]}" --deny-file "$T/deny.txt" "$T/bundle-deny"
+absent bundle-deny-hit 'labnet|vault'
+run_case bundle-deny-clean 0 '^NOTE deny-file 2 term\(s\) loaded' '^RESULT CLEAN$' -- "${CB[@]}" --deny-file "$T/deny.txt" "$C"
+run_case bundle-deny-missing 1 'deny-file not found' -- "${CB[@]}" --deny-file "$T/nope.txt" "$C"
+
+# --- review-bundle consistency ------------------------------------------------------------------
+# Minimal review bundles: a feedback.json marks the directory. The fixtures keep every file free
+# of the leak shapes above, so only the consistency verdict differs.
+BV="$T/review-bundles"; mkdir -p "$BV"
+mkfeedback() { printf '{"schema_version":1,"rule":{"id":%s},"report":{"type":"%s"}}\n' "$2" "$3" > "$1/feedback.json"; }
+mkreport() { printf '# Rule %s — a fixture rule: %s\n' "$2" "$3" > "$1/report.md"; }
+mkguard() { # $1 bundle dir, $2 report type, $3 verdict line (empty = none)
+  { echo 'GUARD recall_guard 2'
+    echo 'PASS sanity    engine baseline run exit=0'
+    echo 'PASS compile   original rule 1 built'
+    echo 'PASS compile   fixed rule 1 built with -Werror'
+    echo "-- rule 1, fix class state, report type $2: alerts per trace (before = original rule, after = fixed rule)"
+    echo 'PASS valgrind  2 run(s) clean (fixed rule, one per trace)'
+    echo 'TRACE guessing                 attack          5      5'
+    [ -n "$3" ] && echo "$3"
+  } > "$1/recall-guard.txt"
+}
+mkdiff() { { echo 'PASS snapshot 3 check(s) in both snapshots'; echo 'PASS other    no alert line of any other rule changed'; [ -n "$2" ] && echo "$2"; } > "$1/regression-diff.txt"; }
+mkbundle() { # $1 name $2 rule id $3 report type $4 status $5 guard verdict $6 diff verdict
+  local b="$BV/$1"; mkdir -p "$b"
+  mkfeedback "$b" "$2" "$3"; mkreport "$b" "$2" "$4"; mkguard "$b" "$3" "$5"; mkdiff "$b" "$6"
+}
+mkbundle ok-partial 1 false_positive PARTIAL 'VERDICT PARTIAL (KNOWN_EVASION)' 'VERDICT COMPLETE'
+mkbundle ok-conservative 1 false_positive PARTIAL 'VERDICT COMPLETE' 'VERDICT COMPLETE'
+run_case review-clean 0 '^RESULT CLEAN$' -- "${CB[@]}" "$BV/ok-partial" "$BV/ok-conservative"
+mkbundle bad-overclaim 1 false_positive COMPLETE 'VERDICT PARTIAL (KNOWN_EVASION)' 'VERDICT COMPLETE'
+run_case review-overclaim 2 'status COMPLETE is better than the worst saved verdict PARTIAL' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-overclaim"
+mkbundle bad-failverdict 1 false_positive PARTIAL 'VERDICT PARTIAL (KNOWN_EVASION)' 'VERDICT FAIL (OTHER_RULE_CHANGED)'
+run_case review-failverdict 2 'no VERDICT COMPLETE\|PARTIAL line \(found FAIL\)' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-failverdict"
+mkbundle bad-stale 1 false_positive PARTIAL 'VERDICT PARTIAL (KNOWN_EVASION)' 'VERDICT PARTIAL (RECALL_LOSS)'
+sed -i '' -e '/^GUARD recall_guard 2$/d' -e '/^PASS valgrind /d' "$BV/bad-stale/recall-guard.txt"
+run_case review-stale-guard 2 "no 'GUARD recall_guard 2' line" "no 'PASS valgrind' line" '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-stale"
+mkbundle bad-noverdict 1 false_positive PARTIAL '' 'VERDICT COMPLETE'
+run_case review-missing-verdict 2 'no VERDICT COMPLETE\|PARTIAL line' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-noverdict"
+mkbundle bad-type 1 false_positive PARTIAL 'VERDICT PARTIAL (KNOWN_EVASION)' 'VERDICT COMPLETE'
+sed -i '' 's/report type false_positive/report type false_negative/' "$BV/bad-type/recall-guard.txt"
+run_case review-type-mismatch 2 "guard ran as report type 'false_negative' but feedback.json reports 'false_positive'" '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-type"
+WF="$BV/wontfix"; mkdir -p "$WF/rules"
+mkfeedback "$WF" 9 false_positive WONT_FIX; mkreport "$WF" 9 WONT_FIX
+mkrule "$WF/rules/9.idle.xml" 9
+printf '%s\n' '# candidates' '## candidate original' 'guessing 5' '## candidate tune' 'guessing 4' > "$WF/candidates.txt"
+run_case review-wontfix 0 '^RESULT CLEAN$' -- "${CB[@]}" "$WF"
+printf '%s\n' '- rules/9.idle.xml — the upstream original, superseded' >> "$WF/README.md"
+run_case review-wontfix-superseded 2 "a file says 'superseded'" '^RESULT INCONSISTENT' -- "${CB[@]}" "$WF"
 
 # --- shared copy + syntax ----------------------------------------------------------------------
 # cyberlab_deps.sh is one file copied into every skill: a fix must land in every copy.

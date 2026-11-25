@@ -5,34 +5,66 @@
 # Usage:
 #   recall_guard.sh --original orig.xml --fixed fixed.xml --id 1 \
 #                   --fix-class <logic|threshold|state|attribute|tuning> \
+#                   --report-type <false_positive|false_negative> \
+#                   [--moves-threshold] \
 #                   [--attack <label>=<pcap>]... [--benign <label>=<pcap>]... \
-#                   [--boundary-attack <label>=<pcap>]... \
+#                   [--silent <label>=<pcap>]... [--boundary-attack <label>=<pcap>]... \
+#                   [--evasion-attack <label>=<pcap>]... \
 #                   [--expect-attack <label>=<n> --reason "<text>"]... \
 #                   [--known-evasion "<text>"]... [--valgrind] [--keep]
 #
+#   --report-type    the kind of complaint the run answers: false_positive needs at least
+#                    one --benign trace the original alerts on (the reported false
+#                    positive, reproduced); false_negative needs at least one attack
+#                    trace whose --expect-attack sits above the original's count (the
+#                    reported miss, reproduced)
 #   --attack           a trace the rule must detect
-#   --benign           a trace the rule must stay silent on (the reported false positive)
+#   --benign           benign traffic of the kind the rule watches; the rule must stay silent
+#                      on it (the reported false positive goes here)
+#   --silent           traffic of another rule (another attack, another scan type); this rule
+#                      must stay silent on it. It does not stand in for a --benign trace.
 #   --boundary-attack  an attack trace that sits between the old and the new threshold; needed
-#                      for --fix-class threshold, counted as an attack trace everywhere else
+#                      when a threshold moves, counted as an attack trace everywhere else
+#   --evasion-attack   an attack trace shown as evidence of a known evasion: listed in the
+#                      table, not expected to alert. Needs at least one --known-evasion, so the
+#                      verdict is PARTIAL at best. Takes no --expect-attack.
 #   --expect-attack    the alert count the fixed rule must reach on that attack trace, with the
 #                      written --reason right after it: the expected count of a false-negative
-#                      report, or an accepted lower count (for example de-duplication)
+#                      report, or a lower count the operator accepts (for example
+#                      de-duplication). A count below the original's never yields COMPLETE
+#                      (ALERTS_REDUCED)
 #   --known-evasion    an evasion of the fixed rule that a trace shows or that no trace covers
+#   --moves-threshold  the fix also moves a count or a time limit, whatever its --fix-class;
+#                      the boundary-trace rule then applies (--fix-class threshold implies it)
 #   --valgrind         run the fixed rule under valgrind (memory errors stop the run)
 #
 # Each rule is compiled in isolation (the fixed one with -Werror) and replayed with the test bed's
-# own compile_rule / mmt_sec_standalone. Output: PASS|FAIL|NOTE lines, one "TRACE <label> <kind>
-# <before> <after>" line per trace (alert counts of the rule id; only labels are printed, never
-# file paths), then one verdict line:
+# own compile_rule / mmt_sec_standalone. The first output line is always "GUARD recall_guard 2":
+# a saved run carries the semantics version it was measured with. Then PASS|FAIL|NOTE lines, one
+# "TRACE <label> <kind> <before> <after>" line per trace (alert counts of the rule id; only
+# labels are printed, never file paths; kind is attack, boundary, evasion, benign or silent),
+# then one verdict line.
+# With --valgrind a "PASS valgrind  <n> run(s) clean" line proves the memory check ran; without
+# valgrind installed a "NOTE valgrind ... UNTESTED" line says it did not.
 #   VERDICT COMPLETE           every attack trace keeps its alerts, every benign trace is silent
 #   VERDICT PARTIAL (<codes>)  with one or more of
 #     RECALL_UNTESTED      no attack trace, or the original gives 0 alerts on an attack trace
 #                          that has no --expect-attack
-#     RECALL_LOSS          an attack trace alerts less than before, without --expect-attack
+#     RECALL_LOSS          an attack or evasion trace alerts less than before, without
+#                          --expect-attack
 #     EXPECT_NOT_MET       an attack trace stays below its --expect-attack count
-#     FP_REMAINS           a benign trace still alerts
+#     ALERTS_REDUCED       an --expect-attack below the original's count on an attack trace:
+#                          the accepted fix is weaker than the original there
+#     FP_REMAINS           a benign or silent trace alerted before and still alerts
+#     NEW_FALSE_POSITIVE   a benign or silent trace goes from 0 alerts to some: the fix
+#                          introduced a false positive
 #     FP_UNTESTED          no benign trace
-#     THRESHOLD_UNBOUNDED  --fix-class threshold without a boundary trace that still alerts
+#     FP_NOT_REPRODUCED    --report-type false_positive and no --benign trace reproduces
+#                          the reported false positive (the original stays silent on all)
+#     FN_NOT_REPRODUCED    --report-type false_negative and no attack trace has an
+#                          --expect-attack above the original's count
+#     THRESHOLD_UNBOUNDED  --fix-class threshold or --moves-threshold without a boundary trace
+#                          that still alerts
 #     KNOWN_EVASION        a --known-evasion was given
 # No verdict is printed when the measurement itself is not valid:
 #   ORIGINAL_DOES_NOT_COMPILE / FIXED_DOES_NOT_COMPILE, a non-zero engine exit, a missing alert file.
@@ -40,18 +72,21 @@
 # Env: MMT_SEC_REPO (default: git top-level), MMT_DPI_DIR (default /opt/mmt/dpi).
 set -u
 
+echo "GUARD recall_guard 2"
+
 die() { echo "Error: $*" >&2; exit 1; }
 need() { [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."; }
 LABEL_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
 FIX_CLASSES="logic threshold state attribute tuning"
 
-ORIG="" ; FIXED="" ; ID="" ; CLASS="" ; VALGRIND=0 ; KEEP=0 ; PENDING=-1
+ORIG="" ; FIXED="" ; ID="" ; CLASS="" ; RTYPE="" ; VALGRIND=0 ; KEEP=0 ; PENDING=-1 ; MOVES=0
 T_LABEL=() ; T_KIND=() ; T_PCAP=() ; T_BEFORE=() ; T_AFTER=()
 E_LABEL=() ; E_N=() ; E_REASON=() ; EVASIONS=()
 add_trace() { # $1 kind, $2 "<label>=<pcap>"
-  local label="${2%%=*}" pcap="${2#*=}" l
-  case "$2" in *=*) ;; *) die "--$1 takes <label>=<pcap>, e.g. --$1 password-guessing=traces/a.pcap";; esac
-  [[ "$label" =~ $LABEL_RE ]] || die "--$1: the label before '=' is not valid: letters, digits, '.', '_' and '-' only, at most 64 (it is printed in reports instead of the file path)"
+  local label="${2%%=*}" pcap="${2#*=}" l flag="$1"
+  case "$1" in boundary|evasion) flag="$1-attack";; esac
+  case "$2" in *=*) ;; *) die "--$flag takes <label>=<pcap>, e.g. --$flag password-guessing=traces/a.pcap";; esac
+  [[ "$label" =~ $LABEL_RE ]] || die "--$flag: the label before '=' is not valid: letters, digits, '.', '_' and '-' only, at most 64 (it is printed in reports instead of the file path)"
   for l in ${T_LABEL[@]+"${T_LABEL[@]}"}; do [ "$l" = "$label" ] && die "label '$label' is used twice; give every trace its own label"; done
   [ -f "$pcap" ] || die "the pcap of trace '$label' was not found"
   T_LABEL+=("$label"); T_KIND+=("$1"); T_PCAP+=("$(cd "$(dirname "$pcap")" && pwd)/$(basename "$pcap")")
@@ -62,9 +97,13 @@ while [ $# -gt 0 ]; do
     --fixed) need "$@"; FIXED="$2"; shift 2;;
     --id) need "$@"; ID="$2"; shift 2;;
     --fix-class) need "$@"; CLASS="$2"; shift 2;;
+    --report-type) need "$@"; RTYPE="$2"; shift 2;;
     --attack) need "$@"; add_trace attack "$2"; shift 2;;
     --benign) need "$@"; add_trace benign "$2"; shift 2;;
+    --silent) need "$@"; add_trace silent "$2"; shift 2;;
     --boundary-attack) need "$@"; add_trace boundary "$2"; shift 2;;
+    --evasion-attack) need "$@"; add_trace evasion "$2"; shift 2;;
+    --moves-threshold) MOVES=1; shift;;
     --expect-attack) need "$@"
       case "$2" in *=*) ;; *) die "--expect-attack takes <label>=<n>, e.g. --expect-attack lookups=10 --reason \"ten lookups in the trace\"";; esac
       [[ "${2#*=}" =~ ^[1-9][0-9]*$ ]] || die "--expect-attack ${2%%=*}: the count must be a number >= 1 (an attack trace expected to give 0 alerts is a lost trace)"
@@ -85,8 +124,10 @@ done
 [ -f "$ORIG" ] || die "--original rule file not found"
 [ -f "$FIXED" ] || die "--fixed rule file not found"
 [[ "$ID" =~ ^[0-9]+$ ]] || die "missing or non-numeric --id <property_id>"
-[ -n "$CLASS" ] || die "missing --fix-class: say what kind of fix this is, one of: $FIX_CLASSES (there is no default; 'threshold' needs a --boundary-attack trace)"
+[ -n "$CLASS" ] || die "missing --fix-class: say what kind of fix this is, one of: $FIX_CLASSES (there is no default; 'threshold' needs a --boundary-attack trace; add --moves-threshold when a fix of another class also moves a count or a time limit)"
 case " $FIX_CLASSES " in *" $CLASS "*) ;; *) die "--fix-class '$CLASS' is not known; use one of: $FIX_CLASSES";; esac
+[ -n "$RTYPE" ] || die "missing --report-type: the complaint this run answers, one of: false_positive, false_negative (a false_positive run must reproduce the reported alert on a --benign trace, a false_negative run must set an --expect-attack above the original's count on an attack trace)"
+case "$RTYPE" in false_positive|false_negative) ;; *) die "--report-type '$RTYPE' is not known; use false_positive or false_negative";; esac
 grep -q "property_id=\"$ID\"" "$ORIG" || die "property_id=\"$ID\" not found in the --original rule"
 grep -q "property_id=\"$ID\"" "$FIXED" || die "property_id=\"$ID\" not found in the --fixed rule; a fix keeps the rule id"
 kind_of() { # $1 label -> prints the kind, or nothing
@@ -98,8 +139,14 @@ while [ "$i" -lt "${#E_LABEL[@]}" ]; do
   [ -n "${E_REASON[$i]}" ] || die "--expect-attack ${E_LABEL[$i]}=${E_N[$i]} has no --reason \"<text>\"; write why that count is the right one"
   case "$(kind_of "${E_LABEL[$i]}")" in
     attack|boundary) ;;
+    evasion) die "--expect-attack ${E_LABEL[$i]}: an --evasion-attack trace takes no expected count; pass it as --attack if the fixed rule must detect it";;
     *) die "--expect-attack ${E_LABEL[$i]}: no --attack or --boundary-attack trace has that label";;
   esac
+  i=$((i+1))
+done
+i=0
+while [ "$i" -lt "${#T_LABEL[@]}" ]; do
+  [ "${T_KIND[$i]}" = evasion ] && [ "${#EVASIONS[@]}" -eq 0 ] && die "--evasion-attack ${T_LABEL[$i]} needs at least one --known-evasion \"<text>\" that says which evasion the trace shows"
   i=$((i+1))
 done
 if [ "$VALGRIND" = 1 ] && ! command -v valgrind >/dev/null; then
@@ -190,6 +237,11 @@ while [ "$i" -lt "${#T_LABEL[@]}" ]; do
   run_engine fixed "$i"; T_AFTER+=("$COUNT")
   i=$((i+1))
 done
+# every fixed-rule run above went through valgrind and returned 0, or the script has stopped
+if [ "$VALGRIND" = 1 ]; then
+  if [ "$i" -gt 0 ]; then printf 'PASS %-9s %s\n' valgrind "$i run(s) clean (fixed rule, one per trace)"
+  else printf 'NOTE %-9s %s\n' valgrind "no trace given: memory check UNTESTED"; fi
+fi
 
 # 3. table + verdict
 REASONS=""
@@ -197,29 +249,40 @@ partial() { case " $REASONS " in *" $1 "*) ;; *) REASONS="$REASONS $1";; esac; }
 pass() { printf 'PASS %-9s %s\n' "$1" "$2"; }
 fail() { printf 'FAIL %-9s %s (%s)\n' "$1" "$2" "$3"; partial "$3"; }
 note() { printf 'NOTE %-9s %s\n' "$1" "$2"; }
-echo "-- rule $ID, fix class $CLASS: alerts per trace (before = original rule, after = fixed rule)"
+echo "-- rule $ID, fix class $CLASS, report type $RTYPE: alerts per trace (before = original rule, after = fixed rule)"
 printf -- '--    %-24s %-9s %6s %6s\n' label kind before after
 i=0
 while [ "$i" -lt "${#T_LABEL[@]}" ]; do
   printf 'TRACE %-24s %-9s %6s %6s\n' "${T_LABEL[$i]}" "${T_KIND[$i]}" "${T_BEFORE[$i]}" "${T_AFTER[$i]}"
   i=$((i+1))
 done
-N_ATTACK=0 ; N_BENIGN=0 ; BOUNDED=""
+N_ATTACK=0 ; N_BENIGN=0 ; N_FPREPRO=0 ; N_FNREPRO=0 ; BOUNDED=""
 i=0
 while [ "$i" -lt "${#T_LABEL[@]}" ]; do
   l="${T_LABEL[$i]}"; b="${T_BEFORE[$i]}"; a="${T_AFTER[$i]}"
-  if [ "${T_KIND[$i]}" = benign ]; then
-    N_BENIGN=$((N_BENIGN+1))
-    [ "$b" -eq 0 ] && note benign "$l: the original rule gives 0 alerts, so this trace does not reproduce the false positive"
-    if [ "$a" -eq 0 ]; then pass benign "$l: $b -> 0 alert(s)"; else fail benign "$l: $b -> $a alert(s), the false positive is not removed" FP_REMAINS; fi
+  k="${T_KIND[$i]}"
+  if [ "$k" = benign ] || [ "$k" = silent ]; then
+    if [ "$k" = benign ]; then
+      N_BENIGN=$((N_BENIGN+1))
+      [ "$b" -gt 0 ] && N_FPREPRO=$((N_FPREPRO+1))
+    fi
+    if [ "$a" -eq 0 ] && [ "$b" -eq 0 ]; then note "$k" "$l: 0 -> 0 alert(s), silent before and after"
+    elif [ "$a" -eq 0 ]; then pass "$k" "$l: $b -> 0 alert(s)"
+    elif [ "$b" -eq 0 ]; then fail "$k" "$l: 0 -> $a alert(s), a new false positive introduced by the fix" NEW_FALSE_POSITIVE
+    else fail "$k" "$l: $b -> $a alert(s), the rule still alerts on this trace" FP_REMAINS; fi
+  elif [ "$k" = evasion ]; then
+    if [ "$b" -gt 0 ] && [ "$a" -lt "$b" ]; then fail recall "$l: $b -> $a alert(s), detection reduced on an evasion trace" RECALL_LOSS
+    else note evasion "$l: $b -> $a alert(s), evidence of a known evasion (see the FAIL evasion lines)"; fi
   else
     N_ATTACK=$((N_ATTACK+1))
     want="" ; j=0
     while [ "$j" -lt "${#E_LABEL[@]}" ]; do [ "${E_LABEL[$j]}" = "$l" ] && { want="${E_N[$j]}"; why="${E_REASON[$j]}"; }; j=$((j+1)); done
     if [ -n "$want" ]; then
+      [ "$want" -gt "$b" ] && N_FNREPRO=$((N_FNREPRO+1))
       note expect "$l: >= $want alert(s) expected; reason given: $why"
       if [ "$a" -ge "$want" ]; then pass recall "$l: $b -> $a alert(s), expected >= $want"
       else fail recall "$l: $b -> $a alert(s), expected >= $want" EXPECT_NOT_MET; fi
+      if [ "$want" -lt "$b" ]; then fail expect "$l: the expected count $want accepts fewer alerts than the original's $b: the fix is weaker than the original on this trace" ALERTS_REDUCED; fi
     elif [ "$b" -eq 0 ]; then
       fail recall "$l: the original rule gives 0 alerts (after: $a) and no --expect-attack states what the fix must reach" RECALL_UNTESTED
     elif [ "$a" -lt "$b" ]; then
@@ -233,9 +296,14 @@ while [ "$i" -lt "${#T_LABEL[@]}" ]; do
 done
 [ "$N_ATTACK" -gt 0 ] || fail recall "no --attack trace given: detection after the fix is not measured" RECALL_UNTESTED
 [ "$N_BENIGN" -gt 0 ] || fail benign "no --benign trace given: false positives are not measured" FP_UNTESTED
-if [ "$CLASS" = threshold ]; then
+if [ "$RTYPE" = false_positive ]; then
+  [ "$N_FPREPRO" -gt 0 ] || fail report-type "false_positive report: the original rule gives 0 alerts on every --benign trace, so the reported false positive is not reproduced" FP_NOT_REPRODUCED
+else
+  [ "$N_FNREPRO" -gt 0 ] || fail report-type "false_negative report: no attack trace has an --expect-attack above the original's count, so the reported miss is not reproduced" FN_NOT_REPRODUCED
+fi
+if [ "$CLASS" = threshold ] || [ "$MOVES" = 1 ]; then
   if [ -n "$BOUNDED" ]; then pass threshold "boundary trace(s) still alert:$BOUNDED (the operator states they sit between the old and the new threshold)"
-  else fail threshold "a threshold change needs a --boundary-attack trace between the old and the new threshold that still alerts" THRESHOLD_UNBOUNDED; fi
+  else fail threshold "a moved threshold needs a --boundary-attack trace between the old and the new threshold that still alerts" THRESHOLD_UNBOUNDED; fi
 fi
 for e in ${EVASIONS[@]+"${EVASIONS[@]}"}; do fail evasion "$e" KNOWN_EVASION; done
 if [ -z "$REASONS" ]; then echo "VERDICT COMPLETE"; exit 0; fi

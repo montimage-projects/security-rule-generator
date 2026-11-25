@@ -14,6 +14,10 @@ Two questions, answered separately:
        benign check, fewer alerts after  -> removed false positives (reported, not a failure)
        benign check, more alerts after   -> FAIL (the fix adds false positives)
        check not classed                 -> FAIL (classify it)
+     A check whose leading dotted id prefix contains the reviewed id (1.ssh_brute
+     for rule 1, 34.35.36.user_agent for rule 35) is that rule's own attack
+     check: classing it 'benign' would hide recall loss as removed false
+     positives, so the class is refused -> FAIL CLASS_CONFLICT.
      Each check whose rule-N lines changed is printed as "EXPECT check/expect/<check>.csv":
      the expect files an upstream pull request has to update.
 
@@ -22,7 +26,8 @@ per check carrying rule N, then one verdict line:
   VERDICT COMPLETE           nothing lost
   VERDICT PARTIAL (<codes>)  RECALL_LOSS
   VERDICT FAIL (<codes>)     OTHER_RULE_CHANGED, UNCLASSED_CHECK, NEW_FALSE_POSITIVE,
-                             SNAPSHOT_MISMATCH (a check present in only one snapshot)
+                             SNAPSHOT_MISMATCH (a check present in only one snapshot),
+                             CLASS_CONFLICT (a check naming the reviewed rule classed benign)
 The status of a review is the worst of this verdict and recall_guard.sh's.
 
 Exit codes: 0 = COMPLETE, 2 = PARTIAL or FAIL, 1 = usage or input error.
@@ -30,9 +35,10 @@ Exit codes: 0 = COMPLETE, 2 = PARTIAL or FAIL, 1 = usage or input error.
 import argparse
 import collections
 import os
+import re
 import sys
 
-FAIL_CODES = ("SNAPSHOT_MISMATCH", "OTHER_RULE_CHANGED", "UNCLASSED_CHECK", "NEW_FALSE_POSITIVE")
+FAIL_CODES = ("SNAPSHOT_MISMATCH", "OTHER_RULE_CHANGED", "UNCLASSED_CHECK", "NEW_FALSE_POSITIVE", "CLASS_CONFLICT")
 
 
 class Parser(argparse.ArgumentParser):
@@ -89,6 +95,13 @@ def total(counter):
     return sum(counter.values())
 
 
+def leading_ids(check):
+    """The rule ids a check name starts with: '1.ssh_brute' -> {'1'},
+    '34.35.36.user_agent' -> {'34', '35', '36'}, 'web' -> {}."""
+    match = re.match(r"\d+(?:\.\d+)*", check)
+    return set(match.group(0).split(".")) if match else set()
+
+
 def main():
     parser = Parser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--before", required=True, help="snapshot taken with the original rule")
@@ -137,11 +150,18 @@ def main():
         print("CHECK %-48s %-7s %6d %6d" % (check, classes.get(check, "-"), total(before[check][reviewed]), total(after[check][reviewed])))
     if not carrying:
         print("NOTE %-9s rule %s alerts on no stock check, before or after: the stock suite says nothing about its recall" % ("reviewed", reviewed))
+    conflicted = set()
+    for check in sorted(classes):
+        if classes[check] == "benign" and reviewed in leading_ids(check):
+            conflicted.add(check)
+            fail("reviewed", "%s: classed benign but the check's own id prefix contains the reviewed rule %s; a benign class on the rule's attack check would hide recall loss as removed false positives" % (check, reviewed), "CLASS_CONFLICT")
     for check in carrying:
         was, now = total(before[check][reviewed]), total(after[check][reviewed])
         kind = classes.get(check)
         if before[check][reviewed] != after[check][reviewed]:
             expect_updates.append(check)
+        if check in conflicted:
+            continue
         if kind is None:
             fail("reviewed", "%s: %d -> %d, check not classed; add '%s attack' or '%s benign' to the --classes file" % (check, was, now, check, check), "UNCLASSED_CHECK")
         elif kind == "attack" and now < was:
