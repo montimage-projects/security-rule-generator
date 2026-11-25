@@ -8,6 +8,7 @@
 - Worked examples: four upstream rules reviewed end to end — rule 1 (SSH brute force, git-over-SSH false positive), rule 44 (TCP ACK scan), rule 56 (SYN flood), rule 77 (Log4Shell false negative) — `examples/2026-11-24-review-*/` (#48) @luongnv89
 - Landing-page catalog gains the `reviewed` role and the `WONT_FIX` status: reviewed rules carry their origin (upstream, fork or generated) and a review status (#48) @luongnv89
 - Triage of all 94 rules of the montimage-projects/mmt-security fork (static audit, compile gate, check coverage map: 131 hypotheses ranked for `mmt-rule-review`) — `examples/2026-11-25-triage-fork-rules/` @luongnv89
+- Add `secrulegen`, a LangGraph agent (deepagents) with a Python API (`RuleAgent`, `build_graph`) and a CLI (`run`, `resume`, `list`, `doctor`, `preflight`, `eval`) that runs the skills in `skills/` headless with any LLM provider (Anthropic, vLLM or another OpenAI-compatible server, Ollama): unattended and interactive modes, read-only skills, a gate on push, pull-request and issue commands, a container image, and `docs/api.md` (#53) @luongnv89
 - Worked examples: four fork rules reviewed end to end, all PARTIAL — rule 229 (DICOM offset-0 PDU parse, field report #28), rule 40 (slow and rate-capped SYN scans), rule 25 (overlapping fragments with IP ID 0), rule 214 (every A-ABORT alerted) — `examples/2026-11-25-review-*/` @luongnv89
 
 ## v0.1.0 — 2026-11-20

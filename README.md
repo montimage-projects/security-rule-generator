@@ -8,11 +8,11 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 
 | Skill | Version | What it does |
 |---|---|---|
-| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.8.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
-| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.1.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
-| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.1.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
-| [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.0.0 | Suricata rule → mmt-security XML rule |
-| [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.0.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.8.1 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.1.1 | Attack description, CVE or ATT&CK id → Snort 3 rule |
+| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.1.1 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
+| [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.0.1 | Suricata rule → mmt-security XML rule |
+| [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.0.1 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
 | [`mmt-rule-review`](skills/mmt-rule-review/) | 1.0.0 | Complaint about an mmt-security rule → audited fix + measured review bundle |
 
 ## Install
@@ -57,6 +57,53 @@ Use `-s project` to install into the current project's `.claude/skills/` instead
 
 Start your agent inside the repository the skill works on (an mmt-security checkout for the `mmt` skills, a rules repo with `rules/`, `tests/` and `labs/` for the Snort and Suricata generators) and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`. Each skill's `docs/README.md` covers its inputs, outputs and options.
 
+## Run headless
+
+`secrulegen` runs the same skills without an interactive coding agent: a Python API and a command-line tool built on LangGraph with [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/skills). It reads the `skills/` folders as they are and works with any LLM provider that LangChain supports. [docs/api.md](docs/api.md) is the full reference.
+
+```bash
+uv tool install .          # or: pipx install .   (Python 3.11 or later)
+secrulegen list            # the six skills: name, version, description
+secrulegen doctor          # what is missing on this machine, with a fix hint for each item
+secrulegen run mmt-rule-generator CVE-2021-44228 --unattended --json \
+  --model ollama:<tag> --checkout ~/mmt-security
+```
+
+```python
+from secrulegen import RuleAgent
+
+agent = RuleAgent(model="ollama:<tag>", checkout="~/mmt-security", mode="unattended")
+result = agent.run("mmt-rule-generator", "CVE-2021-44228")
+print(result.status, result.rules, result.report_path)
+```
+
+**Models.** `--model` (or `SECRULEGEN_MODEL`) takes `PROVIDER:MODEL`; no model is built in.
+
+| Provider | Example |
+|---|---|
+| Anthropic | `--model anthropic:<model-id> --api-key-file /run/secrets/anthropic.key` (or `ANTHROPIC_API_KEY`) |
+| vLLM, or another OpenAI-compatible server | `--model openai:<served-model-name> --base-url http://vllm:8000/v1 --context-window 32768` |
+| Ollama | `--model ollama:<tag> --num-ctx 32768`, with `OLLAMA_HOST` or `--base-url` for the server |
+
+**Run modes.** `--unattended` (the default with `--json`) is the skills' unattended mode: each question goes to `$WORK/questions.md` with the recommended answer, which is used, and the run never pushes, opens a pull request or files an issue. `--interactive` asks each question on the terminal, the Step 3 design approval among them, and asks again before any push, pull request or issue. A run left waiting continues with `secrulegen resume`. The exit code gives the result: 0 COMPLETE, 1 PARTIAL, 2 BLOCKED, 3 WONT_FIX, 4 no report, 5 error, 6 waiting for an answer, 64 usage error.
+
+**Container image.** MMT builds on Linux only, so the usual way to run is the image, which holds MMT-DPI, a built mmt-security checkout, cyberlab and the six skills:
+
+```bash
+docker build -t secrulegen:dev .
+mkdir -p work
+docker run --rm --add-host=host.docker.internal:host-gateway \
+  -v "$PWD/work:/work" -e OLLAMA_HOST=http://host.docker.internal:11434 \
+  secrulegen:dev run mmt-rule-generator CVE-2021-44228 --unattended --json \
+  --model ollama:<tag> --work /work/run1
+```
+
+**The container is the sandbox.** The agent runs shell commands with no isolation of its own, as the user that runs `secrulegen`. Run it in the container, one run per container, and never on a shared host. The agent cannot write under `skills/` with its file tools, and in the image the skills belong to another user. The image holds no push credentials.
+
+**Without Docker inside the container** (the default: no socket is mounted) cyberlab labs and the Snort and Suricata engine containers cannot start. The mmt skills then test on external or crafted traces and end at most PARTIAL; the Snort and Suricata skills do not work. Mounting the host's Docker socket lifts that limit, gives the container root on the host, and is not tested; [docs/api.md](docs/api.md#container-image) has the exact command.
+
+`secrulegen eval --model A --model B` runs the skills' `evals/evals.json` and writes a results table with one column per model. Runs made with real models are recorded in [docs/live-runs.md](docs/live-runs.md).
+
 ## The skills
 
 - **`/mmt-rule-generator`** turns an attack description, CVE or MITRE ATT&CK id into a tested mmt-security XML rule. It researches the attack, checks that MMT-DPI exposes the needed protocol fields, writes the rule, compiles it with `-Werror`, tests it on attack and benign pcaps (from the repo, public sources, or a Docker lab set up through cyberlab), registers it in mmt-security's `check/` suite and opens a PR. When MMT-DPI lacks a field it writes a request for the MMT-DPI maintainers instead.
@@ -76,6 +123,8 @@ Start your agent inside the repository the skill works on (an mmt-security check
 | `skills/<name>/references/` | Reference material the skill loads on demand |
 | `skills/<name>/evals/evals.json` | Eval prompts with assertions |
 | `skills/<name>/assets/` | Templates and pinned Dockerfiles |
+| `src/secrulegen/`, `tests/` | The headless runner (Python API and CLI) and its tests; reference in [`docs/api.md`](docs/api.md) |
+| `Dockerfile`, `scripts/` | The container image, `check_image.sh` (image checks) and `live_run.sh` (a run with a real model, with its evidence) |
 | `examples/` | One dated folder per real run of a skill: brief, research, report, generated rule, evidence, lab traces. See [`examples/README.md`](examples/README.md). |
 
 The eval workspaces (per-iteration run transcripts, grading, benchmarks and evidence for `mmt-rule-generator`, and the skill-standard reports for the other four) are no longer in the tree. They are in the history up to commit [`043f1cb`](https://github.com/luongnv89/security-rule-generator/tree/043f1cb), under `<skill>-workspace/`.
