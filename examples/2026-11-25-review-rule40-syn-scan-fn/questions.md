@@ -1,0 +1,8 @@
+# Questions (unattended run: each takes the recommended answer)
+
+1. Q: Which window should the fix use? Recommended (taken): delay_max 1000 ms on all three steps — the smallest value on the measured ladder (10/25/50/100/250/410/500/600/800/900/1000/1200/1300/2500 ms) with headroom that catches nmap -T2 (first catch at 900 ms); 2500 ms makes the paced service check alert (0 -> 6), so wider is rejected.
+2. Q: Should delay_min change from "0+" to "0" (the shared-timestamp half of the complaint)? Recommended (taken): no. No lab capture (rung 3) has two SYN probes with the same timestamp; the effect is shown only on an edited trace, which the brief admits as evasion evidence only. Kept as candidate E in candidates.txt and declared as a known evasion.
+3. Q: Keep service-check-burst as a --benign trace although the original already alerts on it (6) and the guard then reports FP_REMAINS? Recommended (taken): yes; a measured benign trace is never dropped to improve the verdict.
+4. Q: Remove the lab's built generator image after the run? Recommended (taken): no; no person to confirm, the image stays (cyberlab down r40-synscan --images removes it).
+5. Q: Commit the bundle or open a PR? Recommended (taken): no; unattended run, the bundle is left uncommitted.
+6. Q: Pass the idle scan as --silent, as the triage brief groups it with the other scans? Recommended (taken): no, --attack. Rule 40's 5 alerts on 47.idle_scan are classed attack in regression-classes.txt (an idle scan sends SYN probes to many ports of the target); as --silent the guard would call those same alerts FP_REMAINS, contradicting the class file.

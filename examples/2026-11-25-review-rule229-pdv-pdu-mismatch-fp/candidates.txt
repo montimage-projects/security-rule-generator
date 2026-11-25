@@ -1,0 +1,39 @@
+# Candidate fixes for rule 229 (false positive: offset-0 parsing of P-DATA-TF on large C-STOREs)
+# Counts: alerts of rule 229, original -> candidate, each rule compiled alone and replayed in the engine container.
+# expected = the predicted change, written down in this file after the replay (the reasoning came first,
+# the file was written later); measured = the replay.
+#
+# Traces: D = lab-cstore-dcmtk-noise, P = lab-cstore-pynetdicom-noise, Dc = cstore-dcmtk-pdata-like-data,
+#         Pc = cstore-pynetdicom-pdata-like-data, M = multi-pdv-pdata (benign);
+#         A1 = pdv-tamper-dcmtk, A2 = pdv-tamper-after-data, A3 = pdv-tamper-scp-direction (attack);
+#         E1 = pdv-tamper-short-assoc-segment, E2 = pdv-tamper-after-lost-header (evasion)
+#         original:                 D 111  P 83  Dc 81  Pc 41  M 2 | A1 3  A2 1  A3 1 | E1 1  E2 1
+
+A  CHOSEN  class state (logic / missing state)
+   Gate the original condition on the PDU boundary tracker of check/gen/dicom/blocks/pdu_track.c
+   (#em_pdu_at_boundary, rule 219's pattern), as fork issue #28 proposes.
+   Trade-off: precision up; recall kept wherever the tracker follows the stream; inherits the tracker's
+   blind spots (fork issue #29 short first segment, lost header segment); engine cost of the tracker
+   (one table lookup per DICOM payload segment, 4096 slots per thread as in the 11 other tracker rules).
+   expected:  D 0  P 0  Dc 0  Pc 0  M 2 | A1 3  A2 1  A3 1 | E1 0  E2 0
+   measured:  D 0  P 0  Dc 0  Pc 0  M 2 | A1 3  A2 1  A3 1 | E1 0  E2 0
+
+B  REJECTED  class logic
+   No tracker; flag only a PDV that does not fit in its PDU (pdv_len + 4 > pdu_len).
+   Trade-off: halves the false positives on random data but keeps half of them; misses fuzz rule 38's
+   own case (PDV length 50 in a 4096-byte PDU).
+   expected:  D ~55  P ~40 | A1 1 (only 0xFFFFFFF0)  A2 0  A3 0
+   measured:  D 51  P 40  Dc 0  Pc 0  M 0 | A1 1  A2 0  A3 0 | E1 0  E2 0
+
+C  REJECTED  class logic
+   No tracker; flag only a segment of exactly 12 bytes (a PDU + PDV header alone, DCMTK's segmenting).
+   Trade-off: silent on the noise, but tied to one sender's segmenting: a tampered PDU sent in one
+   segment with its data (pynetdicom, the SCP direction here, any attacker) is missed.
+   expected:  D 0  P 0 | A1 3  A2 1  A3 0
+   measured:  D 0  P 0  Dc 0  Pc 0  M 0 | A1 3  A2 1  A3 0 | E1 1  E2 1
+
+D  NOT BUILT (out of scope for this run)  class logic
+   A plus a walk of the PDV items of a P-DATA-TF held whole in its segment(s): flag when the sum of
+   (4 + PDV length) differs from the PDU length. Would remove the multi-PDV false positive (M 2 -> 0)
+   too; needs the PDU's PDV items in the segment or carried state across segments. Left for a
+   separate run (one complaint, one fix).

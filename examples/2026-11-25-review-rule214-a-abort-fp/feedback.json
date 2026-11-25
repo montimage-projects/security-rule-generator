@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "rule": {"id": 214, "origin": "fork", "commit": "1f4a603", "file": "rules/214.detect_unexpected_abort.xml"},
+  "report": {
+    "type": "false_positive",
+    "source": "lab_reproduction",
+    "text": "rule 214 (unexpected A-ABORT) alerts on every A-ABORT, including normal ones: a cancelled transfer, an SCU/SCP timeout, a rejected association."
+  }
+}

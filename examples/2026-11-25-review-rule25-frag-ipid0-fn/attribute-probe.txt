@@ -1,0 +1,31 @@
+$ dpi_lookup.py check ip.identification ip.mf_flag ip.df_flag ip.rf_flag ip.frag_offset ip.header_len ip.tot_len ip.src ip.dst
+# reads the test bed generated header src/dpi/mmt_dpi.h, which was generated with MMT-DPI 1.7.10; the engine measured is MMT-DPI 1.10.2, so the probe below is the evidence
+OK             ip.identification                        proto_id=178 att_id=5 type=MMT_U16_DATA
+OK             ip.mf_flag                               proto_id=178 att_id=8 type=MMT_U8_DATA
+OK             ip.df_flag                               proto_id=178 att_id=7 type=MMT_U8_DATA
+OK             ip.rf_flag                               proto_id=178 att_id=6 type=MMT_U8_DATA
+OK             ip.frag_offset                           proto_id=178 att_id=9 type=MMT_U16_DATA
+OK             ip.header_len                            proto_id=178 att_id=2 type=MMT_U8_DATA
+OK             ip.tot_len                               proto_id=178 att_id=4 type=MMT_U16_DATA
+OK             ip.src                                   proto_id=178 att_id=13 type=MMT_DATA_IP_ADDR
+OK             ip.dst                                   proto_id=178 att_id=14 type=MMT_DATA_IP_ADDR
+--
+9/9 found
+
+# probe_attrs.sh (mmt-rule-generator) inside the review container, MMT-DPI 1.10.2: values the engine reads
+$ probe_attrs.sh <crafted-reverse-id0> ip.identification ip.mf_flag ip.df_flag ip.frag_offset ip.header_len ip.tot_len
+     2 packets  ip.identification                   sample=["ip.identification",0]
+     2 packets  ip.mf_flag                          sample=["ip.mf_flag",0]
+     2 packets  ip.df_flag                          sample=["ip.df_flag",0]
+     2 packets  ip.frag_offset                      sample=["ip.frag_offset",16]
+     2 packets  ip.header_len                       sample=["ip.header_len",20]
+     2 packets  ip.tot_len                          sample=["ip.tot_len",52]
+
+$ probe_attrs.sh <crafted-benign-id0-df> ip.identification ip.mf_flag ip.df_flag ip.frag_offset ip.header_len ip.tot_len
+     9 packets  ip.identification                   sample=["ip.identification",0]
+     9 packets  ip.mf_flag                          sample=["ip.mf_flag",0]
+     9 packets  ip.df_flag                          sample=["ip.df_flag",0]
+     9 packets  ip.frag_offset                      sample=["ip.frag_offset",64]
+     9 packets  ip.header_len                       sample=["ip.header_len",20]
+     9 packets  ip.tot_len                          sample=["ip.tot_len",28]
+

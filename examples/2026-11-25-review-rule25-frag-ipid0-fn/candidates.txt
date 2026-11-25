@@ -1,0 +1,38 @@
+# Rule 25 candidate fixes, measured with mmt_sec_standalone (mmt-security 1.2.22, MMT-DPI 1.10.2) in the
+# review container. Counts are rule-25 alerts per trace; trace labels as in traces.md and recall-guard.txt.
+# Expected change written before measuring: the reproduction (crafted-reverse-id0) 0 -> 1, labshape 0 -> 3,
+# every benign trace stays 0.
+
+C0 original      event 1: ip.identification > 0 && ip.frag_offset > 0 && ip.src != ip.dst
+                 event 2: same id/src/dst, lower offset, data runs into fragment 1
+C1 drop-guard    class logic. Delete "ip.identification > 0" from event 1 only.
+                 Trade-off: smallest edit; an unfragmented packet with the same ID (ID 0 on Linux DF
+                 traffic) is then taken for the earlier fragment: new false positives.
+C2 fragment-test class logic. CHOSEN. Delete the guard from event 1 (its ip.frag_offset > 0 already makes it
+                 a fragment) and require event 2 to be a fragment: (ip.mf_flag == 1 || ip.frag_offset > 0).
+                 Trade-off: one attribute more on event 2 (ip.mf_flag, exported on every IPv4 packet:
+                 attribute-probe.txt), so the alert line gains ["ip.mf_flag",1]. Also stops the original's
+                 alert on a fragment followed by an unfragmented packet reusing its nonzero ID (not an
+                 overlap: no receiver reassembles a complete datagram with fragments).
+C3 id0-only      class logic. C2's fragment test only when the ID is 0: event 2 needs
+                 (ip.identification > 0 || ip.mf_flag == 1 || ip.frag_offset > 0).
+                 Trade-off: nonzero-ID behaviour identical to the original, including its alert on
+                 crafted-idreuse-unfrag; the rule then treats one packet shape differently by ID value.
+                 Rejected: the brief's fix is a fragment test, not an ID test; C3 keeps the ID as a proxy.
+
+trace                        kind     C0  C1  C2  C3
+stock-reverse                attack    1   1   1   1
+crafted-reverse-id0          attack    0   1   1   1     <- the reported miss
+crafted-labshape-id0         attack    0   3   3   3
+crafted-lower-mf0            attack    1   2   2   2     (ID 0 pair + ID 13107 pair; lower fragment MF=0)
+stock-linux-benign           benign    0   0   0   0
+stock-trains-benign          benign    0   0   0   0
+lab-benign-id0               benign    0   0   0   0
+crafted-benign-id0-df        benign    0   3   0   0     <- C1's new false positives
+crafted-idreuse-unfrag       benign    1   2   0   1     (ID 8738 pair + ID 0 pair)
+
+C1's alert on crafted-benign-id0-df (one of 3, alert line cut to the events): event_1 is the ID-0 last
+fragment, event_2 is the DF packet, a complete datagram:
+  event_1: ["ip.identification",0],["ip.frag_offset",64]
+  event_2: ["ip.header_len",20],["ip.tot_len",228],["ip.identification",0],["ip.frag_offset",0]   (counter 3 = the DF packet)
+This is the measured reason the guard existed: it kept unfragmented ID-0 packets out of event 2.

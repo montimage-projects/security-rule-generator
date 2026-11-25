@@ -1,0 +1,6 @@
+PASS snapshot  97 check(s) in both snapshots
+PASS other     no alert line of any other rule changed
+-- rule 229 on the stock checks (before = original rule, after = fixed rule)
+--    check                                            class   before  after
+NOTE reviewed  rule 229 alerts on no stock check, before or after: the stock suite says nothing about its recall
+VERDICT COMPLETE

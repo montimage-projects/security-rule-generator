@@ -1,0 +1,42 @@
+# command: bash guard.sh (recall_guard.sh, arguments as in research.md; container paths)
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 40 built
+PASS compile   fixed rule 40 built with -Werror
+PASS valgrind  14 run(s) clean (fixed rule, one per trace)
+-- rule 40, fix class threshold, report type false_negative: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0     97
+TRACE syn-t2                   boundary       0     97
+TRACE syn-t4-coarse1ms         evasion        0      0
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      0
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+PASS recall    syn-t3: 97 -> 97 alert(s)
+PASS recall    syn-t4: 97 -> 97 alert(s)
+PASS recall    syn-t5: 97 -> 97 alert(s)
+PASS recall    idle-scan-stock: 5 -> 5 alert(s)
+NOTE expect    syn-rate50: >= 97 alert(s) expected; reason given: 100 SYN probes about 20 ms apart, like syn-t4: every run of 4 consecutive probes is one chain, 97 alerts (the count syn-t4 gives)
+PASS recall    syn-rate50: 0 -> 97 alert(s), expected >= 97
+NOTE expect    syn-t2: >= 97 alert(s) expected; reason given: 100 SYN probes about 400 ms apart (nmap -T2 scan delay): every run of 4 consecutive probes is one chain, 97 alerts (the count syn-t4 gives)
+PASS recall    syn-t2: 0 -> 97 alert(s), expected >= 97
+NOTE evasion   syn-t4-coarse1ms: 0 -> 0 alert(s), evidence of a known evasion (see the FAIL evasion lines)
+NOTE benign    browser-parallel: 0 -> 0 alert(s), silent before and after
+NOTE benign    service-check: 0 -> 0 alert(s), silent before and after
+FAIL benign    service-check-burst: 6 -> 6 alert(s), the rule still alerts on this trace (FP_REMAINS)
+NOTE silent    ack-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    fin-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    xmas-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    null-scan: 0 -> 0 alert(s), silent before and after
+PASS threshold boundary trace(s) still alert: syn-rate50 syn-t2 (the operator states they sit between the old and the new threshold)
+FAIL evasion   probes that share one capture timestamp never chain (delay_min 0+ means strictly later); not seen in any lab capture, shown only on the edited trace syn-t4-coarse1ms (timestamps truncated to 1 ms) (KNOWN_EVASION)
+FAIL evasion   scans slower than about one probe every 500 ms (nmap -T1, -T0, or a scan-delay above 500 ms) stay under the 1000 ms window (KNOWN_EVASION)
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)

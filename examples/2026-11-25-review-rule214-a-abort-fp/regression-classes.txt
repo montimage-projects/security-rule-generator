@@ -1,0 +1,3 @@
+# checks where rule 214 alerts (before or after), regression_snapshot.sh over every check/pcap (it ignores check/pcap/*.opt, which exclude 214 in make check)
+# dicom_tracker_edges: frame 178 is a well-formed A-ABORT (07 00 00000004 00 00 00 00) that ends a crafted association before a TIME_WAIT reuse of its 4-tuple: a normal abort
+dicom_tracker_edges benign

@@ -1,0 +1,18 @@
+# Shape of every trace replayed for rule 40, read with tshark 4.2.5 (cyberlab tools image).
+# frames = all TCP frames; senders = distinct source addresses; SYN-only = tcp.flags == 0x002 (what rule 40 counts),
+# with the number of distinct destination ports; SYN gap = time between consecutive SYN-only frames; zero gaps = pairs sharing one timestamp.
+# Rule 40 needs 4 SYN-only frames from one source to one target, each to a new port; with delay_max W a chain fires when the gaps are at most about W/2.
+syn-t3                 frames  201 senders 2 SYN-only 100 to 100 port(s), SYN/ACK   1, RST 100; SYN gap min 0.000009 s median 0.000021 s max 0.000121 s, zero gaps 0, span 0.002 s
+syn-t4                 frames  201 senders 2 SYN-only 100 to 100 port(s), SYN/ACK   1, RST 100; SYN gap min 0.000009 s median 0.000014 s max 0.000065 s, zero gaps 0, span 0.002 s
+syn-t5                 frames  201 senders 2 SYN-only 100 to 100 port(s), SYN/ACK   1, RST 100; SYN gap min 0.000009 s median 0.000016 s max 0.000186 s, zero gaps 0, span 0.002 s
+idle-scan-stock        frames   44 senders 3 SYN-only   8 to   8 port(s), SYN/ACK  18, RST  18; SYN gap min 0.003600 s median 0.003601 s max 0.004400 s, zero gaps 0, span 0.027 s
+syn-rate50             frames  201 senders 2 SYN-only 100 to 100 port(s), SYN/ACK   1, RST 100; SYN gap min 0.015080 s median 0.019998 s max 0.020951 s, zero gaps 0, span 1.975 s
+syn-t2                 frames  201 senders 2 SYN-only 100 to 100 port(s), SYN/ACK   1, RST 100; SYN gap min 0.399996 s median 0.400324 s max 0.401760 s, zero gaps 0, span 39.633 s
+syn-t4-coarse1ms       frames  201 senders 2 SYN-only 100 to 100 port(s), SYN/ACK   1, RST 100; SYN gap min 0.000000 s median 0.000000 s max 0.001000 s, zero gaps 97, span 0.002 s
+browser-parallel       frames  576 senders 2 SYN-only  24 to   1 port(s), SYN/ACK  24, RST   0; SYN gap min 0.000003 s median 0.000267 s max 2.007471 s, zero gaps 0, span 4.021 s
+service-check          frames   45 senders 2 SYN-only  15 to   5 port(s), SYN/ACK   3, RST  12; SYN gap min 1.000982 s median 1.009814 s max 11.051752 s, zero gaps 0, span 34.384 s
+service-check-burst    frames   44 senders 2 SYN-only  15 to   5 port(s), SYN/ACK   3, RST  12; SYN gap min 0.000262 s median 0.000464 s max 10.012824 s, zero gaps 0, span 20.033 s
+ack-scan               frames  200 senders 2 SYN-only   0 to   0 port(s), SYN/ACK   0, RST 100; no SYN pacing (fewer than 2 SYNs)
+fin-scan               frames  200 senders 2 SYN-only   0 to   0 port(s), SYN/ACK   0, RST  99; no SYN pacing (fewer than 2 SYNs)
+xmas-scan              frames  200 senders 2 SYN-only   0 to   0 port(s), SYN/ACK   0, RST  99; no SYN pacing (fewer than 2 SYNs)
+null-scan              frames  200 senders 2 SYN-only   0 to   0 port(s), SYN/ACK   0, RST  99; no SYN pacing (fewer than 2 SYNs)

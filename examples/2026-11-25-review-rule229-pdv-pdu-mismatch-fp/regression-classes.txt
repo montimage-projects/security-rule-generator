@@ -1,0 +1,13 @@
+# check name   class   (justification in research.md, "Stock checks")
+# Rule 229 alerts on no stock check, with the original or the fixed rule (regression-before/after
+# carry no 229 line), so no check has to be classed. The DICOM checks are classed anyway, from what
+# check/gen/dicom/README.md says each capture holds:
+dicom_segmenting_benign benign
+dicom_tracker_edges benign
+dicom_segmenting_attacks attack
+dicom_dcmtk_benign_attacks attack
+dicom_pynetdicom_benign_attacks attack
+dicom_parallel_associations attack
+dicom_parallel_sources attack
+dicom_rate_windows attack
+220.dicom_association_flood attack

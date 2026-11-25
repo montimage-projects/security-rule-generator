@@ -782,5 +782,154 @@
         "why": "ATT&CK technique for exploiting a flaw in an internet-facing server, the usual way Log4Shell is used"
       }
     ]
+  },
+  "tcp-syn-scan": {
+    "note": "This is a reviewed version of rule 40 of the montimage-projects/mmt-security fork. The references describe the scan technique, not a named campaign.",
+    "tags": [
+      {
+        "label": "Port scan",
+        "aliases": [
+          "network scan",
+          "syn scan",
+          "half-open scan",
+          "nmap"
+        ]
+      },
+      {
+        "label": "Reconnaissance",
+        "aliases": [
+          "recon",
+          "probing"
+        ]
+      },
+      {
+        "label": "TCP",
+        "aliases": []
+      }
+    ],
+    "refs": [
+      {
+        "title": "Port Scanning Techniques: TCP SYN scan (-sS) and timing templates (-T0 to -T5)",
+        "publisher": "Nmap Reference Guide",
+        "type": "research",
+        "date": null,
+        "url": "https://nmap.org/book/man-port-scanning-techniques.html",
+        "why": "Describes the half-open SYN scan the rule detects; the timing templates and --max-rate set the probe spacing the review measured"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK technique for port scans that list the services running on remote hosts"
+      }
+    ]
+  },
+  "ip-fragment-overlap": {
+    "note": "This is a reviewed version of rule 25 of the montimage-projects/mmt-security fork. The references describe overlapping-fragment evasion and the IPv4 ID field, not a named campaign.",
+    "tags": [
+      {
+        "label": "IP fragmentation",
+        "aliases": [
+          "fragment overlap",
+          "overlapping fragments",
+          "teardrop",
+          "evasion"
+        ]
+      },
+      {
+        "label": "Evasion",
+        "aliases": [
+          "ids evasion",
+          "insertion"
+        ]
+      },
+      {
+        "label": "IPv4",
+        "aliases": [
+          "ip"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "RFC 1858: Security Considerations for IP Fragment Filtering",
+        "publisher": "IETF",
+        "type": "research",
+        "date": "1995-10",
+        "url": "https://www.rfc-editor.org/rfc/rfc1858",
+        "why": "Describes the overlapping-fragment attack that rewrites data a filter already inspected"
+      },
+      {
+        "title": "RFC 6864: Updated Specification of the IPv4 ID Field",
+        "publisher": "IETF",
+        "type": "research",
+        "date": "2013-02",
+        "url": "https://www.rfc-editor.org/rfc/rfc6864",
+        "why": "Allows any IPv4 ID value, 0 included, which is why the review removed the rule's ID > 0 condition"
+      }
+    ]
+  },
+  "dicom-pdu-length": {
+    "note": "This is a reviewed version of rule 229 of the montimage-projects/mmt-security fork. The reference is the DICOM standard that defines the PDU and PDV lengths the rule compares.",
+    "tags": [
+      {
+        "label": "DICOM",
+        "aliases": [
+          "medical imaging",
+          "pacs",
+          "c-store"
+        ]
+      },
+      {
+        "label": "Protocol anomaly",
+        "aliases": [
+          "malformed pdu",
+          "length mismatch"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "DICOM PS3.8: Network Communication Support for Message Exchange",
+        "publisher": "NEMA DICOM Standard",
+        "type": "research",
+        "date": null,
+        "url": "https://dicom.nema.org/medical/dicom/current/output/html/part08.html",
+        "why": "Defines the Upper Layer PDUs the rule parses (P-DATA-TF and its PDV items, A-ABORT) and the state machine that accepts them"
+      }
+    ]
+  },
+  "dicom-a-abort": {
+    "note": "This is a reviewed version of rule 214 of the montimage-projects/mmt-security fork. The reference is the DICOM standard that defines the A-ABORT PDU and when an association may be aborted.",
+    "tags": [
+      {
+        "label": "DICOM",
+        "aliases": [
+          "medical imaging",
+          "pacs",
+          "a-abort"
+        ]
+      },
+      {
+        "label": "Injection",
+        "aliases": [
+          "tcp injection",
+          "spoofed abort",
+          "session teardown"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "DICOM PS3.8: Network Communication Support for Message Exchange",
+        "publisher": "NEMA DICOM Standard",
+        "type": "research",
+        "date": null,
+        "url": "https://dicom.nema.org/medical/dicom/current/output/html/part08.html",
+        "why": "Defines the Upper Layer PDUs the rule parses (P-DATA-TF and its PDV items, A-ABORT) and the state machine that accepts them"
+      }
+    ]
   }
 }

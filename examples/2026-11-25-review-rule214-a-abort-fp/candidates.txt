@@ -1,0 +1,61 @@
+# Fix candidates for rule 214 (unexpected DICOM A-ABORT), false positive on normal aborts
+#
+# Columns: alerts of rule 214 per trace group.
+#   benign7  = the 7 lab captures of normal aborts the original alerts on
+#              (cancel_scp_pnd, abort_end_dcmtk, timeout_dimse_dcmtk, timeout_dimse_pnd,
+#               timeout_scp_idle_pnd, timeout_acse_pnd, nocontext_pnd), summed
+#   edges    = stock dicom_tracker_edges (benign)
+#   inj_ok   = injections that took effect (inject_idle, inject_idle_nots, inject_idle_nots_pad60,
+#              inject_idle_dcmscp, inject_gap_pnd), summed
+#   inj_fail = injections that lost the race and were dropped by the receiver
+#              (inject_gap_dcmtk, inject_gap_pnd_nots), summed
+# "measured" = replayed with mmt_sec_standalone; "predicted" = derived from the tshark byte and
+# sequence census in session-shape.txt, not compiled (the reason is given).
+#
+# option                                              class  benign7 edges inj_ok inj_fail  status     decision
+# O   original: every A-ABORT at a segment start       -        7      1     6      2        measured   the complaint
+# A   field check: alert only on Source 1 or an        logic    0      0     0      0        predicted  rejected: every A-ABORT seen, benign or
+#     invalid Reason/Diag (PS3.8 9.3.8)                                                                 injected, carries Source 0/2 and a valid
+#                                                                                                       reason; an injector sends 00 00 like a
+#                                                                                                       real user. It is a different rule
+#                                                                                                       ("malformed A-ABORT"), and 226 already
+#                                                                                                       covers the malformed length
+# B   state: A-ABORT before any A-ASSOCIATE-AC         state    1      0     0      0        predicted  rejected: the pynetdicom ACSE timeout is
+#                                                                                                       exactly this (stays a false positive);
+#                                                                                                       every injection follows an association
+# C   PDU boundary tracker only (A-ABORT at a          logic    7      1     5      0        predicted  rejected: every normal A-ABORT is at a PDU
+#     boundary; the triage's secondary point)                                                           boundary, so the false positive stays; only
+#                                                                                                       data that reads as an A-ABORT goes
+#                                                                                                       (inject_gap_pnd: the real SCU's late
+#                                                                                                       A-ABORT at the injected sequence number
+#                                                                                                       reads as a retransmission)
+# D   A-ABORT, then a later PDU from the same          logic    0      1     4      2        predicted  rejected: lab_inject_gap_pnd's spoofed SCU
+#     sender (data after its own abort)                                                                 sends no data after (0); it alerts on the
+#                                                                                                       failed injections; the stock 4-tuple reuse
+#                                                                                                       (A-ASSOCIATE-RQ after the abort) alerts
+#                                                                                                       unless exempted
+# E1  A-ABORT alone in a segment (payload 10), then    logic    0      0     5      0        measured   kept as draft (cand_a, replay only)
+#     a shorter segment of the same direction at the
+#     A-ABORT's own sequence number
+# E   E1 with payload >= 10 (an injected A-ABORT       logic    0      0     5      0        measured   CHOSEN (recall guard + regression diff)
+#     followed by other bytes in its segment still
+#     matches), shorter than the A-ABORT's segment
+# E+T E with the PDU boundary tracker on event 1       logic    -      -     -      -        not built  rejected: E is already 0 on every benign
+#                                                                                                       trace, so the tracker cannot improve
+#                                                                                                       precision there, and data never produces
+#                                                                                                       event 2. It would add the tracker's blind
+#                                                                                                       spots (an A-ABORT injected ahead of the
+#                                                                                                       stream is ignored) and a 270-line block copy
+# F   disable the rule like 212 (properties_all only,   tuning   0      0     0      0        predicted  rejected as the fix: drops every injection
+#     fork issue #27)                                                                                   as well; it is the fallback if E is not
+#                                                                                                       adopted
+#
+# E per trace (recall-guard.txt): inject_gap_pnd 2 -> 1. The original's second alert is the real
+# SCU's own A-ABORT 30 s after the injection (a normal abort); the injection alerts once.
+# Trade-offs of E:
+# - Precision: the 7 normal-abort false positives and the stock one go (8 -> 0).
+# - Recall: every injection that took effect is kept (5 traces, 1 alert each). Failed injections
+#   that the receiver dropped are no longer reported (2 -> 0).
+# - Evasion: a spoofed endpoint that never sends again (victim resets, injector resets both,
+#   one-direction probe).
+# - Engine cost: one THEN instance per A-ABORT, kept 10 s.

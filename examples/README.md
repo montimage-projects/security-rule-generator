@@ -53,3 +53,8 @@ the example series explicitly with `next_rule_id.sh --series 230`.
 | 2026-11-24 | [Review of rule 44: false positive on long-lived HTTPS streams whose handshake the probe missed (TCP ACK scan)](2026-11-24-review-rule44-tcp-ack-scan/) — `mmt-rule-review` | PARTIAL | upstream rule 44 |
 | 2026-11-24 | [Review of rule 56: false positive on benign SYN bursts (SYN flood)](2026-11-24-review-rule56-syn-flood/) — `mmt-rule-review` | PARTIAL | upstream rule 56 |
 | 2026-11-24 | [Review of rule 77: false negative on the canonical Log4Shell JNDI form](2026-11-24-review-rule77-log4shell-fn/) — `mmt-rule-review` | PARTIAL | upstream rule 77 |
+| 2026-11-25 | [Triage of all 94 rules of the montimage-projects/mmt-security fork (static audit, compile gate, coverage map)](2026-11-25-triage-fork-rules/) — `mmt-rule-review` input | 131 hypotheses | fork rules (none changed) |
+| 2026-11-25 | [Review of rule 229: false positive on large C-STOREs, offset-0 PDU parse (fork issue #28)](2026-11-25-review-rule229-pdv-pdu-mismatch-fp/) — `mmt-rule-review` | PARTIAL | fork rule 229 |
+| 2026-11-25 | [Review of rule 40: false negative on slow and rate-capped nmap SYN scans](2026-11-25-review-rule40-syn-scan-fn/) — `mmt-rule-review` | PARTIAL | fork rule 40 |
+| 2026-11-25 | [Review of rule 25: false negative on overlapping fragments with IP ID 0](2026-11-25-review-rule25-frag-ipid0-fn/) — `mmt-rule-review` | PARTIAL | fork rule 25 |
+| 2026-11-25 | [Review of rule 214: false positive on every normal A-ABORT](2026-11-25-review-rule214-a-abort-fp/) — `mmt-rule-review` | PARTIAL | fork rule 214 |

@@ -1,0 +1,169 @@
+# Session shapes of the rule 214 review traces (tshark 4.2.2 over each capture)
+#
+# Part 1: per trace, "<label> frames bytes tcp_sessions", then the first byte of every TCP
+# payload in order. U = SCU (client) side, P = SCP side; 01 A-ASSOCIATE-RQ, 02 AC, 03 RJ,
+# 04 P-DATA-TF, 05/06 A-RELEASE-RQ/RP, 07 A-ABORT. Any other byte is the continuation of a
+# PDU that spans segments. "x<n>" means n segments in a row.
+# Lab addresses are 10.214.0.0/24 (SCP .10, SCU .20). The stock trace uses 10.77.0.0/24.
+
+abort_end_dcmtk frames=46 bytes=19688 tcp_sessions=1
+    U01 U31 U00 U30x2 U32 U2e P02 P2e P00 U04 U00 U04 U08 P04 U04 U00 P04 U04 U00 P04 U07
+cancel_scp_pnd frames=251 bytes=309555 tcp_sessions=1
+    U01 P02 U04x2 Ub6 U4e Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U04 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U6e Ub2 U4a Ue2 U7a U12 Uaa U42 Uda U72 U0a Ua2 Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U1a Ub2 U4a Ue2 U7a U12 Uaa U42 Uda U72 U0a Ua2 Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U04 U66 Ufe U96 U2e Uc6 U5e Uf6 U8e U26 Ube U56 U9a U32 U0a Ua2 U3a Ud2 U6a U02 U9a U32 Uca U0e Ua6 U3e Ud6 U6
+cancel_scu_pnd frames=8878 bytes=9123855 tcp_sessions=1
+    U01 P02 U04x2 Ub6 U4e Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U04 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U6e Ub2 U4a Ue2 U7a U12 Uaa U42 Uda U72 U0a Ua2 Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U1a Ub2 U4a Ue2 U7a U12 Uaa U42 Uda U72 U0a Ua2 Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U1a Ub2 U4a Ue2 U7a U12 Uaa U42 Uda U72 U0a U4e Ue6 U7e U16 Uae U46 Ude U76 U0e Ua6 U3e Ud6 U1a Ub2 U4a Ue2 U7
+inject_gap_dcmtk frames=44 bytes=19556 tcp_sessions=1
+    U01 U31 U00 U30x2 U32 U2e P02 P2e P00 U04 U00 P04 U04 U07 U00 P04 U04 U00 P04 U05 P06
+inject_gap_pnd frames=68 bytes=27408 tcp_sessions=2
+    U01 U2e U00x2 U31x2 U2e U31x3 U00 U2e P02 P2ex2 U04x2 U07x2
+inject_gap_pnd_nots frames=54 bytes=27268 tcp_sessions=1
+    U01 U2e U34 U2ex2 U30 U2e U38x2 U00 U38 U2e P02 P2e P40 U04x2 P04 U04 U07 U04 P04 U04x2 P04 U05 P06
+inject_idle frames=25 bytes=2819 tcp_sessions=1
+    U01 P02 U04 P04 U07 U04
+inject_idle_dcmscp frames=26 bytes=2899 tcp_sessions=1
+    U01 P02 U04 P04 P00 U07 U04
+inject_idle_nots frames=24 bytes=2469 tcp_sessions=1
+    U01 P02 U04 P04 U07 U04
+nocontext_dcmtk frames=26 bytes=15920 tcp_sessions=1
+    U01 U31 U00 U30x2 U32 U2e P02 P38 P00
+nocontext_pnd frames=12 bytes=1523 tcp_sessions=1
+    U01 P02 U07
+reject_dcmtk frames=10 bytes=1081 tcp_sessions=1
+    U01 P03
+reject_pnd frames=10 bytes=1157 tcp_sessions=1
+    U01 P03
+release_pnd frames=16 bytes=2023 tcp_sessions=1
+    U01 P02 U04 P04 U05 P06
+timeout_acse_dcmtk frames=7 bytes=825 tcp_sessions=1
+    U01
+timeout_acse_pnd frames=9 bytes=1075 tcp_sessions=1
+    U01 U07
+timeout_dimse_dcmtk frames=16 bytes=1969 tcp_sessions=1
+    U01 P02 U04 U00 U07
+timeout_dimse_pnd frames=16 bytes=1999 tcp_sessions=1
+    U01 P02 U04x2 U07
+timeout_scp_idle_pnd frames=12 bytes=1515 tcp_sessions=1
+    U01 P02 P07
+inject_idle_nots_pad60 frames=24 bytes=2565 tcp_sessions=1
+    U01 P02 U04 P04 U07 U04
+dicom_tracker_edges frames=200 bytes=32890 tcp_sessions=13
+    P01 P02 P04x2 P05 P06 P01 P02 P04x2 P05 P06 P01 P02 P04x2 P05 P06 P01 P02 P04x2 P05 P06 P01 P02 P04x2 P01 P02 P04x2 P05 P06 P01 P02 P04x2 P01 P02 P04x2 P05 P06 P01 P02 P04 P00 P01 P00 P01 P02 P04 P00x2 P01 P00x2 U01 U00x2 U01 P02 U04 P04 U07 U01 P02 U04 P04 U05 P06
+
+# Part 2: A-ABORT census. For every A-ABORT that starts a TCP segment (07 00 00000004, 10 bytes
+# or more): the later segments of the same direction, with "seq+len-end" = their last sequence
+# number minus the A-ABORT's end. 0 or more: the sender did send the A-ABORT.
+# -10: a segment at the A-ABORT's own sequence number, so its stack never sent it (injection).
+# Addresses: the lab and stock addresses above.
+
+== abort_end_dcmtk
+  abort fr43 10.214.0.20:44278 seq=740778257 end=740778267
+     fr45 len=0 .......A...F seq+len-end=0 
+== cancel_scp_pnd
+  abort fr148 10.214.0.10:11118 seq=2675008964 end=2675008974
+     fr149 len=0 .......A.... seq+len-end=0 
+     fr162 len=0 .......A.... seq+len-end=0 
+     fr168 len=0 .......A.... seq+len-end=0 
+     fr169 len=0 .......A.... seq+len-end=0 
+     fr182 len=0 .......A.... seq+len-end=0 
+     fr188 len=0 .......A.... seq+len-end=0 
+     fr189 len=0 .......A.... seq+len-end=0 
+     fr200 len=0 .......A.... seq+len-end=0 
+     fr206 len=0 .......A.... seq+len-end=0 
+     fr207 len=0 .......A.... seq+len-end=0 
+     fr218 len=0 .......A.... seq+len-end=0 
+     fr223 len=0 .......A.... seq+len-end=0 
+     fr224 len=0 .......A.... seq+len-end=0 
+     fr232 len=0 .......A.... seq+len-end=0 
+     fr233 len=0 .......A.... seq+len-end=0 
+     fr245 len=0 .......A.... seq+len-end=0 
+     fr250 len=0 .......A...F seq+len-end=0 
+     fr251 len=0 .......A.R.. seq+len-end=1 
+== cancel_scu_pnd
+== inject_gap_dcmtk
+  abort fr30 10.214.0.20:36562 seq=815474173 end=815474183
+     fr32 len=602 .......AP... seq+len-end=604 000000000400
+     fr35 len=12 .......AP... seq+len-end=616 040000000082
+     fr37 len=600 .......AP... seq+len-end=1216 000000000400
+     fr40 len=10 .......AP... seq+len-end=1226 050000000004
+     fr43 len=0 .......A...F seq+len-end=1226 
+== inject_gap_pnd
+  abort fr38 10.214.0.20:39093 seq=2549502044 end=2549502054
+     fr40 len=0 .......A.... seq+len-end=-10 
+     fr46 len=0 .......A.... seq+len-end=-10 
+     fr49 len=0 .......A.... seq+len-end=-10 
+     fr52 len=0 .......A.... seq+len-end=-10 
+     fr55 len=0 .......A.... seq+len-end=-10 
+     fr60 len=0 .......A.... seq+len-end=-10 
+     fr63 len=0 .......A.... seq+len-end=-10 
+     fr65 len=10 .......AP... seq+len-end=0 070000000004
+     fr67 len=0 .......A...F seq+len-end=0 
+  abort fr65 10.214.0.20:39093 seq=2549502044 end=2549502054
+     fr67 len=0 .......A...F seq+len-end=0 
+== inject_gap_pnd_nots
+  abort fr40 10.214.0.20:34663 seq=266845620 end=266845630
+     fr42 len=474 .......AP... seq+len-end=600 0400000001d4
+     fr45 len=136 .......AP... seq+len-end=736 040000000082
+     fr47 len=472 .......AP... seq+len-end=1208 0400000001d2
+     fr50 len=10 .......AP... seq+len-end=1218 050000000004
+     fr53 len=0 .......A...F seq+len-end=1218 
+== inject_idle
+  abort fr12 10.214.0.20:42995 seq=2327155337 end=2327155347
+     fr14 len=0 .......A.... seq+len-end=-10 
+     fr19 len=0 .......A.... seq+len-end=-10 
+     fr22 len=0 .......A.... seq+len-end=-10 
+     fr24 len=80 .......AP... seq+len-end=70 04000000004a
+== inject_idle_dcmscp
+  abort fr13 10.214.0.20:40255 seq=3482929643 end=3482929653
+     fr15 len=0 .......A.... seq+len-end=-10 
+     fr20 len=0 .......A.... seq+len-end=-10 
+     fr23 len=0 .......A.... seq+len-end=-10 
+     fr25 len=80 .......AP... seq+len-end=70 04000000004a
+== inject_idle_nots
+  abort fr11 10.214.0.20:40043 seq=1813002292 end=1813002302
+     fr13 len=0 .......A.... seq+len-end=-10 
+     fr18 len=0 .......A.... seq+len-end=-10 
+     fr21 len=0 .......A.... seq+len-end=-10 
+     fr23 len=80 .......AP... seq+len-end=70 04000000004a
+== nocontext_dcmtk
+== nocontext_pnd
+  abort fr8 10.214.0.20:35467 seq=2069409268 end=2069409278
+     fr10 len=0 .......A...F seq+len-end=0 
+     fr12 len=0 .......A.... seq+len-end=1 
+== reject_dcmtk
+== reject_pnd
+== release_pnd
+== timeout_acse_dcmtk
+== timeout_acse_pnd
+  abort fr6 10.214.0.20:45743 seq=622238006 end=622238016
+     fr8 len=0 .......A...F seq+len-end=0 
+== timeout_dimse_dcmtk
+  abort fr12 10.214.0.20:55838 seq=1649899453 end=1649899463
+     fr15 len=0 .......A...F seq+len-end=0 
+== timeout_dimse_pnd
+  abort fr12 10.214.0.20:44959 seq=75002900 end=75002910
+     fr14 len=0 .......A...F seq+len-end=0 
+     fr16 len=0 .......A.... seq+len-end=1 
+== timeout_scp_idle_pnd
+  abort fr8 10.214.0.10:11117 seq=3599430603 end=3599430613
+     fr10 len=0 .......A...F seq+len-end=0 
+     fr12 len=0 .......A.... seq+len-end=1 
+== inject_idle_nots_pad60
+  abort fr11 10.214.0.20:40043 seq=1813002292 end=1813002302
+     fr13 len=0 .......A.... seq+len-end=-10 
+     fr18 len=0 .......A.... seq+len-end=-10 
+     fr21 len=0 .......A.... seq+len-end=-10 
+     fr23 len=80 .......AP... seq+len-end=70 04000000004a
+== dicom_tracker_edges
+  abort fr178 10.77.0.61:45011 seq=1272 end=1282
+     fr180 len=0 .......A...F seq+len-end=0 
+     fr182 len=0 .......A.... seq+len-end=1 
+     fr183 len=0 ..........S. seq+len-end=65538 
+     fr185 len=0 .......A.... seq+len-end=65539 
+     fr186 len=191 .......AP... seq+len-end=65730 0100000000b9
+     fr189 len=0 .......A.... seq+len-end=65730 
+     fr190 len=80 .......AP... seq+len-end=65810 04000000004a
+     fr193 len=0 .......A.... seq+len-end=65810 
+     fr194 len=10 .......AP... seq+len-end=65820 050000000004
+     fr197 len=0 .......A.... seq+len-end=65820 
+     fr198 len=0 .......A...F seq+len-end=65820 
+     fr200 len=0 .......A.... seq+len-end=65821 
