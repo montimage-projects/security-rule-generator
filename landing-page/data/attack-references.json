@@ -592,5 +592,195 @@
         "why": "Protocol spec for the epmd handshake and ETF atom encodings the signatures match on (NAMES_REQ, rex call atoms)"
       }
     ]
+  },
+  "ssh-bruteforce": {
+    "note": "This is a reviewed version of mmt-security's own rule 1, not a rule for one named campaign. The references describe the technique. SSH hides the login result from the network, so the rule works from the shape of the sessions.",
+    "tags": [
+      {
+        "label": "Brute force",
+        "aliases": [
+          "password guessing",
+          "credential stuffing",
+          "dictionary attack",
+          "ssh bruteforce"
+        ]
+      },
+      {
+        "label": "Credential access",
+        "aliases": []
+      },
+      {
+        "label": "SSH",
+        "aliases": [
+          "secure shell",
+          "sshd"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Brute Force, Technique T1110",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1110/",
+        "why": "ATT&CK technique for guessing or cracking credentials when the password is unknown"
+      },
+      {
+        "title": "Brute Force: Password Guessing, Sub-technique T1110.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1110/001/",
+        "why": "ATT&CK sub-technique for password guessing; lists SSH (22/TCP) among the commonly targeted services"
+      }
+    ]
+  },
+  "tcp-ack-scan": {
+    "note": "This is a reviewed version of mmt-security's own rule 44. The references describe the scan technique, not a named campaign.",
+    "tags": [
+      {
+        "label": "Port scan",
+        "aliases": [
+          "network scan",
+          "ack scan",
+          "window scan",
+          "nmap"
+        ]
+      },
+      {
+        "label": "Reconnaissance",
+        "aliases": [
+          "recon",
+          "probing"
+        ]
+      },
+      {
+        "label": "TCP",
+        "aliases": []
+      }
+    ],
+    "refs": [
+      {
+        "title": "Port Scanning Techniques: TCP ACK scan (-sA) and TCP Window scan (-sW)",
+        "publisher": "Nmap Reference Guide",
+        "type": "research",
+        "date": null,
+        "url": "https://nmap.org/book/man-port-scanning-techniques.html",
+        "why": "Describes the ACK scan: probes with only the ACK flag set, used to map firewall rules, where both open and closed ports answer with RST"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK technique for port scans that list the services running on remote hosts"
+      }
+    ]
+  },
+  "tcp-syn-flood": {
+    "note": "This is a reviewed version of mmt-security's own rule 56. The references describe the attack and its mitigations, not a named campaign.",
+    "tags": [
+      {
+        "label": "DoS/DDoS",
+        "aliases": [
+          "denial of service",
+          "flood",
+          "syn flood",
+          "syn flooding"
+        ]
+      },
+      {
+        "label": "TCP",
+        "aliases": [
+          "half-open connection",
+          "handshake"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "RFC 4987: TCP SYN Flooding Attacks and Common Mitigations",
+        "publisher": "IETF",
+        "type": "research",
+        "date": null,
+        "url": "https://www.rfc-editor.org/rfc/rfc4987",
+        "why": "Describes the attack: many SYN segments, often with spoofed sources, fill a server's backlog of half-open connections; lists the common mitigations"
+      },
+      {
+        "title": "Endpoint Denial of Service: OS Exhaustion Flood, Sub-technique T1499.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1499/001/",
+        "why": "ATT&CK sub-technique that covers SYN floods, which exhaust the connection state a system keeps"
+      },
+      {
+        "title": "Network Denial of Service: Direct Network Flood, Sub-technique T1498.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1498/001/",
+        "why": "ATT&CK sub-technique for floods of traffic sent straight at a target"
+      }
+    ]
+  },
+  "log4shell": {
+    "note": "This is a reviewed version of mmt-security's own rule 77. CVE-2021-44228 is in Apache Log4j 2: a logged string that holds a JNDI lookup can make the server load code from a host the attacker controls.",
+    "tags": [
+      {
+        "label": "RCE",
+        "aliases": [
+          "remote code execution",
+          "code execution"
+        ]
+      },
+      {
+        "label": "Injection",
+        "aliases": [
+          "jndi",
+          "jndi lookup",
+          "log4j",
+          "log4shell"
+        ]
+      },
+      {
+        "label": "Initial access",
+        "aliases": []
+      },
+      {
+        "label": "HTTP",
+        "aliases": [
+          "web"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "CVE-2021-44228",
+        "publisher": "NIST National Vulnerability Database",
+        "type": "cve",
+        "date": "2021-12-10",
+        "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228",
+        "why": "NVD record: JNDI features of Apache Log4j 2 do not protect against attacker-controlled LDAP and other JNDI endpoints, so an attacker who controls a logged string can run code"
+      },
+      {
+        "title": "Apache Log4j Security Vulnerabilities",
+        "publisher": "Apache Software Foundation",
+        "type": "advisory",
+        "date": null,
+        "url": "https://logging.apache.org/log4j/2.x/security.html",
+        "why": "Vendor page for CVE-2021-44228 and the Log4j 2 vulnerabilities that followed it, with the fixed versions"
+      },
+      {
+        "title": "Exploit Public-Facing Application, Technique T1190",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1190/",
+        "why": "ATT&CK technique for exploiting a flaw in an internet-facing server, the usual way Log4Shell is used"
+      }
+    ]
   }
 }

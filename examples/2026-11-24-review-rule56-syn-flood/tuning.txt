@@ -1,0 +1,46 @@
+# Fixed rule under other settings (environment variables read by the rule); alert counts of rule 56 per trace label.
+-- settings: defaults (limit 50, grace 250 ms)
+TUNE benign-slow-path-busy    3
+TUNE benign-tunnel-180ms      0
+TUNE synflood                 1
+TUNE flood-spoofed            1
+TUNE flood-200-per-s          2
+TUNE flood-20-per-s           8
+TUNE flood-10-per-s           15
+TUNE flood-5-per-s            0
+-- settings: MMT_SEC_SYN_FLOOD_LIMIT=200
+TUNE benign-slow-path-busy    0
+TUNE benign-tunnel-180ms      0
+TUNE synflood                 1
+TUNE flood-spoofed            1
+TUNE flood-200-per-s          1
+TUNE flood-20-per-s           0
+TUNE flood-10-per-s           0
+TUNE flood-5-per-s            0
+-- settings: MMT_SEC_SYN_FLOOD_LIMIT=400
+TUNE benign-slow-path-busy    0
+TUNE benign-tunnel-180ms      0
+TUNE synflood                 0
+TUNE flood-spoofed            0
+TUNE flood-200-per-s          0
+TUNE flood-20-per-s           0
+TUNE flood-10-per-s           0
+TUNE flood-5-per-s            0
+-- settings: MMT_SEC_SYN_FLOOD_GRACE_MS=1000
+TUNE benign-slow-path-busy    0
+TUNE benign-tunnel-180ms      0
+TUNE synflood                 0
+TUNE flood-spoofed            0
+TUNE flood-200-per-s          0
+TUNE flood-20-per-s           6
+TUNE flood-10-per-s           14
+TUNE flood-5-per-s            9
+-- settings: MMT_SEC_SYN_FLOOD_LIMIT=20 MMT_SEC_SYN_FLOOD_GRACE_MS=1000
+TUNE benign-slow-path-busy    0
+TUNE benign-tunnel-180ms      0
+TUNE synflood                 0
+TUNE flood-spoofed            0
+TUNE flood-200-per-s          0
+TUNE flood-20-per-s           8
+TUNE flood-10-per-s           17
+TUNE flood-5-per-s            15

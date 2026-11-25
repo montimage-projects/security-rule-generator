@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchX, Tag, TerminalSquare } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchCheck, SearchX, Tag, TerminalSquare } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, requestDetailsHref, ROLE_LABEL, RULES, ruleRequestHref, STATUS_NOTE, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
+import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, requestDetailsHref, reviewNote, roleBadge, ROLE_LABEL, ROLE_SHORT, RULES, ruleRequestHref, statusNote, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
 import { skillsRequestHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +57,7 @@ function Chips<T extends string>({ label, value, options, onChange }: { label: s
 }
 
 function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
+  const role = roleBadge(rule);
   return (
     <article className="group relative flex flex-col rounded-xl border border-line bg-panel transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong">
       {/* The title button's ::after overlay makes the whole card clickable, while the heading and badges stay outside the button. */}
@@ -64,7 +65,7 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="solid">{ENGINE_LABEL[rule.engine]}</Badge>
           <StatusBadge status={rule.status} />
-          {rule.role !== "generated" && <Badge>{rule.role === "converted" ? "Converted" : "Third-party source"}</Badge>}
+          {role && <Badge>{role}</Badge>}
           {isKev(rule) && <Badge variant="warn">CISA KEV</Badge>}
         </div>
         <h3 className="mt-4 line-clamp-3 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink group-hover:text-white">
@@ -159,6 +160,7 @@ function Fact({ k, children }: { k: string; children: React.ReactNode }) {
 
 function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: string) => void; onTag: (tag: string) => void }) {
   const twin = rule.twin ? RULES.find((r) => r.slug === rule.twin) : undefined;
+  const review = reviewNote(rule);
   const steps = usageSteps(rule);
   const prompt = agentPrompt(rule);
   const lines = rule.text.replace(/\n$/, "").split("\n");
@@ -176,7 +178,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
         <SheetDescription className="mt-2 font-mono text-xs text-subtle">
           {idLabel(rule)} {rule.ruleId} · {rule.file} · {(rule.bytes / 1024).toFixed(1)} KB
         </SheetDescription>
-        <p className="mt-2 text-sm text-muted">{STATUS_NOTE[rule.status]}</p>
+        <p className="mt-2 text-sm text-muted">{statusNote(rule)}</p>
         {/* Short labels on phones; the row wraps rather than overflow. */}
         <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-5">
           <Button asChild size="sm">
@@ -219,6 +221,12 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
                 <p>
                   Needs the <span className="text-ink">{rule.plugin.name}</span> MMT-DPI plugin from this run. Its source is not on this site: use Request details to ask for it.
                 </p>
+              </div>
+            )}
+            {review && (
+              <div className="flex gap-3 rounded-lg border border-line-strong p-4 text-sm text-muted">
+                <SearchCheck className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
+                <p>{review}</p>
               </div>
             )}
             {twin && (
@@ -455,7 +463,7 @@ const readHash = () => {
 export default function Catalog() {
   const [query, setQuery] = React.useState("");
   const [engine, setEngine] = React.useState<Filter<Engine>>("all");
-  const [status, setStatus] = React.useState<Filter<"COMPLETE" | "PARTIAL">>("all");
+  const [status, setStatus] = React.useState<Filter<"COMPLETE" | "PARTIAL" | "WONT_FIX">>("all");
   const [role, setRole] = React.useState<Filter<Role>>("all");
   const [tag, setTag] = React.useState<string>("all");
   const [openSlug, setOpenSlug] = React.useState<string | null>(null);
@@ -497,6 +505,9 @@ export default function Catalog() {
 
   const runs = new Set(RULES.map((r) => r.run.folder)).size;
   const complete = RULES.filter((r) => r.status === "COMPLETE").length;
+  const partial = RULES.filter((r) => r.status === "PARTIAL").length;
+  // WONT_FIX exists only for reviewed rules: its count, filter chip and explainer show once a rule has it.
+  const wontFix = RULES.filter((r) => r.status === "WONT_FIX").length;
 
   return (
     <Layout page="catalog">
@@ -505,7 +516,7 @@ export default function Catalog() {
         <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 md:pt-20">
           <h1 className="font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-bold leading-none tracking-[-0.04em]">Rule catalog</h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
-            Every rule written or converted in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
+            Every rule written, converted or reviewed in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <RequestDetails />
@@ -516,7 +527,8 @@ export default function Catalog() {
               { k: "rules", v: RULES.length },
               { k: "example runs", v: runs },
               { k: "COMPLETE", v: complete },
-              { k: "PARTIAL", v: RULES.length - complete },
+              { k: "PARTIAL", v: partial },
+              ...(wontFix ? [{ k: "WONT_FIX", v: wontFix }] : []),
             ].map((s) => (
               // <dt> first in the DOM; row-reverse keeps the number-first look.
               <div key={s.k} className="flex flex-row-reverse items-baseline justify-end gap-2">
@@ -527,6 +539,7 @@ export default function Catalog() {
           </dl>
           <p className="mt-6 max-w-2xl text-sm leading-relaxed text-subtle">
             COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing.
+            {wontFix > 0 && " WONT_FIX means a review found no fix it could prove and left the rule unchanged."}
           </p>
         </div>
       </div>
@@ -556,6 +569,7 @@ export default function Catalog() {
                 { value: "all", label: "All", count: count("status", () => true) },
                 { value: "COMPLETE", label: "Complete", count: count("status", (r) => r.status === "COMPLETE") },
                 { value: "PARTIAL", label: "Partial", count: count("status", (r) => r.status === "PARTIAL") },
+                ...(wontFix ? [{ value: "WONT_FIX" as const, label: "Won't fix", count: count("status", (r) => r.status === "WONT_FIX") }] : []),
               ]}
             />
             <Chips
@@ -564,9 +578,7 @@ export default function Catalog() {
               onChange={setRole}
               options={[
                 { value: "all", label: "All", count: count("role", () => true) },
-                { value: "generated", label: "Generated", count: count("role", (r) => r.role === "generated") },
-                { value: "converted", label: "Converted", count: count("role", (r) => r.role === "converted") },
-                { value: "source", label: "Third-party source", count: count("role", (r) => r.role === "source") },
+                ...(["generated", "converted", "reviewed", "source"] as Role[]).map((x) => ({ value: x, label: ROLE_SHORT[x], count: count("role", (r) => r.role === x) })),
               ]}
             />
             <Chips

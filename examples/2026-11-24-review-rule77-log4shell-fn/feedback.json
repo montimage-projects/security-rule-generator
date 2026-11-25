@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 77,
+    "origin": "upstream",
+    "file": "rules/77.log4shell_attack.xml"
+  },
+  "report": {
+    "type": "false_negative",
+    "source": "lab_reproduction",
+    "text": "rule 77 missed an attack: a plain ${jndi:ldap://...} lookup in the User-Agent was not detected. Only obfuscated forms raise an alert; lookups in other request headers are missed as well."
+  },
+  "evidence": {
+    "direction": "inbound",
+    "initiator": "client"
+  },
+  "environment": {
+    "engine_version": "1.2.20",
+    "dpi_version": "1.7.10",
+    "deployment": "Lab network: one HTTP client and one nginx server on an isolated segment, clear-text HTTP on port 80.",
+    "notes": "Lab reproduction, not field data. No capture was supplied with the request. The first sentence of report.text is what validate_feedback.py --from-text turned into the minimal report; the second sentence and the evidence fields were added by hand."
+  }
+}

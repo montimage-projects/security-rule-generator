@@ -1,0 +1,2 @@
+# check name   class   (justification in research.md, "Stock checks")
+29.http_0.9 benign

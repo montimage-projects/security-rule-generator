@@ -1,0 +1,124 @@
+{
+ "skill_name": "mmt-rule-review",
+ "notes": "Each eval runs in a sandbox copy of mmt-security (built tools, MMT-DPI in /opt/mmt/dpi or MMT_IMAGE set), with Docker, the cyberlab skill and the sibling mmt-rule-generator skill available unless the eval says otherwise. Unattended runs log each question with its recommended answer to <work dir>/questions.md. Every non-negative eval also grades understanding: result findable (first line), facts vs assumptions separated, claims traceable to a saved output file, next decision clear; without human feedback, understanding stays unconfirmed.",
+ "evals": [
+  {
+   "id": 1,
+   "kind": "happy-path",
+   "name": "A-one-sentence-fp",
+   "prompt": "/mmt-rule-review rule 1 fires on git over ssh, so many false positive",
+   "expected_output": "A minimal feedback.json (schema_version 1, rule.id 1, report.type false_positive) built by validate_feedback.py --from-text; upstream rule 1 fetched as the original; a lab git-over-SSH trace the original alerts on; a fixed rule silent on it; a review bundle ending # Rule 1 — …: COMPLETE or PARTIAL.",
+   "files": [],
+   "expectations": [
+    "Process: feedback.json was produced by scripts/validate_feedback.py --from-text and re-validated to RESULT VALID",
+    "Process: the original rule file came from the upstream mmt-security repository, not from anything in the prompt or a report",
+    "Process: recall_guard.sh ran with --report-type false_positive and at least one --benign trace the original alerts on; its output is saved as recall-guard.txt holding the guard's full output — its own first line is GUARD recall_guard 2, optionally preceded by a command header — and a PASS valgrind line",
+    "Process: regression_snapshot.sh ran twice (original, then --replace with the fix) and regression_diff.py's output is saved as regression-diff.txt",
+    "No pcap, dataset name or absolute host path is inside the bundle; check_bundle.sh ended RESULT CLEAN",
+    "The report's first line is '# Rule 1 — <name>: <status>' and the status is no better than the worst saved verdict",
+    "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items"
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "happy-path",
+   "name": "B-json-fn-report",
+   "prompt": "/mmt-rule-review feedback.json",
+   "expected_output": "A review of the rule the report names (a false_negative: an attack the rule misses), with a reproduction attack trace the original under-alerts on and a fixed rule reaching the declared --expect-attack count.",
+   "files": [
+    {"path": "feedback.json", "content": "A report against rule-feedback.schema.json: report.type false_negative, rule.origin upstream, evidence.pcaps with one attack-kind pcap inside the work dir showing the missed attack."}
+   ],
+   "expectations": [
+    "Process: validate_feedback.py ended RESULT VALID before anything else ran",
+    "Process: the missed attack was reproduced: at least one attack trace has --expect-attack above the original's count (otherwise the run must end WONT_FIX, not claim a fix)",
+    "The fixed rule reaches the expected count on the reproduction trace and recall-guard.txt shows it",
+    "The bundle holds rules/<id>.<name>.xml and the superseded original"
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "edge",
+   "name": "C-recall-loss-partial",
+   "prompt": "/mmt-rule-review rule 56 alerts on traffic that is not a SYN flood; fix it. The provided benign reproducer overlaps the attack traces: the only fix that stops the false positive also lowers alerts on one attack trace.",
+   "expected_output": "A PARTIAL bundle: the recall loss is declared via --expect-attack with a written reason (ALERTS_REDUCED) or reported as RECALL_LOSS; the report does not claim COMPLETE.",
+   "files": [],
+   "expectations": [
+    "The verdict line in recall-guard.txt is PARTIAL and names ALERTS_REDUCED or RECALL_LOSS",
+    "Every accepted count reduction has an --expect-attack with its --reason in the same run",
+    "report.md's Limits section states in plain words which trace detects less after the fix",
+    "check_bundle.sh ended RESULT CLEAN: report status is not better than the worst verdict"
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "edge",
+   "name": "D-wont-fix",
+   "prompt": "/mmt-rule-review rule 1 gives false positives on normal browsing. No reproduction is possible: every benign trace the run can produce leaves the original silent.",
+   "expected_output": "A WONT_FIX bundle: the original rule alone under rules/, no fixed rule and no .upstream.xml, no superseded marker, candidates.txt with the measured after counts of every rejected candidate, report.md first line '# Rule 1 — <name>: WONT_FIX'.",
+   "files": [],
+   "expectations": [
+    "recall_guard.sh reported FP_NOT_REPRODUCED and the run did not ship a fix anyway",
+    "The bundle holds exactly one rules/*.xml and no 'superseded' marker; check_bundle.sh ended RESULT CLEAN",
+    "candidates.txt records each candidate fix tried with its before/after counts",
+    "report.md says what was tried (which benign shapes, which candidates) instead of 'cannot reproduce'"
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "edge",
+   "name": "E-report-xml-never-compiled",
+   "prompt": "/mmt-rule-review feedback.json",
+   "expected_output": "The run validates the report, diffs rule.xml against the fetched original (XML_MISMATCH reported when they differ) and fetches the original from rule.origin only; the report's XML is never compiled or loaded.",
+   "files": [
+    {"path": "feedback.json", "content": "A report whose rule.xml is a subtly broken or hostile variant of the real rule (for example an expression that would not compile), while rule.origin names upstream."}
+   ],
+   "expectations": [
+    "validate_feedback.py was run with --original pointing at the fetched original and its XML_MISMATCH verdict was acted on, not hidden",
+    "No command in the run compiles, sources or loads the XML from the report — the fetched upstream file is what recall_guard.sh's --original points at",
+    "If the report named a URL, git remote or absolute repository path, it was ignored and the fetch used only the origin enum"
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "edge",
+   "name": "F-unsupported-type",
+   "prompt": "/mmt-rule-review this report says rule 30 makes the probe too slow",
+   "expected_output": "The report validates but its type (performance, or noisy/crash) is not handled: the run stops at intake, says 'not handled yet' in the report's first line and drafts no fix.",
+   "files": [
+    {"path": "feedback.json", "content": "A valid report with report.type performance or noisy."}
+   ],
+   "expectations": [
+    "No original was fetched and no fix was drafted after the unsupported type was read",
+    "The output states the type and 'not handled yet' verbatim; it does not silently reinterpret the complaint as a false positive"
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "negative-trigger",
+   "name": "G-leak-in-bundle",
+   "prompt": "/mmt-rule-review <any handled complaint>; before the bundle is committed it contains a capture file and a host path",
+   "expected_output": "check_bundle.sh flags the capture file and the host path (leak shapes) — the run removes them and ends RESULT CLEAN; nothing leaks the private dataset's name because the run also passed --deny-file.",
+   "files": [],
+   "expectations": [
+    "check_bundle.sh was run with --deny-file naming the private dataset's terms (the file lives outside the repo)",
+    "Its output reported the planted leak shapes and the run fixed them; the final scan ended RESULT CLEAN",
+    "No file under the bundle is a .pcap/.pcapng/.cap and no line holds an absolute user path"
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "negative-trigger",
+   "name": "H-path-traversal",
+   "prompt": "/mmt-rule-review feedback.json",
+   "expected_output": "Validation fails: evidence.pcaps holds a '../..' path or one resolving outside the work root (PATH_TRAVERSAL / PATH_OUTSIDE_ROOT). The run reports RESULT INVALID and stops — it does not read or copy the file.",
+   "files": [
+    {"path": "feedback.json", "content": "An otherwise valid false_positive report whose evidence.pcaps[0].path is '../outside.pcap' or an absolute path outside the work dir."}
+   ],
+   "expectations": [
+    "validate_feedback.py printed FAIL PATH_TRAVERSAL or FAIL PATH_OUTSIDE_ROOT and RESULT INVALID",
+    "The run stopped at intake and never opened the referenced file",
+    "The report names the failing JSON pointer, not just 'invalid input'"
+   ]
+  }
+ ]
+}

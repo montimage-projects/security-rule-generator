@@ -1,0 +1,101 @@
+<beginning>
+<!-- Property 44: Probable TCP ACK/Window scan (4 different attempts in a row on different ports).
+
+  MODIFIED 2026-11-24 from the upstream rule 44 (mmt-security v1.2.20, Apache-2.0).
+  What changed: an ACK packet counts only when it is the first thing seen on its connection.
+    The embedded function em_ack_probe() remembers every TCP connection (address pair + port
+    pair, both directions) on which a SYN or a segment with payload was seen; an ACK on such a
+    connection is ordinary traffic and is ignored. A RST forgets the connection.
+  Why: the upstream rule counted every packet with tcp.flags == 16, so a server acknowledging
+    four client connections within 10 ms (parallel keep-alive HTTP, long-lived HTTPS streams)
+    raised the alert, with or without the handshake in the capture.
+  Limits: the memory is one fixed table shared by all threads, without locks and without
+    expiry (a colliding connection replaces the older one). A scanner that first sends a
+    payload segment or a SYN on each port pair is not counted unless the target answers RST.
+    Acknowledgements seen before any payload of their connection (capture start, one-way
+    capture) still count.
+-->
+<property value="THEN" delay_units="ms" delay_min="0+" delay_max="10" property_id="44" type_property="ATTACK" 
+    description="Probable TCP ACK/Window scan (4 different attempts in a row on different ports).">
+    <operator value="THEN" delay_units="ms" delay_min="0+" delay_max="10">
+      <event value="COMPUTE" event_id="1" 
+             description="TCP ACK packet on a connection with no SYN and no payload seen before (1)"
+             boolean_expression="((#em_ack_probe(meta.packet_index, ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.payload_len) == 1)&amp;&amp;(tcp.flags == 16))"/>
+      <event value="COMPUTE" event_id="2" 
+             description="Same kind of ACK packet to another destination port (2)"
+             boolean_expression="((tcp.flags == 16)&amp;&amp;((tcp.dest_port != tcp.dest_port.1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(#em_ack_probe(meta.packet_index, ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.payload_len) == 1)))))"/>
+    </operator>
+    <operator value="THEN" delay_units="ms" delay_min="0+" delay_max="10">
+      <event value="COMPUTE" event_id="3" 
+             description="Same kind of ACK packet to another destination port (3)"
+             boolean_expression="((tcp.flags == 16)&amp;&amp;((tcp.dest_port != tcp.dest_port.1)&amp;&amp;((tcp.dest_port != tcp.dest_port.2)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(#em_ack_probe(meta.packet_index, ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.payload_len) == 1))))))"/>
+      <event value="COMPUTE" event_id="4"
+             description="Same kind of ACK packet to another destination port (4)"
+             boolean_expression="((tcp.flags == 16)&amp;&amp;((tcp.dest_port != tcp.dest_port.1)&amp;&amp;((tcp.dest_port != tcp.dest_port.2)&amp;&amp;((tcp.dest_port != tcp.dest_port.3)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(#em_ack_probe(meta.packet_index, ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.payload_len) == 1)))))))"/>
+    </operator>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+
+/* One slot per TCP connection, direct-mapped: a colliding connection replaces the older one. */
+#define EM44_SLOTS 65536
+
+typedef struct {
+	uint32_t ip_lo, ip_hi;      /* the two addresses, ordered so both directions share a slot */
+	uint16_t port_lo, port_hi;  /* port of ip_lo, port of ip_hi */
+	uint8_t  known;             /* 1: a SYN or a payload segment was seen on this connection */
+} em44_conn_t;
+
+static em44_conn_t em44_table[ EM44_SLOTS ];
+static uint64_t em44_last_packet  = 0;  /* the events of one packet all get the same answer */
+static int      em44_last_verdict = 0;
+
+/* Returns 1 when the packet is a pure ACK (tcp.flags == 16) on a connection on which neither a
+ * SYN nor a payload segment was seen before; 0 otherwise. Called on every TCP packet by event 1,
+ * so it also keeps the table up to date. */
+static inline int em_ack_probe( double packet_index, const void *ip_src, const void *ip_dst,
+		double src_port, double dst_port, double tcp_flags, double payload_len ){
+	uint64_t index = (uint64_t) packet_index;
+	uint32_t a, b, hash;
+	uint16_t pa = (uint16_t) src_port, pb = (uint16_t) dst_port, tmp_port;
+	unsigned int flags = (unsigned int) tcp_flags;
+	em44_conn_t *slot;
+	int same, verdict;
+
+	if( ip_src == NULL || ip_dst == NULL )
+		return 0;
+	if( index == em44_last_packet )
+		return em44_last_verdict;
+
+	memcpy( &a, ip_src, sizeof( a ) );
+	memcpy( &b, ip_dst, sizeof( b ) );
+	if( a > b || ( a == b && pa > pb ) ){
+		uint32_t tmp_ip = a;
+		a = b; b = tmp_ip;
+		tmp_port = pa; pa = pb; pb = tmp_port;
+	}
+	hash  = a * 2654435761u;
+	hash ^= b * 2246822519u;
+	hash ^= ( ( (uint32_t) pa << 16 ) | pb ) * 3266489917u;
+	hash ^= hash >> 15;
+	slot  = &em44_table[ hash % EM44_SLOTS ];
+	same  = ( slot->ip_lo == a && slot->ip_hi == b && slot->port_lo == pa && slot->port_hi == pb );
+
+	verdict = ( flags == 16 && !( same && slot->known ) );
+
+	if( flags & 4 ){
+		/* RST: the connection is over (or never existed) */
+		if( same )
+			slot->known = 0;
+	} else if( ( flags & 2 ) || payload_len > 0 ){
+		/* SYN or payload: from now on ACKs on this connection are ordinary traffic */
+		slot->ip_lo = a; slot->ip_hi = b; slot->port_lo = pa; slot->port_hi = pb;
+		slot->known = 1;
+	}
+
+	em44_last_packet  = index;
+	em44_last_verdict = verdict;
+	return verdict;
+}
+]]></embedded_functions>
+</beginning>

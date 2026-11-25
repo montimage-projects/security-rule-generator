@@ -1,0 +1,134 @@
+# Alerts of rule 1 per trace label, for the original rule and every candidate.
+# Each candidate was compiled alone with -Werror and replayed with mmt_sec_standalone (engine exit 0 on every run).
+## candidate original
+hydra-ssh          1
+four-logins        2
+one-login          0
+stock-ssh-brute    4
+stock-ssh-single   0
+three-conn         1
+spaced             1
+slow               0
+staggered-close    1
+banner-check       2
+git-ssh            1
+## candidate A-count-5-syn
+hydra-ssh          1
+four-logins        0
+one-login          0
+stock-ssh-brute    2
+stock-ssh-single   0
+three-conn         0
+spaced             0
+slow               0
+staggered-close    1
+banner-check       0
+git-ssh            0
+## candidate A2-window-1s
+hydra-ssh          1
+four-logins        2
+one-login          0
+stock-ssh-brute    0
+stock-ssh-single   0
+three-conn         1
+spaced             0
+slow               0
+staggered-close    1
+banner-check       2
+git-ssh            1
+## candidate B0-shape-count-no-newkeys
+hydra-ssh          3
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         1
+spaced             3
+slow               0
+staggered-close    0
+banner-check       2
+git-ssh            0
+## candidate B-shape
+hydra-ssh          3
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         1
+spaced             3
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0
+## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=300
+hydra-ssh          0
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         0
+spaced             0
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0
+## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=512
+hydra-ssh          0
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         0
+spaced             0
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0
+## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=700
+hydra-ssh          3
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         1
+spaced             3
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0
+## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=1024
+hydra-ssh          3
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         1
+spaced             3
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0
+## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=1500
+hydra-ssh          3
+four-logins        0
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         1
+spaced             3
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0
+## candidate B-shape with MMT_SEC_SSH_SHORT_SESSION_BYTES=2000
+hydra-ssh          3
+four-logins        2
+one-login          0
+stock-ssh-brute    3
+stock-ssh-single   0
+three-conn         1
+spaced             3
+slow               0
+staggered-close    0
+banner-check       0
+git-ssh            0

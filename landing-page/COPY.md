@@ -13,9 +13,9 @@ HERO SECTION
 
 Headline: Detection rules proven on attack and benign traces
 
-Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's five agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
 
-CTA Button: "Get the five skills"
+CTA Button: "Get the six skills"
 Secondary CTA: "Browse the rule catalog"
 
 Trust Bar:
@@ -50,7 +50,8 @@ Consequence 3: A one-frame-per-segment test pcap hides a dissector gap that a re
 SOLUTION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Five agent skills share one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR.
+Heading: Six agent skills. Five write or convert a rule in one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR.
+Intro: The sixth closes the loop: when a deployed rule raises false alerts or misses an attack, mmt-rule-review reproduces the problem, fixes the rule and reports the alert counts before and after. Its own workflow: preflight, input, fetch the original rule, audit, review, fix, verify, report, hand-off.
 
 Skills (README.md table):
   mmt-rule-generator 1.6.3 — Attack description, CVE or ATT&CK id → mmt-security XML rule
@@ -58,12 +59,14 @@ Skills (README.md table):
   suricata-rule-generator 1.0.0 — Attack description, CVE or ATT&CK id → Suricata 7 rule
   suricata-to-mmt-rule 1.0.0 — Suricata rule → mmt-security XML rule
   snort-to-mmt-rule 1.0.0 — Snort 3 (or Snort 2) rule → mmt-security XML rule
+  mmt-rule-review 1.0.0 — Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after
 
 Feature 1: Every rule ships with its evidence: alert counts on the attack and benign traces, the sha256 of each pcap, and a RESULT line you can re-run.
 Feature 2: Test traffic comes from cyberlab, an isolated Docker lab that runs the attack against a real server, such as ProFTPD, and records each capture with its provenance.
 Feature 3: The converters replay the original rule in Suricata 7.0.17 or Snort 3.7.3.0 and the converted rule in mmt-security on the same traces. They pass only when both engines alert on the attack and both stay silent on the benign trace.
 Feature 4: When MMT-DPI cannot see a field the rule needs, mmt-rule-generator writes a request for the MMT-DPI maintainers instead of a rule that can never fire.
 Feature 5: Snort and Suricata run in pinned Docker containers with no network, no capabilities and a read-only filesystem; MMT runs in its own Linux container, never on the host.
+Feature 6: mmt-rule-review audits a rule you already run: it reproduces your false positive or missed attack on lab traces, fixes the rule, and reports the alert counts before and after — a fix that detects less on any trace, still raises a false alert or was not measured comes out PARTIAL, and an unprovable fix comes out WONT_FIX with the measured evidence.
 
 Why it beats alternatives: A chat assistant hands you rule text. These skills hand you the rule, the traces it was replayed on and the alert counts, and they stop at PARTIAL when they cannot prove it.
 
@@ -102,6 +105,9 @@ Heading: Questions engineers ask first
 Q: Which agents can run the skills?
 A: Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent.
 
+Q: A deployed rule raises false alerts. Can a skill fix it?
+A: Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE.
+
 Q: Do I need Docker?
 A: Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin.
 
@@ -115,7 +121,7 @@ Q: Will it push code or open issues on its own?
 A: No. PR and issue actions need `PR: yes` or `Issue: yes` from you. That gate was added after a test run filed a real GitHub issue in unattended mode.
 
 Q: What has not been verified yet?
-A: The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested.
+A: The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-review has four reviews, all PARTIAL and all on lab traffic, not field traffic, and its eval prompts have had no runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested.
 
 Q: How is it licensed?
 A: Apache-2.0. Third-party rules in the examples keep their own licence: Emerging Threats Open (BSD) and the Snort 3 Community Ruleset (GPL v2).
@@ -126,7 +132,7 @@ FINAL CTA
 
 Headline: Ship rules tested on attack and benign traces
 Risk reversal: Apache-2.0, shared on request. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
-Button: "Get the five skills"
+Button: "Get the six skills"
 Secondary: "Browse the rule catalog"
 ```
 
@@ -134,14 +140,20 @@ Secondary: "Browse the rule catalog"
 RULE CATALOG PAGE COPY
 
 Headline: Rule catalog
-Intro: Every rule written or converted in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
+Intro: Every rule written, converted or reviewed in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
 Request button: "Request details" (opens an email to contact@montimage.eu); next to it: Test traces, full run reports, logs and provenance are sent on request.
 Attack-type tags: each rule carries curated tags from data/attack-references.json (for example XXE, C2, Brute force, Reconnaissance), shown as chips on cards and in the panel, with an "Attack type" filter group; search also matches each tag's aliases (for example "command and control", "recon", "kev").
 Empty-state request: No rule for this attack yet? "Request one" (opens an email to contact@montimage.eu).
 Search placeholder: Search by name, id, CVE, protocol or attribute
 Empty state: No rule matches these filters. Clear the search or pick another engine.
 Evidence & references (detail panel, Overview tab): public references about the attack the rule detects, from data/attack-references.json (advisories, CVE, CERT and CISA KEV entries first, then research and news, then MITRE ATT&CK and rule docs), followed by the run report's other sources. A note above the list states what the references do and do not show, for example that CISA lists CVE-2026-20320 as known exploited while Cisco has no direct evidence of exploitation.
-Status explainer: COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing.
+Status explainer: COMPLETE means every check of the example run passed. PARTIAL means the run delivered a rule but a check could not be proven; the rule's known limits say what is missing. WONT_FIX means a review found no fix it could prove and left the rule unchanged.
+Reviewed rules (mmt-rule-review runs):
+  Role: badge "Reviewed" on cards and in the Origin filter ("Reviewed existing rule" as the role label); a generated rule carries no badge. A reviewed card's badge says what the rule is a review of: "Reviewed fix of an upstream rule" (or "a fork rule" / "a generated rule"), or "Review of an upstream rule, unchanged" when the status is WONT_FIX.
+  Review note (detail panel): "Fixed version of Montimage's upstream mmt-security rule <id>, written by mmt-rule-review. It keeps the same property_id and file name, so it replaces the original." — or for WONT_FIX: "mmt-rule-review reviewed Montimage's upstream mmt-security rule <id> and left it unchanged: this is the original rule." ("the mmt-security fork's rule" / "this catalog's generated rule" for the other origins.)
+  Status note: a review's PARTIAL is about the fix, not about a new rule — "PARTIAL: the review delivered a fixed rule, but on at least one trace it detects less than the original, still raises a false alert, or was not measured. See the known limits." The WONT_FIX status note reads "WONT_FIX: the review found no fix it could prove and left the rule unchanged."
+  Use it steps: no free-id check and no add_check.sh step — the step is "Keep a copy of the rule <id> your checkout has, then download this one over it." (same property_id and file name; two rules with one id must not be loaded together). The replay step adds "Use the traffic that raised the false alerts as the benign pcap." for a false-positive review or "Use the attack traffic the original rule missed as the attack pcap." for a false-negative one, then "Run the check/ regression suite." instead of "Register it".
+  Agent prompt: "This rule is a reviewed version of the rule with property_id <id> that my checkout already has, with the same file name. Copy rules/<file> to rules/<file>.orig, then download the rule file over rules/<file>. Do not renumber it, and do not keep two rules with this id." — then lint and test with test_rule.sh, then "Run scripts/regression.sh. A check that expects the old alerts of rule <id> will fail: list those checks, and report any failure that names another rule id as a regression. Do not rewrite an expect file unless I ask."
 Use it tab: "Prerequisites" (install the engine or the MMT stack from its official source, prepare the environment that compiles or loads the rule, get the skills bundle — shared on request, "ask us for it"), then "Install, test and deploy the rule". Test traces are the user's own (/path/to/attack.pcap, /path/to/benign.pcap). Test step note: No suitable trace? Request a real test trace for this rule: "Request details".
 Agent prompt intro: Paste this into your agent (Claude Code, or any agent on a machine with the skills bundle unpacked — it is shared on request). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
 ```
@@ -151,7 +163,7 @@ OPTIMIZATION NOTES
 
 A/B Test Ideas:
 • Headline: "Detection rules proven on attack and benign traces" vs "A rule that only compiles is a draft"
-• Primary CTA: "Get the five skills" vs "Browse the rule catalog" as the hero's primary button
+• Primary CTA: "Get the six skills" vs "Browse the rule catalog" as the hero's primary button
 • Trust bar: the 33/36 eval number vs the Snort/MMT "4 = 4, 0 = 0" parity line
 
 Conversion Tips:
@@ -217,12 +229,13 @@ Improved
 DOCS: GETTING STARTED
 Product/Service: SecRulgen (security-rule-generator)
 
-Lead: Request the five skills, add cyberlab for lab traffic, and run your first rule.
+Lead: Request the six skills, add cyberlab for lab traffic, and run your first rule.
 Requirements: the skills bundle, shared on request (the skills repository is private); Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; optionally Node.js 22.20+ or asm for cyberlab.
-Install: The five skills, on request — mailto to contact@montimage.eu ("request the skills bundle"), then unpack so each skill sits at $SKILLS/<skill-name>. cyberlab stays public: npx skills / asm commands, verbatim.
+Install: The six skills, on request — mailto to contact@montimage.eu ("request the skills bundle"), then unpack so each skill sits at $SKILLS/<skill-name>. cyberlab stays public: npx skills / asm commands, verbatim.
 Configure: Unpack globally under `~/.agents/skills/` or per-project under `.claude/skills/`. The converters need the generators unpacked next to them.
 First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
 Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the bundle
+Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raises false alerts or misses an attack — one sentence is enough, and a report file (`rule-feedback.schema.json`, minimal and full examples beside it) makes the review faster. Every review ends COMPLETE, PARTIAL or WONT_FIX, and four reviews are in the rule catalog.
 Troubleshooting: none documented
 Uninstall: delete the unpacked skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
 ```

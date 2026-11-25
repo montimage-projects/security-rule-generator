@@ -1,0 +1,132 @@
+<beginning>
+<!--
+  Property 77: Log4Shell (CVE-2021-44228), a Log4j JNDI lookup in an HTTP request.
+
+  MODIFIED copy of rules/77.log4shell_attack.xml of Montimage/mmt-security (Apache-2.0), changed on
+  2026-11-24 after a false-negative report (plain lookups and lookups outside the URI and the
+  User-Agent were missed). What changed and why:
+   - event 1 reads the first segment of the request (tcp.p_payload, bounded by tcp.payload_len, on
+     the packet that carries http.method) instead of http.uri and http.user_agent: every header and
+     the URI are covered, and a request without a User-Agent is no longer skipped;
+   - the list of 16 fixed obfuscated strings is replaced by a normaliser: nested lookups are
+     resolved, then any "${jndi:" is a match. The plain form, every JNDI protocol and nested forms
+     outside the old list are caught; the 16 old strings all still match;
+   - the description cites CVE-2021-44228 (Log4Shell); the original cited CVE-2021-44832, another
+     Log4j flaw;
+   - no GNU extension, every scan is bounded, <ctype.h> is included (builds with -Werror).
+  Not covered: a lookup split over two TCP segments, a lookup in a later segment of the request
+  (for example a body sent after the headers), TLS.
+  Lookup forms: https://github.com/nhnghia/log4shell-pcaps
+-->
+<property value="THEN" delay_units="ms" delay_min="0" delay_max="0" property_id="77" type_property="ATTACK"
+    description="Detect Log4Shell attack that exploits a vulnerability of log4j, CVE-2021-44228, to get a remote code execution">
+      <event value="COMPUTE" event_id="1"
+             description="First segment of an HTTP request holding a JNDI lookup, plain or nested"
+             boolean_expression="(#em_check_log4shell_request(http.method, tcp.p_payload, tcp.payload_len) == 1)"/>
+      <event value="COMPUTE" event_id="2"
+             description="Print IP source and destination addresses"
+             boolean_expression="(ip.src != ip.dst)"/>
+</property>
+
+<embedded_functions><![CDATA[
+#include <ctype.h>
+
+/* Deepest nesting of ${...} followed; a deeper nest is reported as a lookup. */
+#define EM_L4S_DEPTH 16
+
+static inline int em_l4s_hex( int c ){
+	if( c >= '0' && c <= '9' ) return c - '0';
+	if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+	if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+	return -1;
+}
+
+/* 1 when the text of the innermost open "${" starts with "jndi:" */
+static inline int em_l4s_open_is_jndi( const char *out, size_t o, const size_t *stack, int depth ){
+	size_t start;
+	if( depth <= 0 ) return 0;
+	start = stack[depth - 1] + 2;
+	return ( o >= start + 5 && memcmp( out + start, "jndi:", 5 ) == 0 );
+}
+
+/**
+ * 1 when the n bytes at s hold a Log4j JNDI lookup, 0 otherwise.
+ * The bytes are read once, never past s + n:
+ *  - URL percent-decoding, '+' as a space, lower case, spaces and tabs dropped
+ *    (the same normalisation as the original rule);
+ *  - every closed nested lookup is replaced by the text it yields:
+ *    "${a:-b}" gives "b", "${a:b}" gives "b" (quotes around b dropped), "${a}" gives "";
+ *  - a "${" whose text then starts with "jndi:" is a match, whatever follows
+ *    (ldap, ldaps, rmi, dns, iiop, ...), closed or not.
+ */
+static inline int em_l4s_scan( const char *s, size_t n ){
+	size_t stack[ EM_L4S_DEPTH ];
+	size_t i, o = 0, k, start, from, len;
+	int depth = 0, ret = 0, found, c, a, b;
+	char *out;
+
+	/* cheap exit: no '$', raw or percent-encoded, means no lookup and no allocation */
+	for( i = 0; i < n; i++ )
+		if( s[i] == '$' || ( s[i] == '%' && i + 2 < n && s[i+1] == '2' && s[i+2] == '4' ) )
+			break;
+	if( i == n ) return 0;
+
+	out = malloc( n + 1 );
+	if( out == NULL ) return 0;
+
+	i = 0;
+	while( i < n ){
+		c = (unsigned char) s[i];
+		if( c == '%' && i + 2 < n
+				&& ( a = em_l4s_hex( (unsigned char) s[i+1] ) ) >= 0
+				&& ( b = em_l4s_hex( (unsigned char) s[i+2] ) ) >= 0 ){
+			c = 16 * a + b;
+			i += 3;
+		} else {
+			if( c == '+' ) c = ' ';
+			i++;
+		}
+		if( c == ' ' || c == '\t' ) continue;
+		c = tolower( c );
+
+		if( c == '{' && o > 0 && out[o - 1] == '$' ){
+			if( depth == EM_L4S_DEPTH ){ ret = 1; break; }
+			stack[ depth++ ] = o - 1;
+			out[ o++ ] = (char) c;
+			continue;
+		}
+		if( c == '}' && depth > 0 ){
+			/* close the innermost lookup and put its value in its place */
+			start = stack[ --depth ] + 2;
+			len   = o - start;
+			from  = len;
+			found = 0;
+			for( k = 0; k + 1 < len; k++ )
+				if( out[start + k] == ':' && out[start + k + 1] == '-' ){ from = k + 2; found = 1; break; }
+			if( !found )
+				for( k = 0; k < len; k++ )
+					if( out[start + k] == ':' ){ from = k + 1; break; }
+			len -= from;
+			if( len >= 2 && out[start + from] == '\'' && out[start + from + len - 1] == '\'' ){
+				from++;
+				len -= 2;
+			}
+			memmove( out + start - 2, out + start + from, len );
+			o = start - 2 + len;
+		} else
+			out[ o++ ] = (char) c;
+
+		if( em_l4s_open_is_jndi( out, o, stack, depth ) ){ ret = 1; break; }
+	}
+	free( out );
+	return ret;
+}
+
+/* event 1: the first segment of an HTTP request (the one that carries the method) */
+static inline int em_check_log4shell_request( const char *method, const void *payload, double len ){
+	(void) method;
+	if( payload == NULL || len < 1 ) return 0;
+	return em_l4s_scan( (const char *) payload, (size_t) len );
+}
+]]></embedded_functions>
+</beginning>

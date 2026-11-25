@@ -21,6 +21,7 @@ const COMMANDS = [
   { name: "suricata-rule-generator", usage: "/suricata-rule-generator <attack description | CVE-… | T…>", where: "a rules repo: a git repo with a `.suricata-rule-generator` marker or `rules/*.rules`" },
   { name: "suricata-to-mmt-rule", usage: "/suricata-to-mmt-rule <Suricata rule text | rules file [sid N]>", where: "an mmt-security checkout" },
   { name: "snort-to-mmt-rule", usage: "/snort-to-mmt-rule <Snort rule text | rules file [sid N]>", where: "an mmt-security checkout" },
+  { name: "mmt-rule-review", usage: "/mmt-rule-review <one sentence | report.json>", where: "an mmt-security checkout" },
 ];
 
 const TOC = [
@@ -29,13 +30,14 @@ const TOC = [
   { id: "configure", label: "Configure" },
   { id: "first-run", label: "First run" },
   { id: "commands", label: "Commands" },
+  { id: "review", label: "Review a deployed rule" },
   { id: "uninstall", label: "Uninstall" },
 ];
 
 export default function Docs() {
   return (
     <Layout page="docs">
-      <DocPage title="Getting started" lead="Request the five skills, add cyberlab for lab traffic, and run your first rule." aside={<Toc items={TOC} />}>
+      <DocPage title="Getting started" lead="Request the six skills, add cyberlab for lab traffic, and run your first rule." aside={<Toc items={TOC} />}>
         <DocSection id="requirements" title="Requirements">
           <ul className="list-disc space-y-2 pl-5 marker:text-subtle">
             <li><Rich text="The skills bundle — it is shared on request, see [Install](#install). No installer is needed: each skill is a folder with a `SKILL.md`, its scripts and its docs." /></li>
@@ -46,9 +48,9 @@ export default function Docs() {
         </DocSection>
 
         <DocSection id="install" title="Install">
-          <h3 className="pt-2 font-display text-lg font-semibold text-ink">The five skills, on request</h3>
+          <h3 className="pt-2 font-display text-lg font-semibold text-ink">The six skills, on request</h3>
           <p>
-            <Rich text={`The skills repository is private, so there is no public install command: [request the skills bundle](${skillsRequestHref()}) and we send you the five skill folders (mmt-rule-generator, snort-rule-generator, suricata-rule-generator, suricata-to-mmt-rule, snort-to-mmt-rule). Then unpack it where your agent loads skills:`} />
+            <Rich text={`The skills repository is private, so there is no public install command: [request the skills bundle](${skillsRequestHref()}) and we send you the six skill folders (mmt-rule-generator, snort-rule-generator, suricata-rule-generator, suricata-to-mmt-rule, snort-to-mmt-rule, mmt-rule-review). Then unpack it where your agent loads skills:`} />
           </p>
           <CodeBlock code={UNPACK} title="unpack the bundle" label="Unpack the skills bundle" />
           <h3 className="pt-2 font-display text-lg font-semibold text-ink">cyberlab, for lab traffic (public)</h3>
@@ -61,7 +63,7 @@ export default function Docs() {
           <ul className="list-disc space-y-2 pl-5 marker:text-subtle">
             <li><Rich text="Unpack into `~/.agents/skills/` to make the skills available in every project, or into a project's `.claude/skills/` for that project only." /></li>
             <li>
-              <Rich text="**The converters reuse the generators' scripts.** `suricata-to-mmt-rule` needs `mmt-rule-generator`; `snort-to-mmt-rule` needs `mmt-rule-generator` and `snort-rule-generator`. They look for them next to themselves, then in `~/.agents/skills/`. The simplest setup is to unpack all five skills together." />
+              <Rich text="**The converters and the review skill reuse the generators' scripts.** `suricata-to-mmt-rule` and `mmt-rule-review` need `mmt-rule-generator`; `snort-to-mmt-rule` needs `mmt-rule-generator` and `snort-rule-generator`. They look for them next to themselves, then in `~/.agents/skills/`. The simplest setup is to unpack all six skills together." />
             </li>
           </ul>
         </DocSection>
@@ -86,6 +88,33 @@ export default function Docs() {
               </div>
             ))}
           </div>
+        </DocSection>
+
+        <DocSection id="review" title="Review a deployed rule">
+          <p>
+            <Rich text="When a deployed mmt-security rule raises false alerts or misses an attack, `mmt-rule-review` audits it and fixes it. One sentence that names the rule and the complaint is enough:" />
+          </p>
+          <CodeBlock code="/mmt-rule-review review and fix the rule 56, there are so many false positive" title="agent prompt" label="Review request in one sentence" />
+          <p>
+            <Rich text="The skill reads the rule and reproduces the problem. When you send no trace it finds its own: the stock check captures of mmt-security, lab traffic from cyberlab, and traces crafted for one hypothesis. It explains the root cause, writes a fixed rule and replays the original and the fixed rule on the same traces. It handles false positives and false negatives." />
+          </p>
+          <p>
+            <Rich text="A report file with evidence makes the review faster and its result stronger. It is a JSON file in which only `schema_version`, `rule.id` and `report.type` are required. The schema is `mmt-rule-review/assets/rule-feedback.schema.json` in the bundle, next to two examples: `rule-feedback.minimal.json` (the one-sentence case) and `rule-feedback.example.json` (a full report)." />
+          </p>
+          <CodeBlock code="/mmt-rule-review report.json" title="agent prompt" label="Review request with a report file" />
+          <p>Every review ends with one of three statuses:</p>
+          <ul className="list-disc space-y-2 pl-5 marker:text-subtle">
+            <li><Rich text="**COMPLETE**: the reported problem is gone, every attack trace raises at least as many alerts as before, and the other rules' alerts are unchanged." /></li>
+            <li><Rich text="**PARTIAL**: a fixed rule is delivered, but on at least one trace it detects less than the original, still raises a false alert, or was not measured." /></li>
+            <li><Rich text="**WONT_FIX**: the problem was not reproduced, or no fix could be proven. The rule is left unchanged, and the report says what was tried and what to tune or send." /></li>
+          </ul>
+          <p>
+            <Rich text="A fix that lowers detection, or whose detection was not measured, is never reported COMPLETE: it is PARTIAL, and the report gives the alert counts before and after. Four reviews are in the" />{" "}
+            <a className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal" href="catalog.html">
+              rule catalog
+            </a>
+            : rules 1, 44, 56 and 77.
+          </p>
         </DocSection>
 
         <DocSection id="uninstall" title="Uninstall">

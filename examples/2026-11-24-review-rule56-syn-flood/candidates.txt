@@ -1,0 +1,80 @@
+=== candidate A8 (recall_guard.sh, fix class threshold, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 56 built with -Werror
+TRACE synflood                 attack       598    594
+TRACE flood-200-per-s          attack       398    394
+TRACE flood-20-per-s           boundary     198      0
+TRACE flood-10-per-s           attack         0      0
+TRACE flood-5-per-s            attack         0      0
+TRACE flood-spoofed            attack         0      0
+TRACE flood-silent-server      attack         0      0
+TRACE flood-blind-ack          attack         0      0
+TRACE flood-blind-ack-oneway   attack         0      0
+TRACE connection-flood         attack       598    594
+TRACE parallel-keepalive-http  benign        12      4
+TRACE browsing-6-parallel      benign         8      0
+TRACE six-http-gets            benign         4      0
+TRACE nikto-http-scan          benign         4      0
+TRACE hydra-ssh                benign         2      0
+TRACE h2-request-flood         benign         1      0
+TRACE nmap-syn-scan            benign         0      0
+TRACE browser-burst            benign        28     24
+TRACE busy-client              benign         0      0
+TRACE tunnel-180ms             benign       198    194
+TRACE dead-server              benign         0      0
+TRACE refused-port             benign         0      0
+TRACE slow-path-busy           benign         0      0
+FAIL threshold a threshold change needs a --boundary-attack trace between the old and the new threshold that still alerts (THRESHOLD_UNBOUNDED)
+VERDICT PARTIAL (EXPECT_NOT_MET, RECALL_LOSS, FP_REMAINS, THRESHOLD_UNBOUNDED)
+=== candidate A16 (recall_guard.sh, fix class threshold, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 56 built with -Werror
+TRACE synflood                 attack       598    586
+TRACE flood-200-per-s          attack       398    386
+TRACE flood-20-per-s           boundary     198      0
+TRACE flood-10-per-s           attack         0      0
+TRACE flood-5-per-s            attack         0      0
+TRACE flood-spoofed            attack         0      0
+TRACE flood-silent-server      attack         0      0
+TRACE flood-blind-ack          attack         0      0
+TRACE flood-blind-ack-oneway   attack         0      0
+TRACE connection-flood         attack       598    586
+TRACE parallel-keepalive-http  benign        12      0
+TRACE browsing-6-parallel      benign         8      0
+TRACE six-http-gets            benign         4      0
+TRACE nikto-http-scan          benign         4      0
+TRACE hydra-ssh                benign         2      0
+TRACE h2-request-flood         benign         1      0
+TRACE nmap-syn-scan            benign         0      0
+TRACE browser-burst            benign        28     16
+TRACE busy-client              benign         0      0
+TRACE tunnel-180ms             benign       198    186
+TRACE dead-server              benign         0      0
+TRACE refused-port             benign         0      0
+TRACE slow-path-busy           benign         0      0
+FAIL threshold a threshold change needs a --boundary-attack trace between the old and the new threshold that still alerts (THRESHOLD_UNBOUNDED)
+VERDICT PARTIAL (EXPECT_NOT_MET, RECALL_LOSS, FP_REMAINS, THRESHOLD_UNBOUNDED)
+=== candidate B (recall_guard.sh, fix class logic, same traces and labels as recall-guard.txt, no --known-evasion, no --valgrind)
+PASS compile   fixed rule 56 built with -Werror
+TRACE synflood                 attack       598    600
+TRACE flood-200-per-s          attack       398    400
+TRACE flood-20-per-s           boundary     198    200
+TRACE flood-10-per-s           attack         0    200
+TRACE flood-5-per-s            attack         0    100
+TRACE flood-spoofed            attack         0      0
+TRACE flood-silent-server      attack         0      0
+TRACE flood-blind-ack          attack         0      0
+TRACE flood-blind-ack-oneway   attack         0      0
+TRACE connection-flood         attack       598      0
+TRACE parallel-keepalive-http  benign        12      0
+TRACE browsing-6-parallel      benign         8      0
+TRACE six-http-gets            benign         4      2
+TRACE nikto-http-scan          benign         4      0
+TRACE hydra-ssh                benign         2      0
+TRACE h2-request-flood         benign         1      0
+TRACE nmap-syn-scan            benign         0      1
+TRACE browser-burst            benign        28      0
+TRACE busy-client              benign         0      0
+TRACE tunnel-180ms             benign       198      0
+TRACE dead-server              benign         0      0
+TRACE refused-port             benign         0      0
+TRACE slow-path-busy           benign         0      0
+VERDICT PARTIAL (EXPECT_NOT_MET, RECALL_LOSS, FP_REMAINS)

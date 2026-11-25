@@ -1,0 +1,25 @@
+# regression_diff.py --before <work>/snap-before --after <work>/snap-after --id 56 --classes regression-classes.txt
+
+PASS snapshot  36 check(s) in both snapshots
+PASS other     no alert line of any other rule changed
+-- rule 56 on the stock checks (before = original rule, after = fixed rule)
+--    check                                            class   before  after
+CHECK 10.http.port                                     benign       1      0
+CHECK 15.nikto                                         benign     192      0
+CHECK 29.http_0.9                                      benign       4      0
+CHECK 30.31.nfs_upload                                 benign       1      0
+CHECK 37.WannaCry                                      benign      24      0
+CHECK 77.log4shel_ldap_uri_params_ev0_1request         benign       1      0
+NOTE reviewed  10.http.port: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  15.nikto: benign check, 192 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  29.http_0.9: benign check, 4 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  30.31.nfs_upload: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  37.WannaCry: benign check, 24 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  77.log4shel_ldap_uri_params_ev0_1request: benign check, 1 -> 0 alert(s), removed false positive(s)
+EXPECT check/expect/10.http.port.csv
+EXPECT check/expect/15.nikto.csv
+EXPECT check/expect/29.http_0.9.csv
+EXPECT check/expect/30.31.nfs_upload.csv
+EXPECT check/expect/37.WannaCry.csv
+EXPECT check/expect/77.log4shel_ldap_uri_params_ev0_1request.csv
+VERDICT COMPLETE

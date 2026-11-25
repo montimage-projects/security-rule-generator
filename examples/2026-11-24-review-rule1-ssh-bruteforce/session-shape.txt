@@ -1,0 +1,29 @@
+# Shape of every ssh connection in the real traces, read with scapy (bytes are TCP payload bytes).
+# srv_enc / cli_enc = bytes sent after the sender's SSH_MSG_NEWKEYS, i.e. encrypted bytes; firstfin = who closed first.
+== hydra-ssh
+conn start   0.000 dur  0.096 srv_bytes  1753 cli_bytes  1155 srv_enc   404 (2 pk) cli_enc   164 (3 pk) firstfin cli rst 0
+conn start   0.309 dur  0.085 srv_bytes  1981 cli_bytes  1347 srv_enc   632 (5 pk) cli_enc   356 (5 pk) firstfin cli rst 0
+conn start   0.309 dur  0.094 srv_bytes  1981 cli_bytes  1347 srv_enc   632 (5 pk) cli_enc   356 (5 pk) firstfin cli rst 0
+conn start   0.309 dur  0.095 srv_bytes  1981 cli_bytes  1331 srv_enc   632 (5 pk) cli_enc   340 (5 pk) firstfin cli rst 0
+conn start   0.309 dur  0.094 srv_bytes  1981 cli_bytes  1339 srv_enc   632 (5 pk) cli_enc   348 (5 pk) firstfin cli rst 0
+== four-logins
+conn start   0.000 dur  0.221 srv_bytes  4137 cli_bytes  3505 srv_enc  1748 (10 pk) cli_enc   724 (9 pk) firstfin cli rst 0
+conn start   0.224 dur  0.219 srv_bytes  4137 cli_bytes  3505 srv_enc  1748 (11 pk) cli_enc   724 (9 pk) firstfin cli rst 0
+conn start   0.452 dur  0.235 srv_bytes  4137 cli_bytes  3505 srv_enc  1748 (11 pk) cli_enc   724 (9 pk) firstfin cli rst 0
+conn start   0.693 dur  0.212 srv_bytes  4137 cli_bytes  3505 srv_enc  1748 (10 pk) cli_enc   724 (9 pk) firstfin cli rst 0
+== one-login
+conn start   0.000 dur  0.237 srv_bytes  4309 cli_bytes  3505 srv_enc  1920 (11 pk) cli_enc   724 (9 pk) firstfin cli rst 0
+== git-ssh
+conn start   0.000 dur  0.096 srv_bytes  4041 cli_bytes  3917 srv_enc  1712 (10 pk) cli_enc  1060 (10 pk) firstfin cli rst 0
+conn start   0.106 dur  0.087 srv_bytes  5209 cli_bytes  4057 srv_enc  2880 (13 pk) cli_enc  1200 (9 pk) firstfin cli rst 0
+conn start   0.205 dur  0.076 srv_bytes  4041 cli_bytes  3917 srv_enc  1712 (10 pk) cli_enc  1060 (10 pk) firstfin cli rst 0
+== stock-ssh-brute
+conn start   0.000 dur  0.146 srv_bytes  2169 cli_bytes  2009 srv_enc   200 (4 pk) cli_enc   568 (4 pk) firstfin cli rst 0
+conn start   0.250 dur  1.613 srv_bytes  2169 cli_bytes  2073 srv_enc   200 (4 pk) cli_enc   632 (4 pk) firstfin cli rst 0
+conn start   1.968 dur  2.080 srv_bytes  2169 cli_bytes  2073 srv_enc   200 (4 pk) cli_enc   632 (4 pk) firstfin cli rst 0
+conn start   4.154 dur  2.495 srv_bytes  2169 cli_bytes  2073 srv_enc   200 (4 pk) cli_enc   632 (4 pk) firstfin cli rst 0
+conn start   6.754 dur  2.104 srv_bytes  2169 cli_bytes  2073 srv_enc   200 (4 pk) cli_enc   632 (4 pk) firstfin cli rst 0
+conn start   8.964 dur  2.780 srv_bytes  3153 cli_bytes  2901 srv_enc  1184 (14 pk) cli_enc  1460 (12 pk) firstfin None rst 0
+== stock-ssh-single
+conn start   0.000 dur  0.129 srv_bytes  2161 cli_bytes  1925 srv_enc   172 (7 pk) cli_enc   484 (3 pk) firstfin None rst 0
+conn start   0.380 dur  0.000 srv_bytes     6 cli_bytes     0 srv_enc     0 (0 pk) cli_enc     0 (0 pk) firstfin None rst 2

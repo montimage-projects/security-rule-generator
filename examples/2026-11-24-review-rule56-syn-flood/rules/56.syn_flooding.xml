@@ -1,0 +1,228 @@
+<beginning>
+<!-- Property 56: Probable SYN flooding attack.
+
+MODIFIED COPY of rules/56.syn_flooding.xml of mmt-security v1.2.20 (Apache-2.0). Changed 2026-11-24.
+
+What changed
+  The original alerted on one SYN followed by three SYN/ACKs from the same server address to the
+  same client address within 100 ms. It never looked at ports and never checked whether the
+  handshakes were completed, so any client that opened three or more connections to one server
+  within 100 ms raised it (a browser, a scanner over HTTP, a tunnel end point), while a flood from
+  spoofed sources or toward a server that had stopped answering did not.
+
+  This version follows each handshake. A connection attempt (a SYN) stays "uncompleted" until the
+  client's ACK that acknowledges the server's SYN/ACK is seen. The rule alerts when one
+  destination (address and port) holds at least LIMIT uncompleted attempts that are older than the
+  grace time, whatever their source addresses.
+
+Why
+  Review of a false-positive report: ordinary parallel connections raised the rule.
+
+Settings (environment variables, read once when the rule is loaded)
+  MMT_SEC_SYN_FLOOD_LIMIT     uncompleted attempts to one destination that raise an alert (default 50)
+  MMT_SEC_SYN_FLOOD_GRACE_MS  time a handshake is given to complete, in ms (default 250). The rule
+                              looks back 32 times this value (8 s by default).
+
+Details
+  - an attempt is completed by a client ACK whose acknowledgment number is the server's sequence
+    number plus one; when the server's SYN/ACK was not seen (one-way capture) any client ACK
+    completes it;
+  - a RST from the server before any SYN/ACK (closed port) removes the attempt; a RST from the
+    client does not;
+  - a retransmitted SYN is not counted twice;
+  - at most one alert per destination per second; the alert is raised on a SYN of the flood, so
+    ip.dst and tcp.dest_port of the alert name the victim;
+  - IPv4 only, like the original;
+  - the tables are static (about 300 KB), shared by every flow: with several engine threads the
+    counts are approximate.
+-->
+<property value="THEN" delay_units="ms" delay_min="0" delay_max="0" property_id="56" type_property="ATTACK"
+    description="Probable SYN flooding attack (many uncompleted TCP handshakes toward one destination address and port)">
+    <event value="COMPUTE" event_id="1"
+           description="TCP SYN that brings the number of uncompleted handshakes toward its destination to the limit"
+           boolean_expression="(#em_syn_flood(ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, tcp.seq_nb, tcp.ack_nb, meta.utime) == 1)"/>
+    <event value="COMPUTE" event_id="2"
+           description="Source and destination of that SYN"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+#include <sys/time.h>
+
+#define EM56_CONNS    8192   /* handshakes followed at once (power of two) */
+#define EM56_DSTS     1024   /* destinations followed at once (power of two) */
+#define EM56_PROBE    8      /* slots tried for one key */
+#define EM56_BUCKETS  32     /* time buckets per destination; one bucket lasts the grace time */
+#define EM56_ALERT_US 1000000ULL /* at most one alert per destination per second */
+
+typedef struct {
+	uint32_t src, dst, srv_seq;
+	uint16_t sport, dport;
+	uint8_t  state;          /* 0 free, 1 SYN seen, 2 SYN/ACK seen */
+	uint64_t bucket;         /* time bucket of the SYN */
+} em56_conn_t;
+
+typedef struct {
+	uint32_t ip;
+	uint16_t port;
+	uint8_t  used;
+	uint64_t base;           /* newest time bucket */
+	uint64_t last_alert;     /* microseconds, 0 = never */
+	uint16_t open[EM56_BUCKETS]; /* uncompleted attempts per time bucket */
+} em56_dst_t;
+
+static em56_conn_t em56_conns[EM56_CONNS];
+static em56_dst_t  em56_dsts[EM56_DSTS];
+static unsigned long em56_limit    = 50;
+static uint64_t      em56_grace_us = 250000ULL;
+
+void on_load(){
+	const char *str = getenv("MMT_SEC_SYN_FLOOD_LIMIT");
+	unsigned long v;
+	if( str != NULL ){
+		v = strtoul( str, NULL, 0 );
+		if( v >= 1 && v <= 60000 ) em56_limit = v;
+	}
+	str = getenv("MMT_SEC_SYN_FLOOD_GRACE_MS");
+	if( str != NULL ){
+		v = strtoul( str, NULL, 0 );
+		if( v >= 1 && v <= 60000 ) em56_grace_us = (uint64_t) v * 1000ULL;
+	}
+	mmt_info("Rule 56: MMT_SEC_SYN_FLOOD_LIMIT=%lu MMT_SEC_SYN_FLOOD_GRACE_MS=%lu",
+		em56_limit, (unsigned long)( em56_grace_us / 1000ULL ));
+}
+
+static inline uint32_t em56_hash( uint32_t a, uint32_t b, uint32_t c ){
+	uint32_t h = a * 2654435761U;
+	h ^= ( b + 0x9e3779b9U + ( h << 6 ) + ( h >> 2 ));
+	h ^= ( c + 0x9e3779b9U + ( h << 6 ) + ( h >> 2 ));
+	h ^= h >> 15;
+	return h;
+}
+
+/* Destination record, time buckets rolled forward to "now". NULL when create is 0 and it is unknown. */
+static inline em56_dst_t *em56_dst( uint32_t ip, uint16_t port, uint64_t now, int create ){
+	uint32_t h = em56_hash( ip, port, 0x56 );
+	em56_dst_t *d = NULL, *victim = NULL;
+	uint64_t b;
+	int i;
+	for( i = 0; i < EM56_PROBE; i++ ){
+		em56_dst_t *e = &em56_dsts[ ( h + (uint32_t) i ) & ( EM56_DSTS - 1 ) ];
+		if( e->used && e->ip == ip && e->port == port ){ d = e; break; }
+		if( victim == NULL || !e->used || ( victim->used && e->base < victim->base ))
+			victim = e;
+	}
+	if( d == NULL ){
+		if( !create ) return NULL;
+		d = victim;
+		memset( d, 0, sizeof( *d ));
+		d->ip = ip; d->port = port; d->used = 1; d->base = now;
+		return d;
+	}
+	if( now > d->base ){
+		if( now - d->base >= EM56_BUCKETS )
+			memset( d->open, 0, sizeof( d->open ));
+		else
+			for( b = d->base + 1; b <= now; b++ )
+				d->open[ b % EM56_BUCKETS ] = 0;
+		d->base = now;
+	}
+	return d;
+}
+
+static inline void em56_forget( em56_conn_t *c, uint64_t now ){
+	em56_dst_t *d = em56_dst( c->dst, c->dport, now, 0 );
+	if( d != NULL && c->bucket <= d->base && d->base - c->bucket < EM56_BUCKETS
+			&& d->open[ c->bucket % EM56_BUCKETS ] > 0 )
+		d->open[ c->bucket % EM56_BUCKETS ] --;
+	c->state = 0;
+}
+
+static inline em56_conn_t *em56_find( uint32_t src, uint32_t dst, uint16_t sport, uint16_t dport, uint64_t now ){
+	uint32_t h = em56_hash( src ^ ( dst << 1 ), dst, ((uint32_t) sport << 16 ) | dport );
+	int i;
+	for( i = 0; i < EM56_PROBE; i++ ){
+		em56_conn_t *c = &em56_conns[ ( h + (uint32_t) i ) & ( EM56_CONNS - 1 ) ];
+		if( c->state != 0 && c->src == src && c->dst == dst && c->sport == sport && c->dport == dport ){
+			if( now >= c->bucket && now - c->bucket >= EM56_BUCKETS ){ c->state = 0; return NULL; }
+			return c;
+		}
+	}
+	return NULL;
+}
+
+/* Called once for every IPv4 TCP packet. Returns 1 on the SYN that must raise an alert. */
+static inline int em_syn_flood( const void *ip_src, const void *ip_dst, double src_port, double dst_port,
+		double tcp_flags, double seq_nb, double ack_nb, const void *utime ){
+	const struct timeval *tv = (const struct timeval *) utime;
+	uint32_t src, dst, h, total;
+	uint16_t sport = (uint16_t) src_port, dport = (uint16_t) dst_port;
+	unsigned int flags = (unsigned int) tcp_flags;
+	uint64_t now_us, now;
+	em56_conn_t *c, *slot;
+	em56_dst_t *d;
+	int i;
+
+	if( ip_src == NULL || ip_dst == NULL || tv == NULL )
+		return 0;
+	memcpy( &src, ip_src, 4 );
+	memcpy( &dst, ip_dst, 4 );
+	now_us = (uint64_t) tv->tv_sec * 1000000ULL + (uint64_t) tv->tv_usec;
+	now    = now_us / em56_grace_us;
+
+	if( flags & 0x04 ){ /* RST */
+		/* from the server, before any SYN/ACK: the port is closed, nothing is held half-open */
+		c = em56_find( dst, src, dport, sport, now );
+		if( c != NULL && c->state == 1 )
+			em56_forget( c, now );
+		return 0;
+	}
+	if(( flags & 0x12 ) == 0x12 ){ /* SYN/ACK from the server: remember its sequence number */
+		c = em56_find( dst, src, dport, sport, now );
+		if( c != NULL ){
+			c->state   = 2;
+			c->srv_seq = (uint32_t) seq_nb;
+		}
+		return 0;
+	}
+	if( flags & 0x10 ){ /* ACK from the client: does it complete a handshake? */
+		c = em56_find( src, dst, sport, dport, now );
+		if( c != NULL && ( c->state == 1 || (uint32_t) ack_nb == c->srv_seq + 1U ))
+			em56_forget( c, now );
+		return 0;
+	}
+	if(( flags & 0x02 ) == 0 )
+		return 0;
+
+	/* a SYN: a new attempt, unless it is a retransmission */
+	if( em56_find( src, dst, sport, dport, now ) != NULL )
+		return 0;
+	d = em56_dst( dst, dport, now, 1 );
+	h = em56_hash( src ^ ( dst << 1 ), dst, ((uint32_t) sport << 16 ) | dport );
+	slot = NULL;
+	for( i = 0; i < EM56_PROBE; i++ ){
+		c = &em56_conns[ ( h + (uint32_t) i ) & ( EM56_CONNS - 1 ) ];
+		if( c->state == 0 || ( now >= c->bucket && now - c->bucket >= EM56_BUCKETS )){ slot = c; break; }
+		if( slot == NULL || c->bucket < slot->bucket )
+			slot = c;
+	}
+	/* a full table overwrites its oldest attempt: that one stays counted until it ages out */
+	slot->src = src; slot->dst = dst; slot->sport = sport; slot->dport = dport;
+	slot->srv_seq = 0; slot->state = 1; slot->bucket = now;
+	if( d->open[ now % EM56_BUCKETS ] < 0xffff )
+		d->open[ now % EM56_BUCKETS ] ++;
+
+	/* uncompleted attempts older than the grace time: every bucket but the two newest */
+	total = 0;
+	for( i = 2; i < EM56_BUCKETS; i++ )
+		if( now >= (uint64_t) i )
+			total += d->open[ ( now - (uint64_t) i ) % EM56_BUCKETS ];
+	if( total < em56_limit )
+		return 0;
+	if( d->last_alert != 0 && now_us >= d->last_alert && now_us - d->last_alert < EM56_ALERT_US )
+		return 0;
+	d->last_alert = now_us;
+	return 1;
+}
+]]></embedded_functions>
+</beginning>

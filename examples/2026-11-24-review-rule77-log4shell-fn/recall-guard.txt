@@ -1,0 +1,112 @@
+# Command (run in the Linux test container, network disabled; every capture path replaced by <trace>):
+#
+#   recall_guard.sh --original <upstream rule 77> --fixed rules/77.log4shell_attack.xml --id 77 --fix-class logic --report-type false_negative --valgrind \
+#     --attack lookups-10=<trace> \
+#     --attack plain-ldap-ua=<trace> \
+#     --attack urlenc-ldap-uri=<trace> \
+#     --attack plain-rmi-ua=<trace> \
+#     --attack plain-dns-ua=<trace> \
+#     --attack lower-nested-ua=<trace> \
+#     --attack default-nested-ua=<trace> \
+#     --attack lower-upper-nested-ua=<trace> \
+#     --attack env-default-ua=<trace> \
+#     --attack urlenc-default-rmi-uri=<trace> \
+#     --attack plain-ldap-other-header=<trace> \
+#     --attack stock-check-77=<trace> \
+#     --attack old-list-16=<trace> \
+#     --attack uri-no-user-agent=<trace> \
+#     --attack plain-ldaps-referer=<trace> \
+#     --attack date-nested-ua=<trace> \
+#     --attack sys-default-mixed-case=<trace> \
+#     --attack split-two-segments=<trace> \
+#     --attack body-second-segment=<trace> \
+#     --benign benign-http=<trace> \
+#     --benign benign-jndi-words=<trace> \
+#     --benign benign-shell-vars=<trace> \
+#     --benign benign-doc-download=<trace> \
+#     --silent other-nikto-scan=<trace> \
+#     --silent other-trojan-uris=<trace> \
+#     --silent other-long-user-agent=<trace> \
+#     --silent other-eicar-upload=<trace> \
+#     --expect-attack <label>=<count> --reason "<text>"   (one per trace; the NOTE expect lines carry the full texts) \
+#     --known-evasion "a lookup split over two TCP segments is not seen: the engine gives the rule one segment at a time (trace split-two-segments)" \
+#     --known-evasion "a lookup in a later segment of the request, for example a body sent after the headers, is not seen: only the segment with the method is read (trace body-second-segment)"
+# exit code: 2
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 77 built
+PASS compile   fixed rule 77 built with -Werror
+PASS valgrind  27 run(s) clean (fixed rule, one per trace)
+-- rule 77, fix class logic, report type false_negative: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE lookups-10               attack         4     10
+TRACE plain-ldap-ua            attack         0      1
+TRACE urlenc-ldap-uri          attack         0      1
+TRACE plain-rmi-ua             attack         0      1
+TRACE plain-dns-ua             attack         0      1
+TRACE lower-nested-ua          attack         1      1
+TRACE default-nested-ua        attack         1      1
+TRACE lower-upper-nested-ua    attack         1      1
+TRACE env-default-ua           attack         0      1
+TRACE urlenc-default-rmi-uri   attack         1      1
+TRACE plain-ldap-other-header  attack         0      1
+TRACE stock-check-77           attack         1      1
+TRACE old-list-16              attack        14     16
+TRACE uri-no-user-agent        attack         0      1
+TRACE plain-ldaps-referer      attack         0      1
+TRACE date-nested-ua           attack         0      1
+TRACE sys-default-mixed-case   attack         0      1
+TRACE split-two-segments       attack         0      0
+TRACE body-second-segment      attack         0      0
+TRACE benign-http              benign         0      0
+TRACE benign-jndi-words        benign         0      0
+TRACE benign-shell-vars        benign         0      0
+TRACE benign-doc-download      benign         0      0
+TRACE other-nikto-scan         silent         0      0
+TRACE other-trojan-uris        silent         0      0
+TRACE other-long-user-agent    silent         0      0
+TRACE other-eicar-upload       silent         0      0
+NOTE expect    lookups-10: >= 10 alert(s) expected; reason given: ten JNDI lookups, one per request: plain ldap, rmi and dns in the User-Agent, URL-encoded ldap in the URI, lower-nested, default-nested, lower-upper-nested and env-default forms in the User-Agent, URL-encoded default-nested rmi in the URI, plain ldap in another header; the payload scan of the request segment sees all ten
+PASS recall    lookups-10: 4 -> 10 alert(s), expected >= 10
+NOTE expect    plain-ldap-ua: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
+PASS recall    plain-ldap-ua: 0 -> 1 alert(s), expected >= 1
+NOTE expect    urlenc-ldap-uri: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
+PASS recall    urlenc-ldap-uri: 0 -> 1 alert(s), expected >= 1
+NOTE expect    plain-rmi-ua: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
+PASS recall    plain-rmi-ua: 0 -> 1 alert(s), expected >= 1
+NOTE expect    plain-dns-ua: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
+PASS recall    plain-dns-ua: 0 -> 1 alert(s), expected >= 1
+PASS recall    lower-nested-ua: 1 -> 1 alert(s)
+PASS recall    default-nested-ua: 1 -> 1 alert(s)
+PASS recall    lower-upper-nested-ua: 1 -> 1 alert(s)
+NOTE expect    env-default-ua: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
+PASS recall    env-default-ua: 0 -> 1 alert(s), expected >= 1
+PASS recall    urlenc-default-rmi-uri: 1 -> 1 alert(s)
+NOTE expect    plain-ldap-other-header: >= 1 alert(s) expected; reason given: one request of the ten-lookup trace, missed by the original rule; one lookup, one alert
+PASS recall    plain-ldap-other-header: 0 -> 1 alert(s), expected >= 1
+PASS recall    stock-check-77: 1 -> 1 alert(s)
+NOTE expect    old-list-16: >= 16 alert(s) expected; reason given: sixteen requests, one per string of the original list; the two env strings are written in upper case in that list and never matched lower-cased input, so the original gives fewer
+PASS recall    old-list-16: 14 -> 16 alert(s), expected >= 16
+NOTE expect    uri-no-user-agent: >= 1 alert(s) expected; reason given: crafted request with one lookup in a form or place the lab trace does not hold; one lookup, one alert
+PASS recall    uri-no-user-agent: 0 -> 1 alert(s), expected >= 1
+NOTE expect    plain-ldaps-referer: >= 1 alert(s) expected; reason given: crafted request with one lookup in a form or place the lab trace does not hold; one lookup, one alert
+PASS recall    plain-ldaps-referer: 0 -> 1 alert(s), expected >= 1
+NOTE expect    date-nested-ua: >= 1 alert(s) expected; reason given: crafted request with one lookup in a form or place the lab trace does not hold; one lookup, one alert
+PASS recall    date-nested-ua: 0 -> 1 alert(s), expected >= 1
+NOTE expect    sys-default-mixed-case: >= 1 alert(s) expected; reason given: crafted request with one lookup in a form or place the lab trace does not hold; one lookup, one alert
+PASS recall    sys-default-mixed-case: 0 -> 1 alert(s), expected >= 1
+NOTE expect    split-two-segments: >= 1 alert(s) expected; reason given: one lookup is sent, so one alert is the target; the rule reads one segment at a time and is expected to miss it (measured as a known evasion)
+FAIL recall    split-two-segments: 0 -> 0 alert(s), expected >= 1 (EXPECT_NOT_MET)
+NOTE expect    body-second-segment: >= 1 alert(s) expected; reason given: one lookup is sent, so one alert is the target; the rule reads one segment at a time and is expected to miss it (measured as a known evasion)
+FAIL recall    body-second-segment: 0 -> 0 alert(s), expected >= 1 (EXPECT_NOT_MET)
+NOTE benign    benign-http: 0 -> 0 alert(s), silent before and after
+NOTE benign    benign-jndi-words: 0 -> 0 alert(s), silent before and after
+NOTE benign    benign-shell-vars: 0 -> 0 alert(s), silent before and after
+NOTE benign    benign-doc-download: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-nikto-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-trojan-uris: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-long-user-agent: 0 -> 0 alert(s), silent before and after
+NOTE silent    other-eicar-upload: 0 -> 0 alert(s), silent before and after
+FAIL evasion   a lookup split over two TCP segments is not seen: the engine gives the rule one segment at a time (trace split-two-segments) (KNOWN_EVASION)
+FAIL evasion   a lookup in a later segment of the request, for example a body sent after the headers, is not seen: only the segment with the method is read (trace body-second-segment) (KNOWN_EVASION)
+VERDICT PARTIAL (EXPECT_NOT_MET, KNOWN_EVASION)

@@ -36,6 +36,7 @@ const SKILLS = [
   { name: "mmt-rule-generator", version: "1.8.1", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
   { name: "snort-rule-generator", version: "1.1.1", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
   { name: "suricata-rule-generator", version: "1.1.1", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
+  { name: "mmt-rule-review", version: "1.0.0", what: "Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after" },
   { name: "suricata-to-mmt-rule", version: "1.0.1", what: "Suricata rule → mmt-security XML rule" },
   { name: "snort-to-mmt-rule", version: "1.0.1", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
 ];
@@ -49,11 +50,12 @@ const STEPS = [
 
 const FAQ = [
   { q: "Which agents can run the skills?", a: "Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent." },
+  { q: "A deployed rule raises false alerts. Can a skill fix it?", a: "Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE." },
   { q: "Do I need Docker?", a: "Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin." },
   { q: "Where does the test traffic come from?", a: "From the cyberlab skill, which captures attack and benign traces in an isolated Docker lab. mmt-rule-generator can also use pcaps from the repo or public sources; without cyberlab it falls back to a crafted pcap labelled synthetic. The Snort and Suricata generators stop at PARTIAL instead of faking traffic." },
   { q: "What if the engine cannot see the field the rule needs?", a: "mmt-rule-generator writes a feature request for the MMT-DPI maintainers. The Snort and Suricata generators report a GAP, for example when the payload is inside TLS, instead of a rule that cannot fire." },
   { q: "Will it push code or open issues on its own?", a: "No. PR and issue actions need `PR: yes` or `Issue: yes` from you. That gate was added after a test run filed a real GitHub issue in unattended mode." },
-  { q: "What has not been verified yet?", a: "The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested." },
+  { q: "What has not been verified yet?", a: "The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-review has four reviews, all PARTIAL and all on lab traffic, not field traffic, and its eval prompts have had no runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested." },
   { q: "How is it licensed?", a: "Apache-2.0. Third-party rules in the examples keep their own licence: Emerging Threats Open (BSD) and the Snort 3 Community Ruleset (GPL v2)." },
 ];
 
@@ -97,12 +99,12 @@ function Hero() {
             Detection rules proven on attack and benign traces
           </h1>
           <p className="animate-rise mt-6 max-w-xl text-[17px] leading-relaxed text-muted text-pretty [animation-delay:120ms] sm:text-lg">
-            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's five agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
           </p>
           <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:220ms]">
             <Button asChild size="lg">
               <a href="docs.html#install">
-                Get the five skills <ArrowRight />
+                Get the six skills <ArrowRight />
               </a>
             </Button>
             <Button asChild size="lg" variant="outline">
@@ -163,7 +165,7 @@ function Agitate() {
 
 function Solution() {
   return (
-    <Section id="solution" eyebrow="The skills" title="Five agent skills share one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR.">
+    <Section id="solution" eyebrow="The skills" title="Six agent skills. Five write or convert a rule in one workflow: preflight, intake, research, design, feasibility, write, test, integrate, report, PR." intro="The sixth closes the loop: when a deployed rule raises false alerts or misses an attack, mmt-rule-review reproduces the problem, fixes the rule and reports the alert counts before and after.">
       <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map(({ icon: Icon, text }, i) => (
           <div key={text} className={`group rounded-xl border border-line bg-panel p-6 transition-colors hover:border-line-strong ${i === 0 ? "lg:col-span-2" : ""}`}>
@@ -175,7 +177,7 @@ function Solution() {
 
       <div className="mt-6 overflow-hidden rounded-xl border border-line">
         <table className="w-full text-left text-sm">
-          <caption className="sr-only">The five skills</caption>
+          <caption className="sr-only">The six skills</caption>
           <thead className="bg-panel text-subtle">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">Skill</th>
@@ -293,7 +295,7 @@ function FinalCta() {
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">
             <a href="docs.html#install">
-              Get the five skills <ArrowRight />
+              Get the six skills <ArrowRight />
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">

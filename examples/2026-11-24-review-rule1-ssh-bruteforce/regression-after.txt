@@ -1,0 +1,39 @@
+$ regression_snapshot.sh --out <work>/snap-after --replace 1=<fixed>/1.ssh.xml
+
+SNAP 1.ssh_brute                                      3
+SNAP 10.http.port                                     1
+SNAP 11.ip_size                                       0
+SNAP 12.uri_invalid                                   0
+SNAP 13.data_in_SYN                                   1
+SNAP 14.illegal_port                                  1
+SNAP 15.nikto                                         385
+SNAP 16.two_successive_SYN                            0
+SNAP 17.smtp                                          1
+SNAP 18.gre                                           2
+SNAP 19.SQLI                                          35
+SNAP 2.ssh                                            0
+SNAP 20.icmp_redirect_flood                           3
+SNAP 21.ip_frag_off                                   9
+SNAP 22.ip_frag_size                                  17
+SNAP 23.ip_frag_overlapping                           17
+SNAP 24.ip_frag_overlapping                           7
+SNAP 25.ip_frag_overlapping_unordered                 17
+SNAP 26.protocal_scan                                 6
+SNAP 27.udp_scan                                      4
+SNAP 28.xmas_can                                      4
+SNAP 29.http_0.9                                      7
+SNAP 3.SYNwithoutACK                                  0
+SNAP 30.31.nfs_upload                                 1
+SNAP 32.botcc                                         70
+SNAP 33.trojan                                        7
+SNAP 34.35.36.user_agent                              1
+SNAP 37.WannaCry                                      26
+SNAP 4.5.arp_spoof                                    8
+SNAP 6.SYNFUL                                         1
+SNAP 7.invalid_tcp_rst                                0
+SNAP 77.log4shel_ldap_uri_params_ev0_1request         2
+SNAP 8.ip.options                                     10
+SNAP 9.ip_frag_min_size                               17
+SNAP http_1flow_p30                                   0
+SNAP http_mal                                         0
+RESULT SNAPSHOT 36 check(s), 95 rule(s), rule 1 replaced by the fixed file

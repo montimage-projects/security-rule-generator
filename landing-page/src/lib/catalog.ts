@@ -4,8 +4,17 @@ import { CONTACT_EMAIL, mailtoHref, skillsRequestHref } from "@/lib/site";
 export { CONTACT_EMAIL };
 
 export type Engine = "mmt-security" | "suricata" | "snort";
-export type Role = "generated" | "converted" | "source";
-export type Status = "COMPLETE" | "PARTIAL" | "BLOCKED" | "UNKNOWN";
+export type MadeRole = "generated" | "converted" | "source";
+export type Role = MadeRole | "reviewed";
+/** What a generator or converter run can report for a rule it wrote. */
+export type RunStatus = "COMPLETE" | "PARTIAL" | "BLOCKED" | "UNKNOWN";
+/** What a review run can report: it may also leave the rule unchanged. */
+export type ReviewStatus = "COMPLETE" | "PARTIAL" | "WONT_FIX";
+export type Status = RunStatus | ReviewStatus;
+/** Where the rule a review run looked at comes from (feedback.json, rule.origin). */
+export type Origin = "upstream" | "fork" | "generated";
+/** The complaint a review run answers (feedback.json, report.type). */
+export type ReportType = "false_positive" | "false_negative";
 
 export type RefType = "advisory" | "cve" | "cert" | "kev" | "research" | "news" | "mitre" | "rule-doc" | "source";
 /** A public reference about the attack a rule detects (data/attack-references.json), or a Source from the run report. */
@@ -14,11 +23,10 @@ export interface Reference { title: string; publisher: string | null; type: RefT
 /** Known limits grouped by type (scripts/build-catalog.mjs, groupLimits). `lead` is the item's own short term. */
 export interface LimitGroup { label: string; items: { lead?: string; text: string; notTested?: boolean }[] }
 
-export interface Rule {
+interface RuleBase {
   slug: string;
   file: string;
   engine: Engine;
-  role: Role;
   ruleId: string;
   title: string;
   kind: string;
@@ -28,7 +36,6 @@ export interface Rule {
   plugin: { name: string } | null;
   skill: string | null;
   run: { folder: string; sub: string | null; date: string };
-  status: Status;
   report: { summary: string; limitGroups: LimitGroup[] } | null;
   references: Reference[];
   referencesNote: string;
@@ -42,10 +49,49 @@ export interface Rule {
   twin?: string | null;
 }
 
+/** A rule a generator or converter run wrote: it has no review origin and cannot be WONT_FIX. */
+export interface MadeRule extends RuleBase {
+  role: MadeRole;
+  status: RunStatus;
+  /** Only a reviewed rule carries an origin. */
+  origin?: never;
+  /** Only a reviewed rule carries the complaint it answers. */
+  reportType?: never;
+}
+
+/** A rule an mmt-rule-review run audited: origin, report type and a review status are all required. */
+export interface ReviewedRule extends RuleBase {
+  role: "reviewed";
+  status: ReviewStatus;
+  origin: Origin;
+  reportType: ReportType;
+}
+
+export type Rule = MadeRule | ReviewedRule;
+
 export const RULES = (data.rules as Rule[]).slice().sort((a, b) => b.run.date.localeCompare(a.run.date) || a.slug.localeCompare(b.slug));
 
 export const ENGINE_LABEL: Record<Engine, string> = { "mmt-security": "mmt-security", suricata: "Suricata 7", snort: "Snort 3" };
-export const ROLE_LABEL: Record<Role, string> = { generated: "Generated", converted: "Converted to mmt-security", source: "Source rule (third-party)" };
+export const ROLE_LABEL: Record<Role, string> = { generated: "Generated", converted: "Converted to mmt-security", source: "Source rule (third-party)", reviewed: "Reviewed existing rule" };
+/** Short role names, for the cards and the Origin filter. */
+export const ROLE_SHORT: Record<Role, string> = { generated: "Generated", converted: "Converted", source: "Third-party source", reviewed: "Reviewed" };
+const ORIGIN_LABEL: Record<Origin, string> = { upstream: "Montimage's upstream mmt-security rule", fork: "the mmt-security fork's rule", generated: "this catalog's generated rule" };
+const ORIGIN_SHORT: Record<Origin, string> = { upstream: "an upstream rule", fork: "a fork rule", generated: "a generated rule" };
+/** The role badge of a card: nothing for a generated rule; a reviewed rule says what it is a review of. */
+export function roleBadge(r: Rule): string | null {
+  if (r.role === "generated") return null;
+  if (r.role !== "reviewed") return ROLE_SHORT[r.role];
+  const of = ORIGIN_SHORT[r.origin];
+  return r.status === "WONT_FIX" ? `Review of ${of}, unchanged` : `Reviewed fix of ${of}`;
+}
+/** One sentence that says what a reviewed rule is a review of, and whether the review changed it. */
+export function reviewNote(r: Rule): string | null {
+  if (r.role !== "reviewed") return null;
+  const of = `${ORIGIN_LABEL[r.origin]} ${r.ruleId}`;
+  return r.status === "WONT_FIX"
+    ? `mmt-rule-review reviewed ${of} and left it unchanged: this is the original rule.`
+    : `Fixed version of ${of}, written by mmt-rule-review. It keeps the same ${idLabel(r)} and file name, so it replaces the original.`;
+}
 /**
  * Absolute URL of a file this site serves (rule files and licence notices). Files are served by
  * the site itself, not GitHub, so downloads and agent prompts work while the repo is private.
@@ -160,9 +206,15 @@ export function requestDetailsHref(r?: Rule): string {
 export const STATUS_NOTE: Record<Status, string> = {
   COMPLETE: "COMPLETE: every check of the example run passed.",
   PARTIAL: "PARTIAL: the run delivered this rule, but at least one check could not be proven. See the known limits.",
+  WONT_FIX: "WONT_FIX: the review found no fix it could prove and left the rule unchanged.",
   BLOCKED: "BLOCKED: the run stopped before it could prove this rule.",
   UNKNOWN: "The run did not state a status for this rule.",
 };
+/** The status line of the detail panel. A review's PARTIAL is about the fix, not about a new rule. */
+export const statusNote = (r: Rule) =>
+  r.role === "reviewed" && r.status === "PARTIAL"
+    ? "PARTIAL: the review delivered a fixed rule, but on at least one trace it detects less than the original, still raises a false alert, or was not measured. See the known limits."
+    : STATUS_NOTE[r.status];
 
 /**
  * One step of the Use it guide. `section` splits the guide into prerequisites and the rule's own
@@ -237,20 +289,34 @@ export function usageSteps(r: Rule): UsageStep[] {
         code: 'cd /path/to/mmt-security\nexport MMT_SEC_REPO="$PWD"\n./compile_rule rules/40.TCP_SYN_scan.so rules/40.TCP_SYN_scan.xml && ./rule_info rules/40.TCP_SYN_scan.so',
       },
       skillsStep("mmt-rule-generator"),
-      {
-        section: "rule",
-        title: `Check that ${idLabel(r)} ${r.ruleId} is free in your mmt-security checkout, before you download the rule.`,
-        body: "The catalog's rules use work-clone ids, so this id may already be taken. The commands below use $ID and $RULE, so run them in the same shell.",
-        code: `ID=${r.ruleId}\n"$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh --check $ID`,
-      },
-      { section: "rule", title: "Download the rule into the checkout's rules/ folder.", code: `RULE=rules/${r.file}\ncurl -fsSLo "$RULE" ${siteUrl(r.download)}` },
-      {
-        section: "rule",
-        title: "Only if the id was taken: renumber and rename the rule.",
-        body: "Without arguments next_rule_id.sh prints the next free id (the highest id in rules/*.xml and check/ plus 1). The file name must start with the new id.",
-        code: `NEW=$("$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh)\nsed -i.bak "s/property_id=\\"$ID\\"/property_id=\\"$NEW\\"/" "$RULE" && rm "$RULE.bak"\nmv "$RULE" "rules/$NEW.${rest}"\nID=$NEW; RULE="rules/$NEW.${rest}"`,
-      },
     ];
+    // A reviewed rule keeps the id and file name of the rule it reviews, so it replaces that file
+    // instead of taking a free id, and the check/ suite already covers its id (no add_check.sh step).
+    const reviewed = r.role === "reviewed";
+    if (reviewed) {
+      steps.push({
+        section: "rule",
+        title: `Keep a copy of the rule ${r.ruleId} your checkout has, then download this one over it.`,
+        body: `This file has the same ${idLabel(r)} and file name as the rule it reviews, so it replaces rules/${r.file}. Two rules with one id must not be loaded together. The commands below use $ID and $RULE, so run them in the same shell.`,
+        code: `ID=${r.ruleId}\nRULE=rules/${r.file}\ncp "$RULE" "$RULE.orig"\ncurl -fsSLo "$RULE" ${siteUrl(r.download)}`,
+      });
+    } else {
+      steps.push(
+        {
+          section: "rule",
+          title: `Check that ${idLabel(r)} ${r.ruleId} is free in your mmt-security checkout, before you download the rule.`,
+          body: "The catalog's rules use work-clone ids, so this id may already be taken. The commands below use $ID and $RULE, so run them in the same shell.",
+          code: `ID=${r.ruleId}\n"$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh --check $ID`,
+        },
+        { section: "rule", title: "Download the rule into the checkout's rules/ folder.", code: `RULE=rules/${r.file}\ncurl -fsSLo "$RULE" ${siteUrl(r.download)}` },
+        {
+          section: "rule",
+          title: "Only if the id was taken: renumber and rename the rule.",
+          body: "Without arguments next_rule_id.sh prints the next free id (the highest id in rules/*.xml and check/ plus 1). The file name must start with the new id.",
+          code: `NEW=$("$SKILLS"/mmt-rule-generator/scripts/next_rule_id.sh)\nsed -i.bak "s/property_id=\\"$ID\\"/property_id=\\"$NEW\\"/" "$RULE" && rm "$RULE.bak"\nmv "$RULE" "rules/$NEW.${rest}"\nID=$NEW; RULE="rules/$NEW.${rest}"`,
+        },
+      );
+    }
     if (r.plugin) {
       steps.push({
         section: "rule",
@@ -263,15 +329,22 @@ export function usageSteps(r: Rule): UsageStep[] {
       {
         section: "rule",
         title: "Compile it and replay it on your traffic.",
-        body: `${OWN_PCAPS} test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.`,
+        body: `${OWN_PCAPS}${reviewed ? (r.reportType === "false_positive" ? " Use the traffic that raised the false alerts as the benign pcap." : " Use the attack traffic the original rule missed as the attack pcap.") : ""} test_rule.sh compiles with -Werror, then expects at least 1 alert on each --attack pcap and 0 on each --benign pcap.`,
         code: `"$SKILLS"/mmt-rule-generator/scripts/test_rule.sh --rule "$RULE" --id "$ID" \\\n  --attack /path/to/attack.pcap --benign /path/to/benign.pcap`,
         requestTrace: true,
       },
-      { section: "rule", title: "Register it in the check/ regression suite.", code: `"$SKILLS"/mmt-rule-generator/scripts/add_check.sh --id "$ID" --pcap /path/to/attack.pcap --name "$(basename "$RULE" .xml)"` },
+      reviewed
+        ? {
+            section: "rule",
+            title: "Run the check/ regression suite.",
+            body: `regression.sh lists each failing check with the rule ids whose alerts differ. A check that expects the old alerts of rule ${r.ruleId} fails until its expect file is updated; a failure that names another id is a regression.`,
+            code: `"$SKILLS"/mmt-rule-generator/scripts/regression.sh`,
+          }
+        : { section: "rule", title: "Register it in the check/ regression suite.", code: `"$SKILLS"/mmt-rule-generator/scripts/add_check.sh --id "$ID" --pcap /path/to/attack.pcap --name "$(basename "$RULE" .xml)"` },
       {
         section: "rule",
         title: "Deploy it: compile it to a .so and load it in mmt-probe.",
-        body: "MMT-Security loads compiled rules from /opt/mmt/security/rules. With the security block enabled, restart mmt-probe, or run it on a capture from the mmt-probe folder: `sudo ./probe -t /path/to/your-traffic.pcap`.",
+        body: `MMT-Security loads compiled rules from /opt/mmt/security/rules${reviewed ? "; the new .so replaces the old one there" : ""}. With the security block enabled, restart mmt-probe, or run it on a capture from the mmt-probe folder: \`sudo ./probe -t /path/to/your-traffic.pcap\`.`,
         code: `./compile_rule "\${RULE%.xml}.so" "$RULE"\nsudo cp "\${RULE%.xml}.so" /opt/mmt/security/rules/`,
       },
     );
@@ -361,6 +434,16 @@ export function agentPrompt(r: Rule): string {
   const end = ["", "Report each check as PASS or FAIL with the command you ran. Do not commit, push or open a PR unless I reply `PR: yes`."];
 
   if (r.engine === "mmt-security") {
+    const mmtIntro = "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill — it is shared on request from Montimage, so if it is not installed under a SKILLS folder I give you, stop and tell me. Run MMT only on Linux (a VM or container on macOS).";
+    if (r.role === "reviewed") {
+      const steps = [
+        `This rule is a reviewed version of the rule with property_id ${r.ruleId} that my checkout already has, with the same file name. Copy rules/${r.file} to rules/${r.file}.orig, then download the rule file over rules/${r.file}. Do not renumber it, and do not keep two rules with this id.`,
+        `Lint it: run scripts/test_rule.sh --rule rules/${r.file} --id ${r.ruleId} with no pcap. It must compile with -Werror and rule_info must list the id.`,
+        `Test it: run scripts/test_rule.sh --rule rules/${r.file} --id ${r.ruleId} --attack /path/to/attack.pcap --benign /path/to/benign.pcap, with my paths. It must raise at least 1 alert on the attack pcap and 0 on the benign pcap.`,
+        `Run scripts/regression.sh. A check that expects the old alerts of rule ${r.ruleId} will fail: list those checks, and report any failure that names another rule id as a regression. Do not rewrite an expect file unless I ask.`,
+      ];
+      return [...header, mmtIntro, "", ...steps.map((s, i) => `${i + 1}. ${s}`), ...end].join("\n");
+    }
     const steps = [
       `Before downloading, check that property_id ${r.ruleId} is free with scripts/next_rule_id.sh --check ${r.ruleId}.`,
       `Download the rule file into rules/${r.file}. If the id was taken, renumber it: set property_id to the id next_rule_id.sh prints, rename the file to rules/<new id>.${r.file.replace(/^\d+\./, "")} (add_check.sh finds a rule by its id prefix), and tell me the new id. Below, <id> and <rule file> mean ${r.ruleId} and rules/${r.file}, or the new id and file if you renumbered.`,
@@ -371,7 +454,7 @@ export function agentPrompt(r: Rule): string {
     ];
     return [
       ...header,
-      "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill — it is shared on request from Montimage, so if it is not installed under a SKILLS folder I give you, stop and tell me. Run MMT only on Linux (a VM or container on macOS).",
+      mmtIntro,
       "",
       ...steps.map((s, i) => `${i + 1}. ${s}`),
       ...end,

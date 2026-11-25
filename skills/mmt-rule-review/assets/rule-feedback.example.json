@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 1,
+    "origin": "upstream",
+    "file": "rules/1.ssh.xml"
+  },
+  "report": {
+    "type": "false_positive",
+    "source": "lab_reproduction",
+    "text": "Illustrative lab reproduction, not field data. Rule 1 (SSH brute force) alerts on an automation host that opens several SSH sessions per minute to the same server with key authentication. Every login succeeds, so nothing here is a brute force."
+  },
+  "evidence": {
+    "alert_counts": [
+      {"period": "2026-11-02", "count": 412},
+      {"period": "2026-11-03", "count": 398},
+      {"period": "2026-11-04", "count": 431}
+    ],
+    "top_sources": [
+      {"address": "192.0.2.10", "count": 1187, "role": "automation host (configuration management)"},
+      {"address": "192.0.2.11", "count": 54, "role": "backup server"}
+    ],
+    "top_destinations": [
+      {"address": "198.51.100.20", "count": 1241, "role": "application server"}
+    ],
+    "top_ports": [
+      {"port": 22, "count": 1241}
+    ],
+    "direction": "internal",
+    "initiator": "client",
+    "sample_alerts": [
+      {
+        "type": "sighting",
+        "description": "Several attempts to connect via ssh (brute force attack).",
+        "property_id": 1,
+        "verdict": "detected",
+        "attributes": {
+          "ip.src": "192.0.2.10",
+          "ip.dst": "198.51.100.20",
+          "tcp.dest_port": 22
+        }
+      }
+    ],
+    "pcaps": [
+      {
+        "label": "four-logins",
+        "path": "traces/four-logins.pcap",
+        "kind": "benign",
+        "description": "One client, four successful key-based SSH logins to one server within a minute."
+      },
+      {
+        "label": "password-guessing",
+        "path": "traces/password-guessing.pcap",
+        "kind": "attack",
+        "description": "A password-guessing tool trying a short word list against one SSH server."
+      }
+    ]
+  },
+  "environment": {
+    "engine_version": "1.2.20",
+    "deployment": "Lab network: one automation host, one backup server, one application server on the same segment.",
+    "notes": "Addresses are from the documentation ranges."
+  }
+}
