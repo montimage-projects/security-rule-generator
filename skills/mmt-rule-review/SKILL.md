@@ -102,7 +102,7 @@ Read `references/fix-options.md`. List every candidate fix in `$WORK/candidates.
 
 ### Step 5 — Fix
 
-Write `$WORK/fixed.xml`: same `property_id` and file name as the original (it replaces that file in `rules/`, so it is never renumbered). Keep the change minimal — one complaint, one fix. Compile with `-Werror` before touching traffic.
+Write `$WORK/fixed.xml`: same `property_id` and file name as the original — the work file is published in the bundle as `rules/<id>.<name>.xml`, the original's file name, beside `rules/<id>.<name>.upstream.xml` (it replaces that file, so it is never renumbered). Keep the change minimal — one complaint, one fix. Compile with `-Werror` before touching traffic.
 
 ### Step 6 — Verify: recall guard + regression diff
 
@@ -122,7 +122,7 @@ Two independent measurements decide the status; neither is skipped.
 - Other rules' traffic (another attack, another scan type) is `--silent`, never `--benign` — a silent trace proves this rule stays quiet on what is not its business.
 - A moving threshold needs `--boundary-attack` (and `--moves-threshold` when the class is not `threshold`); a known evasion is declared `--evasion-attack` + `--known-evasion`, not hidden.
 - Always pass `--valgrind` when valgrind exists: the saved output must carry `PASS valgrind <n> run(s) clean`.
-- Save the full output as `recall-guard.txt`; the first line must be `GUARD recall_guard 2`.
+- Save the full output as `recall-guard.txt`: the guard's own first line is `GUARD recall_guard 2`, optionally preceded by a command header.
 
 **Regression diff** — prove the fix touches nothing else:
 

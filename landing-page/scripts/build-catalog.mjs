@@ -477,6 +477,10 @@ function assertReview({ folder, status, published, superseded, rulesDir }) {
   }
   if (!superseded.length) fail(`the status is ${status}, but no rule file is marked superseded. Keep the original beside the fixed rule and name it on its own README.md line with the word "superseded".`);
   for (const f of superseded) {
+    // The fix replaces the original, so it is published under the original's file name:
+    // <id>.<name>.xml beside <id>.<name>.upstream.xml — never a twin like fixed.xml.
+    const want = f.replace(/\.upstream\.xml$/, ".xml");
+    if (want !== f && !published.some((r) => r.file === want)) fail(`the status is ${status}, but the fixed rule is published as ${published.map((r) => r.file).join(", ")}; it must keep the superseded original's file name: ${want}.`);
     const abs = path.join(rulesDir, f);
     const id = parseMmt(read(abs)).ruleId;
     if (!ids.includes(id)) fail(`superseded ${f} (property_id ${id}) has no published fixed rule with that id.`);

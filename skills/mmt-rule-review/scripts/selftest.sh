@@ -584,6 +584,17 @@ run_case review-missing-marker 2 "names .*upstream.xml 'superseded'" '^RESULT IN
 cp -R "$BV/ok-partial" "$BV/bad-origlayout" && rm -rf "$BV/bad-origlayout/rules" && mkdir "$BV/bad-origlayout/rules"
 mkrule "$BV/bad-origlayout/rules/original.xml" 1; mkrule "$BV/bad-origlayout/rules/fixed.xml" 1
 run_case review-origlayout 2 'exactly one superseded original' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-origlayout"
+# the fix keeps the original's file name and property_id: a twin beside the upstream file
+# would load two rules with one id
+cp -R "$BV/ok-partial" "$BV/bad-fixedname" && rm "$BV/bad-fixedname/rules/1.a.xml" && mkrule "$BV/bad-fixedname/rules/fixed.xml" 1
+run_case review-fixedname 2 'keeps the original.s file name 1\.a\.xml' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-fixedname"
+cp -R "$BV/ok-partial" "$BV/bad-fixedname2" && rm "$BV/bad-fixedname2/rules/1.a.xml" && mkrule "$BV/bad-fixedname2/rules/1.a.fixed.xml" 1
+run_case review-fixedname2 2 'keeps the original.s file name 1\.a\.xml' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-fixedname2"
+# a marker line naming both files does not count: 'superseded' must single out the original
+cp -R "$BV/ok-partial" "$BV/bad-bothnames" && printf -- '- `rules/1.a.xml` and `rules/1.a.upstream.xml` — the original, superseded\n' > "$BV/bad-bothnames/README.md"
+run_case review-bothnames 2 "names .*upstream.xml 'superseded'" '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-bothnames"
+cp -R "$BV/ok-partial" "$BV/bad-diffid" && mkrule "$BV/bad-diffid/rules/1.a.xml" 9
+run_case review-diffid 2 'property_id 9 is not the superseded original.s 1' '^RESULT INCONSISTENT' -- "${CB[@]}" "$BV/bad-diffid"
 # WONT_FIX documents why no fix survived: a FAIL diff or an unproven guard is evidence, not dirt
 WF2="$BV/wontfix-faildiff"; mkdir -p "$WF2/rules"
 mkfeedback "$WF2" 9 false_positive WONT_FIX; mkreport "$WF2" 9 WONT_FIX

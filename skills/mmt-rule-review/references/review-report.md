@@ -41,7 +41,8 @@ Sections (see `examples/2026-11-24-review-rule1-ssh-bruteforce/report.md`):
   rules/
     <id>.<name>.xml          the fixed rule (COMPLETED/PARTIAL runs)
     <id>.<name>.upstream.xml the original, marked superseded
-  recall-guard.txt         full recall_guard.sh output, first line "GUARD recall_guard 2",
+  recall-guard.txt         the guard's full output — its own first line is "GUARD
+                           recall_guard 2", optionally preceded by a command header —
                            including "PASS valgrind <n> run(s) clean" when valgrind ran
   regression-before.txt    regression_snapshot.sh output, original in place
   regression-after.txt     same, --replace <id>=fixed.xml

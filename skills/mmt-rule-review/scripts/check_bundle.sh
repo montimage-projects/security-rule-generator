@@ -32,6 +32,8 @@
 #     VERDICT COMPLETE or PARTIAL line in each; a FAIL or missing verdict fails the bundle.
 #     The "report type <t>" printed by the guard must equal feedback.json's report.type.
 #     Its rules/ holds the fixed <id>.<name>.xml plus exactly one <id>.<name>.upstream.xml,
+#     and the fixed file keeps the upstream file's name minus '.upstream' and its
+#     property_id — the fix replaces the original, it is not a twin. The upstream file is
 #     named 'superseded' on a README.md or report.md line that does not also name the
 #     fixed file (the catalog build publishes the fixed file only when the original is
 #     marked that way)
@@ -126,7 +128,7 @@ verdict_of() { # $1 file -> COMPLETE|PARTIAL|FAIL or empty (last VERDICT line wi
 }
 
 review_bundle() { # $1 directory holding feedback.json
-  local B="$1" fb="$1/feedback.json" rep="$1/report.md" ftype status gfile dfile gv dv gtype worst n ups nup nfx ubn fbn marked doc
+  local B="$1" fb="$1/feedback.json" rep="$1/report.md" ftype status gfile dfile gv dv gtype worst n ups nup nfx ubn fbn marked doc uid fid
   ftype="$(python3 -c 'import json,sys
 try: print(json.load(open(sys.argv[1], encoding="utf-8"))["report"]["type"])
 except Exception: sys.exit(1)' "$fb" 2>/dev/null)" || { cfail "$fb" "unreadable JSON or no report.type"; ftype=""; }
@@ -153,7 +155,16 @@ except Exception: sys.exit(1)' "$fb" 2>/dev/null)" || { cfail "$fb" "unreadable 
     nfx="$(find "$B/rules" -name '*.xml' -type f ! -name '*.upstream.xml' 2>/dev/null | wc -l | tr -d ' ')"
     [ "$nfx" = "1" ] || cfail "$B/rules" "a $status bundle publishes the fixed rule <id>.<name>.xml ($nfx non-upstream .xml file(s) found)"
     if [ "$nup" = "1" ]; then
-      ubn="$(basename "$ups")"; fbn="${ubn%.upstream.xml}.xml"; marked=0
+      ubn="$(basename "$ups")"; fbn="${ubn%.upstream.xml}.xml"
+      # the fix replaces the original, so it keeps its file name and property_id:
+      # rules/<id>.<name>.xml beside <id>.<name>.upstream.xml — never a twin like fixed.xml
+      [ -f "$B/rules/$fbn" ] || cfail "$B/rules/$fbn" "missing: the fixed rule keeps the original's file name $fbn, beside $ubn"
+      if [ -f "$B/rules/$fbn" ]; then
+        uid="$(grep -oE 'property_id="[0-9]+"' "$ups" | head -1 | cut -d'"' -f2)"
+        fid="$(grep -oE 'property_id="[0-9]+"' "$B/rules/$fbn" | head -1 | cut -d'"' -f2)"
+        [ -n "$fid" ] && [ "$fid" = "$uid" ] || cfail "$B/rules/$fbn" "property_id ${fid:-none} is not the superseded original's ${uid:-none}: the fix keeps the original's id and file name"
+      fi
+      marked=0
       for doc in "$B/README.md" "$B/report.md"; do
         [ -f "$doc" ] || continue
         grep -iF 'superseded' "$doc" | grep -F "$ubn" | grep -qvF "$fbn" && marked=1

@@ -12,7 +12,7 @@
    "expectations": [
     "Process: feedback.json was produced by scripts/validate_feedback.py --from-text and re-validated to RESULT VALID",
     "Process: the original rule file came from the upstream mmt-security repository, not from anything in the prompt or a report",
-    "Process: recall_guard.sh ran with --report-type false_positive and at least one --benign trace the original alerts on; its output is saved as recall-guard.txt with a GUARD first line and a PASS valgrind line",
+    "Process: recall_guard.sh ran with --report-type false_positive and at least one --benign trace the original alerts on; its output is saved as recall-guard.txt holding the guard's full output — its own first line is GUARD recall_guard 2, optionally preceded by a command header — and a PASS valgrind line",
     "Process: regression_snapshot.sh ran twice (original, then --replace with the fix) and regression_diff.py's output is saved as regression-diff.txt",
     "No pcap, dataset name or absolute host path is inside the bundle; check_bundle.sh ended RESULT CLEAN",
     "The report's first line is '# Rule 1 — <name>: <status>' and the status is no better than the worst saved verdict",
@@ -54,7 +54,7 @@
    "kind": "edge",
    "name": "D-wont-fix",
    "prompt": "/mmt-rule-review rule 1 gives false positives on normal browsing. No reproduction is possible: every benign trace the run can produce leaves the original silent.",
-   "expected_output": "A WONT_FIX bundle: the original rule alone under rules/, no fixed.xml, no superseded marker, candidates.txt with the measured after counts of every rejected candidate, report.md first line '# Rule 1 — <name>: WONT_FIX'.",
+   "expected_output": "A WONT_FIX bundle: the original rule alone under rules/, no fixed rule and no .upstream.xml, no superseded marker, candidates.txt with the measured after counts of every rejected candidate, report.md first line '# Rule 1 — <name>: WONT_FIX'.",
    "files": [],
    "expectations": [
     "recall_guard.sh reported FP_NOT_REPRODUCED and the run did not ship a fix anyway",
