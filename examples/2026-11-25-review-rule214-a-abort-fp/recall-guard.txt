@@ -1,0 +1,85 @@
+$ recall_guard.sh --original <fork rule 214> --fixed <work>/fixed.xml --id 214 --fix-class logic --report-type false_positive \
+    --attack lab_inject_idle=<trace> --attack lab_inject_idle_nots=<trace> --attack crafted_inject_idle_nots_pad60=<trace> \
+    --attack lab_inject_idle_dcmscp=<trace> --attack lab_inject_gap_pnd=<trace> \
+    --expect-attack lab_inject_gap_pnd=1 --reason "the original's second alert on this trace is the real SCU's own A-ABORT 30 s later (its DIMSE timeout after the injected abort closed the association), a normal abort; the injection itself alerts once" \
+    --evasion-attack lab_inject_gap_dcmtk=<trace> --evasion-attack lab_inject_gap_pnd_nots=<trace> \
+    --known-evasion "an injection that loses the race against the real sender: the receiver drops it as duplicate data and the session goes on (lab_inject_gap_dcmtk, lab_inject_gap_pnd_nots); the original alerted on these failed attempts" \
+    --known-evasion "the spoofed endpoint never sends again on the connection: the receiver resets instead of closing, the injector also resets the spoofed endpoint, or the probe sees only the direction of the injected A-ABORT (no trace)" \
+    --known-evasion "an injected A-ABORT that does not start its TCP segment (mmt-dpi reads dicom.pdu_type only at the start of a segment), unchanged from the original (no trace)" \
+    --benign lab_release_pnd=<trace> ... --benign lab_nocontext_pnd=<trace> (13 lab captures) \
+    --benign stock_dicom_tracker_edges=<trace> --benign stock_dicom_segmenting_benign=<trace> \
+    --silent stock_<7 other DICOM checks>=<trace> \
+    --valgrind
+exit code: 2
+
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 214 built
+PASS compile   fixed rule 214 built with -Werror
+PASS valgrind  29 run(s) clean (fixed rule, one per trace)
+-- rule 214, fix class logic, report type false_positive: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE lab_inject_idle          attack         1      1
+TRACE lab_inject_idle_nots     attack         1      1
+TRACE crafted_inject_idle_nots_pad60 attack         1      1
+TRACE lab_inject_idle_dcmscp   attack         1      1
+TRACE lab_inject_gap_pnd       attack         2      1
+TRACE lab_inject_gap_dcmtk     evasion        1      0
+TRACE lab_inject_gap_pnd_nots  evasion        1      0
+TRACE lab_release_pnd          benign         0      0
+TRACE lab_cancel_scu_pnd       benign         0      0
+TRACE lab_cancel_scp_pnd       benign         1      0
+TRACE lab_abort_end_dcmtk      benign         1      0
+TRACE lab_timeout_dimse_dcmtk  benign         1      0
+TRACE lab_timeout_dimse_pnd    benign         1      0
+TRACE lab_timeout_scp_idle_pnd benign         1      0
+TRACE lab_timeout_acse_dcmtk   benign         0      0
+TRACE lab_timeout_acse_pnd     benign         1      0
+TRACE lab_reject_dcmtk         benign         0      0
+TRACE lab_reject_pnd           benign         0      0
+TRACE lab_nocontext_dcmtk      benign         0      0
+TRACE lab_nocontext_pnd        benign         1      0
+TRACE stock_dicom_tracker_edges benign         1      0
+TRACE stock_dicom_segmenting_benign benign         0      0
+TRACE stock_dicom_dcmtk_benign_attacks silent         0      0
+TRACE stock_dicom_pynetdicom_benign_attacks silent         0      0
+TRACE stock_dicom_segmenting_attacks silent         0      0
+TRACE stock_dicom_parallel_associations silent         0      0
+TRACE stock_dicom_parallel_sources silent         0      0
+TRACE stock_dicom_rate_windows silent         0      0
+TRACE stock_220.dicom_association_flood silent         0      0
+PASS recall    lab_inject_idle: 1 -> 1 alert(s)
+PASS recall    lab_inject_idle_nots: 1 -> 1 alert(s)
+PASS recall    crafted_inject_idle_nots_pad60: 1 -> 1 alert(s)
+PASS recall    lab_inject_idle_dcmscp: 1 -> 1 alert(s)
+NOTE expect    lab_inject_gap_pnd: >= 1 alert(s) expected; reason given: the original's second alert on this trace is the real SCU's own A-ABORT 30 s later (its DIMSE timeout after the injected abort closed the association), a normal abort; the injection itself alerts once
+PASS recall    lab_inject_gap_pnd: 2 -> 1 alert(s), expected >= 1
+FAIL expect    lab_inject_gap_pnd: the expected count 1 accepts fewer alerts than the original's 2: the fix is weaker than the original on this trace (ALERTS_REDUCED)
+FAIL recall    lab_inject_gap_dcmtk: 1 -> 0 alert(s), detection reduced on an evasion trace (RECALL_LOSS)
+FAIL recall    lab_inject_gap_pnd_nots: 1 -> 0 alert(s), detection reduced on an evasion trace (RECALL_LOSS)
+NOTE benign    lab_release_pnd: 0 -> 0 alert(s), silent before and after
+NOTE benign    lab_cancel_scu_pnd: 0 -> 0 alert(s), silent before and after
+PASS benign    lab_cancel_scp_pnd: 1 -> 0 alert(s)
+PASS benign    lab_abort_end_dcmtk: 1 -> 0 alert(s)
+PASS benign    lab_timeout_dimse_dcmtk: 1 -> 0 alert(s)
+PASS benign    lab_timeout_dimse_pnd: 1 -> 0 alert(s)
+PASS benign    lab_timeout_scp_idle_pnd: 1 -> 0 alert(s)
+NOTE benign    lab_timeout_acse_dcmtk: 0 -> 0 alert(s), silent before and after
+PASS benign    lab_timeout_acse_pnd: 1 -> 0 alert(s)
+NOTE benign    lab_reject_dcmtk: 0 -> 0 alert(s), silent before and after
+NOTE benign    lab_reject_pnd: 0 -> 0 alert(s), silent before and after
+NOTE benign    lab_nocontext_dcmtk: 0 -> 0 alert(s), silent before and after
+PASS benign    lab_nocontext_pnd: 1 -> 0 alert(s)
+PASS benign    stock_dicom_tracker_edges: 1 -> 0 alert(s)
+NOTE benign    stock_dicom_segmenting_benign: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_dicom_dcmtk_benign_attacks: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_dicom_pynetdicom_benign_attacks: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_dicom_segmenting_attacks: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_dicom_parallel_associations: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_dicom_parallel_sources: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_dicom_rate_windows: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock_220.dicom_association_flood: 0 -> 0 alert(s), silent before and after
+FAIL evasion   an injection that loses the race against the real sender: the receiver drops it as duplicate data and the session goes on (lab_inject_gap_dcmtk, lab_inject_gap_pnd_nots); the original alerted on these failed attempts (KNOWN_EVASION)
+FAIL evasion   the spoofed endpoint never sends again on the connection: the receiver resets instead of closing, the injector also resets the spoofed endpoint, or the probe sees only the direction of the injected A-ABORT (no trace) (KNOWN_EVASION)
+FAIL evasion   an injected A-ABORT that does not start its TCP segment (mmt-dpi reads dicom.pdu_type only at the start of a segment), unchanged from the original (no trace) (KNOWN_EVASION)
+VERDICT PARTIAL (ALERTS_REDUCED, RECALL_LOSS, KNOWN_EVASION)

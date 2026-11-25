@@ -1,0 +1,56 @@
+$ recall_guard.sh --original rules/25.ip_frag.upstream.xml --fixed rules/25.ip_frag.xml --id 25 --fix-class logic --report-type false_negative \
+    --attack stock-reverse=<stock check 25.ip_frag_overlap_reverse> --attack crafted-reverse-id0 --attack crafted-labshape-id0 --attack crafted-lower-mf0 \
+    --expect-attack crafted-reverse-id0=1 --expect-attack crafted-labshape-id0=3 --expect-attack crafted-lower-mf0=2 (reasons below) \
+    --benign stock-linux-benign stock-trains-benign lab-benign-id0 crafted-benign-id0-df crafted-idreuse-unfrag \
+    --silent <11 stock checks of other fragment rules, 19.SQLI and 8.ip.options> --valgrind     (traces: traces.md)
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 25 built
+PASS compile   fixed rule 25 built with -Werror
+PASS valgrind  20 run(s) clean (fixed rule, one per trace)
+-- rule 25, fix class logic, report type false_negative: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE stock-reverse            attack         1      1
+TRACE crafted-reverse-id0      attack         0      1
+TRACE crafted-labshape-id0     attack         0      3
+TRACE crafted-lower-mf0        attack         1      2
+TRACE stock-linux-benign       benign         0      0
+TRACE stock-trains-benign      benign         0      0
+TRACE lab-benign-id0           benign         0      0
+TRACE crafted-benign-id0-df    benign         0      0
+TRACE crafted-idreuse-unfrag   benign         1      0
+TRACE stock-21-frag-off        silent         0      0
+TRACE stock-22-frag-size       silent         0      0
+TRACE stock-23-frag-overlapping silent         0      0
+TRACE stock-24-inorder         silent         0      0
+TRACE stock-24-overlapping     silent         0      0
+TRACE stock-25-unordered-old   silent         0      0
+TRACE stock-9-frag-min-size    silent         0      0
+TRACE stock-53-overrun-udp     silent         0      0
+TRACE stock-51-53-ping-of-death silent         0      0
+TRACE stock-19-sqli            silent         0      0
+TRACE stock-8-ip-options       silent         0      0
+PASS recall    stock-reverse: 1 -> 1 alert(s)
+NOTE expect    crafted-reverse-id0: >= 1 alert(s) expected; reason given: the stock reverse overlap with IP ID 0: one overlapping pair, one alert (the reported miss)
+PASS recall    crafted-reverse-id0: 0 -> 1 alert(s), expected >= 1
+NOTE expect    crafted-labshape-id0: >= 3 alert(s) expected; reason given: 3 ID-0 datagrams, each one reverse overlapping pair
+PASS recall    crafted-labshape-id0: 0 -> 3 alert(s), expected >= 3
+NOTE expect    crafted-lower-mf0: >= 2 alert(s) expected; reason given: 2 overlapping pairs whose lower fragment has MF=0: ID 0 (missed before) and ID 13107 (caught before)
+PASS recall    crafted-lower-mf0: 1 -> 2 alert(s), expected >= 2
+NOTE benign    stock-linux-benign: 0 -> 0 alert(s), silent before and after
+NOTE benign    stock-trains-benign: 0 -> 0 alert(s), silent before and after
+NOTE benign    lab-benign-id0: 0 -> 0 alert(s), silent before and after
+NOTE benign    crafted-benign-id0-df: 0 -> 0 alert(s), silent before and after
+PASS benign    crafted-idreuse-unfrag: 1 -> 0 alert(s)
+NOTE silent    stock-21-frag-off: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-22-frag-size: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-23-frag-overlapping: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-24-inorder: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-24-overlapping: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-25-unordered-old: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-9-frag-min-size: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-53-overrun-udp: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-51-53-ping-of-death: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-19-sqli: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-8-ip-options: 0 -> 0 alert(s), silent before and after
+VERDICT COMPLETE

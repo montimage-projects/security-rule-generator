@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 40,
+    "origin": "fork",
+    "commit": "1f4a603",
+    "file": "rules/40.TCP_SYN_scan.xml"
+  },
+  "report": {
+    "type": "false_negative",
+    "source": "lab_reproduction",
+    "text": "rule 40 (TCP SYN scan) misses real nmap SYN scans: fast scans whose probes share a timestamp never chain, and slow scans paced beyond its window are missed."
+  },
+  "evidence": {
+    "direction": "inbound",
+    "initiator": "client"
+  },
+  "environment": {
+    "deployment": "Lab network: one nmap scanner and one target host on an isolated docker segment.",
+    "notes": "Lab reproduction, not field data. No capture was supplied with the request; the run captures its own lab traffic."
+  }
+}

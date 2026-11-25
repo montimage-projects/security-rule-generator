@@ -1,0 +1,22 @@
+Sessions of the reproduction traces (rule 229, false positive on large C-STOREs)
+
+lab-cstore-dcmtk-noise (lab capture, DCMTK 3.6.7 storescu -> pynetdicom 2.1.1 SCP)
+  connection 1: A-ASSOCIATE-RQ/AC, C-ECHO, A-RELEASE
+  connection 2: A-ASSOCIATE-RQ/AC, 4 x C-STORE-RQ (8 MiB noise pixel data each) + C-STORE-RSP, A-RELEASE
+  26802 payload segments; each P-DATA-TF = one 12-byte segment (PDU + PDV header), then 1448-byte body segments
+  181 segment starts read by mmt-dpi as a P-DATA-TF header:
+     70 real headers (pdu_len == pdv_len + 4)
+    111 pixel data at a body-segment start (pdu_len != pdv_len + 4) = the original's 111 alerts
+
+lab-cstore-pynetdicom-noise (lab capture, pynetdicom 2.1.1 client -> pynetdicom 2.1.1 SCP)
+  connection 1: A-ASSOCIATE-RQ/AC, C-ECHO, A-RELEASE
+  connection 2: A-ASSOCIATE-RQ/AC, 4 x C-STORE-RQ (8 MiB noise pixel data each) + C-STORE-RSP, A-RELEASE
+  25645 payload segments; one write per PDU, coalesced into 1448-byte segments
+  570 segment starts read by mmt-dpi as a P-DATA-TF header:
+    487 real headers (pdu_len == pdv_len + 4)
+     83 pixel data at a segment start (pdu_len != pdv_len + 4) = the original's 83 alerts
+
+Fixed rule on both: 0 alerts. The 70 / 487 real headers sit at tracked PDU boundaries and are consistent.
+The 111 / 83 data segments are not at a boundary.
+
+Report data (not replayed): fork PR #15 review, 370 alerts on the medium and 4440 on the big benign capture.

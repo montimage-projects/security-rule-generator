@@ -1,0 +1,2 @@
+# check name   class   (justification in research.md, "Stock checks")
+47.idle_scan attack

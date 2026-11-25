@@ -1,0 +1,50 @@
+# recall_guard.sh --original original.xml --fixed fixed.xml --id 229 --fix-class state --report-type false_positive --attack x3 --evasion-attack x2 --benign x7 --silent x7 --known-evasion x3 --valgrind (labels as in traces.md; run in the mmt-rule-review engine container, test bed fork @1f4a603, MMT-DPI 1.10.2)
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 229 built
+PASS compile   fixed rule 229 built with -Werror
+PASS valgrind  19 run(s) clean (fixed rule, one per trace)
+-- rule 229, fix class state, report type false_positive: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE pdv-tamper-dcmtk         attack         3      3
+TRACE pdv-tamper-after-data    attack         1      1
+TRACE pdv-tamper-scp-direction attack         1      1
+TRACE pdv-tamper-short-assoc-segment evasion        1      0
+TRACE pdv-tamper-after-lost-header evasion        1      0
+TRACE lab-cstore-dcmtk-noise   benign       111      0
+TRACE lab-cstore-pynetdicom-noise benign        83      0
+TRACE cstore-dcmtk-pdata-like-data benign        81      0
+TRACE cstore-pynetdicom-pdata-like-data benign        41      0
+TRACE multi-pdv-pdata          benign         2      2
+TRACE dicom_segmenting_benign  benign         0      0
+TRACE dicom_tracker_edges      benign         0      0
+TRACE dicom_segmenting_attacks silent         0      0
+TRACE dicom_dcmtk_benign_attacks silent         0      0
+TRACE dicom_pynetdicom_benign_attacks silent         0      0
+TRACE dicom_parallel_associations silent         0      0
+TRACE dicom_parallel_sources   silent         0      0
+TRACE dicom_rate_windows       silent         0      0
+TRACE 220.dicom_association_flood silent         0      0
+PASS recall    pdv-tamper-dcmtk: 3 -> 3 alert(s)
+PASS recall    pdv-tamper-after-data: 1 -> 1 alert(s)
+PASS recall    pdv-tamper-scp-direction: 1 -> 1 alert(s)
+FAIL recall    pdv-tamper-short-assoc-segment: 1 -> 0 alert(s), detection reduced on an evasion trace (RECALL_LOSS)
+FAIL recall    pdv-tamper-after-lost-header: 1 -> 0 alert(s), detection reduced on an evasion trace (RECALL_LOSS)
+PASS benign    lab-cstore-dcmtk-noise: 111 -> 0 alert(s)
+PASS benign    lab-cstore-pynetdicom-noise: 83 -> 0 alert(s)
+PASS benign    cstore-dcmtk-pdata-like-data: 81 -> 0 alert(s)
+PASS benign    cstore-pynetdicom-pdata-like-data: 41 -> 0 alert(s)
+FAIL benign    multi-pdv-pdata: 2 -> 2 alert(s), the rule still alerts on this trace (FP_REMAINS)
+NOTE benign    dicom_segmenting_benign: 0 -> 0 alert(s), silent before and after
+NOTE benign    dicom_tracker_edges: 0 -> 0 alert(s), silent before and after
+NOTE silent    dicom_segmenting_attacks: 0 -> 0 alert(s), silent before and after
+NOTE silent    dicom_dcmtk_benign_attacks: 0 -> 0 alert(s), silent before and after
+NOTE silent    dicom_pynetdicom_benign_attacks: 0 -> 0 alert(s), silent before and after
+NOTE silent    dicom_parallel_associations: 0 -> 0 alert(s), silent before and after
+NOTE silent    dicom_parallel_sources: 0 -> 0 alert(s), silent before and after
+NOTE silent    dicom_rate_windows: 0 -> 0 alert(s), silent before and after
+NOTE silent    220.dicom_association_flood: 0 -> 0 alert(s), silent before and after
+FAIL evasion   fork issue #29: an A-ASSOCIATE-RQ or -AC whose first segment is shorter than 99 bytes is never followed by the tracker, so the direction is blind for the whole connection (pdv-tamper-short-assoc-segment: 1 -> 0) (KNOWN_EVASION)
+FAIL evasion   a segment holding a PDU header that is lost, reordered or not given to the rule blinds the direction until an A-ASSOCIATE in a segment of its own (pdv-tamper-after-lost-header: 1 -> 0) (KNOWN_EVASION)
+FAIL evasion   a tampered P-DATA-TF whose header is split across segments or starts inside a segment (several PDUs coalesced) is not seen: mmt-dpi reads dicom.* only at offset 0 of a segment; the original is blind to it too (no trace) (KNOWN_EVASION)
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)

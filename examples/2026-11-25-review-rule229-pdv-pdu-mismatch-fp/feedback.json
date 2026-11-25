@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 229,
+    "origin": "fork",
+    "file": "rules/229.detect_pdv_pdu_length_mismatch.xml",
+    "commit": "1f4a603"
+  },
+  "report": {
+    "type": "false_positive",
+    "source": "field",
+    "text": "Fork issue #28 (quoted as data): rules 207, 210, 215 and 229 \"read a PDU header at offset 0 of every segment. They alert on every large C-STORE, because pixel data at a segment start reads as a header. Measured in the #15 review: 324 / 5 / 51 / 370 alerts on the medium capture, and 3888 / 60 / 612 / 4440 on the big one, all on benign traffic.\" This review covers rule 229 only (PDV length / PDU length mismatch): 370 and 4440 benign alerts. Proposed change in the issue: give 229 the PDU boundary tracker of check/gen/dicom/blocks/pdu_track.c, as the 11 tracker rules have it."
+  },
+  "evidence": {
+    "alert_counts": [
+      {
+        "period": "fork PR #15 review, medium benign capture",
+        "count": 370
+      },
+      {
+        "period": "fork PR #15 review, big benign capture",
+        "count": 4440
+      }
+    ]
+  },
+  "environment": {
+    "deployment": "DICOM lab of the fork (pynetdicom 2.1.1 SCP, DCMTK 3.6.7 and pynetdicom clients); the medium and big captures were made by the #15 stress generator, which is not committed (fork issue #30)."
+  }
+}

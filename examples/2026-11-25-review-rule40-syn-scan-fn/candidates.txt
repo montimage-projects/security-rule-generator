@@ -1,0 +1,116 @@
+# Candidate fixes for rule 40, each replayed by recall_guard.sh over the same traces and labels as recall-guard.txt
+# (fix class threshold, report type false_negative). Candidate runs carry no --valgrind and one generic --known-evasion line,
+# so each verdict carries KNOWN_EVASION; read the TRACE lines. Chosen: C. Windows below are delay_max on all three steps.
+#
+# A  delay_max 10 -> 100 ms     threshold  catches max-rate 50, not -T2               rejected: -T2 still missed
+# B  delay_max 10 -> 500 ms     threshold  catches max-rate 50, not -T2               rejected: -T2 still missed (outer step spans two gaps)
+# C  delay_max 10 -> 1000 ms    threshold  catches max-rate 50 and -T2; benign unchanged (burst 6 -> 6)  CHOSEN
+# D  delay_min 0+ -> 0          logic      catches only the edited shared-timestamp trace  rejected: misses both lab reproductions; only rung-4 evidence
+# E  C + delay_min 0            threshold  C plus the edited trace (0 -> 97)           not applied: the shared-timestamp half is not reproduced on a capture (questions.md #2)
+# F  delay_max 10 -> 2500 ms    threshold  catches both; paced service check 0 -> 6    rejected: new false positive
+# Window ladder on syn-t2 alone (replay of the rule, 97 = every run of 4 probes): 410/500/600/800 ms -> 0, 900/1000/1200/1300 ms -> 97.
+# Moving only the outer delay_max or only the two inner ones to 1300 ms catches neither syn-t2 nor syn-rate50 (0 and 0).
+# Engine cost (live instances per SYN grow with the window) was not measured: the stock and lab traces are too small to time.
+
+=== candidate A.window100ms (recall_guard.sh, same traces and labels as recall-guard.txt, no --valgrind; evasion line generic)
+PASS compile   fixed rule 40 built with -Werror
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0     97
+TRACE syn-t2                   boundary       0      0
+TRACE syn-t4-coarse1ms         evasion        0      0
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      0
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+VERDICT PARTIAL (EXPECT_NOT_MET, FP_REMAINS, KNOWN_EVASION)
+=== candidate B.window500ms (recall_guard.sh, same traces and labels as recall-guard.txt, no --valgrind; evasion line generic)
+PASS compile   fixed rule 40 built with -Werror
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0     97
+TRACE syn-t2                   boundary       0      0
+TRACE syn-t4-coarse1ms         evasion        0      0
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      0
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+VERDICT PARTIAL (EXPECT_NOT_MET, FP_REMAINS, KNOWN_EVASION)
+=== candidate C.window1000ms (recall_guard.sh, same traces and labels as recall-guard.txt, no --valgrind; evasion line generic)
+PASS compile   fixed rule 40 built with -Werror
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0     97
+TRACE syn-t2                   boundary       0     97
+TRACE syn-t4-coarse1ms         evasion        0      0
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      0
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)
+=== candidate D.delaymin0 (recall_guard.sh, same traces and labels as recall-guard.txt, no --valgrind; evasion line generic)
+PASS compile   fixed rule 40 built with -Werror
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0      0
+TRACE syn-t2                   boundary       0      0
+TRACE syn-t4-coarse1ms         evasion        0     97
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      0
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+VERDICT PARTIAL (EXPECT_NOT_MET, FP_REMAINS, THRESHOLD_UNBOUNDED, KNOWN_EVASION)
+=== candidate E.window1000ms+delaymin0 (recall_guard.sh, same traces and labels as recall-guard.txt, no --valgrind; evasion line generic)
+PASS compile   fixed rule 40 built with -Werror
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0     97
+TRACE syn-t2                   boundary       0     97
+TRACE syn-t4-coarse1ms         evasion        0     97
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      0
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)
+=== candidate F.window2500ms (recall_guard.sh, same traces and labels as recall-guard.txt, no --valgrind; evasion line generic)
+PASS compile   fixed rule 40 built with -Werror
+TRACE syn-t3                   attack        97     97
+TRACE syn-t4                   attack        97     97
+TRACE syn-t5                   attack        97     97
+TRACE idle-scan-stock          attack         5      5
+TRACE syn-rate50               boundary       0     97
+TRACE syn-t2                   boundary       0     97
+TRACE syn-t4-coarse1ms         evasion        0      0
+TRACE browser-parallel         benign         0      0
+TRACE service-check            benign         0      6
+TRACE service-check-burst      benign         6      6
+TRACE ack-scan                 silent         0      0
+TRACE fin-scan                 silent         0      0
+TRACE xmas-scan                silent         0      0
+TRACE null-scan                silent         0      0
+VERDICT PARTIAL (NEW_FALSE_POSITIVE, FP_REMAINS, KNOWN_EVASION)

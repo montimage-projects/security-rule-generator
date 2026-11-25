@@ -1,0 +1,89 @@
+# Rule 25 — Overlapping unordered IP fragmentation (ip_frag): PARTIAL
+
+Rule 25 is meant to catch overlapping IPv4 fragments that arrive in reverse order: a fragment, then a fragment of the same datagram with a lower offset whose data runs into it. That is an evasion, because receivers and inspection devices can keep different copies of the overlapping bytes. The rule as deployed starts only on fragments whose IP identification is above 0. The same attack sent with ID 0 is never seen. The fixed rule drops that guard and puts the check it stood in for in its place: the second packet must itself be a fragment. It catches the ID-0 attack (crafted-reverse-id0: 0 -> 1 alert, crafted-labshape-id0: 0 -> 3) and stays silent on 5 benign traces, including one built to trip a rule with the guard simply deleted. Both verdicts are COMPLETE. The status is PARTIAL because every attack trace is synthetic. The lab's Docker bridge dropped the overlapping datagrams, so no capture of the attack exists.
+
+## What was reported
+
+"rule 25 (overlapping IP fragments, reverse/lower offset) misses the attack when the fragments carry IP ID 0." (`feedback.json`, type false_negative, source lab_reproduction)
+
+This is a lab reproduction, not field data. No capture came with it. Evidence ladder (`traces.md`):
+
+- rung 1: the sentence;
+- rung 2: nothing shipped;
+- rung 3: a cyberlab lab that produced the benign capture. The attack capture failed: 0 frames, because the bridge's netfilter defragmentation drops overlapping datagrams whatever their ID;
+- rung 4: the stock checks.
+
+The miss is reproduced on scapy-crafted traces: the stock reverse-overlap check with its ID set to 0 gives 0 alerts with the original rule.
+
+## Root cause
+
+Class: logic. Event 1 requires `ip.identification > 0`. The guard has been there since the first version of the rule (b97e8ff, 2017, no reason given), and c090083 kept it. Event 1's `ip.frag_offset > 0` already makes it a fragment, so the guard adds nothing there. What it really did was keep unfragmented packets out of event 2. Event 2 matches any packet with the same ID and addresses, a lower offset and enough length, and an unfragmented packet has offset 0. Linux sends ID 0 on DF packets that have no per-socket counter (the victim's SYN-ACKs in `lab-benign-id0`). Measured: with the guard deleted and nothing else changed, `crafted-benign-id0-df` gives 3 alerts, and each one's event_2 is a 228-byte unfragmented DF packet with ID 0 (`candidates.txt`). Details in `research.md`.
+
+## Fix options
+
+| Option | crafted-reverse-id0 | crafted-labshape-id0 | crafted-lower-mf0 | crafted-benign-id0-df | crafted-idreuse-unfrag | Trade-off | Decision |
+|---|---|---|---|---|---|---|---|
+| original | 0 | 0 | 1 | 0 | 1 | misses every ID-0 attack | superseded |
+| C1 delete the guard | 1 | 3 | 2 | **3** | 2 | an unfragmented ID-0 packet is taken for a fragment | rejected: new false positives |
+| C2 delete the guard, event 2 must be a fragment (MF=1 or offset > 0) | 1 | 3 | 2 | 0 | 0 | also drops the original's alert on a non-overlap with a nonzero ID | **chosen** |
+| C3 C2's test only when the ID is 0 | 1 | 3 | 2 | 0 | 1 | nonzero IDs unchanged; keeps the ID as a proxy | rejected |
+
+All four give 1 on `stock-reverse` and 0 on `stock-linux-benign`, `stock-trains-benign` and `lab-benign-id0`.
+
+## The fix
+
+`rules/25.ip_frag.xml`, same property id 25, same file name, same two events.
+
+It replaces `rules/25.ip_frag.upstream.xml`, the superseded original. Despite the skill's `.upstream.xml` file name, that original comes from the montimage-projects/mmt-security fork at commit 1f4a603 (`feedback.json` origin `fork`), not from Montimage/mmt-security.
+
+- Event 1: `((ip.frag_offset > 0) && (ip.src != ip.dst))`. The guard `ip.identification > 0` is gone.
+- Event 2: adds `((ip.mf_flag == 1) || (ip.frag_offset > 0))` in front of the unchanged identification, offset, length and address tests.
+- The header comment says any identification qualifies, 0 included (RFC 6864), and why the second packet must be a fragment.
+
+## Checks
+
+| Gate | Tool | Result |
+|---|---|---|
+| compile | compile_rule, fixed rule with -Werror | PASS (`recall-guard.txt`) |
+| recall guard | recall_guard.sh, 4 attack, 5 benign, 11 silent traces | VERDICT COMPLETE |
+| regression diff | regression_snapshot.sh x2 + regression_diff.py, 97 stock checks, 94 rules | VERDICT COMPLETE |
+| memory | valgrind on every fixed-rule run | PASS valgrind 20 run(s) clean |
+| leak check | check_bundle.sh with an agent-built deny file | RESULT CLEAN |
+
+## Results per trace
+
+| Label | Kind | Original | Fixed |
+|---|---|---|---|
+| stock-reverse | attack | 1 | 1 |
+| crafted-reverse-id0 | attack | 0 | 1 |
+| crafted-labshape-id0 | attack | 0 | 3 |
+| crafted-lower-mf0 | attack | 1 | 2 |
+| stock-linux-benign | benign | 0 | 0 |
+| stock-trains-benign | benign | 0 | 0 |
+| lab-benign-id0 | benign | 0 | 0 |
+| crafted-benign-id0-df | benign | 0 | 0 |
+| crafted-idreuse-unfrag | benign | 1 | 0 |
+| 11 silent traces (stock checks of rules 8, 9, 19, 21, 22, 23, 24 x2, 25-unordered-old, 51/53, 53) | silent | 0 each | 0 each |
+
+## Regression on the stock checks
+
+VERDICT COMPLETE: no line of any other rule changed. Rule 25 alerts only on `25.ip_frag_overlap_reverse` (classed attack), 1 -> 1. Its alert line changed, because event_2 now lists `["ip.mf_flag",1]`. An upstream PR carries:
+
+```
+EXPECT check/expect/25.ip_frag_overlap_reverse.csv
+```
+
+The triage expected movement on the fragment checks and on 19.SQLI. There is none. No stock check holds an ID-0 fragment. 19.SQLI reuses ID 1 across its two datagrams, but its 8-byte fragments never reach into each other (`research.md`).
+
+## Limits and assumptions
+
+- **Synthetic attack evidence (the reason for PARTIAL).** Every attack trace was made by a generator: the stock check and the scapy-crafted ones. The lab could not deliver the attack, because the Docker bridge's defragmentation drops overlapping datagrams before the victim. The recall guard did not flag this: its codes are about counts, not provenance.
+- **Behaviour change for nonzero IDs.** A fragment followed within 10 ms by an unfragmented packet that reuses its ID no longer alerts (`crafted-idreuse-unfrag`: 1 -> 0). It is not an overlap, since no receiver reassembles a complete datagram with fragments, but the original alerted on it.
+- **Same guard elsewhere.** Rules 21, 22, 23, 24 and 75 start with the same `ip.identification > 0` and would need the same change: drop the guard, and in 21, 23 and 75 add the explicit fragment test to the second event. They were not touched (one complaint, one fix) and not measured.
+- **Engine and DPI versions.** Measured with mmt-security 1.2.22 and MMT-DPI 1.10.2. The test bed's generated `mmt_dpi.h` names MMT-DPI 1.7.10. The attribute probe ran against 1.10.2 (`attribute-probe.txt`).
+- The deny file given to `check_bundle.sh` was built by the agent, not by the operator. The check ran on the bundle's relative path, because the absolute path contains deny terms.
+- `regression-before.txt` ends "rule 25 replaced by the fixed file": that is the snapshot script's fixed wording. The before snapshot was taken with the original rule (`--replace 25=original.xml`).
+
+## Decision
+
+Adopt the fixed rule. Update `check/expect/25.ip_frag_overlap_reverse.csv` for the new `ip.mf_flag` attribute in event_2. Open separate reviews for rules 21-24 and 75. Unattended decisions are in `questions.md`. A capture of the attack from a path that does not defragment (a host-to-host link, or a capture in the sender's namespace) would lift the PARTIAL.

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 25,
+    "origin": "fork",
+    "file": "rules/25.ip_frag.xml",
+    "commit": "1f4a603"
+  },
+  "report": {
+    "type": "false_negative",
+    "source": "lab_reproduction",
+    "text": "rule 25 (overlapping IP fragments, reverse/lower offset) misses the attack when the fragments carry IP ID 0."
+  },
+  "environment": {
+    "engine_version": "1.2.22",
+    "dpi_version": "1.10.2",
+    "notes": "Lab reproduction, not field data. No capture was supplied with the complaint; the review builds its own traces."
+  }
+}

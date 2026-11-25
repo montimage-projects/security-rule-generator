@@ -1,0 +1,33 @@
+<beginning>
+<!-- Detection Rule 214: Detect an A-ABORT PDU (type 7) that its claimed sender did not send
+     (abort injection) -->
+<!-- An A-ABORT is never unexpected by itself. The DICOM UL state table (PS3.8 section 9.2.3)
+     accepts an A-ABORT PDU on an open transport connection in every state (AA-2 or AA-3, then
+     Sta1). Stacks send one to cancel a transfer, on an ACSE, DIMSE or network timeout, and when
+     no presentation context is accepted. The PDU's Source and Reason fields (PS3.8 section 9.3.8)
+     are the same for a forged A-ABORT as for a real one. The earlier version alerted on every
+     A-ABORT at the start of a TCP segment. -->
+<!-- What is unexpected is an A-ABORT that the endpoint it claims to come from never sent. An
+     injector writes the 10-byte PDU at the sender's next TCP sequence number S. The receiver
+     takes it, closes the connection, and acknowledges S + 10. The real sender never sent those
+     bytes, so its stack answers with a segment still at S: a duplicate ACK (RFC 9293: an ACK of
+     unsent data gets an ACK at SND.NXT), its own next data, or a FIN at S. An endpoint that did
+     send the A-ABORT sends its later segments (ACKs, FIN) at S + 10 or beyond. Event 2 is the
+     first kind: a segment of the same direction at the A-ABORT's own sequence number and
+     shorter than it. A retransmission of the A-ABORT has the same length and does not match. -->
+<!-- Limits (evasion): nothing alerts when the spoofed endpoint never sends again on that
+     connection: the receiver resets instead of closing, the injector also resets the spoofed
+     endpoint, or the probe sees only one direction. An injection that loses the race against
+     the real sender (the receiver drops it as duplicate data) does not alert either. Precision:
+     a pure ACK that the sender sent before its own A-ABORT, but that is reordered after it on
+     the path, alerts. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="10" property_id="214" type_property="ATTACK"
+     description="Detect unexpected DICOM A-ABORT PDU: its claimed sender then sends at the A-ABORT's own TCP sequence number (abort injection)">
+    <event value="COMPUTE" event_id="1"
+        description="DICOM A-ABORT PDU (0x07) at the start of a TCP segment"
+        boolean_expression="((ip.src != 0) &amp;&amp; ((dicom.pdu_type == 7) &amp;&amp; (tcp.payload_len &gt;= 10)))"/>
+    <event value="COMPUTE" event_id="2"
+        description="a shorter segment of the same direction at the A-ABORT's own sequence number: the sender's stack never sent the A-ABORT"
+        boolean_expression="(((ip.src == ip.src.1) &amp;&amp; (ip.dst == ip.dst.1)) &amp;&amp; (((tcp.src_port == tcp.src_port.1) &amp;&amp; (tcp.dest_port == tcp.dest_port.1)) &amp;&amp; ((tcp.seq_nb == tcp.seq_nb.1) &amp;&amp; (tcp.payload_len &lt; tcp.payload_len.1))))"/>
+</property>
+</beginning>

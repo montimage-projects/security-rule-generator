@@ -300,6 +300,10 @@ const ATTACK_OF = {
   "2026-11-24-review-rule44-tcp-ack-scan": "tcp-ack-scan",
   "2026-11-24-review-rule56-syn-flood": "tcp-syn-flood",
   "2026-11-24-review-rule77-log4shell-fn": "log4shell",
+  "2026-11-25-review-rule214-a-abort-fp": "dicom-a-abort",
+  "2026-11-25-review-rule229-pdv-pdu-mismatch-fp": "dicom-pdu-length",
+  "2026-11-25-review-rule25-frag-ipid0-fn": "ip-fragment-overlap",
+  "2026-11-25-review-rule40-syn-scan-fn": "tcp-syn-scan",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
