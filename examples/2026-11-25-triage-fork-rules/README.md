@@ -9,7 +9,7 @@ A static pass to pick inputs for `/mmt-rule-review`. Every finding is a **hypoth
 
 ## Full-run results (2026-11-25, all against the fork @1f4a603, origin `fork`)
 
-All four runs end PARTIAL, with the regression diff COMPLETE and check_bundle RESULT CLEAN (agent-built deny file). The bundles are untracked under `examples/`.
+All four runs end PARTIAL, with the regression diff COMPLETE and check_bundle RESULT CLEAN (agent-built deny file). The bundles are committed alongside this triage, under `examples/2026-11-25-review-*/`.
 | Rule | Bundle | Recall guard | Outcome |
 |---|---|---|---|
 | 229 | `2026-11-25-review-rule229-pdv-pdu-mismatch-fp` | PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION) | Gated on the PDU tracker: lab C-STORE FPs 111/83 -> 0. #29's short-first-segment blind spot now applies to 229; the multi-PDV FP remains (2 -> 2). #28's 370/4440 were not replayable (captures uncommitted, #30). |
