@@ -320,6 +320,14 @@ run_case snap-crash-empty 0 '^empty$' -- bash -c 'ls "$1"/*.txt >/dev/null 2>&1 
 run_case snap-noalertfile 1 "on check '1\.scan' but no alert file was written" -- env STUB_MODE=nocsv "${SN[@]}" --out "$T/snap-d"
 run_case snap-replace-unknown 1 'no rules/\*\.xml of the test bed defines rule 9' -- "${SN[@]}" --out "$T/snap-e" --replace "9=$X/snap-other.xml"
 run_case snap-replace-badid 1 'property_id="1" not found in the fixed rule file' -- "${SN[@]}" --out "$T/snap-e" --replace "1=$X/snap-other.xml"
+# the baseline is the audited original: --replace swaps $WORK/original.xml in, not the bed's copy
+mkrule "$X/snap-orig.xml" 1 "stub-alerts 1.scan.pcap 1 3" "stub-alerts 2.keepalive.pcap 1 7"
+run_case snap-before-orig 0 '^RESULT SNAPSHOT 3 check\(s\), 2 rule\(s\), rule 1 replaced by the fixed file$' '^SNAP 2\.keepalive +7$' -- "${SN[@]}" --out "$T/snap-o" --replace "1=$X/snap-orig.xml"
+# --add: a rule the test bed does not define (a generated rule's review) joins the rule set;
+# an id the test bed already defines is refused — that is --replace's job
+mkrule "$X/snap-gen.xml" 230 "stub-alerts 1.scan.pcap 230 2"
+run_case snap-add 0 '^RESULT SNAPSHOT 3 check\(s\), 3 rule\(s\), rule\(s\) 230 added$' '^SNAP 1\.scan +6$' -- "${SN[@]}" --out "$T/snap-g" --add "$X/snap-gen.xml"
+run_case snap-add-known 1 'rule 1 is already defined by 1\.a\.xml' -- "${SN[@]}" --out "$T/snap-h" --add "$X/snap-orig.xml"
 B3="$T/bed3"; new_bed "$B3"; : > "$B3/check/pcap/1.scan.pcap"; mkrule "$B3/rules/5.bad.xml" 5 "stub-nocompile"
 run_case snap-nocompile 1 '5\.bad\.xml does not compile' -- env "MMT_SEC_REPO=$B3" "$S/regression_snapshot.sh" --out "$T/snap-f"
 run_case snap-noout 1 'missing --out' -- "${SN[@]}"
@@ -464,6 +472,20 @@ absent fb-public-address "8\.8\.8\.8|PUBLIC_ADDRESS /evidence"
 # unusual text is data: kept as is, never interpreted
 report "$W/odd.json" "r['report']['text']='<script>alert(1)</script> \"quoted\" \$(id) ; rm -rf — règle n°1 误报'"
 run_case fb-unusual-text 0 '^RESULT VALID ' -- "${V[@]}" "$W/odd.json"
+# the reject side of the schema's size and shape checks: pattern, maxLength, maxItems, report cap
+report "$W/badpath.json" "$(pc 'traces/$(id).pcap')"
+run_case fb-path-pattern 2 '^FAIL SCHEMA /evidence/pcaps/0/path: does not match the pattern' '^RESULT INVALID ' -- "${V[@]}" "$W/badpath.json"
+report "$W/badlabel.json" "r['evidence']={'pcaps':[{'label':'a b','kind':'benign','path':'traces/a.pcap'}]}"
+run_case fb-label-pattern 2 '^FAIL SCHEMA /evidence/pcaps/0/label: does not match the pattern' '^RESULT INVALID ' -- "${V[@]}" "$W/badlabel.json"
+# a trailing newline is not the end of a JSON Schema $-anchored pattern: \Z, not re.search's $
+report "$W/newline.json" "r['evidence']={'pcaps':[{'label':'a\n','kind':'benign','path':'traces/a.pcap\n'}]}"
+run_case fb-newline 2 '^FAIL SCHEMA /evidence/pcaps/0/label: does not match' '^FAIL SCHEMA /evidence/pcaps/0/path: does not match' '^RESULT INVALID ' -- "${V[@]}" "$W/newline.json"
+report "$W/longtext.json" "r['report']['text']='x'*4001"
+run_case fb-longtext 2 '^FAIL SCHEMA /report/text: is longer than 4000 characters' '^RESULT INVALID ' -- "${V[@]}" "$W/longtext.json"
+report "$W/manypcaps.json" "r['evidence']={'pcaps':[{'label':'t%d'%i,'kind':'benign','path':'traces/a.pcap'} for i in range(51)]}"
+run_case fb-manypcaps 2 '^FAIL SCHEMA /evidence/pcaps: has more than 50 items' '^RESULT INVALID ' -- "${V[@]}" "$W/manypcaps.json"
+report "$W/toobig.json" "r['report']['text']='x'*1100000"
+run_case fb-toobig 2 '^FAIL SCHEMA /: the report is larger than 1048576 bytes' '^RESULT INVALID ' -- "${V[@]}" "$W/toobig.json"
 run_case fb-missing-file 1 'cannot read the report' -- "${V[@]}" "$W/nope.json"
 run_case fb-usage 1 'give a REPORT\.json to validate' -- "${V[@]}"
 run_case fb-help 0 'XML_MISMATCH' -- "${V[@]}" --help

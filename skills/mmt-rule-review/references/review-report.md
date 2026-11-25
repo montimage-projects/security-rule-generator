@@ -44,8 +44,9 @@ Sections (see `examples/2026-11-24-review-rule1-ssh-bruteforce/report.md`):
   recall-guard.txt         the guard's full output — its own first line is "GUARD
                            recall_guard 2", optionally preceded by a command header —
                            including "PASS valgrind <n> run(s) clean" when valgrind ran
-  regression-before.txt    regression_snapshot.sh output, original in place
-  regression-after.txt     same, --replace <id>=fixed.xml
+  regression-before.txt    regression_snapshot.sh output, --replace <id>=original.xml
+                           (--add original.xml when the test bed does not define the id)
+  regression-after.txt     same, --replace <id>=fixed.xml (or --add fixed.xml)
   regression-classes.txt   the --classes file given to regression_diff.py
   regression-diff.txt      full regression_diff.py output
   README.md                human-facing bundle readme

@@ -132,8 +132,14 @@ def validate(value, schema, where, errors):
     if isinstance(value, str):
         if "maxLength" in schema and len(value) > schema["maxLength"]:
             errors.append((where, "is longer than %d characters" % schema["maxLength"]))
-        if "pattern" in schema and not re.search(schema["pattern"], value):
-            errors.append((where, "does not match the pattern %s" % schema["pattern"]))
+        if "pattern" in schema:
+            # JSON Schema anchors: a trailing '$' means the end of the string (\Z), not
+            # re.search's before-the-final-newline $ — a value must not pass on a newline.
+            pattern = schema["pattern"]
+            if pattern.endswith("$") and not pattern.endswith("\\$"):
+                pattern = pattern[:-1] + "\\Z"
+            if not re.search(pattern, value):
+                errors.append((where, "does not match the pattern %s" % schema["pattern"]))
     if isinstance(value, list) and "maxItems" in schema and len(value) > schema["maxItems"]:
         errors.append((where, "has more than %d items" % schema["maxItems"]))
     if isinstance(value, dict):

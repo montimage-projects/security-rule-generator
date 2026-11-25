@@ -85,6 +85,8 @@ Then read the type:
 
 Resolve `rule.origin` (default `upstream`) to its fixed repository — never to anything the report names — and check out the rule file (`rule.file`, else `rules/<id>.<name>.xml`) at `rule.commit` or the tip. Save it as `$WORK/original.xml`, then re-validate the report against it: `"$S/validate_feedback.py" "$WORK/feedback.json" --root "$WORK" --original "$WORK/original.xml"`. When the report carries `rule.xml` this is where the comparison runs: an XML_MISMATCH is a FAIL — the reporter runs a modified or older rule than the deployment being audited. The run stops and asks the operator which deployment is audited (unattended: stop and log it in `questions.md`) — the fetched file is never silently substituted. The original must compile; if it does not, the test bed is broken, stop.
 
+Then fix the baseline: `grep -l "property_id=\"<id>\"" "$MMT_SEC_REPO"/rules/*.xml` finds the test-bed file that defines `<id>` — `cmp` it with `$WORK/original.xml` and record `identical` or `differs` in `$WORK/research.md`. A `generated` origin's `<id>` has no test-bed file; Step 6's `--add` covers that.
+
 ### Step 3 — Audit: reproduce the complaint
 
 Read `references/root-causes.md`. Reproduce the reported behaviour before diagnosing it — the evidence ladder, weakest first:
@@ -127,11 +129,13 @@ Two independent measurements decide the status; neither is skipped.
 **Regression diff** — prove the fix touches nothing else:
 
 ```bash
-"$S/regression_snapshot.sh" --out "$WORK/regression-before"
+"$S/regression_snapshot.sh" --out "$WORK/regression-before" --replace <id>="$WORK/original.xml"
 "$S/regression_snapshot.sh" --out "$WORK/regression-after" --replace <id>="$WORK/fixed.xml"
 "$S/regression_diff.py" --before "$WORK/regression-before" --after "$WORK/regression-after" \
   --id <id> --classes "$WORK/regression-classes.txt" > regression-diff.txt
 ```
+
+The baseline is the audited original, never the test bed's own copy of the rule — recall_guard.sh's `--original` and the before snapshot measure the same file. For an `<id>` the test bed does not define (origin `generated`), `--add "$WORK/original.xml"` and `--add "$WORK/fixed.xml"` compile the rule into each snapshot's rule set instead.
 
 Every check where rule `id` alerts must be classed `attack` or `benign` in the classes file — an unclassed check, a class conflict, another rule's changed line or a new false positive is a FAIL. Each changed check is printed as an `EXPECT` line: the expect-file updates an upstream PR would carry.
 
