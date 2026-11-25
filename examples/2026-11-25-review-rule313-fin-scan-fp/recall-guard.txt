@@ -1,0 +1,72 @@
+# recall_guard.sh --original rules/313.tcp_fin_scan.upstream.xml --fixed rules/313.tcp_fin_scan.xml --id 313 --fix-class logic --report-type false_positive \
+#   --attack nmap-fin-scan=<trace> --attack nmap-maimon-scan=<trace> --attack nmap-fin-scan-t2=<trace> --attack nmap-maimon-sport443=<trace> --attack stock-45-maimon=<trace> --attack fin-scan-after-first-hour=<trace> --attack fin-then-maimon=<trace> --attack fin-scan-after-benign-close=<trace> --evasion-attack maimon-sport443-highports=<trace> --evasion-attack maimon-primed=<trace> --benign https-server-close=<trace> --benign https-client-close=<trace> --benign https-server-close-nohs=<trace> --benign https-midstream-close=<trace> --benign https-midstream-client-close=<trace> --benign https-midstream-fin-first=<trace> --benign highport-idle-close=<trace> --benign highport-midstream-fin-first=<trace> --benign own-host-tls-15min=<trace> --benign own-host-alltcp-12min=<trace> --benign stock-44.45.56-http-parallel=<trace> --silent nmap-syn-scan=<trace> --silent nmap-ack-scan=<trace> --silent nmap-null-scan=<trace> --silent nmap-xmas-scan=<trace> --silent stock-28-xmas=<trace> --silent stock-42-null=<trace> --silent stock-44-ack=<trace> \
+#   --expect-attack fin-scan-after-first-hour=1 --reason "<printed below>" --known-evasion "<three, printed below>" --valgrind
+# Run in an Ubuntu 24.04 container with MMT-DPI 1.10.3 and the test bed (mmt-security fork @ 1f4a603) built in it.
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 313 built
+PASS compile   fixed rule 313 built with -Werror
+PASS valgrind  28 run(s) clean (fixed rule, one per trace)
+-- rule 313, fix class logic, report type false_positive: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      1
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      1
+TRACE stock-45-maimon          attack         1      1
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      2
+TRACE fin-scan-after-benign-close attack         1      1
+TRACE maimon-sport443-highports evasion        1      0
+TRACE maimon-primed            evasion        1      0
+TRACE https-server-close       benign         1      0
+TRACE https-client-close       benign         1      0
+TRACE https-server-close-nohs  benign         1      0
+TRACE https-midstream-close    benign         1      0
+TRACE https-midstream-client-close benign         1      0
+TRACE https-midstream-fin-first benign         1      0
+TRACE highport-idle-close      benign         1      0
+TRACE highport-midstream-fin-first benign         1      1
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      0
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+PASS recall    nmap-fin-scan: 1 -> 1 alert(s)
+PASS recall    nmap-maimon-scan: 1 -> 1 alert(s)
+PASS recall    nmap-fin-scan-t2: 1 -> 4 alert(s)
+PASS recall    nmap-maimon-sport443: 1 -> 1 alert(s)
+PASS recall    stock-45-maimon: 1 -> 1 alert(s)
+NOTE expect    fin-scan-after-first-hour: >= 1 alert(s) expected; reason given: The original fires at most once per engine process and only within 3600 s of the first packet it sees (one-shot gate); this FIN scan comes 3700 s after the trace starts, so the original misses it. One alert is what a scan rule must give.
+PASS recall    fin-scan-after-first-hour: 0 -> 1 alert(s), expected >= 1
+PASS recall    fin-then-maimon: 1 -> 2 alert(s)
+PASS recall    fin-scan-after-benign-close: 1 -> 1 alert(s)
+FAIL recall    maimon-sport443-highports: 1 -> 0 alert(s), detection reduced on an evasion trace (RECALL_LOSS)
+FAIL recall    maimon-primed: 1 -> 0 alert(s), detection reduced on an evasion trace (RECALL_LOSS)
+PASS benign    https-server-close: 1 -> 0 alert(s)
+PASS benign    https-client-close: 1 -> 0 alert(s)
+PASS benign    https-server-close-nohs: 1 -> 0 alert(s)
+PASS benign    https-midstream-close: 1 -> 0 alert(s)
+PASS benign    https-midstream-client-close: 1 -> 0 alert(s)
+PASS benign    https-midstream-fin-first: 1 -> 0 alert(s)
+PASS benign    highport-idle-close: 1 -> 0 alert(s)
+FAIL benign    highport-midstream-fin-first: 1 -> 1 alert(s), the rule still alerts on this trace (FP_REMAINS)
+NOTE benign    own-host-tls-15min: 0 -> 0 alert(s), silent before and after
+NOTE benign    own-host-alltcp-12min: 0 -> 0 alert(s), silent before and after
+PASS benign    stock-44.45.56-http-parallel: 1 -> 0 alert(s)
+NOTE silent    nmap-syn-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    nmap-ack-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    nmap-null-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    nmap-xmas-scan: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-28-xmas: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-42-null: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-44-ack: 0 -> 0 alert(s), silent before and after
+FAIL evasion   A Maimon scan sent from a source port below 1024 to target ports at or above 32768 only is not counted (FIN/ACK shaped like a server closing a client connection): maimon-sport443-highports 1 -> 0. (KNOWN_EVASION)
+FAIL evasion   A Maimon scanner that first sends one packet (an ACK, a SYN or data) on each port pair is not counted: the FIN/ACK then belongs to a known connection. maimon-primed 1 -> 0. Bare FIN scans are not affected. (KNOWN_EVASION)
+FAIL evasion   No trace: a scan slower than 12 distinct ports per 10 s per target (nmap -T1, or a scan spread over several sources) is not counted, as in the original. (KNOWN_EVASION)
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)

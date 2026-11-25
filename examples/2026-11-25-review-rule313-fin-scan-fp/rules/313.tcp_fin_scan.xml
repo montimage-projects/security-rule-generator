@@ -1,0 +1,133 @@
+<beginning>
+<!-- Property 313: TII-SSRC-23 nmap FIN/Maimon scan: >= 12 distinct destination ports probed with
+     FIN-family packets (flags FIN or FIN+ACK) by one source against one target within 10 s.
+
+  MODIFIED 2026-11-25 from the generated rule 238 of the 2026-11-19 TII-SSRC-23 example
+  (renumbered 313 when vendored). What changed:
+    1. The count is kept per (source address, target address) pair. The original counted every
+       FIN or FIN/ACK on the link, from any host to any host, in one global counter.
+    2. A FIN/ACK counts only when it is the first packet seen on its connection (address pair and
+       port pair, both directions), and not when it goes from a port below 1024 to a port at or
+       above 32768 (a server closing a client's connection). A bare FIN (tcp.flags == 1) always
+       counts: after the handshake every segment of a real connection carries ACK.
+    3. The one-shot gate is gone. The original fired at most once per engine process, within
+       the first hour after the first packet; the fixed rule fires each time one source reaches
+       12 distinct destination ports of one target within 10 s, at most once per pair and window.
+  Why: a host whose TLS clients keep many connections (or a probe restarted under live streams)
+    sees servers close several of them within seconds; each close is a FIN/ACK to another client
+    port, and the global counter reached 12 on ordinary traffic. The alert then named whichever
+    packet came 12th. The one-shot gate made the number of alerts follow probe restarts and
+    blinded the rule to any scan after its first alert.
+  Limits: IPv4 only. Both tables are fixed-size and direct-mapped (a colliding entry replaces
+    the older one), shared by all engine threads without locks, connection entries never expire.
+    A Maimon scanner that first sends a packet on each port pair, or that sends from a port below
+    1024 to target ports at or above 32768 only, is not counted. A server on a port at or above
+    1024 that closes, at capture start, 12 or more idle client connections within 10 s still
+    alerts.
+-->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="313" type_property="ATTACK"
+    description="TII-SSRC-23 TCP FIN/Maimon scan (12 distinct ports in 10s)">
+    <event value="COMPUTE" event_id="1"
+        description="FIN or FIN/ACK probe from one source that brings its distinct destination ports on one target to 12 within 10 s"
+        boolean_expression="(( #em313_probe( meta.packet_index, meta.utime, ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags ) == 1 ) &amp;&amp; ((( tcp.flags == 1 ) || ( tcp.flags == 17 )) &amp;&amp; ( ip.src != ip.dst )))"/>
+    <event value="COMPUTE" event_id="2"
+        description="the same packet"
+        boolean_expression="( ip.src != ip.dst )"/>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+#include <sys/time.h>
+
+#define EM313_PORTS     12      /* distinct destination ports that make a scan */
+#define EM313_WINDOW    10      /* seconds */
+#define EM313_CONNS     65536   /* connection table slots */
+#define EM313_PAIRS     4096    /* (source, target) pair slots */
+
+/* connections seen so far: address pair + port pair, ordered so both directions share a slot */
+typedef struct {
+	uint32_t ip_lo, ip_hi;
+	uint16_t port_lo, port_hi;
+	uint8_t  used;
+} em313_conn_t;
+
+/* FIN-family probes of one source against one target in the current window */
+typedef struct {
+	uint32_t src, dst;
+	long     start;                    /* window start, seconds */
+	uint16_t ports[ EM313_PORTS ];
+	uint8_t  n;                        /* distinct destination ports in the window */
+	uint8_t  used;
+} em313_pair_t;
+
+static em313_conn_t em313_conns[ EM313_CONNS ];
+static em313_pair_t em313_pairs[ EM313_PAIRS ];
+static uint64_t em313_last_packet  = 0;
+static int      em313_last_verdict = 0;
+
+/* 32-bit finaliser (MurmurHash3 fmix32): every input bit moves every output bit, so addresses of
+ * one subnet and the two directions of one pair do not fall into the same slot */
+static inline uint32_t em313_mix( uint32_t h ){
+	h ^= h >> 16; h *= 0x85ebca6bu;
+	h ^= h >> 13; h *= 0xc2b2ae35u;
+	h ^= h >> 16;
+	return h;
+}
+
+/* Called for every TCP packet (it keeps the connection memory up to date). Returns 1 when this packet brings
+ * the number of distinct destination ports its source probed on its target within 10 s to 12,
+ * 0 otherwise. A FIN/ACK on a connection that already carried a packet, or sent from a port below
+ * 1024 to a port at or above 32768, is not a probe. */
+static inline int em313_probe( double packet_index, const void *time_data, const void *ip_src,
+		const void *ip_dst, double src_port, double dst_port, double tcp_flags ){
+	const struct timeval *t = (const struct timeval *) time_data;
+	uint64_t index = (uint64_t) packet_index;
+	uint16_t sport = (uint16_t) src_port, dport = (uint16_t) dst_port;
+	unsigned int flags = (unsigned int) tcp_flags;
+	uint32_t s, d, a, b, hash;
+	uint16_t pa, pb;
+	em313_conn_t *c;
+	em313_pair_t *p;
+	int seen, i;
+
+	if( t == NULL || ip_src == NULL || ip_dst == NULL )
+		return 0;
+	if( index == em313_last_packet )
+		return em313_last_verdict;
+	em313_last_packet  = index;
+	em313_last_verdict = 0;
+
+	memcpy( &s, ip_src, sizeof( s ) );
+	memcpy( &d, ip_dst, sizeof( d ) );
+
+	/* connection memory */
+	a = s; b = d; pa = sport; pb = dport;
+	if( a > b || ( a == b && pa > pb ) ){
+		a = d; b = s; pa = dport; pb = sport;
+	}
+	hash = em313_mix( em313_mix( em313_mix( a ) ^ b ) ^ ( ( (uint32_t) pa << 16 ) | pb ) );
+	c    = &em313_conns[ hash % EM313_CONNS ];
+	seen = ( c->used && c->ip_lo == a && c->ip_hi == b && c->port_lo == pa && c->port_hi == pb );
+	c->ip_lo = a; c->ip_hi = b; c->port_lo = pa; c->port_hi = pb; c->used = 1;
+
+	if( flags == 17 && ( seen || ( sport < 1024 && dport >= 32768 ) ) )
+		return 0;
+	if( flags != 1 && flags != 17 )
+		return 0;
+
+	/* fan-out of this source on this target */
+	hash = em313_mix( em313_mix( s ) ^ d );
+	p = &em313_pairs[ hash % EM313_PAIRS ];
+	if( !p->used || p->src != s || p->dst != d || t->tv_sec - p->start >= EM313_WINDOW ){
+		p->src = s; p->dst = d; p->start = t->tv_sec; p->n = 0; p->used = 1;
+	}
+	if( p->n >= EM313_PORTS )
+		return 0;                      /* already reported in this window */
+	for( i = 0; i < p->n; i++ )
+		if( p->ports[ i ] == dport )
+			return 0;
+	p->ports[ p->n++ ] = dport;
+	em313_last_verdict = ( p->n == EM313_PORTS );
+	return em313_last_verdict;
+}
+]]></embedded_functions>
+</beginning>

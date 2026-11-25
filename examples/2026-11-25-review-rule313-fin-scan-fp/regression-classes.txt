@@ -1,0 +1,16 @@
+# Stock checks of the test bed on which rule 313 alerts (original or fixed).
+# attack = the capture holds a FIN or Maimon scan; benign = it holds none, so a rule-313 alert is a false positive.
+45.nmap_maimon_scan attack   # nmap -sM: FIN/ACK probes from one scanner to many ports of one target
+44.45.56.http_parallel_benign benign   # parallel HTTP connections closed by the server: FIN/ACK to many client ports
+15.nikto benign   # web scanner over HTTP: many connections, ordinary closes, no FIN probe
+33.38.trojan_wannacry benign   # HTTP requests of a trojan check: ordinary closes
+33.trojan_generic_uris_benign benign   # benign HTTP URIs: ordinary closes
+37.WannaCry benign   # SMB/HTTP of a WannaCry capture: ordinary closes, no FIN probe
+69.70.http_double_encoding benign   # HTTP requests: ordinary closes
+71.http_body_continuation benign   # HTTP requests: ordinary closes
+77.log4shell_variants benign   # HTTP requests carrying Log4Shell strings: ordinary closes
+97.98.http2_conn_table benign   # HTTP/2 connections: ordinary closes
+97.98.http2_tcp_flags benign   # HTTP/2 connections with RST/FIN endings: ordinary closes
+98.http2_fuzzing_benign_json benign   # HTTP/2 requests: ordinary closes
+98.http2_state_evasion benign   # HTTP/2 connections: ordinary closes
+dicom_dcmtk_benign_attacks benign   # DICOM associations: ordinary closes

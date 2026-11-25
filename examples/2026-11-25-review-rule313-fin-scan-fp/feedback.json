@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "rule": {
+    "id": 313,
+    "origin": "generated",
+    "file": "rules/313.tcp_fin_scan.xml"
+  },
+  "report": {
+    "type": "false_positive",
+    "source": "field",
+    "text": "review the rule 313 (TII-SSRC-23 TCP FIN/Maimon scan), seems that we have a lots of false positive. The alerts are HIGH and inbound and name the far end of HTTPS streams the monitored host opened itself (a coding-agent CLI's Google Cloud endpoint, other TLS clients, CDNs); the FIN packets are the servers' normal close of those streams, or packets of streams whose handshake the probe never saw because they were opened before a probe restart."
+  },
+  "evidence": {
+    "alert_counts": [
+      {
+        "period": "2026-11-23",
+        "count": 9
+      },
+      {
+        "period": "2026-11-24",
+        "count": 30
+      },
+      {
+        "period": "2026-11-25",
+        "count": 5
+      }
+    ],
+    "top_sources": [
+      {
+        "address": "Google Cloud front end of a coding-agent CLI (HTTPS)",
+        "count": 12,
+        "role": "server of client-opened HTTPS streams"
+      },
+      {
+        "address": "GitHub",
+        "count": 5,
+        "role": "server of client-opened HTTPS streams"
+      },
+      {
+        "address": "the monitored host itself",
+        "count": 3,
+        "role": "client closing its own connections"
+      },
+      {
+        "address": "15 other cloud, CDN, mail and messaging servers",
+        "count": 24,
+        "role": "servers of client-opened TCP connections (ports 443, 80, 993, 22)"
+      }
+    ],
+    "direction": "inbound",
+    "initiator": "client",
+    "sample_alerts": [
+      {
+        "type": "bundle",
+        "note": "STIX bundle as written by the probe; ids, identity and the monitored network's addresses removed (192.0.2.10 = the monitored host, 198.51.100.7 = the Google Cloud server)",
+        "objects": [
+          {
+            "type": "observed-data",
+            "first_observed": "2026-11-24T08:19:05.351852Z",
+            "last_observed": "2026-11-24T08:19:05.351852Z",
+            "number_observed": 1
+          },
+          {
+            "type": "ipv4-addr",
+            "value": "198.51.100.7"
+          },
+          {
+            "type": "ipv4-addr",
+            "value": "192.0.2.10"
+          },
+          {
+            "type": "x-attack-type",
+            "name": "TII-SSRC-23 TCP FIN/Maimon scan (12 distinct ports in 10s)",
+            "external_references": [
+              {
+                "source_name": "mmt-security",
+                "external_id": "313"
+              }
+            ],
+            "extensions": {
+              "x-attack-type-ext": {
+                "rule_type": "attack",
+                "extension_type": "new-sdo",
+                "priority": "high",
+                "verdict": "detected"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "bundle",
+        "note": "STIX bundle as written by the probe; ids, identity and the monitored network's addresses removed (192.0.2.10 = the monitored host, 198.51.100.7 = the Google Cloud server)",
+        "objects": [
+          {
+            "type": "observed-data",
+            "first_observed": "2026-11-24T17:21:14.082270Z",
+            "last_observed": "2026-11-24T17:21:14.082270Z",
+            "number_observed": 1
+          },
+          {
+            "type": "ipv4-addr",
+            "value": "198.51.100.7"
+          },
+          {
+            "type": "ipv4-addr",
+            "value": "192.0.2.10"
+          },
+          {
+            "type": "x-attack-type",
+            "name": "TII-SSRC-23 TCP FIN/Maimon scan (12 distinct ports in 10s)",
+            "external_references": [
+              {
+                "source_name": "mmt-security",
+                "external_id": "313"
+              }
+            ],
+            "extensions": {
+              "x-attack-type-ext": {
+                "verdict": "detected",
+                "rule_type": "attack",
+                "extension_type": "new-sdo",
+                "priority": "high"
+              }
+            }
+          },
+          {
+            "type": "x-mmt-session",
+            "client": "192.0.2.10",
+            "cport": 38132,
+            "server": "198.51.100.7",
+            "sport": 443
+          }
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "engine_version": "mmt-security fork 1.2.22 @ 1f4a603",
+    "dpi_version": "1.10.3",
+    "probe_version": "1.6.5",
+    "deployment": "One workstation monitored on its own LAN interface by an mmt-probe container; alerts go to a local Loki. The probe was restarted often during the 7 days (development).",
+    "notes": "Counts are rule 313 alerts on the affected host over the 7 days before 2026-11-25 (the rule was deployed on 2026-11-23). 29 of the 44 alerts carry a session record; in all 29 the far end holds a service port and the monitored host the ephemeral port. A second host of the same deployment logged 5 alerts of the same shape. Addresses of the monitored network are left out."
+  }
+}
