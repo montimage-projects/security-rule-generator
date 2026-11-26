@@ -113,7 +113,7 @@ const RUN_DETAIL = [
   [/^pre-existing repo state/i, "repo state"],
   [/subagent|safeguard|\badvisor\b|req_[0-9A-Za-z]{10,}/i, "agent and API errors"],
   [/understanding (is )?unconfirmed|^unattended run/i, "human review"],
-  [/^lab authoring|compose project|hand-off rated/i, "lab set-up and teardown"],
+  [/^lab authoring|compose project|hand-off rated|^the lab's victim image is built locally/i, "lab set-up and teardown"],
   [/^header comment edited after/i, "file history"],
   [/^rule id \d+ was chosen/i, "id choice"],
   [/^regenerating `?mmt_dpi\.h/i, "build of the run's checkout"],
@@ -306,6 +306,7 @@ const ATTACK_OF = {
   "2026-11-25-review-rule40-syn-scan-fn": "tcp-syn-scan",
   "2026-11-25-review-rule313-fin-scan-fp": "tcp-fin-scan",
   "2026-11-25-review-rule309-http-flood-fp": "http-request-flood",
+  "2026-11-26-secrulegen-ftp-password-guessing": "ftp-bruteforce",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
