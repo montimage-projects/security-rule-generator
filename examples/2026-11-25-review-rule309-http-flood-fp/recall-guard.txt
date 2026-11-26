@@ -1,0 +1,47 @@
+# recall_guard.sh --original rules/309.http_request_flood.upstream.xml --fixed rules/309.http_request_flood.xml --id 309 --fix-class logic --report-type false_positive \
+#   --attack http-flood=<trace> --attack http-flood-60rps=<trace> --attack http-flood-distributed=<trace> --attack stock-15-nikto=<trace> --evasion-attack http-flood-pipelined=<trace> --benign tailscale-captive-check=<trace> --benign tailscale-captive-check-x2=<trace> --benign apt-and-captive-check=<trace> --benign apt-two-runs=<trace> --benign own-host-http-15min=<trace> --benign own-host-http-apt-10min=<trace> --benign page-load=<trace> --benign stock-44.45.56-http-parallel=<trace> --silent stock-56.57-syn-flood=<trace> --silent stock-220-dicom-association-flood=<trace> --silent stock-20-icmp-redirect-flood=<trace> \
+#   --known-evasion "<three, printed below>" --valgrind
+# Run in an Ubuntu 24.04 container with MMT-DPI 1.10.3 and the test bed (mmt-security fork @ 1f4a603) built in it.
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 309 built
+PASS compile   fixed rule 309 built with -Werror
+PASS valgrind  16 run(s) clean (fixed rule, one per trace)
+-- rule 309, fix class logic, report type false_positive: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE http-flood               attack         4      4
+TRACE http-flood-60rps         attack        10     10
+TRACE http-flood-distributed   attack        10     10
+TRACE stock-15-nikto           attack         5      5
+TRACE http-flood-pipelined     evasion        0      0
+TRACE tailscale-captive-check  benign         0      0
+TRACE tailscale-captive-check-x2 benign         5      0
+TRACE apt-and-captive-check    benign         1      0
+TRACE apt-two-runs             benign         1      0
+TRACE own-host-http-15min      benign         0      0
+TRACE own-host-http-apt-10min  benign         0      0
+TRACE page-load                benign         1      1
+TRACE stock-44.45.56-http-parallel benign         1      1
+TRACE stock-56.57-syn-flood    silent         0      0
+TRACE stock-220-dicom-association-flood silent         0      0
+TRACE stock-20-icmp-redirect-flood silent         0      0
+PASS recall    http-flood: 4 -> 4 alert(s)
+PASS recall    http-flood-60rps: 10 -> 10 alert(s)
+PASS recall    http-flood-distributed: 10 -> 10 alert(s)
+PASS recall    stock-15-nikto: 5 -> 5 alert(s)
+NOTE evasion   http-flood-pipelined: 0 -> 0 alert(s), evidence of a known evasion (see the FAIL evasion lines)
+NOTE benign    tailscale-captive-check: 0 -> 0 alert(s), silent before and after
+PASS benign    tailscale-captive-check-x2: 5 -> 0 alert(s)
+PASS benign    apt-and-captive-check: 1 -> 0 alert(s)
+PASS benign    apt-two-runs: 1 -> 0 alert(s)
+NOTE benign    own-host-http-15min: 0 -> 0 alert(s), silent before and after
+NOTE benign    own-host-http-apt-10min: 0 -> 0 alert(s), silent before and after
+FAIL benign    page-load: 1 -> 1 alert(s), the rule still alerts on this trace (FP_REMAINS)
+FAIL benign    stock-44.45.56-http-parallel: 1 -> 1 alert(s), the rule still alerts on this trace (FP_REMAINS)
+NOTE silent    stock-56.57-syn-flood: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-220-dicom-association-flood: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-20-icmp-redirect-flood: 0 -> 0 alert(s), silent before and after
+FAIL evasion   A flood that pipelines several requests in one TCP segment is counted once per segment, as in the original (MMT-DPI reports the first request of a segment): http-flood-pipelined, about 160 requests per second in about 16 packets per second, 0 -> 0. (KNOWN_EVASION)
+FAIL evasion   No trace: a flood slower than 20 request packets per second per target, or one spread over several target addresses (a load balancer's pool), is not counted, as in the original. (KNOWN_EVASION)
+FAIL evasion   No trace: HTTPS and HTTP/2 floods carry no request MMT-DPI can read, as in the original. (KNOWN_EVASION)
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)

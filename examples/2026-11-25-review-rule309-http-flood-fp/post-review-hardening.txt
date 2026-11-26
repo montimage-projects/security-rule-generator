@@ -1,0 +1,43 @@
+# Post-review hardening validation (2026-11-26)
+
+The rule was hardened during PR review after the original recall run: the verdict cache now keys the packet index, timestamp, addresses and ports, and same-address packets return before any cache/table mutation. This file records what was replayed after that change.
+
+Environment: mmt-rule-review-dev:local (Ubuntu 24.04, aarch64), mmt-security test bed @ 1f4a60311294e03e9a8e83ed300c3bf3326daf34, MMT-DPI from the image, CPATH=/testbed/src/lib.
+
+## Compile and stock recall smoke run
+
+GUARD recall_guard 2
+PASS sanity    engine baseline run exit=0
+PASS compile   original rule 309 built
+PASS compile   fixed rule 309 built with -Werror
+PASS valgrind  5 run(s) clean (fixed rule, one per trace)
+-- rule 309, fix class logic, report type false_positive: alerts per trace (before = original rule, after = fixed rule)
+--    label                    kind      before  after
+TRACE stock-15-nikto           attack         5      5
+TRACE stock-44.45.56-http-parallel benign         1      1
+TRACE stock-56.57-syn-flood    silent         0      0
+TRACE stock-220-dicom-association-flood silent         0      0
+TRACE stock-20-icmp-redirect-flood silent         0      0
+PASS recall    stock-15-nikto: 5 -> 5 alert(s)
+FAIL benign    stock-44.45.56-http-parallel: 1 -> 1 alert(s), the rule still alerts on this trace (FP_REMAINS)
+NOTE silent    stock-56.57-syn-flood: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-220-dicom-association-flood: 0 -> 0 alert(s), silent before and after
+NOTE silent    stock-20-icmp-redirect-flood: 0 -> 0 alert(s), silent before and after
+FAIL evasion   stock-only post-hardening smoke run; custom field and lab traces are unavailable (KNOWN_EVASION)
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)
+
+## Full stock regression, original vs hardened fixed rule
+
+PASS snapshot  99 check(s) in both snapshots
+PASS other     no alert line of any other rule changed
+-- rule 309 on the stock checks (before = original rule, after = fixed rule)
+--    check                                            class   before  after
+CHECK 15.nikto                                         attack       5      5
+CHECK 44.45.56.http_parallel_benign                    benign       1      1
+NOTE reviewed  15.nikto: attack check, same count (5) but the alert content changed
+NOTE reviewed  44.45.56.http_parallel_benign: benign check, same count (1) but the alert content changed
+EXPECT check/expect/15.nikto.csv
+EXPECT check/expect/44.45.56.http_parallel_benign.csv
+VERDICT COMPLETE
+
+Limit: the custom field-derived and cyberlab traces of the original recall run are not present on this host, so only the stock traces were replayed after hardening. The hardened cache/guard is behaviorally identical on single-threaded traces whose packets do not have identical source and destination addresses.

@@ -1,0 +1,5 @@
+# Stock checks of the test bed on which rule 309 alerts (original or fixed).
+# attack = the capture holds an HTTP request rate the rule exists to report (20 or more requests to one server in one second
+# from a tool); benign = it holds ordinary client traffic, so a rule-309 alert there is a false positive.
+15.nikto attack   # Nikto web scanner: hundreds of requests per second to one server, the request rate a flood rule reports
+44.45.56.http_parallel_benign benign   # parallel HTTP clients fetching from one server: ordinary traffic, 20+ requests in one second
