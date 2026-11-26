@@ -1,0 +1,13 @@
+ok                 skills: 6 skills in /skills
+ok                 mmt-security checkout: <run dir>/mmt-security
+ok                 engine binaries: compile_rule, mmt_sec_standalone, rule_info
+ok                 MMT-DPI: /opt/mmt/dpi
+ok                 python3: /usr/bin/python3
+ok                 xmllint: /usr/bin/xmllint
+ok                 docker: server 29.9.3
+ok                 cyberlab: local checkout: <run dir>/cyberlab/skills/cyberlab/scripts
+ok                 docker mount paths: host and container paths are identical
+ok                 gh: /usr/bin/gh
+ok                 tshark: /usr/bin/tshark
+ok                 valgrind: /usr/bin/valgrind
+doctor_exit=0

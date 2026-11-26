@@ -1,0 +1,138 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "110 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 8 frame(s), expected 5..\u221e [claim: failed logins answered by 530]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 8 frame(s), at most 8 in any 60 s window, expected 5..\u221e in 60 s [claim: at least 5 x 530 inside 60 s (rule 230 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"PASS\"' matches 8 frame(s) with 8 distinct tcp.srcport value(s), expected 5..\u221e [claim: each attempt on its own TCP connection]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230' matches 0 frame(s), expected 0..0 [claim: no guess succeeds]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 110,
+  "linktype": "ether",
+  "duration": "2.497178 seconds",
+  "sha256": "2a216df411c48d66639c7376480205809b6c30bb2b694cd131f0c293af5a433a"
+ },
+ "attack-session.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "65 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 9 frame(s), expected 5..\u221e [claim: failed logins answered by 530]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 9 frame(s), at most 9 in any 60 s window, expected 5..\u221e in 60 s [claim: at least 5 x 530 inside 60 s (rule 230 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"PASS\"' matches 9 frame(s) with 3 distinct tcp.srcport value(s), expected 0..3 [claim: several PASS attempts share one control connection]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230' matches 0 frame(s), expected 0..0 [claim: no guess succeeds]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 39 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 65,
+  "linktype": "ether",
+  "duration": "0.590067 seconds",
+  "sha256": "cf52fc14d0bf790ca37552b3f555e3935aaadf60004e6e00b12821e008938b18"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230' matches 1 frame(s), expected 1..\u221e [claim: one successful login]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 0 frame(s), expected 0..0 [claim: no 530 reply]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"PASS\"' matches 1 frame(s), expected 0..1 [claim: one login attempt]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "0.017441 seconds",
+  "sha256": "b5ff631e89759815031e15739d627f4b3f35785e4591cb7b9d8b44e9eeebe17b"
+ },
+ "benign-typo.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "27 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 1 frame(s), expected 1..2 [claim: one mistyped password: at most 2 x 530 in the trace]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 530' matches 1 frame(s), at most 1 in any 60 s window, expected 0..2 in 60 s [claim: under the rule 230 threshold in any 60 s]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230' matches 1 frame(s), expected 1..\u221e [claim: the retry succeeds]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 18 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 27,
+  "linktype": "ether",
+  "duration": "0.042522 seconds",
+  "sha256": "c196c21d654c0e937092b7b4e3df6da76ef2440e402a7598aab19b4fdaf2f0f7"
+ }
+}

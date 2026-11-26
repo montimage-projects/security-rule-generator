@@ -1,0 +1,37 @@
+{
+  "status": "COMPLETE",
+  "skill": "mmt-rule-generator",
+  "input": "T1110.001 — password guessing against an FTP server: many failed logins (530 replies) from one client within a short time",
+  "mode": "unattended",
+  "model": "anthropic:claude-sonnet-5-5",
+  "work_dir": "<run dir>/work",
+  "thread_id": "af07d53200464048b2bf156820a5cec1",
+  "report_path": "<run dir>/work/report.md",
+  "rule_id": "230",
+  "title": "FTP password guessing (T1110.001)",
+  "rules": [
+    "<run dir>/mmt-security/rules/230.ftp_password_guessing.xml"
+  ],
+  "evidence": [
+    "<run dir>/work/compare/boundary",
+    "<run dir>/mmt-security/check",
+    "<run dir>/mmt-security/check/pcap",
+    "<run dir>/mmt-security/check/pcap/230.ftp_password_guessing.pcap",
+    "<run dir>/mmt-security/check/pcap/230.ftp_password_guessing_session.pcap",
+    "<run dir>/mmt-security/check/lab/230.ftp_bruteforce/out/benign.pcap",
+    "<run dir>/mmt-security/check/lab/230.ftp_bruteforce/out/benign-typo.pcap",
+    "<run dir>/work/compare/boundary/attack_first4_530.pcap",
+    "<run dir>/work/compare/existing-48.txt",
+    "<run dir>/mmt-security/check/expect/230.ftp_password_guessing.csv",
+    "<run dir>/mmt-security/check/expect/230.ftp_password_guessing_session.csv",
+    "<run dir>/work/compare",
+    "<run dir>/mmt-security/check/lab/230.ftp_bruteforce",
+    "<run dir>/work/regression-after.txt",
+    "<run dir>/work/regression-baseline.txt",
+    "<run dir>/work/compare/new.txt"
+  ],
+  "questions_path": "<run dir>/work/questions.md",
+  "reason": null,
+  "question": null,
+  "exit_code": 0
+}

@@ -1,0 +1,10 @@
+failed 123456 530 Login incorrect.
+failed password 530 Login incorrect.
+failed admin 530 Login incorrect.
+failed qwerty 530 Login incorrect.
+failed letmein 530 Login incorrect.
+failed root 530 Login incorrect.
+failed test 530 Login incorrect.
+failed ftp 530 Login incorrect.
+failed welcome 530 Login incorrect.
+attack-session: 9 failed login(s), 0 successful

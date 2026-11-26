@@ -1,0 +1,18 @@
+{
+  "status": "NO_REPORT",
+  "skill": "mmt-rule-generator",
+  "input": "CVE-2021-44228",
+  "mode": "unattended",
+  "model": "anthropic:claude-sonnet-5-5",
+  "work_dir": "/out/work",
+  "thread_id": "d2a6e6e995984cdeafeef4060a870c6f",
+  "report_path": "/out/work/report.md",
+  "rule_id": null,
+  "title": null,
+  "rules": [],
+  "evidence": [],
+  "questions_path": "/out/work/questions.md",
+  "reason": "the first line of report.md carries no status: 'PARTIAL — rules/230.log4shell_jndi_http.xml'",
+  "question": null,
+  "exit_code": 4
+}

@@ -1,0 +1,37 @@
+PASS sanity    1.ssh_brute.pcap baseline run exit=0
+PASS compile   230.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 19 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev0.pcap exit=0
+PASS attack    ldap-uri-params-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev2.pcap exit=0
+PASS attack    ldap-uri-params-ev2.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev6.pcap exit=0
+PASS attack    ldap-uri-params-ev6.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev0.pcap exit=0
+PASS attack    ldap-user-agent-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev5.pcap exit=0
+PASS attack    ldap-user-agent-ev5.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev7.pcap exit=0
+PASS attack    ldap-basic-auth-ev7.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   rmi-uri-params-ev0.pcap exit=0
+PASS attack    rmi-uri-params-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   rmi-x-api-version-ev0.pcap exit=0
+PASS attack    rmi-x-api-version-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   77.log4shel_ldap_uri_params_ev0_1request.pcap exit=0
+PASS attack    77.log4shel_ldap_uri_params_ev0_1request.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev0.pcap exit=0
+PASS attack    ldap-http-method-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   http_1flow_p30.pcap exit=0
+PASS benign    http_1flow_p30.pcap: 0 alerts
+PASS runtime   http_mal.pcap exit=0
+PASS benign    http_mal.pcap: 0 alerts
+PASS runtime   19.SQLI.pcap exit=0
+PASS benign    19.SQLI.pcap: 0 alerts
+PASS runtime   15.nikto.pcap exit=0
+PASS benign    15.nikto.pcap: 0 alerts
+RESULT PASS

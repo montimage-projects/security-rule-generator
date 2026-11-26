@@ -1,0 +1,17 @@
+PASS sanity    1.ssh_brute.pcap baseline run exit=0
+PASS compile   230.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ftp.packet_response_code (117.30), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+PASS runtime   230.ftp_password_guessing.pcap exit=0
+PASS attack    230.ftp_password_guessing.pcap: 4 alert(s) for rule 230 (need >= 1)
+     sample: 10,0,"",1795731824,230,"detected","attack","FTP password guessing (T1110.001): 5 failed logins (530 replies) from one FTP server to the same client
+     sample: 10,0,"",1795731824,230,"detected","attack","FTP password guessing (T1110.001): 5 failed logins (530 replies) from one FTP server to the same client
+PASS runtime   230.ftp_password_guessing_session.pcap exit=0
+PASS attack    230.ftp_password_guessing_session.pcap: 5 alert(s) for rule 230 (need >= 1)
+     sample: 10,0,"",1795731824,230,"detected","attack","FTP password guessing (T1110.001): 5 failed logins (530 replies) from one FTP server to the same client
+     sample: 10,0,"",1795731824,230,"detected","attack","FTP password guessing (T1110.001): 5 failed logins (530 replies) from one FTP server to the same client
+PASS runtime   230.ftp_password_guessing_benign.pcap exit=0
+PASS benign    230.ftp_password_guessing_benign.pcap: 0 alerts
+PASS runtime   230.ftp_password_guessing_typo.pcap exit=0
+PASS benign    230.ftp_password_guessing_typo.pcap: 0 alerts
+RESULT PASS

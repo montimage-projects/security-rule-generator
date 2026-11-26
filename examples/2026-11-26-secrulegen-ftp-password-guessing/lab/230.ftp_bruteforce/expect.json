@@ -1,0 +1,30 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {"filter": "ftp.response.code == 530", "min": 5, "claim": "failed logins answered by 530"},
+      {"filter": "ftp.response.code == 530", "window": 60, "min": 5, "claim": "at least 5 x 530 inside 60 s (rule 230 threshold)"},
+      {"filter": "ftp.request.command == \"PASS\"", "distinct": "tcp.srcport", "min": 5, "claim": "each attempt on its own TCP connection"},
+      {"filter": "ftp.response.code == 230", "max": 0, "claim": "no guess succeeds"},
+      {"filter": "ftp", "min": 1, "endpoints": 2}
+    ],
+    "attack-session.pcap": [
+      {"filter": "ftp.response.code == 530", "min": 5, "claim": "failed logins answered by 530"},
+      {"filter": "ftp.response.code == 530", "window": 60, "min": 5, "claim": "at least 5 x 530 inside 60 s (rule 230 threshold)"},
+      {"filter": "ftp.request.command == \"PASS\"", "distinct": "tcp.srcport", "max": 3, "claim": "several PASS attempts share one control connection"},
+      {"filter": "ftp.response.code == 230", "max": 0, "claim": "no guess succeeds"},
+      {"filter": "ftp", "min": 1, "endpoints": 2}
+    ],
+    "benign.pcap": [
+      {"filter": "ftp.response.code == 230", "min": 1, "claim": "one successful login"},
+      {"filter": "ftp.response.code == 530", "max": 0, "claim": "no 530 reply"},
+      {"filter": "ftp.request.command == \"PASS\"", "max": 1, "claim": "one login attempt"},
+      {"filter": "ftp", "min": 1, "endpoints": 2}
+    ],
+    "benign-typo.pcap": [
+      {"filter": "ftp.response.code == 530", "min": 1, "max": 2, "claim": "one mistyped password: at most 2 x 530 in the trace"},
+      {"filter": "ftp.response.code == 530", "window": 60, "max": 2, "claim": "under the rule 230 threshold in any 60 s"},
+      {"filter": "ftp.response.code == 230", "min": 1, "claim": "the retry succeeds"},
+      {"filter": "ftp", "min": 1, "endpoints": 2}
+    ]
+  }
+}

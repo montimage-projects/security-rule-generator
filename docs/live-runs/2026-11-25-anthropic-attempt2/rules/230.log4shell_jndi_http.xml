@@ -1,0 +1,162 @@
+<beginning>
+<!-- Property 230: Log4Shell (CVE-2021-44228) JNDI lookup injected in a cleartext HTTP request.
+     Source: https://www.cve.org/CVERecord?id=CVE-2021-44228 ; evasion list https://github.com/nhnghia/log4shell-pcaps
+     Evidence pcaps: check/pcap/230.log4shell_jndi_http.pcap (external, nhnghia ldap-user-agent + ldap-uri-params traces)
+                     and check/pcap/230.log4shell_jndi_http_crafted.pcap (crafted, plain/header/body/rmi/dns variants).
+     Unlike rule 77 (fixed list of 16 obfuscated strings in http.uri / http.user_agent) this rule reads the whole HTTP
+     message (any header, body in the same segment), also catches the plain ${jndi:ldap://...} form and resolves nested
+     lookups (${lower:x} ${upper:x} ${::-x} ${env:X:-x}) instead of matching fixed strings.
+     Not covered: TLS, request line that MMT-DPI does not classify as HTTP, base64 (Basic auth), body in a later segment. -->
+<property value="THEN" delay_units="ms" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="Log4Shell (CVE-2021-44228): HTTP request carrying a JNDI lookup (jndi:ldap/ldaps/rmi/dns/iiop/...://) in URI, header or body, plain or obfuscated, that makes a vulnerable Log4j load remote code">
+      <event value="COMPUTE" event_id="1"
+             description="HTTP message containing a JNDI lookup after URL-decoding and resolving nested lookups"
+             boolean_expression="(#em_log4shell_jndi(http.p_payload, tcp.payload_len) == 1)"/>
+      <event value="COMPUTE" event_id="2"
+             description="Print IP source and destination addresses"
+             boolean_expression="(ip.src != ip.dst)"/>
+</property>
+
+<embedded_functions><![CDATA[
+#include <ctype.h>
+
+//maximum number of bytes of a message to inspect
+#define EM_LOG4SHELL_MAX_LEN 8192
+
+//decode %XX in place (buf is NUL terminated); returns new length
+static inline size_t em_log4shell_urldecode( char *buf, size_t n ){
+	size_t r = 0, w = 0;
+	while( r < n ){
+		if( buf[r] == '%' && r + 2 < n && isxdigit( (unsigned char) buf[r+1] ) && isxdigit( (unsigned char) buf[r+2] ) ){
+			int a = (unsigned char) buf[r+1], b = (unsigned char) buf[r+2];
+			a = isdigit( a ) ? a - '0' : (tolower( a ) - 'a' + 10);
+			b = isdigit( b ) ? b - '0' : (tolower( b ) - 'a' + 10);
+			buf[w++] = (char)( a * 16 + b );
+			r += 3;
+		}else
+			buf[w++] = buf[r++];
+	}
+	buf[w] = '\0';
+	return w;
+}
+
+//whether the content of a lookup, "jndi:<scheme>://...", is a JNDI lookup to a remote naming service
+static inline int em_log4shell_is_jndi( const char *s, size_t len ){
+	static const char *schemes[] = { "ldap://", "ldaps://", "rmi://", "dns://", "iiop://", "corba://", "nis://", "http://", "https://" };
+	size_t i, m;
+	if( len < 5 || memcmp( s, "jndi:", 5 ) != 0 )
+		return 0;
+	s += 5; len -= 5;
+	for( i = 0; i < sizeof( schemes ) / sizeof( schemes[0] ); i++ ){
+		m = strlen( schemes[i] );
+		if( len >= m && memcmp( s, schemes[i], m ) == 0 )
+			return 1;
+	}
+	return 0;
+}
+
+/**
+ * Detect a Log4j JNDI lookup in a HTTP message, e.g. ${jndi:ldap://host/x}.
+ * The message is URL-decoded and lower-cased; then the innermost lookups are resolved
+ * (${lower:x}, ${upper:x}, ${anything:-x}) so obfuscations such as ${${::-j}ndi:ldap://..}
+ * or ${j${env:A:-}ndi:rmi://..} become ${jndi:...}.
+ * @param payload not NUL-terminated
+ * @param len number of valid bytes in payload
+ */
+static inline int em_log4shell_jndi( const void *payload, double len ){
+	const char *src = (const char *) payload;
+	size_t n = (size_t) len, i, lim;
+	char *buf;
+	int ret = 0, has_marker = 0;
+
+	if( src == NULL || len < 7 )
+		return 0;
+	if( n > EM_LOG4SHELL_MAX_LEN )
+		n = EM_LOG4SHELL_MAX_LEN;
+
+	//cheap filter: a lookup needs "${" or its url-encoded form
+	for( i = 0; i < n; i++ )
+		if( src[i] == '$' || src[i] == '%' ){
+			has_marker = 1;
+			break;
+		}
+	if( ! has_marker )
+		return 0;
+
+	buf = malloc( n + 1 );
+	if( buf == NULL )
+		return 0;
+	memcpy( buf, src, n );
+	buf[n] = '\0';
+
+	//URL-decode twice (double encoding), then lower-case
+	n = em_log4shell_urldecode( buf, n );
+	n = em_log4shell_urldecode( buf, n );
+	for( i = 0; i < n; i++ )
+		buf[i] = (char) tolower( (unsigned char) buf[i] );
+
+	//resolve from the right: the last "${" has no other "${" after it, so its lookup ends at the next '}'
+	lim = n;
+	while( lim >= 2 ){
+		size_t p, q, cs, cl;
+		const char *c;
+		int found;
+		//find last "${" starting before lim
+		p = lim;
+		found = 0;
+		while( p > 0 ){
+			p --;
+			if( buf[p] == '$' && p + 1 < n && buf[p+1] == '{' ){
+				found = 1;
+				break;
+			}
+		}
+		if( ! found )
+			break;
+		//end of lookup
+		for( q = p + 2; q < n && buf[q] != '}'; q++ ) ;
+		if( q >= n ){
+			//no closing brace: neutralise this "${" and go on
+			buf[p] = '\001';
+			lim = p;
+			continue;
+		}
+		cs = p + 2;
+		cl = q - cs;
+		c  = buf + cs;
+		if( em_log4shell_is_jndi( c, cl ) ){
+			ret = 1;
+			break;
+		}else{
+			size_t rs = 0, rl = 0;
+			int reducible = 0;
+			if( cl >= 6 && (memcmp( c, "lower:", 6 ) == 0 || memcmp( c, "upper:", 6 ) == 0) ){
+				rs = cs + 6; rl = cl - 6; reducible = 1;
+			}else{
+				size_t k;
+				for( k = 0; k + 1 < cl; k++ )
+					if( c[k] == ':' && c[k+1] == '-' ){
+						rs = cs + k + 2; rl = cl - k - 2; reducible = 1;
+						break;
+					}
+			}
+			if( reducible ){
+				//replace "${...}" by its value, in place
+				memmove( buf + p, buf + rs, rl );
+				memmove( buf + p + rl, buf + q + 1, n - q - 1 );
+				n = n - (q + 1 - p) + rl;
+				buf[n] = '\0';
+				lim = p + rl + 1;
+				if( lim > n )
+					lim = n;
+			}else{
+				buf[p] = '\001';
+				lim = p;
+			}
+		}
+	}
+	free( buf );
+	return ret;
+}
+]]></embedded_functions>
+</beginning>

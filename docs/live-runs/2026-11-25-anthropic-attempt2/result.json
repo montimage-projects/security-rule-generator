@@ -1,0 +1,43 @@
+{
+  "status": "PARTIAL",
+  "skill": "mmt-rule-generator",
+  "input": "CVE-2021-44228",
+  "mode": "unattended",
+  "model": "anthropic:claude-sonnet-5-5",
+  "work_dir": "/out/work",
+  "thread_id": "d13d12c6f52d4276b9fbb69370923c54",
+  "report_path": "/out/work/report.md",
+  "rule_id": "230",
+  "title": "Log4Shell (CVE-2021-44228) JNDI lookup in HTTP",
+  "rules": [
+    "/home/agent/mmt-security/rules/230.log4shell_jndi_http.xml",
+    "/home/agent/mmt-security/rules/77.log4shell_attack.xml",
+    "/home/agent/mmt-security/rules/222.detect_patient_data_injection.xml"
+  ],
+  "evidence": [
+    "/out/work/compare/final-valgrind.txt",
+    "/home/agent/mmt-security/check",
+    "/out/work/compare/new.txt",
+    "/out/work/ext/sha.txt",
+    "/out/work/compare",
+    "/home/agent/mmt-security/check/pcap/230.log4shell_jndi_http_crafted.pcap",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_http/gen.py",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_http/out/benign_crafted.pcap",
+    "/home/agent/mmt-security/check/pcap/230.log4shell_jndi_http.pcap",
+    "/home/agent/mmt-security/check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap",
+    "/home/agent/mmt-security/check/pcap",
+    "/home/agent/mmt-security/check/expect/230.log4shell_jndi_http.csv",
+    "/home/agent/mmt-security/check/expect/230.log4shell_jndi_http_crafted.csv",
+    "/home/agent/mmt-security/check/expect/77.log4shel_ldap_uri_params_ev0_1request.csv",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_http",
+    "/out/work/intel.txt",
+    "/out/work/regression-after.txt",
+    "/out/work/regression-baseline.txt",
+    "/out/work/compare/args.txt",
+    "/out/work/compare/existing-77.txt"
+  ],
+  "questions_path": "/out/work/questions.md",
+  "reason": null,
+  "question": null,
+  "exit_code": 1
+}

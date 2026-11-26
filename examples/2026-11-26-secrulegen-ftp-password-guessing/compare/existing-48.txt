@@ -1,0 +1,13 @@
+PASS sanity    1.ssh_brute.pcap baseline run exit=0
+PASS compile   48.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ftp.packet_request (117.28), ftp.packet_request_parameter (117.29), ip.dst (178.14), ip.src (178.13)
+PASS runtime   230.ftp_password_guessing.pcap exit=0
+FAIL attack    230.ftp_password_guessing.pcap: 0 alert(s) for rule 48 (need >= 1)
+PASS runtime   230.ftp_password_guessing_session.pcap exit=0
+FAIL attack    230.ftp_password_guessing_session.pcap: 0 alert(s) for rule 48 (need >= 1)
+PASS runtime   230.ftp_password_guessing_benign.pcap exit=0
+PASS benign    230.ftp_password_guessing_benign.pcap: 0 alerts
+PASS runtime   230.ftp_password_guessing_typo.pcap exit=0
+PASS benign    230.ftp_password_guessing_typo.pcap: 0 alerts
+RESULT FAIL

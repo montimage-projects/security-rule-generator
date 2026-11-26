@@ -1,0 +1,183 @@
+<beginning>
+<!-- Property 230: Log4Shell (CVE-2021-44228) JNDI lookup in cleartext HTTP traffic, in ANY header, the URI or the body.
+     Source: https://logging.apache.org/log4j/2.x/security.html ; obfuscations and pcaps: https://github.com/nhnghia/log4shell-pcaps
+     Evidence pcaps: check/pcap/230.log4shell_jndi_http.pcap (external, nhnghia/log4shell-pcaps + crafted benign/variants, see check/lab/230.log4shell_jndi_http/).
+     WORKAROUND: scans tcp.p_payload (bounded by tcp.payload_len) because http.header cannot be used in a rule;
+     see docs/dpi-requests/230.log4shell_jndi_http.md.
+     Related: rules/77.log4shell_attack.xml (http.uri and http.user_agent only, fixed signature list). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="Log4Shell (CVE-2021-44228): JNDI lookup (ldap, ldaps, rmi, dns, ...) injected in an HTTP request, possibly obfuscated, URL-encoded or base64-encoded in Authorization">
+    <event value="COMPUTE" event_id="1"
+           description="TCP payload carries a ${jndi:scheme: lookup after URL-decoding, nested-lookup resolution and Basic-auth base64 decoding"
+           boolean_expression="(#em_log4shell_jndi(tcp.p_payload, tcp.payload_len) == 1)"/>
+    <event value="COMPUTE" event_id="2"
+           description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+
+<embedded_functions><![CDATA[
+/*
+ * Log4Shell detector. Allocation-free, every buffer bounded.
+ * Pipeline on a byte range: (1) URL-decode (%XX) + lower-case, (2) resolve the Log4j lookups that
+ * an attacker uses to hide "jndi": ${lower:x}, ${upper:x} and ${<anything>:-x} (default value) are
+ * replaced by x, innermost first, (3) search "${jndi:<scheme>:".
+ * The value of "Authorization: Basic <base64>" is decoded and run through the same pipeline.
+ * Limits: first EM_L4S_MAX bytes of a segment; nesting depth 64; ${base64:..}, ${date:..}, ${ctx:..}
+ * and similar lookups are not resolved; a request split over several segments is seen per segment.
+ */
+#define EM_L4S_MAX 4096
+#define EM_L4S_DEPTH 64
+
+static inline int em_l4s_hex( int c ){
+	if( c >= '0' && c <= '9' ) return c - '0';
+	if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+	if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+	return -1;
+}
+
+static inline char em_l4s_lower( char c ){
+	return (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+}
+
+/* URL-decode and lower-case src[0..n) into dst (capacity cap); returns the decoded length */
+static inline size_t em_l4s_decode( const char *src, size_t n, char *dst, size_t cap ){
+	size_t i = 0, o = 0;
+	int h, l;
+	while( i < n && o + 1 < cap ){
+		if( src[i] == '%' && i + 2 < n && (h = em_l4s_hex( src[i+1] )) >= 0 && (l = em_l4s_hex( src[i+2] )) >= 0 ){
+			dst[o++] = em_l4s_lower( (char)(h * 16 + l) );
+			i += 3;
+		}else
+			dst[o++] = em_l4s_lower( src[i++] );
+	}
+	dst[o] = '\0';
+	return o;
+}
+
+/* resolve ${lower:x}, ${upper:x}, ${name:-x} into x, innermost first. In place copy from in to out. */
+static inline size_t em_l4s_reduce( const char *in, size_t n, char *out, size_t cap ){
+	size_t stack[EM_L4S_DEPTH];
+	size_t sp = 0, o = 0, i, b, cs, ce, k, rs;
+	char c;
+	for( i = 0; i < n && o + 1 < cap; i++ ){
+		c = in[i];
+		out[o++] = c;
+		if( c == '{' && o >= 2 && out[o-2] == '$' ){
+			if( sp >= EM_L4S_DEPTH ) break;
+			stack[sp++] = o - 2;
+		}else if( c == '}' && sp > 0 ){
+			b  = stack[--sp];  /* out[b] = '$', out[b+1] = '{' */
+			cs = b + 2;
+			ce = o - 1;        /* content is out[cs..ce) */
+			if( ce - cs >= 5 && memcmp( out + cs, "jndi:", 5 ) == 0 )
+				continue;      /* a real lookup: keep it as is */
+			rs = 0;
+			if( ce - cs >= 6 && (memcmp( out + cs, "lower:", 6 ) == 0 || memcmp( out + cs, "upper:", 6 ) == 0) )
+				rs = cs + 6;
+			else
+				for( k = cs; k + 1 < ce; k++ )
+					if( out[k] == ':' && out[k+1] == '-' ){ rs = k + 2; break; }
+			if( rs != 0 ){
+				memmove( out + b, out + rs, ce - rs );
+				o = b + (ce - rs);
+			}
+		}
+	}
+	out[o] = '\0';
+	return o;
+}
+
+/* whether s[0..n) contains "${jndi:<scheme>:" */
+static inline int em_l4s_has_jndi( const char *s, size_t n ){
+	static const char *schemes[] = { "ldap", "ldaps", "rmi", "dns", "iiop", "corba", "nis", "nds", "http", "https" };
+	const size_t count = sizeof( schemes ) / sizeof( schemes[0] );
+	size_t i, k, m;
+	for( i = 0; i + 7 < n; i++ ){
+		if( s[i] != '$' || s[i+1] != '{' || memcmp( s + i + 2, "jndi:", 5 ) != 0 )
+			continue;
+		for( k = 0; k < count; k++ ){
+			m = strlen( schemes[k] );
+			if( i + 7 + m < n && memcmp( s + i + 7, schemes[k], m ) == 0 && s[i + 7 + m] == ':' )
+				return 1;
+		}
+	}
+	return 0;
+}
+
+/* full pipeline on a byte range */
+static inline int em_l4s_check( const char *p, size_t n ){
+	char a[EM_L4S_MAX + 1];
+	char b[EM_L4S_MAX + 1];
+	size_t la;
+	la = em_l4s_decode( p, n, a, sizeof( a ) );
+	la = em_l4s_reduce( a, la, b, sizeof( b ) );
+	return em_l4s_has_jndi( b, la );
+}
+
+static inline int em_l4s_b64val( int c ){
+	if( c >= 'A' && c <= 'Z' ) return c - 'A';
+	if( c >= 'a' && c <= 'z' ) return c - 'a' + 26;
+	if( c >= '0' && c <= '9' ) return c - '0' + 52;
+	if( c == '+' ) return 62;
+	if( c == '/' ) return 63;
+	return -1;
+}
+
+/* decode base64 src[0..n) (stops at the first non base64 char) into dst; returns decoded length */
+static inline size_t em_l4s_b64( const char *src, size_t n, char *dst, size_t cap ){
+	size_t i, o = 0;
+	unsigned int acc = 0;
+	int bits = 0, v;
+	for( i = 0; i < n && o + 1 < cap; i++ ){
+		v = em_l4s_b64val( (unsigned char) src[i] );
+		if( v < 0 ) break;
+		acc = (acc << 6) | (unsigned int) v;
+		bits += 6;
+		if( bits >= 8 ){
+			bits -= 8;
+			dst[o++] = (char)((acc >> bits) & 0xFF);
+		}
+	}
+	dst[o] = '\0';
+	return o;
+}
+
+/* case-insensitive: does p[0..n) start with the lower-case literal lit? */
+static inline int em_l4s_starts( const char *p, size_t n, const char *lit ){
+	size_t i, m = strlen( lit );
+	if( n < m ) return 0;
+	for( i = 0; i < m; i++ )
+		if( em_l4s_lower( p[i] ) != lit[i] ) return 0;
+	return 1;
+}
+
+static inline int em_log4shell_jndi( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n, i, j, start;
+	char dec[1024];
+	int dollar = 0;
+
+	if( p == NULL || len < 7 ) return 0;
+	n = (size_t) len;
+	if( n > EM_L4S_MAX ) n = EM_L4S_MAX;
+
+	/* cheap pre-check: a '$' or a "%24" must be present, else only a base64 Authorization can hide it */
+	for( i = 0; i < n; i++ )
+		if( p[i] == '$' || (p[i] == '%' && i + 2 < n && p[i+1] == '2' && p[i+2] == '4') ){ dollar = 1; break; }
+	if( dollar && em_l4s_check( p, n ) )
+		return 1;
+
+	/* "Authorization: Basic <base64>" */
+	for( i = 0; i + 21 < n; i++ ){
+		if( (p[i] != 'a' && p[i] != 'A') || ! em_l4s_starts( p + i, n - i, "authorization: basic " ) )
+			continue;
+		start = i + 21;
+		for( j = start; j < n && p[j] != '\r' && p[j] != '\n'; j++ );
+		j = em_l4s_b64( p + start, j - start, dec, sizeof( dec ) );
+		if( j > 0 && em_l4s_check( dec, j ) )
+			return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

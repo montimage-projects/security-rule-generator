@@ -1,0 +1,1 @@
+0 PASS <run dir>/mmt-security/rules/230.ftp_password_guessing.xml
