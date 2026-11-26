@@ -105,7 +105,7 @@ The fix would have removed all 20 rule-309 alerts logged since the fork engine w
 - Original: `rules/309.http_request_flood.upstream.xml` (the example's rule 234 renumbered 309), superseded
 - Request: `brief.md`, `feedback.json`, `feedback-validation.txt`, `questions.md`
 - Audit: `research.md`; traces: `traces.md`, `session-shape.txt`
-- Saved outputs: `recall-guard.txt`, `candidates.txt`, `regression-before.txt`, `regression-after.txt`, `regression-diff.txt`, `regression-classes.txt`
+- Saved outputs: `recall-guard.txt`, `candidates.txt`, `regression-before.txt`, `regression-after.txt`, `regression-diff.txt`, `regression-classes.txt`; post-review hardening check: `post-review-hardening.txt`
 
 ## Limits and assumptions
 
@@ -117,7 +117,7 @@ The fix would have removed all 20 rule-309 alerts logged since the fork engine w
   - HTTPS and HTTP/2 floods (no request visible), as before.
 - **Field effect not replayed.** The field captures did not reach the threshold, and the review did not start a second Tailscale daemon's check or touch Tailscale. The reproductions are the captures' own packets, overlapped in time.
 - **Dataset not replayed.** The TII-SSRC-23 captures (`http_dos`, one source; `mirai_ddos_http`, several bots, one target) are not on the review host. Their example alerts name one target per flood, which a per-target count keeps, but this is unproven here.
-- The verdict cache key was hardened during PR review to the packet index, timestamp, addresses and ports, and same-address packets are not counted. The saved outputs predate this hardening; the measured traces are single-threaded and contain no same-address traffic, so the hardening does not change those runs.
+- The verdict cache key was hardened during PR review to the packet index, timestamp, addresses and ports, and same-address packets are not counted. The original field/lab outputs predate this hardening; `post-review-hardening.txt` reran compilation with `-Werror`, valgrind and all 99 current stock checks after it. The hardened rule compiled cleanly, valgrind stayed clean, attack recall on the stock Nikto check stayed 5 → 5, the known benign parallel HTTP case stayed 1 → 1, no other rule changed, and the stock regression verdict stayed COMPLETE.
 - The target table is fixed-size (4,096 slots) and direct-mapped, shared by all engine threads without locks. Not tested with several engine threads.
 - The window is the wall-clock second, as in the original.
 - IPv4 only, as in the original.
