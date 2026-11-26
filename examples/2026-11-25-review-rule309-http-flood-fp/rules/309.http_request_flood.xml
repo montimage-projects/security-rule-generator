@@ -23,7 +23,7 @@
     description="TII-SSRC-23 HTTP request flood (rate limit reached)">
     <event value="COMPUTE" event_id="1"
         description="HTTP request that brings the requests to its target within one second to 20"
-        boolean_expression="(( #em309_flood( meta.packet_index, meta.utime, ip.dst ) == 1 ) &amp;&amp; (( http.method != 'x' ) &amp;&amp; ( ip.src != ip.dst )))"/>
+        boolean_expression="(( #em309_flood( meta.packet_index, meta.utime, ip.src, ip.dst, tcp.src_port, tcp.dest_port ) == 1 ) &amp;&amp; (( http.method != 'x' ) &amp;&amp; ( ip.src != ip.dst )))"/>
     <event value="COMPUTE" event_id="2"
         description="the same packet"
         boolean_expression="( ip.src != ip.dst )"/>
@@ -43,8 +43,17 @@ typedef struct {
 } em309_target_t;
 
 static em309_target_t em309_targets[ EM309_TARGETS ];
-static uint64_t em309_last_packet  = 0;
-static int      em309_last_verdict = 0;
+static struct {
+	uint64_t index;
+	long     sec;
+	long     usec;
+	uint32_t src;
+	uint32_t dst;
+	uint16_t sport;
+	uint16_t dport;
+	uint8_t  valid;
+} em309_last;
+static int em309_last_verdict = 0;
 
 /* 32-bit finaliser (MurmurHash3 fmix32), so that the addresses of one subnet spread over the table */
 static inline uint32_t em309_mix( uint32_t h ){
@@ -56,20 +65,36 @@ static inline uint32_t em309_mix( uint32_t h ){
 
 /* Called for packets that carry an HTTP request (the engine evaluates the expression only when http.method is
  * present). Returns 1 when this packet is the 20th request packet to its target within the current second. */
-static inline int em309_flood( double packet_index, const void *time_data, const void *ip_dst ){
+static inline int em309_flood( double packet_index, const void *time_data, const void *ip_src, const void *ip_dst,
+		double src_port, double dst_port ){
 	const struct timeval *t = (const struct timeval *) time_data;
 	uint64_t index = (uint64_t) packet_index;
+	uint16_t sport = (uint16_t) src_port, dport = (uint16_t) dst_port;
 	em309_target_t *e;
-	uint32_t d;
+	uint32_t s, d;
 
-	if( t == NULL || ip_dst == NULL )
+	if( t == NULL || ip_src == NULL || ip_dst == NULL )
 		return 0;
-	if( index == em309_last_packet )
+	memcpy( &s, ip_src, sizeof( s ) );
+	memcpy( &d, ip_dst, sizeof( d ) );
+	if( s == d )
+		return 0;
+	if( em309_last.valid
+			&& em309_last.index == index
+			&& em309_last.sec == (long) t->tv_sec && em309_last.usec == (long) t->tv_usec
+			&& em309_last.src == s && em309_last.dst == d
+			&& em309_last.sport == sport && em309_last.dport == dport )
 		return em309_last_verdict;
-	em309_last_packet  = index;
+	em309_last.index = index;
+	em309_last.sec   = (long) t->tv_sec;
+	em309_last.usec  = (long) t->tv_usec;
+	em309_last.src   = s;
+	em309_last.dst   = d;
+	em309_last.sport = sport;
+	em309_last.dport = dport;
+	em309_last.valid = 1;
 	em309_last_verdict = 0;
 
-	memcpy( &d, ip_dst, sizeof( d ) );
 	e = &em309_targets[ em309_mix( d ) % EM309_TARGETS ];
 	if( !e->used || e->dst != d || e->sec != t->tv_sec ){
 		e->dst = d; e->sec = t->tv_sec; e->n = 0; e->used = 1;

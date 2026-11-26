@@ -95,7 +95,7 @@ Choice: **B**. It is the only candidate that removes every reproduced field fals
 
 ## 10. Notes on the chosen rule
 
-- Event 1 calls `#em309_flood(meta.packet_index, meta.utime, ip.dst)` with `http.method` in the same expression, so the engine evaluates it only on packets that carry an HTTP request. The function counts the packet against its destination's slot and returns 1 on the 20th in the current second; the verdict is cached per `meta.packet_index`. Event 2 is the same packet.
+- Event 1 calls `#em309_flood(meta.packet_index, meta.utime, ip.src, ip.dst, tcp.src_port, tcp.dest_port)` with `http.method` in the same expression, so the engine evaluates it only on packets that carry an HTTP request. The function counts the packet against its destination's slot and returns 1 on the 20th in the current second; the verdict is cached against the packet index, timestamp, addresses and ports. Event 2 is the same packet.
 - Table: 4,096 target slots (16 bytes each), direct-mapped through a MurmurHash3 finaliser; a colliding target replaces the older one (a hash collision can only restart a count). No lock: the table is shared by all engine threads; a race can lose or add one count.
 - The window is the wall-clock second (`tv_sec`), as the original's: a flood of 20-39 requests per second split across a second boundary can stay under 20 in both halves, as before.
 - The alert now names the 20th request to the flooded server, so its addresses are a client of that server and the server.
