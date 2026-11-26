@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: nmap NULL scan: the scanner sends TCP packets with no flag set to each port; closed ports answer RST and open or filtered ports stay silent.
+     Signal: TCP, any direction, tcp.flags == 0, one packet is enough, no count or window; distinctive because every legitimate TCP segment carries at least one flag.
+     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found -->
 <!-- Property 237: TII-SSRC-23 nmap NULL scan (no TCP flags set).
      Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="237" type_property="ATTACK"

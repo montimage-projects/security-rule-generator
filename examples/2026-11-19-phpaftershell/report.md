@@ -6,6 +6,28 @@ Detects the phpAfterShell exploitation precondition — an unauthenticated multi
 
 While PHP parses an unauthenticated `multipart/form-data` request, a field named `PHP_SESSION_UPLOAD_PROGRESS` makes the RFC1867 upload-progress callback rewrite the file-backed session before app code runs. phpAfterShell kills the worker mid-write, splicing attacker-controlled bytes into the session file; the next `session_start()` deserializes injected objects → RCE (CVSS 9.2, bypasses the Oct-2026 PHP2Shell fix). The only reliable on-the-wire signal is the trigger request: the file corruption is server-side and the follow-up request looks normal. Rule 230 is a two-event THEN: event 1 matches the request head (`POST` + `multipart/form-data` Content-Type + `PHPSESSID` cookie), event 2 matches a same-flow packet (IP pair + source port back-references) whose payload holds the literal field name, within 10 s. Two events are required because real requests split headers and body across TCP segments.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 230 — phpAfterShell trigger request (CVE-2026-126714)
+
+**Attack.** While PHP parses an unauthenticated `multipart/form-data` request, a field named `PHP_SESSION_UPLOAD_PROGRESS` makes the upload-progress callback open the file-backed session named by the `PHPSESSID` cookie, update it and write it back, before the application's own code runs. phpAfterShell kills the PHP worker in the middle of that write, so the session file becomes a new prefix spliced onto the old tail with attacker-controlled bytes in it. A later request that calls `session_start()` unserializes those bytes as objects, which a gadget chain turns into remote code execution; this bypasses the October 2026 PHP2Shell fix.
+
+**Signal.** Cleartext HTTP, client to server: a `POST` with `Content-Type: multipart/form-data` and a `PHPSESSID` cookie, whose body holds the literal field name `PHP_SESSION_UPLOAD_PROGRESS`, within 10 s on the same connection. It is the only network-visible stage: the interrupted write happens on the server and the follow-up request looks normal. It is distinctive because ordinary uploads do not carry the upload-progress field, though applications that really use upload progress do.
+
+**Rule logic.** A two-event `THEN` with delay 0 to 10 s. Event 1 matches the request head: `http.method == 'POST'`, `#strstr(http.content_type, 'multipart/form-data')` and `#strstr(http.cookie, 'PHPSESSID')`. Event 2 matches a packet with the same `ip.src`, `ip.dst` and `tcp.src_port` as event 1 whose `http.p_payload` (bounded by `http.p_data_len`) contains `PHP_SESSION_UPLOAD_PROGRESS`, case-sensitive; two events are used because headers and body often arrive in different TCP segments.
+
+**Look-alikes.** GETs and a multipart upload with an ordinary file field, all with a `PHPSESSID` cookie, gave 0 alerts. Legitimate PHP applications that use session upload progress send exactly this request and will alert; the earlier PHP2Shell attempts share the same trigger, so the rule does not tell the two apart.
+
+**Evasions.** HTTPS hides the request from the payload scan. A site that renames `session.upload_progress.name` or `session.name` evades the literal matches (the rule assumes the defaults), and so does a case variant of the Content-Type or cookie name (not tested). The field name split across two TCP segments would be missed (not tested; unlikely at that body offset). The field was matched both as the first part and after a file part.
+
+**Sources.**
+- Attack: https://depthfirst.com/research/phpaftershell — discovery report: the unauthenticated multipart POST with `PHP_SESSION_UPLOAD_PROGRESS`, the interrupted session write and the later deserialization.
+- Attack: https://www.cve.org/CVERecord?id=CVE-2026-126714 — CVE record naming session upload progress as an attacker-influence vector.
+- Detection: none found — searched: the run's report.md, research.md, brief.md and lab/mechanism.md, and landing-page/data/attack-references.json.
+
+
 ## Checks
 
 | Check | Command / evidence | Observed | Status |

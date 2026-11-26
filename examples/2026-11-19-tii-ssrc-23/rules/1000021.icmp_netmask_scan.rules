@@ -1,3 +1,6 @@
+# Attack: nmap ICMP address mask ping: the scanner sends ICMP address mask requests (type 17) instead of echo requests to find live hosts that block ping.
+# Signal: ICMP, scanner to target, type 17 (address mask request), one packet, no threshold; distinctive because address mask requests are obsolete and almost never sent today.
+# Sources: https://arxiv.org/abs/2310.10661; detection: none found
 # TII-SSRC-23: nmap ping scan variant - ICMP netmask(17) request
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert icmp any any -> any any (msg:"TII-SSRC-23 ICMP netmask ping scan"; itype:17; sid:1000021; rev:1; classtype:attempted-recon;)

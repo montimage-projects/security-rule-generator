@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: nmap ICMP host discovery: instead of echo requests the scanner sends ICMP timestamp (type 13) or address mask (type 17) requests to find live hosts that block ping.
+     Signal: ICMP, scanner to target, type 13 (timestamp request) or type 17 (address mask request), one packet is enough, no count or window; distinctive because modern hosts and applications almost never send these legacy requests.
+     Sources: https://arxiv.org/abs/2310.10661; detection: none found -->
 <!-- Property 248: TII-SSRC-23 nmap ping scan variants: ICMP timestamp (13) or netmask (17) requests.
      Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="248" type_property="ATTACK"

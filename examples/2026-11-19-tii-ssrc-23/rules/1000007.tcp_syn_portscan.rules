@@ -1,3 +1,6 @@
+# Attack: nmap/hping3 half-open SYN scan: the scanner sends a SYN to many ports of a target and reads SYN/ACK (open) or RST (closed) replies without completing the handshake.
+# Signal: TCP, scanner to target, SYN set and ACK clear (flags:S,FRPUCE), destination port not 0, 20 such packets from one source within 2 s (detection_filter by_src); distinctive because normal clients rarely open 20 new connections in 2 s.
+# Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found
 # TII-SSRC-23: nmap/hping3 TCP SYN port scan (Information Gathering)
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert tcp any any -> any !0 (msg:"TII-SSRC-23 TCP SYN port scan"; flow:stateless; flags:S,FRPUCE; detection_filter:track by_src, count 20, seconds 2; classtype:attempted-recon; sid:1000007; rev:1;)

@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: SSH password brute force, many ssh connections in a row each trying one password and closed after the refusal.
+     Signal: TCP port 22, three sessions between the same two hosts each closed (first FIN or RST) after the server sent fewer than 1024 encrypted bytes past its SSH_MSG_NEWKEYS, chained by THEN steps of at most 5 s; distinctive because the login result is encrypted, and refused sessions carry far fewer server bytes than sessions that log in and do work.
+     Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found -->
 <!-- Property 1: Several short-lived ssh sessions between the same two hosts (brute force attack).
 
      MODIFIED COPY of rules/1.ssh.xml of Montimage/mmt-security v1.2.20 (Apache-2.0). Changed on 2026-11-24.

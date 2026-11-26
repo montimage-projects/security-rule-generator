@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: TCP ACK/Window port scan, bare ACK probes to many ports of one host to map which ports a firewall lets through.
+     Signal: TCP, scanner to target, flags exactly ACK, one source to one destination, four different destination ports chained by THEN steps of at most 10 ms, each ACK the first packet seen on its connection; distinctive because a legitimate ACK belongs to a connection that already carried a SYN or data.
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found -->
 <!-- Property 44: Probable TCP ACK/Window scan (4 different attempts in a row on different ports).
 
   MODIFIED 2026-11-24 from the upstream rule 44 (mmt-security v1.2.20, Apache-2.0).

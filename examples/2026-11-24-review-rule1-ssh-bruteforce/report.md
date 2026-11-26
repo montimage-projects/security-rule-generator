@@ -8,6 +8,27 @@ Rule 1 raised a brute-force alert whenever one host opened three ssh connections
 
 One sentence, no evidence. This is a lab reproduction of the field case described in issue #48, not field data. The review found its own traces: the stock check captures of mmt-security v1.2.20, lab captures of a Hydra brute force and of successful logins, and edited or crafted variants (`traces.md`). The complaint is reproduced twice: the original rule gives 1 alert on three `git ls-remote`/`git fetch` operations over SSH run one after the other, and 2 alerts on four successful password logins made the same way.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 1 — SSH password brute force
+
+**Attack.** The attacker opens one ssh connection after another to a server and tries a user name and password in each, with a tool such as Hydra. Each attempt completes the TCP handshake and the ssh key exchange, sends the credentials inside the encrypted transport, gets a refusal and closes the connection. The goal is to find a valid password for remote shell access (ATT&CK T1110.001 lists SSH on 22/TCP among the common targets).
+
+**Signal.** TCP port 22, both directions: a session where the server sent its `SSH_MSG_NEWKEYS` and then fewer than 1024 encrypted bytes (`MMT_SEC_SSH_SHORT_SESSION_BYTES`) before the first FIN or RST, three such closes between the same two hosts, chained by THEN steps whose `delay_max` is 5 s. The login result itself is encrypted and cannot be seen, so the byte count is a proxy: in the measured traces refused sessions carried 200 to 632 encrypted server bytes and sessions that logged in carried 1184 to 1920. Normal automation logs in and does work, so its sessions are longer.
+
+**Rule logic.** The embedded function `em_ssh_short_close()` keeps a static table of 4096 flows: a server SYN/ACK opens an entry, the server's unencrypted NEWKEYS packet (length 12, padding 10, type 21) marks where encryption starts, and the first FIN or RST from either side ends the session; it returns 1 when the server sent fewer encrypted bytes than the limit. Events 1, 2 and 3 are three such closes, events 2 and 3 between the same pair of addresses as event 1 (either direction), with `delay_max` 5 s on the inner THEN (events 1 to 2) and on the outer one (to event 3); the rule's header says the window runs between two successive closes, but the review of rule 40 measured that a nested outer step is timed from the first event, so all three closes may need to fall within about 5 s. The review changed this: the upstream rule counted three SYNs to port 22 in a few seconds and never looked at what happened in the sessions.
+
+**Look-alikes.** The complaint's traffic, git over SSH (three `git ls-remote`/`git fetch` operations in a row), carried 1712 to 2880 encrypted server bytes per session and no longer alerts (1 alert before, 0 after); four successful password logins in a row went from 2 to 0, and connections closed before the key exchange (banner grabs, port checks) are not counted (2 to 0). Three refused logins from a misconfigured client still alert, and a successful session that transfers almost nothing could look short (no trace). The 1024-byte limit comes from two servers and two clients only; other servers or authentication methods can move it.
+
+**Evasions.** Measured: closes spread 6 s or more apart are not counted (the delayed-close trace went from 1 alert to 0), and one connection every 6 s or more is not seen, as upstream. Not tested: a client that makes the server send more than the limit before closing, a session that is never closed (no FIN and no RST), and a NEWKEYS packet with other padding or split across two TCP segments. IPv4 and port 22 only, as upstream.
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1110/001/ — ATT&CK sub-technique for password guessing; lists SSH (22/TCP) among the commonly targeted services
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Classes: `state_not_observable`, plus `missing_state`.

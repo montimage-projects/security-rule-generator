@@ -1,3 +1,6 @@
+# Attack: hping3 floods one host with ICMP echo requests so that it spends its link and CPU receiving them and sending echo replies.
+# Signal: ICMP type 8 (echo request), attacker to victim, at least 30 in one second per destination; distinctive because ping and monitoring send a few echo requests per second, not dozens.
+# Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
 # TII-SSRC-23: hping3 ICMP echo flood (DoS/ICMP)
 # Evidence: pcap/malicious/dos/icmp_dos.pcap
 alert icmp any any -> any any (msg:"TII-SSRC-23 ICMP echo flood"; itype:8; detection_filter:track by_dst, count 30, seconds 1; classtype:attempted-dos; sid:1000004; rev:1;)

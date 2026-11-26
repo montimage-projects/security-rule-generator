@@ -21,6 +21,27 @@ Evidence ladder (`research.md`):
 | 3. Lab captures | **Reproduced.** In the test bed's own DICOM lab (not cyberlab, which has no DICOM lab), 4 large C-STOREs with noise pixel data give 111 alerts (DCMTK storescu) and 83 (pynetdicom). These equal the counts of segments that start with pixel bytes that read as a mismatching P-DATA-TF header (`session-shape.txt`). |
 | 4. Stock checks | 0 alerts on all nine DICOM checks, even without the `-x ...229` lists of the `.opt` files. These lists hid nothing: no stock capture starts a segment with P-DATA-TF-shaped data, and none holds a 229 attack. |
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 229 — DICOM PDV/PDU length tampering in P-DATA-TF
+
+**Attack.** A DICOM peer sends a P-DATA-TF PDU (type 04H) whose PDV item length field does not agree with the PDU length, for example a PDV length set to an arbitrary value such as 50 (the case the rule's comment calls fuzz rule 38). The two fields describe the same bytes, so the PDU is malformed; a receiver that trusts one length over the other parses it inconsistently. What a given DICOM stack does with such a PDU was not tested in this review.
+
+**Signal.** DICOM upper layer over TCP, either direction: a segment that starts at a real PDU boundary, holds a P-DATA-TF header (`dicom.pdu_type == 4`), and has `dicom.pdu_len != dicom.pdv_length + 4` (the 4 extra bytes are the PDV item length field). Distinctive because in a single-PDV P-DATA-TF the two lengths are tied by the standard (PS3.8), so a conforming stack never sends a mismatch.
+
+**Rule logic.** A single event: `em_is_dicom()` on the protocol hierarchy, then `em_pdu_at_boundary()`, the fork's PDU boundary tracker (spliced from `pdu_track.c`), which follows the PDU lengths of each direction and says whether this segment starts a PDU, then `dicom.pdu_type == 4` and `em_check_pdv_pdu_mismatch(dicom.pdu_len, dicom.pdv_length) == 1`. `#is_exist(...) >= 0` around the three `dicom.*` attributes makes the event run on every payload segment, so the tracker sees them all. The review added the tracker: mmt-dpi reads a PDU header at offset 0 of every segment, so the original alerted on pixel data that began a segment with 04H.
+
+**Look-alikes.** The complaint's traffic, large benign C-STOREs whose pixel data starts a segment with 04H, no longer alerts: 111 to 0 (DCMTK) and 83 to 0 (pynetdicom) on lab captures, and 81 and 41 to 0 on crafted variants. A legal P-DATA-TF that carries several PDV items (a command and its data set in one PDU, PS3.8 9.3.5) still alerts, because its PDU length is the sum of the items (crafted trace, 2 to 2). The 370 and 4440 alerts of the field report were not replayed, as those captures are not available.
+
+**Evasions.** Measured, both new with the tracker: an A-ASSOCIATE whose first segment is shorter than 99 bytes blinds the direction for the whole association (1 to 0), and a lost or unseen segment holding a PDU header blinds the direction until the next A-ASSOCIATE in a segment of its own (1 to 0). Not tested: a tampered P-DATA-TF whose header is split across segments, or that starts inside a segment after another PDU, is not seen, since mmt-dpi gives `dicom.*` only at offset 0. Recall rests on crafted attacks only.
+
+**Sources.**
+- Attack: https://dicom.nema.org/medical/dicom/current/output/html/part08.html — DICOM PS3.8 defines the P-DATA-TF PDU, its PDV items and their lengths, which the rule compares
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: **logic / missing state** (guard `--fix-class state`).

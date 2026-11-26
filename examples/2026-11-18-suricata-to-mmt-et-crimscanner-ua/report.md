@@ -42,6 +42,28 @@ The XML was produced by `suricata_parse.py --format xml --id 230 --name et_crims
 
 Assumptions: `$HOME_NET` and `$EXTERNAL_NET` are taken as `any`. The lab uses RFC 1918 addresses on both sides, and with Suricata's default `EXTERNAL_NET = !$HOME_NET` the original rule gives **0** alerts on the attack trace (checked once with the default variables). `property_id` 230 comes from `next_rule_id.sh` on mmt-security `a78a4fd`, not from the sid.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rules 230 and 2010954 — crimscanner vulnerability scanner User-Agent
+
+**Attack.** crimscanner is a web vulnerability scanner. Before exploiting a public-facing server, an adversary runs such a tool to probe pages and parameters for weaknesses (ATT&CK T1595.002). The tool sends HTTP GET requests with a User-Agent that names it, `crimscanner/<version>`. No public write-up of a campaign using this scanner was found.
+
+**Signal.** HTTP request, client to server: the method is `GET` and the User-Agent contains `crimscanner/`, in any case. Each request alerts; there is no count or window. It is distinctive because browsers and common clients do not send that tool name followed by a slash.
+
+**Rule logic.** ET Open sid 2010954 is `alert http $EXTERNAL_NET any -> $HOME_NET any` with `flow:established,to_server`, `http.method; content:"GET"` and `http.user_agent; content:"crimscanner/"; nocase`. The converted mmt-security rule 230 is a single-packet `THEN` with delay 0: event 1 is `#strstr(http.method, 'GET') != 0` and `em_s2m_230_c2(http.user_agent) == 1` (case-insensitive substring), and event 2 (`ip.src != ip.dst`) adds the IP pair. `HOME_NET` and `EXTERNAL_NET` were taken as `any`, so the converted rule has no address condition.
+
+**Look-alikes.** Both engines gave 0 alerts on browser and curl GETs, a POST with `crimscanner/1.0`, and the User-Agents `crimscanner-docs` and `notcrimscanner` (no slash). A legitimate, authorised scan with this tool alerts, which is the intent (not tested). With Suricata's default `EXTERNAL_NET = !$HOME_NET`, the original rule ignores internal scanners; the converted rule does not.
+
+**Evasions.** Changing or removing the User-Agent string evades both rules entirely, as does HTTPS without decryption. Requests that use another method (POST, HEAD) are not matched. A User-Agent header split across TCP segments would alert in Suricata only, because MMT matches per packet (not tested).
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1595/002/ — ATT&CK Vulnerability Scanning: adversaries scan public-facing hosts for vulnerabilities before exploitation.
+- Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — the source ET Open rule, still shipped: flags HTTP GETs whose User-Agent contains `crimscanner/`.
+- Detection: https://github.com/SigmaHQ/sigma/blob/master/rules/web/proxy_generic/proxy_ua_hacktool.yml — Sigma rule listing ` crimscanner/` among hack-tool User-Agents.
+
+
 ## Checks
 
 All commands ran on macOS arm64. MMT and Suricata ran only in Linux containers, against a work clone of mmt-security `a78a4fd` (MMT-DPI header v1.7.10) built inside `mmt-rulegen-dev:local`.

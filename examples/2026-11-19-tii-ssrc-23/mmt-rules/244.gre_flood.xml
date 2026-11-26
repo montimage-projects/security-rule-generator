@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: Mirai bots flood a target with GRE packets (GREETH wraps Ethernet frames, GREIP wraps IP packets) so that it spends resources receiving and decapsulating them.
+     Signal: IP protocol 47 (GRE), bot to target, at least 10 packets per second; distinctive because hosts that run no GRE tunnel see no GRE traffic.
+     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
 <!-- Property 244: TII-SSRC-23 Mirai GREETH/GREIP DDoS: GRE packet rate >= 10/s.
      Evidence pcap: pcap/malicious/mirai-botnet/mirai_ddos_greeth.pcap, mirai_ddos_greip.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="244" type_property="ATTACK"

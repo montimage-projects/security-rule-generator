@@ -26,6 +26,31 @@ MITRE ATT&CK T1110.001 (Brute Force: Password Guessing). Threshold and window ar
 | Declared | `suricata.sh keywords '^(detection_filter\|flow\|content\|depth)$'` | all 4 listed | — |
 | Seen | `suricata.sh probe labs/1000001.ftp_bruteforce/out/attack.pcap ftp` | `PROBE ftp flows=8 tx=24`, `PROBE decoder pkts=110 tcp=110` | SUPPORTED (cleartext stream parsed as FTP) |
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+The rule file `rules/1000001.ftp_bruteforce.rules` gained this header comment after the run, so its SHA-256 changed from `fe14023efba3ceb6bfd7d71c6e4c694407e044a530f1d055d1bcf53be04724f2` (the value recorded in `evidence.txt`) to `a18643108f509383e0e0ff9f31ab4b5f56fa25827ce3703a4ce8815f53dd3b86`. Its rule logic is unchanged: with comments removed, the two versions are identical.
+
+### Rule 1000001 — FTP password brute force (repeated 530 login failures)
+
+**Attack.** An attacker guesses FTP passwords by opening the FTP control channel (TCP 21) and sending many `USER`/`PASS` attempts, often from a wordlist; botnets such as GoBruteforcer do this against internet-exposed servers. The server answers each wrong password with the reply code `530` (not logged in), and a correct guess gives the attacker the account's files.
+
+**Signal.** FTP control channel, server to client (source port 21): replies that start with `530 `, more than 5 to the same client address within 60 seconds. It is distinctive because a user who mistypes a password gets one or two `530` replies and then logs in, while a guessing tool produces a burst of failures.
+
+**Rule logic.** Suricata header `tcp any 21 -> any any` with `flow:to_client,established`; `content:"530 "; depth:4` matches the reply code in the first four bytes of the to-client stream data (Suricata 7.0.17 has no FTP reply sticky buffer). `detection_filter:track by_dst, count 5, seconds 60` counts matches per destination, the client, and alerts on every match after the 5th within 60 s, so the lab's 8 failures gave 3 alerts (6th, 7th, 8th).
+
+**Look-alikes.** A user who fails twice and then logs in gave 0 alerts; with the threshold at 1, or without the filter, that same user raises false positives (sensitivity runs). Not tested: a shared NAT address where several users mistype at once could cross the threshold, and a `530 ` at the start of stream data that is not a reply line would also count.
+
+**Evasions.** A slow brute force, 5 or fewer attempts per 60 s per client, and a distributed one, many sources with few attempts each, stay under the per-client threshold. FTPS (TLS) hides the replies. FTP on a port other than 21 is not matched by the header. Not tested: servers that answer failures with another code.
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1110/001/ — ATT&CK Password Guessing; lists FTP (21/TCP) among the commonly targeted services.
+- Attack: https://isc.sans.edu/diary/FTP+Brute+Password+guessing+attacks/9454 — real FTP brute-force logs: repeated USER/PASS attempts answered with 530.
+- Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — ET Open sid 2002383 flags repeated FTP 530 login-failure responses to one client, the same pattern.
+- Detection: https://www.snort.org/rule_docs/1-13360 — Talos: many FTP 530 failures from one IP can indicate password brute forcing.
+
+
 ## Checks
 
 All commands ran on macOS arm64; Suricata 7.0.17 ran only in `jasonish/suricata:7.0.17@sha256:6f915ca62512…` through `suricata-rule-generator/scripts/suricata.sh` (hardened container, `HOME_NET`/`EXTERNAL_NET` = any).

@@ -39,6 +39,12 @@
 #             status better than the saved verdicts, a report-type mismatch, the WONT_FIX
 #             shape, a conservative PARTIAL -> RESULT INCONSISTENT or CLEAN
 #   deps-copies, syntax-*   cyberlab_deps.sh identical to its sibling copies; scripts parse
+#   as-*            check_attack_signal.py: a complete report and rule pass; a missing **Signal.**,
+#                   a Detection source with no URL or "none found", a rule without its comment and a
+#                   subsection that does not name the rule fail (exit 2); no arguments -> exit 1
+#                   the shipped templates left unfilled, an empty key, "--" in an XML comment, an Attack
+#                   source without a URL and an explanation without **Evasions.** also fail; a report
+#                   with one subsection per rule passes
 # Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
 set -u
 
@@ -640,6 +646,94 @@ run_case review-wontfix-novg 0 '^RESULT CLEAN$' -- "${CB[@]}" "$WF3"
 run_case deps-copies 0 '^identical$' -- bash -c 'n=0; for s in "$(dirname "$1")"/../../*/scripts/cyberlab_deps.sh; do [ "$s" -ef "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; n=$((n+1)); done; [ "$n" -gt 0 ] || { echo "no sibling copies"; exit 1; }; echo identical' _ "$S/cyberlab_deps.sh"
 for f in "$S"/*.sh; do run_case "syntax-$(basename "$f" .sh)" 0 '^ok$' -- bash -c 'bash -n "$1" && echo ok' _ "$f"; done
 for f in "$S"/*.py; do run_case "syntax-$(basename "$f" .py)" 0 '^ok$' -- python3 -c 'import ast,sys; ast.parse(open(sys.argv[1], encoding="utf-8").read()); print("ok")' "$f"; done
+
+# --- attack-and-signal explanation (references/attack-signal.md, check_attack_signal.py) ---
+AS="$S/check_attack_signal.py"; ASD="$T/as"; mkdir -p "$ASD/bare"
+cat > "$ASD/good.md" <<'ASEOF'
+# Rule 900 — demo: COMPLETE
+
+## How the attack works and how the rule detects it
+**Attack.** The attacker sends many login attempts with guessed passwords to one server.
+
+**Signal.** The server answers each failure with reply 530 to the same client; normal users rarely fail five times in a minute.
+
+**Rule logic.** Five failure replies from one server to one client within 60 seconds raise one alert.
+
+**Look-alikes.** A user who mistypes a password once or twice stays below the threshold.
+
+**Evasions.** Guessing slower than five failures a minute is not detected.
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1110/001/ — the technique
+- Detection: none found — searched: vendor guides and public rule sets
+
+## Checks
+ASEOF
+sed '/^\*\*Signal\./d' "$ASD/good.md" > "$ASD/nosignal.md"
+sed 's#^- Detection:.*#- Detection: see the vendor guide#' "$ASD/good.md" > "$ASD/nosource.md"
+{ echo '## How the attack works and how the rule detects it'; echo '### Rule 901 — another rule'; sed -n '/^\*\*Attack/,/^- Detection/p' "$ASD/good.md"; } > "$ASD/otherid.md"
+cat > "$ASD/900.demo.xml" <<'ASEOF'
+<beginning>
+<!-- Attack: password guessing against a login service.
+     Signal: five 530 replies from one server to one client within 60 s; distinctive because users rarely fail that often.
+     Sources: https://attack.mitre.org/techniques/T1110/001/ -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="60" property_id="900" type_property="ATTACK" description="demo">
+  <event value="COMPUTE" event_id="1" description="first" boolean_expression="(ip.src != ip.dst)"/>
+  <event value="COMPUTE" event_id="2" description="second" boolean_expression="(ip.src == ip.src.1)"/>
+</property>
+</beginning>
+ASEOF
+sed '/<!--/,/-->/d' "$ASD/900.demo.xml" > "$ASD/bare/900.demo.xml"
+printf '%s\n' '# Attack: password guessing against an FTP server.' '# Signal: five 530 replies to one client within 60 s; distinctive because users rarely fail that often.' '# Sources: https://attack.mitre.org/techniques/T1110/001/' 'alert ftp any 21 -> any any (msg:"demo"; content:"530"; sid:900; rev:1;)' > "$ASD/900.demo.rules"
+cat > "$ASD/tmpl-rule.xml" <<'ASEOF'
+<beginning>
+<!-- Attack: <one sentence>.
+     Signal: <protocol, direction, field/value, window>; distinctive because <reason>.
+     Sources: <attack URL>; <detection URL, or "detection: none found"> -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="60" property_id="900" type_property="ATTACK" description="demo">
+  <event value="COMPUTE" event_id="1" description="first" boolean_expression="(ip.src != ip.dst)"/>
+  <event value="COMPUTE" event_id="2" description="second" boolean_expression="(ip.src == ip.src.1)"/>
+</property>
+</beginning>
+ASEOF
+mkdir -p "$ASD/tmpl"; cp "$ASD/tmpl-rule.xml" "$ASD/tmpl/900.demo.xml"
+cat > "$ASD/tmpl-report.md" <<'ASEOF'
+## How the attack works and how the rule detects it
+**Attack.** <how the attack works, from the design step's explanation file>
+
+**Signal.** <protocol, direction, field/bytes, value, window; why normal traffic does not look like this>
+
+**Rule logic.** <events, order, back-references, window>
+
+**Look-alikes.** <benign traffic that resembles the signal, and whether the rule tells it apart>
+
+**Evasions.** <known ways around the signal, and which the rule misses>
+
+**Sources.**
+- Attack: <URL fetched in this run> — <what it explains>
+- Detection: <URL> — <what it says about detection> (or: none found — searched: <where>)
+ASEOF
+mkdir -p "$ASD/empty" "$ASD/dash"
+printf '%s\n' '# Attack:' '# Signal: five 530 replies to one client within 60 s; distinctive because users rarely fail that often.' '# Sources: https://attack.mitre.org/techniques/T1110/001/' 'alert ftp any 21 -> any any (msg:"demo"; content:"530"; sid:900; rev:1;)' > "$ASD/empty/900.demo.rules"
+sed 's#Sources: https#Sources: -- https#' "$ASD/900.demo.xml" > "$ASD/dash/900.demo.xml"
+sed 's#^- Attack:.*#- Attack: none found — searched: everywhere#' "$ASD/good.md" > "$ASD/noattackurl.md"
+sed '/^\*\*Evasions\./d' "$ASD/good.md" > "$ASD/noevasions.md"
+cp "$ASD/900.demo.xml" "$ASD/901.other.xml"
+{ echo '## How the attack works and how the rule detects it'; for id in 900 901; do echo "### Rule $id — demo $id"; sed -n '/^\*\*Attack/,/^- Detection/p' "$ASD/good.md"; done; } > "$ASD/multi.md"
+run_case as-pass 0 '^PASS .*Signal' '^PASS 900\.demo\.rules: comment Sources' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/900.demo.xml" --rule "$ASD/900.demo.rules"
+run_case as-explanation 0 '^PASS .*Look-alikes' '^RESULT PASS$' -- python3 "$AS" --explanation "$ASD/good.md"
+run_case as-nosignal 2 'Signal\.\*\* missing' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/nosignal.md" --rule "$ASD/900.demo.xml"
+run_case as-nosource 2 '^FAIL .*Sources Detection' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/nosource.md" --rule "$ASD/900.demo.xml"
+run_case as-nocomment 2 '^FAIL 900\.demo\.xml: comment Attack' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/bare/900.demo.xml"
+run_case as-otherid 2 'no ### subsection names rule 900' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/otherid.md" --rule "$ASD/900.demo.xml"
+run_case as-usage 1 'give --explanation' -- python3 "$AS"
+run_case as-tmpl-rule 2 'comment Attack: holds an unfilled placeholder' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/tmpl/900.demo.xml"
+run_case as-tmpl-report 2 'Attack\.\*\* holds an unfilled placeholder' 'Sources Detection: holds an unfilled placeholder' '^RESULT FAIL$' -- python3 "$AS" --explanation "$ASD/tmpl-report.md"
+run_case as-emptykey 2 'comment Attack: missing' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/empty/900.demo.rules"
+run_case as-badxml 2 'XML does not parse' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/dash/900.demo.xml"
+run_case as-noattackurl 2 'Sources Attack: needs a URL' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/noattackurl.md" --rule "$ASD/900.demo.xml"
+run_case as-explanation-fail 2 'Evasions\.\*\* missing' '^RESULT FAIL$' -- python3 "$AS" --explanation "$ASD/noevasions.md"
+run_case as-multi 0 'demo 901' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/multi.md" --rule "$ASD/900.demo.xml" --rule "$ASD/901.other.xml"
 
 if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi
 echo "RESULT FAIL ($FAILS case(s))"; exit 2

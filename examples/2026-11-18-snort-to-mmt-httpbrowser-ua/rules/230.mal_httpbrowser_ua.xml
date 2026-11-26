@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: a host infected with the HttpBrowser RAT (Threat Group-3390 / APT27) beacons to its command-and-control server over HTTP, sending the malware's own User-Agent string.
+     Signal: HTTP, client to server, the User-Agent header value contains "HttpBrowser/1.0" in any case, per request, no window; distinctive because no browser or common HTTP client sends that User-Agent.
+     Sources: https://attack.mitre.org/software/S0070/; https://www.snort.org/rule_docs/1-42886 -->
 <!-- Property 230: converted from Snort sid 1:42886 rev 4: MALWARE-CNC HttpBrowser User-Agent outbound communication attmept
      classtype: trojan-activity; reference: -
      Converted by snort-to-mmt-rule; status cap COMPLETE.

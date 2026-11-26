@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: hping3 floods one host with TCP packets (ACK, CWR, ECN, FIN, PSH, RST, URG or SYN set) aimed at destination port 0 to exhaust its link and TCP stack.
+     Signal: TCP, attacker to victim, destination port 0, at least 20 packets in one second; distinctive because port 0 is reserved and no real service or client uses it.
+     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
 <!-- Property 230: TII-SSRC-23 hping3 TCP flag floods to dst port 0 (ACK/CWR/ECN/FIN/PSH/RST/URG/SYN).
      Alerts when the rate of TCP packets to dst port 0 reaches 20 per second.
      Evidence pcap: pcap/malicious/dos/{ack,cwr,ecn,fin,psh,rst,urg}_tcp_dos.pcap -->
