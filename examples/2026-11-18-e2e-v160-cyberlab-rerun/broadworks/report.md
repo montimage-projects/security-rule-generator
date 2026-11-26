@@ -11,6 +11,28 @@ The rule (`THEN`, delay 0, single packet) has two events:
   - **Branch B (any port):** after `processOCIMessage` or `processMessage`, either the literal `!DOCTYPE` (the user's design) or `<!DOCTYPE` after one level of XML unescaping. The unescaping handles entities, numeric char refs and CDATA joins, which catches A16/A17.
 - **Event 2** `(ip.src != ip.dst) && (tcp.src_port > 0)` adds the addresses and client port to the alert.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 232 — Cisco BroadWorks OCI XML external entity attempt (CVE-2026-20320, Operation Snowball)
+
+**Attack.** Cisco BroadWorks parses every client OCI XML message with a parser that resolves external entities by default. An unauthenticated attacker sends an OCI document whose prolog holds a `<!DOCTYPE …>`, typically a parameter entity pointing to an attacker DTD; the server fetches it while parsing, before any login, which leaks local files out of band. Operation Snowball used a crafted OCI request to an XSP on TCP 2208 as its initial access into a telecom provider.
+
+**Signal.** TCP payload, client to server, one segment: to an OCI-P port (`MMT_SEC_BROADWORKS_OCI_PORTS`, default 2208) a `<!DOCTYPE` in ASCII/UTF-8/Latin-1, UTF-16LE/BE, UCS-4LE/BE or EBCDIC; or, on any port, an OCI-over-SOAP `processOCIMessage`/`processMessage` request with `!DOCTYPE` after the operation name, literal or XML-escaped. No count or window. It is distinctive because OCI-P is defined by an XML schema, not a DTD (spec R21 §3), so legitimate OCI messages carry no DOCTYPE (assumed for all deployments); any DOCTYPE is treated as the attack, including forms where `SYSTEM`/`PUBLIC` hide behind nested entities and character references.
+
+**Rule logic.** A single-packet `THEN` property with delay 0. Event 1 is `em_bw_oci_xxe(tcp.p_payload, tcp.payload_len, tcp.dest_port) > 0`: branch A, for a listed OCI-P port, searches the bounded payload for `<!DOCTYPE` in byte strides 1, 2 and 4 and in EBCDIC; branch B, on any port, finds `processOCIMessage` or `processMessage` and then either the literal `!DOCTYPE` or `<!DOCTYPE` after undoing one level of XML escaping (entities, numeric references, CDATA joins). Event 2 (`ip.src != ip.dst && tcp.src_port > 0`) adds the addresses and client port to the alert.
+
+**Look-alikes.** Normal OCI-P login and provisioning, multi-command sessions, values containing the words `DOCTYPE SYSTEM ENTITY` or an escaped `&lt;!DOCTYPE`, SOAP calls (escaped, CDATA, `processMessage`), UTF-16 OCI-P, an HTML `<!DOCTYPE html>` response, and five unrelated HTTP traces all gave 0 alerts. A benign SOAP OCI value containing the text `<!DOCTYPE` (wire `&amp;lt;!DOCTYPE`) does alert through the literal branch, kept by design (1 alert in the probe). Any other SOAP service with an operation named `processMessage` carrying a DOCTYPE would also alert (not tested).
+
+**Evasions.** Missed in the tests: lower-case `<!doctype`, `<!DOC`/`TYPE` split across two segments, a UTF-16 SOAP envelope, a DTD in the outer SOAP envelope, and XInclude (0 alerts each). Not tested, expected misses: TLS OCI-P on 2209 and HTTPS SOAP, gzip or chunked SOAP bodies split mid-pattern, a SOAP operation name and DOCTYPE in different segments, a numeric reference longer than 11 characters (e.g. `&#x0000000021;`), and OCI-P on ports not in `MMT_SEC_BROADWORKS_OCI_PORTS` (the AS ports 2220/2221 must be added).
+
+**Sources.**
+- Attack: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt — Cisco advisory: out-of-band blind XXE in the OCI parser, external entity resolution allowed by default, affected AS/PS/XSP/ADP releases.
+- Attack: https://malbearlabs.com/posts/operation-snowball-inside-an-autonomous-ai-intrusion-campaign — Operation Snowball: crafted OCI request to an XSP on TCP 2208.
+- Detection: https://kyberkit.com/en/articles/cisco-broadworks-xxe-exploited-cve-2026-20320 — advises hunting for unusual inbound XML messages to the OCI-P interface (port 2208) and outbound connections from the BroadWorks server.
+
+
 ## Checks
 | Check | Command / evidence | Observed | Status |
 |---|---|---|---|

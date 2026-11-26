@@ -1,3 +1,6 @@
+# Attack: nmap NULL scan: the scanner sends TCP packets with no flag set to each port; closed ports answer RST and open or filtered ports stay silent.
+# Signal: TCP, any direction, no TCP flag set (flags:0), one packet, no threshold; distinctive because every legitimate TCP segment carries at least one flag.
+# Sources: https://attack.mitre.org/techniques/T1046/; detection: none found
 # TII-SSRC-23: nmap NULL scan (no TCP flags set)
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert tcp any any -> any any (msg:"TII-SSRC-23 TCP NULL scan"; flow:stateless; flags:0; sid:1000009; rev:1; classtype:attempted-recon;)

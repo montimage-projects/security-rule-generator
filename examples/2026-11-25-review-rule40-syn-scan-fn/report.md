@@ -10,6 +10,27 @@ Reproduced at rung 3, on lab captures of real nmap 7.93 against nginx (`traces.m
 - **Slow scans: reproduced.** `syn-t2` 0 alerts and `syn-rate50` 0 alerts with the original.
 - **Shared timestamps: not reproduced.** `syn-t3`, `syn-t4` and `syn-t5` give 97 alerts each, and no lab capture has two probes on one timestamp (`session-shape.txt`). Only the edited trace `syn-t4-coarse1ms` (timestamps truncated to 1 ms, rung 4) shows the effect: the original gives 0.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 40 — TCP SYN (half-open) port scan
+
+**Attack.** The scanner sends a TCP SYN to many ports of one target, as nmap does with `-sS`. An open port answers SYN/ACK and a closed one answers RST; the scanner then resets the half-open connection instead of completing it, so it learns which services listen without opening full connections. Timing templates (`-T0` to `-T5`) and `--max-rate` set how far apart the probes are.
+
+**Signal.** TCP, scanner to target: packets with flags exactly SYN (`tcp.flags == 2`) from one source address to one destination address, to four different destination ports in a row, with a chain that fires when the probes are at most about 500 ms apart. Distinctive because an ordinary client opens connections to one or two service ports of a host, not to a run of different ports within a second.
+
+**Rule logic.** Two nested THEN operators, each step with `delay_min="0+"` and `delay_max="1000"` ms: event 1 is a SYN; event 2 a SYN to another port with the same source and destination addresses; event 3 and event 4 SYNs to ports different from all earlier ones, same addresses. The outer step is measured from the first probe to the third, so the 1000 ms window means gaps of about 500 ms at most. The review raised `delay_max` from 10 ms to 1000 ms on all three steps, which catches `-T2` (400 ms between probes) and `--max-rate 50` (20 ms) scans; the conditions are unchanged.
+
+**Look-alikes.** Five back-to-back service checks to five ports of one host alert, before and after the fix (6 to 6); to this rule such a burst looks like a connect sweep. Parallel browser connections and a spaced service check stay silent, and ACK, FIN, XMAS and NULL scans do not trigger it. Not tested: a client that connects to four or more ports of one host 10 to 500 ms apart now alerts, for example passive-mode FTP transfers in a row or a Windows client talking to a domain controller.
+
+**Evasions.** Not tested (no trace): scans slower than about one probe per 500 ms, such as `-T1` (15 s) and `-T0` (5 min). Measured on an edited trace only: probes recorded on the same timestamp never chain because `delay_min="0+"` is kept (timestamps truncated to 1 ms: 0 alerts); the lab captures never showed shared timestamps. Unchanged and not tested: a scan spread over several sources, and IPv6.
+
+**Sources.**
+- Attack: https://nmap.org/book/man-port-scanning-techniques.html — describes the half-open SYN scan (-sS) and the timing templates and --max-rate that set the probe spacing the review measured
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: `threshold`. The rule's conditions match SYN probes correctly. Its `delay_max` of 10 ms is shorter than the probe spacing of a rate-limited or polite scan. The window ladder shows how the engine applies the limit: the outer step runs from the first probe to the third, so a chain fires only when probe gaps are at most about half the window. `syn-t2` is missed at 800 ms and caught at 900 ms (`candidates.txt`, `research.md`).

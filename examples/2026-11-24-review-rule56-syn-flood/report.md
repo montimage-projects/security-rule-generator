@@ -13,6 +13,27 @@ This run is a lab reproduction of that case, not field data. Nothing came with t
 3. lab captures: one real SYN flood, and six captures without a SYN flood on which the rule alerts;
 4. crafted traces: six benign shapes and nine flood variants, each for one assumption of the rule.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 56 — TCP SYN flood
+
+**Attack.** The attacker sends many TCP SYN segments to one server port, often from spoofed source addresses, and never completes the handshakes. Each SYN makes the server keep a half-open connection while it waits for the final ACK, so the backlog fills and legitimate clients can no longer connect (RFC 4987).
+
+**Signal.** TCP, client to server: SYNs toward one destination address and port whose handshakes stay uncompleted, that is, no client ACK acknowledging the server's SYN/ACK (server sequence plus one) arrives within a grace time of 250 ms; the rule alerts when 50 such attempts are pending, looking back 8 s. Distinctive because normal clients complete their handshakes within a round trip, so even a burst of parallel connections leaves almost nothing uncompleted; the count is per destination, whatever the source addresses, so spoofed floods count.
+
+**Rule logic.** One event: the embedded function `em_syn_flood()` follows every handshake in static tables (8192 attempts, 1024 destinations), ignores retransmitted SYNs, drops an attempt when the server answers RST before any SYN/ACK, and returns 1 on the SYN that brings the destination's count of uncompleted attempts older than the grace time to `MMT_SEC_SYN_FLOOD_LIMIT` (default 50); at most one alert per destination per second, with `ip.dst` and `tcp.dest_port` naming the victim. A second event in the same packet checks `ip.src != ip.dst`. The review rewrote this: the upstream rule matched one SYN then three SYN/ACKs to the same client within 100 ms and never checked ports, completion or RST, so completed parallel connections raised it and spoofed floods did not.
+
+**Look-alikes.** The complaint's traffic, many legitimate connections opened quickly on own-network and tunnel links, completes its handshakes and no longer alerts: parallel keep-alive HTTP 12 to 0, a browser opening six connections 8 to 0, a 180 ms tunnel 198 to 0, a browser burst 28 to 0, and the six stock checks where upstream alerted all went to 0. A busy server whose clients take longer than the grace time to ACK (crafted, 300 connections per second with the ACK after 700 ms) now alerts (0 to 3); a dead server tried by many clients looks like a flood too (only a small case measured, 0 alerts). Raising the limit or grace time removes the slow-path alert at a cost in recall.
+
+**Evasions.** Measured: a slow flood under about 7 SYNs per second stays below the limit (5 per second: 0 alerts); a flood of completed handshakes (a connection flood) is no longer reported (598 to 0); on a one-way capture without the server's packets, a blind ACK after each spoofed SYN completes the attempt and hides the flood (0 alerts; with both directions it is seen). Not tested: IPv6, and a flood shorter than twice the grace time.
+
+**Sources.**
+- Attack: https://www.rfc-editor.org/rfc/rfc4987 — RFC 4987: many SYN segments, often with spoofed sources, fill a server's backlog of half-open connections; lists the common mitigations
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: `missing_state` (with a `logic_error`).

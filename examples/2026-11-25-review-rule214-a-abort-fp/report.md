@@ -32,6 +32,27 @@ Per case of the complaint:
 - **Timeout.** Reproduced for the DIMSE timeout (DCMTK 1, pynetdicom 1), the SCP network timeout (1) and the pynetdicom ACSE timeout (1). DCMTK's ACSE timeout sends no A-ABORT (0).
 - **Rejected association.** Not reproduced. It is an A-ASSOCIATE-RJ with no A-ABORT, for DCMTK and for pynetdicom (0 and 0). The separate case "accepted with no presentation context" reproduces with pynetdicom (1, Source 2), not with DCMTK (0).
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 214 — DICOM A-ABORT injection
+
+**Attack.** An attacker who knows a DICOM association's TCP 4-tuple and the next sequence number of one endpoint (an injector) writes a 10-byte A-ABORT PDU (type 7) at that sequence number, spoofing that endpoint. The receiver accepts it, tears down the association and closes the connection, so the transfer (an image store, a query) is cut off. The forged PDU's Source and Reason fields look exactly like those of a real abort.
+
+**Signal.** DICOM upper layer over TCP, one direction: an A-ABORT PDU at the start of a TCP segment at sequence number S, then, within 10 s, a segment from the same endpoint on the same 4-tuple, again at sequence number S and shorter than the A-ABORT segment. Distinctive because the claimed sender's stack never sent those 10 bytes, so it keeps answering at S (a duplicate ACK, its next request or its own FIN); an endpoint that really sent the A-ABORT sends its later segments at S + 10 or beyond.
+
+**Rule logic.** Event 1: `dicom.pdu_type == 7` with `tcp.payload_len >= 10` (and `ip.src != 0`). Event 2, 0 to 10 s later: same source and destination addresses and ports as event 1, `tcp.seq_nb == tcp.seq_nb.1` and `tcp.payload_len < tcp.payload_len.1`; a retransmission of the A-ABORT has the same length and does not match. No embedded code and no tracker. The review added event 2: the original alerted on every A-ABORT at the start of a segment, although the DICOM state table (PS3.8 9.2.3) accepts an A-ABORT in every state.
+
+**Look-alikes.** The complaint's traffic, normal aborts, no longer alerts: a transfer cancelled by the SCP or with DCMTK `--abort`, DIMSE, ACSE and SCP network timeouts, and an association with no accepted presentation context all went from 1 alert to 0, as did the stock tracker-edges check. A rejected association sends an A-ASSOCIATE-RJ, not an A-ABORT, and never alerted. Not tested: a pure ACK sent just before the sender's own A-ABORT but reordered after it on the path would alert.
+
+**Evasions.** Measured: an injection that loses the race against the real sender, which the receiver drops as duplicate data, no longer alerts (two traces, 1 to 0 each), though no abort took place. Declared, not measured: nothing alerts when the spoofed endpoint never sends again on the connection (the receiver resets instead of closing, the injector also resets the spoofed endpoint, or the probe sees one direction only), and an injected A-ABORT that does not start its TCP segment is missed, as in the original. Only the SCU was spoofed in the lab.
+
+**Sources.**
+- Attack: https://dicom.nema.org/medical/dicom/current/output/html/part08.html — DICOM PS3.8 defines the A-ABORT PDU, its Source and Reason fields, and the state machine that accepts it in every state
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: **logic / missing state** (`research.md`).

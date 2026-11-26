@@ -8,7 +8,7 @@ dependencies:
   - github:luongnv89/security-rule-generator:skills/mmt-rule-generator
   - github:luongnv89/security-rule-generator:skills/snort-rule-generator
 metadata:
-  version: 1.0.1
+  version: 1.1.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -97,6 +97,8 @@ Done when every content has an indicator line and a near-miss line.
 
 Read `references/snort-mapping.md`. Show the `parse.json` mapping table and the expected divergences. For each GAP ask the user to confirm: drop it (status at most PARTIAL) or stop (BLOCKED). Unattended: drop when a MAPPED content remains, else BLOCKED. An `action` GAP is always BLOCKED. Done when every row is MAPPED, APPROX or a confirmed GAP.
 
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the original Snort rule keys on (and how the mapping keeps it) and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; the original rule's `reference:` options and pages fetched in this run). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+
 ## Step 4 — Feasibility and traces
 
 1. `$MRG/scripts/dpi_lookup.py check <every proto.att in the mapping>`; not `OK` → GAP (`$MRG/references/dpi-gap.md`).
@@ -111,6 +113,7 @@ Done when both traces passed cyberlab verify and every attribute has a count.
 2. Replace each `TODO:` with an `em_` helper or THEN/BEFORE events (`$MRG/references/rule-syntax.md`), or remove it and record the divergence (PARTIAL).
 3. Add `Evidence: cyberlab lab capture, check/lab/<id>.<short_name>/` to the header comment.
 4. Check each event's `description` against its `boolean_expression`.
+5. Put the short `Attack:` / `Signal:` / `Sources:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
 
 ## Step 6 — Verify (max 5 iterations)
 
@@ -133,7 +136,7 @@ Per `$MRG/references/integration-and-pr.md` parts 1–2: `$MRG/scripts/add_check
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/verification.md` → *Report*. Print the short version.
+Write `$WORK/report.md` per `references/verification.md` → *Report*. The section *How the attack works and how the rule detects it* holds the six parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule rules/<id>.<short_name>.xml`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
 
 ## Step 9 — Pull request
 
@@ -141,7 +144,7 @@ Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"`, `RESULT PASS` and `
 
 ## Acceptance Criteria
 
-A COMPLETE run leaves the rule, its `check/` registration, `$WORK/evidence.txt` ending `RESULT PASS`, and a report whose first line gives status and rule path, every alert count tied to a command and a cyberlab trace.
+A COMPLETE run leaves the rule, its `check/` registration, `$WORK/evidence.txt` ending `RESULT PASS`, and a report whose first line gives status and rule path, every alert count tied to a command and a cyberlab trace, and a section *How the attack works and how the rule detects it* (attack, signal, rule logic, look-alikes, evasions, sources) that `check_attack_signal.py` passes, with the short version in the rule header.
 
 ## Edge Cases
 

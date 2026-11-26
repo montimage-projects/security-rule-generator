@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: hping3 floods one host with ICMP echo requests so that it spends its link and CPU receiving them and sending echo replies.
+     Signal: ICMP type 8 (echo request), attacker to victim, at least 30 in one second; distinctive because ping and monitoring send a few echo requests per second, not dozens.
+     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
 <!-- Property 232: TII-SSRC-23 hping3 ICMP echo flood (DoS/ICMP).
      Evidence pcap: pcap/malicious/dos/icmp_dos.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="232" type_property="ATTACK"

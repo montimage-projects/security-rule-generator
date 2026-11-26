@@ -1,3 +1,6 @@
+# Attack: Patator brute-forces host names (forward) and addresses (reverse) against a DNS server, and Mirai bots flood a DNS server with queries; both send queries at a high rate.
+# Signal: UDP to destination port 53 (the payload is not decoded as DNS), at least 30 datagrams per second per destination; distinctive because a single client normally sends a few queries per second.
+# Sources: https://arxiv.org/abs/2310.10661 (the dataset paper: attack captures and flow-based detection baselines)
 # TII-SSRC-23: Patator DNS forward/reverse bruteforce - query storm to udp/53
 # Evidence: pcap/malicious/bruteforce/bruteforce_dns.pcap
 alert udp any any -> any 53 (msg:"TII-SSRC-23 DNS query flood"; detection_filter:track by_dst, count 30, seconds 1; classtype:attempted-dos; sid:1000017; rev:1;)

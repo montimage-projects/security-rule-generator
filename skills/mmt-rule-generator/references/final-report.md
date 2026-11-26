@@ -6,7 +6,7 @@ Read this in Step 8. Write the report to `$WORK/report.md`; it is also the PR bo
 
 | Status | When |
 |---|---|
-| `COMPLETE` | rule compiled, runtime clean, ≥1 alert on every variant's attack pcap, 0 alerts on a same-protocol benign pcap, registered in `check/`, every new regression failure classified, (PR opened if authorized) |
+| `COMPLETE` | rule compiled, runtime clean, ≥1 alert on every variant's attack pcap, 0 alerts on a same-protocol benign pcap, registered in `check/`, every new regression failure classified, (PR opened if authorized), `check_attack_signal.py` RESULT PASS (`references/attack-signal.md`) |
 | `PARTIAL` | rule compiled and runs, but detection, any variant from `research.md`, or false positives are UNTESTED, or a workaround replaced a missing DPI field, or the PR step failed |
 | `BLOCKED` | DPI gap with no accepted workaround, or the rule never passed compile/runtime within the iteration cap |
 
@@ -22,7 +22,19 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 <One sentence: what the rule detects and the headline evidence, e.g. "Detects Log4Shell JNDI lookups in HTTP URI/User-Agent; 4 alerts on the attack pcap, 0 on benign HTTP.">
 
 ## How the attack works and how the rule detects it
-<3–6 plain-language sentences from Step 3: the attack, the network-visible signal, the rule logic (events, window, back-references).>
+**Attack.** <how the attack works, from `$WORK/attack-signal.md`>
+
+**Signal.** <protocol, direction, field/bytes, value, window; why normal traffic does not look like this>
+
+**Rule logic.** <events, order, back-references, window>
+
+**Look-alikes.** <benign traffic that resembles the signal, and whether the rule tells it apart>
+
+**Evasions.** <known ways around the signal, and which the rule misses>
+
+**Sources.**
+- Attack: <URL fetched in this run> — <what it explains>
+- Detection: <URL> — <what it says about detection> (or: none found — searched: <where>)
 
 ## Checks
 | Check | Command / evidence | Observed | Status |

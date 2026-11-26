@@ -37,6 +37,28 @@ envelope, the capture and the evaluation: `plugin_generator-ocip/ocip-plugin/` (
 | Retransmission / reorder / gap | a segment with no new bytes (retransmission, or an earlier segment arriving late) is searched alone and reports `has_dtd` and `is_request` only; after lost bytes the scan restarts |
 | Build/test | `mmt-plugin` 0.1.0 in `mmt-plugin-dev:local` (Ubuntu 24.04, mmt-dpi 1.10.2 at `/sdk/mmt`, gcc 13.3) |
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 232 (`rules/232.broadworks_oci_xxe.xml`, plugin version, and `rules/232.broadworks_oci_xxe_payload.xml`, payload-scan version) — Cisco BroadWorks OCI-P XML external entity attempt (CVE-2026-20320)
+
+**Attack.** Cisco BroadWorks takes provisioning commands as XML documents (`<BroadsoftDocument protocol="OCI">`) over OCI-P on TCP 2208, and its OCI XML parser resolves external entities by default (CVE-2026-20320). An unauthenticated client sends a message whose `<!DOCTYPE>` declares an external entity, a parameter entity or an external DTD; the server fetches or reads it while parsing, which leaks local files, out of band (blind XXE). In "Operation Snowball", an AI agent used a crafted OCI request to an XSP on port 2208 to steal the server's private keys from a European telecom provider.
+
+**Signal.** Client-to-server OCI-P on TCP 2208 that carries `<!DOCTYPE` (ASCII or UTF-16); or an OCI-over-SOAP request where `!DOCTYPE` follows `processOCIMessage` (the OCI document is HTML-escaped inside the SOAP body). One message is the attack, so there is no count or window. It is distinctive because OCI-P is schema based and legitimate OCI-P messages carry no DTD (assumed, not stated by any source), so any DOCTYPE in a client message is treated as the attack.
+
+**Rule logic.** Both files are single-packet `THEN` properties with delay 0, and event 2 (`ip.src != ip.dst`) adds the IP pair. In `232.broadworks_oci_xxe_payload.xml`, event 1 is `em_oci_xxe(tcp.p_payload, tcp.payload_len, tcp.dest_port) == 1`: a per-packet byte search for `<!DOCTYPE` (ASCII, UTF-16LE/BE) when the destination port is 2208 or `MMT_SEC_OCIP_PORT`, else `processOCIMessage` followed by `!DOCTYPE` in the same segment. In `232.broadworks_oci_xxe.xml`, event 1 is `(#is_exist(OCIP.has_dtd) && #is_exist(OCIP.is_request)) || em_232_soap_xxe(tcp.p_payload, tcp.payload_len) == 1`: the `ocip` MMT-DPI plugin (protocol `OCIP`, fixed port 2208) scans each direction as a stream and sets `has_dtd` on the client segment where a DOCTYPE completes (ASCII in any case, UTF-16LE/BE), even across segments, while the SOAP branch stays a per-segment scan; its event 2 also prints `OCIP.dtd`, `OCIP.command_type` and `OCIP.session_id` when present.
+
+**Look-alikes.** Both versions gave 0 alerts on normal OCI-P sessions (authentication, login, UserGet and replies), normal OCI-over-SOAP, an HTML page with a DOCTYPE, a server-to-client DOCTYPE from 2208, and two unrelated HTTP traces. The plugin's `has_dtd` is a byte search, so a `<!DOCTYPE` inside an XML comment or CDATA, or in lower case, also alerts; the plugin also claims any TCP session on port 2208 whatever it carries. A non-BroadWorks XML service on 2208 that sends DTDs would alert (not tested).
+
+**Evasions.** The payload-scan version misses `<!DOCTYPE` split across segments (V7, 3-way split and UTF-16 split: 0 alerts) and lower-case `<!doctype` (0 alerts); the plugin version caught all of these and every other tested variant. Both miss TLS OCI-P on 2209 and HTTPS SOAP, and a SOAP request whose `processOCIMessage` and `!DOCTYPE` land in different segments (not tested). The plugin version only watches port 2208 (the `MMT_SEC_OCIP_PORT` override is gone), so OCI-P on another port is missed.
+
+**Sources.**
+- Attack: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt — Cisco advisory: unauthenticated blind XXE through a crafted XML message to the OCI-P service.
+- Attack: https://malbearlabs.com/posts/operation-snowball-inside-an-autonomous-ai-intrusion-campaign — Operation Snowball: crafted OCI request to an XSP on TCP 2208 used to steal private keys.
+- Detection: https://kyberkit.com/en/articles/cisco-broadworks-xxe-exploited-cve-2026-20320 — advises hunting for unusual inbound XML messages to the OCI-P interface (port 2208) and outbound connections from the BroadWorks server.
+
+
 ## Checks
 
 | Check | Command / evidence | Observed | Status |

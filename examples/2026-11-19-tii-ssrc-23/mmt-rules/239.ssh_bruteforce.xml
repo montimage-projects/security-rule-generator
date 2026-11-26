@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: Patator SSH password guessing: the attacker opens connection after connection to the SSH server and tries a password list against an account.
+     Signal: TCP, client to server, SYN-only packets to port 22, 4 from the same source to the same destination within 10 s; distinctive because an interactive user opens one SSH session, not a new connection every few seconds.
+     Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found -->
 <!-- Property 239: TII-SSRC-23 Patator SSH bruteforce: 4 connection attempts (SYN) to tcp/22
      from the same source to the same destination within 10 seconds.
      Evidence pcap: pcap/malicious/bruteforce/bruteforce_ssh.pcap -->

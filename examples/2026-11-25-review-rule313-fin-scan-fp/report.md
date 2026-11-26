@@ -10,6 +10,27 @@ Field evidence, read from the deployment's Loki (`research.md` § 4): 44 alerts 
 
 Reproduced on lab captures with real TLS stacks (rung 3), on edited and crafted traces (rung 4) and on 14 stock checks (rung 2). Two captures of the workstation's own traffic (15 and 12 minutes) stay under the threshold, at 10 and 8 distinct ports per 10 s.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 313 — TCP FIN / Maimon port scan
+
+**Attack.** The scanner sends TCP packets with only FIN set (nmap `-sF`) or with FIN and ACK set (the Maimon scan, nmap `-sM`) to many ports of one target, without any connection. Following the TCP specification, a closed port answers with a RST and an open port stays silent, so the scanner learns which ports are open while avoiding the SYN packets that many filters and logs watch.
+
+**Signal.** TCP, scanner to target: packets with flags FIN (`tcp.flags == 1`) or FIN/ACK (`17`) from one source address to one target address, reaching 12 distinct destination ports within 10 s. A bare FIN always counts; a FIN/ACK counts only when it is the first packet seen on its connection and does not go from a port below 1024 to a port at or above 32768. Distinctive because after the handshake every segment of a real connection carries ACK, so a bare FIN is never normal, and a FIN/ACK that opens a connection, aimed at many ports, is not a close.
+
+**Rule logic.** Event 1 calls the embedded function `em313_probe(meta.packet_index, meta.utime, ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags)`, which remembers connections that already carried packets, applies the FIN/ACK conditions above, and counts distinct destination ports per (source, target) pair in a 10 s window opened by the pair's first probe; it returns 1 when the count reaches 12, at most once per pair and window. The packet must also have flags 1 or 17 and `ip.src != ip.dst`; event 2 is the same packet. The review changed three things: the original kept one global port list for all hosts, counted every FIN/ACK (so a dozen ordinary closes to client ports raised it), and had a one-shot gate that fired at most once per engine process, in its first hour.
+
+**Look-alikes.** The complaint's traffic, servers closing the workstation's own HTTPS (and IMAP, SSH) connections with a FIN/ACK to an ephemeral port, no longer alerts: eight benign lab and edited traces went from 1 to 0, and 13 stock checks of HTTP, HTTP/2, SMB, DICOM and web scanners went to 0. A server on a port at or above 1024 that closes 12 or more idle connections of one client within 10 s, when the probe sees the close first (capture start, probe restart), still alerts (1 to 1). The same first-seen close from a port below 1024 to a client port below 32768 (a widened or non-Linux ephemeral range) would also alert (not tested).
+
+**Evasions.** Measured: a Maimon scan from a port below 1024 to target ports at or above 32768 only (1 to 0), and a Maimon scanner that first sends a packet on each port pair (1 to 0). Not tested: a scan slower than 12 ports per target in 10 s (as in the original), a scan spread over several sources (the count is per pair, so this is a loss against the original's global counter), reuse of an earlier connection's port pair (entries never expire), and IPv6.
+
+**Sources.**
+- Attack: https://nmap.org/book/man-port-scanning-techniques.html — describes the FIN scan (-sF) and the Maimon scan (-sM, FIN/ACK probes): closed ports answer RST, open ports stay silent
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: `logic / missing state` (with `direction / initiator`), plus a recall defect.

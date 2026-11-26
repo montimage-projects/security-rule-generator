@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Features
+- Every rule a skill produces or fixes now explains how the attack works and which network signal detects it, with sources: `references/attack-signal.md` in all six skills (attack, signal and why it is distinctive, rule logic, look-alikes, evasions, sources), written at design time as `$WORK/attack-signal.md`, copied into the report and, in short, into the rule file's header comment; `scripts/check_attack_signal.py` gates COMPLETE and has selftest cases. Every generated rule in `examples/` and in the live-run bundles is backfilled (comments only; the copies under `docs/live-runs/<run>/rules/` stay as the model wrote them, as compile evidence) (#62) @luongnv89
 - Add `mmt-rule-review` skill: audit an existing mmt-security rule against a complaint (one sentence or a JSON feedback report), reproduce a false positive or a missed attack on lab traffic, fix the rule, and publish a measured review bundle (#48) @luongnv89
 - Rule feedback schema (`skills/mmt-rule-review/assets/rule-feedback.schema.json`) and validator that treats the report as untrusted input: report XML is compared, never compiled; paths are confined to the work dir; the original is fetched from the declared origin only (#48) @luongnv89
 - Worked examples: four upstream rules reviewed end to end — rule 1 (SSH brute force, git-over-SSH false positive), rule 44 (TCP ACK scan), rule 56 (SYN flood), rule 77 (Log4Shell false negative) — `examples/2026-11-24-review-*/` (#48) @luongnv89

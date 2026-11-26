@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: an unauthenticated multipart POST carrying the PHP_SESSION_UPLOAD_PROGRESS field and a PHPSESSID cookie makes PHP rewrite the file-backed session before app code runs; phpAfterShell (CVE-2026-126714) kills the worker mid-write so a later session_start() unserializes attacker bytes, leading to RCE.
+     Signal: HTTP, client to server, a POST with Content-Type multipart/form-data and a PHPSESSID cookie, then a packet of the same flow whose payload holds "PHP_SESSION_UPLOAD_PROGRESS", within 10 s; distinctive because ordinary uploads do not carry the upload-progress field, though apps that use the feature do.
+     Sources: https://depthfirst.com/research/phpaftershell; detection: none found -->
 <!-- Property 230: detect phpAfterShell (CVE-2026-126714) trigger request.
      Source: https://depthfirst.com/research/phpaftershell, https://www.cve.org/CVERecord?id=CVE-2026-126714
      Evidence pcap: check/pcap/230.phpaftershell.pcap (lab capture, check/lab/230.phpaftershell/) -->

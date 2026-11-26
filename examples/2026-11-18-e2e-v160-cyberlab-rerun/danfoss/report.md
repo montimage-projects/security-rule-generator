@@ -9,6 +9,28 @@ The rule is a single-packet `THEN` signature with delay 0 (pattern of rule 77):
 - event 1 matches `http.method == 'POST'` when `em_danfoss_is_xml_cgi(http.uri)` is true. That function takes the path before `?`/`#`, percent-decodes it, lower-cases it, and checks that it ends with `/xml.cgi`. It accepts both origin-form and absolute-form request targets.
 - event 2 matches `ip.src != ip.dst` and prints the address pair.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 230 — Danfoss AK-SM / AK-SC XML interface access (2026 cold-chain attacks)
+
+**Attack.** Danfoss AK-SM / AK-SC supermarket system managers have an HTTP "XML interface": clients POST a `<cmd action="...">` body to `/html/xml.cgi` (or `/xml.cgi`) to read and write refrigeration parameters, normally with credentials in every request. On the end-of-life AK-SM 800 and AK-SC 255/355, a published authentication bypass (Synacktiv 2023, no CVE) gives admin access through this interface. In the 2026 attacks on internet-exposed controllers, that access came before the forced defrosts and raised setpoints that spoiled food in supermarkets.
+
+**Signal.** One cleartext HTTP request, client to server: a `POST` whose request-target path ends with `/xml.cgi`, on any port. No count or window. The signal is distinctive only by place: this management endpoint should not be reached from the internet or an untrusted segment. The run never obtained the request detail that marks the bypass itself, so the signal is access to the interface, not the bypass.
+
+**Rule logic.** A single-packet `THEN` property with delay 0: event 1 requires `http.method == 'POST'` and `em_danfoss_is_xml_cgi(http.uri) == 1`, which keeps the path before `?` or `#`, percent-decodes it, lower-cases it and checks that it ends with `/xml.cgi`, for both origin-form and absolute-form targets (paths over 1023 bytes are ignored); event 2 (`ip.src != ip.dst`) adds the IP pair. Nothing in the body or headers is checked.
+
+**Look-alikes.** Legitimate StoreView, Enterprise and BMS clients send the same request and will alert; the rule has no allow-list, so it belongs where no such client should appear, or with known integrator IPs suppressed downstream (not tested: no trace of such a client). Requests with the same `<cmd>` body to `/html/other.cgi`, `xml.cgi.bak` or `notxml.cgi`, and three unrelated HTTP traces, gave 0 alerts.
+
+**Evasions.** TLS on 443/3443 is invisible without decryption. The rule matches POST only, so a GET to `xml.cgi` would be missed (assumed from the Danfoss documentation; not tested). Upper-case paths, a query string and `%2E` encoding are covered and alerted in the tests, but whether real devices accept them is unverified. Other ports depend on MMT-DPI classifying the flow as HTTP (only 80 and 8080 were tested).
+
+**Sources.**
+- Attack: https://cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-012 — French CERT alert on numerous compromises of internet-exposed Danfoss AK-SM/AK-SC controllers.
+- Attack: https://assets.danfoss.com/documents/latest/376199/AU342138209420en-000501.pdf — Danfoss "SC/SM XML Interface": requests are POSTs to `/html/xml.cgi` (and `/xml.cgi` in the header-auth example) with a `<cmd>` body.
+- Detection: none found — searched: the run's report.md, research.md, brief.md and the e2e README.md, and landing-page/data/attack-references.json.
+
+
 ## Checks
 | Check | Command / evidence | Observed | Status |
 |---|---|---|---|

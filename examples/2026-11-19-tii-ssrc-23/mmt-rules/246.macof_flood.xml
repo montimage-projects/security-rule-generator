@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: macof (from dsniff) sends frames with random source MAC addresses to fill a switch MAC table, so that the switch floods every frame to every port and the attacker can sniff them.
+     Signal: IPv4 packets with IP total length 20, i.e. only an IP header, at least 5 in a 10 s window; distinctive because macof builds its frames this way and real packets always carry a payload or transport header.
+     Sources: https://arxiv.org/abs/2310.10661 (the dataset paper: attack captures and flow-based detection baselines) -->
 <!-- Property 246: TII-SSRC-23 macof MAC flood: IPv4 packets claiming TCP (proto 6) with IP total
      length 20, i.e. no TCP header — the macof signature. >= 5 in a 10 s window.
      Evidence pcap: pcap/malicious/dos/mac_dos.pcap -->

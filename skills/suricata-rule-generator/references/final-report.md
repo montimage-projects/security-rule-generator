@@ -6,7 +6,7 @@ Read this in Step 8. Write the report to `$WORK/report.md`; it is also the PR bo
 
 | Status | When |
 |---|---|
-| `COMPLETE` | rule loads (lint PASS), runtime clean, ≥1 alert on every variant's cyberlab attack trace (`lab capture`), 0 alerts on a same-protocol cyberlab benign trace, registered in `tests/`, every new regression failure classified, (PR opened if authorized) |
+| `COMPLETE` | rule loads (lint PASS), runtime clean, ≥1 alert on every variant's cyberlab attack trace (`lab capture`), 0 alerts on a same-protocol cyberlab benign trace, registered in `tests/`, every new regression failure classified, (PR opened if authorized), `check_attack_signal.py` RESULT PASS (`references/attack-signal.md`) |
 | `PARTIAL` | rule loads and runs, but detection, a variant from `research.md`, or false positives are UNTESTED (no-lab mode, cyberlab BLOCKED, crafted-only timing), or a WORKAROUND replaced a parsed buffer, or the PR step failed |
 | `BLOCKED` | Docker or the image build failed, a GAP with no accepted workaround, or the rule never passed within the iteration cap |
 
@@ -22,7 +22,19 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 <One sentence: what the rule detects and the headline evidence, e.g. "Detects FTP password brute force (5+ `530` replies to one client in 60 s); 3 alerts on the cyberlab attack trace, 0 on the benign login.">
 
 ## How the attack works and how the rule detects it
-<3–6 plain-language sentences from Step 3: the attack, the network-visible signal, the rule logic (header, flow, buffer, content, threshold, flowbits).>
+**Attack.** <how the attack works, from `$WORK/attack-signal.md`>
+
+**Signal.** <protocol, direction, field/bytes, value, window; why normal traffic does not look like this>
+
+**Rule logic.** <header, flow, buffer, content, threshold, flowbits>
+
+**Look-alikes.** <benign traffic that resembles the signal, and whether the rule tells it apart>
+
+**Evasions.** <known ways around the signal, and which the rule misses>
+
+**Sources.**
+- Attack: <URL fetched in this run> — <what it explains>
+- Detection: <URL> — <what it says about detection> (or: none found — searched: <where>)
 
 ## Checks
 | Check | Command / evidence | Observed | Status |

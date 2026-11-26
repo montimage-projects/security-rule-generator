@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: DICOM length tampering, a P-DATA-TF PDU whose PDV item length disagrees with its PDU length, a malformed PDU whose two length fields disagree.
+     Signal: DICOM over TCP, either direction, a segment at a real PDU boundary (PDU tracker) with pdu_type 4 and pdu_len != pdv_length + 4; distinctive because in a single-PDV P-DATA-TF the standard ties the two lengths, so conforming stacks never send a mismatch.
+     Sources: https://dicom.nema.org/medical/dicom/current/output/html/part08.html; detection: none found -->
 <!-- Detection Rule 229: Detect PDV length / PDU length mismatch in P-DATA-TF -->
 <!-- Catches fuzz rule 38: PDV length set to arbitrary value (e.g., 50) -->
 <!-- In a single-PDV P-DATA-TF: pdu_len must equal pdv_length + 4 -->
