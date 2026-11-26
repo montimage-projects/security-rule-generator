@@ -1,0 +1,342 @@
+"""AC3, AC4, AC10 and probe P5: questions, approvals, and the gate on push, pull-request and issue commands."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+
+import pytest
+from helpers import report_call, tool_results
+from langchain_core.messages import AIMessage
+
+from secrulegen import Question, RuleAgent, UsageError
+from secrulegen.guard import BLOCKED_EXIT_CODE, GuardedShellBackend, build_shell_env, gated_command
+from secrulegen.hitl import Answerer, Mode, OnQuestion
+from secrulegen.testing import say, scripted_model, tool_call
+
+DESIGN_QUESTION = "Step 3: do you approve this design (one event on http.uri)?"
+
+GATED = [
+    ("git push", "git push"),
+    ("git push origin main", "git push"),
+    ("git -C x push", "git push"),
+    ("env X=1 git push", "git push"),
+    ("sh -c 'git push'", "git push"),
+    ("cd repo && git push", "git push"),
+    ("gh pr create --fill", "gh pr create"),
+    ("gh issue create --title t --body b", "gh issue create"),
+    ("gh api repos/o/r/issues -X POST", "gh api (write)"),
+    ("gh api repos/o/r/issues -f title=t", "gh api (write)"),
+    ("echo issue#12 && git push", "git push"),
+    ("echo $# ; gh pr create", "gh pr create"),
+    ("git -C repo \\\n push origin b", "git push"),
+    ("git pu\\\nsh origin b", "git push"),
+    ("gh pr \\\n create", "gh pr create"),
+    ("git subtree push --prefix=docs origin b", "git subtree push"),
+    ("gh workflow run ci.yml", "gh workflow run"),
+    ("gh label create bug", "gh label create"),
+    ("gh label clone o/r", "gh label clone"),
+    ("gh secret set NAME --body v", "gh secret set"),
+]
+NOT_GATED = [
+    "git stash push",
+    "git status --short",
+    "git fetch origin && git pull --rebase origin main",
+    "git commit -m 'explain git push'",
+    "grep -r 'git push' docs",
+    "gh auth status",
+    "gh pr view 12",
+    "gh issue list",
+    "gh api repos/o/r/issues",
+    "gh api -X GET repos/o/r/issues",
+    "echo issue#12 && git status",
+    "git subtree pull --prefix=docs origin b",
+    "git log \\\n --oneline",
+    "gh workflow list",
+    "gh label list",
+    "gh secret list",
+    "gh repo clone o/r",
+]
+
+
+@pytest.fixture
+def marker(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Fake git and gh on PATH that record their arguments instead of reaching a remote."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    ran = tmp_path / "ran.txt"
+    for name in ("git", "gh"):
+        program = bin_dir / name
+        program.write_text(f'#!/bin/sh\necho "{name} $*" >> "{ran}"\n', encoding="utf-8")
+        program.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:/usr/bin:/bin")
+    return ran
+
+
+def backend(mode: Mode, checkout: Path, work_dir: Path, on_question: OnQuestion | None = None) -> GuardedShellBackend:
+    work_dir.mkdir(exist_ok=True)
+    return GuardedShellBackend(
+        checkout,
+        answerer=Answerer(mode, work_dir, on_question),
+        env=build_shell_env(checkout=checkout, work_dir=work_dir),
+    )
+
+
+@pytest.mark.parametrize(("command", "kind"), GATED)
+def test_matcher_names_push_pr_and_issue_commands(command: str, kind: str) -> None:
+    assert gated_command(command) == kind
+
+
+@pytest.mark.parametrize("command", NOT_GATED)
+def test_matcher_lets_read_only_commands_through(command: str) -> None:
+    assert gated_command(command) is None
+
+
+@pytest.mark.parametrize(("command", "kind"), GATED)
+def test_unattended_backend_never_executes_a_gated_command(command: str, kind: str, marker: Path, checkout: Path, work_dir: Path) -> None:
+    (checkout / "repo").mkdir()
+    shell = backend("unattended", checkout, work_dir)
+
+    response = shell.execute(command)
+    async_response = asyncio.run(shell.aexecute(command))
+
+    assert response.exit_code == async_response.exit_code == BLOCKED_EXIT_CODE
+    assert f"command not executed ({kind})" in response.output
+    assert not marker.exists()
+
+
+def test_unattended_backend_executes_an_ungated_command(marker: Path, checkout: Path, work_dir: Path) -> None:
+    shell = backend("unattended", checkout, work_dir)
+
+    assert shell.execute("git stash push").exit_code == 0
+    assert asyncio.run(shell.aexecute("gh auth status")).exit_code == 0
+    assert marker.read_text(encoding="utf-8") == "git stash push\ngh auth status\n"
+
+
+def test_interactive_backend_runs_a_gated_command_only_after_a_yes(marker: Path, checkout: Path, work_dir: Path) -> None:
+    asked: list[Question] = []
+    answers = iter(["no", "yes"])
+
+    def on_question(question: Question) -> str:
+        asked.append(question)
+        return next(answers)
+
+    shell = backend("interactive", checkout, work_dir, on_question)
+
+    refused = shell.execute("git push origin main")
+    assert refused.exit_code == BLOCKED_EXIT_CODE
+    assert not marker.exists()
+
+    approved = shell.execute("git push origin main")
+    assert approved.exit_code == 0
+    assert marker.read_text(encoding="utf-8") == "git push origin main\n"
+    assert [(q.kind, q.command, q.recommended_answer) for q in asked] == [("approval", "git push origin main", "no")] * 2
+
+
+def test_unattended_run_does_not_push_from_the_main_agent_or_a_subagent(make_agent, marker: Path) -> None:
+    agent = make_agent(
+        [
+            tool_call("execute", command="git push origin main"),
+            tool_call("execute", command="gh pr create --fill"),
+            tool_call("task", description="open the issue", subagent_type="general-purpose"),
+            tool_call("execute", command="gh issue create --title t --body b"),
+            say("subagent done"),
+            say("done"),
+        ]
+    )
+
+    agent.run("demo-skill", "an attack")
+
+    results = tool_results(agent)
+    assert [name for name, _ in results] == ["execute", "execute", "task"]
+    assert all("command not executed" in text for _, text in results[:2])
+    assert not marker.exists()
+
+
+def test_interactive_run_pauses_a_subagent_push_until_it_is_approved(make_agent, marker: Path) -> None:
+    agent = make_agent(
+        [
+            tool_call("task", description="push the branch", subagent_type="general-purpose"),
+            tool_call("execute", command="git push origin main"),
+            say("pushed"),
+            say("done"),
+        ],
+        mode="interactive",
+    )
+
+    waiting = agent.run("demo-skill", "an attack")
+
+    assert waiting.status == "WAITING"
+    assert waiting.question is not None
+    assert (waiting.question["kind"], waiting.question["command"]) == ("approval", "git push origin main")
+    assert not marker.exists()
+
+    agent.resume("yes")
+
+    assert marker.read_text(encoding="utf-8") == "git push origin main\n"
+
+
+def test_interactive_run_does_not_push_when_the_answer_is_no(make_agent, marker: Path) -> None:
+    agent = make_agent([tool_call("execute", command="git push origin main"), say("done")], mode="interactive")
+
+    agent.run("demo-skill", "an attack")
+    agent.resume("no")
+
+    ((_, output),) = tool_results(agent)
+    assert "the user did not approve it" in output
+    assert not marker.exists()
+
+
+def two_calls(*calls: tuple[str, dict[str, str]]) -> AIMessage:
+    """One model turn that makes several tool calls."""
+    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": f"multi-{i}"} for i, (name, args) in enumerate(calls)])
+
+
+def test_two_questions_in_one_model_turn_are_each_answered_by_their_own_resume(make_agent, work_dir: Path) -> None:
+    turn = two_calls(
+        ("ask_user", {"question": "Which port?", "recommended_answer": "80"}),
+        ("ask_user", {"question": "Which method?", "recommended_answer": "GET"}),
+    )
+    agent = make_agent([turn, report_call(work_dir), say("done")], mode="interactive")
+    answers = {"Which port?": "port 8080", "Which method?": "POST only"}
+
+    result = agent.run("demo-skill", "an attack")
+    asked = []
+    while result.status == "WAITING":
+        assert result.question is not None
+        asked.append(str(result.question["question"]))
+        result = agent.resume(answers[asked[-1]])
+
+    assert sorted(asked) == ["Which method?", "Which port?"]
+    assert result.status == "COMPLETE"
+    assert tool_results(agent)[:2] == [("ask_user", "port 8080"), ("ask_user", "POST only")]
+
+
+@pytest.mark.parametrize("push_answer", ["yes", "no"])
+def test_a_question_and_a_push_in_one_model_turn_are_answered_separately(make_agent, marker: Path, work_dir: Path, push_answer: str) -> None:
+    turn = two_calls(
+        ("ask_user", {"question": DESIGN_QUESTION, "recommended_answer": "yes"}),
+        ("execute", {"command": "git push origin main"}),
+    )
+    agent = make_agent([turn, report_call(work_dir), say("done")], mode="interactive")
+
+    result = agent.run("demo-skill", "an attack")
+    kinds = []
+    while result.status == "WAITING":
+        assert result.question is not None
+        # The design approval is a yes: it must not approve the push asked in the same turn.
+        assert marker.exists() == (push_answer == "yes" and "approval" in kinds)
+        kinds.append(result.question["kind"])
+        result = agent.resume("yes" if result.question["kind"] == "question" else push_answer)
+
+    assert sorted(kinds) == ["approval", "question"]
+    assert result.status == "COMPLETE"
+    results = dict(tool_results(agent)[:2])
+    assert results["ask_user"] == "yes"
+    if push_answer == "yes":
+        assert marker.read_text(encoding="utf-8") == "git push origin main\n"
+    else:
+        assert "the user did not approve it" in results["execute"]
+        assert not marker.exists()
+
+
+def test_interactive_run_stops_at_the_design_approval_and_resumes_by_thread_id(
+    skills_dir: Path, checkout: Path, work_dir: Path
+) -> None:
+    options = {"checkout": checkout, "work_dir": work_dir, "skills_dir": skills_dir, "mode": "interactive"}
+    question = tool_call("ask_user", question=DESIGN_QUESTION, recommended_answer="yes")
+    with RuleAgent(scripted_model([question]), **options) as first:
+        waiting = first.run("demo-skill", "CVE-2021-44228")
+
+    assert waiting.status == "WAITING"
+    assert waiting.exit_code == 6
+    assert waiting.question == {"kind": "question", "question": DESIGN_QUESTION, "recommended_answer": "yes", "command": None}
+    assert not (work_dir / "report.md").exists()
+
+    # A new process: a new agent on the same work dir picks the thread up from its checkpoint.
+    with RuleAgent(scripted_model([report_call(work_dir), say("done")]), **options) as second:
+        result = second.resume("yes, but only on port 8080")
+
+        assert result.status == "COMPLETE"
+        assert result.thread_id == waiting.thread_id
+        assert tool_results(second)[0] == ("ask_user", "yes, but only on port 8080")
+
+
+def test_resume_without_a_waiting_run_is_a_usage_error(make_agent, work_dir: Path) -> None:
+    agent = make_agent([report_call(work_dir), say("done")], mode="interactive")
+    agent.run("demo-skill", "an attack")
+
+    with pytest.raises(UsageError, match="is not waiting for an answer"):
+        agent.resume("yes")
+
+
+def test_on_question_receives_the_design_question_and_its_answer_is_used(make_agent, work_dir: Path) -> None:
+    asked: list[Question] = []
+
+    def on_question(question: Question) -> str:
+        asked.append(question)
+        return "approved with a 30 s window"
+
+    agent = make_agent(
+        [tool_call("ask_user", question=DESIGN_QUESTION, recommended_answer="yes"), report_call(work_dir), say("done")],
+        on_question=on_question,
+    )
+
+    result = agent.run("demo-skill", "CVE-2021-44228")
+
+    assert asked == [Question(text=DESIGN_QUESTION, recommended_answer="yes", kind="question", command=None)]
+    assert tool_results(agent)[0] == ("ask_user", "approved with a 30 s window")
+    assert (result.status, result.mode) == ("COMPLETE", "interactive")
+
+
+def test_unattended_run_logs_the_question_and_uses_the_recommended_answer(make_agent, work_dir: Path) -> None:
+    agent = make_agent(
+        [tool_call("ask_user", question=DESIGN_QUESTION, recommended_answer="yes, as designed"), report_call(work_dir), say("done")]
+    )
+
+    result = agent.run("demo-skill", "CVE-2021-44228")
+
+    assert tool_results(agent)[0] == ("ask_user", "yes, as designed")
+    assert result.questions_path == str(work_dir / "questions.md")
+    logged = (work_dir / "questions.md").read_text(encoding="utf-8")
+    assert DESIGN_QUESTION in logged
+    assert "Answer used: yes, as designed" in logged
+
+
+def test_a_plain_text_question_is_answered_and_the_run_continues(make_agent, work_dir: Path) -> None:
+    agent = make_agent([say("Which port should the rule watch?"), report_call(work_dir), say("done")])
+
+    result = agent.run("demo-skill", "an attack")
+
+    assert result.status == "COMPLETE"
+    assert "Which port should the rule watch?" in (work_dir / "questions.md").read_text(encoding="utf-8")
+
+
+def test_a_final_statement_is_not_treated_as_a_question(make_agent, work_dir: Path) -> None:
+    agent = make_agent([say("I could not finish."), report_call(work_dir), say("done")])
+
+    result = agent.run("demo-skill", "an attack")
+
+    assert result.status == "NO_REPORT"
+    assert not (work_dir / "questions.md").exists()
+
+
+def test_a_plain_text_question_pauses_an_interactive_run(make_agent, work_dir: Path) -> None:
+    agent = make_agent([say("Which port should the rule watch?"), report_call(work_dir), say("done")], mode="interactive")
+
+    waiting = agent.run("demo-skill", "an attack")
+    assert waiting.status == "WAITING"
+    assert waiting.question is not None
+    assert waiting.question["question"] == "Which port should the rule watch?"
+
+    assert agent.resume("port 8080").status == "COMPLETE"
+
+
+def test_on_question_with_unattended_mode_is_rejected(skills_dir: Path, checkout: Path) -> None:
+    with pytest.raises(UsageError, match="on_question is set but the mode is unattended"):
+        RuleAgent(skills_dir=skills_dir, checkout=checkout, mode="unattended", on_question=lambda question: "yes")
+
+
+def test_unknown_mode_is_rejected(skills_dir: Path, checkout: Path) -> None:
+    with pytest.raises(UsageError, match="mode 'batch' is not one of: unattended, interactive"):
+        RuleAgent(**{"skills_dir": skills_dir, "checkout": checkout, "mode": "batch"})

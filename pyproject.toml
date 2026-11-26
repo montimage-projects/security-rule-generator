@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "secrulegen"
+version = "0.1.0"
+description = "Run the SecRulgen rule-generation skills headless: a LangGraph agent (deepagents) with a Python API and a CLI"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Luong NGUYEN", email = "luongnv89@gmail.com" }]
+# Exact pins: deepagents releases often and changes its wiring between releases.
+dependencies = [
+    "deepagents==0.7.41",
+    "langgraph==1.2.24",
+    "langchain==1.5.2",
+    "langchain-core==1.8.4",
+    "langchain-anthropic==1.7.12",
+    "langchain-openai==1.8.5",
+    "langchain-ollama==1.2.0",
+    "langgraph-checkpoint-sqlite==3.1.3",
+    "pyyaml==6.0.4",
+]
+
+[project.scripts]
+secrulegen = "secrulegen.cli:main"
+
+[project.urls]
+Repository = "https://github.com/luongnv89/security-rule-generator"
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/secrulegen"]
+
+# The skills are packaged as they are, so an installed tool finds them without the checkout.
+[tool.hatch.build.targets.wheel.force-include]
+"skills" = "secrulegen/_skills"
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/skills", "/README.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: builds the wheel and installs it in a clean virtual environment"]

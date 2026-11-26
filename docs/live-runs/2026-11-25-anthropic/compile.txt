@@ -1,0 +1,1 @@
+0 PASS /home/agent/mmt-security/rules/230.log4shell_jndi_lookup.xml

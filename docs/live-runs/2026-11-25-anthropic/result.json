@@ -1,0 +1,40 @@
+{
+  "status": "PARTIAL",
+  "skill": "mmt-rule-generator",
+  "input": "CVE-2021-44228",
+  "mode": "unattended",
+  "model": "anthropic:claude-sonnet-5-5",
+  "work_dir": "/out/work",
+  "thread_id": "b57a22eb283743829136ff4029a7b033",
+  "report_path": "/out/work/report.md",
+  "rule_id": "230",
+  "title": "Log4Shell (CVE-2021-44228)",
+  "rules": [
+    "/home/agent/mmt-security/rules/230.log4shell_jndi_lookup.xml"
+  ],
+  "evidence": [
+    "/out/work/test-final-valgrind.txt",
+    "/out/work/compare/new-230.txt",
+    "/home/agent/mmt-security/check",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_lookup/out/attack.pcap",
+    "/home/agent/mmt-security/check/pcap/230.log4shell_jndi_lookup.pcap",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_lookup/out/benign.pcap",
+    "/home/agent/mmt-security/check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap",
+    "/home/agent/mmt-security/check/pcap/http_1flow_p30.pcap",
+    "/home/agent/mmt-security/check/pcap/http_mal.pcap",
+    "/home/agent/mmt-security/check/pcap/19.SQLI.pcap",
+    "/home/agent/mmt-security/check/pcap/15.nikto.pcap",
+    "/out/work/compare/existing-77.txt",
+    "/home/agent/mmt-security/check/expect/230.log4shell_jndi_lookup.csv",
+    "/home/agent/mmt-security/check/expect/77.log4shel_ldap_uri_params_ev0_1request.csv",
+    "/out/work/compare",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_lookup",
+    "/home/agent/mmt-security/check/lab/230.log4shell_jndi_lookup/gen_crafted.py",
+    "/out/work/regression-after.txt",
+    "/out/work/regression-baseline.txt"
+  ],
+  "questions_path": "/out/work/questions.md",
+  "reason": null,
+  "question": null,
+  "exit_code": 1
+}
