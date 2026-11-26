@@ -870,6 +870,44 @@
       }
     ]
   },
+  "http-request-flood": {
+    "note": "This is a reviewed version of the generated rule 234 of the 2026-11-19 TII-SSRC-23 example, vendored as rule 309. The references describe the attack technique, not a named campaign.",
+    "tags": [
+      {
+        "label": "DoS/DDoS",
+        "aliases": [
+          "denial of service",
+          "flood",
+          "http flood",
+          "application-layer flood"
+        ]
+      },
+      {
+        "label": "HTTP",
+        "aliases": [
+          "web"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "CAPEC-488: HTTP Flood",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/488.html",
+        "why": "Attack-pattern entry for the HTTP flood the rule detects: legitimate-looking session-based HTTP requests in volumes large enough to consume a server's application-layer resources"
+      },
+      {
+        "title": "Endpoint Denial of Service: Service Exhaustion Flood, Sub-technique T1499.002",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1499/002/",
+        "why": "ATT&CK sub-technique that names the simple HTTP flood: many HTTP requests to one web server overwhelm it or the application running on it"
+      }
+    ]
+  },
   "ip-fragment-overlap": {
     "note": "This is a reviewed version of rule 25 of the montimage-projects/mmt-security fork. The references describe overlapping-fragment evasion and the IPv4 ID field, not a named campaign.",
     "tags": [
