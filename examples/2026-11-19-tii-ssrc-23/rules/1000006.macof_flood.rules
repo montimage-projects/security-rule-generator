@@ -1,3 +1,6 @@
+# Attack: macof (from dsniff) sends frames with random source MAC addresses to fill a switch MAC table, so that the switch floods every frame to every port and the attacker can sniff them.
+# Signal: IPv4 protocol 6 with no TCP payload (dsize 0), at least 100 per 5 s per destination; an approximation of macof, whose real mark (IP total length 20) Snort cannot test, so it also matches empty TCP ACKs.
+# Sources: https://arxiv.org/abs/2310.10661 (the dataset paper: attack captures and flow-based detection baselines)
 # TII-SSRC-23: macof MAC flood - IPv4 proto TCP with IP total length 20 (no TCP header), random src MAC
 # Evidence: pcap/malicious/dos/mac_dos.pcap
 alert ip any any -> any any (msg:"TII-SSRC-23 macof MAC flood (malformed TCP no hdr; also fires on bad-cksum floods)"; ip_proto:6; dsize:0; detection_filter:track by_dst, count 100, seconds 5; classtype:attempted-dos; sid:1000006; rev:1;)

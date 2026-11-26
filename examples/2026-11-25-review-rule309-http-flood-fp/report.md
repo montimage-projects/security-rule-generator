@@ -13,6 +13,28 @@ Field evidence, read from the deployment's Loki and its probes' session reports:
 
 Reproduced on edited traces made of the captures' own packets (rung 4), lab floods and a page load (rung 3), and the stock checks (rung 2). In the field captures, no second reaches 20 request packets (at most 15 in all, 12 to one server), so the original stays silent on them (0 → 0).
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 309 — HTTP request flood
+
+**Attack.** One or many attacking hosts (a DoS tool such as GoldenEye, or Mirai bots) send HTTP requests to one web server as fast as they can. Each request is legitimate-looking, but their volume uses up the server's connections, worker threads or application resources until real users are no longer served (CAPEC-488, ATT&CK T1499.002).
+
+**Signal.** HTTP over IPv4, client to server: 20 packets carrying an HTTP request (`http.method` present) toward the same destination address within one wall-clock second, summed over every source. Distinctive because a flood concentrates requests on one target; ordinary clients spread their requests over several servers, and in the field the busiest server got 12 to 14 request packets in a second.
+
+**Rule logic.** Event 1 calls the embedded function `em309_flood(meta.packet_index, meta.utime, ip.src, ip.dst, tcp.src_port, tcp.dest_port)` on each packet with an HTTP request and `ip.src != ip.dst`; the function keeps a direct-mapped table of 4096 targets with a count per wall-clock second and returns 1 on the 20th request to that target in the second, at most once per target and second. Event 2 is the same packet. The review changed the key: the original kept one global counter for all hosts and all servers, so a workstation's clients added up across servers and the alert named whichever server came 20th.
+
+**Look-alikes.** The complaint's traffic, a workstation's apt runs to Ubuntu mirrors and Tailscale captive-portal checks (`GET /generate_204` to five relay servers), no longer alerts on the reproductions built from its own packets (5 to 0, 1 to 0, 1 to 0). One client sending 20 or more requests to one server in a second still alerts, as before: a browser-like page load (41 requests, 1 to 1) and the stock parallel-clients check (80 requests, 1 to 1). A busy web server's legitimate load would alert too (not tested on a server).
+
+**Evasions.** Measured: a pipelined flood that packs several requests per segment is counted once per packet, since MMT-DPI reports the first request of a segment (160 requests per second in 16 packets: 0 alerts, before and after). Not tested: a flood slower than 20 request packets per second per target address, one spread over several addresses of one service (a load balancer pool, round-robin DNS), HTTPS and HTTP/2 floods, and IPv6.
+
+**Sources.**
+- Attack: https://capec.mitre.org/data/definitions/488.html — CAPEC-488 HTTP Flood: legitimate-looking HTTP requests in volumes large enough to consume a server's application-layer resources
+- Attack: https://attack.mitre.org/techniques/T1499/002/ — ATT&CK sub-technique that names the simple HTTP flood against one web server
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: `logic / missing state`, the same as rule 313 of the same example (`examples/2026-11-25-review-rule313-fin-scan-fp`).

@@ -1,3 +1,6 @@
+# Attack: nmap FIN and Maimon scans: the scanner sends FIN (or FIN+ACK) packets to many ports outside any connection; closed ports answer RST, open ports stay silent.
+# Signal: TCP, any direction, FIN set with every other flag ignored (flags:F,SRAPUCE), 10 such packets from one source within 10 s (detection_filter by_src); distinctive only by rate, since normal closes also carry FIN.
+# Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found
 # TII-SSRC-23: nmap FIN / Maimon stealth scan (FIN or FIN+ACK to real ports)
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert tcp any any -> any any (msg:"TII-SSRC-23 TCP FIN/Maimon scan"; flow:stateless; flags:F,SRAPUCE; detection_filter:track by_src, count 10, seconds 10; sid:1000010; rev:1; classtype:attempted-recon;)

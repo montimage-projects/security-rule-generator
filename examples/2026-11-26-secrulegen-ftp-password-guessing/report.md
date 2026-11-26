@@ -7,6 +7,29 @@ Detects 5 failed FTP logins (server reply `530`) from one FTP server to the same
 ## How the attack works and how the rule detects it
 An attacker tries many passwords on the cleartext FTP control channel (TCP/21). Each wrong `PASS` draws `530 Not logged in.` (RFC 959) from the server. The rule is an ATTACK-type `THEN` chain of 5 events on `ftp.packet_response_code == 530`. Events 2–5 are tied to event 1 by `ip.src == ip.src.1` and `ip.dst == ip.dst.1` (same server, same client; TCP ports are not keyed, so one-connection-per-guess and several-guesses-per-connection are both caught). The `THEN` chain is left-nested and each step must follow within 60 s of the previous. An `em_ftp_within_window(meta.utime, meta.utime.1)` check then bounds the whole burst: each of events 2–5 must be at most 60 s after event 1. The client (`ip.dst` of the reply) is the attacker. Overlapping windows give N−4 alerts for N failures.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 230 — FTP password guessing (T1110.001)
+
+**Attack.** The attacker connects to an FTP server on TCP/21 and sends USER and PASS commands with one password after another from a list, either several guesses per control connection or a new connection per guess. Every wrong password draws the reply `530 Not logged in.` (RFC 959); a right guess gets `230` and gives the attacker an FTP account.
+
+**Signal.** FTP control channel, server to client: reply code 530 (`ftp.packet_response_code`), 5 times from the same server IP to the same client IP within 60 s of the first. TCP ports are not part of the key, so per-connection and per-session guessing both count, and the client (destination of the replies) is the attacker. It is distinctive because a user who mistypes a password gets one or two 530 replies and then logs in, not five in a minute.
+
+**Rule logic.** An ATTACK property of 5 `COMPUTE` events chained by left-nested `THEN` operators, each step within 60 s of the previous one. Event 1 matches any 530 reply (`ip.src != ip.dst`) and records `meta.utime`; events 2 to 5 need another 530 with `ip.src == ip.src.1` and `ip.dst == ip.dst.1`, and the embedded `em_ftp_within_window(meta.utime, meta.utime.1)` checks that each is at most 60 s (`FTP_GUESS_WINDOW_SEC`) after event 1, so the whole burst fits in 60 s. Overlapping windows give N−4 alerts for N failures; the rule and the report agree.
+
+**Look-alikes.** A NAT gateway or shared host whose users fail logins at the same server, or a monitoring probe that logs in with a wrong password, can reach 5 x 530 in 60 s and alerts; the rule cannot tell it from an attacker. A single mistyped password followed by a successful login, and a normal login, stay below the threshold (tested, 0 alerts). 530 replies to commands sent before login also count (not tested).
+
+**Evasions.** Slow guessing, with more than 60 s between the first and the fifth failure, is missed (tested on retimed copies: 15 s between replies gives 0 alerts). Password spraying across many servers (T1110.003), spreading the guesses over many source IPs (not tested) and FTPS with a TLS-wrapped control channel are not seen. Servers with multi-line or other failure replies were not tested; only ProFTPD's single-line 530 was seen.
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1110/001/ — ATT&CK password guessing sub-technique; lists FTP (21/TCP) among the commonly targeted services.
+- Attack: https://www.rfc-editor.org/rfc/rfc959.txt — RFC 959: a failed PASS is answered with 530 "Not logged in".
+- Detection: https://www.snort.org/rule_docs/1-13360 — Talos rule doc for the FTP 530 login-failed response: many 530 failures from one IP can indicate FTP password brute-forcing.
+- Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — ET Open sid 2002383 flags repeated FTP 530 login-failure responses to one client, the same pattern.
+
+
 ## Checks
 | Check | Command / evidence | Observed | Status |
 |---|---|---|---|

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <beginning>
+<!-- Attack: an unauthenticated client sends Cisco BroadWorks an OCI XML message whose DOCTYPE points to an attacker DTD or external entity; the OCI parser resolves it during parsing, before login (CVE-2026-20320), and leaks server files out of band.
+     Signal: TCP, client to server, one segment: to an OCI-P port (MMT_SEC_BROADWORKS_OCI_PORTS, default 2208) a "<!DOCTYPE" in ASCII, UTF-16, UCS-4 or EBCDIC, or on any port a SOAP processOCIMessage/processMessage request with a literal or XML-escaped DOCTYPE after the operation name; distinctive because OCI is schema based and legitimate messages carry no DTD (assumed).
+     Sources: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt; https://kyberkit.com/en/articles/cisco-broadworks-xxe-exploited-cve-2026-20320 -->
 <!-- Property 232: CVE-2026-20320 - unauthenticated (out-of-band blind) XXE, CWE-611, in the Open Client
      Interface (OCI) XML parser of Cisco BroadWorks AS/PS/XSP/ADP < RI.2026.07; initial access of
      "Operation Snowball" (Malbear Labs, 2026-11-08); CISA KEV 2026-11-10.

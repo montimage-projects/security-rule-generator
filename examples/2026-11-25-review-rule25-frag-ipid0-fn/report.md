@@ -15,6 +15,28 @@ This is a lab reproduction, not field data. No capture came with it. Evidence la
 
 The miss is reproduced on scapy-crafted traces: the stock reverse-overlap check with its ID set to 0 gives 0 alerts with the original rule.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 25 — Overlapping out-of-order IPv4 fragments (evasion)
+
+**Attack.** The attacker splits an IPv4 datagram into fragments that overlap, sending a fragment and then a fragment of the same datagram with a lower offset whose data runs into the first. Receivers and inspection devices resolve overlaps differently (first copy wins or last copy wins), so a filter or IDS can inspect one version of the bytes while the end host reassembles another, and an attack payload slips through (RFC 1858). The fragments can carry any IP identification, 0 included, since RFC 6864 allows it.
+
+**Signal.** IPv4, sender to receiver: a fragment with a non-zero offset, then within 10 ms a packet from the same source to the same destination with the same IP identification that is itself a fragment (MF = 1 or a non-zero offset), has a lower offset, and whose data reaches past the first fragment's offset (`frag_offset.1 - frag_offset.2 < tot_len.2 - header_len.2`). Distinctive because ordinary fragmentation produces adjacent, non-overlapping fragments, so a lower-offset fragment that runs into a later one has no legitimate reason.
+
+**Rule logic.** Event 1: `ip.frag_offset > 0` and `ip.src != ip.dst`. Event 2, 0 to 10 ms later: `ip.identification == ip.identification.1`, `(ip.mf_flag == 1) || (ip.frag_offset > 0)`, `ip.frag_offset < ip.frag_offset.1`, `((ip.frag_offset.1 - ip.frag_offset) + ip.header_len) < ip.tot_len`, and the same addresses. The review removed the `ip.identification > 0` guard from event 1, which made the rule miss every ID-0 attack, and added the fragment test to event 2 in its place, so an unfragmented packet with the same ID is not taken for an earlier fragment.
+
+**Look-alikes.** Linux sends ID 0 on unfragmented DF packets such as SYN-ACKs; the fragment test in event 2 keeps them out (crafted ID-0 DF trace: 0 alerts, against 3 with the guard simply deleted; lab benign ID-0 capture: 0). A fragment followed within 10 ms by an unfragmented packet reusing its ID no longer alerts (1 to 0), which is correct since it is not an overlap. Normal fragment trains from Linux stay silent; the rule is typed EVASION because overlapping fragments are allowed by the standard.
+
+**Evasions.** From the rule's conditions, not tested: an overlap sent in increasing offset order (the lower fragment first) does not match, since event 2 must have a lower offset than event 1; neither do overlapping fragments more than 10 ms apart, nor IPv6 fragments. Every attack trace is synthetic: the lab's Docker bridge defragmented and dropped the overlapping datagrams, so no real capture of the attack exists.
+
+**Sources.**
+- Attack: https://www.rfc-editor.org/rfc/rfc1858 — RFC 1858 describes the overlapping-fragment attack that rewrites data a filter already inspected
+- Attack: https://www.rfc-editor.org/rfc/rfc6864 — RFC 6864 allows any IPv4 ID value, 0 included, which is why the review removed the ID > 0 condition
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: logic. Event 1 requires `ip.identification > 0`. The guard has been there since the first version of the rule (b97e8ff, 2017, no reason given), and c090083 kept it. Event 1's `ip.frag_offset > 0` already makes it a fragment, so the guard adds nothing there. What it really did was keep unfragmented packets out of event 2. Event 2 matches any packet with the same ID and addresses, a lower offset and enough length, and an unfragmented packet has offset 0. Linux sends ID 0 on DF packets that have no per-socket counter (the victim's SYN-ACKs in `lab-benign-id0`). Measured: with the guard deleted and nothing else changed, `crafted-benign-id0-df` gives 3 alerts, and each one's event_2 is a 228-byte unfragmented DF packet with ID 0 (`candidates.txt`). Details in `research.md`.

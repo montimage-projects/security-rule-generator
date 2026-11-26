@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.1.1
+  version: 1.2.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -101,6 +101,8 @@ Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only)
 
 Explain the attack in 3–5 plain sentences; show a design table (header, `flow`, buffer, `content`/`pcre`, threshold, flowbits) and likely false positives. Done when approved.
 
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+
 ## Step 4 — Check Snort feasibility
 
 Read `references/feasibility.md` and `references/lab-traffic.md`.
@@ -115,6 +117,7 @@ Read `references/feasibility.md` and `references/lab-traffic.md`.
 1. Before the first write, `$S/snort.sh next-sid --repo "$R" --check <sid>`; `TAKEN` → a free sid, brief updated.
 2. Copy a `references/rule-syntax.md` pattern into `$R/rules/<Name>.rules`: `sid:<SID>`, `rev:1`, one rule per line, a `#` header naming source and lab; only `flowbits:noalert` helpers (own local sid) may share it.
 3. Use only what Step 4 confirmed. Anchor with `depth`/`offset`/`distance`/`within` when the position is fixed; otherwise bind each `content` to a sticky buffer.
+4. Put the short `Attack:` / `Signal:` / `Sources:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
 
 ## Step 6 — Test and improve (max 5 iterations)
 
@@ -138,7 +141,7 @@ Follow `references/integration-and-pr.md` parts 1–2: `$S/register_test.sh` (`-
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence**, **Uncertainty**, **Decision** (the PR; with `PR: no`, "files left uncommitted in <$R>"; or "No approval needed."). Print the short version.
+Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence**, **Uncertainty**, **Decision** (the PR; with `PR: no`, "files left uncommitted in <$R>"; or "No approval needed."). The section *How the attack works and how the rule detects it* holds the six parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule "$R/rules/<Name>.rules"`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
 
 ## Step 9 — Pull request
 
@@ -150,6 +153,7 @@ A COMPLETE run leaves the rule, `tests/<Name>/expect.json`, `RESULT PASS`, an ev
 
 - the first line gives status and rule path; each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a cyberlab trace (provenance, sha256) and an alert count; results are per trace (generated/external), with the existing-rule comparison or `None found`;
+- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources, and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version);
 - the end names the PR, or "No approval needed".
 
 ## Edge Cases

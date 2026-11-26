@@ -7,7 +7,7 @@ dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
   - github:luongnv89/security-rule-generator:skills/mmt-rule-generator
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -102,9 +102,11 @@ A complaint that cannot be reproduced at rungs 1–3 is not silently "fixed": if
 
 Read `references/fix-options.md`. List every candidate fix in `$WORK/candidates.txt` with its class, the trade-off it makes (precision vs recall, evasion surface, engine cost) and — before picking — the count it should change on the reproduction traces. A "working as intended" root cause, or one whose only fix needs a DPI attribute MMT-DPI does not expose, ends as WONT_FIX or PARTIAL with the maintainers' request written — never an unverifiable guess.
 
+Then write `$WORK/attack-signal.md` per `references/attack-signal.md` for the rule as it will ship: how the attack works, the signal the rule keys on and why it is distinctive (say how the fix changes it), look-alikes (the complaint's traffic, if it was a false positive), evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run). `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 5.
+
 ### Step 5 — Fix
 
-Write `$WORK/fixed.xml`: same `property_id` and file name as the original — the work file is published in the bundle as `rules/<id>.<name>.xml`, the original's file name, beside `rules/<id>.<name>.upstream.xml` (it replaces that file, so it is never renumbered). Keep the change minimal — one complaint, one fix. Compile with `-Werror` before touching traffic.
+Write `$WORK/fixed.xml`: same `property_id` and file name as the original — the work file is published in the bundle as `rules/<id>.<name>.xml`, the original's file name, beside `rules/<id>.<name>.upstream.xml` (it replaces that file, so it is never renumbered). Keep the change minimal — one complaint, one fix. Put the short `Attack:` / `Signal:` / `Sources:` comment from `$WORK/attack-signal.md` in `$WORK/fixed.xml`'s header comment (`references/attack-signal.md` → *In the rule file*). Compile with `-Werror` before touching traffic.
 
 ### Step 6 — Verify: recall guard + regression diff
 
@@ -143,7 +145,7 @@ Every check where rule `id` alerts must be classed `attack` or `benign` in the c
 
 ### Step 7 — Report and bundle
 
-Read `references/review-report.md` for the format. Write `report.md` whose first line is `# Rule <id> — <name>: COMPLETE|PARTIAL|WONT_FIX`, the bundle layout (`feedback.json`, `brief.md`, `research.md`, `traces.md`, `session-shape.txt`, `rules/<id>.<name>.xml` the fixed rule + `rules/<id>.<name>.upstream.xml` the original marked 'superseded' — or the original alone for WONT_FIX —, `recall-guard.txt`, `regression-*.txt`, `candidates.txt`), and README.md for humans.
+Read `references/review-report.md` for the format. The report carries *How the attack works and how the rule detects it* (`references/attack-signal.md`); `$S/check_attack_signal.py --report report.md --rule rules/<id>.<name>.xml` must print `RESULT PASS`, or the status is at most PARTIAL. A WONT_FIX bundle publishes the original unchanged in logic: add the header comment to it (comments only) and run the same check; a WONT_FIX whose check fails is reported as such in the report. Write `report.md` whose first line is `# Rule <id> — <name>: COMPLETE|PARTIAL|WONT_FIX`, the bundle layout (`feedback.json`, `brief.md`, `research.md`, `traces.md`, `session-shape.txt`, `rules/<id>.<name>.xml` the fixed rule + `rules/<id>.<name>.upstream.xml` the original marked 'superseded' — or the original alone for WONT_FIX —, `recall-guard.txt`, `regression-*.txt`, `candidates.txt`), and README.md for humans.
 
 Captures never enter the bundle: traces are described in words (kind, what it is, byte/session counts). Before committing, run the leak and consistency check **with the operator's deny file** — one term per line naming the private dataset, its path fragment and lab identifiers the shape checks cannot know; the file lives outside the repo:
 

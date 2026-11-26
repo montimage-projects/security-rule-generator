@@ -6,6 +6,28 @@ Detects `POST /xml.cgi` requests that select the hidden code-of-the-day authenti
 
 Internet-exposed Danfoss AK-SM/AK-SC StoreView controllers expose an XML API at `/xml.cgi`. The `getauth` action normally checks the configured user password, but the undocumented `eds_only` / `quantum_only` attributes divert it to `check_code_of_day`, which accepts a five-digit code derived only from the device date. An attacker sends a `POST /xml.cgi` body such as `<cmd user="" password="87796" action="getauth" eds_only="1"></cmd>`; success returns full admin (`authtype=16777215`), after which cooling and defrost parameters can be changed. The rule matches the request method, URI, and payload tokens `getauth` plus `eds_only` or `quantum_only`; no window or back-reference is needed because the bypass is a single request. Alert event 2 adds the IP pair to the output.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 230 — Danfoss StoreView XML authentication bypass (CVE-2025-41450, code of the day)
+
+**Attack.** Danfoss AK-SM/AK-SC StoreView refrigeration controllers expose an XML API at `/xml.cgi`, and `getauth` is the command that logs a client in. When the request carries the undocumented `eds_only` or `quantum_only` attribute, the controller skips the configured password and checks a five-digit "code of the day" computed only from the device date. An attacker who sends, for example, `<cmd user="" password="87796" action="getauth" eds_only="1"></cmd>` gets full admin rights (`authtype=16777215`) and can then change cooling and defrost settings, as in the 2026 attacks on European supermarket controllers (the link between those attacks and this exact bypass is not confirmed).
+
+**Signal.** One cleartext HTTP request, client to server: a `POST` to `/xml.cgi` whose payload holds the token `getauth` together with `eds_only` or `quantum_only`. No count or time window is needed because the bypass is a single request. It is distinctive because the normal StoreView web login sends `getauth` with the user's password and never these hidden service-mode attributes.
+
+**Rule logic.** A `THEN` property with delay 0: event 1 requires `http.method == 'POST'`, `http.uri == '/xml.cgi'` (exact string equality) and `em_danfoss_getauth_bypass(http.p_payload, http.payload_count) == 1`, a bounded, case-sensitive byte search for `getauth` and then for `eds_only` or `quantum_only` anywhere in the same payload; event 2 (`ip.src != ip.dst`) only adds the IP pair to the alert. Method, URI and body tokens must all be seen on the same packet. The report says the rule "matches the request method, URI"; the rule's URI test is exact, so it matches only the path `/xml.cgi`, not `/html/xml.cgi` or a URI with a query string.
+
+**Look-alikes.** A normal `getauth` login without the hidden attribute gave 0 alerts, and ordinary HTTP traffic gave 0. A legitimate vendor service login that really uses `eds_only` or `quantum_only` alerts by design, since that path is high-risk and worth review. Logins with weak or default passwords, which public reports name as an initial access route in the 2026 attacks, look like normal logins and are not detected.
+
+**Evasions.** HTTPS on 443/3443 hides the request unless TLS is decrypted upstream. A body split across TCP segments could escape the per-packet scan (the published request fits one segment; not tested). Not tested: the `/html/xml.cgi` path that Danfoss documents for the XML interface, a query string or percent-encoding in the URI, or a different letter case, would all fail the exact URI comparison or the case-sensitive token search.
+
+**Sources.**
+- Attack: https://claroty.com/team82/research/freeze-the-controller-defrost-the-food-uncovering-vulnerabilities-in-danfoss-refrigeration-controllers — the discoverers' write-up of the xml.cgi code-of-the-day bypass reached through getauth and a service-mode attribute.
+- Attack: https://ironhackers.es/en/danfoss-ak-sm-800a-cve-2025-41450/ — reproduction with the exact `getauth` / `eds_only="1"` request and the admin response.
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, and landing-page/data/attack-references.json.
+
+
 ## Checks
 
 | Check | Command / evidence | Observed | Status |

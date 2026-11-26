@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: HTTP request flood, one or many hosts send HTTP requests to one web server fast enough to exhaust its connections or application resources.
+     Signal: HTTP over IPv4, client to server, 20 packets carrying an HTTP request toward the same destination address within one wall clock second, over all sources; distinctive because a flood concentrates on one target while ordinary clients spread their requests over several servers.
+     Sources: https://capec.mitre.org/data/definitions/488.html; detection: none found -->
 <!-- Property 309: TII-SSRC-23 HTTP request flood (GoldenEye DoS/HTTP, Mirai DDoS HTTP).
      Evidence pcap: pcap/malicious/dos/http_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_http.pcap
 

@@ -8,6 +8,27 @@ One sentence, no evidence: "review and fix the rule 44, there are so many false 
 
 This run is a lab reproduction of that case, not field data. The request came with no capture, so the review used the stock check captures, lab captures and traces crafted for the purpose (`traces.md`).
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+### Rule 44 — TCP ACK / Window scan
+
+**Attack.** The scanner sends TCP segments with only the ACK flag set to many ports of one target, as nmap does with `-sA` or `-sW`. Since no connection exists, a reachable host answers each probe with a RST whether the port is open or closed, and a filtered port gives no answer. The scan maps which ports a firewall lets through rather than which services listen.
+
+**Signal.** TCP, scanner to target: packets with flags exactly ACK (`tcp.flags == 16`) from one source address to one destination address, to four different destination ports, chained by THEN steps with `delay_max` 10 ms, where each ACK is the first thing seen on its connection. Distinctive because a legitimate ACK belongs to a connection that already carried a SYN or data; a bare ACK on a port pair never seen before has no reason to exist.
+
+**Rule logic.** The embedded function `em_ack_probe()` keeps a 65536-slot table of connections (address pair and port pair, both directions) on which a SYN or a segment with payload was seen; it returns 1 only for an ACK on a connection not in the table, and a RST removes the entry. Events 1 to 4 are four such ACKs from the same source to the same destination, each to a destination port different from the earlier ones, grouped as two THEN pairs joined by an outer THEN, all with `delay_max` 10 ms (by the finding of rule 40's review, the outer step is timed from the first event). The review added this connection memory: the upstream rule counted any four `tcp.flags == 16` packets to different ports, so a server acknowledging four client connections within 10 ms raised it.
+
+**Look-alikes.** The complaint's traffic, long-lived HTTPS streams and parallel keep-alive HTTP, no longer alerts when the connection's earlier packets are seen: 10 to 0 on keep-alive HTTP with and without the handshake, 317 to 0 on a crafted mid-stream HTTPS trace. It still alerts when ACKs arrive before any payload of their connection, at capture start or when only one direction is mirrored (one-way mid-stream HTTPS: 317 to 37). SYN, FIN, Maimon, NULL and XMAS scans stay silent.
+
+**Evasions.** Measured: a scanner that first sends a payload segment or a SYN on each port pair, against a target that does not answer RST, is not counted (97 alerts to 0). Not tested: reusing the address and port pair of an earlier connection that did not end with a RST (the table has no expiry). Unchanged from upstream: a PSH/ACK scan is not seen, nor a scan slower than four ports in 10 ms; IPv4 only.
+
+**Sources.**
+- Attack: https://nmap.org/book/man-port-scanning-techniques.html — describes the ACK scan (-sA) and Window scan (-sW): probes with only the ACK flag set, used to map firewall rules, where open and closed ports both answer RST
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+
 ## Root cause
 
 Class: `missing_state` (with `direction_or_initiator`).

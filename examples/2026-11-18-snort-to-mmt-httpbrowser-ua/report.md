@@ -37,6 +37,30 @@ The XML was produced by `snort_parse.py --format xml --id 230 --name mal_httpbro
 
 No variables in the header. `property_id` 230 comes from `next_rule_id.sh` on the work clone of mmt-security `a78a4fd`, not from the sid.
 
+## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
+
+_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+
+The rule file `rules/230.mal_httpbrowser_ua.xml` gained this header comment after the run, so its SHA-256 changed from `578199c3cde98b82ccd606e17f59e2a9d8e8ff4f6c12c9d68664982273f32cf6` (the value recorded in `evidence.txt`) to `5fe5116be995a71408d4b374d9ebf6ac23fe4155383f06cc6429fe0edbe98f66`. Its rule logic is unchanged: with comments removed, the two versions are identical.
+
+### Rules 230 and 42886 — HttpBrowser RAT User-Agent (command-and-control beacon)
+
+**Attack.** HttpBrowser (also called Token Control) is a remote-access trojan used by Threat Group-3390 (APT27) and APT18, delivered for example through strategic web compromises or the CVE-2015-5119 Flash exploit. Once installed, it talks to its command-and-control server over HTTP or HTTPS. In cleartext HTTP its requests carry the User-Agent `HttpBrowser/1.0`.
+
+**Signal.** HTTP request, client to server: the `User-Agent` header value contains `HttpBrowser/1.0`, in any case. One request is enough; there is no count or window. It is distinctive because browsers and common HTTP clients never send that User-Agent.
+
+**Rule logic.** Snort sid 1:42886 is a service rule (`alert http`, any address and port) with `flow:to_server,established`, `http_header:field user-agent` and `content:"HttpBrowser/1.0",nocase` on the parsed, reassembled request. The converted mmt-security rule 230 is a single-packet `THEN` with delay 0: event 1 is `em_sn2m_230_c1(http.user_agent) == 1`, a case-insensitive substring search in MMT-DPI's User-Agent attribute (request side, so `flow` is implied), and event 2 (`ip.src != ip.dst`) adds the IP pair.
+
+**Look-alikes.** Both engines gave 0 alerts on a benign trace that carries `HttpBrowser/1.0` in another header (`X-Client`), in the URI path and in a POST body, and the User-Agents `HttpBrowser/1.1` and `HttpBrowser 1.0`: both rules look only at the User-Agent value and need the exact version string. A legitimate tool that happened to send `HttpBrowser/1.0` would alert (not tested).
+
+**Evasions.** HTTPS C2, which the malware supports, is invisible without decryption. Any change of the User-Agent string (another version, a browser string) evades both rules (`HttpBrowser/1.1` was not matched in the test). A User-Agent header split across TCP segments would alert in Snort only, because MMT matches per packet (not tested). Snort limits the rule to flows its wizard identifies as HTTP; MMT relies on MMT-DPI's HTTP classification on any port.
+
+**Sources.**
+- Attack: https://attack.mitre.org/software/S0070/ — ATT&CK entry for HTTPBrowser: malware using HTTP/HTTPS C2, used by Threat Group-3390 and APT18.
+- Attack: https://www.sophos.com/en-us/research/threat-group-3390-targets-organizations-for-cyberespionage — TG-3390 delivers the HttpBrowser backdoor after strategic web compromises.
+- Detection: https://www.snort.org/rule_docs/1-42886 — Talos documentation of the source Snort rule; known usage "attacks/scans seen in the wild".
+
+
 ## Checks
 
 All commands ran on macOS arm64. MMT and Snort ran only in Linux containers, against a work clone of mmt-security `a78a4fd` (MMT-DPI header v1.7.10) built inside `mmt-rulegen-dev:local`; Snort 3.7.3.0 ran in `snort-rule-generator/snort:3.7.3.0` (`e0064683beca`) through `snort-rule-generator/scripts/snort.sh`.

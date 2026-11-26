@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Check that a rule ships with its attack-and-signal explanation (references/attack-signal.md).
+
+Usage:
+  check_attack_signal.py --report REPORT.md --rule RULE [--rule RULE ...]
+  check_attack_signal.py --explanation attack-signal.md
+
+Prints PASS/FAIL per item, then RESULT PASS (exit 0) or RESULT FAIL (exit 2). Exit 1: usage error.
+Standard library only. The same file is shipped in every skill's scripts/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import xml.dom.minidom
+from pathlib import Path
+
+LABELS = ("Attack", "Signal", "Rule logic", "Look-alikes", "Evasions", "Sources")
+SECTION = re.compile(r"^##\s+How the attacks? works?\b.*$", re.IGNORECASE | re.MULTILINE)
+URL = re.compile(r"https?://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?::\d+)?(?:[/?#]\S*)?")
+# An unfilled template placeholder: "<one sentence>", "<URL fetched in this run>", "<where>".
+PLACEHOLDER_RE = re.compile(r"<[a-z][a-z0-9 ,/.'_-]*>")
+CODE_SPAN = re.compile(r"`[^`\n]*`")
+
+
+class _Placeholder:
+    """Matches a template placeholder outside inline code: `${jndi:<scheme>://` is notation, not a gap."""
+
+    @staticmethod
+    def search(text: str):
+        return PLACEHOLDER_RE.search(CODE_SPAN.sub("", text))
+
+
+PLACEHOLDER = _Placeholder()
+NONE_FOUND = re.compile(r"none found\b.*searched", re.IGNORECASE)
+MIN_TEXT = 15
+
+
+def label_texts(block: str) -> dict[str, str]:
+    """Text after each bold label, up to the next label."""
+    pattern = re.compile(r"\*\*(" + "|".join(re.escape(label) for label in LABELS) + r")\.?\*\*", re.IGNORECASE)
+    marks = [(m.start(), m.end(), m.group(1).lower()) for m in pattern.finditer(block)]
+    texts: dict[str, str] = {}
+    for i, (_, end, name) in enumerate(marks):
+        stop = marks[i + 1][0] if i + 1 < len(marks) else len(block)
+        texts.setdefault(name, block[end:stop].strip())
+    return texts
+
+
+def check_block(where: str, block: str, out: list[tuple[bool, str]]) -> None:
+    texts = label_texts(block)
+    for label in LABELS:
+        text = texts.get(label.lower(), "")
+        filled = not PLACEHOLDER.search(text) and "TODO" not in text
+        ok = len(re.sub(r"\s+", " ", text)) >= MIN_TEXT and filled
+        detail = "has text" if ok else ("holds an unfilled placeholder" if text and not filled else "missing or empty")
+        out.append((ok, f"{where}: **{label}.** {detail}"))
+    sources = texts.get("sources", "")
+    for kind in ("Attack", "Detection"):
+        line = next((l for l in sources.splitlines() if re.match(rf"\s*[-*]?\s*{kind}\s*:", l, re.IGNORECASE)), "")
+        if PLACEHOLDER.search(line):
+            ok, detail = False, "holds an unfilled placeholder"
+        elif kind == "Attack":
+            ok = bool(URL.search(line))
+            detail = "URL" if ok else ("no line" if not line else "needs a URL to a page that explains the attack")
+        else:
+            ok = bool(URL.search(line)) or bool(NONE_FOUND.search(line))
+            detail = "URL or 'none found — searched'" if ok else ("no line" if not line else "needs a URL or 'none found — searched: …'")
+        out.append((ok, f"{where}: Sources {kind}: {detail}"))
+
+
+def report_section(text: str) -> str | None:
+    """The last matching section: a report backfilled after its run keeps the run's own text above."""
+    matches = list(SECTION.finditer(text))
+    if not matches:
+        return None
+    m = matches[-1]
+    nxt = re.search(r"^##\s", text[m.end():], re.MULTILINE)
+    return text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+
+
+def subsections(section: str) -> list[tuple[str, str]]:
+    parts = re.split(r"^(###\s.*)$", section, flags=re.MULTILINE)
+    return [(parts[i].strip(), parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
+
+
+def rule_id(path: Path) -> str:
+    m = re.match(r"(\d+)", path.name)
+    return m.group(1) if m else ""
+
+
+def rule_comments(path: Path, text: str) -> str:
+    if path.suffix == ".xml":
+        return "\n".join(re.findall(r"<!--(.*?)-->", text, re.DOTALL))
+    return "\n".join(l.lstrip()[1:] for l in text.splitlines() if l.lstrip().startswith("#"))
+
+
+def check_rule(path: Path, out: list[tuple[bool, str]]) -> None:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if path.suffix == ".xml":
+        try:
+            xml.dom.minidom.parseString(text.encode("utf-8"))
+            out.append((True, f"{path.name}: XML parses"))
+        except Exception as exc:  # noqa: BLE001 - any parse error fails the rule
+            out.append((False, f"{path.name}: XML does not parse: {exc}"))
+    comments = rule_comments(path, text)
+    for key in ("Attack", "Signal", "Sources"):
+        m = re.search(rf"\b{key}[ \t]*:[ \t]*(\S[^\n]*)", comments)
+        text = m.group(1).strip() if m else ""
+        ok = len(text) >= 5 and not PLACEHOLDER.search(text)
+        detail = "present" if ok else ("holds an unfilled placeholder" if text else "missing")
+        if ok and key == "Sources" and not URL.search(text):
+            ok, detail = False, "needs at least the URL of a page that explains the attack"
+        out.append((ok, f"{path.name}: comment {key}: {detail}"))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--report", type=Path)
+    ap.add_argument("--rule", type=Path, action="append", default=[])
+    ap.add_argument("--explanation", type=Path)
+    args = ap.parse_args(argv)
+    if not args.explanation and not (args.report and args.rule):
+        print("Error: give --explanation FILE, or --report FILE with at least one --rule FILE.", file=sys.stderr)
+        return 1
+    out: list[tuple[bool, str]] = []
+    for p in [args.explanation, args.report, *args.rule]:
+        if p is not None and not p.is_file():
+            print(f"Error: {p} is not a file.", file=sys.stderr)
+            return 1
+    if args.explanation:
+        check_block(args.explanation.name, args.explanation.read_text(encoding="utf-8"), out)
+    if args.report:
+        section = report_section(args.report.read_text(encoding="utf-8"))
+        if section is None:
+            out.append((False, f"{args.report.name}: no '## How the attack works and how the rule detects it' section"))
+        else:
+            subs = subsections(section)
+            done: set[str] = set()
+            for rule in args.rule:
+                rid = rule_id(rule)
+                if subs:
+                    match = [(h, b) for h, b in subs if rid and re.search(rf"(?<!\d){rid}(?!\d)", h)]
+                    if not match:
+                        out.append((False, f"{args.report.name}: no ### subsection names rule {rid or rule.name}"))
+                        continue
+                    heading, block = match[0]
+                else:
+                    heading, block = "section", section
+                if heading not in done:
+                    check_block(f"{args.report.name} [{heading}]", block, out)
+                    done.add(heading)
+    for rule in args.rule:
+        check_rule(rule, out)
+    for ok, line in out:
+        print(("PASS " if ok else "FAIL ") + line)
+    passed = all(ok for ok, _ in out)
+    print("RESULT PASS" if passed else "RESULT FAIL")
+    return 0 if passed else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

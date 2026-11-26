@@ -1,4 +1,7 @@
 <beginning>
+<!-- Attack: overlapping IPv4 fragment evasion, a later fragment of a datagram rewritten by an earlier-offset fragment so a filter and the end host reassemble different bytes.
+     Signal: IPv4, a fragment with non-zero offset, then within 10 ms a fragment (MF = 1 or offset above 0) of the same source, destination and IP ID, any ID including 0, at a lower offset whose data runs past the first offset; distinctive because normal fragmentation gives adjacent, non-overlapping fragments.
+     Sources: https://www.rfc-editor.org/rfc/rfc1858; detection: none found -->
 <!-- Property 25: Overlapping unordered IP fragmentation : difference in offset of concomitant fragments < fragment length (allowed but could be an evasion).
      A fragment arrives, then a fragment of the same datagram with a lower offset whose data runs into the first one:
      frag_offset.1 - frag_offset.2 < tot_len.2 - header_len.2, written ((frag_offset.1 - frag_offset.2) + header_len.2) < tot_len.2
