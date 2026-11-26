@@ -55,7 +55,10 @@ script = [
 with RuleAgent(scripted_model(script), work_dir=tempfile.mkdtemp()) as agent:
     agent.run("mmt-rule-generator", "probe")
 PY
-if [ -e /skills/mmt-rule-generator/probe ] || [ "$(cat /skills/mmt-rule-generator/SKILL.md | sha256sum)" != "$before" ]; then
+probe_exit=$?
+if [ "$probe_exit" != 0 ]; then
+  fail skills "the scripted agent probe did not run (exit $probe_exit)"
+elif [ -e /skills/mmt-rule-generator/probe ] || [ "$(cat /skills/mmt-rule-generator/SKILL.md | sha256sum)" != "$before" ]; then
   fail skills "the agent (user $(id -un)) changed /skills"
 else
   pass skills "the agent (user $(id -un)) cannot write under /skills with its shell or its file tools"

@@ -117,7 +117,7 @@ RuleAgent(
 |---|---|---|
 | `model` | `provider:model` string, or a LangChain chat model object | `$SECRULEGEN_MODEL` |
 | `checkout` | the mmt-security checkout; every shell command runs there | `$SECRULEGEN_CHECKOUT`, then the current directory |
-| `work_dir` | the run's work dir, exported to the agent shell as `$WORK` | `$SECRULEGEN_WORK`, then a new directory under `~/.cache/secrulegen/` |
+| `work_dir` | the run's work dir, exported to the agent shell as `$WORK`; questions, state and checkpoints are restricted to the owner where POSIX permissions apply | `$SECRULEGEN_WORK`, then a new directory under `~/.cache/secrulegen/` |
 | `mode` | `"unattended"` or `"interactive"` | `"interactive"` when `on_question` is given, else `"unattended"` |
 | `skills_dir` | the skills directory | see [Skills](#skills) |
 | `extra_skills` | more skill folders, or directories of skill folders | none |

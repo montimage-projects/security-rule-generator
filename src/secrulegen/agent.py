@@ -7,6 +7,7 @@ import fnmatch
 import json
 import os
 import sqlite3
+import stat
 import time
 import uuid
 from collections.abc import Iterable, Iterator, Sequence
@@ -47,6 +48,14 @@ but hold no secret, and redacting their values would blank ordinary text.
 
 MIN_SECRET_LENGTH = 8
 """A shorter value is not redacted: it would match ordinary words."""
+
+
+def _make_private(path: Path, *, directory: bool = False) -> None:
+    """Restrict a run artifact to its owner where the platform supports POSIX modes."""
+    try:
+        path.chmod(0o700 if directory else 0o600)
+    except OSError:
+        pass
 
 _UNATTENDED_REPLY = (
     "No user is available in this unattended run. Use your recommended answer, record the "
@@ -205,7 +214,10 @@ class RuleAgent:
         """The compiled graph of this agent, with a SQLite checkpointer in the work dir."""
         if self._graph is None:
             self.work_dir.mkdir(parents=True, exist_ok=True)
-            self._connection = sqlite3.connect(self.work_dir / CHECKPOINT_FILE, check_same_thread=False)
+            _make_private(self.work_dir, directory=True)
+            checkpoint = self.work_dir / CHECKPOINT_FILE
+            self._connection = sqlite3.connect(checkpoint, check_same_thread=False)
+            _make_private(checkpoint)
             self._graph = build_graph(
                 self._chat_model(),
                 checkout=self.checkout,
@@ -416,5 +428,6 @@ class RuleAgent:
         yield from parser.finish(result.status in SKILL_STATUSES)
         state["steps_seen"] = parser.emitted_steps
         self._state_path().write_text(json.dumps(state), encoding="utf-8")
+        _make_private(self._state_path())
         self._result = result
         yield StepEvent("run_finished", name=info.name, data=result.to_dict())

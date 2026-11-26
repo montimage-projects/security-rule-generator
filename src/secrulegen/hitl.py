@@ -51,6 +51,10 @@ def record_question(work_dir: Path, question: Question, answer: str) -> Path:
     path = work_dir / QUESTIONS_FILE
     with path.open("a", encoding="utf-8") as handle:
         handle.write(f"## Question\n\n{question.text.strip()}\n\nAnswer used: {answer.strip()}\n\n")
+    try:
+        path.chmod(0o600)
+    except OSError:
+        pass
     return path
 
 

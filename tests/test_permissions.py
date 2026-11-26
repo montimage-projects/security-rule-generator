@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import stat
 import sys
 from pathlib import Path
 
@@ -45,6 +46,16 @@ def test_file_tools_cannot_write_under_the_skills_directory(make_agent, skills_d
     assert (extra / "SKILL.md").read_text(encoding="utf-8") == DEMO_SKILL.replace("demo-skill", "my-skill")
     assert sorted(p.name for p in (skills_dir / "demo-skill").iterdir()) == ["SKILL.md"]
     assert sorted(p.name for p in extra.iterdir()) == ["SKILL.md"]
+
+
+def test_run_artifacts_are_restricted_to_the_owner(make_agent, work_dir: Path) -> None:
+    agent = make_agent([tool_call("ask_user", question="Continue?", recommended_answer="yes"), say("done")])
+
+    agent.run("demo-skill", "an attack")
+
+    assert stat.S_IMODE(work_dir.stat().st_mode) & 0o777 == 0o700
+    for name in ("secrulegen-checkpoints.sqlite", "secrulegen-run.json", "questions.md"):
+        assert stat.S_IMODE((work_dir / name).stat().st_mode) & 0o777 == 0o600, name
 
 
 def test_file_tools_can_still_write_outside_the_skills(make_agent, checkout: Path) -> None:

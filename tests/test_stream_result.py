@@ -64,6 +64,15 @@ def test_stream_yields_an_event_for_each_of_the_ten_printed_steps(make_agent, wo
     ]
 
 
+def test_a_printed_step_number_outside_the_skill_is_ignored(make_agent, work_dir: Path) -> None:
+    agent = make_agent([say(step_block(99, "Not a skill step")), report_call(work_dir), say("done")], skills_dir=REAL_SKILLS)
+
+    events = list(agent.stream("mmt-rule-generator", "an attack"))
+
+    assert 99 not in {event.step for event in events if event.type == "step"}
+    assert not [event for event in events if event.type == "step" and event.data["source"] == "report"]
+
+
 def test_steps_are_derived_from_tool_activity_for_a_skill_that_prints_no_blocks(make_agent, work_dir: Path) -> None:
     skill = REAL_SKILLS.resolve() / "mmt-rule-review"
     agent = make_agent(

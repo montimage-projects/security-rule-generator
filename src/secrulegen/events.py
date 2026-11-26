@@ -104,11 +104,14 @@ class EventParser:
         text = message_text(message)
         blocks = list(_STEP_BLOCK.finditer(text))
         for index, block in enumerate(blocks):
+            number = int(block.group(1))
+            if number not in self._names:
+                continue
             end = blocks[index + 1].start() if index + 1 < len(blocks) else len(text)
             result = _STEP_RESULT.search(text, block.end(), end)
             events.append(
                 self._step_event(
-                    int(block.group(1)),
+                    number,
                     block.group(2),
                     source="report",
                     result=result.group(1) if result else None,
