@@ -1,0 +1,47 @@
+PASS snapshot  97 check(s) in both snapshots
+PASS other     no alert line of any other rule changed
+-- rule 313 on the stock checks (before = original rule, after = fixed rule)
+--    check                                            class   before  after
+CHECK 15.nikto                                         benign       1      0
+CHECK 33.38.trojan_wannacry                            benign       1      0
+CHECK 33.trojan_generic_uris_benign                    benign       1      0
+CHECK 37.WannaCry                                      benign       1      0
+CHECK 44.45.56.http_parallel_benign                    benign       1      0
+CHECK 45.nmap_maimon_scan                              attack       1      1
+CHECK 69.70.http_double_encoding                       benign       1      0
+CHECK 71.http_body_continuation                        benign       1      0
+CHECK 77.log4shell_variants                            benign       1      0
+CHECK 97.98.http2_conn_table                           benign       1      0
+CHECK 97.98.http2_tcp_flags                            benign       1      0
+CHECK 98.http2_fuzzing_benign_json                     benign       1      0
+CHECK 98.http2_state_evasion                           benign       1      0
+CHECK dicom_dcmtk_benign_attacks                       benign       1      0
+NOTE reviewed  15.nikto: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  33.38.trojan_wannacry: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  33.trojan_generic_uris_benign: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  37.WannaCry: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  44.45.56.http_parallel_benign: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  45.nmap_maimon_scan: attack check, same count (1) but the alert content changed
+NOTE reviewed  69.70.http_double_encoding: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  71.http_body_continuation: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  77.log4shell_variants: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  97.98.http2_conn_table: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  97.98.http2_tcp_flags: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  98.http2_fuzzing_benign_json: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  98.http2_state_evasion: benign check, 1 -> 0 alert(s), removed false positive(s)
+NOTE reviewed  dicom_dcmtk_benign_attacks: benign check, 1 -> 0 alert(s), removed false positive(s)
+EXPECT check/expect/15.nikto.csv
+EXPECT check/expect/33.38.trojan_wannacry.csv
+EXPECT check/expect/33.trojan_generic_uris_benign.csv
+EXPECT check/expect/37.WannaCry.csv
+EXPECT check/expect/44.45.56.http_parallel_benign.csv
+EXPECT check/expect/45.nmap_maimon_scan.csv
+EXPECT check/expect/69.70.http_double_encoding.csv
+EXPECT check/expect/71.http_body_continuation.csv
+EXPECT check/expect/77.log4shell_variants.csv
+EXPECT check/expect/97.98.http2_conn_table.csv
+EXPECT check/expect/97.98.http2_tcp_flags.csv
+EXPECT check/expect/98.http2_fuzzing_benign_json.csv
+EXPECT check/expect/98.http2_state_evasion.csv
+EXPECT check/expect/dicom_dcmtk_benign_attacks.csv
+VERDICT COMPLETE

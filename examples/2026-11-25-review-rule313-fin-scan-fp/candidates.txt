@@ -1,0 +1,234 @@
+# Candidate fixes for rule 313, measured with recall_guard.sh on the same 28 traces, labels, --expect-attack and
+# --known-evasion lines as recall-guard.txt (no --valgrind; the chosen candidate D is recall-guard.txt itself, with valgrind).
+# All six keep the per-pair count and drop the one-shot gate; they differ in which FIN/ACK counts as a probe.
+#   A.pair                 every FIN and FIN/ACK counts (per pair, no gate)
+#   B.initiator            A + only when ip.src == ip.client_addr (MMT-DPI's session initiator; the approach of the fork's rule 45)
+#   C.flowmem              A + a FIN/ACK counts only as the first packet seen on its connection (rule 44's option C); bare FIN always
+#   D.flowmem-portpair     C + a FIN/ACK from a port below 1024 to a port at or above 32768 never counts   <- chosen
+#   E.barefin              A + FIN/ACK never counts (FIN scans only; Maimon left to the fork's rule 45)
+#   F.initiator-portpair   B + the port-pair condition of D
+#
+# Summary, alerts of rule 313 (original -> candidate):
+# trace                          kind      orig   A   B   C   D   E   F
+# nmap-fin-scan                  attack       1   1   1   1   1   1   1
+# nmap-maimon-scan               attack       1   1   1   1   1   0   1
+# nmap-fin-scan-t2               attack       1   4   4   4   4   4   4
+# nmap-maimon-sport443           attack       1   1   1   1   1   0   1
+# stock-45-maimon                attack       1   1   1   1   1   0   1
+# fin-scan-after-first-hour      attack       0   1   1   1   1   1   1
+# fin-then-maimon                attack       1   2   2   2   2   1   2
+# fin-scan-after-benign-close    attack       1   2   1   1   1   1   1
+# maimon-sport443-highports      evasion      1   1   1   1   0   0   0
+# maimon-primed                  evasion      1   1   1   0   0   0   1
+# https-server-close             benign       1   1   0   0   0   0   0
+# https-client-close             benign       1   1   0   0   0   0   0
+# https-server-close-nohs        benign       1   1   0   0   0   0   0
+# https-midstream-close          benign       1   1   1   0   0   0   0
+# https-midstream-client-close   benign       1   1   0   0   0   0   0
+# https-midstream-fin-first      benign       1   1   1   1   0   0   0
+# highport-idle-close            benign       1   1   1   0   0   0   1
+# highport-midstream-fin-first   benign       1   1   1   1   1   0   1
+# own-host-tls-15min             benign       0   0   0   0   0   0   0
+# own-host-alltcp-12min          benign       0   0   0   0   0   0   0
+# stock-44.45.56-http-parallel   benign       1   1   0   0   0   0   0
+# nmap-syn-scan                  silent       0   0   0   0   0   0   0
+# nmap-ack-scan                  silent       0   0   0   0   0   0   0
+# nmap-null-scan                 silent       0   0   0   0   0   0   0
+# nmap-xmas-scan                 silent       0   0   0   0   0   0   0
+# stock-28-xmas                  silent       0   0   0   0   0   0   0
+# stock-42-null                  silent       0   0   0   0   0   0   0
+# stock-44-ack                   silent       0   0   0   0   0   0   0
+#
+# A.pair                 PARTIAL (FP_REMAINS, KNOWN_EVASION)
+# B.initiator            PARTIAL (FP_REMAINS, KNOWN_EVASION)
+# C.flowmem              PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)
+# D.flowmem-portpair     PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)
+# E.barefin              PARTIAL (RECALL_LOSS, KNOWN_EVASION)
+# F.initiator-portpair   PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)
+
+=== candidate A.pair (recall_guard.sh, same traces, labels, --expect-attack and --known-evasion lines as recall-guard.txt, no --valgrind)
+PASS compile   fixed rule 313 built with -Werror
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      1
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      1
+TRACE stock-45-maimon          attack         1      1
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      2
+TRACE fin-scan-after-benign-close attack         1      2
+TRACE maimon-sport443-highports evasion        1      1
+TRACE maimon-primed            evasion        1      1
+TRACE https-server-close       benign         1      1
+TRACE https-client-close       benign         1      1
+TRACE https-server-close-nohs  benign         1      1
+TRACE https-midstream-close    benign         1      1
+TRACE https-midstream-client-close benign         1      1
+TRACE https-midstream-fin-first benign         1      1
+TRACE highport-idle-close      benign         1      1
+TRACE highport-midstream-fin-first benign         1      1
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      1
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)
+=== candidate B.initiator (recall_guard.sh, same traces, labels, --expect-attack and --known-evasion lines as recall-guard.txt, no --valgrind)
+PASS compile   fixed rule 313 built with -Werror
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      1
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      1
+TRACE stock-45-maimon          attack         1      1
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      2
+TRACE fin-scan-after-benign-close attack         1      1
+TRACE maimon-sport443-highports evasion        1      1
+TRACE maimon-primed            evasion        1      1
+TRACE https-server-close       benign         1      0
+TRACE https-client-close       benign         1      0
+TRACE https-server-close-nohs  benign         1      0
+TRACE https-midstream-close    benign         1      1
+TRACE https-midstream-client-close benign         1      0
+TRACE https-midstream-fin-first benign         1      1
+TRACE highport-idle-close      benign         1      1
+TRACE highport-midstream-fin-first benign         1      1
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      0
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+VERDICT PARTIAL (FP_REMAINS, KNOWN_EVASION)
+=== candidate C.flowmem (recall_guard.sh, same traces, labels, --expect-attack and --known-evasion lines as recall-guard.txt, no --valgrind)
+PASS compile   fixed rule 313 built with -Werror
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      1
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      1
+TRACE stock-45-maimon          attack         1      1
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      2
+TRACE fin-scan-after-benign-close attack         1      1
+TRACE maimon-sport443-highports evasion        1      1
+TRACE maimon-primed            evasion        1      0
+TRACE https-server-close       benign         1      0
+TRACE https-client-close       benign         1      0
+TRACE https-server-close-nohs  benign         1      0
+TRACE https-midstream-close    benign         1      0
+TRACE https-midstream-client-close benign         1      0
+TRACE https-midstream-fin-first benign         1      1
+TRACE highport-idle-close      benign         1      0
+TRACE highport-midstream-fin-first benign         1      1
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      0
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)
+=== candidate D.flowmem-portpair (recall_guard.sh, same traces, labels, --expect-attack and --known-evasion lines as recall-guard.txt, no --valgrind)
+PASS compile   fixed rule 313 built with -Werror
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      1
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      1
+TRACE stock-45-maimon          attack         1      1
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      2
+TRACE fin-scan-after-benign-close attack         1      1
+TRACE maimon-sport443-highports evasion        1      0
+TRACE maimon-primed            evasion        1      0
+TRACE https-server-close       benign         1      0
+TRACE https-client-close       benign         1      0
+TRACE https-server-close-nohs  benign         1      0
+TRACE https-midstream-close    benign         1      0
+TRACE https-midstream-client-close benign         1      0
+TRACE https-midstream-fin-first benign         1      0
+TRACE highport-idle-close      benign         1      0
+TRACE highport-midstream-fin-first benign         1      1
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      0
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)
+=== candidate E.barefin (recall_guard.sh, same traces, labels, --expect-attack and --known-evasion lines as recall-guard.txt, no --valgrind)
+PASS compile   fixed rule 313 built with -Werror
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      0
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      0
+TRACE stock-45-maimon          attack         1      0
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      1
+TRACE fin-scan-after-benign-close attack         1      1
+TRACE maimon-sport443-highports evasion        1      0
+TRACE maimon-primed            evasion        1      0
+TRACE https-server-close       benign         1      0
+TRACE https-client-close       benign         1      0
+TRACE https-server-close-nohs  benign         1      0
+TRACE https-midstream-close    benign         1      0
+TRACE https-midstream-client-close benign         1      0
+TRACE https-midstream-fin-first benign         1      0
+TRACE highport-idle-close      benign         1      0
+TRACE highport-midstream-fin-first benign         1      0
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      0
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+VERDICT PARTIAL (RECALL_LOSS, KNOWN_EVASION)
+=== candidate F.initiator-portpair (recall_guard.sh, same traces, labels, --expect-attack and --known-evasion lines as recall-guard.txt, no --valgrind)
+PASS compile   fixed rule 313 built with -Werror
+TRACE nmap-fin-scan            attack         1      1
+TRACE nmap-maimon-scan         attack         1      1
+TRACE nmap-fin-scan-t2         attack         1      4
+TRACE nmap-maimon-sport443     attack         1      1
+TRACE stock-45-maimon          attack         1      1
+TRACE fin-scan-after-first-hour attack         0      1
+TRACE fin-then-maimon          attack         1      2
+TRACE fin-scan-after-benign-close attack         1      1
+TRACE maimon-sport443-highports evasion        1      0
+TRACE maimon-primed            evasion        1      1
+TRACE https-server-close       benign         1      0
+TRACE https-client-close       benign         1      0
+TRACE https-server-close-nohs  benign         1      0
+TRACE https-midstream-close    benign         1      0
+TRACE https-midstream-client-close benign         1      0
+TRACE https-midstream-fin-first benign         1      0
+TRACE highport-idle-close      benign         1      1
+TRACE highport-midstream-fin-first benign         1      1
+TRACE own-host-tls-15min       benign         0      0
+TRACE own-host-alltcp-12min    benign         0      0
+TRACE stock-44.45.56-http-parallel benign         1      0
+TRACE nmap-syn-scan            silent         0      0
+TRACE nmap-ack-scan            silent         0      0
+TRACE nmap-null-scan           silent         0      0
+TRACE nmap-xmas-scan           silent         0      0
+TRACE stock-28-xmas            silent         0      0
+TRACE stock-42-null            silent         0      0
+TRACE stock-44-ack             silent         0      0
+VERDICT PARTIAL (RECALL_LOSS, FP_REMAINS, KNOWN_EVASION)

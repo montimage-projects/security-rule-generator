@@ -826,6 +826,50 @@
       }
     ]
   },
+  "tcp-fin-scan": {
+    "note": "This is a reviewed version of the generated rule 238 of the 2026-11-19 TII-SSRC-23 example, vendored as rule 313. The references describe the scan techniques, not a named campaign.",
+    "tags": [
+      {
+        "label": "Port scan",
+        "aliases": [
+          "network scan",
+          "fin scan",
+          "maimon scan",
+          "stealth scan",
+          "nmap"
+        ]
+      },
+      {
+        "label": "Reconnaissance",
+        "aliases": [
+          "recon",
+          "probing"
+        ]
+      },
+      {
+        "label": "TCP",
+        "aliases": []
+      }
+    ],
+    "refs": [
+      {
+        "title": "Port Scanning Techniques: TCP FIN scan (-sF) and Maimon scan (-sM)",
+        "publisher": "Nmap Reference Guide",
+        "type": "research",
+        "date": null,
+        "url": "https://nmap.org/book/man-port-scanning-techniques.html",
+        "why": "Describes the FIN scan and the Maimon scan (FIN/ACK probes, after Uriel Maimon) the rule detects: closed ports answer RST, open ports stay silent"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK technique for port scans that list the services running on remote hosts"
+      }
+    ]
+  },
   "ip-fragment-overlap": {
     "note": "This is a reviewed version of rule 25 of the montimage-projects/mmt-security fork. The references describe overlapping-fragment evasion and the IPv4 ID field, not a named campaign.",
     "tags": [
