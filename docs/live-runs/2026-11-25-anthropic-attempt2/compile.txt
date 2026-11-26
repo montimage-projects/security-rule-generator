@@ -1,0 +1,3 @@
+0 PASS /home/agent/mmt-security/rules/230.log4shell_jndi_http.xml
+0 PASS /home/agent/mmt-security/rules/77.log4shell_attack.xml
+0 PASS /home/agent/mmt-security/rules/222.detect_patient_data_injection.xml

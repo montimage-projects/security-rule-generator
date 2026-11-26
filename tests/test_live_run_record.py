@@ -69,5 +69,17 @@ def test_the_independent_replay_alerts_on_attack_and_is_silent_on_benign() -> No
     assert "warnings_or_errors=0" in replay and "so=yes" in replay
     assert counts["attack.pcap"] >= 1 and counts["attack-session.pcap"] >= 1
     assert counts["benign.pcap"] == 0 and counts["benign-typo.pcap"] == 0
+    lab_out = REPO_ROOT / "examples" / "2026-11-26-secrulegen-ftp-password-guessing" / "lab" / "230.ftp_bruteforce" / "out"
     for name in counts:
-        assert (LAB_RECORD / "lab" / "out" / name).is_file()
+        assert (lab_out / name).is_file()
+
+
+def test_every_live_run_keeps_its_generated_pcaps() -> None:
+    """Each recorded run keeps the traffic it generated, next to the run or in its example bundle."""
+    runs = REPO_ROOT / "docs" / "live-runs"
+    example = REPO_ROOT / "examples" / "2026-11-26-secrulegen-ftp-password-guessing"
+    index = (REPO_ROOT / "docs" / "live-runs.md").read_text(encoding="utf-8")
+    for record in sorted(p for p in runs.iterdir() if p.is_dir()):
+        where = example if record.name == "2026-11-26-anthropic-labs" else record / "bundle"
+        assert list(where.rglob("*.pcap")), f"{record.name}: no generated pcap kept"
+        assert f"live-runs/{record.name}/report.md" in index, f"{record.name}: not listed in docs/live-runs.md"

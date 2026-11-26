@@ -1,0 +1,30 @@
+##### rule 230
+ldap-basic-auth-ev7.pcap: 1 alert(s) for rule 230 (need >= 1)
+ldap-http-method-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+ldap-http-method-ev7.pcap: 1 alert(s) for rule 230 (need >= 1)
+ldap-uri-params-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+ldap-user-agent-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+ldap-user-agent-ev7.pcap: 1 alert(s) for rule 230 (need >= 1)
+rmi-basic-auth-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+rmi-uri-params-ev8.pcap: 1 alert(s) for rule 230 (need >= 1)
+rmi-x-api-version-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+rmi-x-api-version-ev3.pcap: 1 alert(s) for rule 230 (need >= 1)
+77.log4shel_ldap_uri_params_ev0_1request.pcap: 1 alert(s) for rule 230 (need >= 1)
+attack.pcap: 9 alert(s) for rule 230 (need >= 1)
+benign.pcap: 0 alerts
+http_1flow_p30.pcap: 0 alerts
+##### rule 77
+ldap-basic-auth-ev7.pcap: 0 alert(s) for rule 77 (need >= 1)
+ldap-http-method-ev0.pcap: 0 alert(s) for rule 77 (need >= 1)
+ldap-http-method-ev7.pcap: 0 alert(s) for rule 77 (need >= 1)
+ldap-uri-params-ev0.pcap: 1 alert(s) for rule 77 (need >= 1)
+ldap-user-agent-ev0.pcap: 1 alert(s) for rule 77 (need >= 1)
+ldap-user-agent-ev7.pcap: 1 alert(s) for rule 77 (need >= 1)
+rmi-basic-auth-ev0.pcap: 0 alert(s) for rule 77 (need >= 1)
+rmi-uri-params-ev8.pcap: 1 alert(s) for rule 77 (need >= 1)
+rmi-x-api-version-ev0.pcap: 0 alert(s) for rule 77 (need >= 1)
+rmi-x-api-version-ev3.pcap: 0 alert(s) for rule 77 (need >= 1)
+77.log4shel_ldap_uri_params_ev0_1request.pcap: 1 alert(s) for rule 77 (need >= 1)
+attack.pcap: 0 alert(s) for rule 77 (need >= 1)
+benign.pcap: 0 alerts
+http_1flow_p30.pcap: 0 alerts

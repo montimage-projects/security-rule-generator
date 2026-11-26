@@ -1,0 +1,11 @@
+PASS sanity    1.ssh_brute.pcap baseline run exit=0
+PASS compile   230.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 9 alert(s) for rule 230 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   http_1flow_p30.pcap exit=0
+PASS benign    http_1flow_p30.pcap: 0 alerts
+RESULT PASS

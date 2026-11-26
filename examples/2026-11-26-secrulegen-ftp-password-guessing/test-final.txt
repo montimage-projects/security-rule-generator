@@ -1,0 +1,10 @@
+PASS compile   230.so built with -Werror
+PASS runtime   230.ftp_password_guessing.pcap exit=0
+PASS attack    230.ftp_password_guessing.pcap: 4 alert(s) for rule 230 (need >= 1)
+PASS runtime   230.ftp_password_guessing_session.pcap exit=0
+PASS attack    230.ftp_password_guessing_session.pcap: 5 alert(s) for rule 230 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   benign-typo.pcap exit=0
+PASS benign    benign-typo.pcap: 0 alerts
+RESULT PASS

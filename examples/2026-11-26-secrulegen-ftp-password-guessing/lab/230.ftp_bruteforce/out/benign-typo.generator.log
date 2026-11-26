@@ -1,0 +1,3 @@
+failed wrongpass 530 Login incorrect.
+login ok testpass
+benign-typo: 1 failed login(s), 1 successful

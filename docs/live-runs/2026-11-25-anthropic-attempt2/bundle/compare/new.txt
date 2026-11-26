@@ -1,0 +1,97 @@
+PASS sanity    1.ssh_brute.pcap baseline run exit=0
+PASS compile   230.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.p_payload (153.4098), ip.dst (178.14), ip.src (178.13), tcp.payload_len (354.27)
+PASS runtime   ldap-user-agent-ev0.pcap exit=0
+PASS attack    ldap-user-agent-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev1.pcap exit=0
+PASS attack    ldap-user-agent-ev1.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev2.pcap exit=0
+PASS attack    ldap-user-agent-ev2.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev3.pcap exit=0
+PASS attack    ldap-user-agent-ev3.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev4.pcap exit=0
+PASS attack    ldap-user-agent-ev4.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev5.pcap exit=0
+PASS attack    ldap-user-agent-ev5.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev6.pcap exit=0
+PASS attack    ldap-user-agent-ev6.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev7.pcap exit=0
+PASS attack    ldap-user-agent-ev7.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-user-agent-ev8.pcap exit=0
+PASS attack    ldap-user-agent-ev8.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev0.pcap exit=0
+PASS attack    ldap-uri-params-ev0.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev1.pcap exit=0
+PASS attack    ldap-uri-params-ev1.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev2.pcap exit=0
+PASS attack    ldap-uri-params-ev2.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev3.pcap exit=0
+PASS attack    ldap-uri-params-ev3.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev4.pcap exit=0
+PASS attack    ldap-uri-params-ev4.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev5.pcap exit=0
+PASS attack    ldap-uri-params-ev5.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev6.pcap exit=0
+PASS attack    ldap-uri-params-ev6.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev7.pcap exit=0
+PASS attack    ldap-uri-params-ev7.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-uri-params-ev8.pcap exit=0
+PASS attack    ldap-uri-params-ev8.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev0.pcap exit=0
+FAIL attack    ldap-http-method-ev0.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev1.pcap exit=0
+FAIL attack    ldap-http-method-ev1.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev2.pcap exit=0
+FAIL attack    ldap-http-method-ev2.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev3.pcap exit=0
+FAIL attack    ldap-http-method-ev3.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev4.pcap exit=0
+FAIL attack    ldap-http-method-ev4.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev5.pcap exit=0
+FAIL attack    ldap-http-method-ev5.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev6.pcap exit=0
+FAIL attack    ldap-http-method-ev6.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev7.pcap exit=0
+FAIL attack    ldap-http-method-ev7.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-http-method-ev8.pcap exit=0
+FAIL attack    ldap-http-method-ev8.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev0.pcap exit=0
+FAIL attack    ldap-basic-auth-ev0.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev1.pcap exit=0
+FAIL attack    ldap-basic-auth-ev1.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev2.pcap exit=0
+FAIL attack    ldap-basic-auth-ev2.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev3.pcap exit=0
+FAIL attack    ldap-basic-auth-ev3.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev4.pcap exit=0
+FAIL attack    ldap-basic-auth-ev4.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev5.pcap exit=0
+FAIL attack    ldap-basic-auth-ev5.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev6.pcap exit=0
+FAIL attack    ldap-basic-auth-ev6.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev7.pcap exit=0
+FAIL attack    ldap-basic-auth-ev7.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   ldap-basic-auth-ev8.pcap exit=0
+FAIL attack    ldap-basic-auth-ev8.pcap: 0 alert(s) for rule 230 (need >= 1)
+PASS runtime   77.log4shel_ldap_uri_params_ev0_1request.pcap exit=0
+PASS attack    77.log4shel_ldap_uri_params_ev0_1request.pcap: 1 alert(s) for rule 230 (need >= 1)
+PASS runtime   http_1flow_p30.pcap exit=0
+PASS benign    http_1flow_p30.pcap: 0 alerts
+PASS runtime   http_mal.pcap exit=0
+PASS benign    http_mal.pcap: 0 alerts
+PASS runtime   15.nikto.pcap exit=0
+PASS benign    15.nikto.pcap: 0 alerts
+PASS runtime   33.trojan.pcap exit=0
+PASS benign    33.trojan.pcap: 0 alerts
+PASS runtime   34.35.36.user_agent.pcap exit=0
+PASS benign    34.35.36.user_agent.pcap: 0 alerts
+PASS runtime   19.SQLI.pcap exit=0
+PASS benign    19.SQLI.pcap: 0 alerts
+PASS runtime   12.uri_invalid.pcap exit=0
+PASS benign    12.uri_invalid.pcap: 0 alerts
+PASS runtime   29.http_0.9.pcap exit=0
+PASS benign    29.http_0.9.pcap: 0 alerts
+PASS runtime   10.http.port.pcap exit=0
+PASS benign    10.http.port.pcap: 0 alerts
+RESULT FAIL

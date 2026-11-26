@@ -1,5 +1,5 @@
 # Independent replay of rule 230 (run by the issue #57 resolver after the live run, not by the model)
-# docker run --rm -v "$PWD/docs/live-runs/2026-11-26-anthropic-labs:/ck:ro" --entrypoint bash secrulegen:issue57 /ck/replay.sh
+# docker run --rm -v "$PWD:/repo:ro" --entrypoint bash secrulegen:issue57 /repo/docs/live-runs/2026-11-26-anthropic-labs/replay.sh
 compile_rule exit=0 so=yes warnings_or_errors=0
 attack.pcap sha256=2a216df411c4 standalone_exit=0 rule230_alerts=4
 attack-session.pcap sha256=cf52fc14d0bf standalone_exit=0 rule230_alerts=5
