@@ -100,7 +100,7 @@ docker run --rm --add-host=host.docker.internal:host-gateway \
 
 **The container is the sandbox.** The agent runs shell commands with no isolation of its own, as the user that runs `secrulegen`. Run it in the container, one run per container, and never on a shared host. The agent cannot write under `skills/` with its file tools, and in the image the skills belong to another user. The image holds no push credentials.
 
-**Without Docker inside the container** (the default: no socket is mounted) cyberlab labs and the Snort and Suricata engine containers cannot start. The mmt skills then test on external or crafted traces and end at most PARTIAL; the Snort and Suricata skills do not work. Mounting the host's Docker socket lifts that limit, gives the container root on the host, and is not tested; [docs/api.md](docs/api.md#container-image) has the exact command.
+**Without Docker inside the container** (the default: no socket is mounted) cyberlab labs and the Snort and Suricata engine containers cannot start. The mmt skills then test on external or crafted traces and end at most PARTIAL; the Snort and Suricata skills do not work. Mounting the host's Docker socket lifts that limit and gives the container root on the host; [docs/api.md](docs/api.md#container-image) has the exact command, and `scripts/live_run.sh --docker-socket` sets it up. One Anthropic run with the socket mounted reached COMPLETE on Docker Desktop (macOS); see [docs/live-runs.md](docs/live-runs.md).
 
 `secrulegen eval --model A --model B` runs the skills' `evals/evals.json` and writes a results table with one column per model. Runs made with real models are recorded in [docs/live-runs.md](docs/live-runs.md).
 

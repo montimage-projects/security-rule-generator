@@ -35,3 +35,39 @@ def test_the_recorded_report_and_produced_rule_are_present() -> None:
     assert (parsed.status, parsed.rule_id) == ("PARTIAL", "230")
     assert "<beginning" in rule.read_text(encoding="utf-8")
     assert (RECORD / "questions.md").is_file()
+
+
+LAB_RECORD = REPO_ROOT / "docs" / "live-runs" / "2026-11-26-anthropic-labs"
+
+
+def test_the_anthropic_run_with_labs_is_recorded_complete() -> None:
+    """#57: a COMPLETE run with the Docker socket mounted, recorded next to the earlier runs."""
+    summary = (LAB_RECORD / "summary.md").read_text(encoding="utf-8")
+    result = json.loads((LAB_RECORD / "result.json").read_text(encoding="utf-8"))
+    compile_output = (LAB_RECORD / "compile.txt").read_text(encoding="utf-8")
+    index = (REPO_ROOT / "docs" / "live-runs.md").read_text(encoding="utf-8")
+
+    assert "host Docker socket mounted" in summary
+    assert "secrulegen run mmt-rule-generator 'T1110.001" in summary
+    assert "doctor_exit=0" in (LAB_RECORD / "doctor.txt").read_text(encoding="utf-8")
+    assert (result["status"], result["model"], result["rule_id"]) == ("COMPLETE", "anthropic:claude-sonnet-5-5", "230")
+    assert "0 PASS " in compile_output and compile_output.rstrip().endswith("rules/230.ftp_password_guessing.xml")
+    assert "live-runs/2026-11-26-anthropic-labs/report.md" in index
+
+    parsed = parse_report(LAB_RECORD / "report.md", work_dir=LAB_RECORD, checkout=REPO_ROOT)
+    assert (parsed.status, parsed.rule_id) == ("COMPLETE", "230")
+
+
+def test_the_independent_replay_alerts_on_attack_and_is_silent_on_benign() -> None:
+    replay = (LAB_RECORD / "replay.txt").read_text(encoding="utf-8")
+    counts = {
+        line.split()[0]: int(line.rsplit("rule230_alerts=", 1)[1])
+        for line in replay.splitlines()
+        if "rule230_alerts=" in line
+    }
+
+    assert "warnings_or_errors=0" in replay and "so=yes" in replay
+    assert counts["attack.pcap"] >= 1 and counts["attack-session.pcap"] >= 1
+    assert counts["benign.pcap"] == 0 and counts["benign-typo.pcap"] == 0
+    for name in counts:
+        assert (LAB_RECORD / "lab" / "out" / name).is_file()

@@ -1,0 +1,128 @@
+{
+ "trace": "attack-session.pcap",
+ "origin": "lab capture",
+ "generator": "230.ftp_bruteforce mode attack-session",
+ "lab": "230.ftp_bruteforce",
+ "created_at": "2026-11-26T22:20:24Z",
+ "frames": 65,
+ "sha256": "cf52fc14d0bf790ca37552b3f555e3935aaadf60004e6e00b12821e008938b18",
+ "project": "cyberlab-230-ftp-bruteforce",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-230-ftp-bruteforce-victim:latest@sha256:b4196a8a43e2",
+  "cyberlab/tools:local@sha256:2dfcb122f1c2",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.26.0.2",
+   "ipv6": "",
+   "mac": "42:0d:88:bf:9b:30"
+  },
+  "victim": {
+   "ipv4": "172.26.0.1",
+   "ipv6": "",
+   "mac": "66:d7:a0:22:c7:62"
+  }
+ },
+ "cyberlab_version": "1.4.0",
+ "command": "cyberlab run <lab> attack-session",
+ "env": {
+  "MODE": "attack-session",
+  "PCAP": "attack-session",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "attack.py": "e03fe7749564bf4c9667b0494afa15f5f8892fd2bb9c99a6362f1aa96888b53c",
+  "docker-compose.yml": "4742e794047482888a08829d7cecc4fddb37d5781e5a8e8a48e0f1bfbd4fc312",
+  "victim-image/Dockerfile": "57100fb49312c8c17f72aa4337259b590695e6e21cc395bf461d126517d88d3f",
+  "victim-image/proftpd.conf": "27a46edfff37b65a12fb6027396986621ed901c29a4ef318ebc3165abc510a7c"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack-session.pcap",
+    "tcp",
+    "port",
+    "21"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/attack.py",
+    "victim",
+    "attack-session"
+   ]
+  },
+  "victim": {
+   "build": "victim-image"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567"
+   ],
+   "platform": "linux/arm64",
+   "created": "2026-11-20T12:42:17.599977297Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-05T08:09:10.899210333Z"
+  },
+  {
+   "id": "sha256:b4196a8a43e22a13917c7dc45d628cb156b76afbb954de4bc9ba3e06b2ff6691",
+   "tags": [
+    "cyberlab-230-ftp-bruteforce-victim:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-230-ftp-bruteforce-victim@sha256:b4196a8a43e22a13917c7dc45d628cb156b76afbb954de4bc9ba3e06b2ff6691"
+   ],
+   "platform": "linux/arm64",
+   "created": "2026-11-20T12:42:33.898849263Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "debian:12-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/aarch64"
+ }
+}

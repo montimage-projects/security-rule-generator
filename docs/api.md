@@ -339,7 +339,7 @@ On a Linux host, build with `--build-arg AGENT_UID=$(id -u)` so the `agent` user
 
 **Without a Docker socket (the default).** The container has the Docker CLI but no daemon. cyberlab labs and the Snort and Suricata containers cannot start, so the skills skip the lab branch: variants with no external trace are tested on a crafted pcap or stay UNTESTED, and the status is at most PARTIAL. `secrulegen doctor` reports this as `DEGRADED` and exits 2. The Snort and Suricata skills need their engine containers and do not work in this mode.
 
-**With the host's Docker socket (not tested).** Labs then run as sibling containers on the host. This gives the container, and so the agent, root on the host. Lab containers resolve bind mounts on the host, so every directory they use must sit at the same absolute path inside and outside:
+**With the host's Docker socket.** Labs then run as sibling containers on the host. This gives the container, and so the agent, root on the host. Lab containers resolve bind mounts on the host, so every directory they use must sit at the same absolute path inside and outside:
 
 ```bash
 docker run --rm \
@@ -353,6 +353,8 @@ docker run --rm \
 `secrulegen doctor --checkout /abs/mmt-security --work /abs/work/run1` fails when the socket is mounted but not accessible (it prints the `--group-add` fix), and reports a mount whose host and container paths differ. A mounted checkout must have its three engine binaries built in the image (`make compile_rule standalone rule_info`), as the skills' Step 0 explains.
 
 Run one skill per container: the test harness writes fixed files under `/tmp`.
+
+This mode has been exercised by one live run on Docker Desktop (macOS, arm64), which reached COMPLETE with a cyberlab lab; it has not been run on a Linux host. `scripts/live_run.sh --docker-socket` prepares the same-path mounts and the socket group for you.
 
 [`scripts/live_run.sh`](../scripts/live_run.sh) wraps a run in the image and keeps its evidence; [live-runs.md](live-runs.md) records the runs made with real models.
 

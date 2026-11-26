@@ -1,0 +1,3 @@
+# diff of "docker ps -a" and "docker network ls" taken by live_run.sh before and after the run
+# (empty: the run left no container or network behind; the full host listings are not published)
+diff_exit=0

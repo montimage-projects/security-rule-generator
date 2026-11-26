@@ -17,6 +17,7 @@
 #   --num-ctx TOKENS         Ollama context window (default: 32768)
 #   --context-window TOKENS  context window of an OpenAI-compatible model
 #   --api-key-file FILE      provider key file, mounted read-only into the container
+#   --docker-socket          mount the host Docker socket so cyberlab labs run (see below)
 #
 # Example (an Anthropic model):
 #   scripts/live_run.sh --model anthropic:<model-id> --api-key-file ~/.secrets/anthropic.key \
@@ -26,15 +27,22 @@
 # digest), compile.txt (one "<exit> <PASS|FAIL> <rule>" line per rule), rules/, work/
 # (with report.md when the run wrote one) and summary.md.
 #
-# The run uses no Docker socket: labs are skipped, so the status is at most PARTIAL.
+# Without --docker-socket the run uses no Docker socket: labs are skipped, so the status is at
+# most PARTIAL. With --docker-socket the host socket is mounted, which gives the container, and
+# so the agent, root on the Docker host. Lab containers resolve bind mounts on the host, so the
+# script copies the image's mmt-security checkout and cyberlab into DIR and mounts DIR at the
+# same absolute path inside the container (DIR must be on a path the Docker host can share).
+# It then runs "secrulegen doctor" and stops before any model call unless doctor exits 0;
+# doctor.txt and docker-before.txt / docker-after.txt (containers and networks) are kept.
 # Exit: 0 the run reached a final report and every produced rule compiled with -Werror,
 #       1 usage or environment error, 2 the model preflight failed,
-#       3 the run ended without a final report, 4 a produced rule failed to compile.
+#       3 the run ended without a final report, 4 a produced rule failed to compile,
+#       5 --docker-socket: doctor did not exit 0 (no model call was made).
 set -euo pipefail
 
 die() { echo "Error: $*" >&2; exit 1; }
 MODEL=""; INPUT="CVE-2021-44228"; SKILL="mmt-rule-generator"; OUT=""; IMAGE="secrulegen:dev"
-BASE_URL=""; NUM_CTX="32768"; CONTEXT_WINDOW=""; KEY_FILE=""
+BASE_URL=""; NUM_CTX="32768"; CONTEXT_WINDOW=""; KEY_FILE=""; SOCKET=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --model|--input|--skill|--out|--image|--base-url|--num-ctx|--context-window|--api-key-file)
@@ -45,6 +53,7 @@ while [ $# -gt 0 ]; do
         --context-window) CONTEXT_WINDOW="$2";; --api-key-file) KEY_FILE="$2";;
       esac
       shift 2;;
+    --docker-socket) SOCKET=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
   esac
@@ -61,7 +70,28 @@ OUT="$(cd "$OUT" && pwd)"
 
 args=(--rm -i --add-host=host.docker.internal:host-gateway -v "$OUT:/out"
       -e "LIVE_MODEL=$MODEL" -e "LIVE_INPUT=$INPUT" -e "LIVE_SKILL=$SKILL"
-      -e "SECRULEGEN_NUM_CTX=$NUM_CTX")
+      -e "SECRULEGEN_NUM_CTX=$NUM_CTX" -e "LIVE_SOCKET=$SOCKET")
+WORK_DIR="/out/work"
+SOCKET_NOTE="no Docker socket"
+if [ "$SOCKET" = 1 ]; then
+  # Copy the checkout (with its engine binaries) and cyberlab out of the image, then mount DIR at
+  # its own absolute path so lab containers started through the host daemon see the same files.
+  [ ! -e "$OUT/mmt-security" ] && [ ! -e "$OUT/cyberlab" ] || die "$OUT already holds mmt-security/ or cyberlab/; use a new --out"
+  cid="$(docker create "$IMAGE")"
+  trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+  docker cp -q "$cid:/home/agent/mmt-security" "$OUT/mmt-security"
+  docker cp -q "$cid:/opt/cyberlab" "$OUT/cyberlab"
+  docker rm -f "$cid" >/dev/null
+  trap - EXIT
+  # The socket's group as the container sees it (host stat output differs between macOS and Linux).
+  sock_gid="$(docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --entrypoint stat "$IMAGE" -c %g /var/run/docker.sock)"
+  args+=(-v /var/run/docker.sock:/var/run/docker.sock --group-add "$sock_gid" -v "$OUT:$OUT"
+         -e "SECRULEGEN_CHECKOUT=$OUT/mmt-security" -e "CYBERLAB_DIR=$OUT/cyberlab")
+  WORK_DIR="$OUT/work"
+  SOCKET_NOTE="host Docker socket mounted"
+  { docker ps -a --format '{{.ID}} {{.Names}} {{.Image}} {{.Status}}'; echo; docker network ls --format '{{.ID}} {{.Name}}'; } >"$OUT/docker-before.txt"
+fi
+args+=(-e "LIVE_WORK=$WORK_DIR")
 [ -z "$BASE_URL" ] || args+=(-e "SECRULEGEN_BASE_URL=$BASE_URL")
 [ -z "$CONTEXT_WINDOW" ] || args+=(-e "SECRULEGEN_CONTEXT_WINDOW=$CONTEXT_WINDOW")
 if [ -n "$KEY_FILE" ]; then
@@ -69,7 +99,8 @@ if [ -n "$KEY_FILE" ]; then
          -e "SECRULEGEN_API_KEY_FILE=/run/secrets/model.key")
 fi
 
-COMMAND="secrulegen run $SKILL '$INPUT' --unattended --json --model $MODEL --work /out/work"
+COMMAND="secrulegen run $SKILL '$INPUT' --unattended --json --model $MODEL --work $WORK_DIR"
+[ "$SOCKET" = 0 ] || COMMAND="$COMMAND --checkout $OUT/mmt-security"
 echo "image:   $IMAGE"
 echo "command: $COMMAND"
 echo "out:     $OUT"
@@ -98,13 +129,23 @@ PY
   *) printf '{"provider": "%s", "tag": "%s"}\n' "${LIVE_MODEL%%:*}" "${LIVE_MODEL#*:}" >/out/model.json;;
 esac
 
+if [ "$LIVE_SOCKET" = 1 ]; then
+  secrulegen doctor --checkout "$SECRULEGEN_CHECKOUT" --work "$LIVE_WORK" >/out/doctor.txt 2>&1
+  doctor=$?
+  cat /out/doctor.txt
+  echo "doctor_exit=$doctor" >>/out/doctor.txt
+  [ "$doctor" = 0 ] || exit 5
+fi
+
 secrulegen preflight --model "$LIVE_MODEL" >/out/preflight.txt 2>&1
 preflight=$?
 cat /out/preflight.txt
 [ "$preflight" = 0 ] || exit 2
 
-secrulegen run "$LIVE_SKILL" "$LIVE_INPUT" --unattended --json --model "$LIVE_MODEL" --work /out/work \
-  >/out/result.json 2>/out/run.stderr.txt
+checkout_arg=()
+[ "$LIVE_SOCKET" = 0 ] || checkout_arg=(--checkout "$SECRULEGEN_CHECKOUT")
+secrulegen run "$LIVE_SKILL" "$LIVE_INPUT" --unattended --json --model "$LIVE_MODEL" --work "$LIVE_WORK" \
+  "${checkout_arg[@]}" >/out/result.json 2>/out/run.stderr.txt
 echo "run_exit=$?"
 
 # Compile every rule the run produced with -Werror. compile_rule exits 0 even when gcc
@@ -132,16 +173,22 @@ INNER
 inner=$?
 set -e
 
+if [ "$SOCKET" = 1 ]; then
+  { docker ps -a --format '{{.ID}} {{.Names}} {{.Image}} {{.Status}}'; echo; docker network ls --format '{{.ID}} {{.Name}}'; } >"$OUT/docker-after.txt"
+fi
 status="NO_RESULT"
 [ "$inner" = 2 ] && status="PREFLIGHT_FAILED"
+[ "$inner" = 5 ] && status="DOCTOR_FAILED"
 report=""
 if [ -s "$OUT/result.json" ]; then
-  # result.json gives the status and report_path; report_path is a container path under /out/.
+  # result.json gives the status and report_path; report_path is a container path under /out/
+  # (or under DIR itself with --docker-socket).
   parsed="$(docker run --rm -i --entrypoint python3 "$IMAGE" -c 'import json,sys; r=json.load(sys.stdin); print(r["status"]); print(r.get("report_path") or "")' <"$OUT/result.json")"
   status="$(printf '%s\n' "$parsed" | sed -n 1p)"
   report_path="$(printf '%s\n' "$parsed" | sed -n 2p)"
   case "$report_path" in
     /out/?*) [ -f "$OUT/${report_path#/out/}" ] && report="${report_path#/out/}";;
+    "$OUT"/?*) [ -f "$report_path" ] && report="${report_path#"$OUT"/}";;
   esac
 fi
 {
@@ -155,7 +202,8 @@ fi
     ollama:*) echo "- Context window: num_ctx=$NUM_CTX${CONTEXT_WINDOW:+, context_window=$CONTEXT_WINDOW}";;
     *) [ -z "$CONTEXT_WINDOW" ] || echo "- Context window: context_window=$CONTEXT_WINDOW";;
   esac
-  echo "- Command (in the container, no Docker socket): \`$COMMAND\`"
+  echo "- Command (in the container, $SOCKET_NOTE): \`$COMMAND\`"
+  [ ! -f "$OUT/doctor.txt" ] || echo "- doctor: $(grep -o 'doctor_exit=[0-9]*' "$OUT/doctor.txt")"
   echo "- Final status: $status"
   echo "- report.md: ${report:-not produced}"
   echo
@@ -172,5 +220,6 @@ fi
 cat "$OUT/summary.md"
 
 [ "$inner" = 2 ] && exit 2
+[ "$inner" = 5 ] && exit 5
 [ "$inner" = 4 ] && exit 4
 case "$status" in COMPLETE|PARTIAL|BLOCKED|WONT_FIX) exit 0;; *) exit 3;; esac
