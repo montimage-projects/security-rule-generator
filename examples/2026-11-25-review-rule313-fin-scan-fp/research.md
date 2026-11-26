@@ -73,19 +73,19 @@ Rule 44 (`examples/2026-11-24-review-rule44-tcp-ack-scan`) is the same class —
 | Recall defect of its own | none | blind after its first alert or its first hour |
 | The benign packet | any ACK, on every packet of a stream | the close, once per side per connection |
 | Clean split by flags | none: the ACK probe looks like any ACK | yes: a bare FIN is never benign, only FIN/ACK needs care |
-| Mid-stream residual | ACKs before the stream's first payload (317 → 37 on a one-way trace) | only FIN/ACKs from servers on ports ≥ 1024 at capture start: the port-pair condition removes the common case (servers on 443/80/993/22) |
+| Mid-stream residual | ACKs before the stream's first payload (317 → 37 on a one-way trace) | only FIN/ACKs at capture start from servers on ports ≥ 1024, or toward client ports below 32768: the port-pair condition removes the common case (servers on 443/80/993/22 closing toward Linux default ephemeral ports) |
 | Source-port condition | rejected alone (option A: the scanner picks its source port) | kept, but only together with an ephemeral destination port and only for FIN/ACK: the scanner must pick a service source port and scan only ports ≥ 32768 |
 
 ## 8. Discriminators, and how each is evaded
 
 | Discriminator | What it does | Evasion or cost |
 |---|---|---|
-| Per-pair count instead of global | Unrelated hosts no longer add up; the alert names the real scanner. | None for a scan; a distributed scan (many sources) was never counted per source. Candidate A alone keeps every benign alert: one server closing 24 connections of one client is one pair. |
+| Per-pair count instead of global | Unrelated hosts no longer add up; the alert names the real scanner. | A scan spread over several sources no longer aggregates — a recall loss against the original, whose global counter did add up every source's probes. Candidate A alone keeps every benign alert: one server closing 24 connections of one client is one pair. |
 | Drop the one-shot gate | Each scan alerts. | More alerts on a slow scan (T2: 1 → 4, one per 10 s window). Needs care for engine load: the original used the gate after a chain design hung on floods; the fixed rule creates an instance only on the packet that reaches the threshold. |
 | Bare FIN always counts | No real stack sends FIN without ACK on a connection. | None found. |
 | FIN/ACK only as the first packet of its connection (connection memory) | A close of a connection whose earlier packets the probe saw is not a probe. | Priming: the scanner sends one packet first on each port pair (`maimon-primed`, 1 → 0). Streams whose close is the first thing the probe sees still count. Memory: a function call per TCP packet and a 1 MiB table. |
 | MMT-DPI's initiator (`ip.src == ip.client_addr`, the fork's rule 45) | The same idea from DPI session state. | Catches priming, but DPI forgets idle sessions: a stream idle for 30 minutes then closed by its server counts again (`highport-idle-close`, candidates B and F: 1). Keeps the mid-stream cases (`https-midstream-close` and `https-midstream-fin-first`, B: 1 each). |
-| FIN/ACK from a port below 1024 to a port at or above 32768 never counts | The server-close shape, on the ports where real servers live. | A Maimon scan with `-g <port below 1024>` limited to target ports ≥ 32768 (`maimon-sport443-highports`, 1 → 0). Servers on ports ≥ 1024 are not covered (`highport-midstream-fin-first` still 1). |
+| FIN/ACK from a port below 1024 to a port at or above 32768 never counts | The server-close shape, on the ports where real servers live. | A Maimon scan with `-g <port below 1024>` limited to target ports ≥ 32768 (`maimon-sport443-highports`, 1 → 0). Servers on ports ≥ 1024 are not covered (`highport-midstream-fin-first` still 1), and neither are client ports below 32768: the exemption assumes the Linux default ephemeral range, and ephemeral ranges are configurable. |
 | Ignore FIN/ACK entirely (candidate E) | Silences every close. | Loses every Maimon scan (3 attack traces 1 → 0); the fork's rule 45 covers Maimon with the same mid-stream weakness. |
 
 ## 9. Candidates measured
@@ -94,7 +94,7 @@ Six candidates, same 28 traces (`candidates.txt`). Every candidate counts per pa
 
 | Candidate | Benign traces still alerting (of the 9 the original alerts on) | Attack traces lost | Evasion traces caught (of 2) |
 |---|---|---|---|
-| A — per pair only | 11 | 0 | 2 |
+| A — per pair only | 9 | 0 | 2 |
 | B — A + DPI initiator | 4 | 0 | 2 |
 | C — A + connection memory for FIN/ACK | 2 | 0 | 1 |
 | **D — C + port-pair condition (chosen)** | **1** | **0** | **0** |
@@ -105,7 +105,7 @@ Choice: **D**. It is the only candidate that removes every benign alert made of 
 
 ## 10. Notes on the chosen rule
 
-- Event 1 calls `em313_probe()` first in its expression, so the function sees every TCP packet and keeps the connection memory current; the flag tests follow. The verdict is cached per `meta.packet_index`.
+- Event 1 calls `em313_probe()` first in its expression, so the function sees every TCP packet and keeps the connection memory current; the flag tests follow. The verdict is cached per packet so a re-evaluation of one packet cannot count it twice. The cache key is the full call signature (packet index, time stamp, addresses, ports, flags), not `meta.packet_index` alone: each worker of a multi-threaded probe numbers its own packets, and two workers can hold different packets with the same index. In one worker the index is already unique per packet, so the wider key cannot change a single-threaded verdict — the measured numbers of this bundle stand — while in a multi-worker deployment the index-only key would have dropped or duplicated a worker's packet on every collision.
 - Event 2 is the same packet (`delay_min` = `delay_max` = 0, as in the engine's documented rule 10). An instance is created only on the packet that brings a pair to 12 ports, so no instance waits and nothing grows with traffic.
 - Window: a pair's window opens at its first probe and lasts 10 s; at most one alert per pair and window. A slow scan alerts once per 10 s (T2: 4 alerts over 40 s).
 - Tables: 65,536 connection slots (16 bytes each) and 4,096 pair slots (48 bytes), direct-mapped through a MurmurHash3 finaliser. An earlier draft used multiply-xor hashing like rule 44's; for two addresses of one /24 it put both directions of the pair in one slot, and alternating FIN/ACKs reset each other (`https-client-close` 1 → 0 by accident in candidate A). The finaliser removed that; the numbers in this bundle are from the corrected version.

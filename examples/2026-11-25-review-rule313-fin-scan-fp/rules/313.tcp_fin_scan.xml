@@ -20,10 +20,11 @@
     blinded the rule to any scan after its first alert.
   Limits: IPv4 only. Both tables are fixed-size and direct-mapped (a colliding entry replaces
     the older one), shared by all engine threads without locks, connection entries never expire.
-    A Maimon scanner that first sends a packet on each port pair, or that sends from a port below
-    1024 to target ports at or above 32768 only, is not counted. A server on a port at or above
-    1024 that closes, at capture start, 12 or more idle client connections within 10 s still
-    alerts.
+    A scan spread over several sources is not counted (the count is per pair). A Maimon scanner
+    that first sends a packet on each port pair, or that sends from a port below 1024 to target
+    ports at or above 32768 only, is not counted. A server that closes, at capture start, 12 or
+    more idle connections of one client within 10 s still alerts when it is on a port at or
+    above 1024, or when the client ports are below 32768.
 -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="313" type_property="ATTACK"
     description="TII-SSRC-23 TCP FIN/Maimon scan (12 distinct ports in 10s)">
@@ -59,9 +60,24 @@ typedef struct {
 	uint8_t  used;
 } em313_pair_t;
 
+/* Re-evaluation memory. The engine can evaluate one packet's expression more than once, and the
+ * table updates must happen only on the first of them. meta.packet_index alone does not identify
+ * a packet: each worker of a multi-threaded probe numbers its own packets, so two workers can hold
+ * different packets with the same index. The full call signature is compared instead — a
+ * re-evaluation repeats every argument, while two different packets differ in the time stamp or
+ * the five tuple (a collision there costs or adds at most one probe, like the lock-free races). */
+typedef struct {
+	uint64_t index;
+	long     sec, usec;
+	uint32_t src, dst;
+	uint16_t sport, dport;
+	unsigned int flags;
+	int      valid;
+} em313_lastcall_t;
+
 static em313_conn_t em313_conns[ EM313_CONNS ];
 static em313_pair_t em313_pairs[ EM313_PAIRS ];
-static uint64_t em313_last_packet  = 0;
+static em313_lastcall_t em313_last;
 static int      em313_last_verdict = 0;
 
 /* 32-bit finaliser (MurmurHash3 fmix32): every input bit moves every output bit, so addresses of
@@ -91,13 +107,27 @@ static inline int em313_probe( double packet_index, const void *time_data, const
 
 	if( t == NULL || ip_src == NULL || ip_dst == NULL )
 		return 0;
-	if( index == em313_last_packet )
-		return em313_last_verdict;
-	em313_last_packet  = index;
-	em313_last_verdict = 0;
 
 	memcpy( &s, ip_src, sizeof( s ) );
 	memcpy( &d, ip_dst, sizeof( d ) );
+
+	if( em313_last.valid
+			&& em313_last.index == index
+			&& em313_last.sec == (long) t->tv_sec && em313_last.usec == (long) t->tv_usec
+			&& em313_last.src == s && em313_last.dst == d
+			&& em313_last.sport == sport && em313_last.dport == dport
+			&& em313_last.flags == flags )
+		return em313_last_verdict;
+	em313_last.index = index;
+	em313_last.sec   = (long) t->tv_sec;
+	em313_last.usec  = (long) t->tv_usec;
+	em313_last.src   = s;
+	em313_last.dst   = d;
+	em313_last.sport = sport;
+	em313_last.dport = dport;
+	em313_last.flags = flags;
+	em313_last.valid = 1;
+	em313_last_verdict = 0;
 
 	/* connection memory */
 	a = s; b = d; pa = sport; pb = dport;

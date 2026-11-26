@@ -43,7 +43,7 @@ D is the only option that removes every false positive made of ordinary traffic 
 
 | Check | Command / evidence | Observed | Status |
 |---|---|---|---|
-| Request is a valid report | `validate_feedback.py feedback.json --original` | `RESULT VALID (1 warning(s))`, `MISSING_EVIDENCE evidence.pcaps` | PASS |
+| Request is a valid report | `validate_feedback.py feedback.json --original rules/313.tcp_fin_scan.upstream.xml` | `RESULT VALID (1 warning(s))`, `MISSING_EVIDENCE evidence.pcaps` | PASS |
 | Original rule unchanged | `rules/313.tcp_fin_scan.upstream.xml`: the example's rule 238 renumbered 313 | identical to the deployed copy except its two comment lines naming the source; compiles in the guard | PASS |
 | Compile (-Werror) | `recall-guard.txt` | `fixed rule 313 built with -Werror` | PASS |
 | Recall, lab and stock scans | `recall-guard.txt`, five scan traces | 1 → 1 on four; `nmap-fin-scan-t2` 1 → 4 (one alert per 10 s window) | PASS |
@@ -117,8 +117,10 @@ The fixed rule can alert more than once per probe run, so a real scan would now 
 
 - **Known evasion, measured: source port and target range.** A Maimon scan sent from a port below 1024 to target ports at or above 32768 only is not counted (`maimon-sport443-highports`, 1 → 0). With target ports mostly below 32768 the same `-g 443` scan is still seen (`nmap-maimon-sport443`, 1 → 1). Bare FIN scans are not affected.
 - **Known evasion, measured: priming.** A Maimon scanner that first sends one packet on each port pair is not counted (`maimon-primed`, 1 → 0).
-- **Known evasion, no trace: slow or spread scans.** Fewer than 12 distinct ports per target in 10 s, or one scan spread over several sources, is not counted, as in the original.
+- **Known evasion, no trace: slow scans.** Fewer than 12 distinct ports per target in 10 s is not counted, as in the original.
+- **Recall loss against the original, no trace: distributed scans.** One scan spread over several sources is not counted: the count is per (source, target) pair, so the probes of different sources never add up. Here the fixed rule is weaker than the original, whose one global counter did aggregate every source's probes — the same design flaw that caused the false positives also caught distributed scans. No distributed-scan trace exists in the bundle; the loss is analytic, not measured.
 - **Remaining false positive, measured.** A server on a port at or above 1024 that closes 12 or more idle connections of one client within 10 s, when the probe sees the close first (capture start, probe restart), still alerts (`highport-midstream-fin-first`, 1 → 1). If the probe saw any earlier packet of those connections, it does not alert (`highport-idle-close`, 1 → 0).
+- **Remaining false positive, unmeasured.** The same first-seen close shape also counts when the server is on a port below 1024 but the client port is below 32768: the port-pair exemption covers only client ports in the Linux default ephemeral range (32768–60999), and ephemeral ranges are configurable. A host whose range reaches below 32768 — a widened `ip_local_port_range`, or a non-Linux stack with a lower range — is not covered. No trace measures this case.
 - **Field effect not replayed.** The field reproduction rests on the Loki alerts and the lab. The two workstation captures did not reach the threshold.
 - Connection entries never expire. A scan that reuses the address and port pair of an earlier connection is not counted for that port. Tables are fixed-size (1 MiB and 192 KiB) and direct-mapped, shared by all threads without locks. Not tested with several engine threads.
 - The window opens at a pair's first probe and lasts 10 s (the original used fixed 10 s slots). IPv4 only, as in the original.

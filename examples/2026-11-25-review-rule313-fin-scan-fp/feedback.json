@@ -3,7 +3,7 @@
   "rule": {
     "id": 313,
     "origin": "generated",
-    "file": "rules/313.tcp_fin_scan.xml"
+    "file": "rules/313.tcp_fin_scan.upstream.xml"
   },
   "report": {
     "type": "false_positive",
