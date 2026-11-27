@@ -13,7 +13,7 @@ Read once at Step 0. After each step print this block, with that step's checks:
 |---|---|
 | 0 Preflight | `Repo synced`, `Binaries`, `DPI header`, `Baseline regression`, `cyberlab (asm deps or local checkout)` |
 | 1 Intake | `Brief confirmed`, `Authorizations recorded` |
-| 2 Research | `Indicators cited`, `Existing rules searched`, `External traces searched`, `Evidence plan` |
+| 2 Research | `Indicators cited`, `ATT&CK/CVE found or none found recorded`, `Existing rules searched`, `External traces searched`, `Evidence plan` |
 | 3 Design | `Explanation given`, `Design approved` |
 | 4 Feasibility | `Declared`, `Extracted`, `Verdict` |
 | 5 Write | `Rule id free`, `XML written`, `Descriptions match conditions` |

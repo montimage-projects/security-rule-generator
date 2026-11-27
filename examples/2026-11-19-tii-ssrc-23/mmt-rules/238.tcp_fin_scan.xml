@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: nmap FIN and Maimon scans: the scanner sends FIN (or FIN+ACK) packets to many ports outside any connection; closed ports answer RST, open ports stay silent.
      Signal: TCP, scanner to target, flags FIN (1) or FIN+ACK (17) reaching 12 distinct destination ports inside one fixed 10 s time bucket, one global counter for all hosts, at most one alert per run; distinctive because connection closes go to the few ports in use, not to a dozen ports in seconds.
-     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found -->
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 238: TII-SSRC-23 nmap FIN/Maimon scan: >= 12 distinct destination ports probed with
      FIN-family packets (flags FIN or FIN+ACK) within a 10 s window.
      Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->

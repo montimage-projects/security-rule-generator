@@ -30,6 +30,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://assets.danfoss.com/documents/latest/376199/AU342138209420en-000501.pdf — Danfoss "SC/SM XML Interface": requests are POSTs to `/html/xml.cgi` (and `/xml.cgi` in the header-auth example) with a `<cmd>` body.
 - Detection: none found — searched: the run's report.md, research.md, brief.md and the e2e README.md, and landing-page/data/attack-references.json.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+- CVE: CVE-2025-41450 https://www.cve.org/CVERecord?id=CVE-2025-41450 — Danfoss AK-SM 8xxA authentication bypass (xml.cgi, date-derived password)
+
 
 ## Checks
 | Check | Command / evidence | Observed | Status |

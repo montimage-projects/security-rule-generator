@@ -36,6 +36,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://www.rfc-editor.org/rfc/rfc6864 — RFC 6864 allows any IPv4 ID value, 0 included, which is why the review removed the ID > 0 condition
 - Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+- CVE: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+
 
 ## Root cause
 

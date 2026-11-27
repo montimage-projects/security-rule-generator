@@ -30,7 +30,7 @@ MITRE ATT&CK T1110.001 (Brute Force: Password Guessing). Threshold and window ar
 
 _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
-The rule file `rules/1000001.ftp_bruteforce.rules` gained this header comment after the run, so its SHA-256 changed from `fe14023efba3ceb6bfd7d71c6e4c694407e044a530f1d055d1bcf53be04724f2` (the value recorded in `evidence.txt`) to `a18643108f509383e0e0ff9f31ab4b5f56fa25827ce3703a4ce8815f53dd3b86`. Its rule logic is unchanged: with comments removed, the two versions are identical.
+The rule file `rules/1000001.ftp_bruteforce.rules` gained this header comment after the run, so its SHA-256 changed from `fe14023efba3ceb6bfd7d71c6e4c694407e044a530f1d055d1bcf53be04724f2` (the value recorded in `evidence.txt`) to `a18643108f509383e0e0ff9f31ab4b5f56fa25827ce3703a4ce8815f53dd3b86`, then, with the `References:` line added on 2026-11-27 for #51, to `94e5af28485f422e91ca0c8597df476f36e45304ad34ca8bbda81d3cf6db11dc`. Its rule logic is unchanged: with comments removed, all three versions are identical.
 
 ### Rule 1000001 — FTP password brute force (repeated 530 login failures)
 
@@ -49,6 +49,10 @@ The rule file `rules/1000001.ftp_bruteforce.rules` gained this header comment af
 - Attack: https://isc.sans.edu/diary/FTP+Brute+Password+guessing+attacks/9454 — real FTP brute-force logs: repeated USER/PASS attempts answered with 530.
 - Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — ET Open sid 2002383 flags repeated FTP 530 login-failure responses to one client, the same pattern.
 - Detection: https://www.snort.org/rule_docs/1-13360 — Talos: many FTP 530 failures from one IP can indicate password brute forcing.
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 
 ## Checks

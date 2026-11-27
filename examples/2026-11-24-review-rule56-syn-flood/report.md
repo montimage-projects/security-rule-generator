@@ -33,6 +33,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://www.rfc-editor.org/rfc/rfc4987 — RFC 4987: many SYN segments, often with spoofed sources, fill a server's backlog of half-open connections; lists the common mitigations
 - Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood; T1499.001 https://attack.mitre.org/techniques/T1499/001/ — Endpoint Denial of Service: OS Exhaustion Flood
+- CVE: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+
 
 ## Root cause
 

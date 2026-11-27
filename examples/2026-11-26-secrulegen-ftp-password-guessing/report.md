@@ -29,6 +29,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Detection: https://www.snort.org/rule_docs/1-13360 — Talos rule doc for the FTP 530 login-failed response: many 530 failures from one IP can indicate FTP password brute-forcing.
 - Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — ET Open sid 2002383 flags repeated FTP 530 login-failure responses to one client, the same pattern.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+- CVE: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+
 
 ## Checks
 | Check | Command / evidence | Observed | Status |

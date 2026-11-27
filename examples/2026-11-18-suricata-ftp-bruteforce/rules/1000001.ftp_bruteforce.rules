@@ -1,4 +1,5 @@
 # Attack: an attacker guesses FTP passwords by sending many USER/PASS login attempts to an FTP server; each wrong password is answered with a 530 reply.
 # Signal: FTP control channel, server port 21 to client, a reply starting with "530 ", more than 5 to the same client address within 60 s; distinctive because a user who mistypes a password gets one or two 530 replies, not a burst.
 # Sources: https://attack.mitre.org/techniques/T1110/001/; https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules (ET sid 2002383, repeated 530 replies to one client)
+# References: ATT&CK T1110.001; CVE none found
 alert tcp any 21 -> any any (msg:"LOCAL FTP brute force - 5 failed logins (530) to one client within 60 s"; flow:to_client,established; content:"530 "; depth:4; detection_filter:track by_dst, count 5, seconds 60; classtype:attempted-user; sid:1000001; rev:1;)

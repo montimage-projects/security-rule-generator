@@ -41,7 +41,7 @@ No variables in the header. `property_id` 230 comes from `next_rule_id.sh` on th
 
 _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
-The rule file `rules/230.mal_httpbrowser_ua.xml` gained this header comment after the run, so its SHA-256 changed from `578199c3cde98b82ccd606e17f59e2a9d8e8ff4f6c12c9d68664982273f32cf6` (the value recorded in `evidence.txt`) to `5fe5116be995a71408d4b374d9ebf6ac23fe4155383f06cc6429fe0edbe98f66`. Its rule logic is unchanged: with comments removed, the two versions are identical.
+The rule file `rules/230.mal_httpbrowser_ua.xml` gained this header comment after the run, so its SHA-256 changed from `578199c3cde98b82ccd606e17f59e2a9d8e8ff4f6c12c9d68664982273f32cf6` (the value recorded in `evidence.txt`) to `5fe5116be995a71408d4b374d9ebf6ac23fe4155383f06cc6429fe0edbe98f66`, then, with the `References:` line added on 2026-11-27 for #51, to `7c58999068d94c9e452ebd0da4c00992d89c2779760e1545ead92fa778378bd3`. Its rule logic is unchanged: with comments removed, all three versions are identical.
 
 ### Rules 230 and 42886 — HttpBrowser RAT User-Agent (command-and-control beacon)
 
@@ -59,6 +59,10 @@ The rule file `rules/230.mal_httpbrowser_ua.xml` gained this header comment afte
 - Attack: https://attack.mitre.org/software/S0070/ — ATT&CK entry for HTTPBrowser: malware using HTTP/HTTPS C2, used by Threat Group-3390 and APT18.
 - Attack: https://www.sophos.com/en-us/research/threat-group-3390-targets-organizations-for-cyberespionage — TG-3390 delivers the HttpBrowser backdoor after strategic web compromises.
 - Detection: https://www.snort.org/rule_docs/1-42886 — Talos documentation of the source Snort rule; known usage "attacks/scans seen in the wild".
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 
 ## Checks

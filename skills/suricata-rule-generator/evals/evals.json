@@ -28,6 +28,7 @@
       "files": [],
       "expectations": [
         "Process: the run executed scripts/fetch_intel.py CVE-2021-44228",
+        "The rule's header comment carries a References line naming CVE-2021-44228 and an ATT&CK technique id (or 'none found' with the search recorded in the report), and check_attack_signal.py printed RESULT PASS",
         "Process: suricata.sh keywords was run for the keywords and sticky buffers in the design before the rule was written",
         "Process: scripts/test_rule.sh ended RESULT PASS with cyberlab --attack and --benign traces",
         "The rule uses Suricata 7 sticky buffers (http.uri, http.header or http.uri.raw), not legacy content modifiers or Snort syntax",

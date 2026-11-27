@@ -1,6 +1,7 @@
 # Attack: GoldenEye or Mirai bots send HTTP requests to a web server as fast as they can so that the server or its application runs out of workers.
 # Signal: HTTP, client to server, packets that carry a request method, at least 20 per second per destination; distinctive because ordinary browsing sends a few requests per second.
 # Sources: https://capec.mitre.org/data/definitions/488.html; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+# References: ATT&CK T1499.002; CVE none found
 # TII-SSRC-23: GoldenEye HTTP flood (DoS/HTTP) and Mirai DDoS HTTP
 # Evidence: pcap/malicious/dos/http_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_http.pcap
 alert tcp any any -> any any (msg:"TII-SSRC-23 HTTP request flood"; flow:to_server,established; service:http; http_method; detection_filter:track by_dst, count 20, seconds 1; classtype:attempted-dos; sid:1000005; rev:1;)

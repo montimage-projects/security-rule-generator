@@ -27,6 +27,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://ironhackers.es/en/danfoss-ak-sm-800a-cve-2025-41450/ — reproduction with the exact `getauth` / `eds_only="1"` request and the admin response.
 - Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, and landing-page/data/attack-references.json.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+- CVE: CVE-2025-41450 https://www.cve.org/CVERecord?id=CVE-2025-41450 — Danfoss AK-SM 8xxA authentication bypass (xml.cgi, date-derived password)
+
 
 ## Checks
 

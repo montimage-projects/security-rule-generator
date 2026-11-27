@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: TCP SYN flood, many SYNs (often from spoofed sources) to one server port whose handshakes are never completed, filling the server's backlog of half-open connections.
      Signal: TCP, client to server, at least 50 SYNs toward one destination address and port without the client ACK of the server's SYN/ACK within 250 ms, counted over 8 s whatever the source address; distinctive because normal clients complete their handshakes within one round trip.
-     Sources: https://www.rfc-editor.org/rfc/rfc4987; detection: none found -->
+     Sources: https://www.rfc-editor.org/rfc/rfc4987; detection: none found
+     References: ATT&CK T1498.001, T1499.001; CVE none found -->
 <!-- Property 56: Probable SYN flooding attack.
 
 MODIFIED COPY of rules/56.syn_flooding.xml of mmt-security v1.2.20 (Apache-2.0). Changed 2026-11-24.

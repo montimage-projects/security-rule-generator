@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Check that a rule ships with its attack-and-signal explanation (references/attack-signal.md).
 
+The explanation has seven parts; the last, References, gives the MITRE ATT&CK technique ids and the
+CVE ids of the attack (each with its URL), or says "none found — searched: …". The rule file's comment
+carries a References line naming the same ids, or "none found".
+
 Usage:
   check_attack_signal.py --report REPORT.md --rule RULE [--rule RULE ...]
   check_attack_signal.py --explanation attack-signal.md
@@ -17,7 +21,7 @@ import sys
 import xml.dom.minidom
 from pathlib import Path
 
-LABELS = ("Attack", "Signal", "Rule logic", "Look-alikes", "Evasions", "Sources")
+LABELS = ("Attack", "Signal", "Rule logic", "Look-alikes", "Evasions", "Sources", "References")
 SECTION = re.compile(r"^##\s+How the attacks? works?\b.*$", re.IGNORECASE | re.MULTILINE)
 URL = re.compile(r"https?://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?::\d+)?(?:[/?#]\S*)?")
 # An unfilled template placeholder: "<one sentence>", "<URL fetched in this run>", "<where>".
@@ -34,8 +38,51 @@ class _Placeholder:
 
 
 PLACEHOLDER = _Placeholder()
-NONE_FOUND = re.compile(r"none found\b.*searched", re.IGNORECASE)
+# "none found — searched: <where>" with real text after "searched", not the template's "…".
+NONE_FOUND = re.compile(r"none found\b.*searched\b[\s:]*[^\s:…)]", re.IGNORECASE)
 MIN_TEXT = 15
+# Threat-intelligence ids: a loose token finds anything id-shaped, the strict form says whether it is well formed.
+REF_KINDS = {
+    "ATT&CK": (re.compile(r"(?<![A-Za-z0-9])T\d+(?:\.\d+)?"), re.compile(r"T\d{4}(?:\.\d{3})?"), ("attack.mitre.org/techniques/",), "T1234 or T1234.001"),
+    "CVE": (re.compile(r"(?<![A-Za-z0-9])CVE-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.IGNORECASE), re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE), ("cve.org/", "nvd.nist.gov/"), "CVE-YYYY-NNNN"),
+}
+
+
+def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
+    """(well-formed ids, malformed ids) of one kind in text, URLs left out."""
+    loose, strict, _, _ = REF_KINDS[kind]
+    tokens = [t.rstrip(".") for t in loose.findall(URL.sub(" ", text))]
+    good = [t.upper() for t in tokens if strict.fullmatch(t)]
+    return good, [t for t in tokens if not strict.fullmatch(t)]
+
+
+def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
+    """A report References line: ids each with a URL on the right site, or 'none found — searched: …'."""
+    _, _, hosts, shape = REF_KINDS[kind]
+    good, bad = ref_ids(kind, line)
+    if not line:
+        return False, "no line"
+    if PLACEHOLDER.search(line):
+        return False, "holds an unfilled placeholder"
+    if bad:
+        return False, f"malformed id {bad[0]!r} (want {shape})"
+    if good:
+        if not any(h in u for u in URL.findall(line) for h in hosts):
+            return False, f"needs the {' or '.join(h.split('/')[0] for h in hosts)} URL of the id"
+        return True, ", ".join(good)
+    if NONE_FOUND.search(line):
+        return True, "none found — searched"
+    return False, "needs an id with its URL, or 'none found — searched: …'"
+
+
+def block_reference_ids(block: str) -> set[str]:
+    """The well-formed ids on the References lines of a report block."""
+    refs = label_texts(block).get("references", "")
+    ids: set[str] = set()
+    for kind in REF_KINDS:
+        line = next((l for l in refs.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+        ids.update(ref_ids(kind, line)[0])
+    return ids
 
 
 def label_texts(block: str) -> dict[str, str]:
@@ -69,6 +116,11 @@ def check_block(where: str, block: str, out: list[tuple[bool, str]]) -> None:
             ok = bool(URL.search(line)) or bool(NONE_FOUND.search(line))
             detail = "URL or 'none found — searched'" if ok else ("no line" if not line else "needs a URL or 'none found — searched: …'")
         out.append((ok, f"{where}: Sources {kind}: {detail}"))
+    references = texts.get("references", "")
+    for kind in REF_KINDS:
+        line = next((l for l in references.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+        ok, detail = check_reference_line(kind, line)
+        out.append((ok, f"{where}: References {kind}: {detail}"))
 
 
 def report_section(text: str) -> str | None:
@@ -97,7 +149,40 @@ def rule_comments(path: Path, text: str) -> str:
     return "\n".join(l.lstrip()[1:] for l in text.splitlines() if l.lstrip().startswith("#"))
 
 
-def check_rule(path: Path, out: list[tuple[bool, str]]) -> None:
+def check_rule_references(name: str, comments: str, report_ids: set[str] | None, out: list[tuple[bool, str]]) -> None:
+    """The comment line "References: ATT&CK <ids or none found>; CVE <ids or none found>"."""
+    m = re.search(r"\bReferences[ \t]*:[ \t]*(\S[^\n]*)", comments)
+    if not m:
+        out.append((False, f"{name}: comment References: missing"))
+        return
+    line = m.group(1).strip()
+    if PLACEHOLDER.search(line):
+        out.append((False, f"{name}: comment References: holds an unfilled placeholder"))
+        return
+    named: set[str] = set()
+    for kind, part_re in (("ATT&CK", r"ATT&CK\b([^;]*)"), ("CVE", r"\bCVE\b(?!-)([^;]*)")):
+        part = re.search(part_re, line)
+        good, bad = ref_ids(kind, part.group(1)) if part else ([], [])
+        if not part:
+            ok, detail = False, "no part"
+        elif bad:
+            ok, detail = False, f"malformed id {bad[0]!r} (want {REF_KINDS[kind][3]})"
+        elif good:
+            ok, detail = True, ", ".join(good)
+        elif re.search(r"none found", part.group(1), re.IGNORECASE):
+            ok, detail = True, "none found"
+        else:
+            ok, detail = False, "needs ids or 'none found'"
+        named.update(good)
+        out.append((ok, f"{name}: comment References {kind}: {detail}"))
+    if report_ids is not None:
+        extra = sorted(named - report_ids)
+        ok = not extra
+        detail = "ids match the report" if ok else f"names {', '.join(extra)}, which the report's **References.** does not"
+        out.append((ok, f"{name}: comment References: {detail}"))
+
+
+def check_rule(path: Path, out: list[tuple[bool, str]], report_ids: set[str] | None = None) -> None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.suffix == ".xml":
         try:
@@ -114,6 +199,7 @@ def check_rule(path: Path, out: list[tuple[bool, str]]) -> None:
         if ok and key == "Sources" and not URL.search(text):
             ok, detail = False, "needs at least the URL of a page that explains the attack"
         out.append((ok, f"{path.name}: comment {key}: {detail}"))
+    check_rule_references(path.name, comments, report_ids, out)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -126,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         print("Error: give --explanation FILE, or --report FILE with at least one --rule FILE.", file=sys.stderr)
         return 1
     out: list[tuple[bool, str]] = []
+    rule_refs: dict[Path, set[str] | None] = {}
     for p in [args.explanation, args.report, *args.rule]:
         if p is not None and not p.is_file():
             print(f"Error: {p} is not a file.", file=sys.stderr)
@@ -140,6 +227,7 @@ def main(argv: list[str] | None = None) -> int:
             subs = subsections(section)
             done: set[str] = set()
             for rule in args.rule:
+                rule_refs[rule] = None
                 rid = rule_id(rule)
                 if subs:
                     match = [(h, b) for h, b in subs if rid and re.search(rf"(?<!\d){rid}(?!\d)", h)]
@@ -149,11 +237,12 @@ def main(argv: list[str] | None = None) -> int:
                     heading, block = match[0]
                 else:
                     heading, block = "section", section
+                rule_refs[rule] = block_reference_ids(block)
                 if heading not in done:
                     check_block(f"{args.report.name} [{heading}]", block, out)
                     done.add(heading)
     for rule in args.rule:
-        check_rule(rule, out)
+        check_rule(rule, out, rule_refs.get(rule))
     for ok, line in out:
         print(("PASS " if ok else "FAIL ") + line)
     passed = all(ok for ok, _ in out)

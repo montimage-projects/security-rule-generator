@@ -1,6 +1,7 @@
 # Attack: nmap UDP port scan: the scanner sends UDP datagrams to many ports; every closed port answers with an ICMP port unreachable message.
 # Signal: ICMP, target back to scanner (the reply direction), type 3 code 3 (port unreachable), 10 replies from one source, the scanned host, within 10 s (detection_filter by_src); distinctive because normal UDP traffic hits open ports and causes few unreachable replies.
 # Sources: https://attack.mitre.org/techniques/T1046/; detection: none found
+# References: ATT&CK T1046; CVE none found
 # TII-SSRC-23: nmap UDP port scan via ICMP type3/code3 unreachable storm
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert icmp any any -> any any (msg:"TII-SSRC-23 UDP port scan (ICMP port-unreachable storm)"; itype:3; icode:3; detection_filter:track by_src, count 10, seconds 10; classtype:attempted-recon; sid:1000020; rev:1;)

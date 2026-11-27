@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: an unauthenticated client sends Cisco BroadWorks an OCI provisioning XML message whose DOCTYPE declares an external entity or DTD; the OCI parser resolves it (CVE-2026-20320) and leaks server files, out of band.
      Signal: TCP, client to server, payload to port 2208 (or MMT_SEC_OCIP_PORT) holding "<!DOCTYPE" in ASCII or UTF-16, or an OCI over SOAP body with "!DOCTYPE" after "processOCIMessage", in one segment; distinctive because OCI-P is schema based and legitimate messages carry no DTD (assumed).
-     Sources: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt; https://kyberkit.com/en/articles/cisco-broadworks-xxe-exploited-cve-2026-20320 -->
+     Sources: https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-bworks-xxe-uwUd7CEt; https://kyberkit.com/en/articles/cisco-broadworks-xxe-exploited-cve-2026-20320
+     References: ATT&CK none found; CVE CVE-2026-20320 -->
 <!-- Property 232: XML external entity (XXE) attempt against the Cisco BroadWorks OCI-P provisioning interface.
      Source: CVE-2026-20320 (cisco-sa-bworks-xxe-uwUd7CEt; CISA KEV 2026-11-10), initial access of "Operation Snowball"
      (Malbear Labs, 2026-11-08: crafted OCI request to an XSP on TCP 2208).

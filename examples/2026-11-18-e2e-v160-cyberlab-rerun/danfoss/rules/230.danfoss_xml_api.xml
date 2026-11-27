@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: an attacker reaches an internet-exposed Danfoss AK-SM/AK-SC system manager and sends commands to its HTTP XML interface (xml.cgi), using an authentication bypass on end-of-life units for admin access before forcing defrost or raising setpoints.
      Signal: HTTP, client to server, a POST whose URI path (query dropped, percent-decoded, any case) ends with /xml.cgi, any port, one request; distinctive only by place: this management endpoint should never be reached from the internet or an untrusted segment, and the rule does not tell the bypass from a legitimate client.
-     Sources: https://cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-012; detection: none found -->
+     Sources: https://cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-012; detection: none found
+     References: ATT&CK none found; CVE CVE-2025-41450 -->
 <!-- Property 230: HTTP POST to the Danfoss AK-SM / AK-SC (StoreView) XML interface endpoint xml.cgi.
      Context: 2026 European cold-chain attacks on internet-exposed supermarket refrigeration controllers; the
      XML-interface authentication bypass on EOL AK-SM 800 / AK-SC 255/355 (Synacktiv 2023, no CVE) gives the admin

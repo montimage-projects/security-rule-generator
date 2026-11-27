@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: nmap SCTP INIT scan: the scanner sends SCTP INIT chunks to ports of a target to learn which SCTP services answer.
      Signal: SCTP (any port, any chunk type), any direction, 5 SCTP packets inside one fixed 10 s time bucket, one global counter for all hosts; distinctive because most enterprise networks carry no SCTP at all.
-     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found -->
+     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 247: TII-SSRC-23 nmap SCTP INIT ping scan: SCTP packets (any port), >= 5 in a 10 s window.
      Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="247" type_property="ATTACK"

@@ -18,6 +18,9 @@
 # that does not name the rule fail (exit 2); no arguments -> exit 1. The shipped templates left
 # unfilled, an empty key, "--" in an XML comment, an Attack source without a URL and an
 # explanation without **Evasions.** also fail; a report with one subsection per rule passes.
+# References (#51): ids with their URLs and "none found" pass; a missing **References.** or CVE
+# line, a malformed id (report or rule), a rule without its References line, a rule id the
+# report lacks and the References templates (final-report.md, attack-signal.md) left unfilled fail.
 # Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
 # Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
 set -u
@@ -343,16 +346,21 @@ cat > "$ASD/good.md" <<'ASEOF'
 - Attack: https://attack.mitre.org/techniques/T1110/001/ — the technique
 - Detection: none found — searched: vendor guides and public rule sets
 
+**References.**
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+- CVE: none found — searched: the advisory and NVD; password guessing exploits no vulnerability
+
 ## Checks
 ASEOF
 sed '/^\*\*Signal\./d' "$ASD/good.md" > "$ASD/nosignal.md"
 sed 's#^- Detection:.*#- Detection: see the vendor guide#' "$ASD/good.md" > "$ASD/nosource.md"
-{ echo '## How the attack works and how the rule detects it'; echo '### Rule 901 — another rule'; sed -n '/^\*\*Attack/,/^- Detection/p' "$ASD/good.md"; } > "$ASD/otherid.md"
+{ echo '## How the attack works and how the rule detects it'; echo '### Rule 901 — another rule'; sed -n '/^\*\*Attack/,/^- CVE/p' "$ASD/good.md"; } > "$ASD/otherid.md"
 cat > "$ASD/900.demo.xml" <<'ASEOF'
 <beginning>
 <!-- Attack: password guessing against a login service.
      Signal: five 530 replies from one server to one client within 60 s; distinctive because users rarely fail that often.
-     Sources: https://attack.mitre.org/techniques/T1110/001/ -->
+     Sources: https://attack.mitre.org/techniques/T1110/001/
+     References: ATT&CK T1110.001; CVE none found -->
 <property value="THEN" delay_units="s" delay_min="0+" delay_max="60" property_id="900" type_property="ATTACK" description="demo">
   <event value="COMPUTE" event_id="1" description="first" boolean_expression="(ip.src != ip.dst)"/>
   <event value="COMPUTE" event_id="2" description="second" boolean_expression="(ip.src == ip.src.1)"/>
@@ -360,12 +368,13 @@ cat > "$ASD/900.demo.xml" <<'ASEOF'
 </beginning>
 ASEOF
 sed '/<!--/,/-->/d' "$ASD/900.demo.xml" > "$ASD/bare/900.demo.xml"
-printf '%s\n' '# Attack: password guessing against an FTP server.' '# Signal: five 530 replies to one client within 60 s; distinctive because users rarely fail that often.' '# Sources: https://attack.mitre.org/techniques/T1110/001/' 'alert ftp any 21 -> any any (msg:"demo"; content:"530"; sid:900; rev:1;)' > "$ASD/900.demo.rules"
+printf '%s\n' '# Attack: password guessing against an FTP server.' '# Signal: five 530 replies to one client within 60 s; distinctive because users rarely fail that often.' '# Sources: https://attack.mitre.org/techniques/T1110/001/' '# References: ATT&CK T1110.001; CVE none found' 'alert ftp any 21 -> any any (msg:"demo"; content:"530"; sid:900; rev:1;)' > "$ASD/900.demo.rules"
 cat > "$ASD/tmpl-rule.xml" <<'ASEOF'
 <beginning>
 <!-- Attack: <one sentence>.
      Signal: <protocol, direction, field/value, window>; distinctive because <reason>.
-     Sources: <attack URL>; <detection URL, or "detection: none found"> -->
+     Sources: <attack URL>; <detection URL, or "detection: none found">
+     References: ATT&CK <technique ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found> -->
 <property value="THEN" delay_units="s" delay_min="0+" delay_max="60" property_id="900" type_property="ATTACK" description="demo">
   <event value="COMPUTE" event_id="1" description="first" boolean_expression="(ip.src != ip.dst)"/>
   <event value="COMPUTE" event_id="2" description="second" boolean_expression="(ip.src == ip.src.1)"/>
@@ -388,17 +397,34 @@ cat > "$ASD/tmpl-report.md" <<'ASEOF'
 **Sources.**
 - Attack: <URL fetched in this run> — <what it explains>
 - Detection: <URL> — <what it says about detection> (or: none found — searched: <where>)
+
+**References.**
+- ATT&CK: <technique id> <its attack.mitre.org url> — <technique name> (or: none found — searched: <where>)
+- CVE: <cve id> <its cve.org or nvd url> — <what it is> (or: none found — searched: <where>)
 ASEOF
 mkdir -p "$ASD/empty" "$ASD/dash"
-printf '%s\n' '# Attack:' '# Signal: five 530 replies to one client within 60 s; distinctive because users rarely fail that often.' '# Sources: https://attack.mitre.org/techniques/T1110/001/' 'alert ftp any 21 -> any any (msg:"demo"; content:"530"; sid:900; rev:1;)' > "$ASD/empty/900.demo.rules"
+printf '%s\n' '# Attack:' '# Signal: five 530 replies to one client within 60 s; distinctive because users rarely fail that often.' '# Sources: https://attack.mitre.org/techniques/T1110/001/' '# References: ATT&CK T1110.001; CVE none found' 'alert ftp any 21 -> any any (msg:"demo"; content:"530"; sid:900; rev:1;)' > "$ASD/empty/900.demo.rules"
 sed 's#Sources: https#Sources: -- https#' "$ASD/900.demo.xml" > "$ASD/dash/900.demo.xml"
 sed 's#^- Attack:.*#- Attack: none found — searched: everywhere#' "$ASD/good.md" > "$ASD/noattackurl.md"
 sed '/^\*\*Evasions\./d' "$ASD/good.md" > "$ASD/noevasions.md"
 cp "$ASD/900.demo.xml" "$ASD/901.other.xml"
-{ echo '## How the attack works and how the rule detects it'; for id in 900 901; do echo "### Rule $id — demo $id"; sed -n '/^\*\*Attack/,/^- Detection/p' "$ASD/good.md"; done; } > "$ASD/multi.md"
+{ echo '## How the attack works and how the rule detects it'; for id in 900 901; do echo "### Rule $id — demo $id"; sed -n '/^\*\*Attack/,/^- CVE/p' "$ASD/good.md"; done; } > "$ASD/multi.md"
+# References (#51): ids with URLs, "none found" on both lines, and the failures
+sed 's#^- CVE:.*#- CVE: CVE-2021-44228 https://www.cve.org/CVERecord?id=CVE-2021-44228 — a demo CVE record#' "$ASD/good.md" > "$ASD/refs-ids.md"
+sed 's#^- ATT&CK:.*#- ATT\&CK: none found — searched: attack.mitre.org#' "$ASD/good.md" > "$ASD/refs-none.md"
+sed '/^\*\*References\./,/^- CVE/d' "$ASD/good.md" > "$ASD/norefs.md"
+sed '/^- CVE:/d' "$ASD/good.md" > "$ASD/nocve.md"
+sed 's#^- ATT&CK: T1110.001#- ATT\&CK: T104#' "$ASD/good.md" > "$ASD/badtech.md"
+mkdir -p "$ASD/norefline" "$ASD/badcve" "$ASD/otherref" "$ASD/tmplref"
+sed '/References:/d; s#T1110/001/$#T1110/001/ -->#' "$ASD/900.demo.xml" > "$ASD/norefline/900.demo.xml"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE CVE-21-1#' "$ASD/900.demo.rules" > "$ASD/badcve/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1046; CVE none found#' "$ASD/900.demo.rules" > "$ASD/otherref/900.demo.rules"
+sed 's#References:.*-->#References: ATT\&CK <technique ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found> -->#' "$ASD/900.demo.xml" > "$ASD/tmplref/900.demo.xml"
+grep -e '^- ATT&CK: T…' -e '^- CVE: CVE-…' "$S/../references/attack-signal.md" > "$ASD/spec-refs.txt"
+{ sed '/^- ATT&CK:/,$d' "$ASD/good.md"; cat "$ASD/spec-refs.txt"; } > "$ASD/tmpl-spec-refs.md"
 # shellcheck disable=SC2016  # $AS and $ASD expand in the outer shell; the inner bash sees literals
 check as-pass "check_attack_signal.py passes a complete report and rule" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/900.demo.xml' --rule '$ASD/900.demo.rules' | tail -1 | grep -qx 'RESULT PASS'"
-check as-explanation "check_attack_signal.py --explanation passes the six parts" bash -c "python3 '$AS' --explanation '$ASD/good.md' | tail -1 | grep -qx 'RESULT PASS'"
+check as-explanation "check_attack_signal.py --explanation passes the seven parts" bash -c "python3 '$AS' --explanation '$ASD/good.md' | tail -1 | grep -qx 'RESULT PASS'"
 check as-nosignal "a report without **Signal.** fails (exit 2)" bash -c "python3 '$AS' --report '$ASD/nosignal.md' --rule '$ASD/900.demo.xml' > '$ASD/o1'; [ \$? = 2 ] && grep -q 'Signal.\*\* missing' '$ASD/o1'"
 check as-nosource "a Detection source without URL or 'none found' fails" bash -c "python3 '$AS' --report '$ASD/nosource.md' --rule '$ASD/900.demo.xml' > '$ASD/o2'; [ \$? = 2 ] && grep -q '^FAIL .*Sources Detection' '$ASD/o2'"
 check as-nocomment "a rule without the Attack/Signal/Sources comment fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/bare/900.demo.xml' > '$ASD/o3'; [ \$? = 2 ] && grep -q 'comment Attack: missing' '$ASD/o3'"
@@ -411,6 +437,17 @@ check as-badxml "a comment holding two hyphens makes the XML fail" bash -c "pyth
 check as-noattackurl "an Attack source without a URL fails" bash -c "python3 '$AS' --report '$ASD/noattackurl.md' --rule '$ASD/900.demo.xml' > '$ASD/o9'; [ \$? = 2 ] && grep -q 'Sources Attack: needs a URL' '$ASD/o9'"
 check as-explanation-fail "an explanation without **Evasions.** fails" bash -c "python3 '$AS' --explanation '$ASD/noevasions.md' > '$ASD/o10'; [ \$? = 2 ] && grep -q 'Evasions.\*\* missing' '$ASD/o10'"
 check as-multi "two subsections for two rules pass" bash -c "python3 '$AS' --report '$ASD/multi.md' --rule '$ASD/900.demo.xml' --rule '$ASD/901.other.xml' | tail -1 | grep -qx 'RESULT PASS'"
+check as-refs-ids "References with ATT&CK and CVE ids and their URLs pass" bash -c "python3 '$AS' --report '$ASD/refs-ids.md' --rule '$ASD/900.demo.xml' > '$ASD/r1'; [ \$? = 0 ] && grep -qE '^PASS .*References ATT&CK: T1110\.001' '$ASD/r1' && grep -qE '^PASS .*References CVE: CVE-2021-44228' '$ASD/r1' && tail -1 '$ASD/r1' | grep -qx 'RESULT PASS'"
+check as-refs-none "'none found — searched' on both References lines passes" bash -c "python3 '$AS' --explanation '$ASD/refs-none.md' > '$ASD/r2'; [ \$? = 0 ] && grep -qE '^PASS .*References ATT&CK: none found' '$ASD/r2' && tail -1 '$ASD/r2' | grep -qx 'RESULT PASS'"
+check as-norefs "a report without **References.** fails" bash -c "python3 '$AS' --report '$ASD/norefs.md' --rule '$ASD/900.demo.xml' > '$ASD/r3'; [ \$? = 2 ] && grep -qE 'References\.\*\* missing' '$ASD/r3'"
+check as-nocve "References without a CVE line fails" bash -c "python3 '$AS' --explanation '$ASD/nocve.md' > '$ASD/r4'; [ \$? = 2 ] && grep -qE '^FAIL .*References CVE: no line' '$ASD/r4'"
+check as-badtech "a malformed technique id fails" bash -c "python3 '$AS' --explanation '$ASD/badtech.md' > '$ASD/r5'; [ \$? = 2 ] && grep -qE 'References ATT&CK: malformed id .T104' '$ASD/r5'"
+check as-norefline "a rule comment without a References line fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/norefline/900.demo.xml' > '$ASD/r6'; [ \$? = 2 ] && grep -qE '^FAIL 900\.demo\.xml: comment References: missing' '$ASD/r6'"
+check as-badcve "a malformed CVE id in the rule References line fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/badcve/900.demo.rules' > '$ASD/r7'; [ \$? = 2 ] && grep -qE 'comment References CVE: malformed id .CVE-21-1' '$ASD/r7'"
+check as-refs-mismatch "a rule id missing from the report's References fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/otherref/900.demo.rules' > '$ASD/r8'; [ \$? = 2 ] && grep -qE 'comment References: names T1046' '$ASD/r8'"
+check as-tmpl-refs-report "the References template left unfilled fails" bash -c "python3 '$AS' --explanation '$ASD/tmpl-report.md' > '$ASD/r9'; [ \$? = 2 ] && grep -qE 'References ATT&CK: holds an unfilled placeholder' '$ASD/r9' && grep -qE 'References CVE: holds an unfilled placeholder' '$ASD/r9'"
+check as-tmpl-refs-rule "the rule References template left unfilled fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/tmplref/900.demo.xml' > '$ASD/r10'; [ \$? = 2 ] && grep -qE 'comment References: holds an unfilled placeholder' '$ASD/r10'"
+check as-tmpl-spec-refs "attack-signal.md's References lines left as shipped fail" bash -c "python3 '$AS' --explanation '$ASD/tmpl-spec-refs.md' > '$ASD/r11'; [ \$? = 2 ] && grep -qE '^FAIL .*References ATT&CK: needs an id' '$ASD/r11' && grep -qE '^FAIL .*References CVE: needs an id' '$ASD/r11'"
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2

@@ -36,6 +36,10 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 - Attack: <URL fetched in this run> — <what it explains>
 - Detection: <URL> — <what it says about detection> (or: none found — searched: <where>)
 
+**References.**
+- ATT&CK: <technique id> <its attack.mitre.org url> — <technique name> (or: none found — searched: <where>)
+- CVE: <cve id> <its cve.org or nvd url> — <what it is> (or: none found — searched: <where>)
+
 ## Checks
 | Check | Command / evidence | Observed | Status |
 |---|---|---|---|

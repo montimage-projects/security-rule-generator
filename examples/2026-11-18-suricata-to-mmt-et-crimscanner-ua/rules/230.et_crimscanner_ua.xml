@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: the crimscanner web vulnerability scanner sends HTTP GET requests to public-facing servers to find weaknesses before exploitation, announcing itself in its User-Agent.
      Signal: HTTP, client to server, a request whose method contains GET and whose User-Agent contains "crimscanner/" in any case, per request, no window; distinctive because that tool name followed by a slash is not sent by browsers or common clients.
-     Sources: https://attack.mitre.org/techniques/T1595/002/; https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules -->
+     Sources: https://attack.mitre.org/techniques/T1595/002/; https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules
+     References: ATT&CK T1595.002; CVE none found -->
 <!-- Property 230: converted from Suricata sid 2010954 rev 6: ET SCAN crimscanner User-Agent detected
      classtype: network-scan; reference: -
      Converted by suricata-to-mmt-rule; status cap COMPLETE.

@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: nmap/hping3 half-open SYN scan: the scanner sends a SYN to many ports of a target and reads SYN/ACK (open) or RST (closed) replies without completing the handshake.
      Signal: TCP, scanner to target, SYN-only packets (tcp.flags == 2) reaching 20 distinct destination ports inside one fixed 10 s time bucket, one global counter for all hosts, at most one alert per run; distinctive because normal clients open connections to a few service ports, not dozens of ports in seconds.
-     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found -->
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 235: TII-SSRC-23 nmap TCP SYN scan: >= 20 distinct destination ports probed with
      SYN-only packets within a 10 s window. Event 1 is a one-shot initializer so that exactly
      one verification instance exists; the fan-out counter keeps real "distinct ports"

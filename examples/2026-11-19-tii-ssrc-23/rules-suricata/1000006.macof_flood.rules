@@ -1,6 +1,7 @@
 # Attack: macof (from dsniff) sends frames with random source MAC addresses to fill a switch MAC table, so that the switch floods every frame to every port and the attacker can sniff them.
 # Signal: IPv4 protocol 6 with IP total length 20 (ipv4.hdr bytes 2 and 3), at least 5 per 10 s per destination; distinctive because a real TCP packet is at least 40 bytes long.
 # Sources: https://arxiv.org/abs/2310.10661 (the dataset paper: attack captures and flow-based detection baselines)
+# References: ATT&CK none found; CVE none found
 # TII-SSRC-23: macof MAC flood - IPv4 proto TCP with IP total length 20 (no TCP header), random src MAC
 # Evidence: pcap/malicious/dos/mac_dos.pcap
 alert ip any any -> any any (msg:"TII-SSRC-23 macof MAC flood (malformed TCP, IP len 20)"; ip_proto:6; ipv4.hdr; byte_test:2,=,20,2; detection_filter:track by_dst, count 5, seconds 10; classtype:attempted-dos; sid:1000006; rev:1;)

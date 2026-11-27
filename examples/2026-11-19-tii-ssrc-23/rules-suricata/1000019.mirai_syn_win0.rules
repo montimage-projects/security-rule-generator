@@ -1,6 +1,7 @@
 # Attack: Mirai bots flood a target with SYN segments that advertise a TCP window of 0, sent to random destination ports.
 # Signal: TCP, bot to target, only the SYN flag set with TCP window 0, at least 10 per second per destination; distinctive because a real SYN advertises a non-zero receive window.
 # Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+# References: ATT&CK T1498.001; CVE none found
 # TII-SSRC-23: Mirai DDoS SYN variant - SYN packets with window size 0 to random ports
 # Evidence: pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap
 alert tcp any any -> any any (msg:"TII-SSRC-23 Mirai SYN flood (window 0)"; flow:stateless; flags:S; tcp.window:0; detection_filter:track by_dst, count 10, seconds 1; classtype:attempted-dos; sid:1000019; rev:1;)

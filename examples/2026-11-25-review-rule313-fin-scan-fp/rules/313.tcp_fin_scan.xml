@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: TCP FIN or Maimon port scan, FIN or FIN/ACK probes outside any connection to many ports of one host, where closed ports answer RST and open ports stay silent.
      Signal: TCP, one source to one target, 12 distinct destination ports within 10 s probed with a bare FIN, or with a FIN/ACK that is the first packet of its connection and not from a port below 1024 to a port at or above 32768; distinctive because real connections close with ACK set after traffic, never with a first-packet FIN to many ports.
-     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found -->
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 313: TII-SSRC-23 nmap FIN/Maimon scan: >= 12 distinct destination ports probed with
      FIN-family packets (flags FIN or FIN+ACK) by one source against one target within 10 s.
 

@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: The attacker (hping3, or Mirai bots) sends SYN segments faster than the victim can complete handshakes, filling its backlog of half-open connections.
      Signal: TCP, client to server, only the SYN flag set, at least 40 per second counted over all hosts; distinctive because normal clients open connections at a far lower rate and complete each handshake.
-     Sources: https://www.rfc-editor.org/rfc/rfc4987; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
+     Sources: https://www.rfc-editor.org/rfc/rfc4987; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+     References: ATT&CK T1498.001, T1499.001; CVE none found -->
 <!-- Property 233: TII-SSRC-23 TCP SYN flood: packets with only the SYN flag at high rate
      (hping3 DoS/SYN, Mirai DDoS SYN, also catches nmap SYN scans and bruteforce connection storms).
      Evidence pcap: pcap/malicious/dos/syn_tcp_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap -->

@@ -11,6 +11,8 @@ Read this in Step 2. It lists where to get attack facts and prior art, and the e
 | CAPEC id | `scripts/fetch_intel.py CAPEC-123` | the "Execution Flow" section |
 | Plain text | no script | the protocol RFC/spec section the attack abuses; a public write-up naming the tool used |
 
+**ATT&CK and CVE ids, for every input.** Whatever the input, find the attack's MITRE ATT&CK technique and CVE ids and record them under `## References` in `research.md`, each with the page that confirms it, or `none found — searched: <where>` (`references/attack-signal.md` → *Finding the references*). An id input or a fetched advisory often names them; for a plain-text input, look the behaviour up on attack.mitre.org and the vulnerability on cve.org or NVD, and confirm a candidate with `scripts/fetch_intel.py <id>`. Never an id from memory.
+
 Extract **network-observable indicators** only: protocol and port, direction (client → server), message type, the buffer the bytes land in (URI, header, body, raw payload), byte patterns and their position, order of messages, counts and time windows. Host-only indicators (process names, registry keys, file hashes on disk) cannot be detected by Snort — list them under "not detectable on the wire".
 
 Use `curl -sL <url>` to read pages. When the network is unavailable, say so in `research.md`, continue from the user's description, and mark the affected indicators `unverified`.

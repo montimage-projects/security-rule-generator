@@ -69,6 +69,6 @@ docker build -t mmt-rulegen-dev:local - < Dockerfile.mmt && export MMT_IMAGE=mmt
 - **Mapping**: the `parse.json` table (keyword, value, verdict, MMT target, cap) plus each TODO and how Step 5 resolved it; ASSUMED variables.
 - **Checks**: the rows of `final-report.md` plus `provenance` (lab, frames, sha256 prefix), `suricata-attack`, `suricata-benign` and `equiv` with the `verify_conversion.sh` command.
 - **Engines**: a two-row table, attack and benign, with MMT and Suricata alert counts.
-- **How the attack works and how the rule detects it**: the six parts of `references/attack-signal.md` (from `$WORK/attack-signal.md`), with the original rule's `reference:` links among the sources.
+- **How the attack works and how the rule detects it**: the seven parts of `references/attack-signal.md` (from `$WORK/attack-signal.md`), with the original rule's `reference:` links among the sources and its CVE and ATT&CK ids (or those found in Step 2, or `none found — searched: …`) under **References.**
 - **Uncertainty**: every APPROX row and applicable divergence; anything UNTESTED.
 - Status: COMPLETE only when `verify_conversion.sh` printed `RESULT PASS`, every row is MAPPED or APPROX cap none, Step 7 passed, and `check_attack_signal.py` printed `RESULT PASS`. A missing sidecar, an APPROX cap PARTIAL, a dropped GAP or an UNTESTED trace → PARTIAL.

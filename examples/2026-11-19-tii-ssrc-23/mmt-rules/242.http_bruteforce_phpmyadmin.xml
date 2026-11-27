@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: Patator HTTP password guessing on phpMyAdmin: the attacker POSTs the phpMyAdmin login form again and again with different credentials.
      Signal: HTTP, client to server, method POST and URI containing "phpmyadmin" (case sensitive), 4 such requests from the same source to the same destination within 10 s; distinctive because a person logs in to phpMyAdmin once, not several times in seconds.
-     Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found -->
+     Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found
+     References: ATT&CK T1110.001; CVE none found -->
 <!-- Property 242: TII-SSRC-23 Patator HTTP bruteforce on phpMyAdmin: 3 POST requests to
      a phpmyadmin URI from the same source to the same destination within 10 seconds.
      Evidence pcap: pcap/malicious/bruteforce/bruteforce_http.pcap -->

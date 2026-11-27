@@ -1,6 +1,7 @@
 # Attack: hping3 floods one host with UDP datagrams aimed at destination port 0 to exhaust its link and make it answer with ICMP port unreachable.
 # Signal: UDP, attacker to victim, destination port 0, at least 20 datagrams in one second per destination; distinctive because port 0 is reserved and no real service or client uses it.
 # Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+# References: ATT&CK T1498.001; CVE none found
 # TII-SSRC-23: hping3 UDP flood to dst port 0 (DoS/UDP)
 # Evidence: pcap/malicious/dos/udp_dos.pcap
 alert udp any any -> any 0 (msg:"TII-SSRC-23 UDP flood to destination port 0"; detection_filter:track by_dst, count 20, seconds 1; classtype:attempted-dos; sid:1000003; rev:1;)

@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: TCP SYN half-open port scan, SYN probes to many ports of one host to learn which services listen without completing connections.
      Signal: TCP, scanner to target, flags exactly SYN, one source to one destination, four different destination ports in a row with probes at most about 500 ms apart (1000 ms per step); distinctive because ordinary clients do not open connections to a run of different ports of one host within a second.
-     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found -->
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 40: Probable TCP SYN scan (4 different attempts in a row on different ports).
      Review 2026-11-25: delay_max raised from 10 ms to 1000 ms on the three steps. With 10 ms,
      nmap -sS -T2 (400 ms between probes) and nmap max-rate 50 (20 ms) never chained. A chain of

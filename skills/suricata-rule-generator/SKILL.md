@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -91,17 +91,18 @@ PR: yes|no
 Read `references/research-and-evidence.md`; delegate this step to a subagent if available.
 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
-2. Search existing rules and external traces (`references/existing-work.md` part 1).
-3. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**.
-4. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission.
+2. Find the attack's MITRE ATT&CK technique and CVE ids, for every input and not only an id input (`references/attack-signal.md` → *Finding the references*): ids the input names, ids in the sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, then a lookup on attack.mitre.org and cve.org or NVD (`$S/fetch_intel.py <id>` confirms a candidate). Under `## References` in `research.md`, record each id with the page that confirms it, or `none found — searched: <where>`. Never an id from memory.
+3. Search existing rules and external traces (`references/existing-work.md` part 1).
+4. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**.
+5. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## Existing rules`, `## External traces` and a lab plan.
+Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, or `none found — searched: …`), `## Existing rules`, `## External traces` and a lab plan.
 
 ## Step 3 — Explain and design
 
 Explain the attack in 3–5 plain sentences; show a design table (header, `flow`, sticky buffer, `content`/`pcre`, threshold, flowbits) and likely false positives. Done when approved.
 
-Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references (the ATT&CK and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Check Suricata feasibility
 
@@ -117,7 +118,7 @@ Read `references/feasibility.md` and `references/lab-traffic.md`.
 1. Before the first write, `$S/suricata.sh next-sid --repo "$R" --check <sid>`; `TAKEN` → a free sid, brief updated.
 2. Copy a `references/rule-syntax.md` pattern into `$R/rules/<Name>.rules`: `sid:<SID>`, `rev:1`, one rule per line, a `#` header naming source and lab; only `noalert` helpers (own local sid) may share it.
 3. Use only what Step 4 confirmed. Anchor with `depth`/`offset`/`distance`/`within` when the position is fixed; otherwise bind each `content` to a sticky buffer.
-4. Put the short `Attack:` / `Signal:` / `Sources:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
+4. Put the short `Attack:` / `Signal:` / `Sources:` / `References:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*), and give the rule the same ids as `reference:cve,<YYYY-NNNN>;` and `reference:url,attack.mitre.org/techniques/<T>/<sub>/;` options (*Finding the references*).
 
 ## Step 6 — Test and improve (max 5 iterations)
 
@@ -141,7 +142,7 @@ Follow `references/integration-and-pr.md` parts 1–2: `$S/register_test.sh` (`-
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence**, **Uncertainty**, **Decision** (the PR; with `PR: no`, "files left uncommitted in <$R>"; or "No approval needed."). The section *How the attack works and how the rule detects it* holds the six parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule "$R/rules/<Name>.rules"`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
+Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence**, **Uncertainty**, **Decision** (the PR; with `PR: no`, "files left uncommitted in <$R>"; or "No approval needed."). The section *How the attack works and how the rule detects it* holds the seven parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule "$R/rules/<Name>.rules"`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
 
 ## Step 9 — Pull request
 
@@ -153,7 +154,7 @@ A COMPLETE run leaves the rule, `tests/<Name>/expect.json`, `RESULT PASS`, an ev
 
 - the first line gives status and rule path; each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a cyberlab trace (provenance, sha256) and an alert count; results are per trace (generated/external), with the existing-rule comparison or `None found`;
-- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources, and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version);
+- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources and the ATT&CK and CVE ids (or `none found — searched: …`), and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version, with its `References:` line);
 - the end names the PR, or "No approval needed".
 
 ## Edge Cases

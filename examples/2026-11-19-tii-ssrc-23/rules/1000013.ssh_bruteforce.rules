@@ -1,6 +1,7 @@
 # Attack: Patator SSH password guessing: the attacker opens connection after connection to the SSH server and tries a password list against an account.
 # Signal: TCP, client to server, SYN set and ACK clear (flags:S,FRPUCE) to port 22, 3 such packets to one destination within 10 s (detection_filter by_dst, any source); distinctive because a server rarely gets a burst of new SSH connections.
 # Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found
+# References: ATT&CK T1110.001, T1110; CVE none found
 # TII-SSRC-23: Patator SSH bruteforce - connection storm to tcp/22
 # Evidence: pcap/malicious/bruteforce/bruteforce_ssh.pcap
 alert tcp any any -> any 22 (msg:"TII-SSRC-23 SSH bruteforce connection storm"; flow:stateless; flags:S,FRPUCE; detection_filter:track by_dst, count 3, seconds 10; classtype:attempted-dos; sid:1000013; rev:1;)

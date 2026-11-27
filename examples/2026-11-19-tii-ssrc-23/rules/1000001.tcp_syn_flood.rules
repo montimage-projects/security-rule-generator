@@ -1,6 +1,7 @@
 # Attack: The attacker (hping3, or Mirai bots) sends SYN segments faster than the victim can complete handshakes, filling its backlog of half-open connections.
 # Signal: TCP, client to server, SYN set and ACK not set, at least 40 per second per destination; distinctive because normal clients open connections at a far lower rate and complete each handshake.
 # Sources: https://www.rfc-editor.org/rfc/rfc4987; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+# References: ATT&CK T1498.001, T1499.001; CVE none found
 # TII-SSRC-23: hping3 TCP SYN flood (DoS/SYN) + Mirai DDoS SYN variants
 # Evidence: pcap/malicious/dos/syn_tcp_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap
 alert tcp any any -> any any (msg:"TII-SSRC-23 TCP SYN flood"; flow:stateless; flags:S,FRPUCE; detection_filter:track by_dst, count 40, seconds 1; classtype:attempted-dos; sid:1000001; rev:1;)

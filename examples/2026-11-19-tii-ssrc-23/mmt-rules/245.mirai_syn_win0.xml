@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: Mirai bots flood a target with SYN segments that advertise a TCP window of 0, sent to random destination ports.
      Signal: TCP, bot to target, only the SYN flag set with TCP window 0, at least 4 per second counted over all hosts; distinctive because a real SYN advertises a non-zero receive window.
-     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
+     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+     References: ATT&CK T1498.001; CVE none found -->
 <!-- Property 245: TII-SSRC-23 Mirai DDoS SYN variant: SYN-only packets with TCP window 0, >= 4/s.
      Evidence pcap: pcap/malicious/mirai-botnet/mirai_ddos_syn.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="245" type_property="ATTACK"

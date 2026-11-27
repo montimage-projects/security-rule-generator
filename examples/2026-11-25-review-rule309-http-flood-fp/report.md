@@ -34,6 +34,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1499/002/ — ATT&CK sub-technique that names the simple HTTP flood against one web server
 - Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1499.002 https://attack.mitre.org/techniques/T1499/002/ — Endpoint Denial of Service: Service Exhaustion Flood
+- CVE: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+
 
 ## Root cause
 

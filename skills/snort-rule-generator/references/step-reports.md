@@ -13,7 +13,7 @@ Read once at Step 0. After each step print this block, with that step's checks:
 |---|---|
 | 0 Preflight | `Rules repo pinned`, `paths.env written`, `cyberlab (asm deps or local checkout)`, `Repo synced` (or the skip note), `Snort image (INFO line)`, `Baseline regression` |
 | 1 Intake | `Brief confirmed`, `SID reserved`, `PR authorization recorded` |
-| 2 Research | `Indicators cited`, `Existing rules searched`, `External traces searched`, `Lab plan` |
+| 2 Research | `Indicators cited`, `ATT&CK/CVE found or none found recorded`, `Existing rules searched`, `External traces searched`, `Lab plan` |
 | 3 Design | `Explanation given`, `Design approved` |
 | 4 Feasibility | `Lab traces (cyberlab RESULT)`, `Declared (buffers/module)`, `Seen (probe)`, `Verdict` |
 | 5 Write | `SID free (next-sid --check before the first write)`, `Rule file written`, `msg matches the condition` |

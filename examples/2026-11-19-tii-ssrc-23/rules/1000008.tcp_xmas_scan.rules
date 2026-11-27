@@ -1,6 +1,7 @@
 # Attack: nmap XMAS scan: the scanner sends TCP packets with FIN, PSH and URG set to each port; closed ports answer RST and open or filtered ports stay silent.
 # Signal: TCP, any direction, flags exactly FIN+PSH+URG (flags:FPU), one packet, no threshold; distinctive because no normal TCP stack sends FIN+PSH+URG without ACK.
 # Sources: https://attack.mitre.org/techniques/T1046/; detection: none found
+# References: ATT&CK T1046; CVE none found
 # TII-SSRC-23: nmap XMAS scan (FIN+PSH+URG)
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert tcp any any -> any any (msg:"TII-SSRC-23 TCP XMAS scan"; flow:stateless; flags:FPU; sid:1000008; rev:1; classtype:attempted-recon;)
