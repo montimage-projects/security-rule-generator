@@ -7,7 +7,7 @@ dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
   - github:luongnv89/security-rule-generator:skills/mmt-rule-generator
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -88,15 +88,16 @@ Done when `brief.md` exists and `parse.json` holds the rule(s) to convert.
 ## Step 2 — Research
 
 1. Read `msg`, `classtype` and every `reference`; for each `reference:cve,<id>` run `$MRG/scripts/fetch_intel.py CVE-<id>`.
-2. Write `$WORK/research.md`: what the rule detects, each content's indicator and near misses (same protocol, must not match).
+2. Carry the original's threat-intelligence ids into `## References` in `research.md`: each `reference:cve,<id>` as `CVE-<id>`; each `reference:url,attack.mitre.org/techniques/<T>/<sub>/` and each `metadata: mitre_technique_id <T>` as an ATT&CK id. When the original carries none, look them up as a generator does (`references/attack-signal.md` → *Finding the references*: sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, attack.mitre.org and cve.org or NVD, confirmed with `$MRG/scripts/fetch_intel.py <id>`), and record `none found — searched: <where>` if that finds nothing. Never an id from memory.
+3. Write `$WORK/research.md`: what the rule detects, each content's indicator and near misses (same protocol, must not match).
 
-Done when every content has an indicator line and a near-miss line.
+Done when every content has an indicator line and a near-miss line, and `## References` gives the ATT&CK and CVE ids or `none found — searched: …`.
 
 ## Step 3 — Design the mapping
 
 Read `references/suricata-mapping.md`. Show the `parse.json` mapping table (keyword, value, verdict, MMT target, cap) and the expected divergences. For each GAP ask the user to confirm: drop it (status at most PARTIAL) or stop (BLOCKED). Unattended: drop when a MAPPED content remains, else BLOCKED. An `action` GAP is always BLOCKED. Done when every row is MAPPED, APPROX or a confirmed GAP.
 
-Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the original Suricata rule keys on (and how the mapping keeps it) and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; the original rule's `reference:` options and pages fetched in this run). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the original Suricata rule keys on (and how the mapping keeps it) and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; the original rule's `reference:` options and pages fetched in this run), and references (the ATT&CK and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Feasibility and traces
 
@@ -112,7 +113,7 @@ Done when both traces passed cyberlab verification and every attribute printed a
 2. Replace each `TODO:` with an `em_` helper or THEN/BEFORE events (`$MRG/references/rule-syntax.md`), or remove it and record the divergence (PARTIAL).
 3. Add `Evidence: cyberlab lab capture, check/lab/<id>.<short_name>/` to the header comment.
 4. Check each event's `description` against its `boolean_expression`.
-5. Put the short `Attack:` / `Signal:` / `Sources:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
+5. Put the short `Attack:` / `Signal:` / `Sources:` / `References:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
 
 ## Step 6 — Verify (max 5 iterations)
 
@@ -135,7 +136,7 @@ Per `$MRG/references/integration-and-pr.md` parts 1–2: `$MRG/scripts/add_check
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/verification.md` → *Report*. The section *How the attack works and how the rule detects it* holds the six parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule rules/<id>.<short_name>.xml`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
+Write `$WORK/report.md` per `references/verification.md` → *Report*. The section *How the attack works and how the rule detects it* holds the seven parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule rules/<id>.<short_name>.xml`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
 
 ## Step 9 — Pull request
 
@@ -143,7 +144,7 @@ Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"`, `RESULT PASS` and `
 
 ## Acceptance Criteria
 
-A COMPLETE run leaves `rules/<id>.<short_name>.xml`, its `check/` registration, `$WORK/evidence.txt` ending `RESULT PASS`, and a report whose first line gives status and rule path, every alert count tied to a command and a cyberlab trace, and a section *How the attack works and how the rule detects it* (attack, signal, rule logic, look-alikes, evasions, sources) that `check_attack_signal.py` passes, with the short version in the rule header.
+A COMPLETE run leaves `rules/<id>.<short_name>.xml`, its `check/` registration, `$WORK/evidence.txt` ending `RESULT PASS`, and a report whose first line gives status and rule path, every alert count tied to a command and a cyberlab trace, and a section *How the attack works and how the rule detects it* (attack, signal, rule logic, look-alikes, evasions, sources, ATT&CK and CVE references) that `check_attack_signal.py` passes, with the short version, its `References:` line included, in the rule header.
 
 ## Edge Cases
 

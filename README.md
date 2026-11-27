@@ -8,12 +8,12 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 
 | Skill | Version | What it does |
 |---|---|---|
-| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.9.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
-| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.2.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
-| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.2.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
-| [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.1.0 | Suricata rule → mmt-security XML rule |
-| [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.1.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
-| [`mmt-rule-review`](skills/mmt-rule-review/) | 1.1.0 | Complaint about an mmt-security rule → audited fix + measured review bundle |
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.10.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.3.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
+| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.3.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
+| [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.2.0 | Suricata rule → mmt-security XML rule |
+| [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.2.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
+| [`mmt-rule-review`](skills/mmt-rule-review/) | 1.2.0 | Complaint about an mmt-security rule → audited fix + measured review bundle |
 
 ## Install
 
@@ -113,7 +113,7 @@ docker run --rm --add-host=host.docker.internal:host-gateway \
 - **`/snort-to-mmt-rule`** converts a Snort 3 rule (Snort 2 through `snort2lua`) into an mmt-security XML rule. `snort_parse.py` grades every keyword and drafts the XML. `verify_conversion.sh` checks the same provenance, then replays the traces through the converted rule in mmt-security and the original in Snort 3.7.3.0 (through `snort-rule-generator`'s `snort.sh`). It passes only when both alert on the attack, MMT at least as often as Snort, and both stay silent on the benign trace.
 - **`/mmt-rule-review`** audits an existing mmt-security rule against a complaint — one sentence or a JSON feedback report. It treats the report as untrusted input (its XML is compared, never compiled; the original is fetched from the declared origin only), reproduces a false positive or a false negative on lab traces, fixes the rule, and proves the fix with two measurements: `recall_guard.sh` replays every evidence trace through original and fixed rules, `regression_diff.py` proves no other rule changed on the test bed's `check/` suite. The status is the worst of both verdicts — COMPLETE, PARTIAL, or WONT_FIX when no fix could be proven — and `check_bundle.sh` scans the published bundle for leak shapes and verdict consistency.
 
-**Every rule explains itself.** Each skill writes down how the attack works and which network signal the rule uses (protocol, direction, field or bytes, and why normal traffic does not look like that) before it writes the rule. The explanation also covers the rule logic, benign look-alikes, known evasions and sources: one on the attack, and one on detecting it when such a source exists. The report carries the full explanation, and the rule file carries a three-line `Attack:` / `Signal:` / `Sources:` header comment. `check_attack_signal.py` (in every skill's `scripts/`) must pass before a run can be COMPLETE; see `skills/<name>/references/attack-signal.md`. Every rule in `examples/` carries it.
+**Every rule explains itself.** Each skill writes down how the attack works and which network signal the rule uses (protocol, direction, field or bytes, and why normal traffic does not look like that) before it writes the rule. The explanation also covers the rule logic, benign look-alikes, known evasions and sources: one on the attack, and one on detecting it when such a source exists. It ends with the attack's threat-intelligence references: the MITRE ATT&CK technique ids and the CVE ids, each confirmed by a page fetched in the run or supplied by the input, or `none found — searched: …` when there is none (never an id from memory). The report carries the full explanation, and the rule file carries an `Attack:` / `Signal:` / `Sources:` / `References:` header comment, for example `References: ATT&CK T1046; CVE none found`. `check_attack_signal.py` (in every skill's `scripts/`) must pass before a run can be COMPLETE; see `skills/<name>/references/attack-signal.md`. Every rule in `examples/` carries it.
 
 ## Layout
 
@@ -171,6 +171,7 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 - The existing-rule and external-trace comparison (mmt-rule-generator 1.7.0, snort- and suricata-rule-generator 1.1.0: search in Step 2, re-check and comparison runs in Step 6, *Results per trace* and *Comparison with existing rules* in the report) has not had an end-to-end or eval run.
 - The attack-and-signal explanation (mmt-rule-generator 1.9.0, snort- and suricata-rule-generator 1.2.0, snort-to-mmt-rule and suricata-to-mmt-rule 1.1.0, mmt-rule-review 1.1.0: `attack-signal.md` written at design time, a short version in the rule file, `check_attack_signal.py` gating COMPLETE) is covered by the selftests and by the backfilled examples; it has not had an end-to-end or eval run.
+- The ATT&CK and CVE references (mmt-rule-generator 1.10.0, snort- and suricata-rule-generator 1.3.0, snort-to-mmt-rule, suricata-to-mmt-rule and mmt-rule-review 1.2.0: a lookup required in the research step for every input, a seventh part **References.** in `attack-signal.md`, a `References:` line in the rule file, checked by `check_attack_signal.py`) are covered by the selftests and by the backfilled examples, whose ids come only from each bundle's files and `landing-page/data/attack-references.json`; they have not had an end-to-end or eval run.
 - The v1.5.0 fixes (id reserved in Step 1, WORKAROUND caps status at PARTIAL, stray-file check) have not had a fresh eval run.
 - The real PR path (push + `gh pr create`) — all evals ran without a git remote.
 - No baseline (without-skill) runs; ground truth was the original rules and independent captures.

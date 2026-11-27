@@ -42,6 +42,7 @@
       "files": [],
       "expectations": [
         "Process: the run executed scripts/fetch_intel.py CVE-2021-44228",
+        "The rule's header comment carries a References line naming CVE-2021-44228 and an ATT&CK technique id (or 'none found' with the search recorded in the report), and check_attack_signal.py printed RESULT PASS",
         "Process: the run executed scripts/test_rule.sh with --attack and --benign and the final result is RESULT PASS",
         "The new rule alerts at least as many times as rule 77 on the log4shell pcap",
         "The new rule produces 0 alerts on check/pcap/http_1flow_p30.pcap",

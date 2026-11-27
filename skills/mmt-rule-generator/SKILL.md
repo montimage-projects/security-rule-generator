@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.9.0
+  version: 1.10.0
   author: "Luong NGUYEN <luongnv89@gmail.com>"
 ---
 
@@ -93,17 +93,18 @@ Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID
 Read `references/research-and-evidence.md`. With a subagent tool, delegate this step (Input: brief + that file + `references/existing-work.md`; Output: `research.md`).
 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
-2. Search existing rules and external traces (`references/existing-work.md` part 1); record every match or `None found — searched: …`.
-3. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
-4. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, and a benign pcap. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
+2. Find the attack's MITRE ATT&CK technique and CVE ids, for every input and not only an id input (`references/attack-signal.md` → *Finding the references*): ids the input names, ids in the sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, then a lookup on attack.mitre.org and cve.org or NVD (`$S/fetch_intel.py <id>` confirms a candidate). Under `## References` in `research.md`, record each id with the page that confirms it, or `none found — searched: <where>`. Never an id from memory.
+3. Search existing rules and external traces (`references/existing-work.md` part 1); record every match or `None found — searched: …`.
+4. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
+5. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, and a benign pcap. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## Existing rules`, `## External traces`, and a pcap or lab plan (or the user accepted "none").
+Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, and a pcap or lab plan (or the user accepted "none").
 
 ## Step 3 — Explain and design
 
 Explain the attack in 3–5 plain sentences; show a design table (event, packet, condition, back-references, window), rule type, false positives. Ask open decisions with defaults; done when approved.
 
-Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references (the ATT&CK and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Check MMT-DPI feasibility
 
@@ -124,7 +125,7 @@ Copy a `references/rule-syntax.md` pattern.
 3. Wrap every comparison in parentheses; escape `&&` `<` `>`.
 4. Use only attributes that printed `OK`; prefer a dissected field (e.g. `http.uri`) over `p_payload` when the probe shows it extracted. Bound `p_payload`/`p_data` scans with `payload_len`/`data_len`.
 5. Verify each event's `boolean_expression` implements every condition its `description` states.
-6. Put the short `Attack:` / `Signal:` / `Sources:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
+6. Put the short `Attack:` / `Signal:` / `Sources:` / `References:` comment from `$WORK/attack-signal.md` in the rule file's header (`references/attack-signal.md` → *In the rule file*).
 
 Ask about open design choices.
 
@@ -152,7 +153,7 @@ Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `
 
 ## Step 8 — Final report
 
-Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence** (checks with commands and counts, per-trace results, the existing-rule comparison), **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (what to approve, or "No approval needed."). The section *How the attack works and how the rule detects it* holds the six parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule rules/<id>.<short_name>.xml`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
+Write `$WORK/report.md` per `references/final-report.md`: **Result** (COMPLETE, PARTIAL or BLOCKED, first line), **Evidence** (checks with commands and counts, per-trace results, the existing-rule comparison), **Uncertainty** (limits, UNTESTED, assumptions), **Decision** (what to approve, or "No approval needed."). The section *How the attack works and how the rule detects it* holds the seven parts of `references/attack-signal.md`, updated with what the tests showed. Then run `$S/check_attack_signal.py --report "$WORK/report.md" --rule rules/<id>.<short_name>.xml`: without `RESULT PASS` fix the report or the rule comment; a run whose check fails is at most PARTIAL. Print the short version.
 
 Then archive the run: everything it produced is collected into `<dest>/examples/YYYY-MM-DD-<short-name>/` — `brief.md`, `research.md`, `report.md`, `rules/`, `check/pcap/`, `check/expect/`, `lab/` (with its pcaps), `compare/`, `regression-*.txt`, mirroring the mmt-security tree. `<dest>` defaults to `$INVOKE_DIR`, where the skill was invoked — unless that resolves inside the pinned mmt-security checkout (the documented cwd), where the default is `$WORK` instead; the bundle must never land inside the test bed it mirrors. Before writing, show the full destination path and ask the user to confirm it; use any other path they give instead, as long as it stays outside the checkout. Unattended → use the default without asking. Add a `| date | run | result | rule |` row to `<dest>/examples/README.md` only if that file exists and has a Runs table; otherwise skip the row and say so in the report. The example bundle is the canonical record of the run; the mmt-security checkout is only the test bed.
 
@@ -168,7 +169,7 @@ Expected output of a COMPLETE run: rule file, `check/expect/*.csv`, `RESULT PASS
 - each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a pcap (with provenance) and alert count;
 - results are listed per trace (generated or external), with the existing-rule comparison or `None found — searched: …`;
-- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources, and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version);
+- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources and the ATT&CK and CVE ids (or `none found — searched: …`), and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version, with its `References:` line);
 - the end names the PR/issue to review, or "No approval needed".
 
 Without human eval-viewer answers, understanding is unconfirmed.

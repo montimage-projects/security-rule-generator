@@ -15,7 +15,8 @@ The status is the **worst** of the saved `recall-guard.txt` verdict and `regress
 Sections (see `examples/2026-11-24-review-rule1-ssh-bruteforce/report.md`):
 
 - **What was reported** — the complaint in the reporter's words and which rung of the evidence ladder reproduced it (report evidence, shipped traces, lab captures, stock checks).
-- **How the attack works and how the rule detects it** — the six parts of `references/attack-signal.md` for the rule as shipped (attack, signal and why it is distinctive, rule logic, look-alikes, evasions, sources). Checked by `check_attack_signal.py`. For WONT_FIX this is the original, which gets the header comment and nothing else.
+- **How the attack works and how the rule detects it** — the seven parts of `references/attack-signal.md` for the rule as shipped (attack, signal and why it is distinctive, rule logic, look-alikes, evasions, sources, references). Checked by `check_attack_signal.py`, which also requires the rule's `References:` comment line. For WONT_FIX this is the original, which gets the header comment and nothing else.
+- **Threat-intel references** — one line from `research.md`'s `## References`: whether the original rule carried ATT&CK or CVE ids (`present: …`), which ids the review added (`missing — added: …`), or `missing — none found — searched: …`.
 - **Root cause** — the class from `references/root-causes.md` and the trace evidence for it.
 - **Fix options** — the `candidates.txt` table: each candidate, its class, its before/after counts on the reproduction traces, why it was rejected or kept.
 - **Checks** — one row per gate with its tool and result: compile (`-Werror` on the fixed rule), recall guard, regression diff, valgrind.
