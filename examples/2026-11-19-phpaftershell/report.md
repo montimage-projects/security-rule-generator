@@ -29,7 +29,7 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 
 **References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
 - ATT&CK: T1190 https://attack.mitre.org/techniques/T1190/ — Exploit Public-Facing Application
-- CVE: CVE-2026-126714 https://www.cve.org/CVERecord?id=CVE-2026-126714 — PHPAfterShell, the vulnerability whose exploitation this rule detects
+- CVE: CVE-2026-126714 https://www.cve.org/CVERecord?id=CVE-2026-126714 — Partially overwritten session files can lead to remote code execution; CWE-367 race condition and CWE-662 improper synchronization, with session upload progress as one attacker-influence vector
 
 
 ## Checks

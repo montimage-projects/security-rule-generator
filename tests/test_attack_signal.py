@@ -138,6 +138,7 @@ def test_the_cve_example_report_links_its_cve_record() -> None:
         ("ATT&CK", "- ATT&CK: T1046 — Network Service Discovery", False, "attack.mitre.org URL"),
         ("CVE", "- CVE: CVE-2021-44228 https://example.com/log4shell — Log4Shell", False, "cve.org or nvd.nist.gov URL"),
         ("CVE", "- CVE: none found", False, "needs an id with its URL"),
+        ("CVE", "- CVE: none found — searched: …", False, "needs an id with its URL"),
         ("ATT&CK", "- ATT&CK: <technique id> <its attack.mitre.org url> — <technique name>", False, "unfilled placeholder"),
     ],
 )

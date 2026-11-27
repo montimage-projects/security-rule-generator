@@ -20,7 +20,7 @@
 # explanation without **Evasions.** also fail; a report with one subsection per rule passes.
 # References (#51): ids with their URLs and "none found" pass; a missing **References.** or CVE
 # line, a malformed id (report or rule), a rule without its References line, a rule id the
-# report lacks and the References templates left unfilled fail.
+# report lacks and the References templates (final-report.md, attack-signal.md) left unfilled fail.
 # Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
 # Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
 set -u
@@ -425,6 +425,8 @@ sed '/References:/d; s#T1110/001/$#T1110/001/ -->#' "$ASD/900.demo.xml" > "$ASD/
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE CVE-21-1#' "$ASD/900.demo.rules" > "$ASD/badcve/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1046; CVE none found#' "$ASD/900.demo.rules" > "$ASD/otherref/900.demo.rules"
 sed 's#References:.*-->#References: ATT\&CK <technique ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found> -->#' "$ASD/900.demo.xml" > "$ASD/tmplref/900.demo.xml"
+grep -e '^- ATT&CK: T…' -e '^- CVE: CVE-…' "$S/../references/attack-signal.md" > "$ASD/spec-refs.txt"
+{ sed '/^- ATT&CK:/,$d' "$ASD/good.md"; cat "$ASD/spec-refs.txt"; } > "$ASD/tmpl-spec-refs.md"
 # shellcheck disable=SC2016  # $AS and $ASD expand in the outer shell; the inner bash sees literals
 check as-pass "check_attack_signal.py passes a complete report and rule" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/900.demo.xml' --rule '$ASD/900.demo.rules' | tail -1 | grep -qx 'RESULT PASS'"
 check as-explanation "check_attack_signal.py --explanation passes the seven parts" bash -c "python3 '$AS' --explanation '$ASD/good.md' | tail -1 | grep -qx 'RESULT PASS'"
@@ -450,6 +452,7 @@ check as-badcve "a malformed CVE id in the rule References line fails" bash -c "
 check as-refs-mismatch "a rule id missing from the report's References fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/otherref/900.demo.rules' > '$ASD/r8'; [ \$? = 2 ] && grep -qE 'comment References: names T1046' '$ASD/r8'"
 check as-tmpl-refs-report "the References template left unfilled fails" bash -c "python3 '$AS' --explanation '$ASD/tmpl-report.md' > '$ASD/r9'; [ \$? = 2 ] && grep -qE 'References ATT&CK: holds an unfilled placeholder' '$ASD/r9' && grep -qE 'References CVE: holds an unfilled placeholder' '$ASD/r9'"
 check as-tmpl-refs-rule "the rule References template left unfilled fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/tmplref/900.demo.xml' > '$ASD/r10'; [ \$? = 2 ] && grep -qE 'comment References: holds an unfilled placeholder' '$ASD/r10'"
+check as-tmpl-spec-refs "attack-signal.md's References lines left as shipped fail" bash -c "python3 '$AS' --explanation '$ASD/tmpl-spec-refs.md' > '$ASD/r11'; [ \$? = 2 ] && grep -qE '^FAIL .*References ATT&CK: needs an id' '$ASD/r11' && grep -qE '^FAIL .*References CVE: needs an id' '$ASD/r11'"
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2

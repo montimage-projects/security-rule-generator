@@ -38,7 +38,8 @@ class _Placeholder:
 
 
 PLACEHOLDER = _Placeholder()
-NONE_FOUND = re.compile(r"none found\b.*searched", re.IGNORECASE)
+# "none found — searched: <where>" with real text after "searched", not the template's "…".
+NONE_FOUND = re.compile(r"none found\b.*searched\b[\s:]*[^\s:…)]", re.IGNORECASE)
 MIN_TEXT = 15
 # Threat-intelligence ids: a loose token finds anything id-shaped, the strict form says whether it is well formed.
 REF_KINDS = {
