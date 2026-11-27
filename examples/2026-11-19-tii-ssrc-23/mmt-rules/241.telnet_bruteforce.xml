@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: Patator and Mirai Telnet password guessing: the attacker (or an infected device) opens connection after connection to Telnet and tries default or listed credentials.
      Signal: TCP, client to server, SYN-only packets to port 23 or 2323, 4 from the same source to the same destination within 10 s; distinctive because Telnet is rare today and a person opens one session, not a burst.
-     Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found -->
+     Sources: https://attack.mitre.org/techniques/T1110/001/; detection: none found
+     References: ATT&CK T1110.001; CVE none found -->
 <!-- Property 241: TII-SSRC-23 Patator/Mirai telnet bruteforce: 4 connection attempts (SYN)
      to tcp/23 or tcp/2323 from the same source to the same destination within 10 seconds.
      Evidence pcap: pcap/malicious/bruteforce/bruteforce_telnet.pcap, pcap/malicious/mirai-botnet/mirai_scan_bruteforce.pcap -->

@@ -29,6 +29,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://github.com/nhnghia/log4shell-pcaps — the lookup forms (plain, nested, encoded) the rule was measured against
 - Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1190 https://attack.mitre.org/techniques/T1190/ — Exploit Public-Facing Application
+- CVE: CVE-2021-44228 https://nvd.nist.gov/vuln/detail/CVE-2021-44228 — Log4Shell, Apache Log4j 2 JNDI lookup remote code execution
+
 
 ## Root cause
 

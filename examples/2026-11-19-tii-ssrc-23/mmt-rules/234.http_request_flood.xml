@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: GoldenEye or Mirai bots send HTTP requests to a web server as fast as they can so that the server or its application runs out of workers.
      Signal: HTTP, client to server, packets that carry a request method, at least 20 per second; distinctive because ordinary browsing sends a few requests per second.
-     Sources: https://capec.mitre.org/data/definitions/488.html; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
+     Sources: https://capec.mitre.org/data/definitions/488.html; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+     References: ATT&CK T1499.002; CVE none found -->
 <!-- Property 234: TII-SSRC-23 HTTP request flood (GoldenEye DoS/HTTP, Mirai DDoS HTTP).
      Evidence pcap: pcap/malicious/dos/http_dos.pcap, pcap/malicious/mirai-botnet/mirai_ddos_http.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="234" type_property="ATTACK"

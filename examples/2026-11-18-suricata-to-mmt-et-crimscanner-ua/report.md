@@ -63,6 +63,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — the source ET Open rule, still shipped: flags HTTP GETs whose User-Agent contains `crimscanner/`.
 - Detection: https://github.com/SigmaHQ/sigma/blob/master/rules/web/proxy_generic/proxy_ua_hacktool.yml — Sigma rule listing ` crimscanner/` among hack-tool User-Agents.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1595.002 https://attack.mitre.org/techniques/T1595/002/ — Active Scanning: Vulnerability Scanning
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 
 ## Checks
 

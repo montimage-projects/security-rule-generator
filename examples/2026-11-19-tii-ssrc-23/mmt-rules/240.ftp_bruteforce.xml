@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: Patator FTP password guessing: the attacker opens connection after connection to the FTP control port and tries USER/PASS pairs from a list.
      Signal: TCP, client to server, SYN-only packets to port 21, 4 from the same source to the same destination within 10 s; distinctive because a normal FTP client keeps one control connection per session.
-     Sources: https://attack.mitre.org/techniques/T1110/001/; https://www.snort.org/rule_docs/1-13360 (detects FTP 530 login failures, a different signal) -->
+     Sources: https://attack.mitre.org/techniques/T1110/001/; https://www.snort.org/rule_docs/1-13360 (detects FTP 530 login failures, a different signal)
+     References: ATT&CK T1110.001; CVE none found -->
 <!-- Property 240: TII-SSRC-23 Patator FTP bruteforce: 4 connection attempts (SYN) to tcp/21
      from the same source to the same destination within 10 seconds.
      Evidence pcap: pcap/malicious/bruteforce/bruteforce_ftp.pcap -->

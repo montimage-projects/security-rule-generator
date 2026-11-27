@@ -1,6 +1,7 @@
 # Attack: nmap ICMP timestamp ping: the scanner sends ICMP timestamp requests (type 13) instead of echo requests to find live hosts that block ping.
 # Signal: ICMP, scanner to target, type 13 (timestamp request), one packet, no threshold; distinctive because modern hosts and applications almost never send timestamp requests.
 # Sources: https://arxiv.org/abs/2310.10661; detection: none found
+# References: ATT&CK none found; CVE none found
 # TII-SSRC-23: nmap ping scan variants - ICMP timestamp(13)/netmask(17) requests
 # Evidence: pcap/malicious/information-gathering/information_gathering.pcap
 alert icmp any any -> any any (msg:"TII-SSRC-23 ICMP timestamp ping scan"; itype:13; sid:1000011; rev:1; classtype:attempted-recon;)

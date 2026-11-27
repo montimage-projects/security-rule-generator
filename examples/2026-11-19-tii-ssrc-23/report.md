@@ -28,6 +28,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1498/001/ — MITRE ATT&CK Direct Network Flood: high-volume traffic sent straight at a target to exhaust its bandwidth or resources.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect these attack classes from 75 per-flow CICFlowMeter features; it gives no packet signature. No public signature for this flood was found: the run's ET Open and Snort community check (report-full.md §9) found that none of the flag, UDP, ICMP, HTTP or MAC flood captures raised a community alert.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 231 and 1000003 (Snort, Suricata) — hping3 UDP flood to port 0
 
 **Attack.** hping3 sends UDP datagrams from one attacker to one victim as fast as it can, aimed at destination port 0. The victim receives each datagram, finds no socket, and answers with ICMP port unreachable, so both its inbound link and its CPU are loaded.
@@ -43,6 +47,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://attack.mitre.org/techniques/T1498/001/ — MITRE ATT&CK Direct Network Flood: high-volume traffic, such as UDP, sent straight at a target.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect these attack classes from 75 per-flow CICFlowMeter features; it gives no packet signature. No public signature for this flood was found: the run's ET Open and Snort community check (report-full.md §9) found that none of the flag, UDP, ICMP, HTTP or MAC flood captures raised a community alert.
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 232 and 1000004 (Snort, Suricata) — hping3 ICMP echo flood
 
@@ -60,6 +68,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1498/001/ — MITRE ATT&CK Direct Network Flood: high-volume traffic, such as ICMP, sent straight at a target.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect these attack classes from 75 per-flow CICFlowMeter features; it gives no packet signature. No public signature for this flood was found: the run's ET Open and Snort community check (report-full.md §9) found that none of the flag, UDP, ICMP, HTTP or MAC flood captures raised a community alert.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 233 and 1000001 (Snort, Suricata) — TCP SYN flood
 
 **Attack.** The attacker (hping3 in the DoS capture, Mirai bots in the Mirai SYN capture) sends TCP SYN segments faster than the victim can complete handshakes. Each SYN makes the victim allocate a half-open connection and send a SYN-ACK; when the backlog is full, real clients can no longer connect.
@@ -75,6 +87,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://www.rfc-editor.org/rfc/rfc4987 — RFC 4987: many SYN segments, often with spoofed sources, fill a server's backlog of half-open connections; lists common mitigations.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect the SYN floods from per-flow features. The only public rule that fired in the run's community check was ET DOS Tsunami SYN Flood, 4 alerts on the full SYN flood capture (report-full.md §9).
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood; T1499.001 https://attack.mitre.org/techniques/T1499/001/ — Endpoint Denial of Service: OS Exhaustion Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 234 and 1000005 (Snort, Suricata) — HTTP request flood
 
@@ -92,6 +108,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://capec.mitre.org/data/definitions/488.html — CAPEC-488 HTTP Flood: legitimate-looking session-based HTTP requests in volumes large enough to consume a server's application-layer resources.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect the HTTP floods from per-flow features; it gives no packet signature. ET Open and Snort community rules raised no alert on either HTTP flood capture (report-full.md §9).
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1499.002 https://attack.mitre.org/techniques/T1499/002/ — Endpoint Denial of Service: Service Exhaustion Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 243 and 1000017 (Snort, Suricata) — DNS query flood (Patator DNS brute force, Mirai DNS flood)
 
 **Attack.** In the DNS brute-force capture, Patator guesses host names (forward lookups) and addresses (reverse lookups) against a DNS server to enumerate a zone, one query per guess. In the Mirai DNS capture, bots flood a DNS server with queries. Both send queries at a rate no ordinary client produces.
@@ -107,6 +127,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://arxiv.org/abs/2310.10661 — the dataset paper: describes the captures, including the Patator DNS brute force and the Mirai DNS flood.
 - Detection: https://arxiv.org/abs/2310.10661 — the same paper's supervised and unsupervised baselines detect these classes from per-flow features; it gives no packet signature. ET Open and Snort community rules raised no alert on the DNS brute-force capture (report-full.md §9).
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 244 and 1000018 (Suricata; Snort does not fire) — Mirai GRE flood (GREETH, GREIP)
 
@@ -124,6 +148,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1498/001/ — MITRE ATT&CK Direct Network Flood: high-volume traffic sent straight at a target to exhaust its bandwidth or resources.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect the Mirai classes from per-flow features; it gives no packet signature. ET Open and Snort community rules raised no alert on the GRE captures; Mirai-tagged ET rules look for CnC domains, payload URIs and busybox shells (report-full.md §9).
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 245 and 1000019 (Snort, Suricata) — Mirai SYN flood with window 0
 
 **Attack.** Mirai's SYN attack sends SYN segments from bots to the target, to random destination ports, with a TCP receive window of 0. Each SYN makes the target answer with a SYN-ACK or a reset, loading its link and TCP stack.
@@ -140,6 +168,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1498/001/ — MITRE ATT&CK Direct Network Flood: high-volume traffic sent straight at a target to exhaust its bandwidth or resources.
 - Detection: https://arxiv.org/abs/2310.10661 — the dataset paper's supervised and unsupervised baselines detect the Mirai DDoS classes from per-flow features; it gives no packet signature. ET Open and Snort community rules raised no alert on the Mirai SYN capture (report-full.md §9).
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 246 and 1000006 (Snort, Suricata) — macof MAC flood
 
 **Attack.** macof (from the dsniff suite) sends a stream of frames with random source MAC addresses. The switch learns each one until its MAC table is full; it then floods frames for unknown destinations to every port, which lets the attacker sniff traffic meant for other hosts.
@@ -155,6 +187,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://arxiv.org/abs/2310.10661 — the dataset paper: describes the captures, including the MAC flood made with macof.
 - Detection: https://arxiv.org/abs/2310.10661 — the same paper's supervised and unsupervised baselines detect this class from per-flow features; it gives no packet signature. ET Open and Snort community rules raised no alert on the MAC flood capture (report-full.md §9).
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 235 and 1000007 — TCP SYN port scan
 
@@ -173,6 +209,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1046/ — MITRE ATT&CK T1046 Network Service Discovery, the technique port scans implement.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 236 and 1000008 — TCP XMAS scan
 
 **Attack.** The scanner sends TCP segments with FIN, PSH and URG set ("lit up like a Christmas tree") to each target port, outside any connection. A closed port answers RST and an open or filtered port stays silent, so the scanner learns port state from replies without a handshake.
@@ -189,6 +229,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1046/ — MITRE ATT&CK T1046 Network Service Discovery, the technique port scans implement.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 237 and 1000009 — TCP NULL scan
 
 **Attack.** The scanner sends TCP segments with no flag set to each target port. A closed port answers RST and an open or filtered port stays silent, which tells the scanner the port state without a handshake.
@@ -204,6 +248,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://attack.mitre.org/techniques/T1046/ — MITRE ATT&CK T1046 Network Service Discovery, the technique port scans implement.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 238 and 1000010 — TCP FIN and Maimon scan
 
@@ -222,6 +270,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1046/ — MITRE ATT&CK T1046 Network Service Discovery.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 239 and 1000013 — SSH password guessing (Patator)
 
 **Attack.** The attacker runs Patator against the SSH server: it opens TCP connection after connection to port 22 and tries a password list against an account. Each connection carries one or a few login attempts, so guessing many passwords means many new connections.
@@ -238,6 +290,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1110/001/ — MITRE ATT&CK T1110.001 Password Guessing; lists SSH (22/TCP) among the commonly targeted services.
 - Attack: https://attack.mitre.org/techniques/T1110/ — MITRE ATT&CK T1110 Brute Force.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing; T1110 https://attack.mitre.org/techniques/T1110/ — Brute Force
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 240 and 1000014 — FTP password guessing (Patator)
 
@@ -256,6 +312,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Detection: https://rules.emergingthreats.net/open/suricata/rules/emerging-scan.rules — ET Open emerging-scan.rules, including ET SCAN Potential FTP Brute-Force attempt response (sid 2002383), which flags repeated 530 responses to one client (a different signal from this rule's connection count).
 - Detection: https://www.snort.org/rule_docs/1-13360 — Talos rule doc 1:13360: many FTP 530 failures from one IP can indicate password brute-forcing.
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 241 and 1000015 — Telnet password guessing (Patator and Mirai)
 
 **Attack.** The attacker, Patator or a Mirai-infected device, opens connection after connection to Telnet (port 23, or 2323 for Mirai) and tries default or listed credentials. Mirai uses each successful login to infect the device and continue scanning.
@@ -272,6 +332,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://attack.mitre.org/techniques/T1110/001/ — MITRE ATT&CK T1110.001 Password Guessing (credential guessing against network login services).
 - Attack: https://arxiv.org/abs/2310.10661 — TII-SSRC-23 dataset paper, whose bruteforce and Mirai categories include the Telnet captures.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 242 and 1000016 — HTTP password guessing on phpMyAdmin (Patator)
 
@@ -290,6 +354,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://research.checkpoint.com/2026/inside-gobruteforcer-ai-generated-server-defaults-weak-passwords-and-crypto-focused-campaigns/ — Check Point Research on GoBruteforcer, a botnet that brute-forces passwords on internet-exposed FTP, MySQL, PostgreSQL and phpMyAdmin servers.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 247 and 1000012 — SCTP INIT scan
 
 **Attack.** The scanner sends SCTP INIT chunks to ports of a target. A listening SCTP service answers INIT-ACK and a closed port answers ABORT, so the scanner learns which SCTP services (telecom signalling, for example) are exposed.
@@ -305,6 +373,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://attack.mitre.org/techniques/T1046/ — MITRE ATT&CK T1046 Network Service Discovery, the technique port scans implement.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 ### Rules 248, 1000011 and 1000021 — ICMP timestamp and address mask host discovery
 
@@ -322,6 +394,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://arxiv.org/abs/2310.10661 — TII-SSRC-23 dataset paper; its information-gathering category includes the nmap ping and discovery probes these rules target.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
+
 ### Rules 249 and 1000020 — UDP port scan
 
 **Attack.** The scanner sends UDP datagrams to many ports of a target. A closed port makes the target answer ICMP port unreachable, an open port answers with data or nothing, so the scanner maps UDP services from the replies.
@@ -337,6 +413,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 **Sources.**
 - Attack: https://attack.mitre.org/techniques/T1046/ — MITRE ATT&CK T1046 Network Service Discovery, the technique port scans implement.
 - Detection: none found — searched: the run's report.md and report-full.md, landing-page/data/attack-references.json
+
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md and rule files, landing-page/data/attack-references.json
 
 
 ## 1. Environment and method

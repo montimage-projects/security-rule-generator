@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: nmap UDP port scan: the scanner sends UDP datagrams to many ports; every closed port answers with an ICMP port unreachable message.
      Signal: ICMP, target back to scanner (the reply direction), type 3 code 3 (port unreachable), 20 replies inside one fixed 5 s time bucket, one global counter for all hosts; distinctive because normal UDP traffic hits open ports and causes few unreachable replies.
-     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found -->
+     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 249: TII-SSRC-23 nmap UDP port scan. Signature = storm of ICMP type 3 code 3
      (port-unreachable) replies from the scanned host, >= 20 in a 5 s window.
      A bare UDP-rate rule would fire on benign RTP/video streams.

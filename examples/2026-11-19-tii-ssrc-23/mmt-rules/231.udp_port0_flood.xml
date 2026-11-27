@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: hping3 floods one host with UDP datagrams aimed at destination port 0 to exhaust its link and make it answer with ICMP port unreachable.
      Signal: UDP, attacker to victim, destination port 0, at least 20 datagrams in one second; distinctive because port 0 is reserved and no real service or client uses it.
-     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines) -->
+     Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+     References: ATT&CK T1498.001; CVE none found -->
 <!-- Property 231: TII-SSRC-23 hping3 UDP flood to dst port 0 (DoS/UDP).
      Evidence pcap: pcap/malicious/dos/udp_dos.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="231" type_property="ATTACK"

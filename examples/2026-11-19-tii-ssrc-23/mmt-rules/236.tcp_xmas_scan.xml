@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: nmap XMAS scan: the scanner sends TCP packets with FIN, PSH and URG set to each port; closed ports answer RST and open or filtered ports stay silent.
      Signal: TCP, any direction, tcp.flags exactly 41 (FIN+PSH+URG), one packet is enough, no count or window; distinctive because no normal TCP stack sends FIN+PSH+URG without ACK.
-     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found -->
+     Sources: https://attack.mitre.org/techniques/T1046/; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 236: TII-SSRC-23 nmap XMAS scan (FIN+PSH+URG = flags 41).
      Evidence pcap: pcap/malicious/information-gathering/information_gathering.pcap -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="236" type_property="ATTACK"

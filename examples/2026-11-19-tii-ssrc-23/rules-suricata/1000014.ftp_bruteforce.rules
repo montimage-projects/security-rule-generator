@@ -1,6 +1,7 @@
 # Attack: Patator FTP password guessing: the attacker opens connection after connection to the FTP control port and tries USER/PASS pairs from a list.
 # Signal: TCP, client to server, SYN-only (flags:S) to port 21, 3 such packets to one destination within 10 s (detection_filter by_dst, any source); distinctive because a server rarely gets a burst of new control connections.
 # Sources: https://attack.mitre.org/techniques/T1110/001/; https://www.snort.org/rule_docs/1-13360 (detects FTP 530 login failures, a different signal)
+# References: ATT&CK T1110.001; CVE none found
 # TII-SSRC-23: Patator FTP bruteforce - connection storm to tcp/21
 # Evidence: pcap/malicious/bruteforce/bruteforce_ftp.pcap
 alert tcp any any -> any 21 (msg:"TII-SSRC-23 FTP bruteforce connection storm"; flow:stateless; flags:S; detection_filter:track by_dst, count 3, seconds 10; classtype:attempted-dos; sid:1000014; rev:1;)

@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: DICOM A-ABORT injection, a spoofed 10-byte A-ABORT PDU written at one endpoint's next TCP sequence number tears down the association.
      Signal: DICOM over TCP, an A-ABORT (PDU type 7) starting a segment at sequence S, then within 10 s a shorter segment from the same endpoint and 4-tuple again at S; distinctive because the claimed sender never sent those bytes and keeps answering at S, while a real sender moves past S + 10.
-     Sources: https://dicom.nema.org/medical/dicom/current/output/html/part08.html; detection: none found -->
+     Sources: https://dicom.nema.org/medical/dicom/current/output/html/part08.html; detection: none found
+     References: ATT&CK none found; CVE none found -->
 <!-- Detection Rule 214: Detect an A-ABORT PDU (type 7) that its claimed sender did not send
      (abort injection) -->
 <!-- An A-ABORT is never unexpected by itself. The DICOM UL state table (PS3.8 section 9.2.3)

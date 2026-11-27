@@ -1,7 +1,8 @@
 <beginning>
 <!-- Attack: an unauthenticated client POSTs a getauth command with the hidden eds_only or quantum_only attribute to the Danfoss AK-SM/AK-SC StoreView XML API, which then accepts a date-derived "code of the day" as the password and grants full admin access.
      Signal: HTTP, client to server, one POST whose URI is exactly /xml.cgi and whose payload holds "getauth" plus "eds_only" or "quantum_only"; no window; distinctive because normal StoreView logins send getauth without these hidden service-mode attributes.
-     Sources: https://claroty.com/team82/research/freeze-the-controller-defrost-the-food-uncovering-vulnerabilities-in-danfoss-refrigeration-controllers; detection: none found -->
+     Sources: https://claroty.com/team82/research/freeze-the-controller-defrost-the-food-uncovering-vulnerabilities-in-danfoss-refrigeration-controllers; detection: none found
+     References: ATT&CK none found; CVE CVE-2025-41450 -->
 <!-- Property 230: Detect Danfoss StoreView XML auth-bypass attempts used in the 2026 European cold-chain attacks.
 Source: CERTFR-2026-ALE-012, CVE-2025-41450, https://ironhackers.es/en/danfoss-ak-sm-800a-cve-2025-41450/
 Evidence pcap: check/pcap/230.danfoss_storeview_auth_bypass.pcap (synthetic, crafted from the published PoC request) -->

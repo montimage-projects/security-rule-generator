@@ -28,6 +28,10 @@ _Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62)
 - Attack: https://nmap.org/book/man-port-scanning-techniques.html — describes the ACK scan (-sA) and Window scan (-sW): probes with only the ACK flag set, used to map firewall rules, where open and closed ports both answer RST
 - Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
 
+**References.** Added on 2026-11-27 for #51, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+
 
 ## Root cause
 

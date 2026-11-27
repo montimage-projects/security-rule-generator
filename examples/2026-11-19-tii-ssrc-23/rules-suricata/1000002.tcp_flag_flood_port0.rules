@@ -1,6 +1,7 @@
 # Attack: hping3 floods one host with TCP packets (ACK, CWR, ECN, FIN, PSH, RST, URG or SYN set) aimed at destination port 0 to exhaust its link and TCP stack.
 # Signal: TCP, attacker to victim, destination port 0, at least 20 packets in one second per destination; distinctive because port 0 is reserved and no real service or client uses it.
 # Sources: https://attack.mitre.org/techniques/T1498/001/; https://arxiv.org/abs/2310.10661 (flow-based detection baselines)
+# References: ATT&CK T1498.001; CVE none found
 # TII-SSRC-23: hping3 TCP flag floods to dst port 0 (ACK/CWR/ECN/FIN/PSH/RST/URG)
 # Evidence: pcap/malicious/dos/{ack,cwr,ecn,fin,psh,rst,urg}_tcp_dos.pcap
 alert tcp any any -> any 0 (msg:"TII-SSRC-23 TCP packet flood to destination port 0"; flow:stateless; detection_filter:track by_dst, count 20, seconds 1; classtype:attempted-dos; sid:1000002; rev:1;)
