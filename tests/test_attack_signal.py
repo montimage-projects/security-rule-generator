@@ -1,4 +1,7 @@
-"""#62: every generated rule explains how the attack works and which signal detects it, with sources."""
+"""#62: every generated rule explains how the attack works and which signal detects it, with sources.
+
+#51: the explanation and the rule file also carry the attack's ATT&CK and CVE references, or "none found".
+"""
 
 from __future__ import annotations
 
@@ -88,3 +91,81 @@ def test_every_generated_rule_has_its_attack_and_signal_explanation(report: Path
     code = checker.main(args)
 
     assert code == 0, capsys.readouterr().out
+
+
+def rule_references(path: Path) -> str:
+    checker = load_checker()
+    comments = checker.rule_comments(path, path.read_text(encoding="utf-8"))
+    line = next(l for l in comments.splitlines() if "References:" in l)
+    return line.split("References:", 1)[1]
+
+
+@pytest.mark.parametrize(
+    ("rule", "wanted"),
+    [
+        # AC5 of #51: the CVE example carries its CVE in the rules of all three engines.
+        ("examples/2026-11-20-cisco-expressway-cve-2026-76466/rules/251.expressway_erlang_rex_rce.xml", "CVE-2026-76466"),
+        ("examples/2026-11-20-cisco-expressway-cve-2026-76466/rules-snort/1000002.expressway_erlang_rex_rce.rules", "CVE-2026-76466"),
+        ("examples/2026-11-20-cisco-expressway-cve-2026-76466/rules-suricata/1000002.expressway_erlang_rex_rce.rules", "CVE-2026-76466"),
+        # ... and an ATT&CK technique in a rule of each engine.
+        ("examples/2026-11-19-tii-ssrc-23/mmt-rules/233.tcp_syn_flood.xml", "T1498.001"),
+        ("examples/2026-11-19-tii-ssrc-23/rules/1000001.tcp_syn_flood.rules", "T1498.001"),
+        ("examples/2026-11-19-tii-ssrc-23/rules-suricata/1000001.tcp_syn_flood.rules", "T1498.001"),
+    ],
+)
+def test_example_rules_of_every_engine_carry_a_found_reference(rule: str, wanted: str) -> None:
+    references = rule_references(REPO_ROOT / rule)
+
+    assert wanted in references
+
+
+def test_the_cve_example_report_links_its_cve_record() -> None:
+    report = (REPO_ROOT / "examples/2026-11-20-cisco-expressway-cve-2026-76466/report.md").read_text(encoding="utf-8")
+
+    assert "- CVE: CVE-2026-76466 https://www.cve.org/CVERecord?id=CVE-2026-76466" in report
+
+
+@pytest.mark.parametrize(
+    ("kind", "line", "ok", "detail"),
+    [
+        ("ATT&CK", "- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery", True, "T1046"),
+        ("ATT&CK", "- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Password Guessing", True, "T1110.001"),
+        ("CVE", "- CVE: cve-2021-44228 https://nvd.nist.gov/vuln/detail/CVE-2021-44228 — Log4Shell", True, "CVE-2021-44228"),
+        ("CVE", "- CVE: none found — searched: NVD and the advisory", True, "none found — searched"),
+        ("ATT&CK", "- ATT&CK: T104 https://attack.mitre.org/techniques/T1046/ — scan", False, "malformed id 'T104'"),
+        ("ATT&CK", "- ATT&CK: T1046.1 https://attack.mitre.org/techniques/T1046/ — scan", False, "malformed id 'T1046.1'"),
+        ("CVE", "- CVE: CVE-21-1 https://www.cve.org/CVERecord?id=CVE-21-1 — bad", False, "malformed id 'CVE-21-1'"),
+        ("ATT&CK", "- ATT&CK: T1046 — Network Service Discovery", False, "attack.mitre.org URL"),
+        ("CVE", "- CVE: CVE-2021-44228 https://example.com/log4shell — Log4Shell", False, "cve.org or nvd.nist.gov URL"),
+        ("CVE", "- CVE: none found", False, "needs an id with its URL"),
+        ("ATT&CK", "- ATT&CK: <technique id> <its attack.mitre.org url> — <technique name>", False, "unfilled placeholder"),
+    ],
+)
+def test_a_report_references_line_needs_well_formed_ids_with_urls_or_none_found(kind: str, line: str, ok: bool, detail: str) -> None:
+    checker = load_checker()
+
+    result = checker.check_reference_line(kind, line)
+
+    assert result[0] is ok and detail in result[1]
+
+
+@pytest.mark.parametrize(
+    ("comment", "report_ids", "failing"),
+    [
+        ("References: ATT&CK T1046; CVE none found", {"T1046"}, []),
+        ("References: ATT&CK none found; CVE CVE-2026-76466", {"CVE-2026-76466"}, []),
+        ("References: ATT&CK T1046; CVE none found", {"T1110.001"}, ["names T1046"]),
+        ("References: ATT&CK T1046.1; CVE none found", None, ["malformed id 'T1046.1'"]),
+        ("References: ATT&CK T1046", None, ["CVE: no part"]),
+        ("reference: url,attack.mitre.org/techniques/T1046/", None, ["References: missing"]),
+    ],
+)
+def test_a_rule_references_line_names_ids_or_none_found_and_matches_the_report(comment: str, report_ids: set[str] | None, failing: list[str]) -> None:
+    checker = load_checker()
+    out: list[tuple[bool, str]] = []
+
+    checker.check_rule_references("r.rules", comment, report_ids, out)
+
+    assert [line for ok, line in out if not ok and not any(f in line for f in failing)] == []
+    assert all(any(f in line for ok, line in out if not ok) for f in failing)
+    assert all(ok for ok, _ in out) == (not failing)
