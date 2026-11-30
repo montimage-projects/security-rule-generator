@@ -49,6 +49,14 @@
 #                   "none found" pass, a missing **References.** or CVE line, a malformed id (report or
 #                   rule), a rule without its References line, a rule id the report lacks and the
 #                   References templates (final-report.md, attack-signal.md) left unfilled fail
+#   fi-capec-*      fetch_intel.py --capec on an offline CAPEC STIX fixture (#71): mapped patterns
+#                   with id/name/URL, a sub-technique inherits its parent's mappings labelled
+#                   "(via parent …)", an unmapped parent names its mapped sub-techniques, a fetch
+#                   failure exits 3, a non-technique id exits 1, --bundle reads a local copy
+#   fm-*            flow_metrics.py (#71): TP/FP/FN, precision/recall/F1, unmapped alerts counted
+#                   separately (incl. unparseable lines); --rule filters; ambiguous day/month CSV
+#                   cells warn, slashed cells with hour <= 8 warn (CIC-IDS2017's 12-hour clock);
+#                   usage, missing file and absent-rule errors exit 1
 # Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
 set -u
 
@@ -405,6 +413,58 @@ run_case as-refs-mismatch 2 'comment References: names T1046' '^RESULT FAIL$' --
 run_case as-tmpl-refs-report 2 'References ATT&CK: holds an unfilled placeholder' 'References CVE: holds an unfilled placeholder' '^RESULT FAIL$' -- python3 "$AS" --explanation "$ASD/tmpl-report.md"
 run_case as-tmpl-refs-rule 2 'comment References: holds an unfilled placeholder' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/tmplref/900.demo.xml"
 run_case as-tmpl-spec-refs 2 '^FAIL .*References ATT&CK: needs an id' '^FAIL .*References CVE: needs an id' '^RESULT FAIL$' -- python3 "$AS" --explanation "$ASD/tmpl-spec-refs.md"
+
+# --- fetch_intel.py --capec (#71): offline CAPEC STIX bundle fixture ----------------------------
+cat > "$T/capec.json" <<'FIEOF'
+{"type":"bundle","objects":[
+ {"type":"attack-pattern","name":"Port Scanning","external_references":[
+   {"source_name":"capec","external_id":"CAPEC-300","url":"https://capec.mitre.org/data/definitions/300.html"},
+   {"source_name":"ATTACK","external_id":"T1046"}]},
+ {"type":"attack-pattern","name":"Password Brute Forcing","external_references":[
+   {"source_name":"capec","external_id":"CAPEC-49","url":"https://capec.mitre.org/data/definitions/49.html"},
+   {"source_name":"ATTACK","external_id":"T1110.001"}]},
+ {"type":"attack-pattern","name":"Brute Force","external_references":[
+   {"source_name":"capec","external_id":"CAPEC-112","url":"https://capec.mitre.org/data/definitions/112.html"},
+   {"source_name":"ATTACK","external_id":"T1110"}]},
+ {"type":"attack-pattern","name":"Direct Floyd","external_references":[
+   {"source_name":"capec","external_id":"CAPEC-125","url":"https://capec.mitre.org/data/definitions/125.html"},
+   {"source_name":"ATTACK","external_id":"T1498.001"}]}]}
+FIEOF
+run_case fi-capec 0 '^## CAPEC attack patterns mapped to T1046' 'CAPEC-300 Port Scanning — https://capec.mitre.org/data/definitions/300.html' "Source: file://$T/capec.json" -- env "FETCH_INTEL_CAPEC_URL=file://$T/capec.json" python3 "$S/fetch_intel.py" T1046 --capec
+run_case fi-capec-parent 0 'CAPEC-49 Password Brute Forcing — https://capec.mitre.org/data/definitions/49.html$' 'CAPEC-112 Brute Force — https://capec.mitre.org/data/definitions/112.html \(via parent T1110\)' -- env "FETCH_INTEL_CAPEC_URL=file://$T/capec.json" python3 "$S/fetch_intel.py" T1110.001 --capec
+run_case fi-capec-none 0 'no CAPEC attack pattern maps to T1498' 'sub-techniques T1498.001 have mappings' -- env "FETCH_INTEL_CAPEC_URL=file://$T/capec.json" python3 "$S/fetch_intel.py" T1498 --capec
+run_case fi-capec-bundle 0 'CAPEC-300 Port Scanning' "Source: $T/capec.json" -- python3 "$S/fetch_intel.py" T1046 --capec --bundle "$T/capec.json"
+run_case fi-capec-fail 3 'could not fetch T1046' -- env "FETCH_INTEL_CAPEC_URL=file://$T/no-such.json" python3 "$S/fetch_intel.py" T1046 --capec
+run_case fi-capec-nontech 1 '--capec applies to an ATT&CK technique id' -- python3 "$S/fetch_intel.py" CAPEC-300 --capec
+
+# --- flow_metrics.py (#71): flow-level TP/FP/FN against a labelled CSV ---------------------------
+cat > "$T/flows.csv" <<'FMEOF'
+Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label
+10.0.0.1,40000,10.0.0.2,22,6,1700000000,PortScan
+10.0.0.1,40001,10.0.0.2,23,6,1700000001,PortScan
+10.0.0.5,80,10.0.0.9,51000,6,1700000002,BENIGN
+FMEOF
+cat > "$T/flows-ambiguous.csv" <<'FMEOF'
+Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label
+10.0.0.1,40000,10.0.0.2,22,6,05/07/2017 15:56:00,PortScan
+FMEOF
+cat > "$T/flows-clock12.csv" <<'FMEOF'
+Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label
+10.0.0.1,40000,10.0.0.2,22,6,18/11/2025 3:30,PortScan
+FMEOF
+cat > "$T/alerts.csv" <<'FMEOF'
+10,0,"",1700000010,56,"detected","attack","demo",{"event_1":{"timestamp":1700000000.0,"counter":1,"attributes":[["ip.src","10.0.0.1"],["ip.dst","10.0.0.2"],["tcp.src_port",40000],["tcp.dest_port",22]]}}
+10,0,"",1700000011,77,"detected","attack","odd { brace",{"event_1":{"timestamp":1700000003.0,"counter":1,"attributes":[["ip.src","192.168.9.9"],["ip.dst","192.168.9.10"],["tcp.dest_port",1]]}}
+10,0,"",1700000012,56,"detected","attack","demo",{"event_1":{"timestamp":1700000
+FMEOF
+run_case fm-basic 0 'flows: 3 \(attack 2, benign 1\)' 'alerts: 3 — mapped to a flow: 1, unmapped: 2' 'TP: 1  FP: 0  FN: 1  TN: 1' 'precision: 1.000  recall: 0.500  F1: 0.667' 'missed attack flows' 'no matching flow' 'rule 56 ts 1700000012.0: unparseable line' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows.csv"
+run_case fm-rule 0 'alerts: 2' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows.csv" --rule 56
+run_case fm-norule 1 'no alert of rule 99' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows.csv" --rule 99
+run_case fm-usage 1 'flow_metrics.py <alerts.csv> <flows.csv>' -- python3 "$S/flow_metrics.py"
+run_case fm-nofile 1 'cannot read' -- python3 "$S/flow_metrics.py" "$T/no-such.csv" "$T/flows.csv"
+run_case fm-ambiguity 0 'warning: Timestamp cells like .05/07/2017 15:56:00. are ambiguous' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows-ambiguous.csv"
+run_case fm-clock12 0 'warning: Timestamp cells like .18/11/2025 3:30. have hour <= 8' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows-clock12.csv"
+run_case fm-tsoffset-bad 1 '--ts-offset needs a number of hours' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows.csv" --ts-offset abc
 
 if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi
 echo "RESULT FAIL ($FAILS case(s))"; exit 2

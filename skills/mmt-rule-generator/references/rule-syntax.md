@@ -33,7 +33,7 @@ The root tag is `<beginning>`. `<embedded_functions>` may sit before or after th
 | `value` | `THEN` (default for multi-event), `BEFORE`, `AND`, `OR`, `NOT`, `COMPUTE` | relation between child 1 (context) and child 2 (trigger) |
 | `delay_units` | `Y M D h m s ms mms` | unit of `delay_min`/`delay_max` (`mms` = microseconds) |
 | `delay_min`, `delay_max` | integer, optional `+` or `-` suffix (`0+` = strictly after) | time window in which the trigger must follow the context; never negative (use `BEFORE`) |
-| `counter_min`, `counter_max` | integer | same window counted in packets instead of time |
+| `counter_min`, `counter_max` | integer | parsed and bounds-checked (`Error 13db`) but **never applied**: the engine's packet counter is not updated (`src/lib/mmt_fsm.c` keeps the updates commented out, upstream and fork — measured in `examples/2026-11-30-engine-counters-multiplicity/`). Do not use them — express the window with `delay_min`/`delay_max` or count packets in an `em_` function |
 | `property_id` | unsigned int, unique across `rules/*.xml` | rule id printed in alerts (`scripts/next_rule_id.sh`) |
 | `type_property` | `ATTACK`, `EVASION`, `SECURITY`, `TEST` | changes the verdict, see below |
 | `description` | text | printed in every alert |
@@ -62,7 +62,9 @@ Choose `ATTACK` when the rule matches attack behaviour; `SECURITY` when the rule
 - **Parenthesise every binary operation**: the parser is not precedence-aware; write `((a == 1)&amp;&amp;((b == 2)&amp;&amp;(c == 3)))`, nesting to the right as the existing rules do.
 - Operators: `== != < > <= >=`, `&&`, `||`, arithmetic `+ - * /`. Constants: numbers, `'single-quoted strings'`, `true` (=1), `false` (=0).
 - `proto.att` reads the attribute from the current packet. `proto.att.N` reads it from the packet that matched **event N** of the same rule instance (e.g. `ip.src.1`). Use back-references to tie events to the same flow/host.
-- **Implicit filter:** an event is evaluated only on packets where every `proto.att` it names is present and non-null. `(tcp.flags == 2)&amp;&amp;(tcp.syn == 1)` is faster than `(tcp.flags == 2)` alone because few packets have `tcp.syn`. `#is_exist(proto.att)` removes that attribute from the filter (the event then runs on every packet).
+- **Implicit filter:** an event is evaluated only on packets where every `proto.att` it names is present with a non-zero-length value. `(tcp.flags == 2)&amp;&amp;(tcp.syn == 1)` is faster than `(tcp.flags == 2)` alone because few packets have `tcp.syn`. `#is_exist(proto.att)` removes that attribute from the filter (the event then runs on every packet).
+- **Upstream drops zero-valued TCP flags.** Montimage/mmt-security additionally discards the nine TCP flag attributes (`tcp.flags`, `tcp.fin`, `tcp.syn`, `tcp.rst`, `tcp.psh`, `tcp.ack`, `tcp.urg`, `tcp.ece`, `tcp.cwr`) when their value is 0 (`src/lib/message_t.c:158`, Montimage/mmt-security#28 open), so `tcp.flags == 0` or `tcp.ack == 0` silently never matches there; the fork removed the filter (fork PR #11). Compare whole masks — `(tcp.flags == 2)` for a SYN-only packet, `(tcp.flags == 4)` for RST — so the rule works on both engines; a NULL-scan-style condition (`tcp.flags == 0`, `tcp.ack == 0`, e.g. rule 42) works only on the fork.
+- **One alert per completed instance.** A k-event `THEN` chain alerts once for every completed chain of k packets inside the window: over a run of N consecutive matching packets that is N − k + 1 alerts (measured on the fork build — 2-event and 3-event scan chains over 5 and 10 SYN probes gave 4, 3, 9 and 8 alerts; each new packet slides the chain one step. Rules, pcaps and commands: `examples/2026-11-30-engine-counters-multiplicity/`). Never compare raw alert counts between rules with different chain lengths.
 - Alerts print the attributes each event names. A second event `(ip.src != ip.dst)` is the usual way to add the IP pair to the alert of a single-packet signature.
 
 ## Data types seen by a rule
@@ -121,7 +123,7 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 ## Performance rules
 
 - Put the most selective condition first in event 1; the context event runs on every packet that has its attributes.
-- Keep `delay_max` as small as the attack allows: every context match opens a rule instance kept alive for `delay_max`. Delay 0 = simple rule, verified without instances (~20× cheaper, `doc/rule.md` §6).
+- Keep `delay_max` as small as the attack allows: every context match opens a rule instance kept alive for `delay_max`, and a long window keeps more pending instances (state memory) and can correlate unrelated flows. Rule of thumb for machine-speed attacks (scans, floods): the slowest plausible packet spacing of the attack plus a small margin — seconds, not minutes (rule of thumb from the external review folded in via #71). Delay 0 = simple rule, verified without instances (~20× cheaper, `doc/rule.md` §6).
 - Prefer DPI attributes to payload scanning; when you must scan, bound by length and return early.
 
 ## Troubleshooting
@@ -140,3 +142,4 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 | PASS compile, 0 alerts on the attack pcap | attribute never extracted (run `probe_attrs.sh`), wrong constant/units, window too short, back-reference to the wrong event, traffic on a non-standard port so DPI never classified the protocol | probe the attributes, print values via a TEST copy of the rule, widen the window, check classification |
 | Alerts on the benign pcap | condition too loose | add the discriminating field; tie events with back-references; raise the threshold |
 | Many duplicate alerts for one attack | each packet re-triggers | expected for packet signatures; for flows consider `-g` at deployment, or a stricter context |
+| A `counter_min`/`counter_max` window is ignored: the rule alerts as if the attributes were absent | those attributes are parsed but never applied — the engine's counter updates stay commented out in `src/lib/mmt_fsm.c` | express the window in time (`delay_min`/`delay_max`), or count packets in an `em_` function |

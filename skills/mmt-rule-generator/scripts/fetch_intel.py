@@ -4,18 +4,25 @@
 Usage:
   fetch_intel.py CVE-2021-44228
   fetch_intel.py T1046            # or T1499.002, or a CAPEC id like CAPEC-469
+  fetch_intel.py T1046 --capec    # CAPEC attack patterns mapped to the technique
+  fetch_intel.py T1046 --capec --bundle stix-capec.json   # read a downloaded bundle
 
 Sources: CVE -> cveawg.mitre.org (fallback: NVD API 2.0); ATT&CK -> attack.mitre.org page;
-CAPEC -> capec.mitre.org page. Prints Markdown to stdout. Exit 0 on success, 1 on
-usage error, 3 when every source failed (network down or unknown id).
+CAPEC -> capec.mitre.org page; --capec -> the MITRE CAPEC STIX bundle (mitre/cti on
+GitHub, env override FETCH_INTEL_CAPEC_URL). The bundle is ~4.5 MB and fetched on every
+call; pass --bundle <path> to reuse a local copy instead of re-downloading it. Prints
+Markdown to stdout. Exit 0 on success, 1 on usage error, 3 when every source failed
+(network down or unknown id).
 """
 import html
 import json
+import os
 import re
 import sys
 import urllib.request
 
 UA = {"User-Agent": "mmt-rule-generator/1.0 (+https://github.com/montimage/mmt-security)"}
+CAPEC_STIX_URL = "https://raw.githubusercontent.com/mitre/cti/master/capec/2.1/stix-capec.json"
 HINT_DOMAINS = ("github.com", "exploit-db.com", "packetstormsecurity", "vulhub", "pcap",
                 "wireshark", "malware-traffic-analysis", "netresec", "rapid7", "metasploit")
 
@@ -97,11 +104,104 @@ def fail(ident, errors):
     sys.exit(3)
 
 
+def capec_variants_for(bundle_text, tid):
+    """Sorted [(CAPEC id, name, url, matched technique id)] mapped to `tid`.
+
+    A mapping to the parent technique (T1110 for a T1110.001 query) counts too:
+    it covers every sub-technique. The last tuple element keeps which id the row
+    matched, so a caller can label rows inherited from the parent."""
+    ids = {tid}
+    if "." in tid:
+        ids.add(tid.split(".")[0])
+    rows = []
+    for obj in json.loads(bundle_text).get("objects", []):
+        if obj.get("type") != "attack-pattern":
+            continue
+        refs = obj.get("external_references", [])
+        matched = ids & {r.get("external_id") for r in refs if r.get("source_name") == "ATTACK"}
+        if not matched:
+            continue
+        cap = next((r for r in refs if r.get("source_name") == "capec"), {})
+        rows.append((cap.get("external_id", ""), obj.get("name", ""), cap.get("url", ""),
+                     tid if tid in matched else sorted(matched)[0]))
+    return sorted(rows, key=lambda r: int(r[0].rsplit("-", 1)[1]) if r[0].startswith("CAPEC-") else 0)
+
+
+def mapped_subtechniques(bundle_text, tid):
+    """Sorted sub-technique ids of `tid` the bundle maps at least one CAPEC to."""
+    subs = set()
+    for obj in json.loads(bundle_text).get("objects", []):
+        if obj.get("type") != "attack-pattern":
+            continue
+        for r in obj.get("external_references", []):
+            ext = r.get("external_id", "")
+            if r.get("source_name") == "ATTACK" and ext.startswith(tid + "."):
+                subs.add(ext)
+    return sorted(subs)
+
+
+def capec(tid, bundle_path=None):
+    if bundle_path is not None:
+        url = bundle_path
+        try:
+            with open(bundle_path, encoding="utf-8", errors="replace") as f:
+                bundle_text = f.read()
+        except OSError as e:
+            fail(tid, [f"{bundle_path}: {e}"])
+    else:
+        url = os.environ.get("FETCH_INTEL_CAPEC_URL", CAPEC_STIX_URL)
+        try:
+            bundle_text = get(url)
+        except Exception as e:  # noqa: BLE001
+            fail(tid, [f"{url}: {e}"])
+    try:
+        rows = capec_variants_for(bundle_text, tid)
+        subs = mapped_subtechniques(bundle_text, tid) if not rows and "." not in tid else []
+    except Exception as e:  # noqa: BLE001
+        fail(tid, [f"{url}: {e}"])
+    out = [f"## CAPEC attack patterns mapped to {tid}", f"Source: {url}", ""]
+    if rows:
+        out += [f"- {cid} {name} — {u}" + (f" (via parent {mid})" if mid != tid else "")
+                for cid, name, u, mid in rows]
+    else:
+        out.append(f"(no CAPEC attack pattern maps to {tid} in this bundle)")
+        if subs:
+            out.append(f"(sub-techniques {', '.join(subs)} have mappings — query them directly)")
+    return "\n".join(out)
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+    capec_mode = "--capec" in sys.argv[1:]
+    bundle = None
+    argv = []
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--capec":
+            i += 1
+        elif args[i] == "--bundle" and i + 1 < len(args) and not args[i + 1].startswith("-"):
+            bundle = args[i + 1]
+            i += 2
+        elif args[i] == "--bundle":
+            print("Error: --bundle needs a path", file=sys.stderr)
+            sys.exit(1)
+        else:
+            argv.append(args[i])
+            i += 1
+    if len(argv) != 1 or argv[0].startswith("-"):
         print(__doc__, file=sys.stderr)
         sys.exit(1)
-    ident = sys.argv[1].strip().upper()
+    ident = argv[0].strip().upper()
+    if capec_mode or bundle is not None:
+        if not capec_mode:
+            print("Error: --bundle only applies to --capec.", file=sys.stderr)
+            sys.exit(1)
+        if not re.fullmatch(r"T\d{4}(\.\d{3})?", ident):
+            print(f"Error: --capec applies to an ATT&CK technique id (T1234 or T1234.001), "
+                  f"not '{argv[0]}'.", file=sys.stderr)
+            sys.exit(1)
+        print(capec(ident, bundle))
+        return
     if re.fullmatch(r"CVE-\d{4}-\d{4,}", ident):
         print(cve(ident))
     elif re.fullmatch(r"T\d{4}(\.\d{3})?", ident):
