@@ -211,6 +211,34 @@ def test_an_unambiguous_day_first_cell_does_not_warn(fm, tmp_path):
     assert "ambiguous" not in err
 
 
+def test_a_day_first_cell_with_hour_le_8_warns_and_is_never_shifted(fm, tmp_path):
+    # CIC-IDS2017 writes 12-hour times with no AM/PM marker (Matejek et al., TMLR
+    # 03/2025 app. A.3): a cell like 18/11/2025 3:30 can really be 15:30. The tool
+    # warns once but never rewrites the value. (Day 18 > 12 keeps the cell
+    # unambiguous day/month, so the only warning is the 12-hour one.)
+    flows = (
+        "Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label\n"
+        "10.0.0.1,40000,10.0.0.2,22,6,18/11/2025 3:30,PortScan\n"
+    )
+    code, _, err = run_cli(fm, tmp_path, "", flows)
+
+    assert code == 0
+    assert "hour <= 8" in err
+    assert "18/11/2025 3:30" in err
+    assert "ambiguous" not in err
+    assert fm.parse_ts("18/11/2025 3:30") == 1763436600.0
+
+
+def test_a_day_first_cell_with_hour_gt_8_does_not_warn_clock12(fm, tmp_path):
+    flows = (
+        "Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label\n"
+        "10.0.0.1,40000,10.0.0.2,22,6,18/11/2025 09:30:00,PortScan\n"
+    )
+    _, _, err = run_cli(fm, tmp_path, "", flows)
+
+    assert "hour <= 8" not in err
+
+
 def test_ts_offset_changes_the_nearest_flow_winner(fm, tmp_path):
     # same 5-tuple twice: PortScan at t0, BENIGN at t0+2h; the alert event lands
     # at t0+1h+1s — nearer the BENIGN row, unless +1 h pushes the PortScan row

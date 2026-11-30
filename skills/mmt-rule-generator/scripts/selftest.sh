@@ -55,7 +55,8 @@
 #                   failure exits 3, a non-technique id exits 1, --bundle reads a local copy
 #   fm-*            flow_metrics.py (#71): TP/FP/FN, precision/recall/F1, unmapped alerts counted
 #                   separately (incl. unparseable lines); --rule filters; ambiguous day/month CSV
-#                   cells warn; usage, missing file and absent-rule errors exit 1
+#                   cells warn, slashed cells with hour <= 8 warn (CIC-IDS2017's 12-hour clock);
+#                   usage, missing file and absent-rule errors exit 1
 # Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
 set -u
 
@@ -447,6 +448,10 @@ cat > "$T/flows-ambiguous.csv" <<'FMEOF'
 Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label
 10.0.0.1,40000,10.0.0.2,22,6,05/07/2017 15:56:00,PortScan
 FMEOF
+cat > "$T/flows-clock12.csv" <<'FMEOF'
+Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label
+10.0.0.1,40000,10.0.0.2,22,6,18/11/2025 3:30,PortScan
+FMEOF
 cat > "$T/alerts.csv" <<'FMEOF'
 10,0,"",1700000010,56,"detected","attack","demo",{"event_1":{"timestamp":1700000000.0,"counter":1,"attributes":[["ip.src","10.0.0.1"],["ip.dst","10.0.0.2"],["tcp.src_port",40000],["tcp.dest_port",22]]}}
 10,0,"",1700000011,77,"detected","attack","odd { brace",{"event_1":{"timestamp":1700000003.0,"counter":1,"attributes":[["ip.src","192.168.9.9"],["ip.dst","192.168.9.10"],["tcp.dest_port",1]]}}
@@ -458,6 +463,7 @@ run_case fm-norule 1 'no alert of rule 99' -- python3 "$S/flow_metrics.py" "$T/a
 run_case fm-usage 1 'flow_metrics.py <alerts.csv> <flows.csv>' -- python3 "$S/flow_metrics.py"
 run_case fm-nofile 1 'cannot read' -- python3 "$S/flow_metrics.py" "$T/no-such.csv" "$T/flows.csv"
 run_case fm-ambiguity 0 'warning: Timestamp cells like .05/07/2017 15:56:00. are ambiguous' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows-ambiguous.csv"
+run_case fm-clock12 0 'warning: Timestamp cells like .18/11/2025 3:30. have hour <= 8' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows-clock12.csv"
 run_case fm-tsoffset-bad 1 '--ts-offset needs a number of hours' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows.csv" --ts-offset abc
 
 if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi

@@ -146,7 +146,7 @@ Exit 1 is an environment error, not an iteration: the script stops before testin
 4. Run the last iteration with `--valgrind`.
 5. Existing work (`references/existing-work.md` parts 2–3): re-check for existing rules with the new rule's attributes, then run the new rule on the external traces and the closest existing rule on all traces. Not an iteration; fix or explain each external-trace miss or false alert.
 6. Step-5 candidates: test each with `test_rule.sh` on the same attack and benign traces; keep the best — attack recall first, then benign false alerts — and list the others with their results in the report.
-7. Optional, when the evidence is a labelled dataset (a pcap plus a CICFlowMeter-style CSV): `$S/flow_metrics.py <alerts.csv> <flows.csv>` scores the run's alerts at flow level (TP/FP/FN, precision, recall, F1, alerts that map to no flow counted separately). Naive CSV timestamps are read as UTC; for a dataset recorded in local time pass `--ts-offset <hours>` (CIC-IDS2017: `--ts-offset 3`). Report the numbers.
+7. Optional, when the evidence is a labelled dataset (a pcap plus a CICFlowMeter-style CSV): `$S/flow_metrics.py <alerts.csv> <flows.csv>` scores the run's alerts at flow level (TP/FP/FN, precision, recall, F1, alerts that map to no flow counted separately). Naive CSV timestamps are read as UTC; for a dataset recorded in local time pass `--ts-offset <hours>` (CIC-IDS2017: `--ts-offset 3`, and its 12-hour/no-AM-PM cells warn on hour ≤ 8 — pre-correct them first). Report the numbers.
 
 A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
 

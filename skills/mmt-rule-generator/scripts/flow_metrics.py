@@ -15,11 +15,15 @@ an empty label counts as benign.
 Timestamps: alert event timestamps are absolute epochs from the pcap. Naive CSV
 timestamps are read as UTC — never the host's local zone — so results do not
 depend on TZ. For a dataset recorded in local time, --ts-offset <hours> is added
-to every parsed Timestamp (e.g. CIC-IDS2017 was captured in Atlantic Daylight
-Time, UTC-3: pass `--ts-offset 3`; a dataset at UTC+2 takes `--ts-offset -2`).
+to naive (non-epoch) Timestamp cells only — epoch cells are already absolute and
+never shifted (e.g. CIC-IDS2017 was captured in Atlantic Daylight Time, UTC-3:
+pass `--ts-offset 3`; a dataset at UTC+2 takes `--ts-offset -2`).
 Slashed dates are read day-first, the CICFlowMeter convention; a cell that could
 also be month-first (day <= 12) prints one warning — use epoch or ISO
-(YYYY-MM-DD) cells to stay unambiguous.
+(YYYY-MM-DD) cells to stay unambiguous. CIC-IDS2017 times are also 12-hour with
+no AM/PM marker, so an afternoon flow carries hour 1-7 (Matejek et al., TMLR
+03/2025, app. A.3 adds 12 when hour < 8): a day-first cell with hour <= 8 prints
+one warning. The value is never rewritten — pre-correct the CSV when needed.
 
 An alert covers the union of the labelled flows each of its events matches, in
 both directions: every attribute the event names (`ip.src`/`ip.dst`, the
@@ -47,6 +51,7 @@ PROTO = {"tcp": 6, "udp": 17, "icmp": 1}
 TS_FORMATS = ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M",
               "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S")
 SLASHED_DATE = re.compile(r"^\s*(\d{1,2})/(\d{1,2})/\d{4}\b")
+SLASHED_HOUR = re.compile(r"^\s*\d{1,2}/\d{1,2}/\d{4}\s+(\d{1,2})\s*:")
 
 
 def die(msg):
@@ -83,6 +88,18 @@ def day_month_ambiguous(text):
     return bool(m) and int(m.group(1)) <= 12
 
 
+def clock12_ambiguous(text):
+    """True when a d/m/Y cell's hour is <= 8 — possibly a PM hour written on a
+    12-hour clock.
+
+    CIC-IDS2017's CSV times are 12-hour with no AM/PM marker: afternoon flows
+    carry hours 1-7 (Matejek et al., TMLR 03/2025, app. A.3 adds 12 when
+    hour < 8). The cell may equally be an honest morning hour — the caller warns
+    once, the value is never rewritten."""
+    m = SLASHED_HOUR.match(str(text))
+    return bool(m) and int(m.group(1)) <= 8
+
+
 def as_int(text):
     try:
         return int(float(str(text).strip()))
@@ -113,12 +130,14 @@ def read_flows(path, offset_h=0.0):
         f = open(path, newline="", encoding="utf-8-sig", errors="replace")
     except OSError as e:
         die(f"cannot read {path}: {e}")
-    ambiguous = None
+    ambiguous, clock12 = None, None
     with f:
         for rec in csv.DictReader(f):
             try:
                 if ambiguous is None and day_month_ambiguous(rec.get("Timestamp") or ""):
                     ambiguous = (rec.get("Timestamp") or "").strip()
+                if clock12 is None and clock12_ambiguous(rec.get("Timestamp") or ""):
+                    clock12 = (rec.get("Timestamp") or "").strip()
                 rows.append({
                     "src_ip": (rec.get("Src IP") or rec.get("Source IP") or "").strip(),
                     "dst_ip": (rec.get("Dst IP") or rec.get("Destination IP") or "").strip(),
@@ -135,6 +154,11 @@ def read_flows(path, offset_h=0.0):
     if ambiguous is not None:
         print(f"warning: Timestamp cells like '{ambiguous}' are ambiguous — read day-first "
               f"(the CICFlowMeter convention); epoch or ISO (YYYY-MM-DD) cells are unambiguous.",
+              file=sys.stderr)
+    if clock12 is not None:
+        print(f"warning: Timestamp cells like '{clock12}' have hour <= 8 — a 12-hour clock "
+              f"with no AM/PM marker (CIC-IDS2017 writes afternoon hours as 1-7) reads them "
+              f"12 h early; verify the dataset, the value is never rewritten.",
               file=sys.stderr)
     return rows
 
