@@ -1,0 +1,114 @@
+<beginning>
+<!-- Property 230: Detect Log4Shell JNDI injection in HTTP requests. Source: CVE-2021-44228. Evidence pcap: check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap -->
+<!-- Attack: Detect Log4Shell JNDI injection in HTTP requests via URI or User-Agent header.
+     Signal: HTTP client-to-server request containing ${jndi:ldap:// or ${jndi:rmi:// in http.uri or http.user_agent; distinctive because legitimate traffic never contains JNDI lookup syntax.
+     Sources: https://www.cve.org/CVERecord?id=CVE-2021-44228; https://attack.mitre.org/techniques/T1190/
+     References: ATT&CK T1190; CVE CVE-2021-44228 -->
+<property value="THEN" delay_units="ms" delay_min="0" delay_max="0" property_id="230" type_property="ATTACK"
+    description="Detect Log4Shell JNDI injection attack in HTTP request URI or User-Agent header">
+    <event value="COMPUTE" event_id="1"
+           description="HTTP request containing JNDI injection pattern"
+           boolean_expression="((#em_check_log4shell(http.uri) == 1) || (#em_check_log4shell(http.user_agent) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+           description="Print IP source and destination addresses"
+           boolean_expression="((ip.src != ip.dst))"/>
+</property>
+
+<embedded_functions><![CDATA[
+/**
+ * Decode URL percentage value
+ * return the length of dst
+ */
+static inline size_t decode_url(char *dst, const char *src) {
+    char a, b;
+    size_t len = 0;
+    int not_null = (dst != NULL);
+    
+    #define ASSIGN_DST(val) do{ len++; if( not_null ) *dst++ = val;  } while(0)
+    
+    while (*src) {
+        if ((*src == '%') &&
+                ((a = src[1]) && (b = src[2])) &&
+                (isxdigit(a) && isxdigit(b))) {
+            if (a >= 'a')
+                a -= 'a'-'A';
+            if (a >= 'A')
+                a -= ('A' - 10);
+            else
+                a -= '0';
+            if (b >= 'a')
+                b -= 'a'-'A';
+            if (b >= 'A')
+                b -= ('A' - 10);
+            else
+                b -= '0';
+            ASSIGN_DST( 16*a+b );
+            src+=3;
+        } else if (*src == '+') {
+            ASSIGN_DST( ' ' );
+            src++;
+        } else {
+            ASSIGN_DST( *src++ );
+        }
+    }
+    ASSIGN_DST( '\0' );
+    return len;
+}
+
+//change string to lower cases
+static inline void em_to_lower( char *p ){
+    for ( ; *p; ++p)
+        *p = tolower(*p);
+}
+
+static inline void em_remove_spaces( char* s ){
+    char *d = s;
+    do{
+        while (*d == ' ' || *d == '\t')
+            ++d;
+    }while( *s++ = *d++ );
+}
+
+static int em_check_log4shell( const char *uri ){
+    const char *signatures[] = {
+        "${${::-j}${::-n}${::-d}${::-i}:${::-l}${::-d}${::-a}${::-p}://",
+        "${${::-j}${::-n}${::-d}${::-i}:${::-r}${::-m}${::-i}://",
+        "${${lower:jndi}:${lower:ldap}://",
+        "${${::-j}ndi:rmi://",
+        "${${lower:${lower:jndi}}:${lower:ldap}://",
+        "${${lower:jndi}:${lower:rmi}://",
+        "${${lower:j}${lower:n}${lower:d}i:${lower:ldap}://",
+        "${${lower:${lower:jndi}}:${lower:rmi}://",
+        "${${lower:j}${upper:n}${lower:d}${upper:i}:${lower:l}d${lower:a}p://",
+        "${${lower:j}${upper:n}${lower:d}${upper:i}:${lower:r}m${lower:i}://",
+        "${j${env:DOESNOTEXIST:-}ndi:ldap://",
+        "${j${env:DOESNOTEXIST:-}ndi:rmi://",
+        "${${:::::::::::::::-j}ndi:ldap://",
+        "${${:::::::::::::::-j}ndi:rmi://",
+        "${${::::::::::::::-j}ndi:ldap://",
+        "${${::::::::::::::-j}ndi:rmi://"
+    };
+    
+    const int length = sizeof( signatures ) / sizeof( signatures[0] );
+    char *decoded_uri = malloc( (strlen( uri ) + 1) * sizeof( char) );
+    int i;
+    int ret = 0;
+    
+    if( decoded_uri == NULL )
+        return 0;
+    
+    if( decode_url( decoded_uri, uri ) != 0 ){
+        em_to_lower( decoded_uri );
+        em_remove_spaces( decoded_uri );
+        
+        for( i = 0; i < length; i++ )
+            if( strstr( decoded_uri, signatures[i] )){
+                ret = 1;
+                break;
+            }
+    }
+    free( decoded_uri );
+    return ret;
+}
+]]></embedded_functions>
+</beginning>

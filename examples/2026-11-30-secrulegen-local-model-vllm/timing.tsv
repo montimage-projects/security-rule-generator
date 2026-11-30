@@ -1,0 +1,137 @@
+index	first_checkpoint_utc	type	tokens_in	tokens_out	finish_or_status	tools
+0	2026-11-30T08:49:34.981479+00:00	human				
+1	2026-11-30T08:49:36.849819+00:00	model	4847	97	tool_calls	read_file
+2	2026-11-30T08:49:36.852754+00:00	tool			success	read_file
+3	2026-11-30T08:49:41.568154+00:00	model	10374	291	tool_calls	execute,execute
+4	2026-11-30T08:49:41.581656+00:00	tool			success	execute
+5	2026-11-30T08:49:41.581656+00:00	tool			success	execute
+6	2026-11-30T08:49:44.569576+00:00	model	10621	193	tool_calls	execute,execute
+7	2026-11-30T08:49:44.574667+00:00	tool			success	execute
+8	2026-11-30T08:49:44.574667+00:00	tool			success	execute
+9	2026-11-30T08:49:47.423749+00:00	model	10773	176	tool_calls	ask_user
+10	2026-11-30T08:49:47.425527+00:00	tool			success	ask_user
+11	2026-11-30T08:49:49.674552+00:00	model	10870	147	tool_calls	execute
+12	2026-11-30T08:49:49.677816+00:00	tool			success	execute
+13	2026-11-30T08:49:51.373667+00:00	model	10970	98	tool_calls	execute
+14	2026-11-30T08:49:52.633659+00:00	tool			success	execute
+15	2026-11-30T08:49:53.850740+00:00	model	11101	64	tool_calls	execute
+16	2026-11-30T08:49:53.858068+00:00	tool			success	execute
+17	2026-11-30T08:49:55.327893+00:00	model	11176	82	tool_calls	execute
+18	2026-11-30T08:49:55.332288+00:00	tool			success	execute
+19	2026-11-30T08:49:57.763994+00:00	model	11345	168	tool_calls	execute
+20	2026-11-30T08:49:57.769237+00:00	tool			success	execute
+21	2026-11-30T08:49:59.777373+00:00	model	11496	124	tool_calls	execute
+22	2026-11-30T08:50:09.323312+00:00	tool			success	execute
+23	2026-11-30T08:50:10.839900+00:00	model	11976	74	tool_calls	execute
+24	2026-11-30T08:50:10.846906+00:00	tool			success	execute
+25	2026-11-30T08:50:17.078760+00:00	model	12067	457	tool_calls	write_file
+26	2026-11-30T08:50:17.081547+00:00	tool			success	write_file
+27	2026-11-30T08:50:19.960738+00:00	model	12545	173	tool_calls	execute
+28	2026-11-30T08:50:19.977336+00:00	tool			success	execute
+29	2026-11-30T08:50:22.401642+00:00	model	12618	145	tool_calls	execute,execute
+30	2026-11-30T08:50:22.406868+00:00	tool			success	execute
+31	2026-11-30T08:50:22.406868+00:00	tool			success	execute
+32	2026-11-30T08:50:25.746059+00:00	model	12781	206	tool_calls	edit_file
+33	2026-11-30T08:50:25.748787+00:00	tool			success	edit_file
+34	2026-11-30T08:50:28.040063+00:00	model	12989	145	tool_calls	execute
+35	2026-11-30T08:50:28.053574+00:00	tool			success	execute
+36	2026-11-30T08:50:30.023671+00:00	model	13112	105	tool_calls	execute
+37	2026-11-30T08:50:30.027715+00:00	tool			success	execute
+38	2026-11-30T08:50:31.901561+00:00	model	13509	104	tool_calls	execute
+39	2026-11-30T08:50:31.907265+00:00	tool			success	execute
+40	2026-11-30T08:50:34.509590+00:00	model	13616	165	tool_calls	edit_file
+41	2026-11-30T08:50:34.512152+00:00	tool			success	edit_file
+42	2026-11-30T08:50:36.572994+00:00	model	13782	132	tool_calls	execute
+43	2026-11-30T08:50:37.177985+00:00	tool			success	execute
+44	2026-11-30T08:50:39.637908+00:00	model	15104	123	tool_calls	execute
+45	2026-11-30T08:50:39.963400+00:00	tool			success	execute
+46	2026-11-30T08:50:44.259986+00:00	model	16043	297	tool_calls	read_file,read_file
+47	2026-11-30T08:50:44.270970+00:00	tool			success	read_file
+48	2026-11-30T08:50:44.270970+00:00	tool			success	read_file
+49	2026-11-30T08:50:50.841028+00:00	model	19172	445	tool_calls	execute,execute,execute
+50	2026-11-30T08:50:50.851957+00:00	tool			success	execute
+51	2026-11-30T08:50:50.851957+00:00	tool			success	execute
+52	2026-11-30T08:50:50.851957+00:00	tool			success	execute
+53	2026-11-30T08:50:52.687406+00:00	model	19526	104	tool_calls	read_file
+54	2026-11-30T08:50:52.689630+00:00	tool			success	read_file
+55	2026-11-30T08:50:57.153921+00:00	model	20732	292	tool_calls	read_file
+56	2026-11-30T08:50:57.156194+00:00	tool			success	read_file
+57	2026-11-30T08:51:15.268052+00:00	model	20932	1387	tool_calls	write_file
+58	2026-11-30T08:51:15.270861+00:00	tool			success	write_file
+59	2026-11-30T08:51:17.689289+00:00	model	22023	109	tool_calls	read_file
+60	2026-11-30T08:51:17.692058+00:00	tool			success	read_file
+61	2026-11-30T08:51:31.179676+00:00	model	24330	950	tool_calls	write_file
+62	2026-11-30T08:51:31.181658+00:00	tool			success	write_file
+63	2026-11-30T08:51:33.167349+00:00	model	25292	96	tool_calls	execute
+64	2026-11-30T08:51:33.206215+00:00	tool			success	execute
+65	2026-11-30T08:51:35.894222+00:00	model	25546	136	tool_calls	read_file
+66	2026-11-30T08:51:35.897188+00:00	tool			success	read_file
+67	2026-11-30T08:51:38.058706+00:00	model	27035	96	tool_calls	execute
+68	2026-11-30T08:51:38.093975+00:00	tool			success	execute
+69	2026-11-30T08:51:40.629123+00:00	model	27206	132	tool_calls	execute
+70	2026-11-30T08:51:40.732805+00:00	tool			success	execute
+71	2026-11-30T08:51:44.440787+00:00	model	27476	218	tool_calls	read_file
+72	2026-11-30T08:51:44.451598+00:00	tool			success	read_file
+73	2026-11-30T08:51:50.141064+00:00	model	29924	338	tool_calls	execute
+74	2026-11-30T08:51:50.146578+00:00	tool			success	execute
+75	2026-11-30T08:52:04.908977+00:00	model	30210	1238	tool_calls	write_file
+76	2026-11-30T08:52:04.911846+00:00	tool			success	write_file
+77	2026-11-30T08:52:08.204835+00:00	model	31486	196	tool_calls	execute
+78	2026-11-30T08:52:08.299808+00:00	tool			success	execute
+79	2026-11-30T08:52:10.403366+00:00	model	31792	88	tool_calls	execute
+80	2026-11-30T08:52:10.407671+00:00	tool			success	execute
+81	2026-11-30T08:52:16.890503+00:00	model	31888	417	tool_calls	execute
+82	2026-11-30T08:52:17.089282+00:00	tool			success	execute
+83	2026-11-30T08:52:34.506068+00:00	model	32189	1416	tool_calls	write_file
+84	2026-11-30T08:52:34.508586+00:00	tool			success	write_file
+85	2026-11-30T09:22:39.038128+00:00	model	33496	239	tool_calls	execute
+86	2026-11-30T09:22:39.167727+00:00	tool			success	execute
+87	2026-11-30T09:22:42.838104+00:00	model	34109	205	tool_calls	execute
+88	2026-11-30T09:22:44.005796+00:00	tool			success	execute
+89	2026-11-30T09:22:47.058702+00:00	model	34755	184	tool_calls	execute
+90	2026-11-30T09:22:47.065517+00:00	tool			success	execute
+91	2026-11-30T09:22:49.841878+00:00	model	34903	161	tool_calls	execute
+92	2026-11-30T09:22:49.978935+00:00	tool			success	execute
+93	2026-11-30T09:22:52.278427+00:00	model	35499	109	tool_calls	execute
+94	2026-11-30T09:22:52.283698+00:00	tool			success	execute
+95	2026-11-30T09:22:53.966667+00:00	model	35660	56	tool_calls	execute
+96	2026-11-30T09:22:53.973028+00:00	tool			success	execute
+97	2026-11-30T09:22:56.682673+00:00	model	36079	127	tool_calls	execute
+98	2026-11-30T09:22:57.019266+00:00	tool			success	execute
+99	2026-11-30T09:22:59.759588+00:00	model	36255	122	tool_calls	execute
+100	2026-11-30T09:23:03.904640+00:00	tool			success	execute
+101	2026-11-30T09:23:26.297914+00:00	model	36725	1733	tool_calls	write_file
+102	2026-11-30T09:23:26.300973+00:00	tool			success	write_file
+103	2026-11-30T09:23:28.946144+00:00	model	38423	114	tool_calls	execute
+104	2026-11-30T09:23:28.984256+00:00	tool			success	execute
+105	2026-11-30T09:23:36.280349+00:00	model	38805	541	tool_calls	edit_file
+106	2026-11-30T09:23:36.283478+00:00	tool			success	edit_file
+107	2026-11-30T09:23:40.687198+00:00	model	39153	303	tool_calls	edit_file
+108	2026-11-30T09:23:40.689587+00:00	tool			success	edit_file
+109	2026-11-30T09:23:42.803386+00:00	model	39479	86	tool_calls	read_file
+110	2026-11-30T09:23:42.806003+00:00	tool			success	read_file
+111	2026-11-30T09:23:46.377725+00:00	model	39796	204	tool_calls	grep,read_file,execute
+112	2026-11-30T09:23:46.393385+00:00	tool			success	grep
+113	2026-11-30T09:23:46.393385+00:00	tool			success	read_file
+114	2026-11-30T09:23:46.393385+00:00	tool			success	execute
+115	2026-11-30T09:23:54.487629+00:00	model	42041	530	tool_calls	edit_file
+116	2026-11-30T09:23:54.490584+00:00	tool			success	edit_file
+117	2026-11-30T09:23:57.543797+00:00	model	42428	156	tool_calls	execute
+118	2026-11-30T09:23:57.569306+00:00	tool			success	execute
+119	2026-11-30T09:23:59.984278+00:00	model	42866	80	tool_calls	execute
+120	2026-11-30T09:23:59.991377+00:00	tool			success	execute
+121	2026-11-30T09:24:04.897670+00:00	model	42972	300	tool_calls	execute
+122	2026-11-30T09:24:04.901573+00:00	tool			success	execute
+123	2026-11-30T09:24:13.724351+00:00	model	43133	669	tool_calls	execute
+124	2026-11-30T09:24:13.734472+00:00	tool			success	execute
+125	2026-11-30T09:24:16.576665+00:00	model	43629	155	tool_calls	execute
+126	2026-11-30T09:24:16.581853+00:00	tool			success	execute
+127	2026-11-30T09:24:21.657550+00:00	model	43773	340	tool_calls	execute
+128	2026-11-30T09:24:21.665854+00:00	tool			success	execute
+129	2026-11-30T09:24:24.026735+00:00	model	44098	88	tool_calls	execute
+130	2026-11-30T09:24:24.030066+00:00	tool			success	execute
+131	2026-11-30T09:24:46.728368+00:00	model	44177	1769	tool_calls	write_file
+132	2026-11-30T09:24:46.731790+00:00	tool			success	write_file
+133	2026-11-30T09:24:50.818312+00:00	model	45959	198	tool_calls	execute
+134	2026-11-30T09:24:50.858321+00:00	tool			success	execute
+135	2026-11-30T09:25:09.165029+00:00	model	46500	1343	stop	

@@ -1,0 +1,27 @@
+{
+  "status": "COMPLETE",
+  "skill": "mmt-rule-generator",
+  "input": "CVE-2021-44228",
+  "mode": "unattended",
+  "model": "openai:montimage-dgx-spark",
+  "work_dir": "/out/work",
+  "thread_id": "e271110e60ff499dac1a8f18886f98cb",
+  "report_path": "/out/work/mmt-rule-generator/20261130-084941/report.md",
+  "rule_id": "230",
+  "title": "Log4Shell JNDI Injection",
+  "rules": [
+    "/home/agent/mmt-security/rules/230.log4shell_jndi_injection.xml"
+  ],
+  "evidence": [
+    "/home/agent/mmt-security/check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap",
+    "/home/agent/mmt-security/check/pcap/http_1flow_p30.pcap",
+    "/home/agent/mmt-security/check",
+    "/home/agent/mmt-security/check/expect/77.log4shel_ldap_uri_params_ev0_1request.csv",
+    "/out/work/mmt-rule-generator/20261130-084941/regression-after.txt",
+    "/out/work/mmt-rule-generator/20261130-084941/regression-baseline.txt"
+  ],
+  "questions_path": "/out/work/questions.md",
+  "reason": null,
+  "question": null,
+  "exit_code": 0
+}
