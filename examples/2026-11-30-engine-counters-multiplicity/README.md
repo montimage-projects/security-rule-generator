@@ -15,6 +15,8 @@ Reproduces the two engine claims that `skills/mmt-rule-generator/references/rule
 - `pcaps/scan10.pcap` — 10 TCP SYN probes `10.10.0.1 → 10.10.0.2`, ports 2000-2009.
 - `pcaps/handshake5.pcap` — 5 benign TCP handshakes to port 80 (SYN/SYN-ACK/ACK each).
 
+All three pcaps are Ethernet linktype (`LINKTYPE_ETHERNET`, pcap `network=1`), built as `Ether()/IP()/TCP()` with locally administered MACs — `mmt_sec_standalone` only extracts `ip.`/`tcp.` attributes from Ethernet frames; a raw-IPv4 pcap (`LINKTYPE_IPV4`, `network=228`) is read (packets counted) but matches nothing.
+
 All rule events match SYN packets (`tcp.flags == 2`) tied by `ip.src`/`ip.dst` back-references to event 1, each new event requiring a `tcp.dest_port` different from every earlier event's.
 
 ## Rebuild and run
@@ -35,14 +37,48 @@ for r in "$EX"/rules/*.xml; do
   ( cd "$SEC" && ./compile_rule "$OLDPWD/rules/$(basename "${r%.xml}").so" "$r" "-Werror" )
 done
 
-# 3. run each pcap; alerts land in run/out/<name>/mmt-security.csv
+# 3. run each pcap; -f is a file *prefix* — alerts land in
+#    out/<name>/mmt-security-<pid>.csv, and the out/<name> dir must already exist
 for p in scan5 scan10 handshake5; do
-  "$SEC/mmt_sec_standalone" -t "$EX/pcaps/$p.pcap" -f "out/$p"
+  mkdir -p "out/$p"
+  "$SEC/mmt_sec_standalone" -t "$EX/pcaps/$p.pcap" -f "out/$p/"
 done
-wc -l out/*/mmt-security.csv
+wc -l out/*/mmt-security-*.csv
+
+# 4. split the totals by property id (column 5) to reproduce the table below
+for p in scan5 scan10 handshake5; do for prop in 901 902 903; do
+  printf '%s rule %s: ' "$p" "$prop"
+  grep -c ",$prop," out/"$p"/mmt-security-*.csv || true
+done; done
 ```
 
 (`$EX` = this directory.) The same flow in `mmt-rulegen-dev:local` works too — anything that gives `compile_rule` + `mmt_sec_standalone` built against the checkout's own `libmmt_*`.
+
+Real output of a fresh run (fork `main` `1efc149`, `rv313-mmtsec:24.04`, pcaps rebuilt by `mk_pcaps.py`):
+
+```text
+           5 messages received
+          11 alerts generated
+          10 messages received
+          26 alerts generated
+          15 messages received
+           0 alerts generated
+    0 out/handshake5/mmt-security-3835903.csv
+   26 out/scan10/mmt-security-3835901.csv
+   11 out/scan5/mmt-security-3835899.csv
+   37 total
+scan5 rule 901: 4
+scan5 rule 902: 4
+scan5 rule 903: 3
+scan10 rule 901: 9
+scan10 rule 902: 9
+scan10 rule 903: 8
+handshake5 rule 901: 0
+handshake5 rule 902: 0
+handshake5 rule 903: 0
+```
+
+Each `.csv` line count is the sum over all three loaded rules — the per-rule split is what the table below shows. (The `<pid>` in the filenames is the run's process id, so the numbers differ from run to run.)
 
 ## Measured results
 
