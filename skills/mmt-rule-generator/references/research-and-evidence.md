@@ -31,7 +31,13 @@ Search sources 1 and 2 in full and record **every** pcap that holds the attack, 
    - NETRESEC list of public pcap repositories — https://www.netresec.com/?page=PcapFiles
    - Malware-Traffic-Analysis.net — https://www.malware-traffic-analysis.net (zip password `infected`; pcaps only, never extract or run binaries)
    - `github.com/search?q=<CVE-id>+pcap&type=code` and repositories such as `nhnghia/log4shell-pcaps`, `chrissanders/packets`, `automayt/ICS-pcap`, `markofu/pcaps`
-   - Datasets with labelled attacks: CIC-IDS2017/2018, UNSW-NB15, CTU-13 (large: download one day/one scenario, then trim)
+   - Datasets with labelled attacks: CIC-IDS2017/2018, CIC-DDoS2019, TII-SSRC-23, UNSW-NB15, CTU-13 (large: download one day/one scenario, then trim)
+
+   Labelled-dataset pitfalls — check before trusting a label:
+   - CIC-IDS2017 has labelling errors: a victim response before the attacker's packet, empty payloads, start-up/teardown and time-window contamination; some scan windows are missing from both the PCAP and the CSV. A corrected release exists — search for it before using the original labels.
+   - TII-SSRC-23 scan labels need manual refinement, and its UDP-scan datagrams can carry destination port 0 — an `udp.dest_port != 0` guard keeps a port-equality condition honest.
+   - CIC-DDoS2019 keeps the attacker and victim IPs fixed while ports vary: a rule that matches one fixed IP pair measures itself, not the attack.
+   - Over-aggressive trimming can cut packets the attack needs — keep the handshake and the full scan/flood window.
 3. **Lab generation through cyberlab** (`references/lab-traffic.md`), for every variant, even one an external trace already covers: plan the mission (variant, protocol, what each trace must show); cyberlab builds the lab, e.g. a vulnerable server image from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) with the published PoC stripped to the bytes a detector needs, or a tool-based generator for protocol-level attacks (scans, floods, malformed fields).
 4. **None available** (no external trace and no lab): continue only if the user accepts that detection stays UNTESTED. The final report then says so in its first line.
 

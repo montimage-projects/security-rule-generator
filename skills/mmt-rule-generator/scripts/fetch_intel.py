@@ -4,18 +4,22 @@
 Usage:
   fetch_intel.py CVE-2021-44228
   fetch_intel.py T1046            # or T1499.002, or a CAPEC id like CAPEC-469
+  fetch_intel.py T1046 --capec    # CAPEC attack patterns mapped to the technique
 
 Sources: CVE -> cveawg.mitre.org (fallback: NVD API 2.0); ATT&CK -> attack.mitre.org page;
-CAPEC -> capec.mitre.org page. Prints Markdown to stdout. Exit 0 on success, 1 on
-usage error, 3 when every source failed (network down or unknown id).
+CAPEC -> capec.mitre.org page; --capec -> the MITRE CAPEC STIX bundle (mitre/cti on
+GitHub, env override FETCH_INTEL_CAPEC_URL). Prints Markdown to stdout. Exit 0 on
+success, 1 on usage error, 3 when every source failed (network down or unknown id).
 """
 import html
 import json
+import os
 import re
 import sys
 import urllib.request
 
 UA = {"User-Agent": "mmt-rule-generator/1.0 (+https://github.com/montimage/mmt-security)"}
+CAPEC_STIX_URL = "https://raw.githubusercontent.com/mitre/cti/master/capec/2.1/stix-capec.json"
 HINT_DOMAINS = ("github.com", "exploit-db.com", "packetstormsecurity", "vulhub", "pcap",
                 "wireshark", "malware-traffic-analysis", "netresec", "rapid7", "metasploit")
 
@@ -97,11 +101,54 @@ def fail(ident, errors):
     sys.exit(3)
 
 
+def capec_variants_for(bundle_text, tid):
+    """Sorted [(CAPEC id, name, url)] the CAPEC STIX bundle maps to technique `tid`.
+
+    A mapping to the parent technique (T1110 for a T1110.001 query) counts too:
+    it covers every sub-technique."""
+    ids = {tid}
+    if "." in tid:
+        ids.add(tid.split(".")[0])
+    rows = []
+    for obj in json.loads(bundle_text).get("objects", []):
+        if obj.get("type") != "attack-pattern":
+            continue
+        refs = obj.get("external_references", [])
+        if not ids & {r.get("external_id") for r in refs if r.get("source_name") == "ATTACK"}:
+            continue
+        cap = next((r for r in refs if r.get("source_name") == "capec"), {})
+        rows.append((cap.get("external_id", ""), obj.get("name", ""), cap.get("url", "")))
+    return sorted(rows, key=lambda r: int(r[0].rsplit("-", 1)[1]) if r[0].startswith("CAPEC-") else 0)
+
+
+def capec(tid):
+    url = os.environ.get("FETCH_INTEL_CAPEC_URL", CAPEC_STIX_URL)
+    try:
+        rows = capec_variants_for(get(url), tid)
+    except Exception as e:  # noqa: BLE001
+        fail(tid, [f"{url}: {e}"])
+    out = [f"## CAPEC attack patterns mapped to {tid}", f"Source: {url}", ""]
+    if rows:
+        out += [f"- {cid} {name} — {u}" for cid, name, u in rows]
+    else:
+        out.append(f"(no CAPEC attack pattern maps to {tid} in this bundle)")
+    return "\n".join(out)
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+    capec_mode = "--capec" in sys.argv[1:]
+    argv = [a for a in sys.argv[1:] if a != "--capec"]
+    if len(argv) != 1 or argv[0].startswith("-"):
         print(__doc__, file=sys.stderr)
         sys.exit(1)
-    ident = sys.argv[1].strip().upper()
+    ident = argv[0].strip().upper()
+    if capec_mode:
+        if not re.fullmatch(r"T\d{4}(\.\d{3})?", ident):
+            print(f"Error: --capec applies to an ATT&CK technique id (T1234 or T1234.001), "
+                  f"not '{argv[0]}'.", file=sys.stderr)
+            sys.exit(1)
+        print(capec(ident))
+        return
     if re.fullmatch(r"CVE-\d{4}-\d{4,}", ident):
         print(cve(ident))
     elif re.fullmatch(r"T\d{4}(\.\d{3})?", ident):

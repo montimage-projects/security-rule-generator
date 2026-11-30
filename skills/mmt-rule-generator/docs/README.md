@@ -60,7 +60,8 @@ graph TD
 | `scripts/test_rule.sh` | engine sanity pass on a stock pcap (stops as an environment error, never a rule bug) + isolated compile (`-Werror`) + lint + runtime + attack/benign alert checks |
 | `scripts/dpi_lookup.py` | look up protocols/attributes in `src/dpi/mmt_dpi.h` |
 | `scripts/probe_attrs.sh` | show which attributes MMT-DPI really extracts from a pcap |
-| `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
+| `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary; `--capec` lists the CAPEC attack patterns mapped to a technique id |
+| `scripts/flow_metrics.py` | score a run's alerts at flow level against a labelled flow CSV (TP/FP/FN, precision, recall, F1; unmapped alerts counted separately) |
 | `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
 | `scripts/next_rule_id.sh` | next free `property_id` (scans `rules/` and `check/`; `--series N` for the 230+ example series) |
 | `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` (warns on uncompiled rules; `--regen` refreshes a stale expect) |
