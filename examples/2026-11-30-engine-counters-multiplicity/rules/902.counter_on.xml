@@ -1,0 +1,20 @@
+<beginning>
+<!-- Attack: TCP SYN half-open port scan — SYN probes to different ports of one host to learn which services listen.
+     Signal: two SYN packets from one source to one destination on different ports inside 10 s; ordinary clients do not open connections to a run of different ports that fast.
+     Sources: https://attack.mitre.org/techniques/T1046/
+     References: ATT&CK T1046; CVE none found -->
+<!-- Property 902: identical to 901.counter_off.xml plus counter_min="100"
+     counter_max="200". The engine parses and bounds-checks the attributes
+     (Error 13db) but never applies them — the FSM's packet counter updates stay
+     commented out in src/lib/mmt_fsm.c. Measured: output byte-identical to
+     rule 901 except the property id column (4, 9 and 0 alerts). -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="10" counter_min="100" counter_max="200" property_id="902" type_property="ATTACK"
+    description="Two SYN probes from one source to different ports">
+    <event value="COMPUTE" event_id="1"
+           description="SYN probe (1)"
+           boolean_expression="(tcp.flags == 2)"/>
+    <event value="COMPUTE" event_id="2"
+           description="SYN probe to another port (2)"
+           boolean_expression="((tcp.flags == 2)&amp;&amp;((tcp.dest_port != tcp.dest_port.1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;(ip.dst == ip.dst.1))))"/>
+</property>
+</beginning>
