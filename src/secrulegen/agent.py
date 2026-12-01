@@ -7,7 +7,6 @@ import fnmatch
 import json
 import os
 import sqlite3
-import stat
 import time
 import uuid
 from collections.abc import Iterable, Iterator, Sequence
