@@ -1,2 +1,2 @@
-engine=snort	name=mac_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/mac_dos.pcap
+engine=snort	name=mac_dos	pcap=~/datasets/tii-ssrc-23/pcap/malicious/dos/mac_dos.pcap
 rc=0	analyzed=1919	seconds=1

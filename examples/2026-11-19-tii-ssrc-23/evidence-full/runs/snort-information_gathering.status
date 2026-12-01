@@ -1,2 +1,2 @@
-engine=snort	name=information_gathering	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/information-gathering/information_gathering.pcap
+engine=snort	name=information_gathering	pcap=~/datasets/tii-ssrc-23/pcap/malicious/information-gathering/information_gathering.pcap
 rc=0	analyzed=3959267	seconds=73

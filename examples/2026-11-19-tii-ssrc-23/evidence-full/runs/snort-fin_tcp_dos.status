@@ -1,2 +1,2 @@
-engine=snort	name=fin_tcp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/fin_tcp_dos.pcap
+engine=snort	name=fin_tcp_dos	pcap=~/datasets/tii-ssrc-23/pcap/malicious/dos/fin_tcp_dos.pcap
 rc=0	analyzed=3670568	seconds=133

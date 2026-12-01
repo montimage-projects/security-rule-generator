@@ -1,2 +1,2 @@
-engine=suricata	name=icmp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/icmp_dos.pcap
+engine=suricata	name=icmp_dos	pcap=~/datasets/tii-ssrc-23/pcap/malicious/dos/icmp_dos.pcap
 rc=0	analyzed=1650100	seconds=17

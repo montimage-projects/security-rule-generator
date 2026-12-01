@@ -1,2 +1,2 @@
-engine=suricata	name=mirai_ddos_http	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_http.pcap
+engine=suricata	name=mirai_ddos_http	pcap=~/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_http.pcap
 rc=0	analyzed=51062	seconds=1

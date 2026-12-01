@@ -1,2 +1,2 @@
-engine=mmt	name=audio	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/audio/audio.pcap
+engine=mmt	name=audio	pcap=~/datasets/tii-ssrc-23/pcap/benign/audio/audio.pcap
 rc=0	analyzed=?	seconds=4

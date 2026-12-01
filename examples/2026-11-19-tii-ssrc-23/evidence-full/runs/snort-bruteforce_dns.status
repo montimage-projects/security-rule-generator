@@ -1,2 +1,2 @@
-engine=snort	name=bruteforce_dns	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_dns.pcap
+engine=snort	name=bruteforce_dns	pcap=~/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_dns.pcap
 rc=0	analyzed=53996	seconds=2

@@ -1,2 +1,2 @@
-engine=suricata	name=bruteforce_ssh	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_ssh.pcap
+engine=suricata	name=bruteforce_ssh	pcap=~/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_ssh.pcap
 rc=0	analyzed=112188	seconds=1

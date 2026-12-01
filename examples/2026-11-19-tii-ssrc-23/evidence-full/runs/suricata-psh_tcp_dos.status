@@ -1,2 +1,2 @@
-engine=suricata	name=psh_tcp_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/psh_tcp_dos.pcap
+engine=suricata	name=psh_tcp_dos	pcap=~/datasets/tii-ssrc-23/pcap/malicious/dos/psh_tcp_dos.pcap
 rc=0	analyzed=4154853	seconds=99

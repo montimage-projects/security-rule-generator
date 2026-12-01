@@ -1,2 +1,2 @@
-engine=mmt	name=bruteforce_http	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_http.pcap
+engine=mmt	name=bruteforce_http	pcap=~/datasets/tii-ssrc-23/pcap/malicious/bruteforce/bruteforce_http.pcap
 rc=0	analyzed=?	seconds=8

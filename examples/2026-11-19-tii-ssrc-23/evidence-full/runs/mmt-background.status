@@ -1,2 +1,2 @@
-engine=mmt	name=background	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/background/background.pcap
+engine=mmt	name=background	pcap=~/datasets/tii-ssrc-23/pcap/benign/background/background.pcap
 rc=0	analyzed=?	seconds=1

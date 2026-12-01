@@ -1,2 +1,2 @@
-engine=mmt	name=udp	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/video/udp.pcap
+engine=mmt	name=udp	pcap=~/datasets/tii-ssrc-23/pcap/benign/video/udp.pcap
 rc=0	analyzed=?	seconds=3

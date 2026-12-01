@@ -3,7 +3,7 @@
 # Reads full/flow_matrix_full.csv (ours) and full/flow_matrix_comm.csv (community).
 import csv, collections, sys
 
-F = "/home/montimage/workspace/montimage-projects/security-rule-generator-tii/experiments/tii-ssrc-23/full"
+F = "<workspace>/security-rule-generator-tii/experiments/tii-ssrc-23/full"
 
 def load(path):
     per = collections.defaultdict(lambda: collections.defaultdict(lambda: [0,0,0]))

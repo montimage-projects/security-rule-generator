@@ -1,2 +1,2 @@
-engine=mmt	name=mirai_ddos_greip	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_greip.pcap
+engine=mmt	name=mirai_ddos_greip	pcap=~/datasets/tii-ssrc-23/pcap/malicious/mirai-botnet/mirai_ddos_greip.pcap
 rc=0	analyzed=?	seconds=0
