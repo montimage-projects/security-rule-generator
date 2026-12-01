@@ -444,6 +444,28 @@ def test_a_cut_turn_after_the_report_ends_the_run_without_a_nudge(make_agent, wo
     assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit"]
 
 
+def test_a_tool_call_cut_at_max_tokens_is_reported_once_and_the_run_continues(make_agent, work_dir: Path) -> None:
+    # The cut reply carries an invalid tool call. After the nudge, deepagents patches the dangling
+    # call by re-sending the whole history; the old cut reply must not count as a new cut.
+    def cut_call(call_id: str) -> AIMessage:
+        return AIMessage(
+            content="",
+            invalid_tool_calls=[
+                {"name": "write_file", "args": '{"file_path": "/tmp/x', "id": call_id, "error": None, "type": "invalid_tool_call"}
+            ],
+            response_metadata={"finish_reason": "length"},
+        )
+
+    agent = make_agent([cut_call("call_cut_1"), cut_call("call_cut_2"), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    limited = [e.type for e in events if e.type in {"nudge", "model_limit"}]
+    assert limited == ["model_limit", "nudge", "model_limit", "nudge"]
+    assert [e.data["count"] for e in events if e.type == "nudge"] == [1, 2]
+
+
 _REQUEST = httpx.Request("POST", "http://vllm:8000/v1/chat/completions")
 
 

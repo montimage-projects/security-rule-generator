@@ -15,9 +15,10 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph.message import REMOVE_ALL_MESSAGES
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
@@ -416,9 +417,13 @@ class RuleAgent:
                     turn["interrupts"].extend(value)
                     continue
                 messages = value.get("messages") if isinstance(value, dict) else None
-                for message in messages if isinstance(messages, list) else []:
+                messages = messages if isinstance(messages, list) else []
+                # An update that clears the history and sends it again (deepagents patching a
+                # dangling tool call) replays earlier replies: they are not a new model turn.
+                replay = any(isinstance(m, RemoveMessage) and m.id == REMOVE_ALL_MESSAGES for m in messages)
+                for message in messages:
                     if isinstance(message, BaseMessage):
-                        if isinstance(message, AIMessage):
+                        if isinstance(message, AIMessage) and not replay:
                             cut = output_limit_cut(message)
                             if not namespace:
                                 turn["text"] = message_text(message)
