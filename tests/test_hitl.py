@@ -333,7 +333,6 @@ def test_a_plain_text_question_pauses_an_interactive_run(make_agent, work_dir: P
     assert agent.resume("port 8080").status == "COMPLETE"
 
 
-
 def test_an_empty_turn_is_nudged_and_the_run_ends_with_the_report_status(make_agent, work_dir: Path) -> None:
     agent = make_agent([AIMessage(content=""), report_call(work_dir), say("done")])
 
