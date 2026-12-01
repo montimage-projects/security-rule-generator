@@ -10,11 +10,10 @@ on:
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
-# Listing permissions sets every other one to none; checkout needs contents: read.
+# Listing permissions sets every other one to none. The workflow default is read-only;
+# only the deploy job, which runs no npm code, gets the Pages write and OIDC token.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deployment at a time; never cancel a deploy in flight (it would leave Pages half-updated).
 concurrency:
@@ -26,6 +25,9 @@ jobs:
     name: build site
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read # checkout
+      pages: read # configure-pages reads the site settings
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -48,6 +50,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
