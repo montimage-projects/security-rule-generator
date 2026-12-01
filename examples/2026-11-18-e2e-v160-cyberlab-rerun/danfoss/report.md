@@ -93,7 +93,7 @@ Two choices for you:
 
 No PR or issue was opened, so nothing else needs approval.
 
-Work directory: `/Users/montimage/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/work` (brief.md, research.md, design.md, questions.md, test-iter*.log, regression-*.txt, add_check.log)
+Work directory: `~/.cache/mmt-rule-generator/e2e-v160-danfoss-20261118/work` (brief.md, research.md, design.md, questions.md, test-iter*.log, regression-*.txt, add_check.log)
 
 ## Run cleanup
 - cyberlab: `cyberlab status check/lab/230.danfoss_xml_api` → "no cyberlab lab resources"; no `nuke` was run.

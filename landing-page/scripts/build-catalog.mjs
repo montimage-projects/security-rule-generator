@@ -7,8 +7,8 @@
 //
 // Every field comes from a file in the repo: the rule itself, the run's report.md (summary, limits,
 // sources), examples/README.md's run table, or the files next to them. Nothing is typed by hand.
-// Only the rule files and their licence notices are published: traces, reports, logs and
-// provenance files stay in the repo and are sent on request.
+// Only the rule files and their licence notices are copied to the site: traces, reports, logs and
+// provenance files stay in the repo's examples/ folder, and each rule links to its run folder there.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +18,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, "..");
 const repo = path.resolve(site, "..");
 const examples = path.join(repo, "examples");
+// Each rule links to its run folder on GitHub, where the traces, report, logs and provenance are.
+const EXAMPLES_URL = "https://github.com/montimage-projects/security-rule-generator/tree/main/examples";
 const outJson = path.join(site, "src/generated/catalog.json");
 const outFiles = path.join(site, "public/rules");
 const refsFile = path.join(site, "data/attack-references.json");
@@ -104,7 +106,7 @@ function parseReport(file) {
 
 // ---- Known limits: the site lists only limits about the RULE's detection behaviour (misses,
 // false positives, protocol/port/version scope, evasion, deployment prerequisites). A limit about
-// how the example run went is experiment detail, sent on request, and is dropped when it matches
+// how the example run went is experiment detail, kept in the run folder, and is dropped when it matches
 // one of these patterns (tested on the limit's text, case-insensitive). The build log lists every drop.
 const RUN_DETAIL = [
   [/^not a skill-following run/i, "who ran the workflow"],
@@ -308,6 +310,12 @@ const ATTACK_OF = {
   "2026-11-25-review-rule309-http-flood-fp": "http-request-flood",
   "2026-11-26-secrulegen-ftp-password-guessing": "ftp-bruteforce",
 };
+// Run folders whose rules dir holds no catalog rule. Each needs a reason; the build logs every skip
+// and throws when a key names no folder in examples/, so the list cannot go stale silently.
+const NOT_IN_CATALOG = {
+  "2026-11-30-engine-counters-multiplicity": "engine experiment: rules 901-903 probe counters and alert multiplicity, they are not detection rules",
+  "2026-11-30-secrulegen-local-model-vllm": "secrulegen local-model run: its rule 230 duplicates stock rule 77 and is not proposed for merge",
+};
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");
 const attackRefs = JSON.parse(read(refsFile) || "null");
@@ -501,9 +509,14 @@ function main() {
   const reviews = [];
   fs.rmSync(outFiles, { recursive: true, force: true });
 
+  for (const k of Object.keys(NOT_IN_CATALOG)) if (!fs.existsSync(path.join(examples, k))) throw new Error(`build-catalog: NOT_IN_CATALOG names "${k}", which is not a folder in examples/.`);
   for (const run of fs.readdirSync(examples).sort()) {
     const runDir = path.join(examples, run);
     if (!fs.statSync(runDir).isDirectory()) continue;
+    if (NOT_IN_CATALOG[run]) {
+      console.log(`  skipped run ${run} (${NOT_IN_CATALOG[run]})`);
+      continue;
+    }
     const meta = table[run] || { date: run.slice(0, 10), skill: null };
     const hasRuleFiles = (d) => fs.readdirSync(d).some((f) => /\.(xml|rules)$/.test(f));
     const ruleDirs = [];
@@ -584,7 +597,7 @@ function main() {
         // original cited by mistake, so only its rule logic and the report title are read for CVE ids.
         const cveText = review ? text.replace(XML_COMMENT, "") : text;
         const cves = [...new Set([...(cveText + (report?.title || "")).matchAll(/CVE-\d{4}-\d{4,}/g)].map((m) => m[0]))];
-        // A rule that reads attributes of the ocip protocol needs the run's MMT-DPI plugin (sent on request).
+        // A rule that reads attributes of the ocip protocol needs the run's MMT-DPI plugin (its source is in the run folder).
         const plugin = parsed.protocols.includes("ocip") && fs.existsSync(path.join(dir, "plugin")) ? { name: "ocip" } : null;
 
         rules.push({
@@ -599,7 +612,7 @@ function main() {
           cves,
           plugin,
           skill: ruleSkill,
-          run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date },
+          run: { folder: run, sub: dir === runDir ? null : path.basename(dir), date: meta.date, url: `${EXAMPLES_URL}/${folderKey}` },
           status: report?.status || meta.status || "UNKNOWN",
           report: report && { summary: scrub(report.summary), limitGroups: groupLimits(detectionLimits(folderKey, report.limits, read(dirReport)), rel(abs)) },
           ...referencesFor(folderKey, report?.sources ?? []),

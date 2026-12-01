@@ -1,6 +1,6 @@
 {
   "name": "mmt-rule-generator",
-  "source": "/Users/montimage/.cache/mmt-rule-generator/e2e-v160-broadworks-20261118/skill/mmt-rule-generator",
+  "source": "~/.cache/mmt-rule-generator/e2e-v160-broadworks-20261118/skill/mmt-rule-generator",
   "dependencies": [
     "github:montimage-projects/cyberlab:skills/cyberlab"
   ]

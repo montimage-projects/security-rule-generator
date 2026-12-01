@@ -24,7 +24,7 @@ Trust Bar:
     Attack trace: The rule must raise an alert on traffic that carries the attack.
     Benign trace: The rule must stay silent on normal traffic of the same protocol.
     PARTIAL when unproven: When a skill cannot prove both, it marks the rule PARTIAL and says why.
-    Caption: The traces and test details are available on request: open a rule in the rule catalog and choose Request details.
+    Caption: The traces and test details are public: open a rule in the rule catalog and choose Run files.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 PROBLEM
@@ -75,7 +75,7 @@ HOW IT WORKS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Heading: From a CVE id to a registered, tested rule
-Step 1: [Icon: terminal] — Request the skills bundle — the repo is private, so it is shared on request — and add cyberlab for lab traffic with `npx skills` or `asm`.
+Step 1: [Icon: terminal] — Install the six skills from the public repo with `npx skills` or `asm`, and add cyberlab for lab traffic.
 Step 2: [Icon: message] — Start your agent in the target repo and type `/mmt-rule-generator CVE-2021-44228`, or paste a Snort or Suricata rule into a converter.
 Step 3: [Icon: flask] — The skill researches the attack, checks the engine can see the fields, writes the rule and replays it on attack and benign traces.
 Step 4: [Icon: pull request] — It registers the rule in the repo's test suite and writes a report. It opens a PR only when you said `PR: yes`.
@@ -95,7 +95,7 @@ Generated vs original mmt-security rules, alerts on the same pcaps: ARP spoofing
 PRICING
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Not applicable: Apache-2.0, shared on request. Section omitted from the page.
+Not applicable: Apache-2.0, open source on GitHub. Section omitted from the page.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 FAQ
@@ -103,7 +103,7 @@ FAQ
 
 Heading: Questions engineers ask first
 Q: Which agents can run the skills?
-A: Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent.
+A: Any agent that loads skill folders: install the skills under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent.
 
 Q: A deployed rule raises false alerts. Can a skill fix it?
 A: Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE.
@@ -131,7 +131,7 @@ FINAL CTA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Headline: Ship rules tested on attack and benign traces
-Risk reversal: Apache-2.0, shared on request. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
+Risk reversal: Apache-2.0, open source on GitHub. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
 Button: "Get the six skills"
 Secondary: "Browse the rule catalog"
 ```
@@ -141,7 +141,7 @@ RULE CATALOG PAGE COPY
 
 Headline: Rule catalog
 Intro: Every rule written, converted or reviewed in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
-Request button: "Request details" (opens an email to luong.nguyen@montimage.eu); next to it: Test traces, full run reports, logs and provenance are sent on request.
+Run files button: "Run files" (opens the rule's run folder in examples/ on GitHub; without a rule, the examples/ folder); next to it: Test traces, full run reports, logs and provenance are in each run's folder on GitHub.
 Attack-type tags: each rule carries curated tags from data/attack-references.json (for example XXE, C2, Brute force, Reconnaissance), shown as chips on cards and in the panel, with an "Attack type" filter group; search also matches each tag's aliases (for example "command and control", "recon", "kev").
 Empty-state request: No rule for this attack yet? "Request one" (opens an email to luong.nguyen@montimage.eu).
 Search placeholder: Search by name, id, CVE, protocol or attribute
@@ -154,8 +154,8 @@ Reviewed rules (mmt-rule-review runs):
   Status note: a review's PARTIAL is about the fix, not about a new rule — "PARTIAL: the review delivered a fixed rule, but on at least one trace it detects less than the original, still raises a false alert, or was not measured. See the known limits." The WONT_FIX status note reads "WONT_FIX: the review found no fix it could prove and left the rule unchanged."
   Use it steps: no free-id check and no add_check.sh step — the step is "Keep a copy of the rule <id> your checkout has, then download this one over it." (same property_id and file name; two rules with one id must not be loaded together). The replay step adds "Use the traffic that raised the false alerts as the benign pcap." for a false-positive review or "Use the attack traffic the original rule missed as the attack pcap." for a false-negative one, then "Run the check/ regression suite." instead of "Register it".
   Agent prompt: "This rule is a reviewed version of the rule with property_id <id> that my checkout already has, with the same file name. Copy rules/<file> to rules/<file>.orig, then download the rule file over rules/<file>. Do not renumber it, and do not keep two rules with this id." — then lint and test with test_rule.sh, then "Run scripts/regression.sh. A check that expects the old alerts of rule <id> will fail: list those checks, and report any failure that names another rule id as a regression. Do not rewrite an expect file unless I ask."
-Use it tab: "Prerequisites" (install the engine or the MMT stack from its official source, prepare the environment that compiles or loads the rule, get the skills bundle — shared on request, "ask us for it"), then "Install, test and deploy the rule". Test traces are the user's own (/path/to/attack.pcap, /path/to/benign.pcap). Test step note: No suitable trace? Request a real test trace for this rule: "Request details".
-Agent prompt intro: Paste this into your agent (Claude Code, or any agent on a machine with the skills bundle unpacked — it is shared on request). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
+Use it tab: "Prerequisites" (install the engine or the MMT stack from its official source, prepare the environment that compiles or loads the rule, install the skills from the public repo, "see Install"), then "Install, test and deploy the rule". Test traces are the user's own (/path/to/attack.pcap, /path/to/benign.pcap). Test step note: No suitable trace? Use the example run's traces: "Run files" (the run folder on GitHub).
+Agent prompt intro: Paste this into your agent (Claude Code, or any agent on a machine with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
 ```
 
 ```
@@ -229,13 +229,13 @@ Improved
 DOCS: GETTING STARTED
 Product/Service: SecRulgen (security-rule-generator)
 
-Lead: Request the six skills, add cyberlab for lab traffic, and run your first rule.
-Requirements: the skills bundle, shared on request (the skills repository is private); Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; optionally Node.js 22.20+ or asm for cyberlab.
-Install: The six skills, on request — mailto to luong.nguyen@montimage.eu ("request the skills bundle"), then unpack so each skill sits at $SKILLS/<skill-name>. cyberlab stays public: npx skills / asm commands, verbatim.
-Configure: Unpack globally under `~/.agents/skills/` or per-project under `.claude/skills/`. The converters need the generators unpacked next to them.
+Lead: Install the six skills, add cyberlab for lab traffic, and run your first rule.
+Requirements: the six skills, from the public repo; Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; Node.js 22.20+ (npx skills) or asm to install the skills and cyberlab.
+Install: The six skills from montimage-projects/security-rule-generator — the README's npx skills / asm commands for all six, verbatim. cyberlab: npx skills / asm commands, verbatim.
+Configure: Install globally (`-g` / `-s global`) or into the current project. The converters need the generators installed next to them.
 First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
-Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the bundle
+Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the repo
 Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raises false alerts or misses an attack — one sentence is enough, and a report file (`rule-feedback.schema.json`, minimal and full examples beside it) makes the review faster. Every review ends COMPLETE, PARTIAL or WONT_FIX, and four reviews are in the rule catalog.
 Troubleshooting: none documented
-Uninstall: delete the unpacked skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
+Uninstall: delete the installed skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
 ```

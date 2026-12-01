@@ -18,7 +18,7 @@ Protocol/port: HTTP (any TCP port carrying HTTP; typically 80/8080)
 DPI: test on latest MMT-DPI 1.10.3 (user-confirmed) → image mmt-rulegen-dev:1.10.3
 Repo under test: $WORK/mmt-security (clone of local checkout, origin=Montimage/mmt-security)
 Lab: available via on-disk cyberlab checkout (asm v2.7.0 lacks `deps`; used
-/Users/montimage/workspace/montimage/mmt/cyberlab/.agents/skills/cyberlab/scripts directly)
+<workspace>/cyberlab/.agents/skills/cyberlab/scripts directly)
 PR: no
 Issue: no
 macOS: all build/test inside Docker (workspace rule)

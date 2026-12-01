@@ -4,6 +4,13 @@
 
 # security-rule-generator
 
+**Network-detection rules that come with their own proof: written, converted or fixed, then replayed on lab traffic.**
+
+[![CI](https://github.com/montimage-projects/security-rule-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/montimage-projects/security-rule-generator/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/montimage-projects/security-rule-generator)](https://github.com/montimage-projects/security-rule-generator/releases)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+
 Agent skills that write **tested** network-detection rules for [mmt-security](https://github.com/montimage/mmt-security), Snort 3 and Suricata 7, convert Snort and Suricata rules into mmt-security rules, and review existing mmt-security rules against a complaint. Five share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill; `mmt-rule-review` runs its own Steps 0–8 (preflight, input, fetch original, audit, review, fix, verify, report, hand-off). Project release history: [CHANGELOG.md](CHANGELOG.md) (project releases are versioned independently of the per-skill versions in the table below).
 
 | Skill | Version | What it does |
@@ -14,6 +21,50 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 | [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.2.0 | Suricata rule → mmt-security XML rule |
 | [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.2.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
 | [`mmt-rule-review`](skills/mmt-rule-review/) | 1.2.0 | Complaint about an mmt-security rule → audited fix + measured review bundle |
+
+## Features
+
+- **Tested, not just written.** Every rule is compiled or linted, then replayed on attack and benign traces; a run reports COMPLETE only when the evidence holds.
+- **Three engines.** mmt-security XML, Snort 3.7.3.0 and Suricata 7.0.17, each run only in pinned Linux containers.
+- **Conversion with proof.** Snort and Suricata rules become mmt-security rules, with both engines replayed on the same traces.
+- **Rule review.** A false-positive or missed-attack complaint becomes a fix with a recall guard and a regression diff over the rest of the suite.
+- **Every rule explains itself.** Attack, network signal, sources and ATT&CK/CVE references, checked by `check_attack_signal.py`.
+- **Lab traffic from cyberlab**, with checked provenance on every lab trace.
+- **Headless runner.** `secrulegen`, a Python API and CLI on LangGraph that works with Anthropic, OpenAI-compatible servers (vLLM) or Ollama.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[User] --> A["Agent<br/>(Claude Code, Pi, …)"]
+  U --> S["secrulegen<br/>(Python API / CLI)"]
+  S --> A2["deepagents / LangGraph agent"]
+  A --> K["Skill<br/>SKILL.md + references/ + scripts/"]
+  A2 --> K
+  K --> E["Pinned Linux containers<br/>MMT · Snort 3.7.3.0 · Suricata 7.0.17"]
+  K --> L["cyberlab labs<br/>(attack + benign traffic)"]
+  E --> R["Run outputs<br/>rule, report.md, evidence"]
+  L --> R
+  R --> X["examples/YYYY-MM-DD-name/"]
+  X --> C["landing-page<br/>rule catalog"]
+```
+
+A skill's `SKILL.md` drives the agent; its scripts run the engines in pinned containers on cyberlab traffic, and real runs are kept as dated bundles in `examples/`. More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+<!-- TODO(maintainer): add a screenshot or GIF of a skill run (prompt → report). Candidate: the root Dafoss-attack-input-output.png, once its host paths are blurred and it is moved to assets/. -->
+
+## Quick start
+
+With Docker running:
+
+```bash
+git clone https://github.com/montimage/mmt-security ~/mmt-security                  # the target repo for the mmt skills
+npx skills add montimage-projects/security-rule-generator --skill '*' -a claude-code -g -y   # the six skills
+npx skills add montimage-projects/cyberlab --skill cyberlab -a claude-code -g -y    # lab traffic
+cd ~/mmt-security && claude                                                          # start your agent in the target repo
+```
+
+Then type `/mmt-rule-generator CVE-2021-44228`. The run ends with a rule, a `report.md` and its evidence. The [user guide](docs/USER_GUIDE.md) walks through the other skills and how to read the result.
 
 ## Install
 
@@ -85,6 +136,8 @@ print(result.status, result.rules, result.report_path)
 | vLLM, or another OpenAI-compatible server | `--model openai:<served-model-name> --base-url http://vllm:8000/v1 --context-window 32768` |
 | Ollama | `--model ollama:<tag> --num-ctx 32768`, with `OLLAMA_HOST` or `--base-url` for the server |
 
+**Configuration.** The model and path options also read environment variables: `SECRULEGEN_MODEL`, `SECRULEGEN_BASE_URL`, `SECRULEGEN_API_KEY_FILE`, `SECRULEGEN_CHECKOUT`, `SECRULEGEN_WORK`, `SECRULEGEN_SKILLS_DIR` and others; `TAVILY_API_KEY` enables web search, and `MMT_DPI_DIR` and `CYBERLAB_DIR` are passed to the skills. A command-line option wins over its variable. The full table is in [docs/api.md](docs/api.md#environment-variables).
+
 **Run modes.** `--unattended` (the default with `--json`) is the skills' unattended mode: each question goes to `$WORK/questions.md` with the recommended answer, which is used, and the run never pushes, opens a pull request or files an issue. `--interactive` asks each question on the terminal, the Step 3 design approval among them, and asks again before any push, pull request or issue. A run left waiting continues with `secrulegen resume`. The exit code gives the result: 0 COMPLETE, 1 PARTIAL, 2 BLOCKED, 3 WONT_FIX, 4 no report, 5 error, 6 waiting for an answer, 64 usage error.
 
 **Container image.** MMT builds on Linux only, so the usual way to run is the image, which holds MMT-DPI, a built mmt-security checkout, cyberlab and the six skills:
@@ -127,9 +180,24 @@ docker run --rm --add-host=host.docker.internal:host-gateway \
 | `skills/<name>/assets/` | Templates and pinned Dockerfiles |
 | `src/secrulegen/`, `tests/` | The headless runner (Python API and CLI) and its tests; reference in [`docs/api.md`](docs/api.md) |
 | `Dockerfile`, `scripts/` | The container image, `check_image.sh` (image checks) and `live_run.sh` (a run with a real model, with its evidence) |
+| `docs/` | User guide, architecture, development, deployment, the `secrulegen` reference and live-run records |
+| `landing-page/` | The project site (Vite + React) with the rule catalog built from `examples/`, live at https://montimage-projects.github.io/security-rule-generator/ |
+| `bench/`, `verification/` | Benchmark harness and z3 invariant models |
 | `examples/` | One dated folder per real run of a skill: brief, research, report, generated rule, evidence, lab traces. See [`examples/README.md`](examples/README.md). |
 
 The eval workspaces (per-iteration run transcripts, grading, benchmarks and evidence for `mmt-rule-generator`, and the skill-standard reports for the other four) are no longer in the tree. They are in the history up to commit [`043f1cb`](https://github.com/montimage-projects/security-rule-generator/tree/043f1cb), under `<skill>-workspace/`.
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Picking a skill, running it, reading the result, troubleshooting |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the skills, scripts, `secrulegen`, the image and the site fit together |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, tests, working on a skill, code style |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | The container image, running with a model, the site, releases |
+| [docs/api.md](docs/api.md) | `secrulegen` Python API and CLI reference |
+| [docs/live-runs.md](docs/live-runs.md) | Runs made with real models |
+| [CHANGELOG.md](CHANGELOG.md) | Project release history |
 
 ## How mmt-rule-generator was tested
 
@@ -163,6 +231,8 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 
 ## Not yet verified
 
+These gaps are also the roadmap: the next work is eval runs for the skills below, the real pull-request path and baseline runs.
+
 - **suricata-rule-generator:** `selftest.sh` (39 cases) and one end-to-end rule (`examples/2026-11-18-suricata-ftp-bruteforce/`, `RESULT PASS`) on a real cyberlab FTP lab, run by the agent that wrote the skill; the 8 prompts in `skills/suricata-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
 - **suricata-to-mmt-rule:** one ET Open rule (sid 2010954) was converted end to end (`examples/2026-11-18-suricata-to-mmt-et-crimscanner-ua/`, `RESULT PASS`) by the agent that wrote the skill; the 8 prompts in `skills/suricata-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs, and `pcre`, relative modifiers, thresholds and flowbits were not exercised end to end.
 - **snort-to-mmt-rule:** one Snort community rule (sid 1:42886) was converted end to end (`examples/2026-11-18-snort-to-mmt-httpbrowser-ua/`, `RESULT PASS`) by the agent that wrote the skill; the whole community ruleset parses and 60 seeded drafts compile, but the 8 prompts in `skills/snort-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs.
@@ -177,15 +247,30 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 - No baseline (without-skill) runs; ground truth was the original rules and independent captures.
 - Human review of the outputs (`review.html` feedback) has not been recorded.
 
+## Contributing
+
+Bug reports, feature or skill requests, complaints about a rule and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md), and use the [issue templates](https://github.com/montimage-projects/security-rule-generator/issues/new/choose). Report vulnerabilities by email to luong.nguyen@montimage.eu, not in a public issue; see [SECURITY.md](SECURITY.md).
+
+## Related Publications
+
+<!-- Publications, talks and citations: filled in by the publications step. -->
+
 ## Owner and contact
 
 SecRulgen is owned by [Montimage](https://www.montimage.eu). Contact: luong.nguyen@montimage.eu.
 
 ## Licence
 
-All six skills are Apache-2.0 (`skills/mmt-rule-generator/LICENSE`, `skills/snort-rule-generator/LICENSE`, `skills/suricata-rule-generator/LICENSE`, `skills/suricata-to-mmt-rule/LICENSE`, `skills/snort-to-mmt-rule/LICENSE`, `skills/mmt-rule-review/LICENSE`).
+The repository, including `secrulegen`, is licensed under the Apache License 2.0; see [LICENSE](LICENSE). Each of the six skills also carries its own Apache-2.0 copy (`skills/mmt-rule-generator/LICENSE`, `skills/snort-rule-generator/LICENSE`, `skills/suricata-rule-generator/LICENSE`, `skills/suricata-to-mmt-rule/LICENSE`, `skills/snort-to-mmt-rule/LICENSE`, `skills/mmt-rule-review/LICENSE`), so a skill installed on its own keeps its licence.
 
 Third-party rules used as test data keep their own licence:
 
 - `examples/2026-11-18-suricata-to-mmt-et-crimscanner-ua/rules/` holds an Emerging Threats Open rule (BSD) and its mmt-security conversion, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-ET-Open-BSD.txt`.
 - `examples/2026-11-18-snort-to-mmt-httpbrowser-ua/rules/` holds a Snort 3 Community Ruleset rule (GPL v2), its mmt-security conversion and the sensitivity mutants derived from it, all GPL v2, with the notice in `rules/NOTICE.md` and the licence text in `rules/LICENSE-GPL-2.0.txt`.
+
+## Acknowledgments
+
+- [mmt-security](https://github.com/montimage/mmt-security) and MMT-DPI by Montimage, [Snort 3](https://www.snort.org) and [Suricata](https://suricata.io), the engines the rules target.
+- [LangGraph](https://github.com/langchain-ai/langgraph) and [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/skills), which `secrulegen` is built on.
+- [cyberlab](https://github.com/montimage-projects/cyberlab), which provides the lab traffic.
+- The Emerging Threats Open and Snort Community rulesets, used as conversion test data.

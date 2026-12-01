@@ -16,7 +16,7 @@ result (read_file): @@ lines 1-197 of 197 @@
       - github:montimage-projects/cyberlab:skills/cyberlab
     metadata:
       version: 1.10.0
-      author: "Luong NGUYEN <luongnv89@gmail.com>"
+      author: "Luong NGUYEN <luong.nguyen@montimage.eu>"
     ---
     
     # MMT Rule Generator

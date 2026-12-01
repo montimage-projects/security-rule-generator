@@ -1,5 +1,7 @@
-// The skills repository is private: everything it holds (the six skills, their scripts,
-// run reports and traces) is shared on request instead of linked.
+// The skills repository is public: github.com/montimage-projects/security-rule-generator.
+// Each rule's run files (traces, report, logs, provenance) are in its examples/ folder there.
+export const REPO_URL = "https://github.com/montimage-projects/security-rule-generator";
+export const EXAMPLES_URL = `${REPO_URL}/tree/main/examples`;
 export const CONTACT_EMAIL = "luong.nguyen@montimage.eu";
 export const CONTACT = `mailto:${CONTACT_EMAIL}`;
 
@@ -10,25 +12,6 @@ const enc = (s: string) => encodeURIComponent(s).replace(/\(/g, "%28").replace(/
 /** mailto: link builder. RFC 6068: CRLF line breaks in the body. */
 export function mailtoHref(subject: string, body: string): string {
   return `${CONTACT}?subject=${enc(subject)}&body=${enc(body)}`;
-}
-
-/** mailto: asking Montimage for the skills bundle (the six skills, or a named subset). */
-export function skillsRequestHref(): string {
-  const body = [
-    "Hello Montimage team,",
-    "",
-    "I would like the SecRulgen skills bundle (the six agent skills and their scripts).",
-    "",
-    "Skill(s) I am interested in (or \"all six\"): ",
-    "Agent I use (e.g. Claude Code, Pi): ",
-    "Intended use: ",
-    "",
-    "Name: ",
-    "Organisation: ",
-    "",
-    "Thank you.",
-  ].join("\r\n");
-  return mailtoHref("SecRulgen: skills bundle request", body);
 }
 
 export type PageId = "index" | "catalog" | "docs" | "changelog" | "privacy";
