@@ -12,7 +12,7 @@ scripts/live_run.sh --model anthropic:<model-id> --api-key-file <key file> --doc
   --input '<ATT&CK id or CVE>' --out <evidence dir on a path Docker can share>
 ```
 
-Without `--docker-socket` the run uses the image without a Docker socket: cyberlab labs are skipped, so the status is at most PARTIAL; `secrulegen` enforces this in `checked_status` (its `docker` check fails, [api.md](api.md), *Checked status*). `summary.md` gives the status the model reported and the checked one. With `--docker-socket` the script copies the image's mmt-security checkout and cyberlab into the evidence directory, mounts that directory at the same absolute path inside the container (lab containers resolve bind mounts on the host), and makes no model call unless `secrulegen doctor` exits 0.
+Without `--docker-socket` the run uses the image without a Docker socket: cyberlab labs are skipped, so the status is at most PARTIAL; for `mmt-rule-generator`, `secrulegen` enforces this in `checked_status` (its `docker` check fails, [api.md](api.md), *Checked status*). `summary.md` gives the status the model reported and the checked one. With `--docker-socket` the script copies the image's mmt-security checkout and cyberlab into the evidence directory, mounts that directory at the same absolute path inside the container (lab containers resolve bind mounts on the host), and makes no model call unless `secrulegen doctor` exits 0.
 
 ## Anthropic model
 

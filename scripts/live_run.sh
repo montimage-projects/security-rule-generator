@@ -31,7 +31,8 @@
 # reported and the status secrulegen checked (checked_status in result.json, see docs/api.md).
 #
 # Without --docker-socket the run uses no Docker socket: labs are skipped, so the status is at
-# most PARTIAL; secrulegen enforces this in checked_status (its docker check fails). With --docker-socket the host socket is mounted, which gives the container, and
+# most PARTIAL; for mmt-rule-generator secrulegen enforces this in checked_status (its docker
+# check fails). With --docker-socket the host socket is mounted, which gives the container, and
 # so the agent, root on the Docker host. Lab containers resolve bind mounts on the host, so the
 # script copies the image's mmt-security checkout and cyberlab into DIR and mounts DIR at the
 # same absolute path inside the container (DIR must be on a path the Docker host can share).
