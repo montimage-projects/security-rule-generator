@@ -22,8 +22,9 @@ Slashed dates are read day-first, the CICFlowMeter convention; a cell that could
 also be month-first (day <= 12) prints one warning — use epoch or ISO
 (YYYY-MM-DD) cells to stay unambiguous. CIC-IDS2017 times are also 12-hour with
 no AM/PM marker, so an afternoon flow carries hour 1-7 (Matejek et al., TMLR
-03/2025, app. A.3 adds 12 when hour < 8): a day-first cell with hour <= 8 prints
-one warning. The value is never rewritten — pre-correct the CSV when needed.
+03/2025, app. A.3 adds 12 when hour < 8): a day-first cell that parses with
+hour <= 8 prints one warning naming it. The value is never rewritten —
+pre-correct the CSV when needed.
 
 An alert covers the union of the labelled flows each of its events matches, in
 both directions: every attribute the event names (`ip.src`/`ip.dst`, the
@@ -136,7 +137,10 @@ def read_flows(path, offset_h=0.0):
             try:
                 if ambiguous is None and day_month_ambiguous(rec.get("Timestamp") or ""):
                     ambiguous = (rec.get("Timestamp") or "").strip()
-                if clock12 is None and clock12_ambiguous(rec.get("Timestamp") or ""):
+                ts = parse_ts(rec.get("Timestamp") or "", offset_h)
+                # Name only a cell that parsed: an unparseable one is never read,
+                # so it cannot be read 12 h early.
+                if clock12 is None and ts is not None and clock12_ambiguous(rec.get("Timestamp") or ""):
                     clock12 = (rec.get("Timestamp") or "").strip()
                 rows.append({
                     "src_ip": (rec.get("Src IP") or rec.get("Source IP") or "").strip(),
@@ -144,7 +148,7 @@ def read_flows(path, offset_h=0.0):
                     "src_port": as_int(rec.get("Src Port") or rec.get("Source Port") or 0),
                     "dst_port": as_int(rec.get("Dst Port") or rec.get("Destination Port") or 0),
                     "proto": as_proto(rec.get("Protocol") or 0),
-                    "ts": parse_ts(rec.get("Timestamp") or "", offset_h),
+                    "ts": ts,
                     "label": (rec.get("Label") or "").strip(),
                 })
             except AttributeError:

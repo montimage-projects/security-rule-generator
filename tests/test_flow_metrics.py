@@ -239,6 +239,36 @@ def test_a_day_first_cell_with_hour_gt_8_does_not_warn_clock12(fm, tmp_path):
     assert "hour <= 8" not in err
 
 
+def test_clock12_warning_names_a_parsed_cell_never_an_unparseable_one(fm, tmp_path):
+    # #73: 07/13/2017 3:30 has hour <= 8 but fails the day-first parse (month 13),
+    # so it is never read and cannot be "read 12 h early". The warning must name
+    # the first early-hour cell that did parse.
+    flows = (
+        "Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label\n"
+        "10.0.0.1,40000,10.0.0.2,22,6,07/13/2017 3:30,PortScan\n"
+        "10.0.0.1,40001,10.0.0.2,23,6,18/11/2025 4:15,PortScan\n"
+    )
+    code, _, err = run_cli(fm, tmp_path, "", flows)
+
+    assert code == 0
+    assert fm.parse_ts("07/13/2017 3:30") is None
+    clock12_lines = [line for line in err.splitlines() if "hour <= 8" in line]
+    assert len(clock12_lines) == 1
+    assert "18/11/2025 4:15" in clock12_lines[0]
+    assert "07/13/2017 3:30" not in clock12_lines[0]
+
+
+def test_clock12_warning_is_silent_when_no_early_hour_cell_parses(fm, tmp_path):
+    flows = (
+        "Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label\n"
+        "10.0.0.1,40000,10.0.0.2,22,6,07/13/2017 3:30,PortScan\n"
+    )
+    code, _, err = run_cli(fm, tmp_path, "", flows)
+
+    assert code == 0
+    assert "hour <= 8" not in err
+
+
 def test_ts_offset_changes_the_nearest_flow_winner(fm, tmp_path):
     # same 5-tuple twice: PortScan at t0, BENIGN at t0+2h; the alert event lands
     # at t0+1h+1s — nearer the BENIGN row, unless +1 h pushes the PortScan row
