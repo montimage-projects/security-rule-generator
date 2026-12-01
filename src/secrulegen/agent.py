@@ -408,13 +408,16 @@ class RuleAgent:
         """The runner's own checks of a reported COMPLETE (`verify.py`); none for other statuses and skills."""
         if status != "COMPLETE" or skill not in verify.CHECKED_SKILLS:
             return []
-        return verify.check_complete(
-            report,
-            rules,
-            skill_dir=self._skill(skill).path,
-            compile_rule=verify.compile_with_checkout(self.checkout),
-            docker=verify.docker_reachable(),
-        )
+        try:
+            return verify.check_complete(
+                report,
+                rules,
+                skill_dir=self._skill(skill).path,
+                compile_rule=verify.compile_with_checkout(self.checkout),
+                docker=verify.docker_reachable(),
+            )
+        except Exception as exc:  # the checks inform the result; they never turn it into ERROR
+            return [verify.ReportCheck("checks", False, f"the checks could not run: {type(exc).__name__}: {exc}")]
 
     def _waiting(
         self, state: dict[str, Any], question: Question, pending: str, redactor: Redactor, interrupt_id: str | None = None

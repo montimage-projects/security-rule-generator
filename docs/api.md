@@ -187,11 +187,11 @@ The status comes from the status line of `report.md`, its first `#` heading, whi
 | Check | Passes when |
 |---|---|
 | `compile` | every rule in `rules` compiles with `-Werror` through the checkout's `compile_rule` (a `.so` is built and the log has no warning or error); fails when the report lists no rule |
-| `attack_signal` | `check_attack_signal.py --report` gives RESULT PASS on the report and the rules. Skipped (`passed: None`) on a report with no labelled attack-and-signal explanation (no `**Attack.**` part), as the reports written before the skill required it |
+| `attack_signal` | `check_attack_signal.py --report` gives RESULT PASS on the report and the rules. Skipped (`passed: None`) on a report with none of the explanation's bold parts (`**Attack.**` … `**References.**`), as the reports written before the skill required them. Exit 1 of the script (a usage error) is named as such |
 | `checks_table` | the report's `## Checks` table exists and no row's Status column says `UNTESTED` or `FAIL` |
 | `docker` | a Docker daemon is reachable (`docker info`, as `doctor` checks it). Without one cyberlab labs cannot run, so the run is at most PARTIAL |
 
-A failed check is named in `checks` with its detail, and `checked_status` is then `PARTIAL`. The CLI prints it on a `checked:` line. The runner does not compare variants listed in `research.md` (free text) or a "duplicate of an existing rule" verdict; those stay with the reader of the report.
+A failed check is named in `checks` with its detail, and `checked_status` is then `PARTIAL`. A check that raises is a failed check; it never turns the run into `ERROR`. The Checks table's *Existing-rule search* and *External traces* rows are informational and not read. The CLI prints it on a `checked:` line. The runner does not compare variants listed in `research.md` (free text) or a "duplicate of an existing rule" verdict; those stay with the reader of the report.
 
 The report is looked up in the work dir, then in a directory the run created under it, then under the checkout's `examples/` (where `mmt-rule-review` writes its bundle). A report older than the run is ignored.
 

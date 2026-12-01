@@ -155,12 +155,54 @@ def test_a_rule_that_fails_to_compile_is_named(tmp_path: Path) -> None:
 def test_a_failing_attack_signal_check_is_named(tmp_path: Path) -> None:
     report = tmp_path / "report.md"
     report.write_text(REPORT.format(detection="PASS", fp="PASS") + "\n## How the attack works\n\n**Attack.** x\n", encoding="utf-8")
-    assert "**Attack.**" in report.read_text(encoding="utf-8")
+    rule = tmp_path / "230.demo.xml"
+    rule.write_text("<beginning/>", encoding="utf-8")
+
+    named = by_name(check_complete(report, [rule], skill_dir=GENERATOR, compile_rule=passing, docker=True))
+
+    assert named["attack_signal"].passed is False
+    assert named["attack_signal"].detail.startswith("RESULT FAIL: report.md [section]: **Attack.** ")
+    assert "**Signal.** missing or empty" in named["attack_signal"].detail
+
+
+@pytest.mark.parametrize("label", ["**Attack.**", "- **attack** x", "**References.**"])
+def test_any_explanation_label_runs_the_attack_signal_check(tmp_path: Path, label: str) -> None:
+    report = tmp_path / "report.md"
+    report.write_text(REPORT.format(detection="PASS", fp="PASS") + f"\n{label} x\n", encoding="utf-8")
 
     named = by_name(check_complete(report, [], skill_dir=GENERATOR, compile_rule=passing, docker=True))
 
     assert named["attack_signal"].passed is False
-    assert named["attack_signal"].detail.startswith("RESULT FAIL: ")
+    assert named["attack_signal"].detail.startswith("check_attack_signal.py exited 1: ")
+
+
+def test_a_check_that_raises_is_a_failed_check(tmp_path: Path) -> None:
+    def broken(rule: Path) -> tuple[bool, str]:
+        raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+
+    named = by_name(check_complete(write_report(tmp_path), [tmp_path / "230.demo.xml"], skill_dir=GENERATOR, compile_rule=broken, docker=True))
+
+    assert named["compile"].passed is False
+    assert named["compile"].detail.startswith("the check raised UnicodeDecodeError")
+    assert named["checks_table"].passed is True
+
+
+def test_status_words_are_read_in_any_case_and_informational_rows_are_left_out(tmp_path: Path) -> None:
+    report = write_report(tmp_path, detection="Untested")
+    report.write_text(report.read_text(encoding="utf-8").replace("— (none found)", "UNTESTED"), encoding="utf-8")
+
+    named = by_name(check_complete(report, [], skill_dir=GENERATOR, compile_rule=passing, docker=True))
+
+    assert named["checks_table"].detail == "Detection: Untested"
+
+
+def test_a_checks_heading_without_rows_is_named(tmp_path: Path) -> None:
+    report = tmp_path / "report.md"
+    report.write_text("# Rule 230 — Demo attack: COMPLETE\n\n## Checks\n\nnone\n", encoding="utf-8")
+
+    named = by_name(check_complete(report, [], skill_dir=GENERATOR, compile_rule=passing, docker=True))
+
+    assert named["checks_table"].detail == "the report's Checks table has no rows"
 
 
 def test_compile_with_checkout_without_compile_rule_fails(tmp_path: Path) -> None:

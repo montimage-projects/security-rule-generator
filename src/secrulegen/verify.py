@@ -30,9 +30,13 @@ CHECKED_SKILLS = ("mmt-rule-generator",)
 
 _TIMEOUT = 120
 _COMPILE_FAILURE = re.compile(r"ERROR_SEC|HALT_SEC|warning:|error:")
-_ATTACK_LABEL = re.compile(r"^\*\*Attack\.\*\*", re.MULTILINE)
+# Any bold part label of the explanation, as check_attack_signal.py reads it.
+_EXPLANATION_LABEL = re.compile(
+    r"\*\*(Attack|Signal|Rule logic|Look-alikes|Evasions|Sources|References)\.?\*\*", re.IGNORECASE
+)
+_INFORMATIONAL_ROWS = ("existing-rule search", "external traces")
 _CHECKS_HEADING = re.compile(r"^##\s+Checks\b")
-_BAD_STATUS = re.compile(r"\b(UNTESTED|FAIL(?:ED)?)\b")
+_BAD_STATUS = re.compile(r"\b(UNTESTED|FAIL(?:ED)?)\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -67,7 +71,7 @@ def compile_with_checkout(checkout: Path) -> Compiler:
             try:
                 done = subprocess.run(
                     [str(binary), str(so), str(rule), "-Werror"],
-                    cwd=tmp, capture_output=True, text=True, timeout=_TIMEOUT, check=False,
+                    cwd=tmp, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=_TIMEOUT, check=False,
                 )
             except (OSError, subprocess.TimeoutExpired) as exc:
                 return False, f"compile_rule did not run: {exc}"
@@ -87,7 +91,7 @@ def docker_reachable() -> bool:
     try:
         info = subprocess.run(
             ["docker", "info", "--format", "{{.ServerVersion}}"],
-            capture_output=True, text=True, timeout=20, check=False,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return False
@@ -128,10 +132,10 @@ def _check_compile(rules: Sequence[Path], compile_rule: Compiler) -> ReportCheck
 
 
 def _check_attack_signal(report: Path, text: str, rules: Sequence[Path], skill_dir: Path | None) -> ReportCheck:
-    if not _ATTACK_LABEL.search(text):
-        # Reports written before the skill required the labelled explanation (#62, #51) have no
-        # `**Attack.**` part: the check would only say the report is old, so it is skipped and said so.
-        return ReportCheck("attack_signal", None, "skipped: the report has no labelled attack-and-signal explanation (no **Attack.** part)")
+    if not _EXPLANATION_LABEL.search(text):
+        # Reports written before the skill required the labelled explanation (#62, #51) carry none of
+        # its bold parts: the check would only say the report is old, so it is skipped and said so.
+        return ReportCheck("attack_signal", None, "skipped: the report has no labelled attack-and-signal explanation (no **Attack.** … **References.** part)")
     script = skill_dir / "scripts" / "check_attack_signal.py" if skill_dir else None
     if script is None or not script.is_file():
         return ReportCheck("attack_signal", False, "check_attack_signal.py not found in the skill")
@@ -139,20 +143,30 @@ def _check_attack_signal(report: Path, text: str, rules: Sequence[Path], skill_d
     for rule in rules:
         command += ["--rule", str(rule)]
     try:
-        done = subprocess.run(command, capture_output=True, text=True, timeout=_TIMEOUT, check=False)
+        done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=_TIMEOUT, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return ReportCheck("attack_signal", False, f"check_attack_signal.py did not run: {exc}")
     if done.returncode == 0:
         return ReportCheck("attack_signal", True, "RESULT PASS")
+    if done.returncode != 2:
+        message = " ".join((done.stderr or done.stdout).split())[-200:]
+        return ReportCheck("attack_signal", False, f"check_attack_signal.py exited {done.returncode}: {message}")
     failures = [line[5:] for line in done.stdout.splitlines() if line.startswith("FAIL ")]
-    return ReportCheck("attack_signal", False, "RESULT FAIL: " + ("; ".join(failures[:5]) or done.stdout.strip()[-200:]))
+    return ReportCheck("attack_signal", False, "RESULT FAIL: " + "; ".join(failures[:5]))
 
 
 def _check_table(text: str) -> ReportCheck:
     rows = checks_table_rows(text)
-    if not rows:
+    if rows is None:
         return ReportCheck("checks_table", False, "the report has no Checks table")
-    bad = [f"{check}: {status}" for check, status in rows if _BAD_STATUS.search(status)]
+    if not rows:
+        return ReportCheck("checks_table", False, "the report's Checks table has no rows")
+    # The Existing-rule search and External traces rows are informational (final-report.md).
+    bad = [
+        f"{check}: {status}"
+        for check, status in rows
+        if _BAD_STATUS.search(status) and not check.lower().startswith(_INFORMATIONAL_ROWS)
+    ]
     if bad:
         return ReportCheck("checks_table", False, "; ".join(bad))
     return ReportCheck("checks_table", True, f"{len(rows)} rows, none UNTESTED or failing")
@@ -175,12 +189,19 @@ def check_complete(
     """The runner's checks of a report that claims COMPLETE, in a fixed order."""
     text = report.read_text(encoding="utf-8", errors="replace")
     paths = [Path(rule) for rule in rules]
-    return [
-        _check_compile(paths, compile_rule),
-        _check_attack_signal(report, text, paths, skill_dir),
-        _check_table(text),
-        _check_docker(docker),
+    steps: list[tuple[str, Callable[[], ReportCheck]]] = [
+        ("compile", lambda: _check_compile(paths, compile_rule)),
+        ("attack_signal", lambda: _check_attack_signal(report, text, paths, skill_dir)),
+        ("checks_table", lambda: _check_table(text)),
+        ("docker", lambda: _check_docker(docker)),
     ]
+    checks = []
+    for name, step in steps:
+        try:
+            checks.append(step())
+        except Exception as exc:  # a check informs the result; it never decides the run's outcome
+            checks.append(ReportCheck(name, False, f"the check raised {type(exc).__name__}: {exc}"))
+    return checks
 
 
 def checked_status(status: str, checks: Sequence[ReportCheck]) -> str | None:

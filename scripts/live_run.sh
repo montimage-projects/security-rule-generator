@@ -195,7 +195,7 @@ import json, sys
 r = json.load(sys.stdin)
 print(r["status"])
 print(r.get("report_path") or "")
-failed = "; ".join(c["name"] + " (" + c["detail"] + ")" for c in r.get("checks") or [] if c.get("passed") is False)
+failed = "; ".join(c["name"] + " (" + " ".join(str(c["detail"]).split()) + ")" for c in r.get("checks") or [] if c.get("passed") is False)
 print((r.get("checked_status") or "") + (", failed: " + failed if failed else ""))
 ' <"$OUT/result.json")"
   status="$(printf '%s\n' "$parsed" | sed -n 1p)"
