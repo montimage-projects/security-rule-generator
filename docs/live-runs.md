@@ -40,12 +40,26 @@ Every pcap a run generated is kept with its run. That covers crafted traces, cyb
 | 2026-11-25, Log4Shell attempt 2 | [`2026-11-25-anthropic-attempt2/bundle/`](live-runs/2026-11-25-anthropic-attempt2/bundle/) | `check/pcap/230.log4shell_jndi_http.pcap` (trimmed from a public trace), `check/pcap/230.log4shell_jndi_http_crafted.pcap`, `lab/…/out/benign_crafted.pcap` | `lab/230.log4shell_jndi_http/gen.py` |
 | 2026-11-25, Log4Shell attempt 1 | [`2026-11-25-anthropic-attempt1/bundle/`](live-runs/2026-11-25-anthropic-attempt1/bundle/) | `lab/…/out/attack.pcap`, `benign.pcap`, and the registered `check/pcap/230.log4shell_jndi_http.pcap` | `lab/230.log4shell_jndi_http/gen.py` (`PROVENANCE.md`) |
 
-The public Log4Shell traces the runs downloaded from [nhnghia/log4shell-pcaps](https://github.com/nhnghia/log4shell-pcaps) are not copied here. Each bundle lists them with their SHA-256 (`ext-SHA256SUMS`, `compare/ext.sha256` or `compare/external-sha256.txt`). The local-model run (#58) produced no pcap.
+The public Log4Shell traces the runs downloaded from [nhnghia/log4shell-pcaps](https://github.com/nhnghia/log4shell-pcaps) are not copied here. Each bundle lists them with their SHA-256 (`ext-SHA256SUMS`, `compare/ext.sha256` or `compare/external-sha256.txt`). The local-model run (#58) generated no pcap: it tested on two pcaps of the mmt-security repository.
 
 ## Local model (Ollama or OpenAI-compatible)
 
-The run with a local model is tracked in [#58](https://github.com/luongnv89/security-rule-generator/issues/58). It uses the same script:
+Runs with a local model use the same script, with `--model ollama:<tag> --num-ctx <tokens>` for Ollama or `--model openai:<served name> --base-url <url> --context-window <tokens>` for an OpenAI-compatible server such as vLLM:
 
 ```bash
 scripts/live_run.sh --model ollama:<tag> --num-ctx 32768 --input CVE-2021-44228 --out <evidence dir>
+scripts/live_run.sh --model openai:<served name> --base-url http://host.docker.internal:<port>/v1 \
+  --context-window <tokens> --input CVE-2021-44228 --out <evidence dir>
 ```
+
+Recorded for [#58](https://github.com/luongnv89/security-rule-generator/issues/58): a run with `openai:montimage-dgx-spark`, which is `unsloth/Qwen3.6-35B-A3B-NVFP4` at revision `739af1e7aac320af1682ed1e0cce369af4c5265d` served by vLLM on an NVIDIA DGX Spark (server image `ghcr.io/miaai-lab/mia-vllm-gb10-linear-b12x@sha256:19627342e1da2607f4db50745dca30e57d7dd0ebff06062f03fd69b43a252931`, thinking on). vLLM has no Ollama digest; [model.md](../examples/2026-11-30-secrulegen-local-model-vllm/model.md) records the weights revision, the image digest and the serve flags. `--context-window 131072` is the `num_ctx` equivalent (the server's limit is 262144). Image `secrulegen:issue58` (`sha256:913f739865efb624f9ac7b3af327d9ba90945c70535a258c4194dd2cf73d20a0`, built from `main` at `1ae9808`), no Docker socket. The evidence is in [`examples/2026-11-30-secrulegen-local-model-vllm/`](../examples/2026-11-30-secrulegen-local-model-vllm/).
+
+| Date | Model | Command | Final status | `report.md` | Rules compiled with `-Werror` | Evidence |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | `openai:montimage-dgx-spark` | `secrulegen run mmt-rule-generator 'CVE-2021-44228' --unattended --json --model openai:montimage-dgx-spark --work /out/work` | **COMPLETE** as reported by the model; it reads as PARTIAL under the skill's status rules (see below) | [report.md](../examples/2026-11-30-secrulegen-local-model-vllm/report.md) | PASS: [`rules/230.log4shell_jndi_injection.xml`](../examples/2026-11-30-secrulegen-local-model-vllm/rules/230.log4shell_jndi_injection.xml) | [summary](../examples/2026-11-30-secrulegen-local-model-vllm/summary.md), [result](../examples/2026-11-30-secrulegen-local-model-vllm/result.json), [compile output](../examples/2026-11-30-secrulegen-local-model-vllm/compile.txt), [independent replay](../examples/2026-11-30-secrulegen-local-model-vllm/replay.txt), [questions](../examples/2026-11-30-secrulegen-local-model-vllm/work/questions.md), [trace](../examples/2026-11-30-secrulegen-local-model-vllm/trace.md) |
+
+What the run shows, with the details in the example's [README](../examples/2026-11-30-secrulegen-local-model-vllm/README.md):
+
+- **The run finished in 36 minutes** with a report the runner parsed and a rule that `live_run.sh` compiled with `-Werror`. Two earlier attempts on 2026-11-27 ended without a report and are not kept.
+- **The COMPLETE is the model's claim.** Rule 230 is stock rule 77 rewritten: same fields, same 16 signatures, and the same alert counts as rule 77 on the two pcaps of the independent replay. It was tested on one existing repo trace, with no lab and no crafted pcap, while its own `research.md` lists other variants, so under the skill's status rules the run is PARTIAL. `secrulegen` reads the status from the report's first line and `live_run.sh` checks the compile only; nothing enforces "at most PARTIAL" without a Docker socket.
+- **One model call took 30 of the 36 minutes.** The server log shows the model generating for the whole 30 minutes without ending its turn; the client sets no `max_tokens` and no timeout, so the call ran for 1,805 s, which matches the 1,800 s read timeout of the router in front of vLLM, and the retry answered in seconds.

@@ -1,0 +1,6 @@
+# Independent replay of rule 230 next to stock rule 77 (run by the issue #58 resolver after the live run, not by the model)
+# docker run --rm -v "$PWD:/repo:ro" --entrypoint bash secrulegen:issue58 /repo/examples/2026-11-30-secrulegen-local-model-vllm/replay.sh
+rule 230: compile_rule exit=0 so=yes warnings_or_errors=0
+rule 77: compile_rule exit=0 so=yes warnings_or_errors=0
+77.log4shel_ldap_uri_params_ev0_1request.pcap: standalone_exit=0 rule230_alerts=1 rule77_alerts=1
+http_1flow_p30.pcap: standalone_exit=0 rule230_alerts=0 rule77_alerts=0
