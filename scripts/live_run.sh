@@ -16,6 +16,8 @@
 #                            or an OpenAI-compatible server
 #   --num-ctx TOKENS         Ollama context window (default: 32768)
 #   --context-window TOKENS  context window of an OpenAI-compatible model
+#   --max-tokens TOKENS      output tokens of one model call (default: secrulegen's, see docs/api.md)
+#   --request-timeout SECONDS  time limit of one model call (default: secrulegen's, see docs/api.md)
 #   --api-key-file FILE      provider key file, mounted read-only into the container
 #   --docker-socket          mount the host Docker socket so cyberlab labs run (see below)
 #
@@ -42,15 +44,16 @@ set -euo pipefail
 
 die() { echo "Error: $*" >&2; exit 1; }
 MODEL=""; INPUT="CVE-2021-44228"; SKILL="mmt-rule-generator"; OUT=""; IMAGE="secrulegen:dev"
-BASE_URL=""; NUM_CTX="32768"; CONTEXT_WINDOW=""; KEY_FILE=""; SOCKET=0
+BASE_URL=""; NUM_CTX="32768"; CONTEXT_WINDOW=""; MAX_TOKENS=""; REQUEST_TIMEOUT=""; KEY_FILE=""; SOCKET=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --model|--input|--skill|--out|--image|--base-url|--num-ctx|--context-window|--api-key-file)
+    --model|--input|--skill|--out|--image|--base-url|--num-ctx|--context-window|--max-tokens|--request-timeout|--api-key-file)
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
       case "$1" in
         --model) MODEL="$2";; --input) INPUT="$2";; --skill) SKILL="$2";; --out) OUT="$2";;
         --image) IMAGE="$2";; --base-url) BASE_URL="$2";; --num-ctx) NUM_CTX="$2";;
         --context-window) CONTEXT_WINDOW="$2";; --api-key-file) KEY_FILE="$2";;
+        --max-tokens) MAX_TOKENS="$2";; --request-timeout) REQUEST_TIMEOUT="$2";;
       esac
       shift 2;;
     --docker-socket) SOCKET=1; shift;;
@@ -94,6 +97,8 @@ fi
 args+=(-e "LIVE_WORK=$WORK_DIR")
 [ -z "$BASE_URL" ] || args+=(-e "SECRULEGEN_BASE_URL=$BASE_URL")
 [ -z "$CONTEXT_WINDOW" ] || args+=(-e "SECRULEGEN_CONTEXT_WINDOW=$CONTEXT_WINDOW")
+[ -z "$MAX_TOKENS" ] || args+=(-e "SECRULEGEN_MAX_TOKENS=$MAX_TOKENS")
+[ -z "$REQUEST_TIMEOUT" ] || args+=(-e "SECRULEGEN_REQUEST_TIMEOUT=$REQUEST_TIMEOUT")
 if [ -n "$KEY_FILE" ]; then
   args+=(-v "$(cd "$(dirname "$KEY_FILE")" && pwd)/$(basename "$KEY_FILE"):/run/secrets/model.key:ro"
          -e "SECRULEGEN_API_KEY_FILE=/run/secrets/model.key")
@@ -202,6 +207,7 @@ fi
     ollama:*) echo "- Context window: num_ctx=$NUM_CTX${CONTEXT_WINDOW:+, context_window=$CONTEXT_WINDOW}";;
     *) [ -z "$CONTEXT_WINDOW" ] || echo "- Context window: context_window=$CONTEXT_WINDOW";;
   esac
+  echo "- Model call limits: max_tokens=${MAX_TOKENS:-default}, request_timeout=${REQUEST_TIMEOUT:-default}"
   echo "- Command (in the container, $SOCKET_NOTE): \`$COMMAND\`"
   [ ! -f "$OUT/doctor.txt" ] || echo "- doctor: $(grep -o 'doctor_exit=[0-9]*' "$OUT/doctor.txt")"
   echo "- Final status: $status"
