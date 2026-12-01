@@ -98,6 +98,9 @@ def _print_result(result: RunResult, as_json: bool, model: str | None = None) ->
         print(result.to_json())
         return
     print(f"status:    {result.status}")
+    if result.checked_status:
+        failed = [f"{check['name']} ({check['detail']})" for check in result.checks if check["passed"] is False]
+        print(f"checked:   {result.checked_status}" + (f", failed: {'; '.join(failed)}" if failed else ""))
     for label, value in (
         ("reason", result.reason),
         ("report", result.report_path),

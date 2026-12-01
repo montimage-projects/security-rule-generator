@@ -55,6 +55,8 @@ class RunResult:
     questions_path: str | None = None
     reason: str | None = None
     question: dict[str, Any] | None = None
+    checked_status: str | None = None
+    checks: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def exit_code(self) -> int:

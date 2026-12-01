@@ -27,10 +27,12 @@
 #
 # Output in DIR: preflight.txt, result.json, run.stderr.txt, model.json (Ollama tag and
 # digest), compile.txt (one "<exit> <PASS|FAIL> <rule>" line per rule), rules/, work/
-# (with report.md when the run wrote one) and summary.md.
+# (with report.md when the run wrote one) and summary.md, which gives the status the model
+# reported and the status secrulegen checked (checked_status in result.json, see docs/api.md).
 #
 # Without --docker-socket the run uses no Docker socket: labs are skipped, so the status is at
-# most PARTIAL. With --docker-socket the host socket is mounted, which gives the container, and
+# most PARTIAL; for mmt-rule-generator secrulegen enforces this in checked_status (its docker
+# check fails). With --docker-socket the host socket is mounted, which gives the container, and
 # so the agent, root on the Docker host. Lab containers resolve bind mounts on the host, so the
 # script copies the image's mmt-security checkout and cyberlab into DIR and mounts DIR at the
 # same absolute path inside the container (DIR must be on a path the Docker host can share).
@@ -182,15 +184,24 @@ if [ "$SOCKET" = 1 ]; then
   { docker ps -a --format '{{.ID}} {{.Names}} {{.Image}} {{.Status}}'; echo; docker network ls --format '{{.ID}} {{.Name}}'; } >"$OUT/docker-after.txt"
 fi
 status="NO_RESULT"
+checked=""
 [ "$inner" = 2 ] && status="PREFLIGHT_FAILED"
 [ "$inner" = 5 ] && status="DOCTOR_FAILED"
 report=""
 if [ -s "$OUT/result.json" ]; then
   # result.json gives the status and report_path; report_path is a container path under /out/
   # (or under DIR itself with --docker-socket).
-  parsed="$(docker run --rm -i --entrypoint python3 "$IMAGE" -c 'import json,sys; r=json.load(sys.stdin); print(r["status"]); print(r.get("report_path") or "")' <"$OUT/result.json")"
+  parsed="$(docker run --rm -i --entrypoint python3 "$IMAGE" -c '
+import json, sys
+r = json.load(sys.stdin)
+print(r["status"])
+print(r.get("report_path") or "")
+failed = "; ".join(c["name"] + " (" + " ".join(str(c["detail"]).split()) + ")" for c in r.get("checks") or [] if c.get("passed") is False)
+print((r.get("checked_status") or "") + (", failed: " + failed if failed else ""))
+' <"$OUT/result.json")"
   status="$(printf '%s\n' "$parsed" | sed -n 1p)"
   report_path="$(printf '%s\n' "$parsed" | sed -n 2p)"
+  checked="$(printf '%s\n' "$parsed" | sed -n 3p)"
   case "$report_path" in
     /out/?*) [ -f "$OUT/${report_path#/out/}" ] && report="${report_path#/out/}";;
     "$OUT"/?*) [ -f "$report_path" ] && report="${report_path#"$OUT"/}";;
@@ -210,7 +221,8 @@ fi
   echo "- Model call limits: max_tokens=${MAX_TOKENS:-default}, request_timeout=${REQUEST_TIMEOUT:-default}"
   echo "- Command (in the container, $SOCKET_NOTE): \`$COMMAND\`"
   [ ! -f "$OUT/doctor.txt" ] || echo "- doctor: $(grep -o 'doctor_exit=[0-9]*' "$OUT/doctor.txt")"
-  echo "- Final status: $status"
+  echo "- Reported status: $status"
+  echo "- Checked status: ${checked:-not checked (only a reported COMPLETE of mmt-rule-generator is checked)}"
   echo "- report.md: ${report:-not produced}"
   echo
   echo "## Rules compiled with -Werror by this script"
