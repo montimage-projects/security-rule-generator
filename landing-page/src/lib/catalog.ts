@@ -217,7 +217,7 @@ function skillsStep(skill: string): UsageStep {
   return {
     section: "prereq",
     title: "Get the skill's scripts ($SKILLS).",
-    body: `The commands below call the ${skill} skill's scripts. Install the skills from the [public repository](${REPO_URL}) (see [Install](docs.html#install)) so the skill sits at $SKILLS/${skill} (for example ~/.agents/skills/${skill} or a project's .claude/skills/${skill}).`,
+    body: `The commands below call the ${skill} skill's scripts. Install the skills from the [public repository](${REPO_URL}) (see [Install](${REPO_URL}#install)) so the skill sits at $SKILLS/${skill} (for example ~/.agents/skills/${skill} or a project's .claude/skills/${skill}).`,
     code: `export SKILLS=<folder the skills were installed into>`,
   };
 }
