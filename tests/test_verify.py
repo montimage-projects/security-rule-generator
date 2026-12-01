@@ -71,14 +71,20 @@ def test_the_57_report_is_a_checked_complete() -> None:
     rules = sorted((LAB_RECORD / "rules").glob("*.xml"))
 
     checks = check_complete(
-        report, rules, skill_dir=GENERATOR, compile_rule=recorded_compiler(LAB_RECORD), docker=recorded_docker(LAB_RECORD)
+        report,
+        rules,
+        skill_dir=GENERATOR,
+        compile_rule=recorded_compiler(LAB_RECORD),
+        docker=recorded_docker(LAB_RECORD),
+        legacy_reports=True,
     )
 
     assert parsed.status == "COMPLETE"
     assert checked_status(parsed.status, checks) == "COMPLETE"
     named = by_name(checks)
     assert (named["compile"].passed, named["checks_table"].passed, named["docker"].passed) == (True, True, True)
-    # The #57 report predates the labelled attack-and-signal explanation (#62, #51): skipped, not passed.
+    # The #57 report predates the labelled attack-and-signal explanation (#62, #51): skipped, not passed,
+    # only because the caller asks for legacy reports.
     assert named["attack_signal"].passed is None
     assert named["attack_signal"].detail.startswith("skipped")
 
@@ -139,6 +145,24 @@ def test_a_report_without_checks_table_or_rules_fails(tmp_path: Path) -> None:
     assert named["checks_table"] == ReportCheck("checks_table", False, "the report has no Checks table")
     assert named["compile"] == ReportCheck("compile", False, "the report lists no rule file that exists")
     assert checked_status("COMPLETE", list(named.values())) == "PARTIAL"
+
+
+def test_a_new_complete_report_without_explanation_is_partial(tmp_path: Path) -> None:
+    rule = tmp_path / "230.demo.xml"
+    rule.write_text("<beginning/>", encoding="utf-8")
+
+    checks = check_complete(write_report(tmp_path), [rule], skill_dir=GENERATOR, compile_rule=passing, docker=True)
+
+    assert checked_status("COMPLETE", checks) == "PARTIAL"
+    assert [check.name for check in checks if check.passed is False] == ["attack_signal"]
+    assert by_name(checks)["attack_signal"].detail.startswith("the report has no attack-and-signal explanation")
+
+
+def test_legacy_reports_skip_the_attack_signal_check_only_when_asked(tmp_path: Path) -> None:
+    named = by_name(check_complete(write_report(tmp_path), [], skill_dir=GENERATOR, compile_rule=passing, docker=True, legacy_reports=True))
+
+    assert named["attack_signal"].passed is None
+    assert named["attack_signal"].detail.startswith("skipped")
 
 
 def test_a_rule_that_fails_to_compile_is_named(tmp_path: Path) -> None:
@@ -238,7 +262,7 @@ def test_a_run_keeps_the_reported_status_and_adds_the_checks(make_agent, tmp_pat
 
     assert (result.status, result.exit_code, result.checked_status) == ("COMPLETE", 0, "PARTIAL")
     assert [check["name"] for check in result.checks] == ["compile", "attack_signal", "checks_table", "docker"]
-    assert {check["name"] for check in result.checks if check["passed"] is False} == {"compile", "checks_table", "docker"}
+    assert {check["name"] for check in result.checks if check["passed"] is False} == {"compile", "attack_signal", "checks_table", "docker"}
     assert result.to_dict()["checked_status"] == "PARTIAL"
 
 

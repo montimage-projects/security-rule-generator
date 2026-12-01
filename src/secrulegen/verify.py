@@ -131,11 +131,15 @@ def _check_compile(rules: Sequence[Path], compile_rule: Compiler) -> ReportCheck
     return ReportCheck("compile", True, f"{len(rules)} rule(s) compiled with -Werror")
 
 
-def _check_attack_signal(report: Path, text: str, rules: Sequence[Path], skill_dir: Path | None) -> ReportCheck:
+def _check_attack_signal(
+    report: Path, text: str, rules: Sequence[Path], skill_dir: Path | None, legacy_reports: bool
+) -> ReportCheck:
     if not _EXPLANATION_LABEL.search(text):
-        # Reports written before the skill required the labelled explanation (#62, #51) carry none of
-        # its bold parts: the check would only say the report is old, so it is skipped and said so.
-        return ReportCheck("attack_signal", None, "skipped: the report has no labelled attack-and-signal explanation (no **Attack.** … **References.** part)")
+        if legacy_reports:
+            # Reports written before the skill required the labelled explanation (#62, #51) carry none
+            # of its bold parts: when the caller asks for it, the check is skipped and said so.
+            return ReportCheck("attack_signal", None, "skipped: the report has no labelled attack-and-signal explanation (no **Attack.** … **References.** part)")
+        return ReportCheck("attack_signal", False, "the report has no attack-and-signal explanation (no **Attack.** … **References.** part)")
     script = skill_dir / "scripts" / "check_attack_signal.py" if skill_dir else None
     if script is None or not script.is_file():
         return ReportCheck("attack_signal", False, "check_attack_signal.py not found in the skill")
@@ -185,13 +189,19 @@ def check_complete(
     skill_dir: Path | None,
     compile_rule: Compiler,
     docker: bool,
+    legacy_reports: bool = False,
 ) -> list[ReportCheck]:
-    """The runner's checks of a report that claims COMPLETE, in a fixed order."""
+    """The runner's checks of a report that claims COMPLETE, in a fixed order.
+
+    `legacy_reports` skips `attack_signal` on a report with no labelled explanation, as the
+    reports recorded before the skill required it; a live run leaves it False, so a missing
+    explanation fails the check.
+    """
     text = report.read_text(encoding="utf-8", errors="replace")
     paths = [Path(rule) for rule in rules]
     steps: list[tuple[str, Callable[[], ReportCheck]]] = [
         ("compile", lambda: _check_compile(paths, compile_rule)),
-        ("attack_signal", lambda: _check_attack_signal(report, text, paths, skill_dir)),
+        ("attack_signal", lambda: _check_attack_signal(report, text, paths, skill_dir, legacy_reports)),
         ("checks_table", lambda: _check_table(text)),
         ("docker", lambda: _check_docker(docker)),
     ]

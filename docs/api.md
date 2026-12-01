@@ -187,7 +187,7 @@ The status comes from the status line of `report.md`, its first `#` heading, whi
 | Check | Passes when |
 |---|---|
 | `compile` | every rule in `rules` compiles with `-Werror` through the checkout's `compile_rule` (a `.so` is built and the log has no warning or error); fails when the report lists no rule |
-| `attack_signal` | `check_attack_signal.py --report` gives RESULT PASS on the report and the rules. Skipped (`passed: None`) on a report with none of the explanation's bold parts (`**Attack.**` … `**References.**`), as the reports written before the skill required them. Exit 1 of the script (a usage error) is named as such |
+| `attack_signal` | `check_attack_signal.py --report` gives RESULT PASS on the report and the rules. Fails on a report with none of the explanation's bold parts (`**Attack.**` … `**References.**`). `verify.check_complete(..., legacy_reports=True)` skips it instead (`passed: None`) on such a report, for the reports recorded before the skill required them; the runner never passes it. Exit 1 of the script (a usage error) is named as such |
 | `checks_table` | the report's `## Checks` table exists and no row's Status column says `UNTESTED` or `FAIL` |
 | `docker` | a Docker daemon is reachable (`docker info`, as `doctor` checks it). Without one cyberlab labs cannot run, so the run is at most PARTIAL |
 
