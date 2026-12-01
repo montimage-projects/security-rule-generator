@@ -8,7 +8,7 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 
 | Skill | Version | What it does |
 |---|---|---|
-| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.10.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.11.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
 | [`snort-rule-generator`](skills/snort-rule-generator/) | 1.3.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
 | [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.3.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
 | [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.2.0 | Suricata rule → mmt-security XML rule |
@@ -167,7 +167,7 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 - **suricata-to-mmt-rule:** one ET Open rule (sid 2010954) was converted end to end (`examples/2026-11-18-suricata-to-mmt-et-crimscanner-ua/`, `RESULT PASS`) by the agent that wrote the skill; the 8 prompts in `skills/suricata-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs, and `pcre`, relative modifiers, thresholds and flowbits were not exercised end to end.
 - **snort-to-mmt-rule:** one Snort community rule (sid 1:42886) was converted end to end (`examples/2026-11-18-snort-to-mmt-httpbrowser-ua/`, `RESULT PASS`) by the agent that wrote the skill; the whole community ruleset parses and 60 seeded drafts compile, but the 8 prompts in `skills/snort-to-mmt-rule/evals/evals.json` have not had with-skill or baseline eval runs.
 - **snort-rule-generator:** `selftest.sh` and `test_rule.sh` pass on a real cyberlab FTP brute-force lab (ProFTPD), but the 7 prompts in `skills/snort-rule-generator/evals/evals.json` have not had with-skill or baseline eval runs.
-- **mmt-rule-review:** four upstream rules were reviewed end to end with the final harness (`examples/2026-11-24-review-*/`, all `RESULT CLEAN`) and `selftest.sh` covers the scripts against a stub engine, but the 8 prompts in `skills/mmt-rule-review/evals/evals.json` have not had with-skill or baseline eval runs.
+- **mmt-rule-review:** ten rules were reviewed end to end: four upstream rules with the final harness (`examples/2026-11-24-review-*/`, all `RESULT CLEAN`), and four fork rules (229, 40, 25, 214) and two generated rules (309, 313) in `examples/2026-11-25-review-*/`, all PARTIAL; and `selftest.sh` covers the scripts against a stub engine, but the 8 prompts in `skills/mmt-rule-review/evals/evals.json` have not had with-skill or baseline eval runs.
 
 - The existing-rule and external-trace comparison (mmt-rule-generator 1.7.0, snort- and suricata-rule-generator 1.1.0: search in Step 2, re-check and comparison runs in Step 6, *Results per trace* and *Comparison with existing rules* in the report) has not had an end-to-end or eval run.
 - The attack-and-signal explanation (mmt-rule-generator 1.9.0, snort- and suricata-rule-generator 1.2.0, snort-to-mmt-rule and suricata-to-mmt-rule 1.1.0, mmt-rule-review 1.1.0: `attack-signal.md` written at design time, a short version in the rule file, `check_attack_signal.py` gating COMPLETE) is covered by the selftests and by the backfilled examples; it has not had an end-to-end or eval run.

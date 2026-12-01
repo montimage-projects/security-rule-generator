@@ -30,15 +30,17 @@ const FEATURES = [
   { icon: Radar, text: "When MMT-DPI cannot see a field the rule needs, mmt-rule-generator writes a request for the MMT-DPI maintainers instead of a rule that can never fire." },
   { icon: Boxes, text: "Snort and Suricata run in pinned Docker containers with no network, no capabilities and a read-only filesystem; MMT runs in its own Linux container, never on the host." },
   { icon: SearchCheck, text: "Before a rule ships, the generator searches public rulesets and external pcaps for the same attack, replays the closest existing rule on the same traces and reports a rule-by-rule comparison." },
+  { icon: MessageSquareText, text: "Every rule explains how the attack works and which network signal detects it, with sources, and lists the MITRE ATT&CK techniques and CVEs it detects, with links." },
+  { icon: Terminal, text: "secrulegen runs the same skills without an interactive agent: a Python API and command-line tool for Anthropic, vLLM or other OpenAI-compatible servers, and Ollama, which checks a reported COMPLETE itself before you trust it." },
 ];
 
 const SKILLS = [
-  { name: "mmt-rule-generator", version: "1.8.1", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
-  { name: "snort-rule-generator", version: "1.1.1", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
-  { name: "suricata-rule-generator", version: "1.1.1", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
-  { name: "mmt-rule-review", version: "1.0.0", what: "Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after" },
-  { name: "suricata-to-mmt-rule", version: "1.0.1", what: "Suricata rule → mmt-security XML rule" },
-  { name: "snort-to-mmt-rule", version: "1.0.1", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
+  { name: "mmt-rule-generator", version: "1.11.0", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
+  { name: "snort-rule-generator", version: "1.3.0", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
+  { name: "suricata-rule-generator", version: "1.3.0", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
+  { name: "mmt-rule-review", version: "1.2.0", what: "Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after" },
+  { name: "suricata-to-mmt-rule", version: "1.2.0", what: "Suricata rule → mmt-security XML rule" },
+  { name: "snort-to-mmt-rule", version: "1.2.0", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
 ];
 
 const STEPS = [
@@ -55,7 +57,7 @@ const FAQ = [
   { q: "Where does the test traffic come from?", a: "From the cyberlab skill, which captures attack and benign traces in an isolated Docker lab. mmt-rule-generator can also use pcaps from the repo or public sources; without cyberlab it falls back to a crafted pcap labelled synthetic. The Snort and Suricata generators stop at PARTIAL instead of faking traffic." },
   { q: "What if the engine cannot see the field the rule needs?", a: "mmt-rule-generator writes a feature request for the MMT-DPI maintainers. The Snort and Suricata generators report a GAP, for example when the payload is inside TLS, instead of a rule that cannot fire." },
   { q: "Will it push code or open issues on its own?", a: "No. PR and issue actions need `PR: yes` or `Issue: yes` from you. That gate was added after a test run filed a real GitHub issue in unattended mode." },
-  { q: "What has not been verified yet?", a: "The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-review has four reviews, all PARTIAL and all on lab traffic, not field traffic, and its eval prompts have had no runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested." },
+  { q: "What has not been verified yet?", a: "The Snort and Suricata generators and both converters have self-tests and one end-to-end rule each, but their eval prompts have had no with-skill or baseline runs. mmt-rule-review has ten reviews, all PARTIAL and all on lab traffic, not field traffic, and its eval prompts have had no runs. mmt-rule-generator has no baseline runs either, and the real PR path (push and `gh pr create`) is untested." },
   { q: "How is it licensed?", a: "Apache-2.0. Third-party rules in the examples keep their own licence: Emerging Threats Open (BSD) and the Snort 3 Community Ruleset (GPL v2)." },
 ];
 

@@ -6,6 +6,33 @@ import { CONTACT } from "@/lib/site";
 type Group = "New" | "Improved" | "Fixed" | "Action needed";
 const RELEASES: { version: string; date?: string; groups: Partial<Record<Group, string[]>> }[] = [
   {
+    version: "v0.2.0",
+    date: "2026-12-01",
+    groups: {
+      New: [
+        "Review and fix a deployed mmt-security rule from a field report with the new mmt-rule-review skill: it reproduces the false alert or missed attack on lab traffic, fixes the rule, and proves the fix keeps detection and leaves other rules alone.",
+        "Run the skills without an interactive agent with secrulegen, a Python API and command-line tool that works with Anthropic, vLLM and other OpenAI-compatible servers, and Ollama, unattended or interactive.",
+        "Every generated or reviewed rule now explains how the attack works and which network signal detects it, with sources.",
+        "Every rule now lists the MITRE ATT&CK techniques and CVEs it detects, with links.",
+        "mmt-rule-generator suggests related CAPEC attack patterns as variants, tests two or three candidate designs for rate and threshold rules, and scores alerts per flow against a labelled dataset.",
+        "secrulegen can cap output tokens and set a request timeout for each model call; a reply cut at the limit is continued automatically.",
+        "secrulegen checks a reported COMPLETE itself (the rule compiles, the explanation is present, every check passed, the labs were reachable) and shows the checked status next to the reported one.",
+        "Recorded agent runs keep every rule, check file and trace they created, even when a run ends without a report, and can use the host Docker socket so lab traffic starts.",
+        "New worked examples: reviews of ten rules (SSH brute force, scans, SYN flood, Log4Shell, DICOM, fragments, HTTP flood and more), a triage of the 94 rules in the mmt-security fork, and recorded agent runs with Anthropic and with a local model on an NVIDIA DGX Spark.",
+        "The rule catalog lists every engine's rules and marks reviewed rules with their origin and review status.",
+      ],
+      Improved: [
+        "The rule-syntax reference now documents engine behaviour that surprised rule authors: counters that are parsed but not applied, the TCP flag zero filter, and how many alerts a multi-event rule fires.",
+      ],
+      Fixed: [
+        "secrulegen no longer stops without a report when the model returns an empty turn; it asks the model to continue, up to three times.",
+        "The 12-hour-clock warning in the flow metrics only names timestamps it actually read, and stays quiet when there are none.",
+        "The install steps and links on this site now work for visitors: the private skills bundle is offered on request instead of a link to a page you cannot open.",
+        "This site shows the current version of each skill.",
+      ],
+    },
+  },
+  {
     version: "v0.1.0 — first release",
     date: "2026-11-20",
     groups: {
