@@ -141,9 +141,9 @@ RULE CATALOG PAGE COPY
 
 Headline: Rule catalog
 Intro: Every rule written, converted or reviewed in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
-Request button: "Request details" (opens an email to contact@montimage.eu); next to it: Test traces, full run reports, logs and provenance are sent on request.
+Request button: "Request details" (opens an email to luong.nguyen@montimage.eu); next to it: Test traces, full run reports, logs and provenance are sent on request.
 Attack-type tags: each rule carries curated tags from data/attack-references.json (for example XXE, C2, Brute force, Reconnaissance), shown as chips on cards and in the panel, with an "Attack type" filter group; search also matches each tag's aliases (for example "command and control", "recon", "kev").
-Empty-state request: No rule for this attack yet? "Request one" (opens an email to contact@montimage.eu).
+Empty-state request: No rule for this attack yet? "Request one" (opens an email to luong.nguyen@montimage.eu).
 Search placeholder: Search by name, id, CVE, protocol or attribute
 Empty state: No rule matches these filters. Clear the search or pick another engine.
 Evidence & references (detail panel, Overview tab): public references about the attack the rule detects, from data/attack-references.json (advisories, CVE, CERT and CISA KEV entries first, then research and news, then MITRE ATT&CK and rule docs), followed by the run report's other sources. A note above the list states what the references do and do not show, for example that CISA lists CVE-2026-20320 as known exploited while Cisco has no direct evidence of exploitation.
@@ -231,7 +231,7 @@ Product/Service: SecRulgen (security-rule-generator)
 
 Lead: Request the six skills, add cyberlab for lab traffic, and run your first rule.
 Requirements: the skills bundle, shared on request (the skills repository is private); Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; optionally Node.js 22.20+ or asm for cyberlab.
-Install: The six skills, on request — mailto to contact@montimage.eu ("request the skills bundle"), then unpack so each skill sits at $SKILLS/<skill-name>. cyberlab stays public: npx skills / asm commands, verbatim.
+Install: The six skills, on request — mailto to luong.nguyen@montimage.eu ("request the skills bundle"), then unpack so each skill sits at $SKILLS/<skill-name>. cyberlab stays public: npx skills / asm commands, verbatim.
 Configure: Unpack globally under `~/.agents/skills/` or per-project under `.claude/skills/`. The converters need the generators unpacked next to them.
 First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
 Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the bundle

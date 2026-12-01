@@ -10,7 +10,7 @@ This is a lab reproduction, not field data. It is not one of the field cases lis
 
 ## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
 
-_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+_Added for [#62](https://github.com/montimage-projects/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
 ### Rule 77 — Log4Shell (CVE-2021-44228)
 

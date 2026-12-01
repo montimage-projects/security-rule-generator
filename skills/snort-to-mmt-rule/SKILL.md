@@ -5,11 +5,11 @@ license: Apache-2.0
 effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
-  - github:luongnv89/security-rule-generator:skills/mmt-rule-generator
-  - github:luongnv89/security-rule-generator:skills/snort-rule-generator
+  - github:montimage-projects/security-rule-generator:skills/mmt-rule-generator
+  - github:montimage-projects/security-rule-generator:skills/snort-rule-generator
 metadata:
   version: 1.2.0
-  author: "Luong NGUYEN <luongnv89@gmail.com>"
+  author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
 # Snort to MMT Rule
@@ -39,7 +39,7 @@ In Step 0, before the first mutation, check how cyberlab is reachable — `asm d
 
 prints `asm deps`, `local checkout: <dir>` (that checkout's `scripts/` is `$CL`; no lease), or `unavailable: <reason>` (degrade, below).
 
-**mmt-rule-generator and snort-rule-generator (required).** `$MRG` (`$SRG`) = first hit of `<this skill's directory>/../<name>`, `~/.agents/skills/<name>`, else — when `asm deps` is usable on this host — the directory of the `skillMdPath` from `asm deps acquire github:luongnv89/security-rule-generator:skills/<name> --session "$ASMS" --json` (`$ASMS` below). None → stop: `Error: <name> not found. Install it next to this skill or on a host whose asm supports the deps subcommand, then re-run.`
+**mmt-rule-generator and snort-rule-generator (required).** `$MRG` (`$SRG`) = first hit of `<this skill's directory>/../<name>`, `~/.agents/skills/<name>`, else — when `asm deps` is usable on this host — the directory of the `skillMdPath` from `asm deps acquire github:montimage-projects/security-rule-generator:skills/<name> --session "$ASMS" --json` (`$ASMS` below). None → stop: `Error: <name> not found. Install it next to this skill or on a host whose asm supports the deps subcommand, then re-run.`
 
 **cyberlab (required for verification).** Acquire only when Step 4 needs traces — the asm lease, or the local checkout from the probe above:
 

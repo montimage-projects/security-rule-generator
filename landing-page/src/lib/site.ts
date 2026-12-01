@@ -1,6 +1,6 @@
 // The skills repository is private: everything it holds (the six skills, their scripts,
 // run reports and traces) is shared on request instead of linked.
-export const CONTACT_EMAIL = "contact@montimage.eu";
+export const CONTACT_EMAIL = "luong.nguyen@montimage.eu";
 export const CONTACT = `mailto:${CONTACT_EMAIL}`;
 
 // encodeURIComponent leaves ( and ) literal; they must be %28/%29 so the mailto URL can also

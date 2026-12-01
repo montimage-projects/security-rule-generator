@@ -10,7 +10,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "Luong NGUYEN", email = "luongnv89@gmail.com" }]
+authors = [{ name = "Montimage", email = "luong.nguyen@montimage.eu" }]
 # Exact pins: deepagents releases often and changes its wiring between releases.
 dependencies = [
     "deepagents==0.7.41",
@@ -28,7 +28,7 @@ dependencies = [
 secrulegen = "secrulegen.cli:main"
 
 [project.urls]
-Repository = "https://github.com/luongnv89/security-rule-generator"
+Repository = "https://github.com/montimage-projects/security-rule-generator"
 
 [dependency-groups]
 dev = ["hypothesis==6.170.27", "pytest==9.2.0"]

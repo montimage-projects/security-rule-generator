@@ -23,26 +23,26 @@ You can install the skills with either [`npx skills`](https://www.npmjs.com/pack
 
 ```bash
 # Pick skills and agents interactively (installs into the current project)
-npx skills add luongnv89/security-rule-generator
+npx skills add montimage-projects/security-rule-generator
 
 # List the skills in the repo without installing
-npx skills add luongnv89/security-rule-generator --list
+npx skills add montimage-projects/security-rule-generator --list
 
 # One skill, for Claude Code, available in every project (-g)
-npx skills add luongnv89/security-rule-generator --skill mmt-rule-generator -a claude-code -g
+npx skills add montimage-projects/security-rule-generator --skill mmt-rule-generator -a claude-code -g
 
 # All six skills, for Claude Code, available in every project
-npx skills add luongnv89/security-rule-generator --skill '*' -a claude-code -g -y
+npx skills add montimage-projects/security-rule-generator --skill '*' -a claude-code -g -y
 ```
 
 ### With asm
 
 ```bash
 # All six skills, for Claude Code, available in every project
-asm install github:luongnv89/security-rule-generator --all -p claude -s global -y
+asm install github:montimage-projects/security-rule-generator --all -p claude -s global -y
 
 # One skill
-asm install github:luongnv89/security-rule-generator --path skills/mmt-rule-generator -p claude -s global
+asm install github:montimage-projects/security-rule-generator --path skills/mmt-rule-generator -p claude -s global
 ```
 
 Use `-s project` to install into the current project's `.claude/skills/` instead, and `-p all` to install for every supported agent.
@@ -129,11 +129,11 @@ docker run --rm --add-host=host.docker.internal:host-gateway \
 | `Dockerfile`, `scripts/` | The container image, `check_image.sh` (image checks) and `live_run.sh` (a run with a real model, with its evidence) |
 | `examples/` | One dated folder per real run of a skill: brief, research, report, generated rule, evidence, lab traces. See [`examples/README.md`](examples/README.md). |
 
-The eval workspaces (per-iteration run transcripts, grading, benchmarks and evidence for `mmt-rule-generator`, and the skill-standard reports for the other four) are no longer in the tree. They are in the history up to commit [`043f1cb`](https://github.com/luongnv89/security-rule-generator/tree/043f1cb), under `<skill>-workspace/`.
+The eval workspaces (per-iteration run transcripts, grading, benchmarks and evidence for `mmt-rule-generator`, and the skill-standard reports for the other four) are no longer in the tree. They are in the history up to commit [`043f1cb`](https://github.com/montimage-projects/security-rule-generator/tree/043f1cb), under `<skill>-workspace/`.
 
 ## How mmt-rule-generator was tested
 
-The raw runs (transcripts, outputs, `grading.json`, `benchmark.md`, `review.html`) are in `mmt-rule-generator-workspace/` at commit [`043f1cb`](https://github.com/luongnv89/security-rule-generator/tree/043f1cb/mmt-rule-generator-workspace).
+The raw runs (transcripts, outputs, `grading.json`, `benchmark.md`, `review.html`) are in `mmt-rule-generator-workspace/` at commit [`043f1cb`](https://github.com/montimage-projects/security-rule-generator/tree/043f1cb/mmt-rule-generator-workspace).
 
 Each eval ran a fresh, unattended Pi agent with the skill in a sandbox copy of mmt-security. For evals A–D the original repo rule was removed from the sandbox, and the generated rule's alerts were compared with the original's on all 36 `check/` pcaps.
 
@@ -176,6 +176,10 @@ Generated vs original rules (alerts on the same pcaps): data-in-SYN identical on
 - The real PR path (push + `gh pr create`) — all evals ran without a git remote.
 - No baseline (without-skill) runs; ground truth was the original rules and independent captures.
 - Human review of the outputs (`review.html` feedback) has not been recorded.
+
+## Owner and contact
+
+SecRulgen is owned by [Montimage](https://www.montimage.eu). Contact: luong.nguyen@montimage.eu.
 
 ## Licence
 

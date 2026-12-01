@@ -44,7 +44,7 @@ Assumptions: `$HOME_NET` and `$EXTERNAL_NET` are taken as `any`. The lab uses RF
 
 ## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
 
-_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+_Added for [#62](https://github.com/montimage-projects/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
 ### Rules 230 and 2010954 — crimscanner vulnerability scanner User-Agent
 

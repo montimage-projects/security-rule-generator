@@ -7,7 +7,7 @@ dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
   version: 1.3.0
-  author: "Luong NGUYEN <luongnv89@gmail.com>"
+  author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
 # Snort Rule Generator

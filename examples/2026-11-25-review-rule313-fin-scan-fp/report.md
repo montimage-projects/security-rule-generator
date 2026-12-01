@@ -12,7 +12,7 @@ Reproduced on lab captures with real TLS stacks (rung 3), on edited and crafted 
 
 ## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
 
-_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+_Added for [#62](https://github.com/montimage-projects/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
 ### Rule 313 — TCP FIN / Maimon port scan
 
