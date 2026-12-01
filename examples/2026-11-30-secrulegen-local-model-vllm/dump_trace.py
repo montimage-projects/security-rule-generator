@@ -9,13 +9,15 @@ copied first, so it can be mounted read-only. Written to OUT_DIR:
   trace.md      every model turn (tokens in/out, finish reason) and tool call, results cut at 600 chars
   timing.tsv    one line per message with the time of the first checkpoint that holds it
   file-ops.tsv  every write_file / edit_file call and whether the replay below applied it
-  files/        the last version of each file the model wrote, rebuilt from those calls
+  files/        the last version of each file the model wrote, rebuilt from those calls;
+                a path that would leave OUT_DIR is skipped and logged as such in file-ops.tsv
 No model call is made: the model name and base URL only let the graph be built.
 """
 import json
 import os
 import shutil
 import sys
+from pathlib import Path
 
 from secrulegen import RuleAgent
 
@@ -26,6 +28,27 @@ def text_of(content):
     if isinstance(content, str):
         return content
     return "".join((c.get("text") or "") if isinstance(c, dict) else str(c) for c in content or [])
+
+
+def _contained(base: Path, path: str) -> Path | None:
+    """Resolve a model-issued file path under base, or None when it escapes (mirrors evals._inside)."""
+    dest = (base / path.lstrip("/")).resolve()
+    return dest if dest.is_relative_to(base) else None
+
+
+def write_replayed_files(out: str, files: dict) -> list:
+    """Materialize each replayed file under OUT_DIR/files; return the paths skipped as escaping."""
+    base = (Path(out) / "files").resolve()
+    skipped = []
+    for path, content in files.items():
+        dest = _contained(base, path)
+        if dest is None:
+            skipped.append(path)
+            continue
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w") as f:
+            f.write(content)
+    return skipped
 
 
 def main(work, out):
@@ -81,11 +104,14 @@ def main(work, out):
             f.write("\t".join("" if v is None else str(v) for v in row) + "\n")
     # Replay the file writes, skipping a call whose tool result is an error.
     files, log = {}, []
+    base = (Path(out) / "files").resolve()
     for i, name, args, call_id in ops:
         result = results.get(call_id)
         answer = text_of(result.content) if result is not None else "(no result)"
         path = args.get("file_path") or args.get("path") or "?"
         ok = result is not None and getattr(result, "status", "success") != "error" and not answer.lower().startswith("error")
+        if ok and _contained(base, path) is None:
+            ok, answer = False, "replay: the path leaves OUT_DIR | " + answer
         if ok and name == "write_file":
             files[path] = args.get("content", "")
         elif ok and path in files and args.get("old_string", "") in files[path]:
@@ -96,13 +122,11 @@ def main(work, out):
         log.append(f"{i}\t{name}\t{path}\t{'applied' if ok else 'skipped'}\t{answer[:160]!r}")
     with open(os.path.join(out, "file-ops.tsv"), "w") as f:
         f.write("index\ttool\tpath\treplay\ttool_result\n" + "\n".join(log) + "\n")
-    for path, content in files.items():
-        dest = os.path.join(out, "files", path.lstrip("/"))
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        with open(dest, "w") as f:
-            f.write(content)
+    skipped = write_replayed_files(out, files)
     print(f"messages={len(msgs)} first={snaps[0].created_at} last={snaps[-1].created_at}")
     print("files:", *sorted(files), sep="\n  ")
+    if skipped:
+        print("skipped (path leaves OUT_DIR):", *sorted(skipped), sep="\n  ")
 
 
 if __name__ == "__main__":
