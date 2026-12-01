@@ -21,6 +21,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
+from . import verify
 from .doctor import DoctorCheck, run_doctor
 from .errors import UsageError
 from .events import EventParser, Redactor, StepEvent, message_text
@@ -390,6 +391,7 @@ class RuleAgent:
                 report_path=str(report),
                 reason=f"the first line of report.md carries no status: '{parsed.first_line[:120]}'",
             )
+        checks = self._check_report(state["skill"], parsed.status, report, parsed.rules)
         return self._base_result(
             state,
             parsed.status,
@@ -398,6 +400,20 @@ class RuleAgent:
             title=parsed.title,
             rules=parsed.rules,
             evidence=parsed.evidence,
+            checked_status=verify.checked_status(parsed.status, checks),
+            checks=[check.to_dict() for check in checks],
+        )
+
+    def _check_report(self, skill: str, status: str, report: Path, rules: list[str]) -> list[verify.ReportCheck]:
+        """The runner's own checks of a reported COMPLETE (`verify.py`); none for other statuses and skills."""
+        if status != "COMPLETE" or skill not in verify.CHECKED_SKILLS:
+            return []
+        return verify.check_complete(
+            report,
+            rules,
+            skill_dir=self._skill(skill).path,
+            compile_rule=verify.compile_with_checkout(self.checkout),
+            docker=verify.docker_reachable(),
         )
 
     def _waiting(

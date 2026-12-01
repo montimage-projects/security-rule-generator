@@ -22,6 +22,12 @@ def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
             monkeypatch.delenv(name)
 
 
+@pytest.fixture(autouse=True)
+def no_docker_daemon(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The runner's docker check never reaches the host's daemon in a test."""
+    monkeypatch.setattr("secrulegen.verify.docker_reachable", lambda: False)
+
+
 @pytest.fixture
 def skills_dir(tmp_path: Path) -> Path:
     root = tmp_path / "skills"

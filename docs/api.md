@@ -165,6 +165,8 @@ Use one work dir per run. The runner creates it, exports it as `$WORK` and `$XDG
 | `work_dir`, `thread_id` | where the run worked and the thread to resume |
 | `reason` | why, for `NO_REPORT`, `ERROR` and `WAITING` |
 | `question` | the pending question of a `WAITING` run: `kind`, `question`, `recommended_answer`, `command` |
+| `checked_status` | for a reported `COMPLETE` of `mmt-rule-generator`: `COMPLETE` when every check in `checks` that ran passed, `PARTIAL` when one failed; `None` otherwise (no check ran). `status` and `exit_code` keep what the model reported |
+| `checks` | the runner's own checks of a reported `COMPLETE`, each `{name, passed, detail}` (`passed` is `None` when skipped); `[]` when none ran. See *Checked status* below |
 | `exit_code` | the process exit code for this status |
 
 The status comes from the status line of `report.md`, its first `#` heading, which the skills define: `# Rule <id> — <name>: <STATUS>` for the mmt-security skills, `# Snort rule <sid> — <name>: <STATUS>` and `# Suricata rule <sid> — <name>: <STATUS>` for the other two. Text after the status (`: PARTIAL — `rules/232.x.xml``) is allowed. Lines before that heading (a preamble some models write) are skipped, and a status word outside the heading is never used. A heading of another shape still gives the status when it carries exactly one status word; `title` is then `None`. The runner adds three statuses of its own.
@@ -179,6 +181,17 @@ The status comes from the status line of `report.md`, its first `#` heading, whi
 | `ERROR` | 5 | the run raised an exception; `reason` holds the message |
 | `WAITING` | 6 | an interactive run stopped at a question; continue it with `resume()` |
 | (usage error) | 64 | a wrong option, path, skill name or model; the CLI prints the error and a hint on stderr |
+
+**Checked status.** The status is the model's claim. For `mmt-rule-generator`, a reported `COMPLETE` is then checked by the runner against the skill's status rules (`skills/mmt-rule-generator/references/final-report.md`), in this order:
+
+| Check | Passes when |
+|---|---|
+| `compile` | every rule in `rules` compiles with `-Werror` through the checkout's `compile_rule` (a `.so` is built and the log has no warning or error); fails when the report lists no rule |
+| `attack_signal` | `check_attack_signal.py --report` gives RESULT PASS on the report and the rules. Skipped (`passed: None`) on a report with no labelled attack-and-signal explanation (no `**Attack.**` part), as the reports written before the skill required it |
+| `checks_table` | the report's `## Checks` table exists and no row's Status column says `UNTESTED` or `FAIL` |
+| `docker` | a Docker daemon is reachable (`docker info`, as `doctor` checks it). Without one cyberlab labs cannot run, so the run is at most PARTIAL |
+
+A failed check is named in `checks` with its detail, and `checked_status` is then `PARTIAL`. The CLI prints it on a `checked:` line. The runner does not compare variants listed in `research.md` (free text) or a "duplicate of an existing rule" verdict; those stay with the reader of the report.
 
 The report is looked up in the work dir, then in a directory the run created under it, then under the checkout's `examples/` (where `mmt-rule-review` writes its bundle). A report older than the run is ignored.
 
