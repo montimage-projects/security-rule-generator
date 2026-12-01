@@ -18,6 +18,9 @@
 - Worked example: generated rule 313 (TII-SSRC-23 TCP FIN/Maimon scan) reviewed end to end, PARTIAL — false positives on ordinary connection closes removed, two measured evasions and one remaining false positive declared — `examples/2026-11-25-review-rule313-fin-scan-fp/` (#60) @luongnv89
 - Recorded local-model run: an unattended `mmt-rule-generator` run on CVE-2021-44228 with `openai:montimage-dgx-spark` (Qwen3.6-35B-A3B NVFP4 on vLLM, NVIDIA DGX Spark) through `scripts/live_run.sh`. It ended `COMPLETE` in 36 minutes with a rule that compiles with `-Werror`; the rule is a rewrite of stock rule 77, so the run reads as PARTIAL under the skill's status rules. `docs/live-runs.md` (*Local model*) has the outcome; `examples/2026-11-30-secrulegen-local-model-vllm/` has the `live_run.sh` output, the report, the tool-call trace read from the checkpoint (`dump_trace.py`), the rule, and an independent compile and replay (#58) @luongnv89
 
+### Bug Fixes
+- `secrulegen`: a model turn with no text and no tool call no longer ends the run as `NO_REPORT` when no report exists yet. The runner asks the model to continue, at most three times per run in both modes, and yields a `nudge` event each time; past the limit the result is `NO_REPORT` with a reason that names the empty turns (#67) @luongnv89
+
 ## v0.1.0 — 2026-11-20
 
 First release: **SecRulgen** — agent skills that write tested network-detection rules for mmt-security, Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules.

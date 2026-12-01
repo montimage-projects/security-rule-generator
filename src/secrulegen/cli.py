@@ -79,6 +79,8 @@ def _progress(event: StepEvent) -> None:
         print(f"  $ {str(event.data['command'])[:160]}", file=sys.stderr)
     elif event.type == "test_result":
         print(f"  {event.data['status']} {event.data['check']}", file=sys.stderr)
+    elif event.type == "nudge":
+        print(f"  (empty model turn: asked to continue, {event.data['count']}/{event.data['limit']})", file=sys.stderr)
 
 
 def _print_result(result: RunResult, as_json: bool, model: str | None = None) -> None:

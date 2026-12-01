@@ -193,6 +193,7 @@ The report is looked up in the work dir, then in a directory the run created und
 | `command` | a shell command was issued | `command` |
 | `test_result` | a `PASS …`, `FAIL …` or `RESULT …` line in a command's output | `status`, `check` |
 | `question` | the run asked a question | `question`, `recommended_answer` |
+| `nudge` | a model turn had no text and no tool call, and the run asked the model to continue | `reason` (`empty_turn`), `message`, `count`, `limit` |
 | `run_finished` | last | the result, as `to_dict()` |
 
 Step events come from three sources:
@@ -239,6 +240,8 @@ A `WAITING` result carries one question. When one model turn asks several (two `
 A later process resumes with a new `RuleAgent` on the same `work_dir`: the thread id and the checkpoints are stored there. On the command line, `secrulegen run … --interactive` asks on the terminal, and `secrulegen resume --work DIR --model PROVIDER:MODEL --answer TEXT` continues a run that was left waiting; the `WAITING` output prints that command with the model of the run.
 
 A model that ends its turn on a plain-text question instead of calling `ask_user` is handled the same way, up to five times per run.
+
+A model turn with no text and no tool call does not end the run while there is no `report.md`: in both modes, the run sends the model a short message asking it to continue and yields a `nudge` event. This happens at most three times per run, counted across `resume()`. When the model ends a fourth turn empty with still no report, the result is `NO_REPORT` with the reason `the model ended 4 turns with no text and no tool call and wrote no report`. An empty turn after the report is written ends the run normally. A turn that ends on text that is not a question still ends the run.
 
 The push gate matches `git push` and the writing forms of `gh pr`, `gh issue`, `gh release`, `gh repo`, `gh gist`, `gh workflow`, `gh label`, `gh secret` and `gh api`, including `git -C dir push`, `git subtree push`, `env X=1 git push`, `sh -c 'git push'` and a command continued over a backslash-newline. It runs in the shell backend, below the agent and its subagents. It reads shell text, so it is best effort: an alias, a script file or an encoded command gets past it. For that reason the container image holds no push credentials and `gh` is not logged in.
 
