@@ -39,6 +39,14 @@ CHECKPOINT_FILE = "secrulegen-checkpoints.sqlite"
 MAX_TEXT_QUESTIONS = 5
 """How many times a run may end its turn on a plain-text question before it is stopped."""
 
+MAX_EMPTY_TURNS = 3
+"""How many times a run is asked to continue after a model turn with no text and no tool call."""
+
+EMPTY_TURN_NUDGE = (
+    "Your last turn ended with no text and no tool call, and the run has no report.md yet. "
+    "Continue the skill from where you stopped, and write report.md when the run is done."
+)
+
 SECRET_ENV_PATTERNS = ("*_API_KEY", "*_TOKEN", "*_SECRET", "*_PASSWORD")
 """Names whose values are redacted from events, questions and results.
 
@@ -385,8 +393,9 @@ class RuleAgent:
         parser = EventParser(info, redactor, state.get("steps_seen", []))
         state["pending"] = None
         state["interrupt_id"] = None
+        questions = 0
         try:
-            for _ in range(MAX_TEXT_QUESTIONS + 1):
+            while True:
                 turn: dict[str, Any] = {"interrupts": [], "text": ""}
                 yield from self._advance(payload, parser, turn)
                 if turn["interrupts"]:
@@ -404,10 +413,29 @@ class RuleAgent:
                     break
                 text = turn["text"].strip()
                 answered = find_report(self.work_dir, self.checkout, since=state["started"]) is not None
+                if not text and not answered:
+                    # A turn with no text and no tool call: some models (a reasoning model whose
+                    # thoughts arrive in a field the client drops) stop mid-run this way.
+                    empty = state.get("empty_turns", 0)
+                    if empty >= MAX_EMPTY_TURNS:
+                        result = self._base_result(
+                            state,
+                            "NO_REPORT",
+                            reason=f"the model ended {empty + 1} turns with no text and no tool call and wrote no report",
+                        )
+                        break
+                    state["empty_turns"] = empty + 1
+                    yield StepEvent(
+                        "nudge",
+                        data={"reason": "empty_turn", "message": EMPTY_TURN_NUDGE, "count": empty + 1, "limit": MAX_EMPTY_TURNS},
+                    )
+                    payload = {"messages": [HumanMessage(EMPTY_TURN_NUDGE)]}
+                    continue
                 if not text.endswith("?") or answered:
                     result = self._collect(state)
                     break
                 # A model that ignored ask_user and ended its turn on a question.
+                questions += 1
                 question = Question(text=text)
                 yield StepEvent("question", data={"question": redactor.clean(text), "recommended_answer": ""})
                 if self.mode == "unattended":
@@ -418,11 +446,12 @@ class RuleAgent:
                 else:
                     result = self._waiting(state, question, "text", redactor)
                     break
+                if questions > MAX_TEXT_QUESTIONS:
+                    result = self._base_result(
+                        state, "NO_REPORT", reason=f"the model asked {MAX_TEXT_QUESTIONS + 1} plain-text questions and wrote no report"
+                    )
+                    break
                 payload = {"messages": [HumanMessage(answer)]}
-            else:
-                result = self._base_result(
-                    state, "NO_REPORT", reason=f"the model asked {MAX_TEXT_QUESTIONS + 1} plain-text questions and wrote no report"
-                )
         except Exception as exc:  # a run reports any failure as a typed ERROR result
             result = self._base_result(state, "ERROR", reason=redactor.clean(f"{type(exc).__name__}: {exc}"))
         yield from parser.finish(result.status in SKILL_STATUSES)

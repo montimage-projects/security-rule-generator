@@ -22,7 +22,7 @@ class StepEvent:
     """One event of a run.
 
     `type` is one of `run_started`, `skill_loaded`, `step`, `command`, `test_result`,
-    `question`, `run_finished`. `step` and `name` are set on `step` events; `data` holds
+    `question`, `nudge`, `run_finished`. `step` and `name` are set on `step` events; `data` holds
     the rest (for a `step` event: `source` is `report` for a printed Step Completion Report,
     `tool` for a step derived from the file or script the model used, or `inferred` for a
     completion-coverage event emitted when the final report exists).

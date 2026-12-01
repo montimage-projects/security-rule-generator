@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pytest
 from helpers import report_call, tool_results
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
 from secrulegen import Question, RuleAgent, UsageError
+from secrulegen.agent import EMPTY_TURN_NUDGE, MAX_EMPTY_TURNS
 from secrulegen.guard import BLOCKED_EXIT_CODE, GuardedShellBackend, build_shell_env, gated_command
 from secrulegen.hitl import Answerer, Mode, OnQuestion
 from secrulegen.testing import say, scripted_model, tool_call
@@ -330,6 +331,65 @@ def test_a_plain_text_question_pauses_an_interactive_run(make_agent, work_dir: P
     assert waiting.question["question"] == "Which port should the rule watch?"
 
     assert agent.resume("port 8080").status == "COMPLETE"
+
+
+def test_an_empty_turn_is_nudged_and_the_run_ends_with_the_report_status(make_agent, work_dir: Path) -> None:
+    agent = make_agent([AIMessage(content=""), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    nudges = [e for e in events if e.type == "nudge"]
+    assert len(nudges) == 1
+    assert nudges[0].data["reason"] == "empty_turn"
+    assert nudges[0].data["count"] == 1
+    assert nudges[0].data["limit"] == MAX_EMPTY_TURNS
+    assert nudges[0].data["message"] == EMPTY_TURN_NUDGE
+    messages = agent.build_graph().get_state({"configurable": {"thread_id": agent.thread_id}}).values["messages"]
+    sent = [m.content for m in messages if isinstance(m, HumanMessage)]
+    assert EMPTY_TURN_NUDGE in sent
+
+
+def test_an_empty_turn_is_nudged_in_an_interactive_run(make_agent, work_dir: Path) -> None:
+    agent = make_agent([AIMessage(content=""), report_call(work_dir), say("done")], mode="interactive")
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.data["count"] for e in events if e.type == "nudge"] == [1]
+
+
+def test_empty_turns_up_to_the_limit_end_no_report_with_that_reason(make_agent, work_dir: Path) -> None:
+    agent = make_agent([AIMessage(content="") for _ in range(MAX_EMPTY_TURNS + 1)] + [report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    result = agent.result
+    assert result.status == "NO_REPORT"
+    assert result.reason == f"the model ended {MAX_EMPTY_TURNS + 1} turns with no text and no tool call and wrote no report"
+    assert [e.data["count"] for e in events if e.type == "nudge"] == list(range(1, MAX_EMPTY_TURNS + 1))
+    assert not (work_dir / "report.md").exists()
+
+
+def test_an_empty_turn_after_the_report_ends_the_run_without_a_nudge(make_agent, work_dir: Path) -> None:
+    agent = make_agent([report_call(work_dir), AIMessage(content="")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert not [e for e in events if e.type == "nudge"]
+
+
+def test_the_empty_turn_limit_counts_across_resume(make_agent, work_dir: Path) -> None:
+    script = [AIMessage(content=""), say("Which port should the rule watch?")]
+    script += [AIMessage(content="") for _ in range(MAX_EMPTY_TURNS)] + [report_call(work_dir), say("done")]
+    agent = make_agent(script, mode="interactive")
+
+    assert agent.run("demo-skill", "an attack").status == "WAITING"
+    events = list(agent.stream_resume("port 8080"))
+
+    assert agent.result.status == "NO_REPORT"
+    assert [e.data["count"] for e in events if e.type == "nudge"] == list(range(2, MAX_EMPTY_TURNS + 1))
 
 
 def test_on_question_with_unattended_mode_is_rejected(skills_dir: Path, checkout: Path) -> None:
