@@ -109,6 +109,7 @@ RuleAgent(
     model=None, *, checkout=None, work_dir=None, mode=None, skills_dir=None,
     extra_skills=(), tools=(), on_question=None, thread_id=None,
     base_url=None, api_key_file=None, num_ctx=None, context_window=None,
+    max_tokens=None, request_timeout=None,
     shell_env=(), shell_timeout=1800, check_model=None,
 )
 ```
@@ -124,7 +125,7 @@ RuleAgent(
 | `tools` | extra LangChain tools for the agent | none |
 | `on_question` | callback `(Question) -> str` that answers questions and approvals | none |
 | `thread_id` | LangGraph thread id of the run | a new id |
-| `base_url`, `api_key_file`, `num_ctx`, `context_window` | model options | see [Model configuration](#model-configuration) |
+| `base_url`, `api_key_file`, `num_ctx`, `context_window`, `max_tokens`, `request_timeout` | model options | see [Model configuration](#model-configuration) |
 | `shell_env` | names of extra environment variables for the agent shell | none |
 | `shell_timeout` | seconds one shell command may run | 1800 |
 | `check_model` | send one tool-call turn to the model before the first run | on for a model string, off for a model object |
@@ -187,13 +188,14 @@ The report is looked up in the work dir, then in a directory the run created und
 
 | `type` | When | `data` |
 |---|---|---|
-| `run_started` | first | `input`, `mode`, `work_dir`, `thread_id` |
+| `run_started` | first | `input`, `mode`, `work_dir`, `thread_id`, `model_limits` (`max_tokens`, `request_timeout` in force; `None` where the model sets none) |
 | `skill_loaded` | the model read the skill's `SKILL.md` | `path` |
 | `step` | a skill step; `step` is its number and `name` its name | `source`, and `result` or `file` |
 | `command` | a shell command was issued | `command` |
 | `test_result` | a `PASS …`, `FAIL …` or `RESULT …` line in a command's output | `status`, `check` |
 | `question` | the run asked a question | `question`, `recommended_answer` |
-| `nudge` | a model turn had no text and no tool call, and the run asked the model to continue | `reason` (`empty_turn`), `message`, `count`, `limit` |
+| `nudge` | a model turn had no text and no tool call, or was cut at the output-token limit, and the run asked the model to continue | `reason` (`empty_turn` or `max_tokens`), `message`, `count`, `limit` |
+| `model_limit` | a model reply was cut at the output-token limit (in the main agent or a subagent), or a model call timed out after the client's retries | `reason` (`max_tokens` or `timeout`), and `max_tokens` and `finish_reason` (the provider's stop reason), or `request_timeout` |
 | `run_finished` | last | the result, as `to_dict()` |
 
 Step events come from three sources:
@@ -243,6 +245,8 @@ A model that ends its turn on a plain-text question instead of calling `ask_user
 
 A model turn with no text and no tool call does not end the run while there is no `report.md`: in both modes, the run sends the model a short message asking it to continue and yields a `nudge` event. This happens at most three times per run, counted across `resume()`. When the model ends a fourth turn empty with still no report, the result is `NO_REPORT` with the reason `the model ended 4 turns with no text and no tool call and wrote no report`. An empty turn after the report is written ends the run normally. A turn that ends on text that is not a question still ends the run.
 
+A model turn cut at the output-token limit (`max_tokens`, see [Model configuration](#model-configuration)) is not where the model meant to stop, so it does not end the run either while there is no `report.md`: the run yields a `model_limit` event, then asks the model to continue from where it stopped with shorter reasoning, and yields a `nudge` event with the reason `max_tokens`. This happens at most three times per run, counted across `resume()` and apart from the empty turns. A fourth cut turn with still no report ends the run `NO_REPORT` with the reason `the model reached the output token limit (max_tokens) in 4 turns and wrote no report`.
+
 The push gate matches `git push` and the writing forms of `gh pr`, `gh issue`, `gh release`, `gh repo`, `gh gist`, `gh workflow`, `gh label`, `gh secret` and `gh api`, including `git -C dir push`, `git subtree push`, `env X=1 git push`, `sh -c 'git push'` and a command continued over a backslash-newline. It runs in the shell backend, below the agent and its subagents. It reads shell text, so it is best effort: an alias, a script file or an encoded command gets past it. For that reason the container image holds no push credentials and `gh` is not logged in.
 
 ## Model configuration
@@ -274,6 +278,18 @@ secrulegen run mmt-rule-generator CVE-2021-44228 --model openai:<served-model-na
 ```
 
 With `--base-url`, an `openai:` model uses the Chat Completions API (these servers do not serve the Responses API) and a placeholder key unless `--api-key-file` gives one. Set `--context-window` to the model's window; without it, deepagents assumes a large one and summarises too late.
+
+**Output-token limit and request timeout.** A model turn that does not stop can otherwise run until the server's context is full or a proxy cuts the connection: one call of a recorded vLLM run generated for 30 minutes. `max_tokens=` / `--max-tokens TOKENS` / `$SECRULEGEN_MAX_TOKENS` limits the output tokens of one model call, and `request_timeout=` / `--request-timeout SECONDS` / `$SECRULEGEN_REQUEST_TIMEOUT` the seconds of one call. Both must be positive integers.
+
+| Model | `max_tokens` goes to | Default | `request_timeout` goes to | Default |
+|---|---|---|---|---|
+| `openai:` with `--base-url` (vLLM, OpenAI-compatible) | `max_tokens` (sent as `max_completion_tokens`) | 32768, or a quarter of `--context-window` when that is smaller | the client's `timeout`, per attempt, with 1 retry | 900 s |
+| `ollama:` | `num_predict` | 32768 | the HTTP client's `timeout`: the reply streams, so this is the longest wait for its next chunk (the first one comes after the prompt evaluation) | 1800 s |
+| any other (`anthropic:`, `openai:` without `--base-url`, …) | `max_tokens` | the provider's | `timeout` | the provider's |
+
+An OpenAI-compatible call does not stream, so its timeout bounds the whole call: with the defaults, a call that never finishes costs at most 900 s, plus one retry of 900 s and a short backoff, before the run ends `ERROR`. With `--context-window`, `max_tokens` is reserved out of the window given to deepagents (`context_window - max_tokens`), because vLLM rejects a request whose prompt plus `max_tokens` exceeds its `max_model_len`; a `--max-tokens` of at least `--context-window` is a usage error. With thinking on, the reasoning counts against `max_tokens`: keep it large enough for a turn to reason and still answer.
+
+A reply cut at `max_tokens` yields a `model_limit` event, and the run asks the model to continue (see [Run modes](#run-modes-questions-and-approvals)). A call that times out is retried by the provider client; a retry that succeeds is not visible in the events. When the retries are used up, the run yields a `model_limit` event with the reason `timeout` and ends `ERROR` with a reason that starts `each attempt of the model call timed out after <seconds> s (request_timeout)`.
 
 **Keys.** Provider keys are not copied into the agent shell environment and are not written to the result, the events or the logs. `--api-key-file` reads the key from a file, so it does not have to be in the process environment at all. This is not isolation from the agent: the agent's shell runs as the same user as the tool, so it can read a key file that the tool can read, and on Linux it can read the tool's environment through `/proc`. Use a key with the narrowest scope the provider offers, and prefer the file option in the container.
 
@@ -385,7 +401,7 @@ secrulegen eval --model anthropic:<model-id> --model ollama:<tag> --checkout ~/m
 | `secrulegen preflight --model PROVIDER:MODEL` | check that the model answers a tool call |
 | `secrulegen eval --model PROVIDER:MODEL [--model …] [--skill NAME] [--out DIR] [--json]` | run the evals per model |
 
-`run`, `resume`, `preflight` and `eval` also take `--base-url`, `--api-key-file`, `--num-ctx`, `--context-window`, `--env NAME`, `--shell-timeout`, `--skills DIR` and `--extra-skills DIR`. Every command has `--help`.
+`run`, `resume`, `preflight` and `eval` also take `--base-url`, `--api-key-file`, `--num-ctx`, `--context-window`, `--max-tokens`, `--request-timeout`, `--env NAME`, `--shell-timeout`, `--skills DIR` and `--extra-skills DIR`. Every command has `--help`.
 
 `run` is interactive on a terminal and unattended with `--json` or without a terminal. Results go to stdout; errors, questions and progress go to stderr.
 
@@ -400,6 +416,8 @@ secrulegen eval --model anthropic:<model-id> --model ollama:<tag> --checkout ~/m
 | `SECRULEGEN_API_KEY_FILE` | the provider key file |
 | `SECRULEGEN_NUM_CTX` | Ollama context window |
 | `SECRULEGEN_CONTEXT_WINDOW` | context window of an OpenAI-compatible model |
+| `SECRULEGEN_MAX_TOKENS` | output tokens of one model call |
+| `SECRULEGEN_REQUEST_TIMEOUT` | seconds of one model call |
 | `SECRULEGEN_CHECKOUT` | the mmt-security checkout |
 | `SECRULEGEN_WORK` | the work dir |
 | `SECRULEGEN_SKILLS_DIR` | the skills directory |

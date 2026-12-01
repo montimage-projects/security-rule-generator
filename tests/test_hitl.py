@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Iterator
 from pathlib import Path
 
+import anthropic
+import httpx
+import openai
 import pytest
 from helpers import report_call, tool_results
 from langchain_core.messages import AIMessage, HumanMessage
 
 from secrulegen import Question, RuleAgent, UsageError
-from secrulegen.agent import EMPTY_TURN_NUDGE, MAX_EMPTY_TURNS
+from secrulegen.agent import CUT_TURN_NUDGE, EMPTY_TURN_NUDGE, MAX_CUT_TURNS, MAX_EMPTY_TURNS
 from secrulegen.guard import BLOCKED_EXIT_CODE, GuardedShellBackend, build_shell_env, gated_command
 from secrulegen.hitl import Answerer, Mode, OnQuestion
-from secrulegen.testing import say, scripted_model, tool_call
+from secrulegen.testing import ScriptedModel, say, scripted_model, tool_call
 
 DESIGN_QUESTION = "Step 3: do you approve this design (one event on http.uri)?"
 
@@ -390,6 +394,174 @@ def test_the_empty_turn_limit_counts_across_resume(make_agent, work_dir: Path) -
 
     assert agent.result.status == "NO_REPORT"
     assert [e.data["count"] for e in events if e.type == "nudge"] == list(range(2, MAX_EMPTY_TURNS + 1))
+
+
+def cut_reply(text: str = "Thinking about the design of the rule") -> AIMessage:
+    return AIMessage(content=text, response_metadata={"finish_reason": "length"})
+
+
+def test_a_turn_cut_at_max_tokens_is_reported_and_the_model_is_asked_to_continue(make_agent, work_dir: Path) -> None:
+    agent = make_agent([cut_reply(), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    limits = [e.data for e in events if e.type == "model_limit"]
+    assert limits == [{"reason": "max_tokens", "max_tokens": None, "finish_reason": "length"}]
+    nudges = [e.data for e in events if e.type == "nudge"]
+    assert nudges == [{"reason": "max_tokens", "message": CUT_TURN_NUDGE, "count": 1, "limit": MAX_CUT_TURNS}]
+    messages = agent.build_graph().get_state({"configurable": {"thread_id": agent.thread_id}}).values["messages"]
+    assert CUT_TURN_NUDGE in [m.content for m in messages if isinstance(m, HumanMessage)]
+
+
+def test_a_complete_turn_that_ends_on_text_is_not_nudged(make_agent) -> None:
+    agent = make_agent([AIMessage(content="I am done.", response_metadata={"finish_reason": "stop"})])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "NO_REPORT"
+    assert not [e for e in events if e.type in {"nudge", "model_limit"}]
+
+
+def test_turns_cut_at_max_tokens_up_to_the_limit_end_no_report_with_that_reason(make_agent, work_dir: Path) -> None:
+    agent = make_agent([cut_reply() for _ in range(MAX_CUT_TURNS + 1)] + [report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    result = agent.result
+    assert result.status == "NO_REPORT"
+    assert result.reason == f"the model reached the output token limit (max_tokens) in {MAX_CUT_TURNS + 1} turns and wrote no report"
+    assert [e.data["count"] for e in events if e.type == "nudge"] == list(range(1, MAX_CUT_TURNS + 1))
+    assert len([e for e in events if e.type == "model_limit"]) == MAX_CUT_TURNS + 1
+
+
+def test_a_cut_turn_after_the_report_ends_the_run_without_a_nudge(make_agent, work_dir: Path) -> None:
+    agent = make_agent([report_call(work_dir), cut_reply("Summary of the ru")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit"]
+
+
+def test_a_tool_call_cut_at_max_tokens_is_reported_once_and_the_run_continues(make_agent, work_dir: Path) -> None:
+    # The cut reply carries an invalid tool call. After the nudge, deepagents patches the dangling
+    # call by re-sending the whole history; the old cut reply must not count as a new cut.
+    def cut_call(call_id: str) -> AIMessage:
+        return AIMessage(
+            content="",
+            invalid_tool_calls=[
+                {"name": "write_file", "args": '{"file_path": "/tmp/x', "id": call_id, "error": None, "type": "invalid_tool_call"}
+            ],
+            response_metadata={"finish_reason": "length"},
+        )
+
+    agent = make_agent([cut_call("call_cut_1"), cut_call("call_cut_2"), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    limited = [e.type for e in events if e.type in {"nudge", "model_limit"}]
+    assert limited == ["model_limit", "nudge", "model_limit", "nudge"]
+    assert [e.data["count"] for e in events if e.type == "nudge"] == [1, 2]
+
+
+def test_the_history_replayed_after_a_cut_tool_call_does_not_repeat_earlier_events(make_agent, work_dir: Path) -> None:
+    # deepagents re-sends the whole history to patch the cut call: the command run before the cut
+    # and its PASS line must be reported once, not again after each nudge.
+    cut = AIMessage(
+        content="",
+        invalid_tool_calls=[{"name": "write_file", "args": '{"file_path": "/tmp/x', "id": "call_cut", "error": None, "type": "invalid_tool_call"}],
+        response_metadata={"finish_reason": "length"},
+    )
+    agent = make_agent([tool_call("execute", command="echo PASS one"), cut, report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.data["command"] for e in events if e.type == "command"] == ["echo PASS one"]
+    assert [e.data["check"] for e in events if e.type == "test_result"] == ["one"]
+    assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit", "nudge"]
+
+
+_CUT_CALL = [{"name": "write_file", "args": '{"file_path": "/tmp/x', "id": "call_cut", "error": None, "type": "invalid_tool_call"}]
+
+
+def _cut_with_a_valid_call() -> AIMessage:
+    # A cut reply that still carries one complete tool call: the agent runs it and calls the model
+    # again, and the next reply arrives together with the history re-sent to patch the cut call.
+    call = tool_call("execute", command="echo PASS one")
+    return AIMessage(content="", tool_calls=call.tool_calls, invalid_tool_calls=_CUT_CALL, response_metadata={"finish_reason": "length"})
+
+
+def test_a_new_reply_sent_with_the_replayed_history_is_reported(make_agent, work_dir: Path) -> None:
+    agent = make_agent([_cut_with_a_valid_call(), tool_call("execute", command="echo PASS two"), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.data["command"] for e in events if e.type == "command"] == ["echo PASS one", "echo PASS two"]
+    assert [e.data["check"] for e in events if e.type == "test_result"] == ["one", "two"]
+    assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit"]
+
+
+def test_a_question_sent_with_the_replayed_history_is_asked_not_nudged(make_agent, work_dir: Path) -> None:
+    agent = make_agent([_cut_with_a_valid_call(), say("Which port should the rule watch?"), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.type for e in events if e.type in {"question", "nudge", "model_limit"}] == ["model_limit", "question"]
+    assert [e.data["question"] for e in events if e.type == "question"] == ["Which port should the rule watch?"]
+
+
+_REQUEST = httpx.Request("POST", "http://vllm:8000/v1/chat/completions")
+
+
+def _failing(error: Exception) -> Iterator[AIMessage]:
+    raise error
+    yield AIMessage(content="")  # makes this a generator: the error is raised at the first model call
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        openai.APITimeoutError(request=_REQUEST),
+        anthropic.APITimeoutError(request=_REQUEST),
+        httpx.ReadTimeout("timed out", request=_REQUEST),
+    ],
+    ids=["openai", "anthropic", "httpx"],
+)
+def test_a_model_call_that_times_out_ends_error_with_a_reason_naming_the_timeout(
+    error: Exception, skills_dir: Path, checkout: Path, work_dir: Path
+) -> None:
+    with RuleAgent(ScriptedModel(messages=_failing(error)), checkout=checkout, work_dir=work_dir, skills_dir=skills_dir) as agent:
+        events = list(agent.stream("demo-skill", "an attack"))
+
+    result = agent.result
+    assert (result.status, result.exit_code) == ("ERROR", 5)
+    assert result.reason == (
+        "each attempt of the model call timed out (request_timeout) and the client's retries were used up: "
+        f"{type(error).__name__}: {error}"
+    )
+    assert [e.data for e in events if e.type == "model_limit"] == [{"reason": "timeout", "request_timeout": None}]
+    assert events[-1].type == "run_finished"
+
+
+def test_a_model_call_that_fails_otherwise_ends_error_without_a_timeout_event(skills_dir: Path, checkout: Path, work_dir: Path) -> None:
+    error = openai.APIConnectionError(request=_REQUEST)
+    with RuleAgent(ScriptedModel(messages=_failing(error)), checkout=checkout, work_dir=work_dir, skills_dir=skills_dir) as agent:
+        events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.reason == "APIConnectionError: Connection error."
+    assert not [e for e in events if e.type == "model_limit"]
+
+
+def test_the_run_started_event_carries_the_model_limits(make_agent, work_dir: Path) -> None:
+    events = list(make_agent([report_call(work_dir), say("done")]).stream("demo-skill", "an attack"))
+
+    assert events[0].type == "run_started"
+    assert events[0].data["model_limits"] == {"max_tokens": None, "request_timeout": None}
 
 
 def test_on_question_with_unattended_mode_is_rejected(skills_dir: Path, checkout: Path) -> None:

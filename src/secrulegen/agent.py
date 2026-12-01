@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph.state import CompiledStateGraph
@@ -27,7 +27,15 @@ from .events import EventParser, Redactor, StepEvent, message_text
 from .graph import MODES, build_graph
 from .guard import DEFAULT_SHELL_TIMEOUT
 from .hitl import QUESTIONS_FILE, Mode, OnQuestion, Question, record_question
-from .models import API_KEY_FILE_ENV, MODEL_ENV, model_label, preflight_model, resolve_model
+from .models import (
+    API_KEY_FILE_ENV,
+    MODEL_ENV,
+    model_label,
+    model_limits,
+    output_limit_cut,
+    preflight_model,
+    resolve_model,
+)
 from .result import SKILL_STATUSES, RunResult, find_report, parse_report
 from .skills import SkillInfo, discover_skills, resolve_skills_dir, skill_sources
 
@@ -46,6 +54,22 @@ EMPTY_TURN_NUDGE = (
     "Your last turn ended with no text and no tool call, and the run has no report.md yet. "
     "Continue the skill from where you stopped, and write report.md when the run is done."
 )
+
+MAX_CUT_TURNS = 3
+"""How many times a run is asked to continue after a model turn cut at the output-token limit."""
+
+CUT_TURN_NUDGE = (
+    "Your last turn was cut at the output token limit (max_tokens), and the run has no report.md yet. "
+    "Continue from where you stopped. Keep your reasoning shorter, and write long files with tools "
+    "in several smaller steps."
+)
+
+_TIMEOUT_ERRORS = {("openai", "APITimeoutError"), ("anthropic", "APITimeoutError"), ("httpx", "TimeoutException")}
+"""Exceptions a provider client raises when a model call ran past its timeout, by package and class."""
+
+
+def _is_timeout(error: BaseException) -> bool:
+    return any((cls.__module__.split(".")[0], cls.__name__) in _TIMEOUT_ERRORS for cls in type(error).__mro__)
 
 SECRET_ENV_PATTERNS = ("*_API_KEY", "*_TOKEN", "*_SECRET", "*_PASSWORD")
 """Names whose values are redacted from events, questions and results.
@@ -126,7 +150,8 @@ class RuleAgent:
             approvals) and returns the answer. Without it, an interactive run pauses with status
             `WAITING` at each question and continues with `resume()`.
         thread_id: the LangGraph thread to run or resume (default: a new one).
-        base_url, api_key_file, num_ctx, context_window: model options, see `resolve_model`.
+        base_url, api_key_file, num_ctx, context_window, max_tokens, request_timeout: model
+            options, see `resolve_model`.
         shell_env: names of extra environment variables to pass to the agent shell.
         shell_timeout: seconds one shell command may run.
         check_model: run a one-turn tool-call check before the first run. Default: only when
@@ -149,6 +174,8 @@ class RuleAgent:
         api_key_file: str | os.PathLike[str] | None = None,
         num_ctx: int | None = None,
         context_window: int | None = None,
+        max_tokens: int | None = None,
+        request_timeout: int | None = None,
         shell_env: Iterable[str] = (),
         shell_timeout: int = DEFAULT_SHELL_TIMEOUT,
         check_model: bool | None = None,
@@ -171,6 +198,8 @@ class RuleAgent:
             "api_key_file": api_key_file,
             "num_ctx": num_ctx,
             "context_window": context_window,
+            "max_tokens": max_tokens,
+            "request_timeout": request_timeout,
         }
         self._check_model = isinstance(model, str) or model is None if check_model is None else check_model
         self._skills_dir = skills_dir
@@ -280,7 +309,13 @@ class RuleAgent:
         yield StepEvent(
             "run_started",
             name=info.name,
-            data={"input": input, "mode": self.mode, "work_dir": str(self.work_dir), "thread_id": self.thread_id},
+            data={
+                "input": input,
+                "mode": self.mode,
+                "work_dir": str(self.work_dir),
+                "thread_id": self.thread_id,
+                "model_limits": model_limits(self._chat_model()),
+            },
         )
         prompt = run_prompt(info, input, mode=self.mode, checkout=self.checkout, work_dir=self.work_dir)
         yield from self._drive({"messages": [HumanMessage(prompt)]}, info, state)
@@ -373,18 +408,37 @@ class RuleAgent:
         shown = {k: redactor.clean(v) if isinstance(v, str) else v for k, v in question.to_dict().items()}
         return self._base_result(state, "WAITING", question=shown, reason="the run is waiting for an answer")
 
-    def _advance(self, payload: Any, parser: EventParser, turn: dict[str, Any]) -> Iterator[StepEvent]:
+    def _advance(self, payload: Any, parser: EventParser, turn: dict[str, Any], seen: set[str]) -> Iterator[StepEvent]:
         config = {"configurable": {"thread_id": self.thread_id}}
-        for namespace, update in self.build_graph().stream(payload, config, stream_mode="updates", subgraphs=True):
+        graph = self.build_graph()
+        # An update can send earlier messages again: deepagents and create_agent clear the history
+        # and re-send it, repaired, to patch a dangling tool call, sometimes together with a new
+        # model reply. A replayed message keeps its id, so only messages with an id not seen yet
+        # are new; the ones already in the checkpoint were handled when they first arrived.
+        snapshot = graph.get_state(config)
+        values = snapshot.values if snapshot is not None and isinstance(snapshot.values, dict) else {}
+        seen.update(m.id for m in values.get("messages") or [] if isinstance(m, BaseMessage) and m.id)
+        for namespace, update in graph.stream(payload, config, stream_mode="updates", subgraphs=True):
             for node, value in update.items():
                 if node == "__interrupt__":
                     turn["interrupts"].extend(value)
                     continue
                 messages = value.get("messages") if isinstance(value, dict) else None
-                for message in messages if isinstance(messages, list) else []:
-                    if isinstance(message, BaseMessage):
-                        if isinstance(message, AIMessage) and not namespace:
-                            turn["text"] = message_text(message)
+                messages = messages if isinstance(messages, list) else []
+                for message in messages:
+                    if isinstance(message, BaseMessage) and not isinstance(message, RemoveMessage):
+                        if message.id is not None:
+                            if message.id in seen:
+                                continue
+                            seen.add(message.id)
+                        if isinstance(message, AIMessage):
+                            cut = output_limit_cut(message)
+                            if not namespace:
+                                turn["text"] = message_text(message)
+                                turn["cut"] = cut is not None
+                            if cut is not None:
+                                limit = model_limits(self._chat_model())["max_tokens"]
+                                yield StepEvent("model_limit", data={"reason": "max_tokens", "max_tokens": limit, "finish_reason": cut})
                         yield from parser.feed(message)
 
     def _drive(self, payload: Any, info: SkillInfo, state: dict[str, Any]) -> Iterator[StepEvent]:
@@ -394,10 +448,11 @@ class RuleAgent:
         state["pending"] = None
         state["interrupt_id"] = None
         questions = 0
+        seen: set[str] = set()
         try:
             while True:
-                turn: dict[str, Any] = {"interrupts": [], "text": ""}
-                yield from self._advance(payload, parser, turn)
+                turn: dict[str, Any] = {"interrupts": [], "text": "", "cut": False}
+                yield from self._advance(payload, parser, turn, seen)
                 if turn["interrupts"]:
                     # Several tool calls of one model turn can each interrupt. One question is shown
                     # per WAITING result; the others stay pending and come back after its answer.
@@ -413,6 +468,24 @@ class RuleAgent:
                     break
                 text = turn["text"].strip()
                 answered = find_report(self.work_dir, self.checkout, since=state["started"]) is not None
+                if turn["cut"] and not answered:
+                    # The reply stopped at max_tokens: its text, or a tool call cut in half, is not
+                    # where the model meant to end its turn.
+                    cut = state.get("cut_turns", 0)
+                    if cut >= MAX_CUT_TURNS:
+                        result = self._base_result(
+                            state,
+                            "NO_REPORT",
+                            reason=f"the model reached the output token limit (max_tokens) in {cut + 1} turns and wrote no report",
+                        )
+                        break
+                    state["cut_turns"] = cut + 1
+                    yield StepEvent(
+                        "nudge",
+                        data={"reason": "max_tokens", "message": CUT_TURN_NUDGE, "count": cut + 1, "limit": MAX_CUT_TURNS},
+                    )
+                    payload = {"messages": [HumanMessage(CUT_TURN_NUDGE)]}
+                    continue
                 if not text and not answered:
                     # A turn with no text and no tool call: some models (a reasoning model whose
                     # thoughts arrive in a field the client drops) stop mid-run this way.
@@ -453,7 +526,16 @@ class RuleAgent:
                     break
                 payload = {"messages": [HumanMessage(answer)]}
         except Exception as exc:  # a run reports any failure as a typed ERROR result
-            result = self._base_result(state, "ERROR", reason=redactor.clean(f"{type(exc).__name__}: {exc}"))
+            failure = f"{type(exc).__name__}: {exc}"
+            if _is_timeout(exc):
+                limit = model_limits(self._chat_model())["request_timeout"]
+                yield StepEvent("model_limit", data={"reason": "timeout", "request_timeout": limit})
+                after = f" after {limit} s" if limit else ""
+                failure = (
+                    f"each attempt of the model call timed out{after} (request_timeout) and the client's "
+                    f"retries were used up: {failure}"
+                )
+            result = self._base_result(state, "ERROR", reason=redactor.clean(failure))
         yield from parser.finish(result.status in SKILL_STATUSES)
         state["steps_seen"] = parser.emitted_steps
         self._state_path().write_text(json.dumps(state), encoding="utf-8")
