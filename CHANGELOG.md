@@ -22,6 +22,7 @@
 
 ### Bug Fixes
 - `secrulegen`: a model turn with no text and no tool call no longer ends the run as `NO_REPORT` when no report exists yet. The runner asks the model to continue, at most three times per run in both modes, and yields a `nudge` event each time; past the limit the result is `NO_REPORT` with a reason that names the empty turns (#67) @luongnv89
+- `flow_metrics.py`: the 12-hour-clock warning names only a timestamp cell that parsed. A cell like `07/13/2017 3:30` fails the day-first parse and is never read, so it is no longer given as the example of a cell "read 12 h early"; when no early-hour cell parses, the warning does not print (#73) @luongnv89
 
 ## v0.1.0 — 2026-11-20
 

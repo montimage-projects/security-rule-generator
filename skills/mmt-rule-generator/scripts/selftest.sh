@@ -55,7 +55,7 @@
 #                   failure exits 3, a non-technique id exits 1, --bundle reads a local copy
 #   fm-*            flow_metrics.py (#71): TP/FP/FN, precision/recall/F1, unmapped alerts counted
 #                   separately (incl. unparseable lines); --rule filters; ambiguous day/month CSV
-#                   cells warn, slashed cells with hour <= 8 warn (CIC-IDS2017's 12-hour clock);
+#                   cells warn, slashed cells that parse with hour <= 8 warn (CIC-IDS2017's 12-hour clock);
 #                   usage, missing file and absent-rule errors exit 1
 # Exit: 0 every case as expected (RESULT PASS), 2 a case failed, 1 usage/environment error.
 set -u
