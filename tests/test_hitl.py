@@ -484,6 +484,37 @@ def test_the_history_replayed_after_a_cut_tool_call_does_not_repeat_earlier_even
     assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit", "nudge"]
 
 
+_CUT_CALL = [{"name": "write_file", "args": '{"file_path": "/tmp/x', "id": "call_cut", "error": None, "type": "invalid_tool_call"}]
+
+
+def _cut_with_a_valid_call() -> AIMessage:
+    # A cut reply that still carries one complete tool call: the agent runs it and calls the model
+    # again, and the next reply arrives together with the history re-sent to patch the cut call.
+    call = tool_call("execute", command="echo PASS one")
+    return AIMessage(content="", tool_calls=call.tool_calls, invalid_tool_calls=_CUT_CALL, response_metadata={"finish_reason": "length"})
+
+
+def test_a_new_reply_sent_with_the_replayed_history_is_reported(make_agent, work_dir: Path) -> None:
+    agent = make_agent([_cut_with_a_valid_call(), tool_call("execute", command="echo PASS two"), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.data["command"] for e in events if e.type == "command"] == ["echo PASS one", "echo PASS two"]
+    assert [e.data["check"] for e in events if e.type == "test_result"] == ["one", "two"]
+    assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit"]
+
+
+def test_a_question_sent_with_the_replayed_history_is_asked_not_nudged(make_agent, work_dir: Path) -> None:
+    agent = make_agent([_cut_with_a_valid_call(), say("Which port should the rule watch?"), report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.type for e in events if e.type in {"question", "nudge", "model_limit"}] == ["model_limit", "question"]
+    assert [e.data["question"] for e in events if e.type == "question"] == ["Which port should the rule watch?"]
+
+
 _REQUEST = httpx.Request("POST", "http://vllm:8000/v1/chat/completions")
 
 

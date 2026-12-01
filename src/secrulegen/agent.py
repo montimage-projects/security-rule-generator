@@ -18,7 +18,6 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.sqlite import SqliteSaver
-from langgraph.graph.message import REMOVE_ALL_MESSAGES
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
@@ -409,22 +408,29 @@ class RuleAgent:
         shown = {k: redactor.clean(v) if isinstance(v, str) else v for k, v in question.to_dict().items()}
         return self._base_result(state, "WAITING", question=shown, reason="the run is waiting for an answer")
 
-    def _advance(self, payload: Any, parser: EventParser, turn: dict[str, Any]) -> Iterator[StepEvent]:
+    def _advance(self, payload: Any, parser: EventParser, turn: dict[str, Any], seen: set[str]) -> Iterator[StepEvent]:
         config = {"configurable": {"thread_id": self.thread_id}}
-        for namespace, update in self.build_graph().stream(payload, config, stream_mode="updates", subgraphs=True):
+        graph = self.build_graph()
+        # An update can send earlier messages again: deepagents and create_agent clear the history
+        # and re-send it, repaired, to patch a dangling tool call, sometimes together with a new
+        # model reply. A replayed message keeps its id, so only messages with an id not seen yet
+        # are new; the ones already in the checkpoint were handled when they first arrived.
+        snapshot = graph.get_state(config)
+        values = snapshot.values if snapshot is not None and isinstance(snapshot.values, dict) else {}
+        seen.update(m.id for m in values.get("messages") or [] if isinstance(m, BaseMessage) and m.id)
+        for namespace, update in graph.stream(payload, config, stream_mode="updates", subgraphs=True):
             for node, value in update.items():
                 if node == "__interrupt__":
                     turn["interrupts"].extend(value)
                     continue
                 messages = value.get("messages") if isinstance(value, dict) else None
                 messages = messages if isinstance(messages, list) else []
-                # An update that clears the history and sends it again (deepagents patching a
-                # dangling tool call) replays earlier replies: they are not a new model turn, and
-                # their events were already emitted when they first arrived.
-                if any(isinstance(m, RemoveMessage) and m.id == REMOVE_ALL_MESSAGES for m in messages):
-                    continue
                 for message in messages:
-                    if isinstance(message, BaseMessage):
+                    if isinstance(message, BaseMessage) and not isinstance(message, RemoveMessage):
+                        if message.id is not None:
+                            if message.id in seen:
+                                continue
+                            seen.add(message.id)
                         if isinstance(message, AIMessage):
                             cut = output_limit_cut(message)
                             if not namespace:
@@ -442,10 +448,11 @@ class RuleAgent:
         state["pending"] = None
         state["interrupt_id"] = None
         questions = 0
+        seen: set[str] = set()
         try:
             while True:
                 turn: dict[str, Any] = {"interrupts": [], "text": "", "cut": False}
-                yield from self._advance(payload, parser, turn)
+                yield from self._advance(payload, parser, turn, seen)
                 if turn["interrupts"]:
                     # Several tool calls of one model turn can each interrupt. One question is shown
                     # per WAITING result; the others stay pending and come back after its answer.
