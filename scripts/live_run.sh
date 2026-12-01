@@ -314,12 +314,20 @@ fi
   if [ -f "$OUT/checkout-changes.txt" ]; then
     while IFS= read -r rel; do
       [ -n "$rel" ] || continue
+      # A top-level rules/*.xml file the inner block did not put in compile-unlisted.txt is one
+      # result.json lists: the rules table above shows it already.
       listed_rule=0
-      if [ -f "$OUT/compile.txt" ]; then
-        while read -r _ _ rule; do
-          case "$rule" in */"$rel") listed_rule=1;; esac
-        done <"$OUT/compile.txt"
-      fi
+      case "$rel" in
+        rules/*/*) ;;
+        rules/*.xml)
+          if [ -f "$OUT/compile-unlisted.txt" ]; then
+            listed_rule=1
+            while read -r _ _ rule; do
+              [ "$rule" != "$rel" ] || listed_rule=0
+            done <"$OUT/compile-unlisted.txt"
+          fi
+          ;;
+      esac
       [ "$listed_rule" = 0 ] || continue
       echo "- \`checkout-changes/$rel\`"
       kept=1

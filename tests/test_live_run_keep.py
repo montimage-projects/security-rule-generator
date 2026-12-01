@@ -176,3 +176,63 @@ def test_exit_codes_and_header_describe_the_kept_files() -> None:
     assert "LIVE_OUT_DIR" not in text.split("<<'INNER'", 1)[0]
     docs = (REPO_ROOT / "docs" / "live-runs.md").read_text(encoding="utf-8")
     assert "checkout-changes/" in docs
+
+
+def files_list_block() -> str:
+    """The part of the outer summary.md code that lists the kept files (no docker needed)."""
+    text = SCRIPT.read_text(encoding="utf-8").split("\nINNER\n", 1)[1]
+    start = text.index("  kept=0\n")
+    end_marker = '[ "$kept" = 1 ] || echo "None."\n'
+    return text[start : text.index(end_marker, start) + len(end_marker)]
+
+
+def summary_files(out: Path) -> list[str]:
+    proc = subprocess.run(
+        ["bash", "-c", files_list_block()],
+        text=True,
+        env={**os.environ, "OUT": str(out)},
+        capture_output=True,
+        check=True,
+    )
+    return proc.stdout.splitlines()
+
+
+@pytest.mark.parametrize("listed", [False, True])
+def test_summary_files_list_agrees_with_compile_unlisted(
+    tmp_path: Path, listed: bool
+) -> None:
+    _, out, _ = run_inner(tmp_path, listed=listed, failing=False)
+
+    lines = summary_files(out)
+
+    expected = [r for r in KEPT if not (listed and r == NEW_RULE)]
+    assert sorted(lines) == sorted(f"- `checkout-changes/{r}`" for r in expected)
+
+
+def test_summary_hides_only_rules_the_inner_block_judged_listed(tmp_path: Path) -> None:
+    # result.json may list a copy outside the checkout: compile.txt then ends with
+    # "/rules/x.xml" while the inner block still compiled the kept file as unlisted.
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "checkout-changes.txt").write_text(
+        "rules/x.xml\nrules/y.xml\nrules/sub/z.xml\nREADME\n", encoding="utf-8"
+    )
+    (out / "compile.txt").write_text(
+        "0 PASS /work/rules/x.xml\n0 PASS /chk/rules/y.xml\n0 PASS /chk/README\n",
+        encoding="utf-8",
+    )
+    (out / "compile-unlisted.txt").write_text("0 PASS rules/x.xml\n", encoding="utf-8")
+
+    assert summary_files(out) == [
+        "- `checkout-changes/rules/x.xml`",
+        "- `checkout-changes/rules/sub/z.xml`",
+        "- `checkout-changes/README`",
+    ]
+
+
+def test_summary_lists_everything_without_compile_unlisted(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "checkout-changes.txt").write_text("rules/x.xml\n", encoding="utf-8")
+
+    assert summary_files(out) == ["- `checkout-changes/rules/x.xml`"]
