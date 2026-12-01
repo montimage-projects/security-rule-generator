@@ -4,7 +4,7 @@ import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
 
 // What every rule goes through before it ships (README, skills/*/SKILL.md). The traces and the
-// test details themselves are experiment detail: the catalog offers them on request.
+// test details themselves are experiment detail: the catalog links to each run's folder on GitHub.
 const TESTS = [
   { k: "Attack trace", d: "The rule must raise an alert on traffic that carries the attack." },
   { k: "Benign trace", d: "The rule must stay silent on normal traffic of the same protocol." },
@@ -44,14 +44,14 @@ const SKILLS = [
 ];
 
 const STEPS = [
-  { icon: Terminal, text: "Request the skills bundle — the repo is private, so it is shared on request — and add cyberlab for lab traffic with `npx skills` or `asm`." },
+  { icon: Terminal, text: "Install the six skills from the public repo with `npx skills` or `asm`, and add cyberlab for lab traffic." },
   { icon: MessageSquareText, text: "Start your agent in the target repo and type `/mmt-rule-generator CVE-2021-44228`, or paste a Snort or Suricata rule into a converter." },
   { icon: FlaskConical, text: "The skill researches the attack, checks the engine can see the fields, writes the rule and replays it on attack and benign traces." },
   { icon: GitPullRequest, text: "It registers the rule in the repo's test suite and writes a report. It opens a PR only when you said `PR: yes`." },
 ];
 
 const FAQ = [
-  { q: "Which agents can run the skills?", a: "Any agent that loads skill folders: unpack the bundle under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent." },
+  { q: "Which agents can run the skills?", a: "Any agent that loads skill folders: install the skills under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent." },
   { q: "A deployed rule raises false alerts. Can a skill fix it?", a: "Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE." },
   { q: "Do I need Docker?", a: "Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin." },
   { q: "Where does the test traffic come from?", a: "From the cyberlab skill, which captures attack and benign traces in an isolated Docker lab. mmt-rule-generator can also use pcaps from the repo or public sources; without cyberlab it falls back to a crafted pcap labelled synthetic. The Snort and Suricata generators stop at PARTIAL instead of faking traffic." },
@@ -81,11 +81,11 @@ function TestedPanel() {
         ))}
       </ul>
       <figcaption className="border-t border-line px-5 py-3.5 text-sm leading-relaxed text-muted">
-        The traces and test details are available on request: open a rule in the{" "}
+        The traces and test details are public: open a rule in the{" "}
         <a className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal" href="catalog.html">
           rule catalog
         </a>{" "}
-        and choose Request details.
+        and choose Run files.
       </figcaption>
     </figure>
   );
@@ -292,7 +292,7 @@ function FinalCta() {
       <div className="relative mx-auto max-w-4xl px-4 py-24 text-center sm:px-6 md:py-32">
         <h2 className="font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-balance">Ship rules tested on attack and benign traces</h2>
         <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
-          Apache-2.0, shared on request. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
+          Apache-2.0, open source on GitHub. Every result is a file you can re-run, and when a rule cannot be proven the report says PARTIAL and why.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg">

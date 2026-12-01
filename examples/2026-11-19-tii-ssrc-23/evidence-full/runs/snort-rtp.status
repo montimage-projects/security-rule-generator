@@ -1,2 +1,2 @@
-engine=snort	name=rtp	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/video/rtp.pcap
+engine=snort	name=rtp	pcap=~/datasets/tii-ssrc-23/pcap/benign/video/rtp.pcap
 rc=0	analyzed=575908	seconds=4

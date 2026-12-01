@@ -1,2 +1,2 @@
-engine=suricata	name=text	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/text/text.pcap
+engine=suricata	name=text	pcap=~/datasets/tii-ssrc-23/pcap/benign/text/text.pcap
 rc=0	analyzed=17816	seconds=1

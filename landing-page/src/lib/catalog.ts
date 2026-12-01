@@ -1,5 +1,5 @@
 import data from "@/generated/catalog.json";
-import { CONTACT_EMAIL, mailtoHref, skillsRequestHref } from "@/lib/site";
+import { CONTACT_EMAIL, EXAMPLES_URL, mailtoHref, REPO_URL } from "@/lib/site";
 
 export { CONTACT_EMAIL };
 
@@ -35,7 +35,7 @@ interface RuleBase {
   cves: string[];
   plugin: { name: string } | null;
   skill: string | null;
-  run: { folder: string; sub: string | null; date: string };
+  run: { folder: string; sub: string | null; date: string; url: string };
   report: { summary: string; limitGroups: LimitGroup[] } | null;
   references: Reference[];
   referencesNote: string;
@@ -94,7 +94,7 @@ export function reviewNote(r: Rule): string | null {
 }
 /**
  * Absolute URL of a file this site serves (rule files and licence notices). Files are served by
- * the site itself, not GitHub, so downloads and agent prompts work while the repo is private.
+ * the site itself, so downloads and agent prompts do not depend on GitHub.
  * Client-only (needs location): use it only in the detail panel, which is never prerendered.
  */
 export const siteUrl = (local: string) => (typeof window === "undefined" ? local : new URL(local, window.location.href).href);
@@ -166,41 +166,13 @@ export function ruleRequestHref(query: string): string {
 }
 
 
-/** What the run kept besides the rule, which the catalog sends by email instead of publishing. */
-const requestable = (r?: Rule) => [
-  "Test traces (pcaps)",
-  "Full run report with all checks",
-  "Run logs",
-  "Provenance files of the traces",
-  ...(r?.plugin ? [`Source of the ${r.plugin.name} MMT-DPI plugin the rule needs`] : []),
-];
-
 /**
- * mailto: link that asks Montimage for a rule's experiment details. Built from rule data only
- * (no window), so the prerendered HTML and the client render match. RFC 6068: CRLF line breaks.
+ * Link to a rule's run folder in examples/ on GitHub (traces, full report, logs, provenance and,
+ * when the rule needs one, the MMT-DPI plugin source). Without a rule: the examples/ folder.
+ * Built from rule data only (no window), so the prerendered HTML and the client render match.
  */
-export function requestDetailsHref(r?: Rule): string {
-  const subject = r ? `SecRulgen: details for rule ${r.ruleId} ${r.title}` : "SecRulgen: details for rule catalog runs";
-  const about = r
-    ? [`Rule: ${r.title}`, `ID: ${idLabel(r)} ${r.ruleId}`, `Engine: ${ENGINE_LABEL[r.engine]}`, `Run folder: ${r.run.folder}${r.run.sub ? `/${r.run.sub}` : ""}`]
-    : ["Rule(s) (title or id): "];
-  const body = [
-    "Hello Montimage team,",
-    "",
-    `I would like the experiment details for ${r ? "this rule" : "these rules"} from the SecRulgen rule catalog.`,
-    "",
-    ...about,
-    "",
-    "Please send (delete what I do not need):",
-    ...requestable(r).map((x) => `- [ ] ${x}`),
-    "",
-    "Name: ",
-    "Organisation: ",
-    "Intended use: ",
-    "",
-    "Thank you.",
-  ].join("\r\n");
-  return mailtoHref(subject, body);
+export function runDetailsHref(r?: Rule): string {
+  return r ? r.run.url : EXAMPLES_URL;
 }
 
 export const STATUS_NOTE: Record<Status, string> = {
@@ -218,7 +190,7 @@ export const statusNote = (r: Rule) =>
 
 /**
  * One step of the Use it guide. `section` splits the guide into prerequisites and the rule's own
- * steps; `requestTrace` adds the "No suitable trace?" note that opens the Request details email.
+ * steps; `requestTrace` adds the "No suitable trace?" note that links to the run folder on GitHub.
  * `body` is Rich text, so it may hold `code` and [links](https://…).
  */
 export interface UsageStep { section: "prereq" | "rule"; title: string; body?: string; code?: string; requestTrace?: boolean }
@@ -240,13 +212,13 @@ export const LINKS = {
   mmtProbeIssue18: "https://github.com/Montimage/mmt-probe/issues/18",
 };
 
-/** The skills the commands call. The repository is private: the bundle is shared on request. */
+/** The skills the commands call, installed from the public repository. */
 function skillsStep(skill: string): UsageStep {
   return {
     section: "prereq",
     title: "Get the skill's scripts ($SKILLS).",
-    body: `The commands below call the ${skill} skill's scripts. The skills are shared on request — the repository is not public — so [request the skills bundle](${skillsRequestHref()}) and unpack it so the skill sits at $SKILLS/${skill} (for example ~/.agents/skills/${skill} or a project's .claude/skills/${skill}).`,
-    code: `export SKILLS=<folder the skills bundle was unpacked into>`,
+    body: `The commands below call the ${skill} skill's scripts. Install the skills from the [public repository](${REPO_URL}) (see [Install](${REPO_URL}#install)) so the skill sits at $SKILLS/${skill} (for example ~/.agents/skills/${skill} or a project's .claude/skills/${skill}).`,
+    code: `export SKILLS=<folder the skills were installed into>`,
   };
 }
 
@@ -321,7 +293,7 @@ export function usageSteps(r: Rule): UsageStep[] {
       steps.push({
         section: "rule",
         title: `Install the ${r.plugin.name} MMT-DPI plugin first.`,
-        body: `The rule reads ${r.attributes.filter((x) => x.toLowerCase().startsWith(r.plugin!.name)).join(", ")}, which stock MMT-DPI does not provide. The plugin is not on this site: use Request details to ask for it. Once it is installed, regenerate the DPI header in mmt-security, rebuild the tools and recompile your rules.`,
+        body: `The rule reads ${r.attributes.filter((x) => x.toLowerCase().startsWith(r.plugin!.name)).join(", ")}, which stock MMT-DPI does not provide. The plugin is not on this site: its source is in the run folder on GitHub (Run files). Once it is installed, regenerate the DPI header in mmt-security, rebuild the tools and recompile your rules.`,
         code: "make gen_dpi\nrm -f src/*.o src/lib/*.o && make",
       });
     }
@@ -434,7 +406,7 @@ export function agentPrompt(r: Rule): string {
   const end = ["", "Report each check as PASS or FAIL with the command you ran. Do not commit, push or open a PR unless I reply `PR: yes`."];
 
   if (r.engine === "mmt-security") {
-    const mmtIntro = "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill — it is shared on request from Montimage, so if it is not installed under a SKILLS folder I give you, stop and tell me. Run MMT only on Linux (a VM or container on macOS).";
+    const mmtIntro = "Work in my mmt-security checkout (the current repo). Use the scripts of the mmt-rule-generator skill (public at github.com/montimage-projects/security-rule-generator); if it is not installed under a SKILLS folder I give you, stop and tell me. Run MMT only on Linux (a VM or container on macOS).";
     if (r.role === "reviewed") {
       const steps = [
         `This rule is a reviewed version of the rule with property_id ${r.ruleId} that my checkout already has, with the same file name. Copy rules/${r.file} to rules/${r.file}.orig, then download the rule file over rules/${r.file}. Do not renumber it, and do not keep two rules with this id.`,
@@ -447,7 +419,7 @@ export function agentPrompt(r: Rule): string {
     const steps = [
       `Before downloading, check that property_id ${r.ruleId} is free with scripts/next_rule_id.sh --check ${r.ruleId}.`,
       `Download the rule file into rules/${r.file}. If the id was taken, renumber it: set property_id to the id next_rule_id.sh prints, rename the file to rules/<new id>.${r.file.replace(/^\d+\./, "")} (add_check.sh finds a rule by its id prefix), and tell me the new id. Below, <id> and <rule file> mean ${r.ruleId} and rules/${r.file}, or the new id and file if you renumbered.`,
-      ...(r.plugin ? [`The rule needs the ${r.plugin.name} MMT-DPI plugin, which is not on the catalog site. If it is not installed, stop and tell me; I can request it from ${CONTACT_EMAIL}.`] : []),
+      ...(r.plugin ? [`The rule needs the ${r.plugin.name} MMT-DPI plugin, which is not on the catalog site. If it is not installed, stop and tell me; its source is in the run folder: ${r.run.url}.`] : []),
       `Lint it: run scripts/test_rule.sh --rule <rule file> --id <id> with no pcap. It must compile with -Werror and rule_info must list the id.`,
       `Test it: run scripts/test_rule.sh --rule <rule file> --id <id> --attack /path/to/attack.pcap --benign /path/to/benign.pcap, with my paths. It must raise at least 1 alert on the attack pcap and 0 on the benign pcap.`,
       `Install it: register it with scripts/add_check.sh --id <id> --pcap /path/to/attack.pcap --name <rule file name without .xml>, then run scripts/regression.sh. Report any new failure.`,
@@ -465,7 +437,7 @@ export function agentPrompt(r: Rule): string {
   const alerts = r.engine === "snort" ? "alert_json.txt" : "eve.json";
   return [
     ...header,
-    `Work in my rules repo (the current repo, with rules/ and tests/). Use the scripts of the ${gen} skill, which run ${ENGINE_LABEL[r.engine]} only in its pinned Docker container. The skill is shared on request from Montimage, so if it is not installed under a SKILLS folder I give you, stop and tell me.`,
+    `Work in my rules repo (the current repo, with rules/ and tests/). Use the scripts of the ${gen} skill, which run ${ENGINE_LABEL[r.engine]} only in its pinned Docker container. The skill is public at github.com/montimage-projects/security-rule-generator; if it is not installed under a SKILLS folder I give you, stop and tell me.`,
     "",
     `1. Before downloading, check that sid ${r.ruleId} is free with scripts/${tool} next-sid --check ${r.ruleId}. If it is taken, stop and tell me. Then download the rule file into rules/${r.file}.`,
     `2. Lint it with scripts/${tool} lint --rules rules/${r.file}.`,

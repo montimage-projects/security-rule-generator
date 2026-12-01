@@ -19,3 +19,12 @@ dist/
 *.sqlite
 !/examples/**/*.sqlite
 .pytest_cache/
+
+# Tool caches
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# Local workflow state
+.idd/
+.oss-ready/

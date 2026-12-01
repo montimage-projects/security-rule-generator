@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, Info, Mail, Puzzle, Search, SearchCheck, SearchX, Tag, TerminalSquare } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, FolderOpen, Info, Puzzle, Search, SearchCheck, SearchX, Tag, TerminalSquare } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,8 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, requestDetailsHref, reviewNote, roleBadge, ROLE_LABEL, ROLE_SHORT, RULES, ruleRequestHref, statusNote, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
-import { skillsRequestHref } from "@/lib/site";
+import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, reviewNote, roleBadge, ROLE_LABEL, ROLE_SHORT, RULES, ruleRequestHref, runDetailsHref, statusNote, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -138,12 +137,12 @@ const REF_GROUPS: { label: string; types: RefType[] }[] = [
   { label: "More sources", types: ["source"] },
 ];
 
-/** Opens an email draft to Montimage asking for what the catalog does not publish (traces, report, logs, provenance). */
-function RequestDetails({ rule, className }: { rule?: Rule; className?: string }) {
+/** Links to the run folder in examples/ on GitHub: what the catalog does not copy (traces, report, logs, provenance). */
+function RunFiles({ rule, className }: { rule?: Rule; className?: string }) {
   return (
     <Button asChild variant="outline" size="sm" className={className}>
-      <a href={requestDetailsHref(rule)} aria-label={rule ? `Request details for ${rule.title} by email` : "Request details by email"}>
-        <Mail /> Request details
+      <a href={runDetailsHref(rule)} aria-label={rule ? `Run files for ${rule.title} on GitHub` : "Example run files on GitHub"}>
+        <FolderOpen /> Run files
       </a>
     </Button>
   );
@@ -188,7 +187,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
           </Button>
           <CopyButton text={prompt} label="Copy agent prompt" className="max-sm:hidden" />
           <CopyButton text={prompt} label="Copy prompt" className="sm:hidden" />
-          <RequestDetails rule={rule} />
+          <RunFiles rule={rule} />
         </div>
       </div>
 
@@ -219,7 +218,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
               <div className="flex gap-3 rounded-lg border border-line-strong p-4 text-sm text-muted">
                 <Puzzle className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
                 <p>
-                  Needs the <span className="text-ink">{rule.plugin.name}</span> MMT-DPI plugin from this run. Its source is not on this site: use Request details to ask for it.
+                  Needs the <span className="text-ink">{rule.plugin.name}</span> MMT-DPI plugin from this run. Its source is not on this site: it is in the run files on GitHub.
                 </p>
               </div>
             )}
@@ -374,11 +373,11 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
 
           <TabsContent value="use" className="space-y-6">
             <p className="text-sm leading-relaxed text-muted">
-              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">$SKILLS</code> is the folder you unpacked the skills bundle into, for example{" "}
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">$SKILLS</code> is the folder the skills are installed in, for example{" "}
               <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">~/.agents/skills</code> or a project's{" "}
-              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">.claude/skills</code>. The bundle is shared on request —{" "}
-              <a href={skillsRequestHref()} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-                ask us for it
+              <code className="rounded-[4px] border border-line bg-panel-2 px-1 font-mono text-[0.86em] text-ink">.claude/skills</code>. Install them from the public repository —{" "}
+              <a href="docs.html#install" className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                see Install
               </a>
               .
             </p>
@@ -410,9 +409,9 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
                           {s.code && <CodeBlock code={s.code} label={s.title} />}
                           {s.requestTrace && (
                             <p className="text-sm leading-relaxed text-muted">
-                              No suitable trace? Request a real test trace for this rule:{" "}
-                              <a href={requestDetailsHref(rule)} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
-                                Request details
+                              No suitable trace? Use the example run's traces:{" "}
+                              <a href={runDetailsHref(rule)} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">
+                                Run files
                               </a>
                               .
                             </p>
@@ -427,7 +426,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
 
           <TabsContent value="prompt" className="space-y-4">
             <p className="text-sm leading-relaxed text-muted">
-              Paste this into your agent (Claude Code, or any agent on a machine with the skills bundle unpacked — it is shared on request). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
+              Paste this into your agent (Claude Code, or any agent on a machine with the skills installed). It downloads only the rule file, lints it, installs it and tests it on pcaps you provide, and stops before any commit unless you reply PR: yes.
             </p>
             <div className="overflow-hidden rounded-lg border border-signal/30 bg-panel">
               <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2">
@@ -519,8 +518,8 @@ export default function Catalog() {
             Every rule written, converted or reviewed in an example run of these skills: what it detects, tagged by attack type, public references on the attack, its status, the rule file and how to install, deploy and test it on your own traffic. Download a rule, or copy a prompt that has your agent install and test it.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <RequestDetails />
-            <p className="text-sm text-subtle">Test traces, full run reports, logs and provenance are sent on request.</p>
+            <RunFiles />
+            <p className="text-sm text-subtle">Test traces, full run reports, logs and provenance are in each run's folder on GitHub.</p>
           </div>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[

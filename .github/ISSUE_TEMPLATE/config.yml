@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/montimage-projects/security-rule-generator/blob/main/SECURITY.md
+    about: Please report security issues privately as described in SECURITY.md, not in a public issue.

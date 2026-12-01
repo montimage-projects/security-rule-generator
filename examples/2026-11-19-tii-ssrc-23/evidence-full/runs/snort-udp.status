@@ -1,2 +1,2 @@
-engine=snort	name=udp	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/video/udp.pcap
+engine=snort	name=udp	pcap=~/datasets/tii-ssrc-23/pcap/benign/video/udp.pcap
 rc=0	analyzed=555380	seconds=3

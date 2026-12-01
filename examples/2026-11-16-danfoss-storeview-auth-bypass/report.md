@@ -83,4 +83,4 @@ _Added for [#62](https://github.com/montimage-projects/security-rule-generator/i
 
 No approval needed. The rule and check files are local; the PR and MMT-DPI issue were not authorized. If you want coverage for weak-password/default-credential logins or the Copeland/Dixell XWEB family, that should be a separate follow-up rule.
 
-Run summary: 4/5 test iterations, last with valgrind. Work directory: `/home/montimage/.cache/mmt-rule-generator/20261116-153031`.
+Run summary: 4/5 test iterations, last with valgrind. Work directory: `~/.cache/mmt-rule-generator/20261116-153031`.

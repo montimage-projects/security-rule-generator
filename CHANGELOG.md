@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Other Changes
+- The landing page moves from Vercel to GitHub Pages (https://montimage-projects.github.io/security-rule-generator/): `.github/workflows/pages.yml` builds and deploys it on pushes to `main` that touch `landing-page/`, `examples/` or `LICENSE`; `vercel.json` is removed. The catalog build skips the two 2026-11-30 runs that publish no catalog rule (an engine experiment and a local-model run whose rule duplicates stock rule 77), which had broken the site build @luongnv89
+
 ## v0.2.0 — 2026-12-01
 
 ### Features

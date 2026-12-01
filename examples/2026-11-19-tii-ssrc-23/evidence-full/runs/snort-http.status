@@ -1,2 +1,2 @@
-engine=snort	name=http	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/video/http.pcap
+engine=snort	name=http	pcap=~/datasets/tii-ssrc-23/pcap/benign/video/http.pcap
 rc=0	analyzed=807411	seconds=14

@@ -1,6 +1,0 @@
-{
-  "installCommand": "cd landing-page && npm ci",
-  "buildCommand": "cd landing-page && npm run build",
-  "outputDirectory": "landing-page/dist",
-  "ignoreCommand": "git diff HEAD^ HEAD --quiet -- landing-page/ examples/"
-}

@@ -1,2 +1,2 @@
-engine=mmt	name=text	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/benign/text/text.pcap
+engine=mmt	name=text	pcap=~/datasets/tii-ssrc-23/pcap/benign/text/text.pcap
 rc=0	analyzed=?	seconds=0

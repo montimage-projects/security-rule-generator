@@ -1,2 +1,2 @@
-engine=mmt	name=http_dos	pcap=/home/montimage/datasets/tii-ssrc-23/pcap/malicious/dos/http_dos.pcap
+engine=mmt	name=http_dos	pcap=~/datasets/tii-ssrc-23/pcap/malicious/dos/http_dos.pcap
 rc=0	analyzed=?	seconds=4
