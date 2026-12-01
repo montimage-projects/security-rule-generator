@@ -193,7 +193,7 @@ if [ -z "${MRG:-}" ]; then
     [ -f "$d/scripts/test_rule.sh" ] && { MRG="$(cd "$d" && pwd)"; break; }
   done
 fi
-[ -f "${MRG:-/nonexistent}/scripts/test_rule.sh" ] || die "mmt-rule-generator not found. Set MRG=<its skill dir> or, when asm has the deps subcommand, run 'asm deps acquire github:luongnv89/security-rule-generator:skills/mmt-rule-generator'."
+[ -f "${MRG:-/nonexistent}/scripts/test_rule.sh" ] || die "mmt-rule-generator not found. Set MRG=<its skill dir> or, when asm has the deps subcommand, run 'asm deps acquire github:montimage-projects/security-rule-generator:skills/mmt-rule-generator'."
 REPO="${MMT_SEC_REPO:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 [ -f "$REPO/src/main_gen_plugin.c" ] || die "$REPO is not an mmt-security checkout. cd into it or set MMT_SEC_REPO."
 abs() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
@@ -230,7 +230,7 @@ if [ -z "${SRG:-}" ]; then
     [ -f "$d/scripts/snort.sh" ] && { SRG="$(cd "$d" && pwd)"; break; }
   done
 fi
-[ -f "${SRG:-/nonexistent}/scripts/snort.sh" ] || die "snort-rule-generator not found. Set SRG=<its skill dir> or, when asm has the deps subcommand, run 'asm deps acquire github:luongnv89/security-rule-generator:skills/snort-rule-generator'."
+[ -f "${SRG:-/nonexistent}/scripts/snort.sh" ] || die "snort-rule-generator not found. Set SRG=<its skill dir> or, when asm has the deps subcommand, run 'asm deps acquire github:montimage-projects/security-rule-generator:skills/snort-rule-generator'."
 SN="$SRG/scripts/snort.sh"
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/verify-snort.XXXXXX")" || die "cannot create a temp dir"
 # the selected rule, every header $VAR replaced by its --var value or any (what snort_parse.py assumes)

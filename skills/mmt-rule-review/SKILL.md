@@ -5,10 +5,10 @@ license: Apache-2.0
 effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
-  - github:luongnv89/security-rule-generator:skills/mmt-rule-generator
+  - github:montimage-projects/security-rule-generator:skills/mmt-rule-generator
 metadata:
   version: 1.2.0
-  author: "Luong NGUYEN <luongnv89@gmail.com>"
+  author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
 # MMT Rule Review
@@ -35,7 +35,7 @@ In Step 0, before the first mutation, check how cyberlab is reachable — `asm d
 "$S/cyberlab_deps.sh" probe --repo "$(git rev-parse --show-toplevel)"
 ```
 
-**mmt-rule-generator (required).** `$MRG` = first hit of `<this skill's directory>/../mmt-rule-generator`, `~/.agents/skills/mmt-rule-generator`, else — when `asm deps` is usable — the directory of the `skillMdPath` returned by `asm deps acquire github:luongnv89/security-rule-generator:skills/mmt-rule-generator --session "$ASMS" --json`. None → stop: `Error: mmt-rule-generator not found.`
+**mmt-rule-generator (required).** `$MRG` = first hit of `<this skill's directory>/../mmt-rule-generator`, `~/.agents/skills/mmt-rule-generator`, else — when `asm deps` is usable — the directory of the `skillMdPath` returned by `asm deps acquire github:montimage-projects/security-rule-generator:skills/mmt-rule-generator --session "$ASMS" --json`. None → stop: `Error: mmt-rule-generator not found.`
 
 **cyberlab (required for verification).** Acquire when Step 3 needs traces:
 

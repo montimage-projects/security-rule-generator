@@ -35,7 +35,7 @@
 - Property tests for fixed bugs, z3 invariant models and a benchmark harness (#79) @luongnv89
 - Vercel deployment config for the landing page (builds from the repo root, skips pushes that touch neither `landing-page/` nor `examples/`) @luongnv89
 
-**Full Changelog**: https://github.com/luongnv89/security-rule-generator/compare/v0.1.0...v0.2.0
+**Full Changelog**: https://github.com/montimage-projects/security-rule-generator/compare/v0.1.0...v0.2.0
 
 ## v0.1.0 — 2026-11-20
 
@@ -74,4 +74,4 @@ First release: **SecRulgen** — agent skills that write tested network-detectio
 ### New Contributors
 - @luongnv89 made their first contribution in #1
 
-**Full Changelog**: https://github.com/luongnv89/security-rule-generator/commits/v0.1.0
+**Full Changelog**: https://github.com/montimage-projects/security-rule-generator/commits/v0.1.0

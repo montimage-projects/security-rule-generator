@@ -1,6 +1,6 @@
 # Local model run: `mmt-rule-generator` on CVE-2021-44228 with vLLM (`openai:montimage-dgx-spark`)
 
-Issue [#58](https://github.com/luongnv89/security-rule-generator/issues/58), the follow-up to #53: one unattended `secrulegen` run of `mmt-rule-generator` with a local model in the container image, made with `scripts/live_run.sh`. The model is Qwen3.6-35B-A3B (NVFP4) served by vLLM on an NVIDIA DGX Spark, reached through its OpenAI-compatible API ([model.md](model.md) has the weights revision, the server image digest and the serve flags). The run ended `COMPLETE` in 36 minutes, with a report and a rule that compiles with `-Werror`. The rule is stock rule 77 rewritten under a new id.
+Issue [#58](https://github.com/montimage-projects/security-rule-generator/issues/58), the follow-up to #53: one unattended `secrulegen` run of `mmt-rule-generator` with a local model in the container image, made with `scripts/live_run.sh`. The model is Qwen3.6-35B-A3B (NVFP4) served by vLLM on an NVIDIA DGX Spark, reached through its OpenAI-compatible API ([model.md](model.md) has the weights revision, the server image digest and the serve flags). The run ended `COMPLETE` in 36 minutes, with a report and a rule that compiles with `-Werror`. The rule is stock rule 77 rewritten under a new id.
 
 | | |
 |---|---|

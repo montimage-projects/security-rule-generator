@@ -1,6 +1,7 @@
 import { Layout } from "@/components/Layout";
 import { DocPage, DocSection } from "@/components/Prose";
 import { Gap } from "@/components/Rich";
+import { CONTACT, CONTACT_EMAIL } from "@/lib/site";
 
 // Draft for legal review: confirm every statement before publishing.
 // The no-analytics / no-cookie / no-third-party statements describe this site's own
@@ -50,7 +51,9 @@ export default function Privacy() {
           <p>Changes are published on this page with a new effective date.</p>
         </DocSection>
         <DocSection title="9. Contact">
-          <p><Gap>[proof needed — contact channel]</Gap></p>
+          <p>
+            Montimage: <a href={CONTACT} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal">{CONTACT_EMAIL}</a>
+          </p>
         </DocSection>
       </DocPage>
     </Layout>

@@ -4,7 +4,7 @@ One unattended `mmt-rule-generator` run, kept as a worked example of the **input
 
 | | |
 |---|---|
-| Date | 2026-11-26 ([#57](https://github.com/luongnv89/security-rule-generator/issues/57)) |
+| Date | 2026-11-26 ([#57](https://github.com/montimage-projects/security-rule-generator/issues/57)) |
 | Tool | `secrulegen` in the container image `secrulegen:issue57` (built from `main` at 40098e4), host Docker socket mounted |
 | Model | `anthropic:claude-sonnet-5-5` |
 | Skill | `mmt-rule-generator`, Steps 0–9, unattended (`PR: no`, `Issue: no`) |

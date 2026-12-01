@@ -8,7 +8,7 @@ While PHP parses an unauthenticated `multipart/form-data` request, a field named
 
 ## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
 
-_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+_Added for [#62](https://github.com/montimage-projects/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
 ### Rule 230 — phpAfterShell trigger request (CVE-2026-126714)
 

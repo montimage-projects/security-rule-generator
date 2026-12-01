@@ -28,7 +28,7 @@ MITRE ATT&CK T1110.001 (Brute Force: Password Guessing). Threshold and window ar
 
 ## How the attack works and how the rule detects it (added on 2026-11-27, after the run)
 
-_Added for [#62](https://github.com/luongnv89/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
+_Added for [#62](https://github.com/montimage-projects/security-rule-generator/issues/62), after the run: written from the rule files and this report, with sources limited to those already recorded in the repository. Each rule file gained a matching `Attack:` / `Signal:` / `Sources:` header comment; no rule logic changed._
 
 The rule file `rules/1000001.ftp_bruteforce.rules` gained this header comment after the run, so its SHA-256 changed from `fe14023efba3ceb6bfd7d71c6e4c694407e044a530f1d055d1bcf53be04724f2` (the value recorded in `evidence.txt`) to `a18643108f509383e0e0ff9f31ab4b5f56fa25827ce3703a4ce8815f53dd3b86`, then, with the `References:` line added on 2026-11-27 for #51, to `94e5af28485f422e91ca0c8597df476f36e45304ad34ca8bbda81d3cf6db11dc`. Its rule logic is unchanged: with comments removed, all three versions are identical.
 
