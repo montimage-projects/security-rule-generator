@@ -26,9 +26,14 @@
 #     --input CVE-2021-44228 --out <evidence dir>
 #
 # Output in DIR: preflight.txt, result.json, run.stderr.txt, model.json (Ollama tag and
-# digest), compile.txt (one "<exit> <PASS|FAIL> <rule>" line per rule), rules/, work/
-# (with report.md when the run wrote one) and summary.md, which gives the status the model
-# reported and the status secrulegen checked (checked_status in result.json, see docs/api.md).
+# digest), compile.txt (one "<exit> <PASS|FAIL> <rule>" line per rule result.json lists), rules/,
+# work/ (with report.md when the run wrote one), checkout-changes/ (every file the run added or
+# changed in the mmt-security checkout: rules, check/ files, lab and pcap files, found with git
+# against the commit at the start of the run, whatever the run's status), checkout-changes.txt
+# (their paths), compile-unlisted.txt (the rules/*.xml files among them that result.json does not
+# list, compiled with -Werror; their verdict does not change the exit code) and summary.md, which
+# gives the status the model reported and the status secrulegen checked (checked_status in
+# result.json, see docs/api.md) and lists the kept files.
 #
 # Without --docker-socket the run uses no Docker socket: labs are skipped, so the status is at
 # most PARTIAL; for mmt-rule-generator secrulegen enforces this in checked_status (its docker
@@ -115,11 +120,12 @@ echo "out:     $OUT"
 set +e
 docker run "${args[@]}" --entrypoint bash "$IMAGE" -s <<'INNER'
 set -u
+OUT_DIR="${LIVE_OUT_DIR:-/out}"
 cd "$SECRULEGEN_CHECKOUT"
 
 case "$LIVE_MODEL" in
   ollama:*)
-    python3 - "$SECRULEGEN_BASE_URL" "${LIVE_MODEL#ollama:}" >/out/model.json <<'PY'
+    python3 - "$SECRULEGEN_BASE_URL" "${LIVE_MODEL#ollama:}" >"$OUT_DIR/model.json" <<'PY'
 import json, sys, urllib.request
 url, tag = sys.argv[1].rstrip("/"), sys.argv[2]
 info = {"provider": "ollama", "tag": tag, "digest": None}
@@ -133,48 +139,103 @@ except OSError as exc:
 print(json.dumps(info, indent=2))
 PY
     ;;
-  *) printf '{"provider": "%s", "tag": "%s"}\n' "${LIVE_MODEL%%:*}" "${LIVE_MODEL#*:}" >/out/model.json;;
+  *) printf '{"provider": "%s", "tag": "%s"}\n' "${LIVE_MODEL%%:*}" "${LIVE_MODEL#*:}" >"$OUT_DIR/model.json";;
 esac
 
 if [ "$LIVE_SOCKET" = 1 ]; then
-  secrulegen doctor --checkout "$SECRULEGEN_CHECKOUT" --work "$LIVE_WORK" >/out/doctor.txt 2>&1
+  secrulegen doctor --checkout "$SECRULEGEN_CHECKOUT" --work "$LIVE_WORK" >"$OUT_DIR/doctor.txt" 2>&1
   doctor=$?
-  cat /out/doctor.txt
-  echo "doctor_exit=$doctor" >>/out/doctor.txt
+  cat "$OUT_DIR/doctor.txt"
+  echo "doctor_exit=$doctor" >>"$OUT_DIR/doctor.txt"
   [ "$doctor" = 0 ] || exit 5
 fi
 
-secrulegen preflight --model "$LIVE_MODEL" >/out/preflight.txt 2>&1
+secrulegen preflight --model "$LIVE_MODEL" >"$OUT_DIR/preflight.txt" 2>&1
 preflight=$?
-cat /out/preflight.txt
+cat "$OUT_DIR/preflight.txt"
 [ "$preflight" = 0 ] || exit 2
+
+# The commit the checkout is at before the run: what the run adds or changes is found against it.
+start_commit="$(git -c safe.directory='*' rev-parse HEAD 2>/dev/null || true)"
+# Untracked files already there before the run are kept only if the run modifies them.
+run_start="$(mktemp)"
+git -c safe.directory='*' ls-files --others --exclude-standard 2>/dev/null >"$run_start.untracked"
 
 checkout_arg=()
 [ "$LIVE_SOCKET" = 0 ] || checkout_arg=(--checkout "$SECRULEGEN_CHECKOUT")
 secrulegen run "$LIVE_SKILL" "$LIVE_INPUT" --unattended --json --model "$LIVE_MODEL" --work "$LIVE_WORK" \
-  "${checkout_arg[@]}" >/out/result.json 2>/out/run.stderr.txt
+  ${checkout_arg[@]+"${checkout_arg[@]}"} >"$OUT_DIR/result.json" 2>"$OUT_DIR/run.stderr.txt"
 echo "run_exit=$?"
 
-# Compile every rule the run produced with -Werror. compile_rule exits 0 even when gcc
-# fails, so the verdict comes from the .so and the log, as in the skills' test_rule.sh.
-mkdir -p /out/rules
-: >/out/compile.txt
+# Keep every file the run added or changed in the checkout (committed, modified or untracked),
+# whatever the run's status: without --docker-socket the checkout disappears with the container.
+mkdir -p "$OUT_DIR/checkout-changes"
+: >"$OUT_DIR/checkout-changes.txt"
+while IFS= read -r -d '' rel; do
+  [ -f "$rel" ] && [ ! -L "$rel" ] || continue
+  if grep -Fxq -- "$rel" "$run_start.untracked" && [ ! "$rel" -nt "$run_start" ]; then continue; fi
+  mkdir -p "$OUT_DIR/checkout-changes/$(dirname "$rel")"
+  cp "$rel" "$OUT_DIR/checkout-changes/$rel"
+  printf '%s\n' "$rel" >>"$OUT_DIR/checkout-changes.txt"
+done < <({
+  [ -z "$start_commit" ] ||
+    git -c safe.directory='*' -c core.fileMode=false diff --name-only -z --no-renames --diff-filter=d "$start_commit" 2>/dev/null
+  git -c safe.directory='*' ls-files --others --exclude-standard -z 2>/dev/null
+} | sort -zu)
+
+# Compile a rule with -Werror. compile_rule exits 0 even when gcc fails, so the verdict comes
+# from the .so and the log, as in the skills' test_rule.sh. Sets cc_code, cc_verdict, cc_log.
+compile_check() {
+  local tmp
+  tmp="$(mktemp -d)"
+  ( cd "$tmp" && "$SECRULEGEN_CHECKOUT/compile_rule" "$tmp/rule.so" "$1" "-Werror" ) >"$tmp/compile.log" 2>&1
+  cc_code=$?
+  cc_log="$tmp/compile.log"
+  if [ -f "$tmp/rule.so" ] && ! grep -qE 'ERROR_SEC|HALT_SEC|warning:|error:' "$cc_log"; then
+    cc_verdict=PASS
+  else
+    cc_verdict=FAIL
+  fi
+}
+
+# The rules the run lists in result.json (none when there is no result or no rule list).
+listed="$(python3 -c '
+import json, sys
+try:
+    with open(sys.argv[1]) as f:
+        r = json.load(f)
+except (OSError, ValueError):
+    r = {}
+rules = r.get("rules") if isinstance(r, dict) else None
+print("\n".join(str(rule) for rule in rules or []))
+' "$OUT_DIR/result.json")"
+
+# Compile every rule the run listed; a failure sets the exit code to 4.
+mkdir -p "$OUT_DIR/rules"
+: >"$OUT_DIR/compile.txt"
 verdict=0
 while IFS= read -r rule; do
   [ -n "$rule" ] || continue
-  cp "$rule" /out/rules/
-  tmp="$(mktemp -d)"
-  ( cd "$tmp" && "$SECRULEGEN_CHECKOUT/compile_rule" "$tmp/rule.so" "$rule" "-Werror" ) >"$tmp/compile.log" 2>&1
-  code=$?
-  if [ -f "$tmp/rule.so" ] && ! grep -qE 'ERROR_SEC|HALT_SEC|warning:|error:' "$tmp/compile.log"; then
-    echo "$code PASS $rule" >>/out/compile.txt
-  else
-    echo "$code FAIL $rule" >>/out/compile.txt
-    cp "$tmp/compile.log" "/out/rules/$(basename "$rule").compile.log"
+  cp "$rule" "$OUT_DIR/rules/"
+  compile_check "$rule"
+  echo "$cc_code $cc_verdict $rule" >>"$OUT_DIR/compile.txt"
+  if [ "$cc_verdict" = FAIL ]; then
+    cp "$cc_log" "$OUT_DIR/rules/$(basename "$rule").compile.log"
     verdict=4
   fi
-done < <(python3 -c 'import json; print("\n".join(json.load(open("/out/result.json"))["rules"]))')
-cat /out/compile.txt
+done <<<"$listed"
+cat "$OUT_DIR/compile.txt"
+
+# Compile the rule files the run added or changed but did not list; they do not change the exit code.
+: >"$OUT_DIR/compile-unlisted.txt"
+while IFS= read -r rel; do
+  case "$rel" in rules/*/*) continue;; rules/*.xml) ;; *) continue;; esac
+  ! printf '%s\n' "$listed" | grep -Fxq -- "$SECRULEGEN_CHECKOUT/$rel" || continue
+  compile_check "$SECRULEGEN_CHECKOUT/$rel"
+  echo "$cc_code $cc_verdict $rel" >>"$OUT_DIR/compile-unlisted.txt"
+  [ "$cc_verdict" = PASS ] || cp "$cc_log" "$OUT_DIR/checkout-changes/$rel.compile.log"
+done <"$OUT_DIR/checkout-changes.txt"
+cat "$OUT_DIR/compile-unlisted.txt"
 exit "$verdict"
 INNER
 inner=$?
@@ -231,9 +292,40 @@ fi
     echo "| compile_rule exit | Verdict | Rule |"
     echo "|---|---|---|"
     while read -r code verdict rule; do echo "| $code | $verdict | \`rules/$(basename "$rule")\` |"; done <"$OUT/compile.txt"
+  elif [ -s "$OUT/compile-unlisted.txt" ]; then
+    echo "The run listed no rule."
   else
     echo "The run produced no rule."
   fi
+  if [ -s "$OUT/compile-unlisted.txt" ]; then
+    echo
+    echo "## Rule files the run did not list"
+    echo
+    echo "Found in the checkout, not listed in result.json; compiled with -Werror by this script. Their verdict does not change the exit code."
+    echo
+    echo "| compile_rule exit | Verdict | Rule |"
+    echo "|---|---|---|"
+    while read -r code verdict rule; do echo "| $code | $verdict | \`checkout-changes/$rule\` |"; done <"$OUT/compile-unlisted.txt"
+  fi
+  echo
+  echo "## Files the run added or changed in the checkout"
+  echo
+  kept=0
+  if [ -f "$OUT/checkout-changes.txt" ]; then
+    while IFS= read -r rel; do
+      [ -n "$rel" ] || continue
+      listed_rule=0
+      if [ -f "$OUT/compile.txt" ]; then
+        while read -r _ _ rule; do
+          case "$rule" in */"$rel") listed_rule=1;; esac
+        done <"$OUT/compile.txt"
+      fi
+      [ "$listed_rule" = 0 ] || continue
+      echo "- \`checkout-changes/$rel\`"
+      kept=1
+    done <"$OUT/checkout-changes.txt"
+  fi
+  [ "$kept" = 1 ] || echo "None."
 } >"$OUT/summary.md"
 cat "$OUT/summary.md"
 
