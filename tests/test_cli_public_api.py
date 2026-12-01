@@ -113,6 +113,26 @@ def test_preflight_command_reports_a_model_that_calls_tools(monkeypatch: pytest.
     assert capsys.readouterr().out == "ok: the model answered a tool call\n"
 
 
+@pytest.mark.parametrize("command", ["run", "preflight"])
+def test_call_limit_flags_reach_the_model_options(command: str, skills_dir: Path, checkout: Path, work_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_resolve(model: object, **options: object) -> object:
+        seen.update(options)
+        return scripted_model([tool_call("_ping", value="ok"), say("done")])
+
+    monkeypatch.setattr("secrulegen.agent.resolve_model", fake_resolve)
+    arguments = ["--model", "stub:m", "--max-tokens", "4096", "--request-timeout", "120"]
+    if command == "run":
+        arguments = ["run", "demo-skill", "x", "--unattended", "--skills", str(skills_dir), "--checkout", str(checkout), "--work", str(work_dir), *arguments]
+    else:
+        arguments = ["preflight", *arguments]
+
+    main(arguments)
+
+    assert (seen["max_tokens"], seen["request_timeout"]) == (4096, 120)
+
+
 def test_interactive_cli_asks_on_the_terminal_and_resumes(
     skills_dir: Path, checkout: Path, work_dir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
