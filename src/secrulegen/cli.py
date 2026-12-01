@@ -48,6 +48,8 @@ def _add_run_options(parser: argparse.ArgumentParser, *, several_models: bool = 
     parser.add_argument("--api-key-file", metavar="FILE", help="read the provider API key from this file instead of the environment (default: $SECRULEGEN_API_KEY_FILE)")
     parser.add_argument("--num-ctx", metavar="TOKENS", type=int, help="Ollama context window (default: $SECRULEGEN_NUM_CTX, then 32768)")
     parser.add_argument("--context-window", metavar="TOKENS", type=int, help="context window of an OpenAI-compatible model (default: $SECRULEGEN_CONTEXT_WINDOW)")
+    parser.add_argument("--max-tokens", metavar="TOKENS", type=int, help="output tokens of one model call (default: $SECRULEGEN_MAX_TOKENS, then 32768 for Ollama and OpenAI-compatible models, or a quarter of --context-window when smaller; the provider's default otherwise)")
+    parser.add_argument("--request-timeout", metavar="SECONDS", type=int, help="time limit of one model call (default: $SECRULEGEN_REQUEST_TIMEOUT, then 900 per attempt for OpenAI-compatible models, 1800 between chunks for Ollama; the provider's default otherwise)")
     parser.add_argument("--env", metavar="NAME", action="append", default=[], help="pass this environment variable to the agent shell (repeatable; keys and tokens are refused)")
     parser.add_argument("--shell-timeout", metavar="SECONDS", type=int, help="time limit of one shell command (default: 1800)")
     _add_skills_options(parser)
@@ -61,6 +63,8 @@ def _agent_options(args: argparse.Namespace) -> dict[str, Any]:
         "api_key_file": args.api_key_file,
         "num_ctx": args.num_ctx,
         "context_window": args.context_window,
+        "max_tokens": args.max_tokens,
+        "request_timeout": args.request_timeout,
         "shell_env": args.env,
     }
     if args.shell_timeout is not None:
@@ -80,7 +84,13 @@ def _progress(event: StepEvent) -> None:
     elif event.type == "test_result":
         print(f"  {event.data['status']} {event.data['check']}", file=sys.stderr)
     elif event.type == "nudge":
-        print(f"  (empty model turn: asked to continue, {event.data['count']}/{event.data['limit']})", file=sys.stderr)
+        why = "model turn cut at max_tokens" if event.data["reason"] == "max_tokens" else "empty model turn"
+        print(f"  ({why}: asked to continue, {event.data['count']}/{event.data['limit']})", file=sys.stderr)
+    elif event.type == "model_limit":
+        if event.data["reason"] == "timeout":
+            print(f"  (model call timed out, request_timeout={event.data['request_timeout']})", file=sys.stderr)
+        else:
+            print(f"  (model reply cut at max_tokens={event.data['max_tokens']})", file=sys.stderr)
 
 
 def _print_result(result: RunResult, as_json: bool, model: str | None = None) -> None:
@@ -175,7 +185,7 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def _cmd_preflight(args: argparse.Namespace) -> int:
-    RuleAgent(args.model, **{k: v for k, v in _agent_options(args).items() if k in {"base_url", "api_key_file", "num_ctx", "context_window"}}).preflight()
+    RuleAgent(args.model, **{k: v for k, v in _agent_options(args).items() if k in {"base_url", "api_key_file", "num_ctx", "context_window", "max_tokens", "request_timeout"}}).preflight()
     print("ok: the model answered a tool call")
     return 0
 
