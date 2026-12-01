@@ -14,6 +14,8 @@ from .errors import UsageError
 
 SKILLS_DIR_ENV = "SECRULEGEN_SKILLS_DIR"
 CONTAINER_SKILLS_DIR = Path("/skills")
+# libyaml's loader when PyYAML was built with it; the pure-Python loader otherwise.
+_FAST_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _SOURCE_ROOT = Path(__file__).resolve().parents[2]
 _PACKAGED_SKILLS_DIR = Path(__file__).resolve().parent / "_skills"
 
@@ -137,7 +139,11 @@ def load_skill(folder: Path) -> SkillInfo:
     if len(parts) < 3 or parts[0].strip():
         raise UsageError(f"{skill_md} has no YAML frontmatter", hint="start the file with a '---' block")
     try:
-        meta = yaml.safe_load(parts[1])
+        try:
+            meta = yaml.load(parts[1], Loader=_FAST_LOADER)
+        except yaml.YAMLError:
+            # Re-read with the pure-Python loader so an error reads exactly as yaml.safe_load words it.
+            meta = yaml.safe_load(parts[1])
     except yaml.YAMLError as exc:
         raise UsageError(f"{skill_md} frontmatter is not valid YAML: {exc}") from exc
     if not isinstance(meta, dict) or not meta.get("name") or not meta.get("description"):
