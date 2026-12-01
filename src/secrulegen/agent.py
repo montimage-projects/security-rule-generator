@@ -419,11 +419,13 @@ class RuleAgent:
                 messages = value.get("messages") if isinstance(value, dict) else None
                 messages = messages if isinstance(messages, list) else []
                 # An update that clears the history and sends it again (deepagents patching a
-                # dangling tool call) replays earlier replies: they are not a new model turn.
-                replay = any(isinstance(m, RemoveMessage) and m.id == REMOVE_ALL_MESSAGES for m in messages)
+                # dangling tool call) replays earlier replies: they are not a new model turn, and
+                # their events were already emitted when they first arrived.
+                if any(isinstance(m, RemoveMessage) and m.id == REMOVE_ALL_MESSAGES for m in messages):
+                    continue
                 for message in messages:
                     if isinstance(message, BaseMessage):
-                        if isinstance(message, AIMessage) and not replay:
+                        if isinstance(message, AIMessage):
                             cut = output_limit_cut(message)
                             if not namespace:
                                 turn["text"] = message_text(message)

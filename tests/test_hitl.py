@@ -466,6 +466,24 @@ def test_a_tool_call_cut_at_max_tokens_is_reported_once_and_the_run_continues(ma
     assert [e.data["count"] for e in events if e.type == "nudge"] == [1, 2]
 
 
+def test_the_history_replayed_after_a_cut_tool_call_does_not_repeat_earlier_events(make_agent, work_dir: Path) -> None:
+    # deepagents re-sends the whole history to patch the cut call: the command run before the cut
+    # and its PASS line must be reported once, not again after each nudge.
+    cut = AIMessage(
+        content="",
+        invalid_tool_calls=[{"name": "write_file", "args": '{"file_path": "/tmp/x', "id": "call_cut", "error": None, "type": "invalid_tool_call"}],
+        response_metadata={"finish_reason": "length"},
+    )
+    agent = make_agent([tool_call("execute", command="echo PASS one"), cut, report_call(work_dir), say("done")])
+
+    events = list(agent.stream("demo-skill", "an attack"))
+
+    assert agent.result.status == "COMPLETE"
+    assert [e.data["command"] for e in events if e.type == "command"] == ["echo PASS one"]
+    assert [e.data["check"] for e in events if e.type == "test_result"] == ["one"]
+    assert [e.type for e in events if e.type in {"nudge", "model_limit"}] == ["model_limit", "nudge"]
+
+
 _REQUEST = httpx.Request("POST", "http://vllm:8000/v1/chat/completions")
 
 
