@@ -8,7 +8,7 @@
 #   docker run --rm secrulegen:dev doctor
 #
 # The container is the sandbox: the agent runs shell commands in it with no other isolation.
-# Run one skill per container. See README.md, "Run headless".
+# Run one skill per container. See README.md, "Command line and Python API".
 #
 ARG UBUNTU_VERSION=24.04
 ARG DOCKER_CLI_VERSION=29.0.2

@@ -36,7 +36,7 @@ Intro: All three run the same skill workflow and end with the same rule, report 
 Card 1 [Icon: bot] As an agent skill — Install the six skills in Claude Code or any agent that loads skill folders, then type the skill's name in the target repository. Code: /mmt-rule-generator CVE-2021-44228. Link: "Install the skills" (docs.html#skill)
 Card 2 [Icon: terminal] From the command line — secrulegen runs the same skills with no interactive agent, on Anthropic, vLLM or another OpenAI-compatible server, or Ollama. JSON output and one exit code per status make it scriptable in CI. Code: secrulegen run mmt-rule-generator CVE-2021-44228 --json --model ollama:<tag>. Link: "Use the CLI" (docs.html#cli)
 Card 3 [Icon: workflow] Through the Python API — Call RuleAgent from your own agent or pipeline, stream an event per step, answer approvals in code, or add build_graph() as a node in your LangGraph workflow. Code: agent.run("mmt-rule-generator", "CVE-2021-44228"). Link: "Use the Python API" (docs.html#python-api)
-Source: README "Run headless", docs/api.md. "API" is the Python API; there is no HTTP endpoint.
+Source: README "Command line and Python API", docs/api.md. "API" is the Python API; there is no HTTP endpoint.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 PROBLEM
@@ -257,7 +257,7 @@ Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raise
 
 Way 2 — From the command line (#cli)
 Install (#cli-install): not on PyPI; git clone + `uv tool install .` (or pipx), Python 3.11+. MMT builds on Linux only: on macOS and Windows use the container image.
-Run a skill (#cli-run): `secrulegen list`, `doctor`, `run … --unattended --json --model … --checkout … --work …` (README "Run headless"). Models table (Anthropic, vLLM/OpenAI-compatible, Ollama); no model built in. Run modes, `secrulegen resume`. Exit codes 0 COMPLETE, 1 PARTIAL, 2 BLOCKED, 3 WONT_FIX, 4 NO_REPORT, 5 ERROR, 6 WAITING, 64 usage error. The runner's own check of a reported COMPLETE for mmt-rule-generator (docs/api.md, Checked status).
+Run a skill (#cli-run): `secrulegen list`, `doctor`, `run … --unattended --json --model … --checkout … --work …` (README "Command line and Python API"). Models table (Anthropic, vLLM/OpenAI-compatible, Ollama); no model built in. Run modes, `secrulegen resume`. Exit codes 0 COMPLETE, 1 PARTIAL, 2 BLOCKED, 3 WONT_FIX, 4 NO_REPORT, 5 ERROR, 6 WAITING, 64 usage error. The runner's own check of a reported COMPLETE for mmt-rule-generator (docs/api.md, Checked status).
 Container image (#container): build locally (no published image), run command from README; the container is the sandbox; no Docker socket → at most PARTIAL, socket = root on host.
 
 Way 3 — Through the Python API (#python-api)
