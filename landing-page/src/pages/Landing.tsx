@@ -259,6 +259,13 @@ function Proof() {
           <p className="mt-6 text-[15px] leading-relaxed text-muted">
             Generated vs original mmt-security rules, alerts on the same pcaps: ARP spoofing 4 = 4, Log4Shell 1 = 1, data-in-SYN identical on 4 pcaps.
           </p>
+          <a href="tii-ssrc-23.html" className="group mt-8 flex items-start justify-between gap-6 rounded-xl border border-line bg-ground p-5 transition-colors hover:border-line-strong">
+            <span>
+              <span className="text-sm font-medium text-signal">Case study · TII-SSRC-23</span>
+              <span className="mt-1.5 block text-[15.5px] leading-relaxed text-ink/90">62 rules for a published intrusion dataset, replayed on 43.6M packets in three engines and scored against its flow labels: flow recall 0.997 for mmt-security when an alert covers its host pair, with no benign flow flagged.</span>
+            </span>
+            <ArrowRight className="mt-1 size-5 shrink-0 text-subtle transition-colors group-hover:text-signal" aria-hidden />
+          </a>
         </div>
       </div>
     </section>

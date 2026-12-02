@@ -239,3 +239,27 @@ Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raise
 Troubleshooting: none documented
 Uninstall: delete the installed skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
 ```
+
+```
+CASE STUDY PAGE: TII-SSRC-23 (tii-ssrc-23.html)
+Source: examples/2026-11-19-tii-ssrc-23/report-full.md (numbers), report.md §4 (engine findings), arXiv:2310.10661 Table III (paper baselines, macro F1). Words live in src/pages/CaseStudy.tsx.
+
+Eyebrow: Case study · TII-SSRC-23
+Headline: 62 rules for a published intrusion dataset, scored against its own labels
+Lead: TII-SSRC-23 is a public network-intrusion dataset whose paper (Herzalla, Lunardi and Andreoni Lopez, arXiv:2310.10661) benchmarks machine-learning detectors on it. This run used the three rule generators to write signatures for all four of its attack categories, in mmt-security, Snort 3 and Suricata 7, then replayed all of its captures through the three engines and checked each alert against the dataset's flow labels.
+Status: PARTIAL — the traffic is a published dataset, not cyberlab captures, so by the repository's rule no rule from this run is COMPLETE.
+CTAs: "See the results" (#results), "Run files on GitHub"
+Stats: 62 rules · 43.6M packets replayed · 951 756 labelled flows scored · 0 benign flows flagged (mmt-security, Suricata)
+
+Sections, in order:
+  What the run did — eight steps: read the paper and captures; write one rule per mechanism per engine; replay in pinned engines; score against labels; held-out replay; packet spot checks; compare with public rules; mmt-rule-review of two deployed rules (309, 313), both PARTIAL.
+  Results — headline "Flow recall of 1.000 on DoS and brute force for mmt-security, with no benign flow flagged"; flow recall by category and per capture (Snort 0.998, Suricata 0.701, mmt-security 0.997 overall); benign flows flagged 284 / 0 / 0; SYN flood alert volumes 4 179 793 / 3 586 016 / 1 080.
+  Against the paper — best and lowest macro F1 per task (98.79 XGBoost … 57.87 SVM; 97.31 over 8 traffic types; 93.36 over 32 subtypes); different metrics side by side, not a ranking; where rules do better, where ML does better.
+  Against public rules — ET Open and Snort community findings (report-full.md §9): 11 of 12 DoS flood types score 0.
+  What replaying the rules caught — seven engine findings (report.md §4).
+  What the scores do not show — seven caveats: MMT host-pair credit (strict 0.008), Snort dsize:0, dataset artefacts, missed attacks, tuned thresholds, label noise, cross-firing.
+  The rules — 20 attacks × three engines, each id linking to catalog.html#<slug>.
+  Check it yourself — reproduction commands and links to report-full.md, report.md and the run folder.
+
+Landing page: a card under the eval proof links here ("62 rules for a published intrusion dataset… flow recall 0.997 for mmt-security when an alert covers its host pair, with no benign flow flagged").
+```

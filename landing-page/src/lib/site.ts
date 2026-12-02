@@ -14,10 +14,11 @@ export function mailtoHref(subject: string, body: string): string {
   return `${CONTACT}?subject=${enc(subject)}&body=${enc(body)}`;
 }
 
-export type PageId = "index" | "catalog" | "docs" | "changelog" | "privacy";
+export type PageId = "index" | "catalog" | "docs" | "changelog" | "privacy" | "tii-ssrc-23";
 
 export const NAV: { id: PageId; label: string; href: string }[] = [
   { id: "catalog", label: "Rule catalog", href: "catalog.html" },
+  { id: "tii-ssrc-23", label: "Case study", href: "tii-ssrc-23.html" },
   { id: "docs", label: "Docs", href: "docs.html" },
   { id: "changelog", label: "Changelog", href: "changelog.html" },
 ];
