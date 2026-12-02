@@ -36,7 +36,8 @@
         "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'",
         "Process: research.md has '## Existing rules' (Log4Shell rules from ET Open or Snort community cited by sid, rev and URL, never copied, or 'None found — searched: …') and '## External traces' sections",
         "Process: after the rule was written, the run re-checked for existing rules with the new rule's own buffers and content strings, and passed each external trace to test_rule.sh as --extra",
-        "The report has a 'Results per trace' table marking each trace generated or external, and a 'Comparison with existing rules' section with a verdict per compared rule, or 'None found — searched: …'"
+        "The report has a 'Results per trace' table marking each trace generated or external, and a 'Comparison with existing rules' section with a verdict per compared rule, or 'None found — searched: …'",
+        "CAPEC is optional: if the References line carries a CAPEC id, the report's **References.** cites its capec.mitre.org page fetched in the run and the rule carries reference:url,capec.mitre.org/data/definitions/<n>.html; otherwise the CAPEC part is absent or reads 'none found — searched: …'"
       ]
     },
     {

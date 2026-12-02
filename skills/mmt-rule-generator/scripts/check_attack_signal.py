@@ -2,8 +2,10 @@
 """Check that a rule ships with its attack-and-signal explanation (references/attack-signal.md).
 
 The explanation has seven parts; the last, References, gives the MITRE ATT&CK technique ids and the
-CVE ids of the attack (each with its URL), or says "none found — searched: …". The rule file's comment
-carries a References line naming the same ids, or "none found".
+CVE ids of the attack (each with its URL), or says "none found — searched: …", and may add a CAPEC line
+(CAPEC attack-pattern ids with their capec.mitre.org URLs, or "none found — searched: …"). The rule
+file's comment carries a References line naming the same ids, or "none found": an ATT&CK part and a
+CVE part, plus an optional CAPEC part, keyed by their leading word in any order.
 
 Usage:
   check_attack_signal.py --report REPORT.md --rule RULE [--rule RULE ...]
@@ -46,11 +48,27 @@ REF_KINDS = {
     "ATT&CK": (re.compile(r"(?<![A-Za-z0-9])T\d+(?:\.\d+)?"), re.compile(r"T\d{4}(?:\.\d{3})?"), ("attack.mitre.org/techniques/",), "T1234 or T1234.001"),
     "CVE": (re.compile(r"(?<![A-Za-z0-9])CVE-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.IGNORECASE), re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE), ("cve.org/", "nvd.nist.gov/"), "CVE-YYYY-NNNN"),
 }
+# Checked when present, never required: CAPEC covers network and DoS attacks poorly, and rules written
+# before CAPEC was added carry no CAPEC part. A CAPEC token needs a digit after "CAPEC-": "CAPEC-catalog" in
+# a searched list is a word, while "CAPEC-049" and "CAPEC-12a" are malformed ids.
+OPTIONAL_REF_KINDS = {
+    "CAPEC": (re.compile(r"(?<![A-Za-z0-9])CAPEC-\d[A-Za-z0-9]*", re.IGNORECASE), re.compile(r"CAPEC-[1-9]\d*", re.IGNORECASE), ("capec.mitre.org/data/definitions/",), "CAPEC-123"),
+}
+ALL_REF_KINDS = {**REF_KINDS, **OPTIONAL_REF_KINDS}
+# The keyword that opens a part of a rule's References line; "CVE-2021-…" is an id, not the CVE keyword.
+PART_KEY = re.compile(r"(ATT&CK|CAPEC|CVE)(?![A-Za-z0-9-])")
+# "CAPEC" opens a part only before an id-like token or "none found": "CVE none found — searched: NVD;
+# CAPEC catalog" keeps "CAPEC catalog" in the CVE part, as it was read before CAPEC parts existed.
+# "CAPEC: CAPEC-49" opens a part too, and so does "CAPEC none", which then fails for lacking "found".
+CAPEC_PART = re.compile(r"(?:\s*:\s*|\s+)(?:CAPEC-|\d|none\b)", re.IGNORECASE)
+# How a required part was found before CAPEC parts existed: anywhere on the line, up to the next ";".
+# Kept as a fallback so a line written that way ("ATT&CK T1046, CVE none found") still passes.
+LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)")}
 
 
 def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
     """(well-formed ids, malformed ids) of one kind in text, URLs left out."""
-    loose, strict, _, _ = REF_KINDS[kind]
+    loose, strict, _, _ = ALL_REF_KINDS[kind]
     tokens = [t.rstrip(".") for t in loose.findall(URL.sub(" ", text))]
     good = [t.upper() for t in tokens if strict.fullmatch(t)]
     return good, [t for t in tokens if not strict.fullmatch(t)]
@@ -58,7 +76,7 @@ def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
 
 def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
     """A report References line: ids each with a URL on the right site, or 'none found — searched: …'."""
-    _, _, hosts, shape = REF_KINDS[kind]
+    _, _, hosts, shape = ALL_REF_KINDS[kind]
     good, bad = ref_ids(kind, line)
     if not line:
         return False, "no line"
@@ -75,13 +93,17 @@ def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
     return False, "needs an id with its URL, or 'none found — searched: …'"
 
 
+def reference_line(references: str, kind: str) -> str:
+    """The "- <kind>: …" line of a report's **References.** text, or ""."""
+    return next((l for l in references.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+
+
 def block_reference_ids(block: str) -> set[str]:
     """The well-formed ids on the References lines of a report block."""
     refs = label_texts(block).get("references", "")
     ids: set[str] = set()
-    for kind in REF_KINDS:
-        line = next((l for l in refs.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
-        ids.update(ref_ids(kind, line)[0])
+    for kind in ALL_REF_KINDS:
+        ids.update(ref_ids(kind, reference_line(refs, kind))[0])
     return ids
 
 
@@ -117,8 +139,10 @@ def check_block(where: str, block: str, out: list[tuple[bool, str]]) -> None:
             detail = "URL or 'none found — searched'" if ok else ("no line" if not line else "needs a URL or 'none found — searched: …'")
         out.append((ok, f"{where}: Sources {kind}: {detail}"))
     references = texts.get("references", "")
-    for kind in REF_KINDS:
-        line = next((l for l in references.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+    for kind in ALL_REF_KINDS:
+        line = reference_line(references, kind)
+        if not line and kind in OPTIONAL_REF_KINDS:
+            continue
         ok, detail = check_reference_line(kind, line)
         out.append((ok, f"{where}: References {kind}: {detail}"))
 
@@ -149,8 +173,30 @@ def rule_comments(path: Path, text: str) -> str:
     return "\n".join(l.lstrip()[1:] for l in text.splitlines() if l.lstrip().startswith("#"))
 
 
+def reference_parts(line: str) -> dict[str, str]:
+    """The text of each part of a rule's References line, keyed by the word that opens it.
+
+    The line is split on ";" and a piece that opens with ATT&CK, CAPEC or CVE starts a part; any other
+    piece continues the part before it, so "CVE none found — searched: NVD; vendor site" stays one part
+    and a CAPEC mentioned inside another part is never read as the CAPEC part. "CAPEC" opens a part
+    only when an id or "none found" follows it. The first part of a kind counts."""
+    parts: dict[str, str] = {}
+    current = None
+    for piece in line.split(";"):
+        piece = piece.strip()
+        m = PART_KEY.match(piece)
+        if m and m.group(1) == "CAPEC" and not CAPEC_PART.match(piece, m.end()):
+            m = None
+        if m and m.group(1) not in parts:
+            current = m.group(1)
+            parts[current] = piece[m.end():]
+        elif current is not None:
+            parts[current] += "; " + piece
+    return parts
+
+
 def check_rule_references(name: str, comments: str, report_ids: set[str] | None, out: list[tuple[bool, str]]) -> None:
-    """The comment line "References: ATT&CK <ids or none found>; CVE <ids or none found>"."""
+    """The comment line "References: ATT&CK <ids or none found>; [CAPEC <ids or none found>;] CVE <ids or none found>"."""
     m = re.search(r"\bReferences[ \t]*:[ \t]*(\S[^\n]*)", comments)
     if not m:
         out.append((False, f"{name}: comment References: missing"))
@@ -160,21 +206,35 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
         out.append((False, f"{name}: comment References: holds an unfilled placeholder"))
         return
     named: set[str] = set()
-    for kind, part_re in (("ATT&CK", r"ATT&CK\b([^;]*)"), ("CVE", r"\bCVE\b(?!-)([^;]*)")):
-        part = re.search(part_re, line)
-        good, bad = ref_ids(kind, part.group(1)) if part else ([], [])
-        if not part:
+    parts = reference_parts(line)
+    for kind in ALL_REF_KINDS:
+        part = parts.get(kind)
+        if part is None and kind in OPTIONAL_REF_KINDS:
+            continue
+        if part is None:
+            legacy = LEGACY_PART[kind].search(line)
+            part = legacy.group(1) if legacy else None
+        good, bad = ref_ids(kind, part) if part is not None else ([], [])
+        if part is None:
             ok, detail = False, "no part"
         elif bad:
-            ok, detail = False, f"malformed id {bad[0]!r} (want {REF_KINDS[kind][3]})"
+            ok, detail = False, f"malformed id {bad[0]!r} (want {ALL_REF_KINDS[kind][3]})"
         elif good:
             ok, detail = True, ", ".join(good)
-        elif re.search(r"none found", part.group(1), re.IGNORECASE):
+        elif re.search(r"none found", part, re.IGNORECASE):
             ok, detail = True, "none found"
         else:
             ok, detail = False, "needs ids or 'none found'"
         named.update(good)
         out.append((ok, f"{name}: comment References {kind}: {detail}"))
+    # A CAPEC id anywhere on the line counts, keyed part or not: "ATT&CK T1110.001; CAPEC-49; CVE none
+    # found" names CAPEC-49, so it must be well formed and appear in the report.
+    capec_good, capec_bad = ref_ids("CAPEC", line)
+    part_bad = set(ref_ids("CAPEC", parts["CAPEC"])[1]) if "CAPEC" in parts else set()
+    stray = [t for t in capec_bad if t not in part_bad]
+    if stray:
+        out.append((False, f"{name}: comment References CAPEC: malformed id {stray[0]!r} (want {ALL_REF_KINDS['CAPEC'][3]})"))
+    named.update(capec_good)
     if report_ids is not None:
         extra = sorted(named - report_ids)
         ok = not extra

@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.11.0
+  version: 1.12.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -93,18 +93,18 @@ Write `$WORK/brief.md`, labelling unanswered points `ASSUMED: <value>`, plus `ID
 Read `references/research-and-evidence.md`. With a subagent tool, delegate this step (Input: brief + that file + `references/existing-work.md`; Output: `research.md`).
 
 1. For a CVE/ATT&CK/CAPEC id, run `$S/fetch_intel.py <id>`.
-2. Find the attack's MITRE ATT&CK technique and CVE ids, for every input and not only an id input (`references/attack-signal.md` → *Finding the references*): ids the input names, ids in the sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, then a lookup on attack.mitre.org and cve.org or NVD (`$S/fetch_intel.py <id>` confirms a candidate). Under `## References` in `research.md`, record each id with the page that confirms it, or `none found — searched: <where>`. Never an id from memory.
+2. Find the attack's MITRE ATT&CK technique and CVE ids, for every input and not only an id input (`references/attack-signal.md` → *Finding the references*): ids the input names, ids in the sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, then a lookup on attack.mitre.org and cve.org or NVD (`$S/fetch_intel.py <id>` confirms a candidate). Under `## References` in `research.md`, record each id with the page that confirms it, or `none found — searched: <where>`. Never an id from memory. Optionally, add the attack's CAPEC attack-pattern ids: `$S/fetch_intel.py <T-id> --capec` lists the patterns mapped to a technique and `$S/fetch_intel.py <CVE-id> --capec` those linked to the CVE's CWE ids; keep a candidate only when its page (`$S/fetch_intel.py CAPEC-<n>`) describes this attack, else record `CAPEC: none found — searched: <where>`. CAPEC never blocks the run.
 3. Search existing rules and external traces (`references/existing-work.md` part 1); record every match or `None found — searched: …`.
 4. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
 5. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, and a benign pcap. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, and a pcap or lab plan (or the user accepted "none").
+Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, and a pcap or lab plan (or the user accepted "none").
 
 ## Step 3 — Explain and design
 
 Explain the attack in 3–5 plain sentences; show a design table (event, packet, condition, back-references, window), rule type, false positives. Ask open decisions with defaults; done when approved.
 
-Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references (the ATT&CK and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references (the ATT&CK, CAPEC and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Check MMT-DPI feasibility
 
@@ -172,7 +172,7 @@ Expected output of a COMPLETE run: rule file, `check/expect/*.csv`, `RESULT PASS
 - each PASS names its command; UNTESTED items and assumptions are labelled;
 - each detection claim cites a pcap (with provenance) and alert count;
 - results are listed per trace (generated or external), with the existing-rule comparison or `None found — searched: …`;
-- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources and the ATT&CK and CVE ids (or `none found — searched: …`), and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version, with its `References:` line);
+- the section *How the attack works and how the rule detects it* explains the attack, the signal and why it is distinctive, look-alikes and evasions, with sources and the ATT&CK and CVE ids, plus CAPEC ids when found (or `none found — searched: …`), and `check_attack_signal.py` printed `RESULT PASS` (the rule file carries the short version, with its `References:` line);
 - the end names the PR/issue to review, or "No approval needed".
 
 Without human eval-viewer answers, understanding is unconfirmed.

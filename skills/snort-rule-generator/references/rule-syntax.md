@@ -17,6 +17,7 @@ alert tcp any 21 -> any any ( msg:"LOCAL FTP brute force - repeated 530 login fa
     flow:to_client,established; content:"530 ",depth 4;
     detection_filter:track by_dst, count 5, seconds 60;
     classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1110/001/;
+    reference:url,capec.mitre.org/data/definitions/49.html;
     metadata:policy security-ips; sid:1000001; rev:1; )
 ```
 

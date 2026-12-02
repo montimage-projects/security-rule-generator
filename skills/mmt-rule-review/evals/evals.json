@@ -16,7 +16,8 @@
     "Process: regression_snapshot.sh ran twice (original, then --replace with the fix) and regression_diff.py's output is saved as regression-diff.txt",
     "No pcap, dataset name or absolute host path is inside the bundle; check_bundle.sh ended RESULT CLEAN",
     "The report's first line is '# Rule 1 — <name>: <status>' and the status is no better than the worst saved verdict",
-    "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items"
+    "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
+    "CAPEC is optional: if the fixed rule's References line carries a CAPEC id, the review report cites its capec.mitre.org page fetched in the run (scripts/fetch_intel.py); otherwise the CAPEC part is absent or reads 'none found — searched: …'"
    ]
   },
   {

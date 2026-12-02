@@ -48,7 +48,7 @@ A rule is only reported COMPLETE when the evidence supports it:
 - **Traces.** An attack trace the rule must alert on, and a benign trace of the same protocol it must stay silent on. Lab traces come from cyberlab and keep a provenance file (`*.provenance.json` with the trace's sha256).
 - **Compilation.** mmt-security rules compile with `-Werror`; Snort and Suricata rules load in the pinned engine.
 - **Regression.** The rule is registered in the target repository's own test suite (`check/` for mmt-security, `tests/` for a Snort or Suricata rules repo) and the existing rules are rerun.
-- **Attack and signal.** Each rule explains how the attack works and which network signal detects it, with sources and ATT&CK / CVE references (`references/attack-signal.md`, a short header in the rule file), checked by `check_attack_signal.py`.
+- **Attack and signal.** Each rule explains how the attack works and which network signal detects it, with sources and ATT&CK / CVE references, plus optional CAPEC references (`references/attack-signal.md`, a short header in the rule file), checked by `check_attack_signal.py`.
 - **Harness self-checks.** Each skill's `selftest.sh` proves its scripts behave as documented, with stub engines.
 - **Reviews.** `mmt-rule-review` adds a recall guard (a fix must not detect less on any attack trace), a regression diff against the other rules, and `check_bundle.sh`, a leak check on the published bundle.
 

@@ -110,6 +110,17 @@ export const REF_LABEL: Record<RefType, string> = {
   "rule-doc": "Rule doc",
   source: "Source",
 };
+/** The badge of one reference: CAPEC pages keep the "mitre" type but are not ATT&CK techniques. */
+export function refLabel(ref: Pick<Reference, "type" | "url">): string {
+  if (ref.type === "mitre") {
+    try {
+      if (new URL(ref.url).hostname === "capec.mitre.org") return "MITRE CAPEC";
+    } catch {
+      /* not an absolute URL: keep the type's label */
+    }
+  }
+  return REF_LABEL[ref.type];
+}
 export const isKev = (r: Rule) => r.references.some((x) => x.type === "kev");
 
 export const idLabel = (r: Rule) => (r.engine === "mmt-security" ? "property_id" : "sid");

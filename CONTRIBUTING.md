@@ -36,7 +36,8 @@ MMT builds and runs only on Linux. On macOS or Windows, run engines in the conta
 - Keep `skills/<name>/evals/evals.json` in step with what the skill now does.
 - Bump the `version` in the `SKILL.md` frontmatter. Skill versions are independent of the `secrulegen` version.
 - The converters and the reviewer reuse the generators' scripts (see the README's *Dependencies*): a change to a generator script can break them, so run their selftests too.
-- Never take ATT&CK technique ids or CVE ids from memory: the skills look them up in the research step and `check_attack_signal.py` checks them.
+- Never take ATT&CK technique ids, CAPEC ids or CVE ids from memory: the skills look them up in the research step and `check_attack_signal.py` checks them.
+- `check_attack_signal.py`, `references/attack-signal.md` and `scripts/fetch_intel.py` are shipped byte-identical in all six skills (`tests/test_attack_signal.py` enforces it): edit one copy, then copy it to the other five.
 
 ## Adding an example run
 

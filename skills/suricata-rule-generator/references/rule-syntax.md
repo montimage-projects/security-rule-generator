@@ -16,7 +16,8 @@ The file holds **exactly one alerting rule** with the brief's sid. Other lines a
 alert tcp any 21 -> any any (msg:"LOCAL FTP brute force - 5 failed logins (530) to one client within 60 s";
     flow:to_client,established; content:"530 "; depth:4;
     detection_filter:track by_dst, count 5, seconds 60;
-    classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000001; rev:1;)
+    classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1110/001/;
+    reference:url,capec.mitre.org/data/definitions/49.html; sid:1000001; rev:1;)
 ```
 
 (Shown wrapped; write it on one line.)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Features
+- CAPEC attack patterns become an optional, first-class reference in all six skills: the `References:` line and the report's **References.** may carry a CAPEC part (`References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found`, or `CAPEC none found — searched: …`), confirmed by a page fetched in the run and never required, so existing rules still pass. `check_attack_signal.py` reads the line by part keyword, rejects a malformed CAPEC id and requires every CAPEC id on the line in the report; one `fetch_intel.py` now ships in every skill (the converters and `mmt-rule-review` no longer borrow mmt-rule-generator's), with `--capec` / `--bundle` and a CVE → CWE → CAPEC lookup (`fetch_intel.py <CVE-id> --capec`, `none` when no CWE or link exists); Snort 3 and Suricata 7 rules carry CAPEC ids as `reference:url,capec.mitre.org/data/definitions/<n>.html;`; the site's catalog badges CAPEC links "MITRE CAPEC" instead of "MITRE ATT&CK" (#87) @luongnv89
+
 ### Other Changes
 - README: a "Three ways to run it" section (agent skill, command line, Python API) after the features, and "Run headless" becomes "Command line and Python API", with the Python API's results, step events, question callback and `build_graph()` as a LangGraph node; the Documentation table links the site's Getting started page @luongnv89
 - The site shows the three ways to run the skills: a "Three ways to run it" band under the landing-page hero (agent skill, `secrulegen` command line, Python API) links to a restructured docs page with one part per way — agent-skill install and commands, CLI install, run modes, exit codes and the container image, and the Python API (`RuleAgent`, step events, question callbacks, `build_graph()` as a LangGraph node, driving the CLI from any other workflow) @luongnv89

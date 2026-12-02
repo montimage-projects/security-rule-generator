@@ -7,7 +7,7 @@ dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
   - github:montimage-projects/security-rule-generator:skills/mmt-rule-generator
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -87,17 +87,17 @@ Done when `brief.md` exists and `parse.json` holds the rule(s) to convert.
 
 ## Step 2 — Research
 
-1. Read `msg`, `classtype` and every `reference`; for each `reference:cve,<id>` run `$MRG/scripts/fetch_intel.py CVE-<id>`.
-2. Carry the original's threat-intelligence ids into `## References` in `research.md`: each `reference:cve,<id>` as `CVE-<id>`; each `reference:url,attack.mitre.org/techniques/<T>/<sub>/` and each `metadata: mitre_technique_id <T>` as an ATT&CK id. When the original carries none, look them up as a generator does (`references/attack-signal.md` → *Finding the references*: sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, attack.mitre.org and cve.org or NVD, confirmed with `$MRG/scripts/fetch_intel.py <id>`), and record `none found — searched: <where>` if that finds nothing. Never an id from memory.
+1. Read `msg`, `classtype` and every `reference`; for each `reference:cve,<id>` run `$S/fetch_intel.py CVE-<id>`.
+2. Carry the original's threat-intelligence ids into `## References` in `research.md`: each `reference:cve,<id>` as `CVE-<id>`; each `reference:url,attack.mitre.org/techniques/<T>/<sub>/` and each `metadata: mitre_technique_id <T>` as an ATT&CK id; each `reference:url,capec.mitre.org/data/definitions/<n>.html` as `CAPEC-<n>`. When the original carries none, look them up as a generator does (`references/attack-signal.md` → *Finding the references*: sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, attack.mitre.org and cve.org or NVD, confirmed with `$S/fetch_intel.py <id>`), and record `none found — searched: <where>` if that finds nothing. Never an id from memory. Optionally, add the attack's CAPEC attack-pattern ids: `$S/fetch_intel.py <T-id> --capec` lists the patterns mapped to a technique and `$S/fetch_intel.py <CVE-id> --capec` those linked to the CVE's CWE ids; keep a candidate only when its page (`$S/fetch_intel.py CAPEC-<n>`) describes this attack, else record `CAPEC: none found — searched: <where>`. CAPEC never blocks the run.
 3. Write `$WORK/research.md`: what the rule detects, each content's indicator and near misses (same protocol, must not match).
 
-Done when every content has an indicator line and a near-miss line, and `## References` gives the ATT&CK and CVE ids or `none found — searched: …`.
+Done when every content has an indicator line and a near-miss line, and `## References` gives the ATT&CK and CVE ids (plus any CAPEC ids) or `none found — searched: …`.
 
 ## Step 3 — Design the mapping
 
 Read `references/suricata-mapping.md`. Show the `parse.json` mapping table (keyword, value, verdict, MMT target, cap) and the expected divergences. For each GAP ask the user to confirm: drop it (status at most PARTIAL) or stop (BLOCKED). Unattended: drop when a MAPPED content remains, else BLOCKED. An `action` GAP is always BLOCKED. Done when every row is MAPPED, APPROX or a confirmed GAP.
 
-Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the original Suricata rule keys on (and how the mapping keeps it) and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; the original rule's `reference:` options and pages fetched in this run), and references (the ATT&CK and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
+Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the original Suricata rule keys on (and how the mapping keeps it) and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; the original rule's `reference:` options and pages fetched in this run), and references (the ATT&CK, CAPEC and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Feasibility and traces
 
@@ -144,7 +144,7 @@ Skip (say why) unless `grep -qx 'PR: yes' "$WORK/brief.md"`, `RESULT PASS` and `
 
 ## Acceptance Criteria
 
-A COMPLETE run leaves `rules/<id>.<short_name>.xml`, its `check/` registration, `$WORK/evidence.txt` ending `RESULT PASS`, and a report whose first line gives status and rule path, every alert count tied to a command and a cyberlab trace, and a section *How the attack works and how the rule detects it* (attack, signal, rule logic, look-alikes, evasions, sources, ATT&CK and CVE references) that `check_attack_signal.py` passes, with the short version, its `References:` line included, in the rule header.
+A COMPLETE run leaves `rules/<id>.<short_name>.xml`, its `check/` registration, `$WORK/evidence.txt` ending `RESULT PASS`, and a report whose first line gives status and rule path, every alert count tied to a command and a cyberlab trace, and a section *How the attack works and how the rule detects it* (attack, signal, rule logic, look-alikes, evasions, sources, ATT&CK and CVE references, plus CAPEC when found) that `check_attack_signal.py` passes, with the short version, its `References:` line included, in the rule header.
 
 ## Edge Cases
 

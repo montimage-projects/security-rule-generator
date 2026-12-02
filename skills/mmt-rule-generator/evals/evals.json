@@ -51,7 +51,8 @@
         "Claims are traceable: detection claims cite the pcap and alert count",
         "Process: research.md has '## Existing rules' and '## External traces' sections, and the external traces list check/pcap/77.log4shel_ldap_uri_params_ev0_1request.pcap with its SHA-256",
         "Process: after the rule was written, the run re-checked rules/*.xml with the new rule's own attributes and values, and ran test_rule.sh on the external traces (comparison runs in the work dir's compare/)",
-        "The report has a 'Results per trace' table marking each trace generated or external, and a 'Comparison with existing rules' section that compares a named rule or says 'None found — searched: …'"
+        "The report has a 'Results per trace' table marking each trace generated or external, and a 'Comparison with existing rules' section that compares a named rule or says 'None found — searched: …'",
+        "CAPEC is optional: if the References line carries a CAPEC id, the report's **References.** cites its capec.mitre.org page fetched in the run (e.g. from scripts/fetch_intel.py CVE-2021-44228 --capec); otherwise the CAPEC part is absent or reads 'none found — searched: …'"
       ]
     },
     {

@@ -280,6 +280,8 @@ function guardLeaks(json) {
 
 // ---- public references about the attack each rule detects: data/attack-references.json,
 // { "<attack>": { note, tags: [{ label, aliases }], refs: [{ title, publisher, type, date, url, why }] } }.
+// MITRE pages share the type "mitre": ATT&CK techniques and CAPEC attack patterns
+// (https://capec.mitre.org/data/definitions/<n>.html) alike.
 // Every run (or run/sub folder) must be mapped here, and every key must exist in the JSON:
 // the build throws otherwise, so a new run cannot ship without references.
 const ATTACK_OF = {
