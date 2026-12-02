@@ -332,7 +332,7 @@ function Proof() {
           <a href="kitsune.html" className="group mt-4 flex items-start justify-between gap-6 rounded-xl border border-line bg-ground p-5 transition-colors hover:border-line-strong">
             <span>
               <span className="text-sm font-medium text-signal">Case study · Kitsune (NDSS 2018)</span>
-              <span className="mt-1.5 block text-[15.5px] leading-relaxed text-ink/90">30 rules written blind for the nine Kitsune attacks, scored per packet against the paper&apos;s Suricata + Emerging Threats baseline (AUC 0.5): our Snort rules reach 0.999 on OS Scan and 1.000 on SSDP Flood, MMT 0.862 on Video Injection, with six public rulesets re-run for comparison.</span>
+              <span className="mt-1.5 block text-[15.5px] leading-relaxed text-ink/90">30 rules written blind for the nine Kitsune attacks, scored per packet against the paper&apos;s Suricata + Emerging Threats baseline (AUC 0.5 on eight attacks, 0.73 on SSL Renegotiation): our Snort rules reach 0.999 on OS Scan and 1.000 on SSDP Flood, MMT 0.862 on Video Injection, with six public rulesets re-run for comparison.</span>
             </span>
             <ArrowRight className="mt-1 size-5 shrink-0 text-subtle transition-colors group-hover:text-signal" aria-hidden />
           </a>

@@ -362,8 +362,15 @@ function parseMmt(text) {
     protocols,
   };
 }
-function parseSig(text) {
-  const line = text.split("\n").find((l) => /^\s*(alert|drop|pass|reject)\b/.test(l)) || "";
+// A file can hold more than one rule (a Suricata flowint helper before the rule it feeds). The
+// catalog entry describes the rule whose sid is the file name's numeric prefix, else the first
+// rule that alerts (no noalert), else the first rule.
+function parseSig(text, file = "") {
+  const ruleLines = text.split("\n").filter((l) => /^\s*(alert|drop|pass|reject)\b/.test(l));
+  const sidOf = (l) => (l.match(/\bsid\s*:\s*(\d+)\s*;/) || [])[1];
+  const prefix = (file.match(/^(\d+)\./) || [])[1];
+  const line =
+    (prefix && ruleLines.find((l) => sidOf(l) === prefix)) || ruleLines.find((l) => !/\bnoalert\s*;/.test(l)) || ruleLines[0] || "";
   const opt = (n) => (line.match(new RegExp(`\\b${n}\\s*:\\s*"?([^";]*)"?;`)) || [])[1]?.trim() || "";
   const proto = (line.match(/^\s*\w+\s+([a-z0-9-]+)/) || [])[1] || "";
   const keywords = [...new Set([...line.matchAll(/[;(]\s*([a-z_][a-z0-9_.]*)\s*(?=[:;])/g)].map((m) => m[1]))].filter(
@@ -586,7 +593,7 @@ function main() {
         const { text, removed } = stripEvidence(original, file.endsWith(".xml"));
         if (removed.length) strippedLog[rel(abs)] = removed.map((l) => l.trim());
         const engine = engineOf(file, skill, dirHint);
-        const parsed = engine === "mmt-security" ? parseMmt(text) : parseSig(text);
+        const parsed = engine === "mmt-security" ? parseMmt(text) : parseSig(text, file);
         const role = review ? "reviewed" : converter ? (engine === "mmt-security" ? "converted" : "source") : "generated";
         // A generated rule is credited to its engine's generator skill; a converter run keeps the
         // run's converter skill on both the source and the converted rule, and a review run keeps

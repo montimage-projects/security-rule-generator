@@ -12,7 +12,8 @@ the paper's Suricata+ET scored 0.50001 on both and Kitsune scored 0.948 and 0.99
 SSDP Flood (1.000) but not OS Scan. MMT reaches **0.862 on Video Injection** (Kitsune 0.854). On the other
 attacks every signature engine, ours and ET, stays at or below 0.52, with one exception: MMT on Active
 Wiretap reaches 0.704 under pair attribution (0.523 strict), because rule 256 loosely overlaps the relayed
-RTP stream; it is a loose rule, not a wiretap detector (section 4.3). Section 5 shows why: for SYN DoS,
+RTP stream; it is a loose rule, not a wiretap detector (section 4.3). On one attack the paper's Suricata+ET is
+ahead of every engine here: SSL Renegotiation, 0.73159 against at most 0.500 for ours. Section 5 shows why: for SYN DoS,
 Fuzzing, ARP MitM and Mirai the packets labelled malicious are not the packets a signature for the named attack
 looks at.
 

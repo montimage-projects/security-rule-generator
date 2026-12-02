@@ -52,6 +52,25 @@ type Attribution = "pkt" | "strict" | "pair";
 type Score = (typeof data.scores)[number];
 const scoreOf = (rows: Score[], cap: string, rs: string, at: Attribution) => rows.find((s) => s.capture === cap && s.ruleset === rs && s.attribution === at);
 const auc = (cap: string, rs: string, at: Attribution) => scoreOf(data.scores, cap, rs, at)?.auc ?? null;
+// The Results heading compares, per attack, our best AUC as the Results table shows it (Snort and
+// Suricata pkt, MMT strict and pair) with the paper's Suricata + ET AUC. Within ±0.05 counts as level.
+const LEVEL = 0.05;
+const ourBest = (id: string) =>
+  Math.max(...[...(NO_RULE.has(id) ? [] : [auc(id, "snort", "pkt"), auc(id, "suricata", "pkt")]), auc(id, "mmt", "strict"), auc(id, "mmt", "pair")].map((v) => v ?? 0.5));
+const VS_PAPER = CAPS.map((c) => ({ name: c.name, d: ourBest(c.id) - c.paper[0] }));
+const ABOVE = VS_PAPER.filter((x) => x.d > LEVEL).map((x) => x.name);
+const BELOW = VS_PAPER.filter((x) => x.d < -LEVEL).map((x) => x.name);
+const LEVEL_N = VS_PAPER.length - ABOVE.length - BELOW.length;
+const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const count = (n: number) => `${NUM[n] ?? n} attack${n === 1 ? "" : "s"}`;
+const HEADLINE = [
+  ABOVE.length ? `Above the paper's Suricata on ${count(ABOVE.length)}` : "",
+  LEVEL_N ? `level with it on ${count(LEVEL_N)}` : "",
+  BELOW.length ? `below it on ${BELOW.join(" and ")}` : "",
+]
+  .filter(Boolean)
+  .join(", ")
+  .replace(/^l/, "L");
 const det = (cap: string, rs: string) => data.detection.find((d) => d.capture === cap && d.ruleset === rs);
 
 const OURS_SETS = [
@@ -110,12 +129,26 @@ const RULES: { attack: string; mmt: string[]; snort: string[]; suricata: string[
 ];
 
 const REPRODUCE = [
-  "# dataset: UCI id 516 (DOI 10.24432/C5D90Q), kitsune+network+attack+dataset.zip",
-  "H=examples/2026-12-02-kitsune/evidence/scripts",
-  "bash $H/prep.sh && bash $H/build_mmt.sh     # captures.tsv (split), MMT rules",
-  "PAR=3 bash $H/run_all.sh                    # snort suricata mmt et-suricata",
-  "PAR=3 bash $H/run_all.sh comm-snort snort-inspectors suricata-events hunting-suricata pt-suricata",
-  "bash $H/score_all.sh                        # scores.csv, detection.csv",
+  "# report.md section 7, verbatim. <repo> is your clone of this repository.",
+  "# on lg-montimage; paths are defaults in evidence/scripts/env.sh (override via env)",
+  "mkdir -p ~/datasets/kitsune && cd ~/datasets/kitsune",
+  "wget -c https://archive.ics.uci.edu/static/public/516/kitsune+network+attack+dataset.zip -O kitsune.zip",
+  "H=<repo>/examples/2026-12-02-kitsune/evidence/scripts",
+  "bash $H/prep.sh                       # extract pcaps + labels, captures.tsv (split)",
+  "chmod 644 ~/datasets/kitsune/extracted/*/*   # the zip stores 0700 files; the engine containers must read them",
+  "for n in $(awk 'NR>1{print $1}' ~/experiments/kitsune/captures.tsv); do",
+  "  bash $H/pkt_table.sh \"$n\" \"$(awk -F'\\t' -v n=$n '$1==n{print $2}' ~/experiments/kitsune/captures.tsv)\"; done",
+  "# ET Open: rules.emergingthreats.net/open/suricata-7.0.17/emerging.rules.tar.gz -> ~/experiments/kitsune/et/",
+  "#   tar xzf ...; cat rules/*.rules | grep '^alert' > enabled.rules",
+  "bash $H/build_mmt.sh                  # compile mmt-rules/*.xml into the MMT run dir",
+  "PAR=3 bash $H/run_all.sh              # snort suricata mmt et-suricata, full captures",
+  "bash $H/score_all.sh                  # scores.csv, detection.csv",
+  "bash $H/repair.sh && CAPS=~/experiments/kitsune/captures-repaired.tsv OUT_SUFFIX=-repaired \\",
+  "  bash $H/run_all.sh snort suricata et-suricata && bash $H/score_all.sh --out out-repaired --rulesets snort,suricata,et-suricata",
+  "python3 $H/profile.py > attack_profile.tsv   # post-hoc only",
+  "# public rulesets (§4.5): download into ~/experiments/kitsune/public/ as in evidence/public/README.md, then",
+  "PAR=3 bash $H/run_all.sh comm-snort snort-inspectors suricata-events hunting-suricata pt-suricata && bash $H/score_all.sh",
+  "bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_frames.tsv",
 ].join("\n");
 
 const LINK = "text-ink underline decoration-line-strong underline-offset-4 hover:decoration-signal";
@@ -279,7 +312,7 @@ function Results() {
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
         <p className="mb-3 text-sm font-medium text-signal">Results</p>
         <h2 className="max-w-3xl font-display text-[clamp(1.9rem,4vw,2.9rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-balance">
-          Above the paper's Suricata on three attacks, level with it on the rest
+          {HEADLINE}
         </h2>
         <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted text-pretty">
           Binary AUC on the scored part of each capture; 0.5 is chance. Snort, Suricata and ET are scored on the exact packet each alert fired on (<em>pkt</em>); MMT, which reports incidents, under two attributions: <em>strict</em> credits an alert to its whole flow, <em>pair</em> to its host pair within ±60 s. Read it with the{" "}
@@ -301,7 +334,7 @@ function Results() {
             ))}
           </Table>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-subtle">"No rule": the engine's rules cannot match ARP or compare RTP across packets, or the attack (a transparent bridge) leaves no signature. The paper's detectors produce a score and are swept over thresholds; a rule set is one ROC point, so its AUC is (TPR + 1 − FPR) / 2.</p>
+        <p className="mt-3 text-sm leading-relaxed text-subtle">"No rule": the engine's rules cannot match ARP or compare RTP across packets, or the attack (a transparent bridge) leaves no signature. The paper's detectors produce a score and are swept over thresholds; a rule set is one ROC point, so its AUC is (TPR + 1 − FPR) / 2. The heading compares our best cell per attack with the paper's Suricata + ET AUC (within ±{LEVEL} counts as level): above on {ABOVE.join(", ")}{BELOW.length ? `; below on ${BELOW.join(", ")}` : ""}. Active Wiretap is above only through MMT's loose rule 256 under pair attribution (see the caveats).</p>
         <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">
           {[
             ["SSDP Flood", "1.000 for Snort and Suricata", `Snort alerted on all but ${int(scoreOf(data.scores, "ssdp_flood", "snort", "pkt")!.fn)} of the ${int(cap("ssdp_flood").attack)} attack packets, Suricata on all but ${int(scoreOf(data.scores, "ssdp_flood", "suricata", "pkt")!.fn)}, with no benign packet flagged. The paper's Suricata scored 0.50001; Kitsune 0.99984.`],
@@ -607,7 +640,7 @@ function Rules() {
 
 function Reproduce() {
   return (
-    <Section id="reproduce" eyebrow="Check it yourself" title="Every number above is a file you can re-run" className="pt-0 md:pt-0">
+    <Section id="reproduce" eyebrow="Check it yourself" title="Every number above can be re-run from the run's files" className="pt-0 md:pt-0">
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <CodeBlock code={REPRODUCE} title="reproduce" label="Reproduction commands" />
         <ul className="space-y-3 text-[15px] leading-relaxed text-muted">
