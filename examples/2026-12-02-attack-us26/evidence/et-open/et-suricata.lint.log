@@ -1,0 +1,2 @@
+INFO vars      HOME_NET=[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] EXTERNAL_NET=any
+PASS lint      53116 rule(s) loaded, 0 failed, exit 0

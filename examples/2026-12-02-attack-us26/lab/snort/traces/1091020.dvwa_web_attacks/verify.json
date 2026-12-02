@@ -1,0 +1,186 @@
+{
+ "attack-brute.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\" && http.request.uri contains \"password=\"' matches 16 frame(s), expected 16..\u221e [claim: 16 login attempts by GET]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\"' matches 16 frame(s), at most 16 in any 60 s window, expected 11..\u221e in 60 s [claim: >10 in 60 s (rule 1091024 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Username and/or password incorrect.\"' matches 15 frame(s), expected 15..\u221e [claim: 15 failures]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Welcome to the password protected area\"' matches 1 frame(s), expected 1..\u221e [claim: final success]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Chrome/\"' matches 52 frame(s), expected 16..\u221e [claim: real browser]"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "32.491737 seconds",
+  "sha256": "656104d80965c2b1faa143ad61909f55ba28fe9cc1d60928e6433d5055f22adb"
+ },
+ "attack-cmdi.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "123 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/exec/\"' matches 3 frame(s), expected 3..\u221e [claim: 3 POSTs to the ping form]"
+   },
+   {
+    "ok": true,
+    "check": "'urlencoded-form.value contains \"127.0.0.1; cat /etc/passwd\"' matches 1 frame(s), expected 1..\u221e [claim: ; separator]"
+   },
+   {
+    "ok": true,
+    "check": "'urlencoded-form.value contains \"127.0.0.1 && id\"' matches 1 frame(s), expected 1..\u221e [claim: && separator]"
+   },
+   {
+    "ok": true,
+    "check": "'urlencoded-form.value contains \"127.0.0.1 | uname -a\"' matches 1 frame(s), expected 1..\u221e [claim: | separator]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"root:x:0:0\"' matches 1 frame(s), expected 1..\u221e [claim: command output returned]"
+   }
+  ],
+  "frames": 123,
+  "linktype": "ether",
+  "duration": "18.261075 seconds",
+  "sha256": "078606df93d95f44be6a9169a679a582958df31e66d079bd7f030dce85d3c0e4"
+ },
+ "attack-xss.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "130 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=%3Cscript\"' matches 1 frame(s), expected 1..\u221e [claim: reflected script tag]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && http.request.uri contains \"onerror\"' matches 1 frame(s), expected 1..\u221e [claim: reflected event handler]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/xss_s/\" && urlencoded-form.value contains \"<script\"' matches 1 frame(s), expected 1..\u221e [claim: stored script tag]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/xss_s/\" && urlencoded-form.value contains \"onload\"' matches 1 frame(s), expected 1..\u221e [claim: stored event handler]"
+   }
+  ],
+  "frames": 130,
+  "linktype": "ether",
+  "duration": "12.125545 seconds",
+  "sha256": "facc22d1b8c5eed533cab4b579f647cc4c5642f395a0985efb9eb0da3d5ed543"
+ },
+ "attack-lfi.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "109 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/fi/?page=../\"' matches 1 frame(s), expected 1..\u221e [claim: traversal]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/fi/?page=/etc/passwd\"' matches 1 frame(s), expected 1..\u221e [claim: absolute path]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/fi/?page=php://filter\"' matches 1 frame(s), expected 1..\u221e [claim: php://filter]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"root:x:0:0\"' matches 2 frame(s), expected 1..\u221e [claim: file content returned]"
+   }
+  ],
+  "frames": 109,
+  "linktype": "ether",
+  "duration": "8.122343 seconds",
+  "sha256": "132d10420081b2e524add37e11122c75cb7d4278caba96c11b32ef82c87ea796"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "135 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 31 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 62 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 1 frame(s), expected 1..2 [claim: one legitimate login on the brute page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\"' matches 1 frame(s), at most 1 in any 60 s window, expected 0..10 in 60 s [claim: under the rule 1091024 threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'urlencoded-form.value == \"127.0.0.1\"' matches 1 frame(s), expected 1..\u221e [claim: legitimate ping]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"name=Alice\"' matches 1 frame(s), expected 1..\u221e [claim: legitimate name]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"page=include.php\"' matches 1 frame(s), expected 1..\u221e [claim: legitimate page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"%3C\" || http.request.uri contains \"../\" || http.request.uri contains \"etc/passwd\" || urlencoded-form.value contains \"<\" || urlencoded-form.value contains \";\"' matches 0 frame(s), expected 0..0 [claim: no attack marker]"
+   }
+  ],
+  "frames": 135,
+  "linktype": "ether",
+  "duration": "12.817410 seconds",
+  "sha256": "54fa5a6f7207d8922ac286ad6df7f770842c5bd835524cf042525eda84553c8f"
+ }
+}

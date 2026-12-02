@@ -1,0 +1,58 @@
+<beginning>
+<!-- Attack: issue #91 T1046 "multiple scanning activities", network sweep: a scanner (nmap host discovery, or a SYN scan of a whole subnet) sends TCP SYN probes to many addresses of one /24 to find live hosts and open services.
+     Signal: TCP, scanner to subnet, SYN-only segments from one source to 20 distinct addresses of the same /24 within 5 s. Distinctive because a client opens connections to a handful of servers; a page load reaches many hosts, but on many different networks, not 20 hosts of one /24.
+     Sources: https://nmap.org/book/man-host-discovery.html (default discovery probes: ICMP echo, TCP SYN to 443, TCP ACK to 80, ICMP timestamp, to every address of the target range); detection: https://attack.mitre.org/techniques/T1046/ (DET0376: sequential destination IP probing within a time window)
+     References: ATT&CK T1046; CAPEC CAPEC-292, CAPEC-300; CVE none found
+     Thresholds: 20 distinct hosts of one /24 per source in a 5 s tumbling window, one alert per (source, /24) and window.
+     Evidence: lab/mmt/gen_crafted.py sweep() (crafted: one victim per cyberlab lab, so a multi-host sweep cannot be captured there). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="267" type_property="ATTACK"
+    description="Network sweep (T1046): one source sent TCP SYNs to 20 distinct hosts of one /24 within 5 s">
+    <event value="COMPUTE" event_id="1"
+        description="SYN-only segment; 20th distinct host of this /24 from this source in 5 s"
+        boolean_expression="((tcp.flags == 2) &amp;&amp; (#em_hsweep( ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define HS_SLOTS 4096
+#define HS_WAYS 4
+#define HS_NEED 20
+#define HS_WIN 5
+/* One slot per (source, destination /24), hashed, 4-way (free or expired neighbours first); a 256-bit set of the last octets seen. */
+struct em_hs_slot { unsigned int s, net; long t0; unsigned int n; unsigned char seen[32]; int fired; };
+static struct em_hs_slot em_hs_tab[HS_SLOTS];
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline int em_hsweep( const void *src, const void *dst, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, d, net, host, h, w;
+	struct em_hs_slot *e = NULL, *c;
+	if( src == NULL || dst == NULL || now == NULL ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst ); net = d >> 8; host = d & 0xff;
+	h = ( s * 2654435761u ^ net * 40503u ) % HS_SLOTS;
+	for( w = 0; w < HS_WAYS && e == NULL; w++ ){
+		c = &em_hs_tab[ ( h + w ) % HS_SLOTS ];
+		if( c->s == s && c->net == net && now->tv_sec - c->t0 < HS_WIN ) e = c;
+	}
+	if( e == NULL ){
+		for( w = 0; w < HS_WAYS && e == NULL; w++ ){
+			c = &em_hs_tab[ ( h + w ) % HS_SLOTS ];
+			if( c->n == 0 || now->tv_sec - c->t0 >= HS_WIN ) e = c;
+		}
+		if( e == NULL ) e = &em_hs_tab[ h ];
+		e->s = s; e->net = net; e->t0 = now->tv_sec; e->n = 0; e->fired = 0; memset( e->seen, 0, sizeof e->seen );
+	}
+	if( e->seen[ host >> 3 ] & ( 1u << ( host & 7 ) ) ) return 0;
+	e->seen[ host >> 3 ] |= (unsigned char) ( 1u << ( host & 7 ) );
+	e->n++;
+	if( e->n >= HS_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

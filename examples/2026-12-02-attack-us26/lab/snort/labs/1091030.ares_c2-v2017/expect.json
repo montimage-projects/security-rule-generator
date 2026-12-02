@@ -1,0 +1,68 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+_[0-9]+/hello$\"",
+    "min": 5,
+    "claim": "agent beacons POST /api/<user>_<mac>/hello"
+   },
+   {
+    "filter": "json.member_with_value contains \"platform\"",
+    "min": 5,
+    "claim": "hello body carries platform"
+   },
+   {
+    "filter": "http.server == \"Ares\"",
+    "min": 5,
+    "claim": "replies carry Server: Ares"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+/report$\"",
+    "min": 3,
+    "claim": "command output posted to /api/<id>/report"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+/upload$\"",
+    "min": 2,
+    "claim": "two uploads (screenshot, file)"
+   },
+   {
+    "filter": "mime_multipart.header.content-disposition contains \"uploaded\"",
+    "min": 2,
+    "claim": "multipart field \"uploaded\""
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 15
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"/api/pop?\"",
+    "min": 5,
+    "claim": "near miss: job-queue polling on /api/pop"
+   },
+   {
+    "filter": "http.request.uri == \"/api/upload\"",
+    "min": 1,
+    "claim": "near miss: multipart upload to /api/upload"
+   },
+   {
+    "filter": "http.server == \"Ares\" || http.request.uri contains \"botid=\" || mime_multipart.header.content-disposition contains \"uploaded\"",
+    "max": 0,
+    "claim": "no Ares marker"
+   },
+   {
+    "filter": "http.request.uri matches \"/hello$\"",
+    "min": 1,
+    "claim": "near miss: a JSON hello to a REST API"
+   }
+  ]
+ }
+}

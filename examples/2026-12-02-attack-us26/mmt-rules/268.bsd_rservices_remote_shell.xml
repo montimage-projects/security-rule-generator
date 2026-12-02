@@ -1,0 +1,35 @@
+<beginning>
+<!-- Attack: issue #91 T1046 "Remote Shell attempts based on reconnaissance of the victim network": after finding the BSD r-services, the attacker opens a session to rexec (TCP 512), rlogin (513) or rsh, the "shell" service (514), which trust user names and privileged ports instead of strong authentication.
+     Signal: TCP, client to server port 512, 513 or 514, a segment made only of NUL-terminated printable strings in the r-protocol layout: for 512/514 the first string is the stderr port in ASCII digits (possibly empty), for 513 the first string is empty (a lone NUL). Distinctive because no other protocol on these ports opens with that layout; syslog over TCP 514 starts with "<PRI>" and is not matched.
+     Sources: https://man.freebsd.org/cgi/man.cgi?query=rshd&sektion=8 (rsh: ASCII stderr port, locuser, remuser, command, each NUL-terminated); https://www.rfc-editor.org/rfc/rfc1282.txt (rlogin: NUL, client user, server user, terminal/speed); https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.csv (exec 512, login 513, shell 514); detection: none found
+     References: ATT&CK T1021, T1046; CAPEC none found; CVE none found
+     Thresholds: none (single-segment fingerprint); one alert per matching segment, so a session split over several segments may alert 2-4 times.
+     Evidence: lab/mmt/gen_crafted.py rservices() (crafted from the rshd(8) and RFC 1282 layouts; no r-services server in cyberlab). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="268" type_property="ATTACK"
+    description="Remote shell attempt (T1046/T1021): BSD rexec/rlogin/rsh session start on TCP 512-514">
+    <event value="COMPUTE" event_id="1"
+        description="client to 512/513/514, segment made only of NUL-terminated printable strings in the r-protocol layout"
+        boolean_expression="(((tcp.dest_port &gt;= 512) &amp;&amp; (tcp.dest_port &lt;= 514)) &amp;&amp; (#em_rcmd( tcp.p_payload, tcp.payload_len, tcp.dest_port ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+/* Every byte is either printable ASCII or a NUL that ends a string, the segment ends with a NUL,
+ * and the first string is ASCII digits (rexec 512 / rsh 514: the stderr port, may be empty) or empty (rlogin 513). */
+static inline int em_rcmd( const void *payload, double len, double dport ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t i, n = (size_t) len, first_end = 0;
+	int fields = 0, first_digits = 1;
+	if( p == NULL || n == 0 || n > 1024 || p[ n - 1 ] != 0 ) return 0;
+	for( i = 0; i < n; i++ ){
+		if( p[i] == 0 ){ if( fields == 0 ) first_end = i; fields++; continue; }
+		if( p[i] < 0x20 || p[i] > 0x7e ) return 0;
+		if( fields == 0 && ( p[i] < '0' || p[i] > '9' ) ) first_digits = 0;
+	}
+	if( (int) dport == 513 ) return first_end == 0 ? 1 : 0;
+	if( ! first_digits || first_end > 5 ) return 0;
+	return 1;
+}
+]]></embedded_functions>
+</beginning>

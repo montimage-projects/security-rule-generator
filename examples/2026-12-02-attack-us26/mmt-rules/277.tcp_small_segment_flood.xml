@@ -1,0 +1,63 @@
+<beginning>
+<!-- Attack: issue #91 T1498.001 "TCP flood" with LOIC: each of 10 threads keeps one TCP connection to the target port and writes a short message ("U dun goofed" by default, optionally plus 6 random capitals) in a tight loop with Nagle off, reconnecting whenever the server closes.
+     Signal: TCP, client to server, data segments of 1 to 128 bytes, at least 200 from one source to one server address and port within one second, while the server sends back fewer than 1 data segment per 20. Distinctive because interactive protocols (SSH, Telnet) send small segments at human speed, and request/response protocols get an answer per request; a one-way stream of tiny segments at hundreds per second is a flood.
+     Sources: https://github.com/NewEraCracker/LOIC/blob/master/src/XXPFlooder.cs (TCP mode: one connection, Send(message) then Sleep(Delay+1) in a loop, NoDelay); detection: https://attack.mitre.org/techniques/T1498/001/ (DET0343: high-volume traffic to the same destination in a short window)
+     References: ATT&CK T1498.001; CAPEC CAPEC-482, CAPEC-125; CVE none found
+     Thresholds: 200 small segments per (source, server, port) per one-second bucket with server data segments under 1 in 20, one alert per bucket. LOIC at speed 5 (the lab) sent about 1590 per second; a busy key-value or MQTT client that gets one reply per message is kept out by the reply ratio.
+     Evidence: lab/mmt/cyberlab/277.loic_tcp_flood (cyberlab lab capture, source-faithful LOIC emulator against nginx:80). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="277" type_property="ATTACK"
+    description="TCP flood (T1498.001): 200 small one-way data segments from one source to one server port within 1 s (LOIC TCP mode)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP data segment; counts small client segments per source/server/port and second, and server replies; fires at 200 with replies under 1 in 20"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_small_flood( ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.payload_len, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define SF_SLOTS 8192
+#define SF_WAYS 4
+#define SF_NEED 200
+#define SF_SMALL 128
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+struct em_sf_slot { unsigned int s, d, port; long sec; unsigned int small, replies; int fired; };
+static struct em_sf_slot em_sf_tab[SF_SLOTS];
+static inline struct em_sf_slot *em_sf_find( unsigned int s, unsigned int d, unsigned int port, long sec, int create ){
+	unsigned int h = ( s * 2654435761u ^ d * 40503u ^ port * 97u ) % SF_SLOTS, w;
+	struct em_sf_slot *e = NULL, *c;
+	for( w = 0; w < SF_WAYS; w++ ){
+		c = &em_sf_tab[ ( h + w ) % SF_SLOTS ];
+		if( c->s == s && c->d == d && c->port == port && c->sec == sec ) return c;
+	}
+	if( ! create ) return NULL;
+	for( w = 0; w < SF_WAYS && e == NULL; w++ ){
+		c = &em_sf_tab[ ( h + w ) % SF_SLOTS ];
+		if( c->sec != sec ) e = c;
+	}
+	if( e == NULL ) e = &em_sf_tab[ h ];
+	e->s = s; e->d = d; e->port = port; e->sec = sec; e->small = 0; e->replies = 0; e->fired = 0;
+	return e;
+}
+/* The segment (src -> dst, sport -> dport) is a client segment for key (src, dst, dport) and a reply for key (dst, src, sport). */
+static inline int em_small_flood( const void *src, const void *dst, double sport, double dport, double len, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, d;
+	struct em_sf_slot *e, *r;
+	if( src == NULL || dst == NULL || now == NULL ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst );
+	r = em_sf_find( d, s, (unsigned int) sport, now->tv_sec, 0 );
+	if( r != NULL ) r->replies++;
+	if( len > SF_SMALL ) return 0;
+	e = em_sf_find( s, d, (unsigned int) dport, now->tv_sec, 1 );
+	e->small++;
+	if( ! e->fired && e->small >= SF_NEED && e->replies * 20 < e->small ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

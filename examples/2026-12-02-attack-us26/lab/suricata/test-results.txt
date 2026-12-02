@@ -1,0 +1,286 @@
+### 1092001 1092001.nmap_raw_syn_scan
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092001 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 afa5bacbcfb3 matches, cyberlab verify 6 check(s) ok, lab t1046-scan, 2001 frames
+PASS provenance attack-connect.pcap: lab capture, sha256 d54e34517c24 matches, cyberlab verify 5 check(s) ok, lab t1046-scan, 2050 frames
+PASS provenance benign.pcap: lab capture, sha256 cbb261b3061d matches, cyberlab verify 7 check(s) ok, lab t1046-scan, 244 frames
+PASS runtime   attack.pcap: exit 0, 2001 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 990 alert(s) for sid 1092001 (need >= 1)
+PASS runtime   attack-connect.pcap: exit 0, 2050 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-connect.pcap: 0 alerts for sid 1092001
+PASS runtime   benign.pcap: exit 0, 244 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092001
+RESULT PASS
+### 1092002 1092002.port_scan_rst_burst
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092002 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 afa5bacbcfb3 matches, cyberlab verify 6 check(s) ok, lab t1046-scan, 2001 frames
+PASS provenance attack-connect.pcap: lab capture, sha256 d54e34517c24 matches, cyberlab verify 5 check(s) ok, lab t1046-scan, 2050 frames
+PASS provenance benign.pcap: lab capture, sha256 cbb261b3061d matches, cyberlab verify 7 check(s) ok, lab t1046-scan, 244 frames
+PASS provenance attack-http.pcap: lab capture, sha256 55f447c5c7cd matches, cyberlab verify 7 check(s) ok, lab t1498-loic, 4800 frames
+PASS provenance attack-http-legacy.pcap: lab capture, sha256 f6697bf6876f matches, cyberlab verify 5 check(s) ok, lab t1498-loic, 2400 frames
+PASS runtime   attack.pcap: exit 0, 2001 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 979 alert(s) for sid 1092002 (need >= 1)
+PASS runtime   attack-connect.pcap: exit 0, 2050 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-connect.pcap: 1003 alert(s) for sid 1092002 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 244 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092002
+PASS runtime   attack-http.pcap: exit 0, 4800 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-http.pcap: 0 alerts for sid 1092002
+PASS runtime   attack-http-legacy.pcap: exit 0, 2400 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-http-legacy.pcap: 0 alerts for sid 1092002
+RESULT PASS
+### 1092010 1092010.sqli_in_uri
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092010 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 2106c258af02 matches, cyberlab verify 8 check(s) ok, lab t1190-sqli, 130 frames
+PASS provenance attack-post.pcap: lab capture, sha256 a9a469de0876 matches, cyberlab verify 5 check(s) ok, lab t1190-sqli, 60 frames
+PASS provenance benign.pcap: lab capture, sha256 b8a93699c695 matches, cyberlab verify 8 check(s) ok, lab t1190-sqli, 126 frames
+PASS runtime   attack.pcap: exit 0, 130 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 13 alert(s) for sid 1092010 (need >= 1)
+PASS runtime   attack-post.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-post.pcap: 0 alerts for sid 1092010
+PASS runtime   benign.pcap: exit 0, 126 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092010
+RESULT PASS
+### 1092011 1092011.sqli_in_body
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092011 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-post.pcap: lab capture, sha256 a9a469de0876 matches, cyberlab verify 5 check(s) ok, lab t1190-sqli, 60 frames
+PASS provenance attack.pcap: lab capture, sha256 2106c258af02 matches, cyberlab verify 8 check(s) ok, lab t1190-sqli, 130 frames
+PASS provenance benign.pcap: lab capture, sha256 b8a93699c695 matches, cyberlab verify 8 check(s) ok, lab t1190-sqli, 126 frames
+PASS provenance benign-body.pcap: lab capture, sha256 cf12e95de769 matches, cyberlab verify 7 check(s) ok, lab t1190-sqli, 36 frames
+PASS runtime   attack-post.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-post.pcap: 5 alert(s) for sid 1092011 (need >= 1)
+PASS runtime   attack.pcap: exit 0, 130 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack.pcap: 0 alerts for sid 1092011
+PASS runtime   benign.pcap: exit 0, 126 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092011
+PASS runtime   benign-body.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-body.pcap: 0 alerts for sid 1092011
+RESULT PASS
+### 1092020 1092020.ares_agent_c2_request
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092020 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 e1fdb6a244ce matches, cyberlab verify 7 check(s) ok, lab t1203-ares, 1964 frames
+PASS provenance benign.pcap: lab capture, sha256 cc31a5b7bc6e matches, cyberlab verify 8 check(s) ok, lab t1203-ares, 350 frames
+PASS runtime   attack.pcap: exit 0, 1964 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 1 alert(s) for sid 1092020 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 350 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092020
+RESULT PASS
+### 1092021 1092021.ares_c2_server_header
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092021 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 e1fdb6a244ce matches, cyberlab verify 7 check(s) ok, lab t1203-ares, 1964 frames
+PASS provenance benign.pcap: lab capture, sha256 cc31a5b7bc6e matches, cyberlab verify 8 check(s) ok, lab t1203-ares, 350 frames
+PASS runtime   attack.pcap: exit 0, 1964 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 1 alert(s) for sid 1092021 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 350 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092021
+RESULT PASS
+### 1092030 1092030.xss_in_uri
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092030 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-xss.pcap: lab capture, sha256 a3816d4607d1 matches, cyberlab verify 6 check(s) ok, lab t1210-webattack, 150 frames
+PASS provenance attack-brute.pcap: lab capture, sha256 e3d7bc8f4b50 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 250 frames
+PASS provenance attack-brute-post.pcap: lab capture, sha256 b418b99986a6 matches, cyberlab verify 4 check(s) ok, lab t1210-webattack, 300 frames
+PASS provenance attack-cmdi.pcap: lab capture, sha256 1818fd8b65c8 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 96 frames
+PASS provenance benign.pcap: lab capture, sha256 bd7c5cb1be56 matches, cyberlab verify 7 check(s) ok, lab t1210-webattack, 170 frames
+PASS runtime   attack-xss.pcap: exit 0, 150 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-xss.pcap: 9 alert(s) for sid 1092030 (need >= 1)
+PASS runtime   attack-brute.pcap: exit 0, 250 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute.pcap: 0 alerts for sid 1092030
+PASS runtime   attack-brute-post.pcap: exit 0, 300 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute-post.pcap: 0 alerts for sid 1092030
+PASS runtime   attack-cmdi.pcap: exit 0, 96 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-cmdi.pcap: 0 alerts for sid 1092030
+PASS runtime   benign.pcap: exit 0, 170 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092030
+RESULT PASS
+### 1092031 1092031.xss_in_body
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092031 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-xss.pcap: lab capture, sha256 a3816d4607d1 matches, cyberlab verify 6 check(s) ok, lab t1210-webattack, 150 frames
+PASS provenance attack-brute.pcap: lab capture, sha256 e3d7bc8f4b50 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 250 frames
+PASS provenance attack-brute-post.pcap: lab capture, sha256 b418b99986a6 matches, cyberlab verify 4 check(s) ok, lab t1210-webattack, 300 frames
+PASS provenance attack-cmdi.pcap: lab capture, sha256 1818fd8b65c8 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 96 frames
+PASS provenance benign.pcap: lab capture, sha256 bd7c5cb1be56 matches, cyberlab verify 7 check(s) ok, lab t1210-webattack, 170 frames
+PASS provenance benign-body.pcap: lab capture, sha256 cf12e95de769 matches, cyberlab verify 7 check(s) ok, lab t1190-sqli, 36 frames
+PASS runtime   attack-xss.pcap: exit 0, 150 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-xss.pcap: 5 alert(s) for sid 1092031 (need >= 1)
+PASS runtime   attack-brute.pcap: exit 0, 250 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute.pcap: 0 alerts for sid 1092031
+PASS runtime   attack-brute-post.pcap: exit 0, 300 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute-post.pcap: 0 alerts for sid 1092031
+PASS runtime   attack-cmdi.pcap: exit 0, 96 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-cmdi.pcap: 0 alerts for sid 1092031
+PASS runtime   benign.pcap: exit 0, 170 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092031
+PASS runtime   benign-body.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-body.pcap: 0 alerts for sid 1092031
+RESULT PASS
+### 1092032 1092032.web_login_bruteforce_get
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092032 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-brute.pcap: lab capture, sha256 e3d7bc8f4b50 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 250 frames
+PASS provenance attack-xss.pcap: lab capture, sha256 a3816d4607d1 matches, cyberlab verify 6 check(s) ok, lab t1210-webattack, 150 frames
+PASS provenance attack-brute-post.pcap: lab capture, sha256 b418b99986a6 matches, cyberlab verify 4 check(s) ok, lab t1210-webattack, 300 frames
+PASS provenance attack-cmdi.pcap: lab capture, sha256 1818fd8b65c8 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 96 frames
+PASS provenance benign.pcap: lab capture, sha256 bd7c5cb1be56 matches, cyberlab verify 7 check(s) ok, lab t1210-webattack, 170 frames
+PASS runtime   attack-brute.pcap: exit 0, 250 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-brute.pcap: 15 alert(s) for sid 1092032 (need >= 1)
+PASS runtime   attack-xss.pcap: exit 0, 150 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-xss.pcap: 0 alerts for sid 1092032
+PASS runtime   attack-brute-post.pcap: exit 0, 300 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute-post.pcap: 0 alerts for sid 1092032
+PASS runtime   attack-cmdi.pcap: exit 0, 96 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-cmdi.pcap: 0 alerts for sid 1092032
+PASS runtime   benign.pcap: exit 0, 170 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092032
+RESULT PASS
+### 1092033 1092033.web_login_bruteforce_post
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092033 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-brute-post.pcap: lab capture, sha256 b418b99986a6 matches, cyberlab verify 4 check(s) ok, lab t1210-webattack, 300 frames
+PASS provenance attack-xss.pcap: lab capture, sha256 a3816d4607d1 matches, cyberlab verify 6 check(s) ok, lab t1210-webattack, 150 frames
+PASS provenance attack-brute.pcap: lab capture, sha256 e3d7bc8f4b50 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 250 frames
+PASS provenance attack-cmdi.pcap: lab capture, sha256 1818fd8b65c8 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 96 frames
+PASS provenance benign.pcap: lab capture, sha256 bd7c5cb1be56 matches, cyberlab verify 7 check(s) ok, lab t1210-webattack, 170 frames
+PASS runtime   attack-brute-post.pcap: exit 0, 300 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-brute-post.pcap: 15 alert(s) for sid 1092033 (need >= 1)
+PASS runtime   attack-xss.pcap: exit 0, 150 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-xss.pcap: 0 alerts for sid 1092033
+PASS runtime   attack-brute.pcap: exit 0, 250 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute.pcap: 0 alerts for sid 1092033
+PASS runtime   attack-cmdi.pcap: exit 0, 96 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-cmdi.pcap: 0 alerts for sid 1092033
+PASS runtime   benign.pcap: exit 0, 170 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092033
+RESULT PASS
+### 1092034 1092034.cmd_injection_in_body
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092034 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-cmdi.pcap: lab capture, sha256 1818fd8b65c8 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 96 frames
+PASS provenance attack-xss.pcap: lab capture, sha256 a3816d4607d1 matches, cyberlab verify 6 check(s) ok, lab t1210-webattack, 150 frames
+PASS provenance attack-brute.pcap: lab capture, sha256 e3d7bc8f4b50 matches, cyberlab verify 5 check(s) ok, lab t1210-webattack, 250 frames
+PASS provenance attack-brute-post.pcap: lab capture, sha256 b418b99986a6 matches, cyberlab verify 4 check(s) ok, lab t1210-webattack, 300 frames
+PASS provenance benign.pcap: lab capture, sha256 bd7c5cb1be56 matches, cyberlab verify 7 check(s) ok, lab t1210-webattack, 170 frames
+PASS provenance benign-body.pcap: lab capture, sha256 cf12e95de769 matches, cyberlab verify 7 check(s) ok, lab t1190-sqli, 36 frames
+PASS runtime   attack-cmdi.pcap: exit 0, 96 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-cmdi.pcap: 8 alert(s) for sid 1092034 (need >= 1)
+PASS runtime   attack-xss.pcap: exit 0, 150 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-xss.pcap: 0 alerts for sid 1092034
+PASS runtime   attack-brute.pcap: exit 0, 250 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute.pcap: 0 alerts for sid 1092034
+PASS runtime   attack-brute-post.pcap: exit 0, 300 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-brute-post.pcap: 0 alerts for sid 1092034
+PASS runtime   benign.pcap: exit 0, 170 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092034
+PASS runtime   benign-body.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-body.pcap: 0 alerts for sid 1092034
+RESULT PASS
+### 1092040 1092040.loic_http_flood
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092040 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-http.pcap: lab capture, sha256 55f447c5c7cd matches, cyberlab verify 7 check(s) ok, lab t1498-loic, 4800 frames
+PASS provenance attack-http-legacy.pcap: lab capture, sha256 f6697bf6876f matches, cyberlab verify 5 check(s) ok, lab t1498-loic, 2400 frames
+PASS provenance benign.pcap: lab capture, sha256 d4bdf16c1633 matches, cyberlab verify 9 check(s) ok, lab t1498-loic, 345 frames
+PASS provenance attack-tcp.pcap: lab capture, sha256 56119184cc02 matches, cyberlab verify 5 check(s) ok, lab t1498-loic, 4563 frames
+PASS provenance attack-tcp-random.pcap: lab capture, sha256 ad0748c6e5fa matches, cyberlab verify 4 check(s) ok, lab t1498-loic, 4571 frames
+PASS runtime   attack-http.pcap: exit 0, 4800 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-http.pcap: 550 alert(s) for sid 1092040 (need >= 1)
+PASS runtime   attack-http-legacy.pcap: exit 0, 2400 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-http-legacy.pcap: 250 alert(s) for sid 1092040 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 345 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092040
+PASS runtime   attack-tcp.pcap: exit 0, 4563 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-tcp.pcap: 0 alerts for sid 1092040
+PASS runtime   attack-tcp-random.pcap: exit 0, 4571 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-tcp-random.pcap: 0 alerts for sid 1092040
+RESULT PASS
+### 1092041 1092041.loic_tcp_default_message
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092041 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-tcp.pcap: lab capture, sha256 56119184cc02 matches, cyberlab verify 5 check(s) ok, lab t1498-loic, 4563 frames
+PASS provenance attack-tcp-random.pcap: lab capture, sha256 ad0748c6e5fa matches, cyberlab verify 4 check(s) ok, lab t1498-loic, 4571 frames
+PASS provenance benign.pcap: lab capture, sha256 d4bdf16c1633 matches, cyberlab verify 9 check(s) ok, lab t1498-loic, 345 frames
+PASS provenance attack-http.pcap: lab capture, sha256 55f447c5c7cd matches, cyberlab verify 7 check(s) ok, lab t1498-loic, 4800 frames
+PASS provenance attack-http-legacy.pcap: lab capture, sha256 f6697bf6876f matches, cyberlab verify 5 check(s) ok, lab t1498-loic, 2400 frames
+PASS runtime   attack-tcp.pcap: exit 0, 4563 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-tcp.pcap: 1 alert(s) for sid 1092041 (need >= 1)
+PASS runtime   attack-tcp-random.pcap: exit 0, 4571 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-tcp-random.pcap: 1 alert(s) for sid 1092041 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 345 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092041
+PASS runtime   attack-http.pcap: exit 0, 4800 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-http.pcap: 0 alerts for sid 1092041
+PASS runtime   attack-http-legacy.pcap: exit 0, 2400 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-http-legacy.pcap: 0 alerts for sid 1092041
+RESULT PASS
+### 1092042 1092042.tcp_small_segment_flood
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+PASS rule      1 detection rule sid:1092042 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-tcp.pcap: lab capture, sha256 56119184cc02 matches, cyberlab verify 5 check(s) ok, lab t1498-loic, 4563 frames
+PASS provenance attack-tcp-random.pcap: lab capture, sha256 ad0748c6e5fa matches, cyberlab verify 4 check(s) ok, lab t1498-loic, 4571 frames
+PASS provenance benign.pcap: lab capture, sha256 d4bdf16c1633 matches, cyberlab verify 9 check(s) ok, lab t1498-loic, 345 frames
+PASS provenance attack-http.pcap: lab capture, sha256 55f447c5c7cd matches, cyberlab verify 7 check(s) ok, lab t1498-loic, 4800 frames
+PASS runtime   attack-tcp.pcap: exit 0, 4563 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-tcp.pcap: 2700 alert(s) for sid 1092042 (need >= 1)
+PASS runtime   attack-tcp-random.pcap: exit 0, 4571 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-tcp-random.pcap: 2700 alert(s) for sid 1092042 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 345 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092042
+PASS runtime   attack-http.pcap: exit 0, 4800 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-http.pcap: 0 alerts for sid 1092042
+RESULT PASS
+### lint all-suricata.rules
+PASS lint      14 rule(s) loaded, 0 failed, exit 0
+### matrix (all-suricata.rules on every lab trace): gid:sid count
+MATRIX t1046-scan/attack-connect: 1:1092002 1003 
+MATRIX t1046-scan/attack: 1:1092001 990 1:1092002 979 
+MATRIX t1046-scan/benign: 
+MATRIX t1190-sqli/attack: 1:1092010 13 
+MATRIX t1190-sqli/attack-post: 1:1092011 5 
+MATRIX t1190-sqli/benign-body: 
+MATRIX t1190-sqli/benign: 
+MATRIX t1203-ares/attack: 1:1092020 1 1:1092021 1 
+MATRIX t1203-ares/benign: 
+MATRIX t1210-webattack/attack-brute: 1:1092032 15 
+MATRIX t1210-webattack/attack-brute-post: 1:1092033 15 
+MATRIX t1210-webattack/attack-cmdi: 1:1092034 8 
+MATRIX t1210-webattack/attack-xss: 1:1092030 9 1:1092031 5 
+MATRIX t1210-webattack/benign: 
+MATRIX t1498-loic/attack-http-legacy: 1:1092040 250 
+MATRIX t1498-loic/attack-http: 1:1092040 550 
+MATRIX t1498-loic/attack-tcp: 1:1092041 1 1:1092042 2700 
+MATRIX t1498-loic/attack-tcp-random: 1:1092041 1 1:1092042 2700 
+MATRIX t1498-loic/benign:

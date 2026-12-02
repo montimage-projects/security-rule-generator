@@ -1,0 +1,82 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "min": 1000,
+    "claim": "nmap SYN probes with window 1024 (nmap tcpip.cc)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "distinct": "tcp.dstport",
+    "min": 1000,
+    "claim": "ports 1-1024"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "window": 2,
+    "min": 21,
+    "claim": ">20 probes in 2 s (rule 1091002 threshold)"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "min": 900,
+    "claim": "RST/ACK with seq 0 from closed ports (RFC 9293 3.10.7.1)"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "window": 3,
+    "min": 31,
+    "claim": ">30 closed-port resets in 3 s (rule 1091001 threshold)"
+   },
+   {
+    "filter": "tcp.dstport == 514 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.srcport < 1024",
+    "min": 4,
+    "claim": "rsh attempts from privileged source ports"
+   },
+   {
+    "filter": "tcp.dstport == 514 && tcp.payload contains \"root\"",
+    "min": 1,
+    "claim": "rsh request naming user root"
+   },
+   {
+    "filter": "http.request",
+    "min": 1,
+    "claim": "version scan touches the web server"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 10
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "min": 3,
+    "claim": "closed-port retries answered by RST (near miss)"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "window": 3,
+    "max": 30,
+    "claim": "under the rule 1091001 threshold"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "max": 0,
+    "claim": "no nmap-style probe"
+   },
+   {
+    "filter": "tcp.port == 514",
+    "max": 0,
+    "claim": "no rsh"
+   }
+  ]
+ }
+}

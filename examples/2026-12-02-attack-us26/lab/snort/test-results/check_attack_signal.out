@@ -1,0 +1,201 @@
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **Attack.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **Signal.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **Rule logic.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **Look-alikes.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **Evasions.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **Sources.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: **References.** has text
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: Sources Attack: URL
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: Sources Detection: URL or 'none found — searched'
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: References ATT&CK: T1046
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: References CVE: none found — searched
+PASS snort.md [### Rules 1091001, 1091002 and 1091003 - T1046 network service discovery (nmap scan and rsh attempts)]: References CAPEC: CAPEC-300
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **Attack.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **Signal.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **Rule logic.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **Look-alikes.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **Evasions.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **Sources.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: **References.** has text
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: Sources Attack: URL
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: Sources Detection: URL or 'none found — searched'
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: References ATT&CK: T1190
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: References CVE: none found — searched
+PASS snort.md [### Rules 1091010, 1091011, 1091012 and 1091013 - T1190 SQL injection against DVWA]: References CAPEC: CAPEC-66
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **Attack.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **Signal.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **Rule logic.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **Look-alikes.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **Evasions.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **Sources.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: **References.** has text
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: Sources Attack: URL
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: Sources Detection: URL or 'none found — searched'
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: References ATT&CK: T1210, T1190, T1110.001
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: References CVE: none found — searched
+PASS snort.md [### Rules 1091020, 1091021, 1091022, 1091023 and 1091024 - T1210 web application attacks on DVWA (Selenium)]: References CAPEC: CAPEC-63, CAPEC-88, CAPEC-126, CAPEC-49
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **Attack.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **Signal.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **Rule logic.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **Look-alikes.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **Evasions.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **Sources.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: **References.** has text
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: Sources Attack: URL
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: Sources Detection: URL or 'none found — searched'
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: References ATT&CK: T1203, T1071.001
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: References CVE: none found — searched
+PASS snort.md [### Rules 1091030, 1091031, 1091032 and 1091033 - T1203 botnet (Ares RAT command and control)]: References CAPEC: none found — searched
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **Attack.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **Signal.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **Rule logic.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **Look-alikes.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **Evasions.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **Sources.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: **References.** has text
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: Sources Attack: URL
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: Sources Detection: URL or 'none found — searched'
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: References ATT&CK: T1498.001
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: References CVE: none found — searched
+PASS snort.md [### Rules 1091050, 1091051, 1091052 and 1091053 - T1498.001 direct network flood (LOIC HTTP and TCP)]: References CAPEC: CAPEC-488, CAPEC-482
+PASS 1091001.closed_port_reset_storm.rules: comment Attack: present
+PASS 1091001.closed_port_reset_storm.rules: comment Signal: present
+PASS 1091001.closed_port_reset_storm.rules: comment Sources: present
+PASS 1091001.closed_port_reset_storm.rules: comment References ATT&CK: T1046
+PASS 1091001.closed_port_reset_storm.rules: comment References CVE: none found
+PASS 1091001.closed_port_reset_storm.rules: comment References CAPEC: CAPEC-300
+PASS 1091001.closed_port_reset_storm.rules: comment References: ids match the report
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment Attack: present
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment Signal: present
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment Sources: present
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment References ATT&CK: T1046
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment References CVE: none found
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment References CAPEC: CAPEC-300
+PASS 1091002.nmap_syn_probe_window_1024.rules: comment References: ids match the report
+PASS 1091003.rsh_remote_shell_request.rules: comment Attack: present
+PASS 1091003.rsh_remote_shell_request.rules: comment Signal: present
+PASS 1091003.rsh_remote_shell_request.rules: comment Sources: present
+PASS 1091003.rsh_remote_shell_request.rules: comment References ATT&CK: T1046
+PASS 1091003.rsh_remote_shell_request.rules: comment References CVE: none found
+PASS 1091003.rsh_remote_shell_request.rules: comment References CAPEC: none found
+PASS 1091003.rsh_remote_shell_request.rules: comment References: ids match the report
+PASS 1091010.sqli_in_http_uri.rules: comment Attack: present
+PASS 1091010.sqli_in_http_uri.rules: comment Signal: present
+PASS 1091010.sqli_in_http_uri.rules: comment Sources: present
+PASS 1091010.sqli_in_http_uri.rules: comment References ATT&CK: T1190
+PASS 1091010.sqli_in_http_uri.rules: comment References CVE: none found
+PASS 1091010.sqli_in_http_uri.rules: comment References CAPEC: CAPEC-66
+PASS 1091010.sqli_in_http_uri.rules: comment References: ids match the report
+PASS 1091011.sqli_in_http_body.rules: comment Attack: present
+PASS 1091011.sqli_in_http_body.rules: comment Signal: present
+PASS 1091011.sqli_in_http_body.rules: comment Sources: present
+PASS 1091011.sqli_in_http_body.rules: comment References ATT&CK: T1190
+PASS 1091011.sqli_in_http_body.rules: comment References CVE: none found
+PASS 1091011.sqli_in_http_body.rules: comment References CAPEC: CAPEC-66
+PASS 1091011.sqli_in_http_body.rules: comment References: ids match the report
+PASS 1091012.sqlmap_user_agent.rules: comment Attack: present
+PASS 1091012.sqlmap_user_agent.rules: comment Signal: present
+PASS 1091012.sqlmap_user_agent.rules: comment Sources: present
+PASS 1091012.sqlmap_user_agent.rules: comment References ATT&CK: T1190
+PASS 1091012.sqlmap_user_agent.rules: comment References CVE: none found
+PASS 1091012.sqlmap_user_agent.rules: comment References CAPEC: CAPEC-66
+PASS 1091012.sqlmap_user_agent.rules: comment References: ids match the report
+PASS 1091013.mysql_syntax_error_in_response.rules: comment Attack: present
+PASS 1091013.mysql_syntax_error_in_response.rules: comment Signal: present
+PASS 1091013.mysql_syntax_error_in_response.rules: comment Sources: present
+PASS 1091013.mysql_syntax_error_in_response.rules: comment References ATT&CK: T1190
+PASS 1091013.mysql_syntax_error_in_response.rules: comment References CVE: none found
+PASS 1091013.mysql_syntax_error_in_response.rules: comment References CAPEC: CAPEC-66
+PASS 1091013.mysql_syntax_error_in_response.rules: comment References: ids match the report
+PASS 1091020.xss_in_http_uri.rules: comment Attack: present
+PASS 1091020.xss_in_http_uri.rules: comment Signal: present
+PASS 1091020.xss_in_http_uri.rules: comment Sources: present
+PASS 1091020.xss_in_http_uri.rules: comment References ATT&CK: T1210, T1190
+PASS 1091020.xss_in_http_uri.rules: comment References CVE: none found
+PASS 1091020.xss_in_http_uri.rules: comment References CAPEC: CAPEC-63
+PASS 1091020.xss_in_http_uri.rules: comment References: ids match the report
+PASS 1091021.xss_in_http_body.rules: comment Attack: present
+PASS 1091021.xss_in_http_body.rules: comment Signal: present
+PASS 1091021.xss_in_http_body.rules: comment Sources: present
+PASS 1091021.xss_in_http_body.rules: comment References ATT&CK: T1210, T1190
+PASS 1091021.xss_in_http_body.rules: comment References CVE: none found
+PASS 1091021.xss_in_http_body.rules: comment References CAPEC: CAPEC-63
+PASS 1091021.xss_in_http_body.rules: comment References: ids match the report
+PASS 1091022.os_command_injection_in_form.rules: comment Attack: present
+PASS 1091022.os_command_injection_in_form.rules: comment Signal: present
+PASS 1091022.os_command_injection_in_form.rules: comment Sources: present
+PASS 1091022.os_command_injection_in_form.rules: comment References ATT&CK: T1210, T1190
+PASS 1091022.os_command_injection_in_form.rules: comment References CVE: none found
+PASS 1091022.os_command_injection_in_form.rules: comment References CAPEC: CAPEC-88
+PASS 1091022.os_command_injection_in_form.rules: comment References: ids match the report
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment Attack: present
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment Signal: present
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment Sources: present
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment References ATT&CK: T1210, T1190
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment References CVE: none found
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment References CAPEC: CAPEC-126
+PASS 1091023.path_traversal_file_inclusion_uri.rules: comment References: ids match the report
+PASS 1091024.password_in_query_brute_force.rules: comment Attack: present
+PASS 1091024.password_in_query_brute_force.rules: comment Signal: present
+PASS 1091024.password_in_query_brute_force.rules: comment Sources: present
+PASS 1091024.password_in_query_brute_force.rules: comment References ATT&CK: T1210, T1110.001
+PASS 1091024.password_in_query_brute_force.rules: comment References CVE: none found
+PASS 1091024.password_in_query_brute_force.rules: comment References CAPEC: CAPEC-49
+PASS 1091024.password_in_query_brute_force.rules: comment References: ids match the report
+PASS 1091030.ares_c2_server_header.rules: comment Attack: present
+PASS 1091030.ares_c2_server_header.rules: comment Signal: present
+PASS 1091030.ares_c2_server_header.rules: comment Sources: present
+PASS 1091030.ares_c2_server_header.rules: comment References ATT&CK: T1203, T1071.001
+PASS 1091030.ares_c2_server_header.rules: comment References CVE: none found
+PASS 1091030.ares_c2_server_header.rules: comment References CAPEC: none found
+PASS 1091030.ares_c2_server_header.rules: comment References: ids match the report
+PASS 1091031.ares_agent_pop_beacon.rules: comment Attack: present
+PASS 1091031.ares_agent_pop_beacon.rules: comment Signal: present
+PASS 1091031.ares_agent_pop_beacon.rules: comment Sources: present
+PASS 1091031.ares_agent_pop_beacon.rules: comment References ATT&CK: T1203, T1071.001
+PASS 1091031.ares_agent_pop_beacon.rules: comment References CVE: none found
+PASS 1091031.ares_agent_pop_beacon.rules: comment References CAPEC: none found
+PASS 1091031.ares_agent_pop_beacon.rules: comment References: ids match the report
+PASS 1091032.ares_agent_hello_beacon.rules: comment Attack: present
+PASS 1091032.ares_agent_hello_beacon.rules: comment Signal: present
+PASS 1091032.ares_agent_hello_beacon.rules: comment Sources: present
+PASS 1091032.ares_agent_hello_beacon.rules: comment References ATT&CK: T1203, T1071.001
+PASS 1091032.ares_agent_hello_beacon.rules: comment References CVE: none found
+PASS 1091032.ares_agent_hello_beacon.rules: comment References CAPEC: none found
+PASS 1091032.ares_agent_hello_beacon.rules: comment References: ids match the report
+PASS 1091033.ares_agent_report_upload.rules: comment Attack: present
+PASS 1091033.ares_agent_report_upload.rules: comment Signal: present
+PASS 1091033.ares_agent_report_upload.rules: comment Sources: present
+PASS 1091033.ares_agent_report_upload.rules: comment References ATT&CK: T1203, T1071.001
+PASS 1091033.ares_agent_report_upload.rules: comment References CVE: none found
+PASS 1091033.ares_agent_report_upload.rules: comment References CAPEC: none found
+PASS 1091033.ares_agent_report_upload.rules: comment References: ids match the report
+PASS 1091050.loic_http_flood_header_block.rules: comment Attack: present
+PASS 1091050.loic_http_flood_header_block.rules: comment Signal: present
+PASS 1091050.loic_http_flood_header_block.rules: comment Sources: present
+PASS 1091050.loic_http_flood_header_block.rules: comment References ATT&CK: T1498.001
+PASS 1091050.loic_http_flood_header_block.rules: comment References CVE: none found
+PASS 1091050.loic_http_flood_header_block.rules: comment References CAPEC: CAPEC-488
+PASS 1091050.loic_http_flood_header_block.rules: comment References: ids match the report
+PASS 1091051.http_connection_flood.rules: comment Attack: present
+PASS 1091051.http_connection_flood.rules: comment Signal: present
+PASS 1091051.http_connection_flood.rules: comment Sources: present
+PASS 1091051.http_connection_flood.rules: comment References ATT&CK: T1498.001
+PASS 1091051.http_connection_flood.rules: comment References CVE: none found
+PASS 1091051.http_connection_flood.rules: comment References CAPEC: CAPEC-488
+PASS 1091051.http_connection_flood.rules: comment References: ids match the report
+PASS 1091052.loic_tcp_flood_default_message.rules: comment Attack: present
+PASS 1091052.loic_tcp_flood_default_message.rules: comment Signal: present
+PASS 1091052.loic_tcp_flood_default_message.rules: comment Sources: present
+PASS 1091052.loic_tcp_flood_default_message.rules: comment References ATT&CK: T1498.001
+PASS 1091052.loic_tcp_flood_default_message.rules: comment References CVE: none found
+PASS 1091052.loic_tcp_flood_default_message.rules: comment References CAPEC: CAPEC-482
+PASS 1091052.loic_tcp_flood_default_message.rules: comment References: ids match the report
+PASS 1091053.non_http_data_to_web_port.rules: comment Attack: present
+PASS 1091053.non_http_data_to_web_port.rules: comment Signal: present
+PASS 1091053.non_http_data_to_web_port.rules: comment Sources: present
+PASS 1091053.non_http_data_to_web_port.rules: comment References ATT&CK: T1498.001
+PASS 1091053.non_http_data_to_web_port.rules: comment References CVE: none found
+PASS 1091053.non_http_data_to_web_port.rules: comment References CAPEC: CAPEC-482
+PASS 1091053.non_http_data_to_web_port.rules: comment References: ids match the report
+RESULT PASS

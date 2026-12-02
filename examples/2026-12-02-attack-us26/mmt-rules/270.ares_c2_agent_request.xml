@@ -1,0 +1,39 @@
+<beginning>
+<!-- Attack: issue #91 T1203 "Botnet attack" with Ares (screenshots): the Ares agent on an infected host polls its C2 server with POST /api/UID/hello (JSON platform, hostname, username) every second, returns command output with POST /api/UID/report and sends screenshots and files with POST /api/UID/upload; uid is the user name, an underscore and uuid.getnode(), the MAC address in decimal.
+     Signal: HTTP, infected host to C2 (any port, Ares defaults to 8080), a request segment that starts with POST /api/, then a path segment ending in an underscore and 8 to 20 digits, then /hello, /report or /upload ending the path. Distinctive because the uid layout (name_MAC-as-decimal) comes from Ares' get_UID() and REST APIs do not put a 48-bit number after an underscore in front of hello/report/upload.
+     Sources: https://github.com/sweetsoftware/Ares/blob/master/agent/agent.py (get_UID, server_hello, send_output, upload); https://github.com/sweetsoftware/Ares/blob/master/server/api/__init__.py (the three agent routes); detection: https://attack.mitre.org/techniques/T1071/001/ (detect C2 over web protocols by unusual request patterns and periodic beacons)
+     References: ATT&CK T1071.001, T1203, T1113, T1041; CAPEC none found; CVE none found
+     Thresholds: none (request fingerprint); one alert per agent request, about one per second while the agent is idle.
+     Evidence: lab/mmt/cyberlab/270.ares_c2 (cyberlab lab capture: agent emulator on python-requests 2.18.4 against an Ares server emulator). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="270" type_property="ATTACK"
+    description="Ares botnet C2 (T1071.001, labelled T1203): agent request POST /api/USER_MACDECIMAL/(hello|report|upload)">
+    <event value="COMPUTE" event_id="1"
+        description="client segment POST /api/NAME_DIGITS/hello, /report or /upload (8 to 20 digits)"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_ares_req( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_ares_req( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i, seg0, us = 0, d;
+	static const char *const verbs[] = { "hello", "report", "upload" };
+	size_t v, k;
+	if( p == NULL || n < 20 || memcmp( p, "POST /api/", 10 ) != 0 ) return 0;
+	if( n > 512 ) n = 512;
+	seg0 = 10;
+	for( i = seg0; i < n && p[i] != '/' && p[i] != ' ' && p[i] != '?'; i++ ) if( p[i] == '_' ) us = i;
+	if( i >= n || p[i] != '/' || us == 0 || us == seg0 ) return 0;
+	d = i - us - 1;
+	if( d < 8 || d > 20 ) return 0;
+	for( k = us + 1; k < i; k++ ) if( p[k] < '0' || p[k] > '9' ) return 0;
+	i++;
+	for( v = 0; v < 3; v++ ){
+		k = strlen( verbs[v] );
+		if( i + k < n && memcmp( p + i, verbs[v], k ) == 0 && ( p[i+k] == ' ' || p[i+k] == '?' ) ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

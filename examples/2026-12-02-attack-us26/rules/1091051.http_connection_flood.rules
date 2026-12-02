@@ -1,0 +1,7 @@
+# Attack: An HTTP flood (LOIC HTTP mode and similar tools) opens a new TCP connection for every request, so one source sends a burst of SYNs to the web port of one server.
+# Signal: TCP SYN (no ACK/RST/FIN/PSH/URG; ECN bits ignored) to an $HTTP_PORTS port, more than 50 in 1 s from one source; distinctive because a browser reuses keep-alive connections and opens at most a handful per server, so 50 new connections per second from one client is flood behaviour.
+# Sources: https://github.com/NewEraCracker/LOIC/blob/master/src/HTTPFlooder.cs; https://attack.mitre.org/techniques/T1498/001/; detection: none found (searched ET Open emerging-all.rules for a per-source HTTP SYN rate rule)
+# References: ATT&CK T1498.001; CAPEC CAPEC-488; CVE none found
+# Thresholds: 50 SYN per second per source (detection_filter). A browser page load opened 2 connections in the lab benign trace (at most 3 SYN in any second). A fast full port scan that crosses many $HTTP_PORTS ports in one second, or a large NAT gateway, can also cross it.
+# Lab: cyberlab lab capture labs/1091050.loic_http_flood (attack.pcap, attack-v2010.pcap, benign.pcap)
+alert tcp any any -> any $HTTP_PORTS (msg:"US26 T1498.001 HTTP connection flood (over 50 new connections per second from one source)"; flow:stateless; flags:S,CE; detection_filter:track by_src, count 50, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; reference:url,capec.mitre.org/data/definitions/488.html; sid:1091051; rev:1;)

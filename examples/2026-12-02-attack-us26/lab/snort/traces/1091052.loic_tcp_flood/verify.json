@@ -1,0 +1,106 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2320 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.payload contains \"U dun goofed\"' matches 1500 frame(s), expected 1000..\u221e [claim: the default LOIC message, many sends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64' matches 1500 frame(s), at most 1500 in any 1 s window, expected 201..\u221e in 1 s [claim: >200 small data segments in 1 s (rule 1091053 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.payload contains \"U dun goofed\"' matches 1500 frame(s), at most 1500 in any 1 s window, expected 11..\u221e in 1 s [claim: >10 default-message segments in 1 s (rule 1091052 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 0 frame(s), expected 0..0 [claim: no HTTP request: the payload is not HTTP]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 10 frame(s), expected 10..\u221e [claim: 10 worker connections]"
+   }
+  ],
+  "frames": 2320,
+  "linktype": "ether",
+  "duration": "0.165485 seconds",
+  "sha256": "059e75336bb5ee8ef2ba2d95018a18c9e28f8b8676d08d43555d1758e2719565"
+ },
+ "attack-custom.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2320 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.payload contains \"Anonymous was here\"' matches 1500 frame(s), expected 1000..\u221e [claim: custom message with random suffix]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"U dun goofed\"' matches 0 frame(s), expected 0..0 [claim: default message absent]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64' matches 1500 frame(s), at most 1500 in any 1 s window, expected 201..\u221e in 1 s [claim: >200 small data segments in 1 s]"
+   }
+  ],
+  "frames": 2320,
+  "linktype": "ether",
+  "duration": "0.168871 seconds",
+  "sha256": "89a4382015c7a962b27a890f005a6e2a21772762c50ef119f1f709954dc0db22"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "254 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 33 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 66 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 8 frame(s), expected 5..\u221e [claim: POST requests]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64' matches 8 frame(s), expected 5..\u221e [claim: small body-only segments (near miss for rule 1091053; each header block is larger than 64 bytes, so these are the POST bodies)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"U dun goofed\"' matches 0 frame(s), expected 0..0 [claim: no LOIC message]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64' matches 8 frame(s), at most 4 in any 1 s window, expected 0..200 in 1 s [claim: under the rule 1091053 threshold]"
+   }
+  ],
+  "frames": 254,
+  "linktype": "ether",
+  "duration": "10.317888 seconds",
+  "sha256": "2b2c802b33e1cffc0d2d5cb4cc6e9ef3f88e0f6e3bd02ffdd1824a61e83b1df9"
+ }
+}

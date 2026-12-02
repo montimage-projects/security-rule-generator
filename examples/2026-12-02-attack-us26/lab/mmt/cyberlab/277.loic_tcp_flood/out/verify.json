@@ -1,0 +1,62 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "3580 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"U dun goofed\"' matches 2338 frame(s), expected 1000..\u221e [claim: the default LOIC message repeated]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 0 && tcp.len <= 64 && tcp.dstport == 80' matches 2338 frame(s), at most 1592 in any 1 s window, expected 300..\u221e in 1 s [claim: more than 300 small client segments within one second, above rule 277's 200]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 10 frame(s), expected 10..\u221e [claim: at least one connection per thread]"
+   }
+  ],
+  "frames": 3580,
+  "linktype": "ether",
+  "duration": "1.480649 second",
+  "sha256": "d466e66932be49c914c578f71437cdf295a3251a961ed4f88dcdc4fd3f029090"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "745 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 187 frame(s), expected 150..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 374 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"U dun goofed\"' matches 0 frame(s), expected 0..0 [claim: no LOIC message]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 1000 && tcp.dstport == 80' matches 18 frame(s), expected 10..\u221e [claim: the upload in large segments (the capture sees the sender's offloaded segments, up to 64 KB)]"
+   }
+  ],
+  "frames": 745,
+  "linktype": "ether",
+  "duration": "4.931365 seconds",
+  "sha256": "fad7cd5fb2290990e296f63d4354d7b64a2a3dd8a3511b4da8b5eb1a39857ddb"
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "attack-http.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "4800 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"GET\"' matches 600 frame(s), expected 550..\u221e [claim: about 600 flood requests]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && !http.accept_language && !http.connection && http.accept == \"*/*\"' matches 600 frame(s), expected 550..\u221e [claim: LOIC header set: Host, User-Agent, Accept only]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Gecko/20100101 Firefox/\"' matches 600 frame(s), expected 550..\u221e [claim: random Firefox User-Agent (Functions.RandomUserAgent)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 600 frame(s), expected 550..\u221e [claim: a new connection per request]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response' matches 600 frame(s), expected 500..\u221e"
+   }
+  ],
+  "frames": 4800,
+  "linktype": "ether",
+  "duration": "0.089741 seconds",
+  "sha256": "55f447c5c7cd7c9e5d4908454e08e4f457103c4eecf14d555ad85dfd381e863b"
+ },
+ "attack-http-legacy.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2400 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent == \"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)\"' matches 300 frame(s), expected 280..\u221e [claim: legacy fixed MSIE 6 User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && !http.accept' matches 300 frame(s), expected 280..\u221e [claim: legacy header set: Host, User-Agent only]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 300 frame(s), expected 280..\u221e"
+   }
+  ],
+  "frames": 2400,
+  "linktype": "ether",
+  "duration": "0.089204 seconds",
+  "sha256": "f6697bf6876fa9bd928353ea0ab1838a76cc4b4e3397c321dd42999beac1a55d"
+ },
+ "attack-tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "4563 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"U dun goofed\"' matches 3000 frame(s), expected 1000..\u221e [claim: the default LOIC message in many segments]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 0 && tcp.len < 100 && tcp.dstport == 80' matches 3000 frame(s), expected 1000..\u221e [claim: small segments, TCP_NODELAY]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 10 frame(s), expected 10..\u221e [claim: 10 threads, reconnecting]"
+   }
+  ],
+  "frames": 4563,
+  "linktype": "ether",
+  "duration": "0.354722 seconds",
+  "sha256": "56119184cc02c2f0fd201b136fdbfaa74574c075b674e1283b25eb606b59675b"
+ },
+ "attack-tcp-random.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "4571 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload matches \"U dun goofed[A-Z]{6}\"' matches 3000 frame(s), expected 1000..\u221e [claim: message + 6 random capitals]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 0 && tcp.len < 100 && tcp.dstport == 80' matches 3000 frame(s), expected 1000..\u221e"
+   }
+  ],
+  "frames": 4571,
+  "linktype": "ether",
+  "duration": "0.381724 seconds",
+  "sha256": "ad0748c6e5facafe62140ea83c66d0129f5850646a6d7bac9ffe7db8b8bc03b2"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "345 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 35 frame(s), expected 34..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 74 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"curl/\"' matches 15 frame(s), expected 15..15 [claim: 15 curl-like requests, one per second]"
+   },
+   {
+    "ok": true,
+    "check": "'http.accept_language' matches 18 frame(s), expected 18..\u221e [claim: browser page loads with full headers]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 0 && tcp.len < 100 && tcp.dstport == 80' matches 56 frame(s), expected 40..120 [claim: 40 short interactive writes, spread over 12 s]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"U dun goofed\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 1000' matches 12 frame(s), expected 10..\u221e [claim: one bulk upload]"
+   }
+  ],
+  "frames": 345,
+  "linktype": "ether",
+  "duration": "30.975260 seconds",
+  "sha256": "d4bdf16c1633fbd201689013a1d5a527fd9f6e0485be6b1458096f80b91c7f34"
+ }
+}

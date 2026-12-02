@@ -1,0 +1,136 @@
+{
+ "trace": "benign.pcap",
+ "origin": "lab capture",
+ "generator": "1091010.dvwa_sqli mode benign",
+ "lab": "1091010.dvwa_sqli",
+ "created_at": "2026-12-02T20:45:26Z",
+ "frames": 66,
+ "sha256": "3ecd0fba4a3781ec220edddaaa1a6e765cfcbf0ee370d54769ffa185d10bae60",
+ "project": "cyberlab-1091010-dvwa-sqli",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-1091010-dvwa-sqli-generator:latest@sha256:0019bb4417d9",
+  "cyberlab/tools:local@sha256:028317914509",
+  "vulnerables/web-dvwa:@sha256:dae203fe1164"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.22.0.2",
+   "ipv6": "",
+   "mac": "4e:50:9f:8d:7c:cd"
+  },
+  "victim": {
+   "ipv4": "172.22.0.1",
+   "ipv6": "",
+   "mac": "22:26:d0:69:5f:b2"
+  }
+ },
+ "cyberlab_version": "1.5.0",
+ "command": "cyberlab run <lab> benign",
+ "env": {
+  "MODE": "benign",
+  "PCAP": "benign",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "f2d8a04d0c3e3c9ba90f57281d5bff5623a785feb0a25f49866a814218d630d7",
+  "gen/dvwa.py": "78ca0b9b362a808f857e453f7fd0e085d45090f8aaa57a609600b685f043352d",
+  "gen/run.py": "0aaf31d4fd6e58c25862cd2b1569995919069f17323fdac8234cc517e4d00137",
+  "generator-image/Dockerfile": "07ab9012f18d8b43220a775b0f53f88f9894e601b26dbc656f04755db41e670d"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/benign.pcap",
+    "tcp",
+    "port",
+    "80"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "generator-image",
+   "command": [
+    "python",
+    "/lab/run.py"
+   ],
+   "environment": {
+    "MODE": "benign"
+   }
+  },
+  "victim": {
+   "image": "vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0019bb4417d91f43ee52f84b985c00f5a3d533e6d8abf739d4bdaacc9d56be7b",
+   "tags": [
+    "cyberlab-1091010-dvwa-sqli-generator:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-1091010-dvwa-sqli-generator@sha256:0019bb4417d91f43ee52f84b985c00f5a3d533e6d8abf739d4bdaacc9d56be7b"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T20:43:58.879506711Z"
+  },
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7",
+   "tags": [
+    "vulnerables/web-dvwa:latest"
+   ],
+   "repo_digests": [
+    "vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7"
+   ],
+   "platform": "linux/amd64",
+   "created": "2018-10-12T17:49:01.240444043Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "python:3.12-slim",
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-11-05T08:00:30.329058258Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}

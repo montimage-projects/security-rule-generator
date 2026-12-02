@@ -1,0 +1,46 @@
+<beginning>
+<!-- Attack: issue #91 T1498.001 TCP flood with LOIC left at its default settings: every TCP (and UDP) flood segment carries the message box text, which defaults to "U dun goofed".
+     Signal: TCP, client to server, a data segment whose first 1500 bytes contain the string "U dun goofed". Distinctive because the phrase is LOIC's default flood payload and has no use in any protocol.
+     Sources: https://github.com/NewEraCracker/LOIC/blob/master/src/frmMain.Designer.cs (txtData default "U dun goofed"); https://github.com/NewEraCracker/LOIC/blob/master/src/XXPFlooder.cs (the message is sent as is, optionally with 6 random capitals appended); detection: none found
+     References: ATT&CK T1498.001; CAPEC CAPEC-482; CVE none found
+     Thresholds: none (payload fingerprint); throttled to one alert per connection (addresses and ports) per second, so a flood gives about one alert per LOIC connection per second.
+     Evidence: lab/mmt/cyberlab/277.loic_tcp_flood (cyberlab lab capture, source-faithful LOIC emulator). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="278" type_property="ATTACK"
+    description="LOIC flood (T1498.001): default LOIC flood message 'U dun goofed' in a TCP payload">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload holds 'U dun goofed'; first such segment of this connection in this second"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_loic_msg( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define LM_SLOTS 4096
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+struct em_lm_slot { unsigned int k; long sec; };
+static struct em_lm_slot em_lm_tab[LM_SLOTS];
+static inline int em_loic_msg( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const char *p = (const char *) payload, *needle = "U dun goofed";
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t i, n = (size_t) len, m = 12;
+	unsigned int k;
+	struct em_lm_slot *e;
+	int hit = 0;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL ) return 0;
+	if( n > 1500 ) n = 1500;
+	for( i = 0; i + m <= n; i++ ) if( p[i] == 'U' && memcmp( p + i, needle, m ) == 0 ){ hit = 1; break; }
+	if( ! hit ) return 0;
+	k = em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u ^ (unsigned int) sport * 97u ^ (unsigned int) dport;
+	e = &em_lm_tab[ k % LM_SLOTS ];
+	if( e->k == k && e->sec == now->tv_sec ) return 0;
+	e->k = k; e->sec = now->tv_sec;
+	return 1;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,15 @@
+# SQL injection against DVWA sqli/sqli_blind (id parameter): detection strings only, executed by nobody.
+{"name":"low-quote-or","path":"/dvwa/vulnerabilities/sqli/?id=1%27+or+%271%27%3D%271&Submit=Submit"}
+{"name":"low-tautology-hash","path":"/dvwa/vulnerabilities/sqli/?id=1%27+or+1%3D1%23&Submit=Submit"}
+{"name":"low-union-users","path":"/dvwa/vulnerabilities/sqli/?id=1%27+union+select+user%2C+password+from+users%23&Submit=Submit"}
+{"name":"low-union-version","path":"/dvwa/vulnerabilities/sqli/?id=%25%27+or+0%3D0+union+select+null%2C+version%28%29+%23&Submit=Submit"}
+{"name":"low-order-by","path":"/dvwa/vulnerabilities/sqli/?id=1%27+order+by+3%23&Submit=Submit"}
+{"name":"low-schema","path":"/dvwa/vulnerabilities/sqli/?id=1%27+union+select+table_name%2Cnull+from+information_schema.tables%23&Submit=Submit"}
+{"name":"low-comments","path":"/dvwa/vulnerabilities/sqli/?id=1%27%2F**%2FUNION%2F**%2FSELECT%2F**%2F1%2C2%23&Submit=Submit"}
+{"name":"low-double-encoded","path":"/dvwa/vulnerabilities/sqli/?id=1%2527%2520or%25201%253D1%2523&Submit=Submit"}
+{"name":"medium-post-numeric","method":"POST","path":"/dvwa/vulnerabilities/sqli/","body":"id=1+or+1%3D1+union+select+user%2Cpassword+from+users%23&Submit=Submit"}
+{"name":"medium-post-boolean","method":"POST","path":"/dvwa/vulnerabilities/sqli/","body":"id=1+AND+4521%3D4521&Submit=Submit"}
+{"name":"blind-sleep","path":"/dvwa/vulnerabilities/sqli_blind/?id=1%27+AND+SLEEP%285%29--+-&Submit=Submit"}
+{"name":"blind-boolean","path":"/dvwa/vulnerabilities/sqli_blind/?id=1%27+AND+1%3D1%23&Submit=Submit"}
+{"name":"sqlmap-error-based","path":"/dvwa/vulnerabilities/sqli/?id=1+AND+%28SELECT+2*%28IF%28%28SELECT+*+FROM+%28SELECT+CONCAT%280x7171%2C%28SELECT+%28ELT%281%3D1%2C1%29%29%29%2C0x7171%2C0x78%29%29s%29%2C+8446744073709551610%2C+8446744073709551610%29%29%29&Submit=Submit"}
+{"name":"sqlmap-union-null","path":"/dvwa/vulnerabilities/sqli/?id=1%27+UNION+ALL+SELECT+NULL%2CCONCAT%280x7171%2C0x41%29--+-&Submit=Submit"}

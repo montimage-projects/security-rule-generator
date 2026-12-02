@@ -1,0 +1,38 @@
+<beginning>
+<!-- Attack: issue #91 T1203 "Botnet attack" with Ares: every response of the Ares C2 server (hello replies carrying the next command, report and upload acknowledgements) carries the header Server: Ares, set in the server's after_request hook.
+     Signal: HTTP, C2 server to infected host (any port), a response segment that starts with HTTP/1. and whose header block (first 1024 bytes, up to the blank line) holds the line Server: Ares (header name in any case). Distinctive because no web server or framework names itself Ares; the header identifies the Ares C2 server even when the agent's uid is changed.
+     Sources: https://github.com/sweetsoftware/Ares/blob/master/server/ares.py (after_request: response.headers["Server"] = "Ares"); https://github.com/pallets/werkzeug/blob/0.12.2/werkzeug/serving.py (the 0.12.2 dev server Ares pins sends the application's Server header instead of its own); detection: https://attack.mitre.org/techniques/T1071/001/ (C2 over web protocols)
+     References: ATT&CK T1071.001, T1203; CAPEC none found; CVE none found
+     Thresholds: none (response fingerprint); one alert per C2 response.
+     Evidence: lab/mmt/cyberlab/270.ares_c2 (cyberlab lab capture: Ares server emulator). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="271" type_property="ATTACK"
+    description="Ares botnet C2 (T1071.001, labelled T1203): HTTP response with header Server: Ares">
+    <event value="COMPUTE" event_id="1"
+        description="server segment starting with HTTP/1. whose header block holds Server: Ares"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_ares_srv( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_ares_srv( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i, k;
+	static const char tok[] = "\r\nserver: ares\r\n";
+	if( p == NULL || n < 20 || memcmp( p, "HTTP/1.", 7 ) != 0 ) return 0;
+	if( n > 1024 ) n = 1024;
+	k = sizeof tok - 1;
+	for( i = 0; i + k <= n; i++ ){
+		size_t j;
+		if( i + 3 < n && p[i] == '\r' && p[i+1] == '\n' && p[i+2] == '\r' && p[i+3] == '\n' ) return 0;
+		for( j = 0; j < k; j++ ){
+			char c = p[i+j];
+			if( c >= 'A' && c <= 'Z' ) c = (char) ( c + 32 );
+			if( c != tok[j] ) break;
+		}
+		if( j == k ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,150 @@
+{
+ "attack-xss.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "150 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 14 frame(s), expected 14..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'lower(http.request.uri) contains \"%3cscript\" || lower(http.request.uri) contains \"onerror\" || lower(http.request.uri) contains \"onload\" || lower(http.request.uri) contains \"javascript\"' matches 9 frame(s), expected 9..\u221e [claim: reflected XSS in the name parameter]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && lower(urlencoded-form.value) contains \"<\"' matches 5 frame(s), expected 5..\u221e [claim: stored XSS in the guestbook body]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 14 frame(s), expected 14..\u221e"
+   }
+  ],
+  "frames": 150,
+  "linktype": "ether",
+  "duration": "2.615907 seconds",
+  "sha256": "a3816d4607d1f2fd1ae3314a8678e53dc001bf0fd8878b7f274c1f9b6acef2bf"
+ },
+ "attack-brute.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "250 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"' matches 25 frame(s), expected 25..\u221e [claim: 25 password guesses, GET]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 25 frame(s), expected 25..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 25 frame(s), expected 25..\u221e"
+   }
+  ],
+  "frames": 250,
+  "linktype": "ether",
+  "duration": "4.831125 seconds",
+  "sha256": "e3d7bc8f4b507cd9f0c82e4bfec940db01ec90d55454a72e2077a7352b31dc0b"
+ },
+ "attack-brute-post.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "300 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.key == \"password\"' matches 25 frame(s), expected 25..\u221e [claim: 25 password guesses, POST login.php]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 25 frame(s), expected 25..\u221e"
+   }
+  ],
+  "frames": 300,
+  "linktype": "ether",
+  "duration": "4.833790 seconds",
+  "sha256": "b418b99986a64ce01ae144630fda935cc7cee7abccd802deff5ecd19bd88f7f4"
+ },
+ "attack-cmdi.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "96 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.key == \"ip\"' matches 8 frame(s), expected 8..\u221e [claim: 8 command-injection attempts]"
+   },
+   {
+    "ok": true,
+    "check": "'urlencoded-form.value matches \"[;|&`$]\"' matches 8 frame(s), expected 8..\u221e [claim: shell separators in ip]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 8 frame(s), expected 8..\u221e"
+   }
+  ],
+  "frames": 96,
+  "linktype": "ether",
+  "duration": "1.409429 second",
+  "sha256": "1818fd8b65c81e7024381dc939d5c7b3512a6ba0496f63ba0cf382195efc99c7"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "170 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 16 frame(s), expected 16..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 32 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'urlencoded-form.key == \"password\" || http.request.uri contains \"password=\"' matches 2 frame(s), expected 2..3 [claim: a few logins only, below the brute-force threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'lower(http.request.uri) contains \"%3cscript\" || lower(http.request.uri) contains \"onerror=\"' matches 0 frame(s), expected 0..0 [claim: no XSS markers]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 16 frame(s), expected 16..\u221e"
+   }
+  ],
+  "frames": 170,
+  "linktype": "ether",
+  "duration": "3.020599 seconds",
+  "sha256": "bd7c5cb1be562d7788611d0c349b3d2c40c2bf999e15b908a6d067e50b6a7e0a"
+ }
+}

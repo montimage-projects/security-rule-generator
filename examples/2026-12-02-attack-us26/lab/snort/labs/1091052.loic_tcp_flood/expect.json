@@ -1,0 +1,84 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.dstport == 80 && tcp.payload contains \"U dun goofed\"",
+    "min": 1000,
+    "claim": "the default LOIC message, many sends"
+   },
+   {
+    "filter": "tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64",
+    "window": 1,
+    "min": 201,
+    "claim": ">200 small data segments in 1 s (rule 1091053 threshold)"
+   },
+   {
+    "filter": "tcp.dstport == 80 && tcp.payload contains \"U dun goofed\"",
+    "window": 1,
+    "min": 11,
+    "claim": ">10 default-message segments in 1 s (rule 1091052 threshold)"
+   },
+   {
+    "filter": "http.request",
+    "max": 0,
+    "claim": "no HTTP request: the payload is not HTTP"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+    "min": 10,
+    "claim": "10 worker connections"
+   }
+  ],
+  "attack-custom.pcap": [
+   {
+    "filter": "tcp.dstport == 80 && tcp.payload contains \"Anonymous was here\"",
+    "min": 1000,
+    "claim": "custom message with random suffix"
+   },
+   {
+    "filter": "tcp.payload contains \"U dun goofed\"",
+    "max": 0,
+    "claim": "default message absent"
+   },
+   {
+    "filter": "tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64",
+    "window": 1,
+    "min": 201,
+    "claim": ">200 small data segments in 1 s"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 20
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.method == \"POST\"",
+    "min": 5,
+    "claim": "POST requests"
+   },
+   {
+    "filter": "tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64",
+    "min": 5,
+    "claim": "small body-only segments (near miss for rule 1091053; each header block is larger than 64 bytes, so these are the POST bodies)"
+   },
+   {
+    "filter": "tcp.payload contains \"U dun goofed\"",
+    "max": 0,
+    "claim": "no LOIC message"
+   },
+   {
+    "filter": "tcp.dstport == 80 && tcp.len > 0 && tcp.len < 64",
+    "window": 1,
+    "max": 200,
+    "claim": "under the rule 1091053 threshold"
+   }
+  ]
+ }
+}

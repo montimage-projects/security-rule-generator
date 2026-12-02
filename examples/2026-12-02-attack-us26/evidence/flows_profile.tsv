@@ -1,0 +1,111 @@
+file	header	rows	bad	shifted	odd_type	flows	paired	P	C	L	U	label_rule
+T1001.002-Data_Obfuscation-SSH.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1001.003-Data_Obfuscation-TLS.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1003.006-OS_Credential_Dumping-DCERPC.csv	Flow Number, Seq|Unnamed: 1|Start TimeStamp	6	0	0	0	4	2	1	0	3	0	csv-type
+T1008-Fallback_Channels-SMB2.csv	Flow Number, Seq|Unnamed: 1|Start TimeStamp	9	0	0	0	6	3	2	1	3	0	csv-type
+T1011-Exfiltration_Over_Other_Network_Medium-TCP.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1018-Remote_System_Discovery-TCP.csv	Flow Number|Seq|Start TimeStamp	2004	0	0	0	1002	1002	1002	0	0	0	csv-type
+T1020.001-Automated_Exfiltration-SSH.csv	Seq|Start TimeStamp|Finish TimeStamp	50	0	0	0	26	24	1	0	0	25	csv-type
+T1021.004-Remote_Services-SSH.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1029-Scheduled_Transfer-HTTP.csv	Flow Number|Seq|Start TimeStamp	11	0	0	0	9	2	1	1	7	0	csv-type
+T1030-Data_Transfer_Size_Limits-FTP.csv	Seq|Start TimeStamp|Finish TimeStamp	132	0	0	0	68	64	1	1	0	66	csv-type
+T1033-System_Owner-DCERPC.csv	Flow Number|Seq|Start TimeStamp	14	0	0	0	13	1	1	0	12	0	csv-type
+T1039-Data_from_Network_Shared_Drive-SMB.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	3	1	1	0	2	0	csv-type
+T1041-Exfiltration_Over_C2_Channel-HTTP.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	2	0	0	0	csv-type
+T1046-Network_Service_Discovery1.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	1	0	0	csv-type
+T1046-Network_Service_Discovery2.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	131364	2	0	0	65682	65680	65682	0	0	0	typeless->P
+T1046-Network_Service_Discovery-HTTP.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	320	2	0	0	160	158	159	0	0	1	csv-type
+T1047-Windows_Management_Instrumentation-HTTP.csv	Seq|Start TimeStamp|Finish TimeStamp	1763	3	0	0	882	878	877	1	0	4	csv-type
+T1048.003-Exfiltration_Over_Alternative_Protocol-ICMP.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	2	0	1	0	0	1	csv-type
+T1048.003-Exfiltration_Over_Alternative_Protocol-TCP.csv	Flow Number|Seq|Start TimeStamp	11	0	0	0	9	2	1	0	8	0	csv-type
+T1053.002-Scheduled_Task_Job-HTTP.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	1	0	0	csv-type
+T1070.005-Indicator_Removal-SMB.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1071.004-Application_Layer_Protocol-DNS.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	300	8	0	0	199	93	10	0	0	189	csv-type
+T1087.002-Account_Discovery-HTTP.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	1	0	0	csv-type
+T1090.001-Proxy-HTTP.csv	Flow Number,|Seq|Start TimeStamp	38	0	0	0	23	15	1	1	21	0	csv-type
+T1095-Non-Application_Layer_Protocol-TCP.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	1	0	0	csv-type
+T1102.003-Web_Service-TLS.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	1	0	0	csv-type
+T1104-Multi-Stage_Channels.csv	Flow Number,|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1105-Ingress_Tool_Transfer-FTP.csv	Flow Number|Seq|Start TimeStamp	14	0	0	0	7	7	1	0	6	0	csv-type
+T1112-Modify_Registry-WINREG.csv	Flow Number|Seq|Start TimeStamp	16	0	0	0	15	1	1	0	14	0	csv-type
+T1114.002-Email_Collection-HTTP.csv	Flow Number|Seq|Start TimeStamp	19	0	0	0	10	9	3	0	7	0	csv-type
+T1132.001-Data_Encoding-HTTP.csv	Flow Number|Seq|Start TimeStamp	16	0	0	0	10	6	5	1	4	0	csv-type
+T1133-External_Remote_Services.csv	Flow Number|Flow Number, Seq|Start TimeStamp	46	0	0	0	32	14	1	0	31	0	csv-type
+T1176-Browser_Extensions-HTTP.csv	Seq|Start TimeStamp|Finish TimeStamp	431	2	0	0	217	212	212	0	0	5	csv-type
+T1187-Forced_Authentication-SMB1.csv	Flow Number|Seq|Start TimeStamp	13	0	0	0	8	5	1	0	7	0	csv-type
+T1187-Forced_Authentication-SMB2.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	3	3	3	0	0	0	csv-type
+T1189-Drive-by_Compromise-HTTP1.csv	Flow Number|Seq|Start TimeStamp	7	0	0	0	4	3	3	0	1	0	csv-type
+T1189-Drive-by_Compromise-HTTP2.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1190-Exploit_Public-Facing_Application-HTTP1.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	100	0	0	0	50	50	50	0	0	0	csv-type
+T1190-Exploit_Public-Facing_Application-HTTP2.csv	Flow Number|Seq|Start TimeStamp	100	0	0	0	50	50	38	0	12	0	csv-type
+T1190-Exploit_Public-Facing_Application-HTTP3.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1190-Exploit_Public-Facing_Application-HTTP4.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1190-Exploit_Public-Facing_Application-HTTP5.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1197-BITS_Jobs-TCP.csv	Flow Number|Seq|Start TimeStamp	198	0	0	2	102	96	16	0	0	86	csv-type
+T1199-Trusted_Relationship-RDP.csv	Flow Number,|Seq|Start TimeStamp	23	0	0	0	18	5	2	0	16	0	csv-type
+T1200-Hardware_Additions-SSH.csv	Flow Number,|Seq|Start TimeStamp	4	0	0	0	3	1	1	0	2	0	csv-type
+T1203-Exploitation_for_Client_Execution.csv	Seq|Start TimeStamp|Finish TimeStamp	232	0	0	0	116	116	116	0	0	0	csv-type
+T1204.001-User_Execution-TCP.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1205.001-Traffic_Signaling-TCP.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	5	1	1	0	4	0	csv-type
+T1207-Rogue_Domain_Controller-DCERPC.csv	Flow Number|Seq|Start TimeStamp	192	0	0	0	96	96	1	0	95	0	csv-type
+T1210-Exploitation_of_Remote_Services-FTP.csv	Flow Number,|Seq|Start TimeStamp	6	0	0	0	3	3	1	0	2	0	csv-type
+T1210-Exploitation_of_Remote_Services-HTTP.csv	Seq|Start TimeStamp|Finish TimeStamp	520	0	0	0	260	260	260	0	0	0	csv-type
+T1210-Exploitation_of_Remote_Services-SMB.csv	Flow Number|Seq|Start TimeStamp	48	0	0	0	24	24	2	0	22	0	csv-type
+T1218.010-System_Binary_Proxy_Execution-TLS.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	0	1	0	csv-type
+T1219-Remote_Access_Software-TCP.csv	Flow Number|Seq|Start TimeStamp	288	0	0	0	145	143	8	0	136	1	csv-type
+T1219-Remote_Access_Software-UDP.csv	Flow Number|Seq|Start TimeStamp	3	0	0	0	2	1	1	0	1	0	csv-type
+T1221-Template_Injection.csv	Flow Number|Seq|Start TimeStamp	57	0	0	0	31	26	1	1	28	1	csv-type
+T1482-Domain_Trust_Discovery-LDAP.csv	Flow Number,|Seq|Start TimeStamp	8	0	0	0	4	4	1	0	3	0	csv-type
+T1491.001-Defacement-TCP.csv	Flow Number,|Seq|Start TimeStamp	13	0	0	0	12	1	1	0	0	11	csv-type
+T1496-Resource_Hijacking.csv	Flow Number|Seq|Start TimeStamp	19	0	0	0	13	6	1	0	12	0	csv-type
+T1498.001-Network_Denial_of_Service-HTTP.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	578656	0	0	0	289328	289328	289328	0	0	0	typeless->P
+T1498.001-Network_Denial_of_Service-TCP.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	1319522	1	0	0	659764	659757	659764	0	0	0	typeless->P
+T1498.001-Network_Denial_of_Service-UDP1.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	110	0	0	0	110	0	100	0	0	10	csv-type
+T1498.001-Network_Denial_of_Service-UDP2.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	1358	0	0	0	1358	0	1358	0	0	0	csv-type
+T1498.001-Network_Denial_of_Service-UDP.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	60175	2	0	0	60173	0	60173	0	0	0	csv-type
+T1498.002-Network_Denial_of_Service-Chargen.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	1427	0	0	0	1426	1	1425	0	0	1	csv-type
+T1498.002-Network_Denial_of_Service-DNS.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	5179	0	0	0	5179	0	5161	0	0	18	csv-type
+T1498.002-Network_Denial_of_Service-ICMP.csv	Flow Number|Seq|Start TimeStamp	3	0	0	0	3	0	1	0	2	0	csv-type
+T1499.001-Endpoint_Denial_of_Service-TCP1.csv	Seq|Start TimeStamp|Finish TimeStamp	640	0	0	0	340	300	300	0	0	40	csv-type
+T1499.001-Endpoint_Denial_of_Service-TCP2.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	4664	0	0	0	2332	2332	2332	0	0	0	csv-type
+T1499.001-Endpoint_Denial_of_Service-TCP3.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	1	0	0	0	1	0	1	0	0	0	csv-type
+T1499.002-Endpoint_Denial_of_Service-DHCP.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	2	0	1	0	0	1	csv-type
+T1499.002-Endpoint_Denial_of_Service-TCP1.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	1905	1	0	0	952	952	952	0	0	0	csv-type
+T1499.002-Endpoint_Denial_of_Service-TCP2.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	3	3	1	0	2	0	csv-type
+T1499.002-Endpoint_Denial_of_Service-TCP3.csv	Seq|Start TimeStamp|Finish TimeStamp	211100	0	0	0	105550	105550	105550	0	0	0	csv-type
+T1499.002-Endpoint_Denial_of_Service-TCP4.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	11811	0	0	0	6979	4832	6979	0	0	0	csv-type
+T1499.003-Endpoint_Denial_of_Service-HTTP1.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	53861	0	0	0	27001	26860	27001	0	0	0	csv-type
+T1499.003-Endpoint_Denial_of_Service-HTTP2.csv	Seq|Start TimeStamp|Finish TimeStamp	136701	0	0	0	68351	68350	68351	0	0	0	csv-type
+T1505.003-Server_Software_Component-HTTP.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	3	3	1	0	2	0	csv-type
+T1534-Internal_Spear-phishing-SMTP.csv	Flow Number|Seq|Start TimeStamp	19	0	0	0	10	9	1	0	9	0	csv-type
+T1537-Transfer_Data_to_Cloud_Account-TCP.csv	Flow Number|Seq|Start TimeStamp	151	0	0	0	78	73	1	0	75	2	csv-type
+T1542.005-Pre-OS_Boot-TFTP.csv	Flow Number|Seq|Start TimeStamp	22	0	0	0	17	5	8	0	0	9	csv-type
+T1543.003-Create_or_Modify_System_Process-TCP.csv	Flow Number|Seq|Start TimeStamp	5	0	0	0	3	2	1	2	0	0	csv-type
+T1557.003-Adversary-in-the-Middle-DHCP.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	6	0	1	0	5	0	csv-type
+T1563.002-Remote_Service_Session_Hijacking-RDP.csv	Flow Number|Seq|Start TimeStamp	187	0	0	0	147	40	2	0	145	0	csv-type
+T1565.002-Data_Manipulation-UDP.csv	Flow Number,|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1566.001-Phishing-SMTP.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	3	3	1	0	2	0	csv-type
+T1566.002-Phishing.csv	Flow Number|Seq|Start TimeStamp	336	0	0	0	169	167	1	0	167	1	csv-type
+T1567.002-Exfiltration_over_Web_Service-TCP.csv	Flow Number|Seq|Start TimeStamp	51	0	0	0	26	25	1	0	25	0	csv-type
+T1568.001-Dynamic_Resolution-DNS.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	528	0	0	0	267	261	261	0	0	6	csv-type
+T1569.002-System_Services-SVCCTL.csv	Flow Number|Seq|Start TimeStamp	20	0	0	0	17	3	11	0	6	0	csv-type
+T1570-Lateral_Tool_Transfer-FTP.csv	Flow Number|Seq|Start TimeStamp	9	0	0	0	7	2	1	1	5	0	csv-type
+T1571-Non-Standard_Port-SSH.csv	Flow Number|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1572-Protocol_Tunneling-SSH.csv	Flow Number|Seq|Start TimeStamp	6	0	0	0	3	3	1	0	2	0	csv-type
+T1573.002-Encrypted_Channel-SSL.csv	Flow Number|Seq|Start TimeStamp	4	0	0	0	2	2	1	0	1	0	csv-type
+T1585.001-Establish_Accounts-TCP.csv	Seq|Start TimeStamp|Finish TimeStamp	258	0	0	0	129	129	129	0	0	0	csv-type
+T1586.001-Compromise_Accounts-HTTP.csv	Seq|Start TimeStamp|Finish TimeStamp	13901	0	0	0	6951	6950	6950	0	1	0	csv-type
+T1589.002-Gather_Victim_Identity_Information-SMTP.csv	Flow Number|Seq|Start TimeStamp	14	0	0	0	7	7	1	0	6	0	csv-type
+T1595.002-Active_Scanning-TCP.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	2120	2	0	0	2058	60	2058	0	0	0	typeless->P
+T1595.003-Active_Scanning-HTTP1.csv	Seq|Start TimeStamp|Finish TimeStamp	362	0	0	0	181	181	181	0	0	0	csv-type
+T1595.003-Active_Scanning-HTTP2.csv	Seq|Start TimeStamp|Finish TimeStamp	770	0	0	0	385	385	385	0	0	0	csv-type
+T1598.003-Phishing_for_Information.csv	Flow Number|Seq|Start TimeStamp	115	0	0	0	59	56	4	0	55	0	csv-type
+T1599.001-Network_Boundary_Bridging-SSH1.csv	Flow Number|Seq|Start TimeStamp	7	0	0	0	5	2	1	0	4	0	csv-type
+T1599.001-Network_Boundary_Bridging-SSH2.csv	Flow Number,|Seq|Start TimeStamp	4	0	0	0	3	1	1	0	2	0	csv-type
+T1602.001-Data_from_Configuration_Repository-SNMP.csv	Flow Number,|Seq|Start TimeStamp	2	0	0	0	1	1	1	0	0	0	csv-type
+T1612-Build_Image_on_Host-SSH1.csv	Flow Number|Seq|Start TimeStamp	72	0	0	0	69	3	1	0	68	0	csv-type
+T1612-Build_Image_on_Host-SSH2.csv	Flow Number, Seq|Start TimeStamp|Finish TimeStamp	237	0	0	0	119	118	118	0	0	1	csv-type
+T1615-Group_Policy_Discovery-TCP.csv	Flow Number,|Seq|Start TimeStamp	98	0	0	0	58	40	40	0	17	1	csv-type
+T1659-Content_Injection-TCP.csv	Flow Number|Seq|Start TimeStamp	166	0	0	0	90	76	2	0	84	4	csv-type
+T1665-Hide_Infrastructure-HTTP.csv	Flow Number|Seq|Start TimeStamp	18	0	0	0	12	6	1	1	9	1	csv-type
+T1667-Email_Bombing-TCP.csv	Flow Number|Seq|Start TimeStamp	200	0	0	0	100	100	100	0	0	0	csv-type

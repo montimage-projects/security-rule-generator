@@ -1,0 +1,106 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "566 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"sqlmap/\"' matches 181 frame(s), expected 20..\u221e [claim: sqlmap default User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/\" && http.request.uri contains \"UNION\"' matches 11 frame(s), expected 1..\u221e [claim: UNION payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/\" && http.request.uri contains \"AND\"' matches 73 frame(s), expected 1..\u221e [claim: boolean payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"You have an error in your SQL syntax\"' matches 34 frame(s), expected 1..\u221e [claim: MySQL error pages in replies]"
+   }
+  ],
+  "frames": 566,
+  "linktype": "ether",
+  "duration": "4.970985 seconds",
+  "sha256": "b7b3e587a6b83fad693ff7a594a6ad2a7752b70751d73ea1f331cf27bcbff4dd"
+ },
+ "attack-manual.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "54 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"GET\" && http.request.uri contains \"UNION\"' matches 1 frame(s), expected 1..\u221e [claim: UNION by GET]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.value contains \"UNION\"' matches 1 frame(s), expected 1..\u221e [claim: UNION by POST]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.value contains \"OR\"' matches 1 frame(s), expected 1..\u221e [claim: OR '1'='1 by POST]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"You have an error in your SQL syntax\"' matches 1 frame(s), expected 1..\u221e [claim: error page from a lone quote]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"sqlmap\"' matches 0 frame(s), expected 0..0 [claim: browser-like User-Agent]"
+   }
+  ],
+  "frames": 54,
+  "linktype": "ether",
+  "duration": "5.076081 seconds",
+  "sha256": "0fb7f3d2a0216f2c2af6e641f0ee91ac76332655c4f77cb22e8c48872180f0c5"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "66 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 18 frame(s), expected 10..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 36 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 5 frame(s), expected 5..\u221e [claim: legitimate id lookups]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.key == \"id\"' matches 2 frame(s), expected 2..\u221e [claim: legitimate POST lookups]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"%27\" || http.request.uri contains \"UNION\" || http.user_agent contains \"sqlmap\" || http.file_data contains \"SQL syntax\" || urlencoded-form.value contains \"\\x27\"' matches 0 frame(s), expected 0..0 [claim: no injection]"
+   }
+  ],
+  "frames": 66,
+  "linktype": "ether",
+  "duration": "4.887653 seconds",
+  "sha256": "3ecd0fba4a3781ec220edddaaa1a6e765cfcbf0ee370d54769ffa185d10bae60"
+ }
+}

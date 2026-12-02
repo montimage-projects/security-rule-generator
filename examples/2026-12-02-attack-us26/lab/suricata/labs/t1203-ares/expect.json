@@ -1,0 +1,59 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+_[0-9]+/hello$\"",
+        "min": 10,
+        "claim": "agent polls POST /api/<user>_<mac>/hello (agent.py server_hello)"
+      },
+      {
+        "filter": "http.request.uri matches \"^/api/[^/]+_[0-9]+/report$\"",
+        "min": 5,
+        "claim": "command output sent to /report (send_output)"
+      },
+      {
+        "filter": "http.request.uri matches \"^/api/[^/]+_[0-9]+/upload$\"",
+        "min": 1,
+        "claim": "file upload to /upload"
+      },
+      {
+        "filter": "http.user_agent contains \"python-requests/2.18.4\"",
+        "min": 10
+      },
+      {
+        "filter": "http.server == \"Ares\"",
+        "min": 10,
+        "claim": "server replies carry Server: Ares (server/ares.py)"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 15
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.user_agent contains \"python-requests/2.18.4\"",
+        "min": 15,
+        "claim": "same client library as the agent"
+      },
+      {
+        "filter": "http.request.uri contains \"/report\" || http.request.uri contains \"/upload\"",
+        "min": 2,
+        "claim": "look-alike REST paths"
+      },
+      {
+        "filter": "http.server == \"Ares\"",
+        "max": 0
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 15
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+INFO image snort-rule-generator/snort:3.7.3.0 d3fd490660a5 3.7.3.0
+LINT-OK combined
+1091001 RESULT PASS
+1091002 RESULT PASS
+1091003 RESULT PASS
+1091010 RESULT PASS
+1091011 RESULT PASS
+1091012 RESULT PASS
+1091013 RESULT PASS
+1091020 RESULT PASS
+1091021 RESULT PASS
+1091022 RESULT PASS
+1091023 RESULT PASS
+1091024 RESULT PASS
+1091030 RESULT PASS
+1091031 RESULT PASS
+1091032 RESULT PASS
+1091033 RESULT PASS
+1091050 RESULT PASS
+1091051 RESULT PASS
+1091052 RESULT PASS
+1091053 RESULT PASS
+== 1091001.network_service_discovery__attack
+1:1091001 991
+1:1091002 1006
+1:1091003 4
+== 1091001.network_service_discovery__benign
+== 1091010.dvwa_sqli__attack-manual
+1:1091010 3
+1:1091011 2
+1:1091013 1
+== 1091010.dvwa_sqli__attack
+1:1091010 150
+1:1091012 181
+1:1091013 34
+1:1091020 1
+1:1091023 1
+== 1091010.dvwa_sqli__benign
+== 1091020.dvwa_web_attacks__attack-brute
+1:1091024 6
+== 1091020.dvwa_web_attacks__attack-cmdi
+1:1091022 3
+== 1091020.dvwa_web_attacks__attack-lfi
+1:1091023 3
+== 1091020.dvwa_web_attacks__attack-xss
+1:1091020 3
+1:1091021 2
+== 1091020.dvwa_web_attacks__benign
+== 1091030.ares_c2__attack
+1:1091030 33
+1:1091031 20
+1:1091033 5
+== 1091030.ares_c2__benign
+== 1091030.ares_c2-v2017__attack
+1:1091030 54
+1:1091032 36
+1:1091033 10
+== 1091030.ares_c2-v2017__benign
+== 1091050.loic_http_flood__attack
+1:1091050 280
+1:1091051 250
+== 1091050.loic_http_flood__attack-v2010
+1:1091050 280
+1:1091051 250
+== 1091050.loic_http_flood__benign
+== 1091052.loic_tcp_flood__attack-custom
+1:1091053 5
+== 1091052.loic_tcp_flood__attack
+1:1091052 7
+1:1091053 5
+== 1091052.loic_tcp_flood__benign

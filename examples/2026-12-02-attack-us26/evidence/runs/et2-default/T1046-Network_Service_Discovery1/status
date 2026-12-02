@@ -1,0 +1,2 @@
+ruleset=et2-default	name=T1046-Network_Service_Discovery1	pcap=T1046-Network_Service_Discovery1.pcapng
+rc=0	analyzed=1633	seconds=13

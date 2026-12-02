@@ -1,0 +1,66 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "144 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 14 frame(s), expected 14..\u221e [claim: 14 injection requests]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"union\" || http.request.uri contains \"UNION\" || http.file_data contains \"union\"' matches 6 frame(s), expected 5..\u221e [claim: UNION-based variants]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 2 frame(s), expected 2..\u221e [claim: medium-level POST variants]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"SLEEP\"' matches 1 frame(s), expected 1..\u221e [claim: time-based blind variant]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 28 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 144,
+  "linktype": "ether",
+  "duration": "2.623082 seconds",
+  "sha256": "de1df6ac9007c960a89fd9942d281ae6650de1d1b663487dc7143c65497c8e75"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "124 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 12 frame(s), expected 12..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"union\" || http.request.uri contains \"UNION\" || http.request.uri contains \"%23\"' matches 0 frame(s), expected 0..0 [claim: no UNION and no comment marker]"
+   }
+  ],
+  "frames": 124,
+  "linktype": "ether",
+  "duration": "2.215088 seconds",
+  "sha256": "ebf6ff77332652c4cb961f72a805a8ae3c20db4723282a8c4106c8f0a51530d2"
+ }
+}

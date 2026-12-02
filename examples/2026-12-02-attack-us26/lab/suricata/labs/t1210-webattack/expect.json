@@ -1,0 +1,92 @@
+{
+  "traces": {
+    "attack-xss.pcap": [
+      {
+        "filter": "http.request",
+        "min": 14
+      },
+      {
+        "filter": "lower(http.request.uri) contains \"%3cscript\" || lower(http.request.uri) contains \"onerror\" || lower(http.request.uri) contains \"onload\" || lower(http.request.uri) contains \"javascript\"",
+        "min": 9,
+        "claim": "reflected XSS in the name parameter"
+      },
+      {
+        "filter": "http.request.method == \"POST\" && lower(urlencoded-form.value) contains \"<\"",
+        "min": 5,
+        "claim": "stored XSS in the guestbook body"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 14
+      }
+    ],
+    "attack-brute.pcap": [
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "min": 25,
+        "claim": "25 password guesses, GET"
+      },
+      {
+        "filter": "http.request",
+        "min": 25
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 25
+      }
+    ],
+    "attack-brute-post.pcap": [
+      {
+        "filter": "http.request.method == \"POST\" && urlencoded-form.key == \"password\"",
+        "min": 25,
+        "claim": "25 password guesses, POST login.php"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 25
+      }
+    ],
+    "attack-cmdi.pcap": [
+      {
+        "filter": "http.request.method == \"POST\" && urlencoded-form.key == \"ip\"",
+        "min": 8,
+        "claim": "8 command-injection attempts"
+      },
+      {
+        "filter": "urlencoded-form.value matches \"[;|&`$]\"",
+        "min": 8,
+        "claim": "shell separators in ip"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 8
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 16
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "urlencoded-form.key == \"password\" || http.request.uri contains \"password=\"",
+        "min": 2,
+        "max": 3,
+        "claim": "a few logins only, below the brute-force threshold"
+      },
+      {
+        "filter": "lower(http.request.uri) contains \"%3cscript\" || lower(http.request.uri) contains \"onerror=\"",
+        "max": 0,
+        "claim": "no XSS markers"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "http.request.method == \"GET\"",
+        "min": 13
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/sqli/\"",
+        "min": 13,
+        "claim": "DVWA SQL injection module"
+      },
+      {
+        "filter": "http.request.uri contains \"%27\"",
+        "min": 9,
+        "claim": "quote-based injections, URL-encoded"
+      },
+      {
+        "filter": "lower(http.request.uri) contains \"union\"",
+        "min": 5,
+        "claim": "UNION-based injections"
+      },
+      {
+        "filter": "lower(http.request.uri) contains \"sleep\"",
+        "min": 2,
+        "claim": "time-based blind injections"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 13
+      }
+    ],
+    "attack-post.pcap": [
+      {
+        "filter": "http.request.method == \"POST\"",
+        "min": 5,
+        "claim": "id in the POST body"
+      },
+      {
+        "filter": "lower(urlencoded-form.value) contains \"union\"",
+        "min": 3,
+        "claim": "UNION in the form value"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 5
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 12
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.request.uri contains \"%27\"",
+        "min": 1,
+        "claim": "look-alike: a name with an apostrophe"
+      },
+      {
+        "filter": "lower(http.request.uri) contains \"sleep\" || lower(http.request.uri) contains \"information_schema\" || http.request.uri contains \"%23\"",
+        "max": 0,
+        "claim": "none of the attack markers"
+      },
+      {
+        "filter": "http.request.method == \"POST\"",
+        "min": 3
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 12
+      }
+    ],
+    "benign-body.pcap": [
+      {
+        "filter": "http.request",
+        "min": 3
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.content_type == \"text/javascript\" || http.content_type == \"application/json\" || http.content_type == \"text/html\"",
+        "min": 3,
+        "claim": "non-form bodies"
+      },
+      {
+        "filter": "http.file_data contains \"('#\"",
+        "min": 2,
+        "claim": "quote followed by # (jQuery selectors)"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 3
+      }
+    ]
+  }
+}

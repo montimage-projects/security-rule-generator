@@ -1,0 +1,66 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "5214 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"GET\" && http.user_agent contains \"Gecko/20100101 Firefox/\"' matches 650 frame(s), expected 300..\u221e [claim: LOIC GETs with a Firefox 36-46 user agent]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 650 frame(s), expected 300..\u221e [claim: a new TCP connection per request]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 650 frame(s), at most 450 in any 1 s window, expected 150..\u221e in 1 s [claim: more than 150 requests within one second, above rule 276's 100 per second]"
+   },
+   {
+    "ok": true,
+    "check": "'http.accept_language' matches 0 frame(s), expected 0..0 [claim: LOIC sends no Accept-Language header]"
+   }
+  ],
+  "frames": 5214,
+  "linktype": "ether",
+  "duration": "1.453817 second",
+  "sha256": "42171bcc4e4a9aa1e9d4a100f8ae2147072ad55317c1b2dcdcf76f65431e26e2"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "747 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 187 frame(s), expected 150..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 374 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 43 frame(s), expected 0..60 [claim: keep-alive: few connections]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 187 frame(s), at most 62 in any 1 s window, expected 0..99 in 1 s [claim: under 100 requests in any one second]"
+   }
+  ],
+  "frames": 747,
+  "linktype": "ether",
+  "duration": "4.915156 seconds",
+  "sha256": "9f0f484141cf2b0780802e2ad971dbb2892ddfc68ce0080968e20f4fbab92a42"
+ }
+}

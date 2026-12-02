@@ -1,0 +1,72 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024 && tcp.option_len == 4 && tcp.hdr_len == 24",
+        "min": 900,
+        "claim": "nmap raw SYN probes: window 1024, one MSS option, 24-byte TCP header (tcpip.cc, nmap.h)"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "distinct": "tcp.dstport",
+        "min": 900,
+        "claim": "about 1000 different destination ports"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "min": 900,
+        "claim": "RST/ACK from every closed port"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 1",
+        "min": 1,
+        "claim": "SYN/ACK from the open port 80"
+      }
+    ],
+    "attack-connect.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "distinct": "tcp.dstport",
+        "min": 1000,
+        "claim": "ports 1-1024"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024 && tcp.hdr_len == 24",
+        "max": 0,
+        "claim": "kernel SYNs, not nmap raw probes"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "min": 1000,
+        "claim": "RST/ACK from every closed port"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 20
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024 && tcp.hdr_len == 24",
+        "max": 0,
+        "claim": "no nmap raw probe"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "min": 1,
+        "max": 4,
+        "claim": "a couple of refused connections, below the RST threshold"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "distinct": "tcp.dstport",
+        "max": 2
+      }
+    ]
+  }
+}

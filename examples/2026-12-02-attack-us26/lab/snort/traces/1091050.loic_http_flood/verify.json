@@ -1,0 +1,122 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2400 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"GET\"' matches 300 frame(s), expected 300..\u221e [claim: 300 LOIC requests]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent matches \"^Mozilla/5\\\\.0 \\\\(Windows NT [0-9.]+; (WOW64; )?rv:[0-9]+\\\\.0\\\\) Gecko/20100101 Firefox/[0-9]+\\\\.0$\"' matches 300 frame(s), expected 300..\u221e [claim: random Firefox 36-46 User-Agent (Functions.RandomUserAgent)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && http.accept == \"*/*\" && !http.accept_language && !http.connection' matches 300 frame(s), expected 300..\u221e [claim: Host, User-Agent, Accept: */* and nothing else]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 80' matches 300 frame(s), at most 300 in any 1 s window, expected 51..\u221e in 1 s [claim: >50 SYN to port 80 in 1 s (rule 1091051 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 300 frame(s), at most 300 in any 1 s window, expected 21..\u221e in 1 s [claim: >20 LOIC requests in 1 s (rule 1091050 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 300 frame(s) with 300 distinct tcp.srcport value(s), expected 300..\u221e [claim: one request per new TCP connection]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response' matches 300 frame(s), expected 1..\u221e; 1 distinct source(s), expected >= 1"
+   }
+  ],
+  "frames": 2400,
+  "linktype": "ether",
+  "duration": "0.039969 seconds",
+  "sha256": "911c6b7e93ab629a5eb67b0e54820712d280c863288685f38291adccc7013fcf"
+ },
+ "attack-v2010.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2400 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent == \"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)\"' matches 300 frame(s), expected 300..\u221e [claim: older LOIC generation User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && !http.accept && !http.accept_language' matches 300 frame(s), expected 300..\u221e [claim: Host and User-Agent only]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 80' matches 300 frame(s), at most 300 in any 1 s window, expected 51..\u221e in 1 s [claim: >50 SYN to port 80 in 1 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 300 frame(s), at most 300 in any 1 s window, expected 21..\u221e in 1 s [claim: >20 requests in 1 s]"
+   }
+  ],
+  "frames": 2400,
+  "linktype": "ether",
+  "duration": "0.037573 seconds",
+  "sha256": "16e24f3a8695bf3a5b1e6309b1b2dfe2077551af1ed7ba506f83ba8b131a8ea2"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "196 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 28 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 56 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.accept_language' matches 18 frame(s), expected 18..\u221e [claim: browser page loads carry Accept-Language]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"MSIE 6.0\" || (http.user_agent contains \"Firefox\" && !http.accept_language)' matches 0 frame(s), expected 0..0 [claim: no LOIC header block (a Firefox or MSIE 6.0 User-Agent without the headers a browser sends); curl-style requests with Host/User-Agent/Accept only are allowed and present]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 80' matches 16 frame(s), at most 3 in any 1 s window, expected 0..50 in 1 s [claim: under the rule 1091051 SYN threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 28 frame(s), at most 6 in any 1 s window, expected 0..20 in 1 s [claim: under the rule 1091050 request threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"curl/\"' matches 5 frame(s), expected 5..\u221e [claim: curl-like requests (Host, User-Agent, Accept: */* only) as a near miss]"
+   }
+  ],
+  "frames": 196,
+  "linktype": "ether",
+  "duration": "10.811731 seconds",
+  "sha256": "1171b7b75342fd4cd66b8e37db3261f6554ec4ab5fd32d799466114a0b54d24e"
+ }
+}

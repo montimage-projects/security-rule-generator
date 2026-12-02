@@ -1,0 +1,98 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "280 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 26 frame(s), expected 26..\u221e [claim: 26 attack requests]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"xss_\" || (http.request.method == \"POST\" && http.request.uri contains \"xss_s\")' matches 10 frame(s), expected 10..\u221e [claim: 10 XSS variants (reflected, DOM, stored)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/exec/\"' matches 8 frame(s), expected 8..\u221e [claim: 8 command injection variants]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/fi/\"' matches 8 frame(s), expected 8..\u221e [claim: 8 file inclusion variants]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 52 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 280,
+  "linktype": "ether",
+  "duration": "5.034438 seconds",
+  "sha256": "4f729345e8202882ebcb803fc5324aa6e5c1d3b7a1303a4b70c277e17f21cec4"
+ },
+ "attack-brute.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "250 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\"' matches 25 frame(s), expected 25..\u221e [claim: 25 login guesses]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\"' matches 25 frame(s), at most 25 in any 60 s window, expected 10..\u221e in 60 s [claim: at least 10 guesses within 60 s (rule 275's threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 50 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 250,
+  "linktype": "ether",
+  "duration": "9.635779 seconds",
+  "sha256": "0cb31f5048b59dc0164b8caaec2b36efc5181df257e6d01edcb773c9943a8426"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "172 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 16 frame(s), expected 16..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 32 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\" || http.file_data contains \"password=\"' matches 3 frame(s), at most 3 in any 60 s window, expected 0..9 in 60 s [claim: under 10 password submissions in any 60 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"%3Cscript\" || http.request.uri contains \"etc%2Fpasswd\"' matches 0 frame(s), expected 0..0 [claim: no script tag and no system file]"
+   }
+  ],
+  "frames": 172,
+  "linktype": "ether",
+  "duration": "7.623288 seconds",
+  "sha256": "10bb3b30c7af84fa532d16fbe84a205ff0d0f3e6c45aae4693df3ece3bf3e4a7"
+ }
+}

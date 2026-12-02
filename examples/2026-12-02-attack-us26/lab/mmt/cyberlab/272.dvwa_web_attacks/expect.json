@@ -1,0 +1,71 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request",
+    "min": 26,
+    "claim": "26 attack requests"
+   },
+   {
+    "filter": "http.request.uri contains \"xss_\" || (http.request.method == \"POST\" && http.request.uri contains \"xss_s\")",
+    "min": 10,
+    "claim": "10 XSS variants (reflected, DOM, stored)"
+   },
+   {
+    "filter": "http.request.uri contains \"/exec/\"",
+    "min": 8,
+    "claim": "8 command injection variants"
+   },
+   {
+    "filter": "http.request.uri contains \"/fi/\"",
+    "min": 8,
+    "claim": "8 file inclusion variants"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-brute.pcap": [
+   {
+    "filter": "http.request.uri contains \"password=\"",
+    "min": 25,
+    "claim": "25 login guesses"
+   },
+   {
+    "filter": "http.request.uri contains \"password=\"",
+    "min": 10,
+    "window": 60,
+    "claim": "at least 10 guesses within 60 s (rule 275's threshold)"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 16
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"password=\" || http.file_data contains \"password=\"",
+    "max": 9,
+    "window": 60,
+    "claim": "under 10 password submissions in any 60 s"
+   },
+   {
+    "filter": "http.request.uri contains \"%3Cscript\" || http.request.uri contains \"etc%2Fpasswd\"",
+    "max": 0,
+    "claim": "no script tag and no system file"
+   }
+  ]
+ }
+}

@@ -1,0 +1,111 @@
+{
+  "traces": {
+    "attack-http.pcap": [
+      {
+        "filter": "http.request.method == \"GET\"",
+        "min": 550,
+        "claim": "about 600 flood requests"
+      },
+      {
+        "filter": "http.request && !http.accept_language && !http.connection && http.accept == \"*/*\"",
+        "min": 550,
+        "claim": "LOIC header set: Host, User-Agent, Accept only"
+      },
+      {
+        "filter": "http.user_agent contains \"Gecko/20100101 Firefox/\"",
+        "min": 550,
+        "claim": "random Firefox User-Agent (Functions.RandomUserAgent)"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "min": 550,
+        "claim": "a new connection per request"
+      },
+      {
+        "filter": "http.response",
+        "min": 500
+      }
+    ],
+    "attack-http-legacy.pcap": [
+      {
+        "filter": "http.user_agent == \"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)\"",
+        "min": 280,
+        "claim": "legacy fixed MSIE 6 User-Agent"
+      },
+      {
+        "filter": "http.request && !http.accept",
+        "min": 280,
+        "claim": "legacy header set: Host, User-Agent only"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "min": 280
+      }
+    ],
+    "attack-tcp.pcap": [
+      {
+        "filter": "tcp.payload contains \"U dun goofed\"",
+        "min": 1000,
+        "claim": "the default LOIC message in many segments"
+      },
+      {
+        "filter": "tcp.len > 0 && tcp.len < 100 && tcp.dstport == 80",
+        "min": 1000,
+        "claim": "small segments, TCP_NODELAY"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "min": 10,
+        "claim": "10 threads, reconnecting"
+      }
+    ],
+    "attack-tcp-random.pcap": [
+      {
+        "filter": "tcp.payload matches \"U dun goofed[A-Z]{6}\"",
+        "min": 1000,
+        "claim": "message + 6 random capitals"
+      },
+      {
+        "filter": "tcp.len > 0 && tcp.len < 100 && tcp.dstport == 80",
+        "min": 1000
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 34
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.user_agent contains \"curl/\"",
+        "min": 15,
+        "max": 15,
+        "claim": "15 curl-like requests, one per second"
+      },
+      {
+        "filter": "http.accept_language",
+        "min": 18,
+        "claim": "browser page loads with full headers"
+      },
+      {
+        "filter": "tcp.len > 0 && tcp.len < 100 && tcp.dstport == 80",
+        "min": 40,
+        "max": 120,
+        "claim": "40 short interactive writes, spread over 12 s"
+      },
+      {
+        "filter": "tcp.payload contains \"U dun goofed\"",
+        "max": 0
+      },
+      {
+        "filter": "tcp.len > 1000",
+        "min": 10,
+        "claim": "one bulk upload"
+      }
+    ]
+  }
+}

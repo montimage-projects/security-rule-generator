@@ -1,0 +1,16 @@
+OK   1091001.closed_port_reset_storm
+OK   1091002.nmap_syn_probe_window_1024
+OK   1091003.rsh_remote_shell_request
+OK   1091010.sqli_in_http_uri
+OK   1091012.sqlmap_user_agent
+OK   1091013.mysql_syntax_error_in_response
+OK   1091030.ares_c2_server_header
+OK   1091031.ares_agent_pop_beacon
+OK   1091032.ares_agent_hello_beacon
+OK   1091033.ares_agent_report_upload
+OK   1091050.loic_http_flood_header_block
+OK   1091051.http_connection_flood
+OK   1091052.loic_tcp_flood_default_message
+OK   1091053.non_http_data_to_web_port
+-- 0 failing of 14
+exit 0

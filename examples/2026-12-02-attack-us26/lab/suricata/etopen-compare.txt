@@ -1,0 +1,19 @@
+# ET Open 7.0.17 (enabled.rules) replayed on the lab traces with lab/suricata/etopen_compare.sh (HOME_NET = RFC 1918, EXTERNAL_NET = any). Existing-work comparison, skill Step 6.5; not an iteration.
+ETOPEN t1046-scan/attack-connect: none
+ETOPEN t1046-scan/attack: 2010937 ET SCAN Suspicious inbound to mySQL port 3306 x1; 2010936 ET SCAN Suspicious inbound to Oracle SQL port 1521 x1; 2010935 ET SCAN Suspicious inbound to MSSQL port 1433 x1; 2010939 ET SCAN Suspicious inbound to PostgreSQL port 5432 x1; 2002910 ET SCAN Potential VNC Scan 5800-5820 x1
+ETOPEN t1046-scan/benign: 2023668 ET INFO Unconfigured nginx Access x20; 2002825 ET INFO POSSIBLE Web Crawl using Curl x1
+ETOPEN t1190-sqli/attack: 2010963 ET WEB_SERVER SELECT USER SQL Injection Attempt in URI x2; 2011037 ET WEB_SERVER Possible Attempt to Get SQL Server Version in URI using SELECT VERSION x2; 2017808 ET WEB_SERVER Possible MySQL SQLi Attempt Information Schema Access x1; 2016935 ET WEB_SERVER SQL Injection Select Sleep Time Delay x1; 2014890 ET WEB_SERVER Possible attempt to enumerate MS SQL Server version x1
+ETOPEN t1190-sqli/attack-post: 2053468 ET WEB_SERVER Possible SQL Injection UNION SELECT in HTTP Request Body x3
+ETOPEN t1190-sqli/benign: none
+ETOPEN t1203-ares/attack: 2017515 ET INFO User-Agent (python-requests) Inbound to Webserver x98; 2062174 ET MALWARE TA398 AresRAT CnC Checkin (POST) x88; 2044770 ET HUNTING Whoami Command Inbound On High Port x1
+ETOPEN t1203-ares/benign: 2017515 ET INFO User-Agent (python-requests) Inbound to Webserver x15
+ETOPEN t1210-webattack/attack-brute: none
+ETOPEN t1210-webattack/attack-brute-post: none
+ETOPEN t1210-webattack/attack-cmdi: none
+ETOPEN t1210-webattack/attack-xss: 2009714 ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt x4
+ETOPEN t1210-webattack/benign: none
+ETOPEN t1498-loic/attack-http-legacy: 2016879 ET INFO Unsupported/Fake Windows NT Version 5.0 x2
+ETOPEN t1498-loic/attack-http: none
+ETOPEN t1498-loic/attack-tcp: none
+ETOPEN t1498-loic/attack-tcp-random: none
+ETOPEN t1498-loic/benign: 2002825 ET INFO POSSIBLE Web Crawl using Curl x1

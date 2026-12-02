@@ -1,0 +1,98 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2001 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024 && tcp.option_len == 4 && tcp.hdr_len == 24' matches 1000 frame(s), expected 900..\u221e [claim: nmap raw SYN probes: window 1024, one MSS option, 24-byte TCP header (tcpip.cc, nmap.h)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 1000 frame(s) with 1000 distinct tcp.dstport value(s), expected 900..\u221e [claim: about 1000 different destination ports]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1' matches 999 frame(s), expected 900..\u221e [claim: RST/ACK from every closed port]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 1' matches 1 frame(s), expected 1..\u221e [claim: SYN/ACK from the open port 80]"
+   }
+  ],
+  "frames": 2001,
+  "linktype": "ether",
+  "duration": "0.008079 seconds",
+  "sha256": "afa5bacbcfb347e607391b80cff0e36e9d56db693ec053740f66240e6a0c7160"
+ },
+ "attack-connect.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2050 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 1024 frame(s) with 1024 distinct tcp.dstport value(s), expected 1000..\u221e [claim: ports 1-1024]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024 && tcp.hdr_len == 24' matches 0 frame(s), expected 0..0 [claim: kernel SYNs, not nmap raw probes]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1' matches 1024 frame(s), expected 1000..\u221e [claim: RST/ACK from every closed port]"
+   }
+  ],
+  "frames": 2050,
+  "linktype": "ether",
+  "duration": "0.011425 seconds",
+  "sha256": "d54e34517c240cc499df72273fa9e4c843a07eb66c37677dee1886fb92d8faf6"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "244 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 20 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024 && tcp.hdr_len == 24' matches 0 frame(s), expected 0..0 [claim: no nmap raw probe]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1' matches 2 frame(s), expected 1..4 [claim: a couple of refused connections, below the RST threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 22 frame(s) with 2 distinct tcp.dstport value(s), expected 0..2"
+   }
+  ],
+  "frames": 244,
+  "linktype": "ether",
+  "duration": "7.157725 seconds",
+  "sha256": "cbb261b3061d492285cb2de4cf898feca3559f60bf9c91d5f4427196ddca2094"
+ }
+}

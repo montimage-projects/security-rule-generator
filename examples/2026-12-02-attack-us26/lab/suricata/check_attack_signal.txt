@@ -1,0 +1,183 @@
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **Attack.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **Signal.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **Rule logic.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **Look-alikes.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **Evasions.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **Sources.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: **References.** has text
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: Sources Attack: URL
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: References ATT&CK: T1046
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: References CVE: none found — searched
+PASS suricata.md [### Rules 1092001 and 1092002 — T1046 Network Service Discovery (scanning)]: References CAPEC: CAPEC-300
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **Attack.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **Signal.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **Rule logic.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **Look-alikes.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **Evasions.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **Sources.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: **References.** has text
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: Sources Attack: URL
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: References ATT&CK: T1190
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: References CVE: none found — searched
+PASS suricata.md [### Rules 1092010 and 1092011 — T1190 Exploit Public-Facing Application (SQL injection, DVWA)]: References CAPEC: CAPEC-66
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **Attack.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **Signal.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **Rule logic.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **Look-alikes.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **Evasions.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **Sources.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: **References.** has text
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: Sources Attack: URL
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: References ATT&CK: T1203, T1071.001
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: References CVE: none found — searched
+PASS suricata.md [### Rules 1092020 and 1092021 — T1203 Exploitation for Client Execution (Ares botnet C2)]: References CAPEC: none found — searched
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **Attack.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **Signal.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **Rule logic.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **Look-alikes.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **Evasions.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **Sources.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: **References.** has text
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: Sources Attack: URL
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: References ATT&CK: T1210
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: References CVE: none found — searched
+PASS suricata.md [### Rules 1092030 and 1092031 — T1210 Exploitation of Remote Services (DVWA cross-site scripting)]: References CAPEC: CAPEC-63
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **Attack.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **Signal.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **Rule logic.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **Look-alikes.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **Evasions.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **Sources.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: **References.** has text
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: Sources Attack: URL
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: References ATT&CK: T1210, T1110.001
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: References CVE: none found — searched
+PASS suricata.md [### Rules 1092032 and 1092033 — T1210 Exploitation of Remote Services (DVWA login brute force)]: References CAPEC: CAPEC-49
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **Attack.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **Signal.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **Rule logic.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **Look-alikes.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **Evasions.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **Sources.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: **References.** has text
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: Sources Attack: URL
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: References ATT&CK: T1210
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: References CVE: none found — searched
+PASS suricata.md [### Rule 1092034 — T1210 Exploitation of Remote Services (DVWA OS command injection)]: References CAPEC: CAPEC-88
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **Attack.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **Signal.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **Rule logic.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **Look-alikes.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **Evasions.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **Sources.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: **References.** has text
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: Sources Attack: URL
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: References ATT&CK: T1498.001
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: References CVE: none found — searched
+PASS suricata.md [### Rules 1092040, 1092041 and 1092042 — T1498.001 Network Denial of Service: Direct Network Flood (LOIC HTTP and TCP)]: References CAPEC: CAPEC-125, CAPEC-482
+PASS 1092001.nmap_raw_syn_scan.rules: comment Attack: present
+PASS 1092001.nmap_raw_syn_scan.rules: comment Signal: present
+PASS 1092001.nmap_raw_syn_scan.rules: comment Sources: present
+PASS 1092001.nmap_raw_syn_scan.rules: comment References ATT&CK: T1046
+PASS 1092001.nmap_raw_syn_scan.rules: comment References CVE: none found
+PASS 1092001.nmap_raw_syn_scan.rules: comment References CAPEC: CAPEC-300
+PASS 1092001.nmap_raw_syn_scan.rules: comment References: ids match the report
+PASS 1092002.port_scan_rst_burst.rules: comment Attack: present
+PASS 1092002.port_scan_rst_burst.rules: comment Signal: present
+PASS 1092002.port_scan_rst_burst.rules: comment Sources: present
+PASS 1092002.port_scan_rst_burst.rules: comment References ATT&CK: T1046
+PASS 1092002.port_scan_rst_burst.rules: comment References CVE: none found
+PASS 1092002.port_scan_rst_burst.rules: comment References CAPEC: CAPEC-300
+PASS 1092002.port_scan_rst_burst.rules: comment References: ids match the report
+PASS 1092010.sqli_in_uri.rules: comment Attack: present
+PASS 1092010.sqli_in_uri.rules: comment Signal: present
+PASS 1092010.sqli_in_uri.rules: comment Sources: present
+PASS 1092010.sqli_in_uri.rules: comment References ATT&CK: T1190
+PASS 1092010.sqli_in_uri.rules: comment References CVE: none found
+PASS 1092010.sqli_in_uri.rules: comment References CAPEC: CAPEC-66
+PASS 1092010.sqli_in_uri.rules: comment References: ids match the report
+PASS 1092011.sqli_in_body.rules: comment Attack: present
+PASS 1092011.sqli_in_body.rules: comment Signal: present
+PASS 1092011.sqli_in_body.rules: comment Sources: present
+PASS 1092011.sqli_in_body.rules: comment References ATT&CK: T1190
+PASS 1092011.sqli_in_body.rules: comment References CVE: none found
+PASS 1092011.sqli_in_body.rules: comment References CAPEC: CAPEC-66
+PASS 1092011.sqli_in_body.rules: comment References: ids match the report
+PASS 1092020.ares_agent_c2_request.rules: comment Attack: present
+PASS 1092020.ares_agent_c2_request.rules: comment Signal: present
+PASS 1092020.ares_agent_c2_request.rules: comment Sources: present
+PASS 1092020.ares_agent_c2_request.rules: comment References ATT&CK: T1203, T1071.001
+PASS 1092020.ares_agent_c2_request.rules: comment References CVE: none found
+PASS 1092020.ares_agent_c2_request.rules: comment References CAPEC: none found
+PASS 1092020.ares_agent_c2_request.rules: comment References: ids match the report
+PASS 1092021.ares_c2_server_header.rules: comment Attack: present
+PASS 1092021.ares_c2_server_header.rules: comment Signal: present
+PASS 1092021.ares_c2_server_header.rules: comment Sources: present
+PASS 1092021.ares_c2_server_header.rules: comment References ATT&CK: T1203, T1071.001
+PASS 1092021.ares_c2_server_header.rules: comment References CVE: none found
+PASS 1092021.ares_c2_server_header.rules: comment References CAPEC: none found
+PASS 1092021.ares_c2_server_header.rules: comment References: ids match the report
+PASS 1092030.xss_in_uri.rules: comment Attack: present
+PASS 1092030.xss_in_uri.rules: comment Signal: present
+PASS 1092030.xss_in_uri.rules: comment Sources: present
+PASS 1092030.xss_in_uri.rules: comment References ATT&CK: T1210
+PASS 1092030.xss_in_uri.rules: comment References CVE: none found
+PASS 1092030.xss_in_uri.rules: comment References CAPEC: CAPEC-63
+PASS 1092030.xss_in_uri.rules: comment References: ids match the report
+PASS 1092031.xss_in_body.rules: comment Attack: present
+PASS 1092031.xss_in_body.rules: comment Signal: present
+PASS 1092031.xss_in_body.rules: comment Sources: present
+PASS 1092031.xss_in_body.rules: comment References ATT&CK: T1210
+PASS 1092031.xss_in_body.rules: comment References CVE: none found
+PASS 1092031.xss_in_body.rules: comment References CAPEC: CAPEC-63
+PASS 1092031.xss_in_body.rules: comment References: ids match the report
+PASS 1092032.web_login_bruteforce_get.rules: comment Attack: present
+PASS 1092032.web_login_bruteforce_get.rules: comment Signal: present
+PASS 1092032.web_login_bruteforce_get.rules: comment Sources: present
+PASS 1092032.web_login_bruteforce_get.rules: comment References ATT&CK: T1210, T1110.001
+PASS 1092032.web_login_bruteforce_get.rules: comment References CVE: none found
+PASS 1092032.web_login_bruteforce_get.rules: comment References CAPEC: CAPEC-49
+PASS 1092032.web_login_bruteforce_get.rules: comment References: ids match the report
+PASS 1092033.web_login_bruteforce_post.rules: comment Attack: present
+PASS 1092033.web_login_bruteforce_post.rules: comment Signal: present
+PASS 1092033.web_login_bruteforce_post.rules: comment Sources: present
+PASS 1092033.web_login_bruteforce_post.rules: comment References ATT&CK: T1210, T1110.001
+PASS 1092033.web_login_bruteforce_post.rules: comment References CVE: none found
+PASS 1092033.web_login_bruteforce_post.rules: comment References CAPEC: CAPEC-49
+PASS 1092033.web_login_bruteforce_post.rules: comment References: ids match the report
+PASS 1092034.cmd_injection_in_body.rules: comment Attack: present
+PASS 1092034.cmd_injection_in_body.rules: comment Signal: present
+PASS 1092034.cmd_injection_in_body.rules: comment Sources: present
+PASS 1092034.cmd_injection_in_body.rules: comment References ATT&CK: T1210
+PASS 1092034.cmd_injection_in_body.rules: comment References CVE: none found
+PASS 1092034.cmd_injection_in_body.rules: comment References CAPEC: CAPEC-88
+PASS 1092034.cmd_injection_in_body.rules: comment References: ids match the report
+PASS 1092040.loic_http_flood.rules: comment Attack: present
+PASS 1092040.loic_http_flood.rules: comment Signal: present
+PASS 1092040.loic_http_flood.rules: comment Sources: present
+PASS 1092040.loic_http_flood.rules: comment References ATT&CK: T1498.001
+PASS 1092040.loic_http_flood.rules: comment References CVE: none found
+PASS 1092040.loic_http_flood.rules: comment References CAPEC: CAPEC-125
+PASS 1092040.loic_http_flood.rules: comment References: ids match the report
+PASS 1092041.loic_tcp_default_message.rules: comment Attack: present
+PASS 1092041.loic_tcp_default_message.rules: comment Signal: present
+PASS 1092041.loic_tcp_default_message.rules: comment Sources: present
+PASS 1092041.loic_tcp_default_message.rules: comment References ATT&CK: T1498.001
+PASS 1092041.loic_tcp_default_message.rules: comment References CVE: none found
+PASS 1092041.loic_tcp_default_message.rules: comment References CAPEC: CAPEC-482
+PASS 1092041.loic_tcp_default_message.rules: comment References: ids match the report
+PASS 1092042.tcp_small_segment_flood.rules: comment Attack: present
+PASS 1092042.tcp_small_segment_flood.rules: comment Signal: present
+PASS 1092042.tcp_small_segment_flood.rules: comment Sources: present
+PASS 1092042.tcp_small_segment_flood.rules: comment References ATT&CK: T1498.001
+PASS 1092042.tcp_small_segment_flood.rules: comment References CVE: none found
+PASS 1092042.tcp_small_segment_flood.rules: comment References CAPEC: CAPEC-482
+PASS 1092042.tcp_small_segment_flood.rules: comment References: ids match the report
+RESULT PASS

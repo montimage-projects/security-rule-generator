@@ -1,0 +1,7 @@
+# Attack: Reflected cross-site scripting: the attacker puts HTML/JavaScript in a request parameter (DVWA xss_r echoes "name" into the page without encoding) so the victim's browser runs it.
+# Signal: HTTP client to server, the normalized request URI (http_uri, percent-decoded) holds a script tag, an HTML tag with an onEVENT= handler (also "<svg/onload="), "javascript:", an iframe tag or "document.cookie"; distinctive because URL parameters of ordinary pages carry text and ids, not markup with event handlers.
+# Sources: https://capec.mitre.org/data/definitions/63.html; https://github.com/digininja/DVWA/blob/master/vulnerabilities/xss_r/source/low.php; detection: none found (searched ET Open emerging-all.rules: XSS rules there are per application)
+# References: ATT&CK T1210, T1190; CAPEC CAPEC-63; CVE none found
+# Thresholds: none (each request is reported).
+# Lab: cyberlab lab capture labs/1091020.dvwa_web_attacks (attack-xss.pcap fires; benign.pcap with name=Alice silent)
+alert http any any -> any any (msg:"US26 T1210 cross-site scripting markup in request URI"; flow:to_server,established; http_uri; pcre:"/<\s*script\b|<\s*[a-z][a-z0-9]*\b[^>]*?[\s\x2f]on[a-z]{3,}\s*=|javascript\s*:|<\s*iframe\b|document\.cookie/i"; classtype:web-application-attack; reference:url,capec.mitre.org/data/definitions/63.html; reference:url,attack.mitre.org/techniques/T1210/; reference:url,attack.mitre.org/techniques/T1190/; sid:1091020; rev:1;)

@@ -1,0 +1,7 @@
+# Attack: A SQL injection probe that breaks the query (a lone quote, an unbalanced bracket) makes a vulnerable PHP/MySQL page print the database error, which tells the attacker the parameter is injectable (DVWA prints mysqli_error()).
+# Signal: HTTP server to client, the response body (file_data, after gzip decoding) contains MySQL's parse error "You have an error in your SQL syntax"; distinctive because a production page never shows a raw database error, so it marks either an injection probe or a broken application.
+# Sources: https://github.com/digininja/DVWA/blob/master/vulnerabilities/sqli/source/low.php; https://capec.mitre.org/data/definitions/66.html; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET WEB_SERVER SQL Errors in HTTP 200/500 Response (error in your SQL syntax), sids 2016672-2016673)
+# References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found
+# Thresholds: none (each error page is reported). Applications that leak SQL errors for their own bugs will also alert.
+# Lab: cyberlab lab capture labs/1091010.dvwa_sqli (attack.pcap and attack-manual.pcap fire; benign.pcap silent)
+alert http any any -> any any (msg:"US26 T1190 MySQL syntax error in HTTP response (SQL injection probe succeeded)"; flow:to_client,established; file_data; content:"You have an error in your SQL syntax",fast_pattern; classtype:web-application-attack; reference:url,capec.mitre.org/data/definitions/66.html; reference:url,attack.mitre.org/techniques/T1190/; sid:1091013; rev:1;)

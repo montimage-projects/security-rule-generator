@@ -1,0 +1,7 @@
+# Attack: T1210 Exploitation of Remote Services (web application attack on DVWA) - password guessing through a login that takes credentials in the query string (DVWA brute module: GET username, password, Login), one request per guessed password.
+# Signal: HTTP GET requests whose normalized URI holds password=, 10 or more from one source within 60 s; distinctive because a person logs in once or twice, while a password-list driver sends one request per guess
+# Sources: https://attack.mitre.org/techniques/T1210/; https://attack.mitre.org/techniques/T1110/001/; https://capec.mitre.org/data/definitions/49.html; detection: none found
+# References: ATT&CK T1210, T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: count 10 / 60 s, track by_src. A slow guesser (fewer than 10 per minute) is missed.
+# Lab: lab/suricata/labs/t1210-webattack (cyberlab lab capture): out/attack-brute.pcap fires (25 guesses); out/benign.pcap (1 login) and the other traces stay silent
+alert http any any -> any any (msg:"ATTACK-US26 T1210 web login brute force - repeated GET with password parameter"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"password="; nocase; detection_filter:track by_src, count 10, seconds 60; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1210/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092032; rev:1;)
