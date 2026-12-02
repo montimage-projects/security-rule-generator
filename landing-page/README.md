@@ -1,4 +1,4 @@
-# SecRulgen site
+# SecRuleGen site
 
 Landing page, rule catalog, TII-SSRC-23 case study, docs, changelog and privacy pages for this repo. Vite + React 19 + Tailwind CSS 4, shadcn/ui components (Radix) and lucide icons.
 

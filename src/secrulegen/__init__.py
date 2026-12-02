@@ -1,4 +1,4 @@
-"""secrulegen: run the SecRulgen skills headless, from Python or the command line.
+"""secrulegen: run the SecRuleGen skills headless, from Python or the command line.
 
 Everything imported here is the public API. It follows semantic versioning.
 """

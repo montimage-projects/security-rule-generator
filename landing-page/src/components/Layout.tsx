@@ -1,14 +1,14 @@
 import * as React from "react";
 import { Mail, Menu, X } from "lucide-react";
-import { CONTACT, FOOTER, NAV, type PageId } from "@/lib/site";
+import { CONTACT, FOOTER, MONTIMAGE_URL, NAV, type PageId } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function Wordmark() {
   return (
-    <a href="index.html" className="group flex items-center gap-2.5" aria-label="SecRulgen home">
+    <a href="index.html" className="group flex items-center gap-2.5" aria-label="SecRuleGen home">
       <img src="logo-icon.svg" alt="" width={30} height={30} className="size-[30px] rounded-[7px]" />
       <span className="font-display text-[19px] font-bold tracking-[-0.02em]">
-        <span className="font-medium text-muted">Sec</span>Rulgen
+        <span className="font-medium text-muted">Sec</span>RuleGen
       </span>
     </a>
   );
@@ -84,6 +84,17 @@ export function Layout({ page, children }: { page: PageId; children: React.React
               Contact
             </a>
           </nav>
+        </div>
+        <div className="border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <a href={MONTIMAGE_URL} target="_blank" rel="noopener" className="group inline-flex items-center gap-3 text-muted transition-colors hover:text-ink" aria-label="Montimage website (opens in a new tab)">
+              <span>A project by</span>
+              <img src="montimage-logo-white.png" alt="Montimage" width={130} height={24} className="h-6 w-auto" />
+            </a>
+            <a href={MONTIMAGE_URL} target="_blank" rel="noopener" className="text-muted transition-colors hover:text-ink">
+              www.montimage.eu
+            </a>
+          </div>
         </div>
       </footer>
     </div>

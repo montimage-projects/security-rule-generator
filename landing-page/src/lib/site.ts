@@ -2,6 +2,7 @@
 // Each rule's run files (traces, report, logs, provenance) are in its examples/ folder there.
 export const REPO_URL = "https://github.com/montimage-projects/security-rule-generator";
 export const EXAMPLES_URL = `${REPO_URL}/tree/main/examples`;
+export const MONTIMAGE_URL = "https://www.montimage.eu";
 export const CONTACT_EMAIL = "luong.nguyen@montimage.eu";
 export const CONTACT = `mailto:${CONTACT_EMAIL}`;
 

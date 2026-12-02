@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo/logo-banner.svg" alt="SecRulgen" width="360">
+  <img src="assets/logo/logo-banner.svg" alt="SecRuleGen" width="360">
 </p>
 
 # security-rule-generator
@@ -257,7 +257,7 @@ Bug reports, feature or skill requests, complaints about a rule and pull request
 
 ## Owner and contact
 
-SecRulgen is owned by [Montimage](https://www.montimage.eu). Contact: luong.nguyen@montimage.eu.
+SecRuleGen is owned by [Montimage](https://www.montimage.eu). Contact: luong.nguyen@montimage.eu.
 
 ## Licence
 

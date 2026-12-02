@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "secrulegen"
 version = "0.2.0"
-description = "Run the SecRulgen rule-generation skills headless: a LangGraph agent (deepagents) with a Python API and a CLI"
+description = "Run the SecRuleGen rule-generation skills headless: a LangGraph agent (deepagents) with a Python API and a CLI"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

@@ -63,7 +63,7 @@ const FAQ = [
 
 function TestedPanel() {
   return (
-    <figure className="signal-edge overflow-hidden rounded-xl border border-line bg-panel shadow-[0_30px_80px_-40px_rgb(0_255_65/0.25)]">
+    <figure className="signal-edge overflow-hidden rounded-xl border border-line bg-panel shadow-[0_30px_80px_-40px_rgb(233_171_52/0.2)]">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <FileCheck2 className="size-4 text-signal" aria-hidden />
         <span className="text-xs text-subtle">Before a rule ships</span>
@@ -101,7 +101,7 @@ function Hero() {
             Detection rules proven on attack and benign traces
           </h1>
           <p className="animate-rise mt-6 max-w-xl text-[17px] leading-relaxed text-muted text-pretty [animation-delay:120ms] sm:text-lg">
-            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
           </p>
           <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:220ms]">
             <Button asChild size="lg">
