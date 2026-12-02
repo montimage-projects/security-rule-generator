@@ -56,6 +56,9 @@ OPTIONAL_REF_KINDS = {
 ALL_REF_KINDS = {**REF_KINDS, **OPTIONAL_REF_KINDS}
 # The keyword that opens a part of a rule's References line; "CVE-2021-…" is an id, not the CVE keyword.
 PART_KEY = re.compile(r"(ATT&CK|CAPEC|CVE)(?![A-Za-z0-9-])")
+# "CAPEC" opens a part only before an id-like token or "none found": "CVE none found — searched: NVD;
+# CAPEC catalog" keeps "CAPEC catalog" in the CVE part, as it was read before CAPEC parts existed.
+CAPEC_PART = re.compile(r"\s+(?:CAPEC-|\d|none found)", re.IGNORECASE)
 # How a required part was found before CAPEC parts existed: anywhere on the line, up to the next ";".
 # Kept as a fallback so a line written that way ("ATT&CK T1046, CVE none found") still passes.
 LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)")}
@@ -173,13 +176,15 @@ def reference_parts(line: str) -> dict[str, str]:
 
     The line is split on ";" and a piece that opens with ATT&CK, CAPEC or CVE starts a part; any other
     piece continues the part before it, so "CVE none found — searched: NVD; vendor site" stays one part
-    and a CAPEC mentioned inside another part is never read as the CAPEC part. The first part of a kind
-    counts."""
+    and a CAPEC mentioned inside another part is never read as the CAPEC part. "CAPEC" opens a part
+    only when an id or "none found" follows it. The first part of a kind counts."""
     parts: dict[str, str] = {}
     current = None
     for piece in line.split(";"):
         piece = piece.strip()
         m = PART_KEY.match(piece)
+        if m and m.group(1) == "CAPEC" and not CAPEC_PART.match(piece, m.end()):
+            m = None
         if m and m.group(1) not in parts:
             current = m.group(1)
             parts[current] = piece[m.end():]
@@ -220,6 +225,14 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
             ok, detail = False, "needs ids or 'none found'"
         named.update(good)
         out.append((ok, f"{name}: comment References {kind}: {detail}"))
+    # A CAPEC id anywhere on the line counts, keyed part or not: "ATT&CK T1110.001; CAPEC-49; CVE none
+    # found" names CAPEC-49, so it must be well formed and appear in the report.
+    capec_good, capec_bad = ref_ids("CAPEC", line)
+    part_bad = set(ref_ids("CAPEC", parts["CAPEC"])[1]) if "CAPEC" in parts else set()
+    stray = [t for t in capec_bad if t not in part_bad]
+    if stray:
+        out.append((False, f"{name}: comment References CAPEC: malformed id {stray[0]!r} (want {ALL_REF_KINDS['CAPEC'][3]})"))
+    named.update(capec_good)
     if report_ids is not None:
         extra = sorted(named - report_ids)
         ok = not extra

@@ -22,7 +22,8 @@
 # line, a malformed id (report or rule), a rule without its References line, a rule id the
 # report lacks and the References templates (final-report.md, attack-signal.md) left unfilled fail.
 # CAPEC (#87): an optional CAPEC line and part pass; a malformed CAPEC id (report or rule) and a
-# CAPEC id the report lacks fail; a CVE part naming CAPEC is no CAPEC part. The fi-* cases run
+# CAPEC id the report lacks fail; a CVE part naming CAPEC is no CAPEC part; a CAPEC id with no
+# CAPEC keyword is checked too, and "; CAPEC catalog" opens no part. The fi-* cases run
 # fetch_intel.py on offline fixtures: --capec for a technique and for a CVE through its CWE ids
 # (cited sources, "CAPEC: none" with no CWE or no link), --bundle, exit 3 on fetch failure,
 # exit 1 for a CAPEC id, --help exit 0.
@@ -435,6 +436,10 @@ mkdir -p "$ASD/capec" "$ASD/capecbad" "$ASD/capectext"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capec/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC CAPEC-4x; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecbad/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found — searched: NVD, CAPEC#' "$ASD/900.demo.rules" > "$ASD/capectext/900.demo.rules"
+mkdir -p "$ASD/capecbare" "$ASD/capecbarebad" "$ASD/capeccat"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecbare/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found; CAPEC-049#' "$ASD/900.demo.rules" > "$ASD/capecbarebad/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found — searched: NVD; CAPEC catalog#' "$ASD/900.demo.rules" > "$ASD/capeccat/900.demo.rules"
 # shellcheck disable=SC2016  # $AS and $ASD expand in the outer shell; the inner bash sees literals
 check as-pass "check_attack_signal.py passes a complete report and rule" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/900.demo.xml' --rule '$ASD/900.demo.rules' | tail -1 | grep -qx 'RESULT PASS'"
 check as-explanation "check_attack_signal.py --explanation passes the seven parts" bash -c "python3 '$AS' --explanation '$ASD/good.md' | tail -1 | grep -qx 'RESULT PASS'"
@@ -468,6 +473,9 @@ check as-capec-bad "a malformed CAPEC id in the report fails" bash -c "python3 '
 check as-capec-badrule "a malformed CAPEC id in the rule References line fails" bash -c "python3 '$AS' --report '$ASD/capec-ids.md' --rule '$ASD/capecbad/900.demo.rules' > '$ASD/c4'; [ \$? = 2 ] && grep -qE 'comment References CAPEC: malformed id .CAPEC-4x' '$ASD/c4'"
 check as-capec-mismatch "a CAPEC id missing from the report's References fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capec/900.demo.rules' > '$ASD/c5'; [ \$? = 2 ] && grep -qE 'comment References: names CAPEC-49' '$ASD/c5'"
 check as-capec-cvetext "a CVE part that mentions CAPEC is not a CAPEC part" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capectext/900.demo.rules' > '$ASD/c6'; [ \$? = 0 ] && ! grep -q 'References CAPEC' '$ASD/c6'"
+check as-capec-bare "a CAPEC id with no CAPEC keyword the report lacks fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capecbare/900.demo.rules' > '$ASD/c7'; [ \$? = 2 ] && grep -qE 'comment References: names CAPEC-49' '$ASD/c7'"
+check as-capec-barebad "a malformed CAPEC id with no CAPEC keyword fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capecbarebad/900.demo.rules' > '$ASD/c8'; [ \$? = 2 ] && grep -qE 'comment References CAPEC: malformed id .CAPEC-049' '$ASD/c8'"
+check as-capec-catalog "'; CAPEC catalog' in a CVE part opens no CAPEC part" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capeccat/900.demo.rules' > '$ASD/c9'; [ \$? = 0 ] && ! grep -q 'References CAPEC' '$ASD/c9'"
 
 # --- fetch_intel.py (#71, #87): offline CAPEC STIX bundle and CVE record fixtures ----------------
 cat > "$T/capec.json" <<'FIEOF'

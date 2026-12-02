@@ -49,7 +49,8 @@
 #                   rule), a rule without its References line, a rule id the report lacks and the
 #                   References templates (final-report.md, attack-signal.md) left unfilled fail;
 #                   CAPEC (#87): an optional CAPEC line and part pass, a malformed CAPEC id (report or
-#                   rule) and a CAPEC id the report lacks fail, a CVE part naming CAPEC is no CAPEC part
+#                   rule) and a CAPEC id the report lacks fail, a CVE part naming CAPEC is no CAPEC part;
+#                   a CAPEC id with no CAPEC keyword is checked too, "; CAPEC catalog" opens no part
 #   fi-capec-*      fetch_intel.py --capec on an offline CAPEC STIX fixture (#71, #87): mapped
 #                   patterns with id/name/URL, a fetch failure exits 3, a CAPEC id exits 1,
 #                   --bundle reads a local copy
@@ -763,6 +764,10 @@ mkdir -p "$ASD/capec" "$ASD/capecbad" "$ASD/capectext"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capec/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC CAPEC-4x; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecbad/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found — searched: NVD, CAPEC#' "$ASD/900.demo.rules" > "$ASD/capectext/900.demo.rules"
+mkdir -p "$ASD/capecbare" "$ASD/capecbarebad" "$ASD/capeccat"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecbare/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found; CAPEC-049#' "$ASD/900.demo.rules" > "$ASD/capecbarebad/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found — searched: NVD; CAPEC catalog#' "$ASD/900.demo.rules" > "$ASD/capeccat/900.demo.rules"
 run_case as-pass 0 '^PASS .*Signal' '^PASS 900\.demo\.rules: comment Sources' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/900.demo.xml" --rule "$ASD/900.demo.rules"
 run_case as-explanation 0 '^PASS .*Look-alikes' '^RESULT PASS$' -- python3 "$AS" --explanation "$ASD/good.md"
 run_case as-nosignal 2 'Signal\.\*\* missing' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/nosignal.md" --rule "$ASD/900.demo.xml"
@@ -794,6 +799,9 @@ run_case as-capec-bad 2 'References CAPEC: malformed id .CAPEC-049' '^RESULT FAI
 run_case as-capec-badrule 2 'comment References CAPEC: malformed id .CAPEC-4x' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/capec-ids.md" --rule "$ASD/capecbad/900.demo.rules"
 run_case as-capec-mismatch 2 'comment References: names CAPEC-49' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capec/900.demo.rules"
 run_case as-capec-cvetext 0 '^PASS 900\.demo\.rules: comment References CVE: none found' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capectext/900.demo.rules"
+run_case as-capec-bare 2 'comment References: names CAPEC-49' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capecbare/900.demo.rules"
+run_case as-capec-barebad 2 'comment References CAPEC: malformed id .CAPEC-049' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capecbarebad/900.demo.rules"
+run_case as-capec-catalog 0 '^PASS 900\.demo\.rules: comment References CVE: none found' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capeccat/900.demo.rules"
 
 # --- fetch_intel.py (#71, #87): offline CAPEC STIX bundle and CVE record fixtures ----------------
 cat > "$T/capec.json" <<'FIEOF'

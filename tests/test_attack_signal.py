@@ -184,6 +184,15 @@ def test_a_report_references_line_needs_well_formed_ids_with_urls_or_none_found(
         ("References: ATT&CK T1046; CAPEC none found — searched: CVE list", None, ["CVE: needs ids or 'none found'"]),
         # A line written before parts were keyed, with a comma where ";" belongs, still passes.
         ("References: ATT&CK T1046, CVE none found", {"T1046"}, []),
+        # Review of #87: a CAPEC id with no "CAPEC" keyword before it is still checked.
+        ("References: ATT&CK T1110.001; CAPEC-49; CVE none found", {"T1110.001"}, ["names CAPEC-49"]),
+        ("References: ATT&CK T1110.001, CAPEC-9999, CVE none found", {"T1110.001"}, ["names CAPEC-9999"]),
+        ("References: ATT&CK T1110.001; CVE none found; CAPEC-049", None, ["CAPEC: malformed id 'CAPEC-049'"]),
+        ("References: ATT&CK T1110.001; CAPEC-49; CVE none found", {"T1110.001", "CAPEC-49"}, []),
+        # Review of #87: "CAPEC" not followed by an id or "none found" opens no part, as before CAPEC parts.
+        ("References: ATT&CK T1046; CVE none found — searched: NVD; CAPEC catalog", {"T1046"}, []),
+        ("References: ATT&CK none found — searched: attack.mitre.org; CAPEC; CVE none found", set(), []),
+        ("References: ATT&CK T1046; CAPEC none found — searched: CAPEC catalog; CVE none found", {"T1046"}, []),
     ],
 )
 def test_a_rule_references_line_names_ids_or_none_found_and_matches_the_report(comment: str, report_ids: set[str] | None, failing: list[str]) -> None:
