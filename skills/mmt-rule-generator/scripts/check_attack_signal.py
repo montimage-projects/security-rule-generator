@@ -56,6 +56,9 @@ OPTIONAL_REF_KINDS = {
 ALL_REF_KINDS = {**REF_KINDS, **OPTIONAL_REF_KINDS}
 # The keyword that opens a part of a rule's References line; "CVE-2021-…" is an id, not the CVE keyword.
 PART_KEY = re.compile(r"(ATT&CK|CAPEC|CVE)(?![A-Za-z0-9-])")
+# How a required part was found before CAPEC parts existed: anywhere on the line, up to the next ";".
+# Kept as a fallback so a line written that way ("ATT&CK T1046, CVE none found") still passes.
+LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)")}
 
 
 def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
@@ -201,6 +204,9 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
         part = parts.get(kind)
         if part is None and kind in OPTIONAL_REF_KINDS:
             continue
+        if part is None:
+            legacy = LEGACY_PART[kind].search(line)
+            part = legacy.group(1) if legacy else None
         good, bad = ref_ids(kind, part) if part is not None else ([], [])
         if part is None:
             ok, detail = False, "no part"
