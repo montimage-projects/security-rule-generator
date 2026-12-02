@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/montimage-projects/security-rule-generator)](https://github.com/montimage-projects/security-rule-generator/releases)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 
-Agent skills that write **tested** network-detection rules for [mmt-security](https://github.com/montimage/mmt-security), Snort 3 and Suricata 7, convert Snort and Suricata rules into mmt-security rules, and review existing mmt-security rules against a complaint. Five share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill; `mmt-rule-review` runs its own Steps 0–8 (preflight, input, fetch original, audit, review, fix, verify, report, hand-off). Project release history: [CHANGELOG.md](CHANGELOG.md) (project releases are versioned independently of the per-skill versions in the table below).
+Agent skills that write **tested** network-detection rules for [mmt-security](https://github.com/montimage/mmt-security), Snort 3 and Suricata 7, convert Snort and Suricata rules into mmt-security rules, and review existing mmt-security rules against a complaint. Run them [three ways](#three-ways-to-run-it): as skills in your coding agent, from the `secrulegen` command line, or through its Python API inside your own agent workflow. Five share one workflow (Steps 0–9: preflight, intake, research, design, feasibility, write, test, integrate, report, PR) and get their test traffic from the [cyberlab](https://github.com/montimage-projects/cyberlab) skill; `mmt-rule-review` runs its own Steps 0–8 (preflight, input, fetch original, audit, review, fix, verify, report, hand-off). Project release history: [CHANGELOG.md](CHANGELOG.md) (project releases are versioned independently of the per-skill versions in the table below).
 
 | Skill | Version | What it does |
 |---|---|---|
@@ -30,7 +30,19 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 - **Rule review.** A false-positive or missed-attack complaint becomes a fix with a recall guard and a regression diff over the rest of the suite.
 - **Every rule explains itself.** Attack, network signal, sources and ATT&CK/CVE references, checked by `check_attack_signal.py`.
 - **Lab traffic from cyberlab**, with checked provenance on every lab trace.
-- **Headless runner.** `secrulegen`, a Python API and CLI on LangGraph that works with Anthropic, OpenAI-compatible servers (vLLM) or Ollama.
+- **Three ways to run.** As skills in any agent that loads skill folders, or headless with `secrulegen`: a command-line tool and a Python API on LangGraph that work with Anthropic, OpenAI-compatible servers (vLLM) or Ollama.
+
+## Three ways to run it
+
+All three run the same `SKILL.md` workflow and end with the same rule, `report.md` and evidence. Docker is needed in every case: MMT, Snort and Suricata only run inside Linux containers.
+
+| Way | Best for | Start a run | You get back | Details |
+|---|---|---|---|---|
+| **Agent skill** | Working in Claude Code, Pi or any agent that loads skill folders | `/mmt-rule-generator CVE-2021-44228` | The rule, `report.md` and evidence in the repo you started the agent in | [Quick start](#quick-start), [Install](#install) |
+| **Command line** | Scripts, CI jobs and batch runs, with no interactive agent | `secrulegen run mmt-rule-generator CVE-2021-44228 --json --model ollama:<tag>` | The same files, a JSON result on stdout and one exit code per status | [Command line](#command-line) |
+| **Python API** | Your own agent, pipeline or LangGraph application | `RuleAgent(...).run("mmt-rule-generator", "CVE-2021-44228")`, or `build_graph()` as a graph node | A `RunResult` (status, rule paths, evidence, checks) and a stream of step events | [Python API](#python-api) |
+
+Anything that can start a process can drive the command line; Python code can call the API directly. There is no HTTP server: to call SecRuleGen from a workflow in another language, run `secrulegen run … --json` as a tool.
 
 ## How it works
 
@@ -55,7 +67,7 @@ A skill's `SKILL.md` drives the agent; its scripts run the engines in pinned con
 
 ## Quick start
 
-With Docker running:
+As an agent skill, with Docker running (no agent? see [Command line](#command-line)):
 
 ```bash
 git clone https://github.com/montimage/mmt-security ~/mmt-security                  # the target repo for the mmt skills
@@ -108,24 +120,18 @@ Use `-s project` to install into the current project's `.claude/skills/` instead
 
 Start your agent inside the repository the skill works on (an mmt-security checkout for the `mmt` skills, a rules repo with `rules/`, `tests/` and `labs/` for the Snort and Suricata generators) and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`. Each skill's `docs/README.md` covers its inputs, outputs and options.
 
-## Run headless
+## Command line and Python API
 
-`secrulegen` runs the same skills without an interactive coding agent: a Python API and a command-line tool built on LangGraph with [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/skills). It reads the `skills/` folders as they are and works with any LLM provider that LangChain supports. [docs/api.md](docs/api.md) is the full reference.
+`secrulegen` runs the same skills without an interactive coding agent: a command-line tool and a Python API built on LangGraph with [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/skills). It reads the `skills/` folders as they are, writes the same `report.md` a coding agent would, and works with any LLM provider that LangChain supports. [docs/api.md](docs/api.md) is the full reference.
+
+### Command line
 
 ```bash
-uv tool install .          # or: pipx install .   (Python 3.11 or later)
+uv tool install .          # or: pipx install .   (Python 3.11 or later; not on PyPI, run from a clone)
 secrulegen list            # the six skills: name, version, description
 secrulegen doctor          # what is missing on this machine, with a fix hint for each item
 secrulegen run mmt-rule-generator CVE-2021-44228 --unattended --json \
   --model ollama:<tag> --checkout ~/mmt-security
-```
-
-```python
-from secrulegen import RuleAgent
-
-agent = RuleAgent(model="ollama:<tag>", checkout="~/mmt-security", mode="unattended")
-result = agent.run("mmt-rule-generator", "CVE-2021-44228")
-print(result.status, result.rules, result.report_path)
 ```
 
 **Models.** `--model` (or `SECRULEGEN_MODEL`) takes `PROVIDER:MODEL`; no model is built in.
@@ -140,7 +146,43 @@ print(result.status, result.rules, result.report_path)
 
 **Run modes.** `--unattended` (the default with `--json`) is the skills' unattended mode: each question goes to `$WORK/questions.md` with the recommended answer, which is used, and the run never pushes, opens a pull request or files an issue. `--interactive` asks each question on the terminal, the Step 3 design approval among them, and asks again before any push, pull request or issue. A run left waiting continues with `secrulegen resume`. The exit code gives the result: 0 COMPLETE, 1 PARTIAL, 2 BLOCKED, 3 WONT_FIX, 4 no report, 5 error, 6 waiting for an answer, 64 usage error.
 
-**Container image.** MMT builds on Linux only, so the usual way to run is the image, which holds MMT-DPI, a built mmt-security checkout, cyberlab and the six skills:
+### Python API
+
+The CLI is a thin layer over it:
+
+```python
+from secrulegen import RuleAgent
+
+agent = RuleAgent(model="ollama:<tag>", checkout="~/mmt-security", mode="unattended")
+result = agent.run("mmt-rule-generator", "CVE-2021-44228")
+print(result.status, result.rules, result.report_path)
+```
+
+- `result` is a `RunResult`: `status`, `rules`, `report_path`, `evidence`, `checks`, `checked_status`, `exit_code`; `result.to_dict()` is exactly what `secrulegen run --json` prints. `arun()` is the awaitable form.
+- `agent.stream(skill, input)` yields a `StepEvent` for each skill step, shell command, test result and question, ending with `run_finished`.
+- `on_question=` takes a callback that answers the skill's questions and approvals in code; a push, pull-request or issue command runs only when it answers `yes`. Without one, an interactive run returns `WAITING` and `agent.resume(answer)` continues it.
+- `build_graph(...)` returns the compiled LangGraph graph, to add as a node of your own graph:
+
+```python
+from langgraph.graph import END, START, MessagesState, StateGraph
+from secrulegen import build_graph
+
+rule_agent = build_graph(
+    "ollama:<tag>", checkout="/abs/mmt-security", work_dir="/abs/work/run1", mode="unattended"
+)
+
+parent = StateGraph(MessagesState)
+parent.add_node("rule_agent", rule_agent)
+parent.add_edge(START, "rule_agent")
+parent.add_edge("rule_agent", END)
+app = parent.compile()
+```
+
+Details, with an offline example that runs with no model: [docs/api.md](docs/api.md#quick-start).
+
+### Container image and safety
+
+MMT builds on Linux only, so the usual way to run the command line or the API is the container image, which holds MMT-DPI, a built mmt-security checkout, cyberlab and the six skills:
 
 ```bash
 docker build -t secrulegen:dev .
@@ -196,6 +238,7 @@ The eval workspaces (per-iteration run transcripts, grading, benchmarks and evid
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, tests, working on a skill, code style |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | The container image, running with a model, the site, releases |
 | [docs/api.md](docs/api.md) | `secrulegen` Python API and CLI reference |
+| [Getting started](https://montimage-projects.github.io/security-rule-generator/docs.html) (site) | The three ways to run the skills, side by side, with install and first-run steps for each |
 | [docs/live-runs.md](docs/live-runs.md) | Runs made with real models |
 | [CHANGELOG.md](CHANGELOG.md) | Project release history |
 

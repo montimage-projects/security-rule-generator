@@ -34,7 +34,7 @@ const FEATURES = [
   { icon: Terminal, text: "Run headless, secrulegen does not take the model's word for COMPLETE. For mmt-rule-generator it compiles each rule with -Werror, reruns the attack-signal check and reads the report's Checks table; a failed check sets the run's checked status to PARTIAL." },
 ];
 
-// Three ways to run the same skills (README "Run headless", docs/api.md). Each card links to its docs.html section.
+// Three ways to run the same skills (README "Command line and Python API", docs/api.md). Each card links to its docs.html section.
 const WAYS = [
   {
     icon: Bot,

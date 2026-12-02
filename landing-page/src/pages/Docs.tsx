@@ -23,7 +23,7 @@ const COMMANDS = [
   { name: "mmt-rule-review", usage: "/mmt-rule-review <one sentence | report.json>", where: "an mmt-security checkout" },
 ];
 
-// secrulegen commands and code, copied from the README's "Run headless", docs/api.md and docs/DEPLOYMENT.md.
+// secrulegen commands and code, copied from the README's "Command line and Python API", docs/api.md and docs/DEPLOYMENT.md.
 const CLI_INSTALL = String.raw`# secrulegen is not on PyPI: install it from a clone (Python 3.11 or later)
 git clone https://github.com/montimage-projects/security-rule-generator
 cd security-rule-generator
