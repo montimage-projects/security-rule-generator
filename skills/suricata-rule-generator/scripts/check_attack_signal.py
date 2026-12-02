@@ -49,16 +49,18 @@ REF_KINDS = {
     "CVE": (re.compile(r"(?<![A-Za-z0-9])CVE-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.IGNORECASE), re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE), ("cve.org/", "nvd.nist.gov/"), "CVE-YYYY-NNNN"),
 }
 # Checked when present, never required: CAPEC covers network and DoS attacks poorly, and rules written
-# before CAPEC was added carry no CAPEC part.
+# before CAPEC was added carry no CAPEC part. A CAPEC token needs a digit after "CAPEC-": "CAPEC-catalog" in
+# a searched list is a word, while "CAPEC-049" and "CAPEC-12a" are malformed ids.
 OPTIONAL_REF_KINDS = {
-    "CAPEC": (re.compile(r"(?<![A-Za-z0-9])CAPEC-[A-Za-z0-9]+", re.IGNORECASE), re.compile(r"CAPEC-[1-9]\d*", re.IGNORECASE), ("capec.mitre.org/data/definitions/",), "CAPEC-123"),
+    "CAPEC": (re.compile(r"(?<![A-Za-z0-9])CAPEC-\d[A-Za-z0-9]*", re.IGNORECASE), re.compile(r"CAPEC-[1-9]\d*", re.IGNORECASE), ("capec.mitre.org/data/definitions/",), "CAPEC-123"),
 }
 ALL_REF_KINDS = {**REF_KINDS, **OPTIONAL_REF_KINDS}
 # The keyword that opens a part of a rule's References line; "CVE-2021-…" is an id, not the CVE keyword.
 PART_KEY = re.compile(r"(ATT&CK|CAPEC|CVE)(?![A-Za-z0-9-])")
 # "CAPEC" opens a part only before an id-like token or "none found": "CVE none found — searched: NVD;
 # CAPEC catalog" keeps "CAPEC catalog" in the CVE part, as it was read before CAPEC parts existed.
-CAPEC_PART = re.compile(r"\s+(?:CAPEC-|\d|none found)", re.IGNORECASE)
+# "CAPEC: CAPEC-49" opens a part too, and so does "CAPEC none", which then fails for lacking "found".
+CAPEC_PART = re.compile(r"(?:\s*:\s*|\s+)(?:CAPEC-|\d|none\b)", re.IGNORECASE)
 # How a required part was found before CAPEC parts existed: anywhere on the line, up to the next ";".
 # Kept as a fallback so a line written that way ("ATT&CK T1046, CVE none found") still passes.
 LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)")}

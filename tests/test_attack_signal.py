@@ -193,6 +193,15 @@ def test_a_report_references_line_needs_well_formed_ids_with_urls_or_none_found(
         ("References: ATT&CK T1046; CVE none found — searched: NVD; CAPEC catalog", {"T1046"}, []),
         ("References: ATT&CK none found — searched: attack.mitre.org; CAPEC; CVE none found", set(), []),
         ("References: ATT&CK T1046; CAPEC none found — searched: CAPEC catalog; CVE none found", {"T1046"}, []),
+        # Review of #87: a colon after the keyword opens a part, and "CAPEC none" opens one that fails.
+        ("References: ATT&CK T1110.001; CAPEC: CAPEC-49; CVE none found", {"T1110.001", "CAPEC-49"}, []),
+        ("References: ATT&CK T1110.001; CAPEC: CAPEC-049; CVE none found", None, ["CAPEC: malformed id 'CAPEC-049'"]),
+        ("References: ATT&CK T1110.001; CAPEC: CAPEC-49; CVE none found", {"T1110.001"}, ["names CAPEC-49"]),
+        ("References: ATT&CK T1046; CAPEC none; CVE none found", None, ["CAPEC: needs ids or 'none found'"]),
+        # Review of #87: "CAPEC-" followed by a word is not an id; a digit makes it one, well formed or not.
+        ("References: ATT&CK T1046; CAPEC none found — searched: CAPEC-catalog; CVE none found", {"T1046"}, []),
+        ("References: ATT&CK T1046; CVE none found — searched: NVD, CAPEC-catalog", {"T1046"}, []),
+        ("References: ATT&CK T1046; CVE none found; CAPEC-12a", None, ["CAPEC: malformed id 'CAPEC-12a'"]),
     ],
 )
 def test_a_rule_references_line_names_ids_or_none_found_and_matches_the_report(comment: str, report_ids: set[str] | None, failing: list[str]) -> None:

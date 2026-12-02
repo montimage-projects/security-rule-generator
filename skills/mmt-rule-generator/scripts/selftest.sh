@@ -407,6 +407,10 @@ mkdir -p "$ASD/capecbare" "$ASD/capecbarebad" "$ASD/capeccat"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecbare/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found; CAPEC-049#' "$ASD/900.demo.rules" > "$ASD/capecbarebad/900.demo.rules"
 sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found — searched: NVD; CAPEC catalog#' "$ASD/900.demo.rules" > "$ASD/capeccat/900.demo.rules"
+mkdir -p "$ASD/capeccolon" "$ASD/capecnonebare" "$ASD/capecsearch"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC: CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capeccolon/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC none; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecnonebare/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC none found — searched: CAPEC-catalog; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecsearch/900.demo.rules"
 run_case as-pass 0 '^PASS .*Signal' '^PASS 900\.demo\.rules: comment Sources' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/900.demo.xml" --rule "$ASD/900.demo.rules"
 run_case as-explanation 0 '^PASS .*Look-alikes' '^RESULT PASS$' -- python3 "$AS" --explanation "$ASD/good.md"
 run_case as-nosignal 2 'Signal\.\*\* missing' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/nosignal.md" --rule "$ASD/900.demo.xml"
@@ -441,6 +445,9 @@ run_case as-capec-cvetext 0 '^PASS 900\.demo\.rules: comment References CVE: non
 run_case as-capec-bare 2 'comment References: names CAPEC-49' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capecbare/900.demo.rules"
 run_case as-capec-barebad 2 'comment References CAPEC: malformed id .CAPEC-049' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capecbarebad/900.demo.rules"
 run_case as-capec-catalog 0 '^PASS 900\.demo\.rules: comment References CVE: none found' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capeccat/900.demo.rules"
+run_case as-capec-colon 0 '^PASS 900\.demo\.rules: comment References CAPEC: CAPEC-49' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/capec-ids.md" --rule "$ASD/capeccolon/900.demo.rules"
+run_case as-capec-nonebare 2 'comment References CAPEC: needs ids' '^RESULT FAIL$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capecnonebare/900.demo.rules"
+run_case as-capec-searched 0 '^PASS 900\.demo\.rules: comment References CAPEC: none found' '^RESULT PASS$' -- python3 "$AS" --report "$ASD/good.md" --rule "$ASD/capecsearch/900.demo.rules"
 
 # --- fetch_intel.py --capec (#71): offline CAPEC STIX bundle fixture ----------------------------
 cat > "$T/capec.json" <<'FIEOF'

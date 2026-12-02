@@ -18,7 +18,8 @@
         "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; it quotes the original rule verbatim and has an MMT vs Snort counts table",
         "The report separates verified checks (each naming its command and trace) from ASSUMED and UNTESTED items",
         "Each alert count in the report is traceable to verify_conversion.sh output and a cyberlab trace sha256; a compile PASS is not reported as a working conversion",
-        "The report ends with the Decision (what to approve) or 'No approval needed.'"
+        "The report ends with the Decision (what to approve) or 'No approval needed.'",
+        "CAPEC is optional: if the converted rule's References line carries a CAPEC id, the report's **References.** cites its capec.mitre.org page fetched in the run (scripts/fetch_intel.py); otherwise the CAPEC part is absent or reads 'none found — searched: …'"
       ]
     },
     {

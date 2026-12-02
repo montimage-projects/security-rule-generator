@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
 import { Rich } from "@/components/Rich";
-import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, REF_LABEL, reviewNote, roleBadge, ROLE_LABEL, ROLE_SHORT, RULES, ruleRequestHref, runDetailsHref, statusNote, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
+import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, refLabel, reviewNote, roleBadge, ROLE_LABEL, ROLE_SHORT, RULES, ruleRequestHref, runDetailsHref, statusNote, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type Filter<T extends string> = T | "all";
@@ -330,7 +330,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
                               <span className="sr-only"> (opens in a new tab)</span>
                             </a>
                             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
-                              <Badge variant={x.type === "kev" ? "warn" : "default"}>{REF_LABEL[x.type]}</Badge>
+                              <Badge variant={x.type === "kev" ? "warn" : "default"}>{refLabel(x)}</Badge>
                               {x.publisher && <span>{x.publisher}</span>}
                               {x.date && <time dateTime={x.date}>{x.date}</time>}
                             </div>
