@@ -18,6 +18,7 @@ export default defineConfig({
         docs: resolve(import.meta.dirname, "docs.html"),
         changelog: resolve(import.meta.dirname, "changelog.html"),
         privacy: resolve(import.meta.dirname, "privacy.html"),
+        "tii-ssrc-23": resolve(import.meta.dirname, "tii-ssrc-23.html"),
       },
     },
   },

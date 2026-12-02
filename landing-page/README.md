@@ -1,6 +1,6 @@
 # SecRulgen site
 
-Landing page, rule catalog, docs, changelog and privacy pages for this repo. Vite + React 19 + Tailwind CSS 4, shadcn/ui components (Radix) and lucide icons.
+Landing page, rule catalog, TII-SSRC-23 case study, docs, changelog and privacy pages for this repo. Vite + React 19 + Tailwind CSS 4, shadcn/ui components (Radix) and lucide icons.
 
 ```bash
 cd landing-page
@@ -14,12 +14,14 @@ npm run preview   # serve dist/ on http://localhost:4173
 
 | Path | What it is |
 |---|---|
-| `index.html`, `catalog.html`, `docs.html`, `changelog.html`, `privacy.html` | One HTML entry per page (multi-page build, no client router), so `dist/` works on any static host |
+| `index.html`, `catalog.html`, `tii-ssrc-23.html`, `docs.html`, `changelog.html`, `privacy.html` | One HTML entry per page (multi-page build, no client router), so `dist/` works on any static host |
 | `src/pages/*.tsx` | Page components; the words come from `COPY.md` |
 | `src/components/ui/` | shadcn/ui primitives (button, badge, input, tabs, sheet), themed with the brand kit in `../assets/logo` |
 | `scripts/build-catalog.mjs` | Reads `../examples/*/rules/` and each run's `report.md`, writes `src/generated/catalog.json` and copies each rule file and its licence notice to `public/rules/` for download. Traces, reports, logs and provenance files are not copied to the site; each rule records its run folder's GitHub URL (`run.url`), and the catalog's Run files button links there. Comment lines in a rule that point at test evidence (pcaps, `check/pcap/`, `check/lab/`, provenance) are stripped from the published copy; the build checks that the rule logic is unchanged. Runs before `dev` and `build`; both outputs are git-ignored |
 | `src/lib/catalog.ts` | Catalog types, search text, the per-engine "Use it" steps, the agent prompt and the Run files link |
+| `src/pages/CaseStudy.tsx` | The TII-SSRC-23 case study: the run's method, results, paper and public-rule comparisons, caveats and its 62 rules. Numbers are copied from `../examples/2026-11-19-tii-ssrc-23/report-full.md` (comments name each source); its rule ids link to `catalog.html#<slug>` |
 | `src/entry-server.tsx`, `scripts/prerender.mjs` | Render each page to HTML at build time; the client hydrates it |
+| `scripts/check-dist.mjs` | Fails the build when `dist/` serves or links a capture file, or when a `catalog.html#<slug>` link names no rule in the catalog |
 | `COPY.md` | The site copy, with `[proof needed — …]` markers for facts nobody has supplied yet |
 
 ## Adding a rule to the catalog
