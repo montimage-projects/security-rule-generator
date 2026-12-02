@@ -63,12 +63,12 @@ const WAYS = [
 ];
 
 const SKILLS = [
-  { name: "mmt-rule-generator", version: "1.11.0", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
-  { name: "snort-rule-generator", version: "1.3.0", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
-  { name: "suricata-rule-generator", version: "1.3.0", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
-  { name: "mmt-rule-review", version: "1.2.0", what: "Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after" },
-  { name: "suricata-to-mmt-rule", version: "1.2.0", what: "Suricata rule → mmt-security XML rule" },
-  { name: "snort-to-mmt-rule", version: "1.2.0", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
+  { name: "mmt-rule-generator", version: "1.12.0", what: "Attack description, CVE or ATT&CK id → mmt-security XML rule" },
+  { name: "snort-rule-generator", version: "1.4.0", what: "Attack description, CVE or ATT&CK id → Snort 3 rule" },
+  { name: "suricata-rule-generator", version: "1.4.0", what: "Attack description, CVE or ATT&CK id → Suricata 7 rule" },
+  { name: "mmt-rule-review", version: "1.3.0", what: "Complaint about a deployed mmt-security rule → fixed rule, with alert counts before and after" },
+  { name: "suricata-to-mmt-rule", version: "1.3.0", what: "Suricata rule → mmt-security XML rule" },
+  { name: "snort-to-mmt-rule", version: "1.3.0", what: "Snort 3 (or Snort 2) rule → mmt-security XML rule" },
 ];
 
 const STEPS = [
