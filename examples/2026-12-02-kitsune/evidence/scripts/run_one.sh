@@ -21,6 +21,9 @@ if [ ! -x "$SNORT" ]; then
     "$SK/snort-rule-generator/scripts/snort.sh" > "$SNORT"
   chmod +x "$SNORT"
   grep -q "pkt_num timestamp" "$SNORT" || { echo "snort.sh fields line not found" >&2; exit 1; }
+  # optional extra Lua (SNORT_EXTRA_LUA), e.g. to enable Snort's built-in rules
+  sed -i 's/--lua "event_queue = { max_queue = 64, log = 64 }"/--lua "event_queue = { max_queue = 64, log = 64 }; ${SNORT_EXTRA_LUA:-}"/' "$SNORT"
+  grep -q 'SNORT_EXTRA_LUA' "$SNORT" || { echo "snort.sh event_queue line not found" >&2; exit 1; }
 fi
 
 case "$rs" in
@@ -46,6 +49,26 @@ case "$rs" in
     python3 "$BIN/alerts.py" mmt "$od/mmt.csv" "$od" >> "$od/run.log" 2>&1
     analyzed=""
     rm -f "$od"/mmt-security-*.csv "$od/mmt.csv" ;;
+  # ---- public rulesets for comparison ($KIT_EXP/public/, see evidence/public/README.md)
+  comm-snort|snort-inspectors)
+    if [ "$rs" = comm-snort ]; then rules="$KIT_EXP/public/comm-snort.rules"; extra=""; gids=""
+    else rules="$KIT_EXP/public/empty.rules"; : > "$rules"
+      # Snort's own port_scan (gid 122) and arp_spoof (gid 112) inspectors, as configured in the
+      # image's snort.lua; they alert only with built-in rules on. Other built-in gids (decoder
+      # events such as 116:6 on every 200-byte-cut frame) are dropped from the alert table.
+      extra="ips = { enable_builtin_rules = true, variables = default_variables }"; gids="112,122"; fi
+    SNORT_EXTRA_LUA="$extra" "$SNORT" replay --rules "$rules" --pcap "$p" --out "$od" > "$od/run.log" 2>&1; rc=$?
+    ALERT_GIDS="$gids" python3 "$BIN/alerts.py" snort "$od/alert_json.txt" "$od" >> "$od/run.log" 2>&1
+    analyzed=$(awk '/analyzed:/{print $NF; exit}' "$od/snort.log" 2>/dev/null)
+    rm -f "$od/alert_json.txt" "$od/rules.rules" ;;
+  suricata-events|hunting-suricata|pt-suricata)
+    case "$rs" in suricata-events) rules="$KIT_EXP/public/suricata-events.rules";;
+      hunting-suricata) rules="$KIT_EXP/public/hunting-enabled.rules";; pt-suricata) rules="$KIT_EXP/public/pt.rules";; esac
+    "$SK/suricata-rule-generator/scripts/suricata.sh" replay --rules "$rules" --pcap "$p" --out "$od" \
+      --var "HOME_NET=[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12]" --var EXTERNAL_NET=any > "$od/run.log" 2>&1; rc=$?
+    python3 "$BIN/alerts.py" suricata "$od/eve.json" "$od" >> "$od/run.log" 2>&1
+    analyzed=$(sed -n 's/.*read [0-9]* files\?, \([0-9]*\) packets.*/\1/p' "$od/suricata.log" 2>/dev/null | head -1)
+    rm -f "$od/eve.json" "$od/rules.rules" ;;
   *) echo "unknown ruleset $rs" >&2; exit 1 ;;
 esac
 end=$(date +%s)

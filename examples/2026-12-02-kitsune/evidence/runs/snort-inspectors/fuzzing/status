@@ -1,0 +1,2 @@
+ruleset=snort-inspectors	name=fuzzing	pcap=~/datasets/kitsune/extracted/fuzzing/Fuzzing_pcap.pcapng
+rc=0	analyzed=2244139	seconds=30

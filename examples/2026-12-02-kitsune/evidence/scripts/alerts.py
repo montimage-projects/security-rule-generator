@@ -17,8 +17,13 @@ PROTO = {"TCP": 6, "UDP": 17, "ICMP": 1, "ICMPV6": 58, "ICMP6": 58, "GRE": 47, "
 IPV4 = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
 MAC = re.compile(r"^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$")
 
+KEEP_GIDS = {g for g in os.environ.get("ALERT_GIDS", "").split(",") if g}
+
 def snort(j):
-    return (j.get("pkt_num", "-"), j.get("timestamp", ""), j.get("sid"),
+    if KEEP_GIDS and str(j.get("gid")) not in KEEP_GIDS:
+        return None
+    sid = j.get("sid") if str(j.get("gid", 1)) == "1" else f'{j.get("gid")}:{j.get("sid")}'   # built-in gids reuse sids
+    return (j.get("pkt_num", "-"), j.get("timestamp", ""), sid,
             PROTO.get(str(j.get("proto", "")).upper(), 0), j.get("src_addr", ""), j.get("src_port", ""),
             j.get("dst_addr", ""), j.get("dst_port", ""), j.get("eth_src", ""), j.get("eth_dst", ""), "", "")
 

@@ -1,0 +1,2 @@
+ruleset=suricata-events	name=syn_dos	pcap=~/datasets/kitsune/extracted/syn_dos/SYN DoS_pcap.pcap
+rc=0	analyzed=2771276	seconds=29

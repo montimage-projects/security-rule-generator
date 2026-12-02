@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { render } = await import(pathToFileURL(path.join(site, "dist-ssr/entry-server.js")).href);
-for (const page of ["index", "catalog", "docs", "changelog", "privacy", "tii-ssrc-23"]) {
+for (const page of ["index", "catalog", "docs", "changelog", "privacy", "tii-ssrc-23", "kitsune"]) {
   const file = path.join(site, "dist", `${page}.html`);
   const html = fs.readFileSync(file, "utf8");
   if (!html.includes("<!--app-->")) throw new Error(`${page}.html: no <!--app--> placeholder`);

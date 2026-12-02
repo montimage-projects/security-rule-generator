@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packet-level scoring of every ruleset on every Kitsune capture (issue #89).
 
-Usage: score.py [--window SECONDS] [--rulesets snort,suricata,mmt,et-suricata] [--only NAME]
+Usage: score.py [--window SECONDS] [--rulesets snort,suricata,mmt,et-suricata,...] [--only NAME]
 Reads $KIT_EXP/captures.tsv, $KIT_EXP/pkts/<name>.tsv.gz, the labels CSV and
 $KIT_EXP/out/<ruleset>/<name>/alerts.tsv.gz.  Writes $KIT_EXP/scores.csv and
 $KIT_EXP/detection.csv.
@@ -73,7 +73,7 @@ def rows(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--window", type=float, default=60.0)
-    ap.add_argument("--rulesets", default="snort,suricata,mmt,et-suricata")
+    ap.add_argument("--rulesets", default="snort,suricata,mmt,et-suricata,comm-snort,snort-inspectors,suricata-events,hunting-suricata,pt-suricata")
     ap.add_argument("--out", default="out", help="replay dir under $KIT_EXP (out, or out-repaired)")
     ap.add_argument("--only", help="score one capture; writes score-parts/<name>.{scores,detection}.csv")
     a = ap.parse_args()

@@ -19,6 +19,7 @@ export default defineConfig({
         changelog: resolve(import.meta.dirname, "changelog.html"),
         privacy: resolve(import.meta.dirname, "privacy.html"),
         "tii-ssrc-23": resolve(import.meta.dirname, "tii-ssrc-23.html"),
+        kitsune: resolve(import.meta.dirname, "kitsune.html"),
       },
     },
   },

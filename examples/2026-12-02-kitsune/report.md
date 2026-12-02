@@ -107,8 +107,9 @@ Wall time for the whole matrix was about 4 minutes; MMT on Mirai was the slowest
 | SSL Renegotiation | 261 | 1000008 | 1000008 (+ helper 1000022) | |
 | Mirai | 262 (telnet brute force), 263 (scan, seq = dst IP), 264 (Mirai credentials) | 1000009, 1000010, 1000015 | 1000009, 1000010 | |
 
-Rule files: `mmt-rules/` (10 XML), `rules/kitsune.rules` (11 Snort rules, also one file per sid),
-`rules-suricata/kitsune.rules` (9 Suricata rules). Each starts with an `Attack:` / `Signal:` /
+Rule files: `mmt-rules/` (10 XML), `rules/` (11 Snort rules, one file per sid) and `rules-suricata/` (9
+Suricata rules, one file per sid). `kitsune.rules` in `rules/` and `rules-suricata/` is kept for comparison runs: the combined file the replays loaded, repeating the per-sid files, not a separate rule.
+Each rule starts with an `Attack:` / `Signal:` /
 `Sources:` header. The per-engine notes in `rulegen/` hold the signals, thresholds, lab results and the
 writers' unattended questions.
 
@@ -242,6 +243,60 @@ Suricata 1000008 on SSL Renegotiation (pkt TPR 0, pair AUC 0.508); Snort's OS Sc
 requests, request lines), which were never cut. Section 5 gives the real reasons. MMT was not re-run, since
 it already decodes cut frames: it reports the captured payload length.
 
+### 4.5 Other public rulesets
+
+Added after the first PR review round, to see whether any freely available ruleset covers these attacks.
+Five more sets were replayed on the same captures and scored the same way (sources, hashes and load
+notes: `evidence/public/README.md`). Each cell is **pkt AUC / pair AUC** (strict is in
+`evidence/scores.csv`):
+
+| Attack | Snort 3 community (4,041) | Snort port_scan + arp_spoof | Suricata shipped events (369) | TGI hunting (256) | PT AttackDetection (186) |
+|---|---|---|---|---|---|
+| ARP MitM | 0.500 / 0.616 | 0.500 / 0.565 | 0.599 / 0.502 | 0.500 / 0.500 | 0.500 / 0.500 |
+| Fuzzing | 0.500 / 0.500 | 0.500 / 0.726 | 0.554 / 0.501 | 0.500 / 0.500 | 0.500 / 0.500 |
+| Mirai | 0.400 / 0.382 | 0.492 / 0.305 | 0.498 / 0.498 | 0.500 / 0.500 | 0.500 / 0.500 |
+| OS Scan | 0.500 / 0.947 | 0.500 / 0.775 | 0.140 / 0.052 | 0.500 / 0.500 | 0.500 / 0.500 |
+| SSDP Flood | 1.000 / 0.931 | 0.500 / 0.852 | 0.207 / 0.500 | 0.500 / 0.500 | 0.500 / 0.500 |
+| SSL Renegotiation | 0.500 / 0.500 | 0.500 / 0.245 | 0.713 / 0.496 | 0.500 / 0.500 | 0.500 / 0.500 |
+| SYN DoS | 0.500 / 0.500 | 0.500 / 0.355 | 0.574 / 0.378 | 0.500 / 0.500 | 0.500 / 0.500 |
+| Video Injection | 0.500 / 0.750 | 0.500 / 0.358 | 0.501 / 0.501 | 0.500 / 0.500 | 0.500 / 0.500 |
+| Active Wiretap | 0.500 / 0.473 | 0.500 / 0.534 | 0.598 / 0.501 | 0.500 / 0.500 | 0.500 / 0.500 |
+
+Alerts on the whole capture / alerts before the first attack packet (benign):
+
+| Capture | Snort 3 community (4,041) | Snort port_scan + arp_spoof | Suricata shipped events (369) | TGI hunting (256) | PT AttackDetection (186) |
+|---|---|---|---|---|---|
+| ARP MitM | 72 / 8 | 55 / 18 | 2339489 / 1215042 | 0 / 0 | 0 / 0 |
+| Fuzzing | 0 / 0 | 51 / 27 | 2035165 / 1179726 | 0 / 0 | 0 / 0 |
+| Mirai | 58392 / 36485 | 4054 / 2437 | 1599 / 851 | 0 / 0 | 0 / 0 |
+| OS Scan | 10 / 0 | 36 / 29 | 1259313 / 1056797 | 0 / 0 | 0 / 0 |
+| SSDP Flood | 2879384 / 235 | 459 / 448 | 1543369 / 1533622 | 0 / 0 | 0 / 0 |
+| SSL Renegotiation | 47 / 47 | 288 / 139 | 1306823 / 771633 | 0 / 0 | 0 / 0 |
+| SYN DoS | 108 / 106 | 503 / 481 | 1684184 / 1634581 | 0 / 0 | 0 / 0 |
+| Video Injection | 307 / 285 | 288 / 239 | 2421209 / 2086749 | 0 / 0 | 0 / 0 |
+| Active Wiretap | 55 / 17 | 42 / 21 | 2119700 / 1212786 | 0 / 0 | 0 / 0 |
+
+- **Snort 3 community rules** catch the SSDP Flood exactly (pkt AUC 1.000, `SERVER-OTHER SSDP M-SEARCH
+  ssdp-all potential amplified DDoS attempt`, sid 45157, plus `INDICATOR-SCAN UPnP service discover
+  attempt`, 1917). That matches our Snort and Suricata rules. Their other hits are ICMP and SNMP
+  informational rules (`PROTOCOL-ICMP PING`, `… port unreachable`, `PROTOCOL-SNMP request tcp`), which
+  fire on benign traffic too (Mirai pkt AUC 0.400) and, credited to the host pair, on the OS Scan
+  attacker (pair 0.947 from 10 alerts).
+- **Snort's `port_scan` and `arp_spoof` inspectors** report incidents, so pkt AUC is 0.5 everywhere. Under
+  pair attribution `port_scan` reaches 0.775 on OS Scan, but both inspectors alert throughout the benign
+  parts (18–481 alerts per capture before the attack starts; `arp_spoof` 112:1 is "unicast ARP request").
+- **Suricata's shipped event rules** are dominated by `SURICATA IPv4 truncated packet` (2200003), which fires on
+  every 200-byte-cut frame. That gives high TPR and FPR together, so the AUC sits around 0.5 (0.713 on
+  SSL Renegotiation, where more attack than benign frames are cut). This is an artefact of the
+  truncation, not detection.
+- **TGI hunting and PT AttackDetection rules** raised no alert on any capture. Hunting rules look for
+  tooling domains, user agents and policy events; the PT rules look for specific CVE exploits. Neither
+  shows up in these attacks.
+
+So none of the extra public sets changes the picture of §4.1. The one attack a public signature covers
+well, SSDP Flood, is also the one our rules cover. Nothing public detects OS Scan at packet level, and
+nothing detects the other seven attacks.
+
 ## 5. Why most attacks are missed: what the labels mark
 
 `attack_profile.tsv` and `posthoc.txt` describe the execute-part packets labelled 1. These checks ran
@@ -301,6 +356,8 @@ bash $H/score_all.sh                  # scores.csv, detection.csv
 bash $H/repair.sh && CAPS=~/experiments/kitsune/captures-repaired.tsv OUT_SUFFIX=-repaired \
   bash $H/run_all.sh snort suricata et-suricata && bash $H/score_all.sh --out out-repaired --rulesets snort,suricata,et-suricata
 python3 $H/profile.py > attack_profile.tsv   # post-hoc only
+# public rulesets (§4.5): download into ~/experiments/kitsune/public/ as in evidence/public/README.md, then
+PAR=3 bash $H/run_all.sh comm-snort snort-inspectors suricata-events hunting-suricata pt-suricata && bash $H/score_all.sh
 bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_frames.tsv
 ```
 
@@ -317,6 +374,7 @@ bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_f
 | `evidence/*-repaired.*` | The truncation-repaired run |
 | `evidence/runs/<ruleset>/<capture>/` | `counts.tsv`, `tuples.tsv.gz`, a 50-line `sample.txt` and `status` per replay (`runs-repaired/` likewise) |
 | `evidence/et-open/` | ET Open ruleset id, sha256, load log |
+| `evidence/public/README.md` | The five other public rulesets of §4.5: sources, hashes, what was run and what was not |
 | `evidence/attack_profile.tsv`, `evidence/posthoc.txt` | Post-hoc label analysis |
 | `evidence/cut_frames.tsv` | Frames cut to the 200-byte snap, first 300k packets per capture |
 
