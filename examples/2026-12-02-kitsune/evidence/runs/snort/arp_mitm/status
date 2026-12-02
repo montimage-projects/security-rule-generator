@@ -1,2 +1,2 @@
-ruleset=snort	name=arp_mitm	pcap=/home/montimage/datasets/kitsune/extracted/arp_mitm/ARP MitM_pcap.pcapng
+ruleset=snort	name=arp_mitm	pcap=~/datasets/kitsune/extracted/arp_mitm/ARP MitM_pcap.pcapng
 rc=0	analyzed=2504267	seconds=6

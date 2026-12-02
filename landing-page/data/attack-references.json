@@ -1013,5 +1013,69 @@
         "why": "Defines the Upper Layer PDUs the rule parses (P-DATA-TF and its PDV items, A-ABORT) and the state machine that accepts them"
       }
     ]
+  },
+  "kitsune": {
+    "note": "Kitsune (Mirsky, Doitshman, Elovici, Shabtai, NDSS 2018) is a public dataset of nine labelled attack captures from an IP-camera surveillance network and an IoT Wi-Fi network (OS scan, fuzzing, video injection, ARP MitM, active wiretap, SSDP flood, SYN DoS, SSL renegotiation, Mirai), with 200-byte-truncated packets and per-packet labels, published with a Suricata + Emerging Threats baseline and the Kitsune autoencoder's results.",
+    "tags": [
+      {
+        "label": "Port scan",
+        "aliases": [
+          "os scan",
+          "nmap",
+          "reconnaissance"
+        ]
+      },
+      {
+        "label": "DoS/DDoS",
+        "aliases": [
+          "ssdp flood",
+          "syn flood",
+          "ssl renegotiation",
+          "denial of service"
+        ]
+      },
+      {
+        "label": "Man-in-the-middle",
+        "aliases": [
+          "arp spoofing",
+          "arp poisoning",
+          "video injection"
+        ]
+      },
+      {
+        "label": "Botnet",
+        "aliases": [
+          "mirai",
+          "telnet brute force",
+          "iot malware"
+        ]
+      },
+      {
+        "label": "Benchmark dataset",
+        "aliases": [
+          "evaluation dataset",
+          "labelled pcaps",
+          "intrusion detection dataset"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection",
+        "publisher": "NDSS 2018 (Mirsky, Doitshman, Elovici, Shabtai)",
+        "type": "research",
+        "date": "2018-02-18",
+        "url": "https://ndss-symposium.org/wp-content/uploads/2018/02/ndss2018_03A-3_Mirsky_paper.pdf",
+        "why": "Paper introducing the dataset these rules are evaluated on, with the Suricata + Emerging Threats baseline and the Kitsune AUC the report compares against"
+      },
+      {
+        "title": "Kitsune Network Attack Dataset",
+        "publisher": "UCI Machine Learning Repository",
+        "type": "research",
+        "date": null,
+        "url": "https://archive.ics.uci.edu/dataset/516/kitsune+network+attack+dataset",
+        "why": "Public download of the nine captures and per-packet labels used in the evaluation (DOI 10.24432/C5D90Q, CC BY 4.0)"
+      }
+    ]
   }
 }

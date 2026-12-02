@@ -1,2 +1,2 @@
-ruleset=mmt	name=ssl_renegotiation	pcap=/home/montimage/datasets/kitsune/extracted/ssl_renegotiation/SSL Renegotiation_pcap.pcap
+ruleset=mmt	name=ssl_renegotiation	pcap=~/datasets/kitsune/extracted/ssl_renegotiation/SSL Renegotiation_pcap.pcap
 rc=0	analyzed=?	seconds=11

@@ -1,2 +1,2 @@
-ruleset=mmt	name=mirai	pcap=/home/montimage/datasets/kitsune/extracted/mirai/Mirai_pcap.pcap
+ruleset=mmt	name=mirai	pcap=~/datasets/kitsune/extracted/mirai/Mirai_pcap.pcap
 rc=0	analyzed=?	seconds=230

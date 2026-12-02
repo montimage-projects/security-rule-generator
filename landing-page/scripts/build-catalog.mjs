@@ -311,6 +311,9 @@ const ATTACK_OF = {
   "2026-11-25-review-rule313-fin-scan-fp": "tcp-fin-scan",
   "2026-11-25-review-rule309-http-flood-fp": "http-request-flood",
   "2026-11-26-secrulegen-ftp-password-guessing": "ftp-bruteforce",
+  "2026-12-02-kitsune": "kitsune",
+  "2026-12-02-kitsune/mmt-rules": "kitsune",
+  "2026-12-02-kitsune/rules-suricata": "kitsune",
 };
 // Run folders whose rules dir holds no catalog rule. Each needs a reason; the build logs every skip
 // and throws when a key names no folder in examples/, so the list cannot go stale silently.

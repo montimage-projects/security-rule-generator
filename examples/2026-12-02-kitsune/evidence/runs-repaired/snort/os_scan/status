@@ -1,2 +1,2 @@
-ruleset=snort	name=os_scan	pcap=/home/montimage/datasets/kitsune/repaired/os_scan.pcap
+ruleset=snort	name=os_scan	pcap=~/datasets/kitsune/repaired/os_scan.pcap
 rc=0	analyzed=1697851	seconds=20

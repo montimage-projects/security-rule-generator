@@ -1,2 +1,2 @@
-ruleset=suricata	name=video_injection	pcap=/home/montimage/datasets/kitsune/repaired/video_injection.pcap
+ruleset=suricata	name=video_injection	pcap=~/datasets/kitsune/repaired/video_injection.pcap
 rc=0	analyzed=2472401	seconds=9

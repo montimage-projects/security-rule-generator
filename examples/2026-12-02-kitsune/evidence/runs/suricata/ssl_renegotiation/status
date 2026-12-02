@@ -1,2 +1,2 @@
-ruleset=suricata	name=ssl_renegotiation	pcap=/home/montimage/datasets/kitsune/extracted/ssl_renegotiation/SSL Renegotiation_pcap.pcap
+ruleset=suricata	name=ssl_renegotiation	pcap=~/datasets/kitsune/extracted/ssl_renegotiation/SSL Renegotiation_pcap.pcap
 rc=0	analyzed=2207571	seconds=18

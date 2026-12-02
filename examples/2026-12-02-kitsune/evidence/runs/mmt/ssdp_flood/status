@@ -1,2 +1,2 @@
-ruleset=mmt	name=ssdp_flood	pcap=/home/montimage/datasets/kitsune/extracted/ssdp_flood/SSDP Flood_pcap.pcap
+ruleset=mmt	name=ssdp_flood	pcap=~/datasets/kitsune/extracted/ssdp_flood/SSDP Flood_pcap.pcap
 rc=0	analyzed=?	seconds=18

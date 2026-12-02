@@ -1,4 +1,4 @@
-  File "/home/montimage/experiments/kitsune/lab-mmt/gen_crafted.py", line 95
+  File "~/experiments/kitsune/lab-mmt/gen_crafted.py", line 95
     for i, rq in enumerate([b"OPTIONS rtsp://192.168.2.11:554/11 RTSP/1.0
                             ^
 SyntaxError: unterminated string literal (detected at line 95)
@@ -260,7 +260,7 @@ PASS attack    262.mirai_telnet_bruteforce.attack.s200.pcap: 5 alert(s) for rule
 PASS runtime   262.mirai_telnet_bruteforce.benign.s200.pcap exit=0
 PASS benign    262.mirai_telnet_bruteforce.benign.s200.pcap: 0 alerts
 RESULT PASS
-### matrix (s200 pcaps, all rules): cd /home/montimage/experiments/kitsune/lab-mmt && /home/montimage/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t pcap/<p>.s200.pcap -f out/<p>/
+### matrix (s200 pcaps, all rules): cd ~/experiments/kitsune/lab-mmt && ~/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t pcap/<p>.s200.pcap -f out/<p>/
 pcap                                             254   255   256   257   259   260   261   262   263   264
 254.nmap_os_scan.attack                            9     0     0     0     0     0     0     0     0     0
 254.nmap_os_scan.benign                            0     0     0     0     0     0     0     0     0     0

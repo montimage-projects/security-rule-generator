@@ -1,2 +1,2 @@
-ruleset=et-suricata	name=ssdp_flood	pcap=/home/montimage/datasets/kitsune/repaired/ssdp_flood.pcap
+ruleset=et-suricata	name=ssdp_flood	pcap=~/datasets/kitsune/repaired/ssdp_flood.pcap
 rc=0	analyzed=4077266	seconds=42

@@ -1,2 +1,2 @@
-ruleset=mmt	name=os_scan	pcap=/home/montimage/datasets/kitsune/extracted/os_scan/OS Scan_pcap.pcapng
+ruleset=mmt	name=os_scan	pcap=~/datasets/kitsune/extracted/os_scan/OS Scan_pcap.pcapng
 rc=0	analyzed=?	seconds=8

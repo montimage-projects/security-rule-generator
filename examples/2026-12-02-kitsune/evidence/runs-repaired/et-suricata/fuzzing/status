@@ -1,2 +1,2 @@
-ruleset=et-suricata	name=fuzzing	pcap=/home/montimage/datasets/kitsune/repaired/fuzzing.pcap
+ruleset=et-suricata	name=fuzzing	pcap=~/datasets/kitsune/repaired/fuzzing.pcap
 rc=0	analyzed=2244139	seconds=53

@@ -1,2 +1,2 @@
-ruleset=et-suricata	name=syn_dos	pcap=/home/montimage/datasets/kitsune/repaired/syn_dos.pcap
+ruleset=et-suricata	name=syn_dos	pcap=~/datasets/kitsune/repaired/syn_dos.pcap
 rc=0	analyzed=2771276	seconds=35

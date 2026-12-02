@@ -1,9 +1,9 @@
 round-trip min/avg/max = 0.0/1.1/2.1 ms
 HPING 192.168.77.10 (eth0 192.168.77.10): S set, 40 headers + 0 data bytes
 HPING 192.168.77.10 (eth0 192.168.77.10): S set, 40 headers + 0 data bytes
--rw-r--r-- 1 messagebus lxd 51620 Dec  2 14:06 /home/montimage/experiments/kitsune/lab-suricata/pcaps/syn_burst-benign.pcap
--rw-r--r-- 1 messagebus lxd 47130 Dec  2 13:54 /home/montimage/experiments/kitsune/lab-suricata/pcaps/syn_dos-benign.pcap
--rw-r--r-- 1 messagebus lxd 54306 Dec  2 14:06 /home/montimage/experiments/kitsune/lab-suricata/pcaps/syn_nooption-benign.pcap
+-rw-r--r-- 1 messagebus lxd 51620 Dec  2 14:06 ~/experiments/kitsune/lab-suricata/pcaps/syn_burst-benign.pcap
+-rw-r--r-- 1 messagebus lxd 47130 Dec  2 13:54 ~/experiments/kitsune/lab-suricata/pcaps/syn_dos-benign.pcap
+-rw-r--r-- 1 messagebus lxd 54306 Dec  2 14:06 ~/experiments/kitsune/lab-suricata/pcaps/syn_nooption-benign.pcap
 INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
 ### lint
 1000001.nmap_os_probe_t3.rules                lint PASS

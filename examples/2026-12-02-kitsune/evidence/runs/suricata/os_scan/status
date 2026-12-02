@@ -1,2 +1,2 @@
-ruleset=suricata	name=os_scan	pcap=/home/montimage/datasets/kitsune/extracted/os_scan/OS Scan_pcap.pcapng
+ruleset=suricata	name=os_scan	pcap=~/datasets/kitsune/extracted/os_scan/OS Scan_pcap.pcapng
 rc=0	analyzed=1697851	seconds=8
