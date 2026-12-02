@@ -26,7 +26,7 @@ looks at.
 | MMT-DPI | 1.10.3 (`fdaaed7b`), `LD_LIBRARY_PATH=~/mmt-latest/dpi/lib` |
 | Snort | 3.7.3.0, Docker `snort-rule-generator/snort:3.7.3.0` (`d3fd490660a5`) via `skills/snort-rule-generator/scripts/snort.sh`, with `pkt_num eth_src eth_dst` added to the `alert_json` fields |
 | Suricata | 7.0.17, Docker `jasonish/suricata@6f915ca62512` via `skills/suricata-rule-generator/scripts/suricata.sh` |
-| ET Open | Suricata 7.0.17 ruleset, 53,116 enabled rules as shipped, 0 load failures (`evidence/et-open/`) |
+| ET Open | Suricata 7.0.17 ruleset, 53,116 enabled rules as shipped, 0 load failures (`evidence/et-open/`). Replayed with `HOME_NET=[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12]` and `EXTERNAL_NET=any`, not ET's default `!$HOME_NET`: the whole testbed is RFC 1918, so with the default every `$EXTERNAL_NET -> $HOME_NET` rule could never fire. The same vars are used for every capture; the paper does not give its own |
 
 The paper's ruleset was ET as of 2017-11-14 with 13,465 rules (paper ref. [40]). No copy of it was found:
 the Wayback Machine holds no `emerging.rules.tar.gz` from Oct 2017 to Jan 2018, only directory listings and
@@ -320,7 +320,7 @@ bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_f
 | `evidence/attack_profile.tsv`, `evidence/posthoc.txt` | Post-hoc label analysis |
 | `evidence/cut_frames.tsv` | Frames cut to the 200-byte snap, first 300k packets per capture |
 
-No pcap or dataset CSV from Kitsune is committed.
+No pcap or dataset CSV from Kitsune is committed. The only pcaps in the bundle are the writers' crafted or lab traces in `lab/` (each under 1 MB, with generator and provenance), as in the other example bundles.
 
 **Citation.** Y. Mirsky, T. Doitshman, Y. Elovici, A. Shabtai, "Kitsune: An Ensemble of Autoencoders for
 Online Network Intrusion Detection", NDSS 2018. Dataset: UCI Machine Learning Repository,
