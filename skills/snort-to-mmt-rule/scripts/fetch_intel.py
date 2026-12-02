@@ -118,6 +118,9 @@ def cve_cwes(cid):
             break
     if not sources:
         fail(cid, errors)
+    if not found and errors:
+        # The lookup still answers "none" (it never blocks a run), but a source that failed is said.
+        print(f"Warning: {cid}: " + " | ".join(errors) + "; the CWE ids may be incomplete.", file=sys.stderr)
     return found, sources
 
 

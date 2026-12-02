@@ -360,6 +360,17 @@ def test_cve_capec_with_no_cwe_says_none_without_fetching_the_bundle(fi, sources
     assert "stix-capec.json" not in out
 
 
+def test_cve_capec_says_which_source_failed_when_it_finds_no_cwe(fi, sources):
+    sources("cve/CVE-2099-0007.json", cve_program("CVE-2099-0007", []))
+
+    code, out, err = run_cli(fi, ["fetch_intel.py", "CVE-2099-0007", "--capec"])
+
+    assert code == 0
+    assert "CAPEC: none — the CVE-2099-0007 record names no CWE id" in out
+    assert err.startswith("Warning: CVE-2099-0007: NVD: ")
+    assert "the CWE ids may be incomplete" in err
+
+
 def test_cve_capec_with_no_linked_pattern_says_none(fi, sources):
     sources("cve/CVE-2099-0005.json", cve_program("CVE-2099-0005", [
         {"lang": "en", "type": "CWE", "cweId": "CWE-79", "description": "CWE-79 Improper Neutralization of Input"}]))
