@@ -546,7 +546,7 @@ Findings:
 | Dataset and paper cited | Done (below) |
 | examples/README.md lists the run | Done |
 
-No public site case-study page was made: the dataset's non-commercial terms have not been checked for that use.
+The site case-study page (landing-page/attack-us26.html) shows aggregate results only, generated from evidence/, with the dataset, paper and CSE-CIC-IDS2018 cited; it copies no dataset content. Whether CC BY-NC-ND 4.0 permits it on a product site has not been confirmed with the authors.
 
 ## 8. Reproduction
 

@@ -2,6 +2,8 @@ import { ArrowRight, ArrowUpRight, Bot, Boxes, CircleCheck, FileCheck2, FlaskCon
 import { Button } from "@/components/ui/button";
 import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
+import us26 from "@/generated/attack-us26.json";
+import { ownHit } from "@/lib/attack-us26";
 
 // What every rule goes through before it ships (README, skills/*/SKILL.md). The traces and the
 // test details themselves are experiment detail: the catalog links to each run's folder on GitHub.
@@ -301,6 +303,30 @@ function HowItWorks() {
   );
 }
 
+// The ATT&CK US26 card's numbers come from the run's evidence (scripts/build-attack-us26-data.mjs).
+function AttackUs26Card() {
+  const n = us26.captures.length;
+  const hit = (rs: string, cap: string) => us26.detection.some((d) => d.capture === cap && d.ruleset === rs && d.detected);
+  const caps = us26.captures.map((c) => c.name);
+  const ours = ["snort", "suricata", "mmt"];
+  const union = caps.filter((c) => ours.some((rs) => hit(rs, c))).length;
+  const ownUnion = caps.filter((c) => (["snort", "suricata", "mmt"] as const).some((rs) => ownHit(us26.fired, rs, c))).length;
+  const det = (rs: string) => caps.filter((c) => hit(rs, c)).length;
+  const fpr = (rs: string) => new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3, useGrouping: false }).format(us26.fp.find((f) => f.ruleset === rs)!.fpr);
+  const rules = us26.rules.mmt.length + us26.rules.snort.length + us26.rules.suricata.length;
+  return (
+    <a href="attack-us26.html" className="group mt-4 flex items-start justify-between gap-6 rounded-xl border border-line bg-ground p-5 transition-colors hover:border-line-strong">
+      <span>
+        <span className="text-sm font-medium text-signal">Case study · ATT&amp;CK NetworkEnterprise-US26 (pilot)</span>
+        <span className="mt-1.5 block text-[15.5px] leading-relaxed text-ink/90">
+          {rules} rules written blind from ATT&amp;CK ids for the {n} of {us26.datasetCaptures} pcaps the dataset publishes, next to the paper&apos;s Snort + ET results: our three engines together detect {union}/{n} pcaps, {ownUnion}/{n} by the rule written for the technique (ET Open default {det("et2-default")}/{n}, max {det("et2-max")}/{n}), with a benign-flow FPR of {fpr("snort")} (Snort 3), {fpr("suricata")} (Suricata) and {fpr("mmt")} (MMT) against {fpr("et2-default")} for ET Open default.
+        </span>
+      </span>
+      <ArrowRight className="mt-1 size-5 shrink-0 text-subtle transition-colors group-hover:text-signal" aria-hidden />
+    </a>
+  );
+}
+
 function Proof() {
   return (
     <section id="proof" className="border-y border-line bg-panel/40">
@@ -336,6 +362,7 @@ function Proof() {
             </span>
             <ArrowRight className="mt-1 size-5 shrink-0 text-subtle transition-colors group-hover:text-signal" aria-hidden />
           </a>
+          <AttackUs26Card />
         </div>
       </div>
     </section>

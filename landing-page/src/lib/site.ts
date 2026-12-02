@@ -15,12 +15,12 @@ export function mailtoHref(subject: string, body: string): string {
   return `${CONTACT}?subject=${enc(subject)}&body=${enc(body)}`;
 }
 
-export type PageId = "index" | "catalog" | "docs" | "changelog" | "privacy" | "tii-ssrc-23" | "kitsune";
+export type PageId = "index" | "catalog" | "docs" | "changelog" | "privacy" | "tii-ssrc-23" | "kitsune" | "attack-us26";
 
 // `also`: other pages under the same nav item (it shows as current on them too).
 export const NAV: { id: PageId; label: string; href: string; also?: PageId[] }[] = [
   { id: "catalog", label: "Rule catalog", href: "catalog.html" },
-  { id: "kitsune", label: "Case studies", href: "kitsune.html", also: ["tii-ssrc-23"] },
+  { id: "kitsune", label: "Case studies", href: "kitsune.html", also: ["tii-ssrc-23", "attack-us26"] },
   { id: "docs", label: "Docs", href: "docs.html" },
   { id: "changelog", label: "Changelog", href: "changelog.html" },
 ];

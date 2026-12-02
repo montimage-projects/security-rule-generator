@@ -1077,5 +1077,218 @@
         "why": "Public download of the nine captures and per-packet labels used in the evaluation (DOI 10.24432/C5D90Q, CC BY 4.0)"
       }
     ]
+  },
+  "attack-us26": {
+    "note": "NetworkEnterprise-US26 (Muñoz-Calle, Estepa Alonso, Estepa Alonso, Díaz-Verdejo, University of Seville, 2026) is a dataset of 110 network captures, each labelled with the MITRE ATT&CK technique it carries, published with a Snort 2 study of Talos and Emerging Threats rule sets per technique and on CSE-CIC-IDS2018 benign traffic. Its public archive holds 6 of the 110 captures (CSE-CIC-IDS2018-derived scanning, SQL injection, web attacks, botnet and DDoS), on which these rules were evaluated as a pilot. CC BY-NC-ND 4.0.",
+    "tags": [
+      {
+        "label": "Port scan",
+        "aliases": [
+          "network service discovery",
+          "nmap",
+          "t1046"
+        ]
+      },
+      {
+        "label": "Injection",
+        "aliases": [
+          "sql injection",
+          "cross-site scripting",
+          "xss",
+          "command injection",
+          "dvwa"
+        ]
+      },
+      {
+        "label": "Brute force",
+        "aliases": [
+          "login brute force",
+          "password guessing",
+          "web login"
+        ]
+      },
+      {
+        "label": "C2",
+        "aliases": [
+          "ares",
+          "botnet",
+          "remote access tool"
+        ]
+      },
+      {
+        "label": "DoS/DDoS",
+        "aliases": [
+          "http flood",
+          "tcp flood",
+          "loic",
+          "hoic",
+          "denial of service"
+        ]
+      },
+      {
+        "label": "Benchmark dataset",
+        "aliases": [
+          "evaluation dataset",
+          "labelled pcaps",
+          "intrusion detection dataset",
+          "mitre att&ck",
+          "cse-cic-ids2018"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Detection capability and operational usability of network IDS Snort: A study based on MITRE ATT&CK framework",
+        "publisher": "Computers & Security 172 (2027) 105189 (Muñoz-Calle, Estepa, Estepa, Díaz-Verdejo)",
+        "type": "research",
+        "date": null,
+        "url": "https://www.sciencedirect.com/science/article/pii/S0167404826003652",
+        "why": "Paper that publishes the dataset's Snort baseline: per-technique detection for six Talos and ET Open rule sets (Table 4) and their false positives on CSE-CIC-IDS2018 benign traffic (Table 5), which the run compares against"
+      },
+      {
+        "title": "MITRE ATT&CK Enterprise network attack PCAPNG dataset (NetworkEnterprise-US26)",
+        "publisher": "Universidad de Sevilla (idUS)",
+        "type": "research",
+        "date": null,
+        "url": "https://idus.us.es/handle/11441/188391",
+        "why": "Dataset the rules are evaluated on (DOI 10.12795/11441/188391, CC BY-NC-ND 4.0); its archive holds 6 of the 110 captures"
+      },
+      {
+        "title": "A Realistic Cyber Defense Dataset (CSE-CIC-IDS2018)",
+        "publisher": "Canadian Institute for Cybersecurity, UNB (Sharafaldin, Lashkari, Ghorbani, ICISSP 2018)",
+        "type": "research",
+        "date": null,
+        "url": "https://www.unb.ca/cic/datasets/ids-2018.html",
+        "why": "Source of the six published captures and of the benign traffic the false positives were measured on; its attack schedule identifies what each capture holds"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK technique the scan and remote-shell rules were written for"
+      },
+      {
+        "title": "Exploit Public-Facing Application, Technique T1190",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1190/",
+        "why": "ATT&CK technique the SQL injection rules were written for"
+      },
+      {
+        "title": "Exploitation for Client Execution, Technique T1203",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1203/",
+        "why": "ATT&CK technique of the capture the Ares C2 rules were written for"
+      },
+      {
+        "title": "Exploitation of Remote Services, Technique T1210",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1210/",
+        "why": "ATT&CK technique the DVWA web-attack and login brute-force rules were written for"
+      },
+      {
+        "title": "Network Denial of Service: Direct Network Flood, Sub-technique T1498.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1498/001/",
+        "why": "ATT&CK sub-technique the HTTP and TCP flood rules were written for"
+      },
+      {
+        "title": "Brute Force: Password Guessing, Sub-technique T1110.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1110/001/",
+        "why": "ATT&CK sub-technique of the DVWA login brute force the T1210 rate rules detect, which is what the T1210 capture holds"
+      },
+      {
+        "title": "Application Layer Protocol: Web Protocols, Sub-technique T1071.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1071/001/",
+        "why": "ATT&CK sub-technique of the Ares HTTP command-and-control channel the T1203 rules detect"
+      },
+      {
+        "title": "CAPEC-300: Port Scanning",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/300.html",
+        "why": "Attack-pattern entry for the port scans the T1046 rules detect"
+      },
+      {
+        "title": "CAPEC-66: SQL Injection",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/66.html",
+        "why": "Attack-pattern entry for the SQL injection the T1190 rules detect"
+      },
+      {
+        "title": "CAPEC-63: Cross-Site Scripting (XSS)",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/63.html",
+        "why": "Attack-pattern entry for the cross-site scripting the T1210 XSS rules detect"
+      },
+      {
+        "title": "CAPEC-49: Password Brute Forcing",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/49.html",
+        "why": "Attack-pattern entry for the login brute force the T1210 rate rules detect"
+      },
+      {
+        "title": "CAPEC-488: HTTP Flood",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/488.html",
+        "why": "Attack-pattern entry for the HTTP flood the T1498.001 HTTP rules detect"
+      },
+      {
+        "title": "CAPEC-482: TCP Flood",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/482.html",
+        "why": "Attack-pattern entry for the TCP flood the T1498.001 TCP rules detect"
+      },
+      {
+        "title": "CAPEC-88: OS Command Injection",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/88.html",
+        "why": "Attack-pattern entry for the command injection the T1210 command-injection rules detect"
+      },
+      {
+        "title": "CAPEC-126: Path Traversal",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/126.html",
+        "why": "Attack-pattern entry for the traversal and file inclusion the T1210 traversal rules detect"
+      },
+      {
+        "title": "CAPEC-125: Flooding",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/125.html",
+        "why": "Attack-pattern entry for the resource-exhaustion floods the T1498.001 rules detect"
+      }
+    ]
   }
 }

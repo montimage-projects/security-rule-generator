@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "type": "module",
   "scripts": {
-    "catalog": "node scripts/build-catalog.mjs && node scripts/build-kitsune-data.mjs",
+    "catalog": "node scripts/build-catalog.mjs && node scripts/build-kitsune-data.mjs && node scripts/build-attack-us26-data.mjs",
     "dev": "npm run catalog && vite",
     "build": "npm run catalog && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && node scripts/check-dist.mjs",
     "preview": "vite preview"
