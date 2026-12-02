@@ -166,7 +166,7 @@ PASS attack    270.ares_c2.attack.pcap: 25 alert(s) for rule 271 (need >= 1)
 PASS runtime   270.ares_c2.benign.pcap exit=0
 PASS benign    270.ares_c2.benign.pcap: 0 alerts
 RESULT PASS
-### matrix (all new rules): cd /home/montimage/experiments/attack-us26-rulegen/mmt && /home/montimage/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t <pcap> -f out/<name>/
+### matrix (all new rules): cd ~/experiments/attack-us26-rulegen/mmt && ~/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t <pcap> -f out/<name>/
 pcap                                                   265   266   267   268   269   270   271   272   273   274   275   276   277   278
 265.port_scan.attack                                     1     1     0     0     0     0     0     0     0     0     0     0     0     0
 265.port_scan.benign                                     0     0     0     0     0     0     0     0     0     0     0     0     0     0
