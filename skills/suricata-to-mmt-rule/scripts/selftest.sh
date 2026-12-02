@@ -21,6 +21,11 @@
 # References (#51): ids with their URLs and "none found" pass; a missing **References.** or CVE
 # line, a malformed id (report or rule), a rule without its References line, a rule id the
 # report lacks and the References templates (final-report.md, attack-signal.md) left unfilled fail.
+# CAPEC (#87): an optional CAPEC line and part pass; a malformed CAPEC id (report or rule) and a
+# CAPEC id the report lacks fail; a CVE part naming CAPEC is no CAPEC part. The fi-* cases run
+# fetch_intel.py on offline fixtures: --capec for a technique and for a CVE through its CWE ids
+# (cited sources, "CAPEC: none" with no CWE or no link), --bundle, exit 3 on fetch failure,
+# exit 1 for a CAPEC id, --help exit 0.
 # Prints "PASS|FAIL <case> <detail>" per case, then "RESULT PASS|FAIL (<n> cases)".
 # Exit: 0 all pass, 1 usage/environment error, 2 a case failed.
 set -u
@@ -427,6 +432,14 @@ sed 's#^\# References:.*#\# References: ATT\&CK T1046; CVE none found#' "$ASD/90
 sed 's#References:.*-->#References: ATT\&CK <technique ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found> -->#' "$ASD/900.demo.xml" > "$ASD/tmplref/900.demo.xml"
 grep -e '^- ATT&CK: T…' -e '^- CVE: CVE-…' "$S/../references/attack-signal.md" > "$ASD/spec-refs.txt"
 { sed '/^- ATT&CK:/,$d' "$ASD/good.md"; cat "$ASD/spec-refs.txt"; } > "$ASD/tmpl-spec-refs.md"
+# CAPEC (#87): an optional CAPEC line and part, checked when present
+awk '{print} /^- ATT&CK:/{print "- CAPEC: CAPEC-49 https://capec.mitre.org/data/definitions/49.html — Password Brute Forcing"}' "$ASD/good.md" > "$ASD/capec-ids.md"
+awk '{print} /^- ATT&CK:/{print "- CAPEC: none found — searched: fetch_intel.py T1110.001 --capec"}' "$ASD/good.md" > "$ASD/capec-none.md"
+sed 's#CAPEC: CAPEC-49#CAPEC: CAPEC-049#' "$ASD/capec-ids.md" > "$ASD/capec-bad.md"
+mkdir -p "$ASD/capec" "$ASD/capecbad" "$ASD/capectext"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC CAPEC-49; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capec/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CAPEC CAPEC-4x; CVE none found#' "$ASD/900.demo.rules" > "$ASD/capecbad/900.demo.rules"
+sed 's#^\# References:.*#\# References: ATT\&CK T1110.001; CVE none found — searched: NVD, CAPEC#' "$ASD/900.demo.rules" > "$ASD/capectext/900.demo.rules"
 # shellcheck disable=SC2016  # $AS and $ASD expand in the outer shell; the inner bash sees literals
 check as-pass "check_attack_signal.py passes a complete report and rule" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/900.demo.xml' --rule '$ASD/900.demo.rules' | tail -1 | grep -qx 'RESULT PASS'"
 check as-explanation "check_attack_signal.py --explanation passes the seven parts" bash -c "python3 '$AS' --explanation '$ASD/good.md' | tail -1 | grep -qx 'RESULT PASS'"
@@ -453,6 +466,44 @@ check as-refs-mismatch "a rule id missing from the report's References fails" ba
 check as-tmpl-refs-report "the References template left unfilled fails" bash -c "python3 '$AS' --explanation '$ASD/tmpl-report.md' > '$ASD/r9'; [ \$? = 2 ] && grep -qE 'References ATT&CK: holds an unfilled placeholder' '$ASD/r9' && grep -qE 'References CVE: holds an unfilled placeholder' '$ASD/r9'"
 check as-tmpl-refs-rule "the rule References template left unfilled fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/tmplref/900.demo.xml' > '$ASD/r10'; [ \$? = 2 ] && grep -qE 'comment References: holds an unfilled placeholder' '$ASD/r10'"
 check as-tmpl-spec-refs "attack-signal.md's References lines left as shipped fail" bash -c "python3 '$AS' --explanation '$ASD/tmpl-spec-refs.md' > '$ASD/r11'; [ \$? = 2 ] && grep -qE '^FAIL .*References ATT&CK: needs an id' '$ASD/r11' && grep -qE '^FAIL .*References CVE: needs an id' '$ASD/r11'"
+# shellcheck disable=SC2016  # $AS and $ASD expand in the outer shell; the inner bash sees literals
+check as-capec-ids "a CAPEC line and part with a well-formed id pass" bash -c "python3 '$AS' --report '$ASD/capec-ids.md' --rule '$ASD/capec/900.demo.rules' > '$ASD/c1'; [ \$? = 0 ] && grep -qE '^PASS .*References CAPEC: CAPEC-49' '$ASD/c1' && grep -qE '^PASS 900\.demo\.rules: comment References CAPEC: CAPEC-49' '$ASD/c1'"
+check as-capec-none "'CAPEC: none found — searched' passes" bash -c "python3 '$AS' --explanation '$ASD/capec-none.md' > '$ASD/c2'; [ \$? = 0 ] && grep -qE '^PASS .*References CAPEC: none found' '$ASD/c2'"
+check as-capec-bad "a malformed CAPEC id in the report fails" bash -c "python3 '$AS' --explanation '$ASD/capec-bad.md' > '$ASD/c3'; [ \$? = 2 ] && grep -qE 'References CAPEC: malformed id .CAPEC-049' '$ASD/c3'"
+check as-capec-badrule "a malformed CAPEC id in the rule References line fails" bash -c "python3 '$AS' --report '$ASD/capec-ids.md' --rule '$ASD/capecbad/900.demo.rules' > '$ASD/c4'; [ \$? = 2 ] && grep -qE 'comment References CAPEC: malformed id .CAPEC-4x' '$ASD/c4'"
+check as-capec-mismatch "a CAPEC id missing from the report's References fails" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capec/900.demo.rules' > '$ASD/c5'; [ \$? = 2 ] && grep -qE 'comment References: names CAPEC-49' '$ASD/c5'"
+check as-capec-cvetext "a CVE part that mentions CAPEC is not a CAPEC part" bash -c "python3 '$AS' --report '$ASD/good.md' --rule '$ASD/capectext/900.demo.rules' > '$ASD/c6'; [ \$? = 0 ] && ! grep -q 'References CAPEC' '$ASD/c6'"
+
+# --- fetch_intel.py (#71, #87): offline CAPEC STIX bundle and CVE record fixtures ----------------
+cat > "$T/capec.json" <<'FIEOF'
+{"type":"bundle","objects":[
+ {"type":"attack-pattern","name":"Port Scanning","external_references":[
+   {"source_name":"capec","external_id":"CAPEC-300","url":"https://capec.mitre.org/data/definitions/300.html"},
+   {"source_name":"ATTACK","external_id":"T1046"}]},
+ {"type":"attack-pattern","name":"Password Brute Forcing","external_references":[
+   {"source_name":"capec","external_id":"CAPEC-49","url":"https://capec.mitre.org/data/definitions/49.html"},
+   {"source_name":"ATTACK","external_id":"T1110.001"},
+   {"source_name":"cwe","external_id":"CWE-307"}]}]}
+FIEOF
+mkdir -p "$T/fi/cve" "$T/fi/nvd"
+printf '%s\n' '{"containers":{"cna":{"descriptions":[{"lang":"en","value":"demo"}],"problemTypes":[{"descriptions":[{"lang":"en","type":"CWE","cweId":"CWE-307","description":"CWE-307 Improper Restriction of Excessive Authentication Attempts"}]}],"references":[]}}}' > "$T/fi/cve/CVE-2099-0001.json"
+printf '%s\n' '{"containers":{"cna":{"descriptions":[{"lang":"en","value":"demo"}],"problemTypes":[],"references":[]}}}' > "$T/fi/cve/CVE-2099-0002.json"
+printf '%s\n' '{"vulnerabilities":[{"cve":{"descriptions":[{"lang":"en","value":"demo"}],"weaknesses":[{"description":[{"lang":"en","value":"NVD-CWE-noinfo"}]}],"metrics":{},"references":[]}}]}' > "$T/fi/nvd/CVE-2099-0002.json"
+printf '%s\n' '{"containers":{"cna":{"descriptions":[{"lang":"en","value":"demo"}],"problemTypes":[{"descriptions":[{"lang":"en","type":"CWE","cweId":"CWE-79","description":"CWE-79 Improper Neutralization of Input"}]}],"references":[]}}}' > "$T/fi/cve/CVE-2099-0003.json"
+FI=(env "FETCH_INTEL_CAPEC_URL=file://$T/capec.json" "FETCH_INTEL_CVE_URL=file://$T/fi/cve/{id}.json" "FETCH_INTEL_NVD_URL=file://$T/fi/nvd/{id}.json" python3 "$S/fetch_intel.py")
+# shellcheck disable=SC2329  # called through check()
+rc_out() { local want="$1" re="$2" out; shift 2; out="$("$@" 2>&1)"; [ "$?" = "$want" ] && printf '%s\n' "$out" | grep -qE -- "$re"; }
+check fi-capec "--capec lists the CAPEC patterns mapped to a technique" rc_out 0 'CAPEC-300 Port Scanning — https://capec.mitre.org/data/definitions/300.html' "${FI[@]}" T1046 --capec
+check fi-capec-bundle "--bundle reads a local CAPEC bundle and cites it" rc_out 0 "Source: $T/capec.json" python3 "$S/fetch_intel.py" T1046 --capec --bundle "$T/capec.json"
+check fi-capec-fail "a CAPEC bundle fetch failure exits 3" rc_out 3 'could not fetch T1046' env "FETCH_INTEL_CAPEC_URL=file://$T/no-such.json" python3 "$S/fetch_intel.py" T1046 --capec
+check fi-capec-nontech "--capec on a CAPEC id is a usage error (exit 1)" rc_out 1 '--capec applies to an ATT&CK technique id' python3 "$S/fetch_intel.py" CAPEC-300 --capec
+check fi-cve-capec "a CVE's CWE links to its CAPEC patterns" rc_out 0 'CAPEC-49 Password Brute Forcing — https://capec.mitre.org/data/definitions/49.html \(via CWE-307\)' "${FI[@]}" CVE-2099-0001 --capec
+check fi-cve-cites "the CVE lookup cites the record and the bundle it read" bash -c '"$@" | grep -q "^Source: file://.*/fi/cve/CVE-2099-0001.json$" && "$@" | grep -q "^Source: file://.*/capec.json$"' _ "${FI[@]}" CVE-2099-0001 --capec
+check fi-cve-nocwe "a CVE with no CWE id (NVD-CWE-noinfo) says none" rc_out 0 'CAPEC: none — the CVE-2099-0002 record names no CWE id' "${FI[@]}" CVE-2099-0002 --capec
+check fi-cve-nolink "a CWE no CAPEC pattern links to says none" rc_out 0 'CAPEC: none — no CAPEC attack pattern links to CWE-79 in this bundle' "${FI[@]}" CVE-2099-0003 --capec
+check fi-cve-bundle "a CVE lookup reads a local CAPEC bundle" rc_out 0 "Source: $T/capec.json" "${FI[@]}" CVE-2099-0001 --capec --bundle "$T/capec.json"
+check fi-cve-fail "every CVE source failing exits 3" rc_out 3 'could not fetch CVE-2099-0009' "${FI[@]}" CVE-2099-0009 --capec
+check fi-help "--help prints the usage and exits 0" rc_out 0 '^Usage:' python3 "$S/fetch_intel.py" --help
 
 if [ "$FAILED" = 0 ]; then echo "RESULT PASS ($N cases)"; exit 0; fi
 echo "RESULT FAIL ($N cases)"; exit 2
