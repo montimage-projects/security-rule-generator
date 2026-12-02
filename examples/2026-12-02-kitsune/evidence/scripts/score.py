@@ -17,6 +17,12 @@ A packet counts as detected when an alert attributable to it fired:
           MMT alerts without both ports fall back to (proto, {ip, ip}).
   pair    an execute-part alert on the same host pair ({ip, ip}; ARP: {sender ip, target
           ip}; non-IP: {mac, mac}) within +-WINDOW seconds of the packet.
+          MMT ARP alerts (rule 257) name only the sender (MAC, IP), no target IP:
+          they go to a separate sender-IP index, and an ARP packet counts as
+          detected when its sender or target IP is such an alerted sender IP with
+          an execute-part alert within +-WINDOW seconds.
+MMT/incident rows with no packet number and a timestamp that is not a number
+are skipped and counted on stderr.
 Binary AUC = (TPR + 1 - FPR) / 2, the single ROC point of a binary detector.
 """
 import argparse, bisect, csv, gzip, os, sys
@@ -38,6 +44,17 @@ def pkeys(r):
     if asip:
         return None, None, ("arp", es.lower(), asip), frozenset((asip, atip))
     return None, None, None, frozenset((es.lower(), ed.lower()))
+
+def arp_ips(r):
+    """ARP packet row -> (sender ip, target ip)."""
+    return tuple((r + [""] * 11)[9:11])
+
+def near(tl, ts, w):
+    """True when the sorted time list tl holds a time within ts +- w."""
+    if not tl:
+        return False
+    j = bisect.bisect_left(tl, ts - w)
+    return j < len(tl) and tl[j] <= ts + w
 
 def load_labels(path):
     out = []
@@ -108,7 +125,7 @@ def main():
         idx = {}
         for rs, lst in al.items():
             pk, s5, s3, sarp, pair = set(), set(), set(), set(), defaultdict(list)
-            times, own_lab = [], []
+            times, own_lab, arpsnd, skipped = [], [], defaultdict(list), 0
             for r in lst:
                 if r[0] not in ("-", ""):
                     pr = res.get(int(r[0]))
@@ -121,13 +138,22 @@ def main():
                     if exe:
                         pk.add(n)
                 else:   # MMT incident: keys from the alert's attributes
-                    n, ts = None, float(r[1] or 0)
+                    try:
+                        n, ts = None, float(r[1] or 0)
+                    except ValueError:   # e.g. an ISO timestamp: no way to place it in the capture
+                        skipped += 1
+                        continue
                     _, _, _, pr_, s, sp, d, dp, smac, dmac, asip, atip = (r + [""] * 12)[:12]
                     pr_ = "" if pr_ in ("0", "") else str(pr_)
                     if pr_ == "arp" or asip:
                         k5 = k3 = None
                         ka = ("arp", smac.lower(), asip) if asip else None
-                        kp = frozenset((asip, atip)) if asip else frozenset((smac.lower(), dmac.lower()))
+                        if asip and not atip:   # sender only (MMT 257): sender-IP index, not a pair
+                            kp = None
+                            if ts >= split_ts:
+                                arpsnd[asip].append(ts)
+                        else:
+                            kp = frozenset((asip, atip)) if asip else frozenset((smac.lower(), dmac.lower()))
                     elif s and d:
                         ka = None
                         if pr_ in ("6", "17") and sp and dp:
@@ -156,8 +182,13 @@ def main():
                         pair[kp].append(ts)
             for v in pair.values():
                 v.sort()
+            for v in arpsnd.values():
+                v.sort()
+            if skipped:
+                print(f"{name} {rs}: skipped {skipped} incident rows without packet number or numeric ts",
+                      file=sys.stderr)
             # pkt attribution exists for every packet-level engine, alerts or not; MMT reports incidents
-            idx[rs] = dict(pk=pk, s5=s5, s3=s3, sarp=sarp, pair=pair, times=sorted(times), own=own_lab,
+            idx[rs] = dict(pk=pk, s5=s5, s3=s3, sarp=sarp, pair=pair, arpsnd=arpsnd, times=sorted(times), own=own_lab,
                            ids=rs != "mmt")
         # 4. score the execute part
         cnt = {(rs, at): [0, 0, 0, 0] for rs in idx for at in ("pkt", "strict", "pair")}
@@ -175,12 +206,9 @@ def main():
                     "strict": (k5 is not None and k5 in X["s5"]) or (k3 is not None and (k3 in X["s3"] or ("*",) + k3[1:] in X["s3"]))
                               or (ka is not None and ka in X["sarp"]),
                 }
-                tl = X["pair"].get(kp)
-                if tl:
-                    j = bisect.bisect_left(tl, ts - W)
-                    det["pair"] = j < len(tl) and tl[j] <= ts + W
-                else:
-                    det["pair"] = False
+                det["pair"] = near(X["pair"].get(kp), ts, W)
+                if not det["pair"] and ka is not None and X["arpsnd"]:
+                    det["pair"] = any(near(X["arpsnd"].get(ip), ts, W) for ip in arp_ips(r) if ip)
                 for at, d in det.items():
                     v = cnt[(rs, at)]
                     if y and d: v[0] += 1

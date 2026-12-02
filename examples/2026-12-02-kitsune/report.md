@@ -128,7 +128,9 @@ packets; the same definitions apply to every engine, ET included:
   (MAC, IP) binding. MMT alerts that name no ports fall back to (proto, {ip, ip}). The match is not
   time-bounded: it marks the whole flow. Because it is bidirectional, a victim's replies count with the
   attacker's packets, but Kitsune labels most replies 0, so strict inflates FPR (OS Scan: 0.10).
-- **pair:** an alert on the same host pair within ±60 s of the packet. The issue asked for "at or after
+- **pair:** an alert on the same host pair within ±60 s of the packet. For ARP the pair is {sender IP,
+  target IP}; MMT's ARP alerts (rule 257) name only the sender (MAC, IP), so an ARP packet counts when its
+  sender or target IP is a sender IP that 257 alerted on within ±60 s. The issue asked for "at or after
   the alert time within the rule's window". The window is symmetric because a threshold alert fires *after*
   the packets that triggered it. 60 s is one window for every rule.
 
@@ -137,14 +139,14 @@ the paper's 0.5 for Suricata. Each cell below is **TPR / FPR / binary AUC** on t
 
 | Attack | Snort (ours), pkt | Suricata (ours), pkt | MMT (ours), strict | MMT (ours), pair | ET Open re-run, pkt | ET Open re-run, pair | Paper: Suricata+ET AUC / EER | Paper: Kitsune m=10 / m=1 AUC |
 |---|---|---|---|---|---|---|---|---|
-| ARP MitM | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0016 / **0.499** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.50001 / 0.50001 | 0.58423 / 0.79499 |
+| ARP MitM | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0016 / **0.499** | 0.000 / 0.0016 / **0.499** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.50001 / 0.50001 | 0.58423 / 0.79499 |
 | Fuzzing | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.5 / 0.5 | 0.99995 / 0.99997 |
 | Mirai | 0.012 / 0.0000 / **0.506** | 0.012 / 0.0000 / **0.506** | 0.028 / 0.0003 / **0.514** | 0.041 / 0.0023 / **0.519** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.50046 / 0.50023 | 0.99919 / 0.99857 |
 | OS Scan | 0.997 / 0.0000 / **0.999** | 0.000 / 0.0000 / **0.500** | 0.998 / 0.1037 / **0.947** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.998 / 0.1037 / **0.947** | 0.50001 / 0.5 | 0.94805 / 0.94806 |
 | SSDP Flood | 1.000 / 0.0000 / **1.000** | 0.999 / 0.0000 / **1.000** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 1.000 / 0.0105 / **0.995** | 0.50001 / 0.50001 | 0.99984 / 0.99997 |
 | SSL Renegotiation | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.004 / 0.2395 / **0.382** | 0.032 / 0.2900 / **0.371** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.73159 / 0.34539 | 0.97353 / 0.9392 |
 | SYN DoS | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.50003 / 0.50002 | 0.95024 / 0.92289 |
-| Video Injection | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.999 / 0.2751 / **0.862** | 0.633 / 0.0001 / **0.816** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.5006 / 0.4997 | 0.85378 / 0.80458 |
+| Video Injection | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.999 / 0.2751 / **0.862** | 0.633 / 0.0003 / **0.816** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.5006 / 0.4997 | 0.85378 / 0.80458 |
 | Active Wiretap | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.308 / 0.2627 / **0.523** | 0.544 / 0.1371 / **0.704** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.5 / 0.5 | 0.88221 / 0.90876 |
 
 The full matrix (every ruleset × attribution, with TP/FN/FP/TN) is `evidence/scores.csv`.
@@ -197,8 +199,14 @@ benign), plus the packet-level FPR on the execute part:
     on Active Wiretap, where it happens to overlap the relayed RTP stream (pair AUC 0.704), so it is a
     loose rule, not a wiretap detector.
   - Mirai: 4 alerts from rule 257 (ARP), before the attack started.
-- **MMT strict FPR is high** on SSL Renegotiation (0.24), Video Injection (0.28) and Wiretap (0.26),
-  because MMT alerts without ports attribute to every flow between the two hosts.
+- **MMT strict FPR is high** on SSL Renegotiation (0.24), Video Injection (0.28) and Wiretap (0.26). The
+  rule-256 alerts there carry full UDP 5-tuples (`runs/mmt/*/tuples.tsv.gz`); the cause is that strict
+  marks whole flows with no time bound. On Video Injection and Wiretap, 256 alerted on the RTP flows
+  `192.168.2.13` → `192.168.100.5`, and the execute-part packets of those flows sent before the relay
+  started are labelled 0: 376,617 of Video Injection's 376,808 strict FPs and 93,378 of Wiretap's 93,382
+  (the rest are ARP packets matching a 257 sender binding). On SSL Renegotiation all 266,973 strict FPs
+  are one benign UDP flow, `192.168.3.12:51002` ↔ `192.168.100.5:16868`, on which 256 fired 1,006
+  times; the 39 rule-261 alerts sit on the labelled TLS flows.
 
 Rules that fired, per capture (sid ×alerts, whole capture):
 
