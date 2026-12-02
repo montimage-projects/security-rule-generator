@@ -16,6 +16,172 @@ RTP stream; it is a loose rule, not a wiretap detector (section 4.3). Section 5 
 Fuzzing, ARP MitM and Mirai the packets labelled malicious are not the packets a signature for the named attack
 looks at.
 
+## How the attack works and how the rule detects it (added on 2026-12-02, after the replays)
+
+_Added for the attack-signal check (#62, #51) after the replays: written from the rule files, `rulegen/*.md` and this report, with sources and ATT&CK/CVE ids limited to those the rule writers had already recorded in this bundle, without a new web search. The rules' comment headers (Attack, Signal, Sources, References) were completed at the same time; no rule logic, threshold or sid changed, so the rules replayed are the rules shipped. The two combined replay files moved from `rules/kitsune.rules` and `rules-suricata/kitsune.rules` to `evidence/replay/snort.rules` and `evidence/replay/suricata.rules`, unchanged apart from the same header edits._
+
+What each rule scored on the Kitsune captures is in section 4; the lab counts quoted below are from the writers' crafted or cyberlab traces (`rulegen/*.md`), not from Kitsune.
+
+### Rules 254, 1000001, 1000011, 1000012, 1000016 and 1000021 — OS Scan (nmap -O)
+
+**Attack.** nmap `-O` first runs a SYN port scan to find an open and a closed port on each target, then sends about 16 crafted TCP, UDP and ICMP probes (SEQ, ECN, T2–T7, IE, U1) and compares the target's replies with its fingerprint database to name the operating system.
+
+**Signal.** TCP and ICMP, scanner to target. The OS probes carry header values no real stack sends: T3 sets SYN+FIN+PSH+URG (window 256), the ECN probe sets SYN+ECE+CWR with window 3 and urgent pointer 0xF7F5 without URG, IE is an ICMP echo request with code 9, and T5, T7 and the SEQ SYNs use fixed windows (31337, 65535, 1, 63, 4, 16). The port-scan phase is visible only as a rate: hundreds of SYNs per second from one source, where a browser or DVR opens fewer than ten.
+
+**Rule logic.** MMT 254: two different probes (`em_nmap_osprobe` on `tcp.flags` and `tcp.window`, different windows) from the same source to the same destination within 5 s. Snort 1000001 (`flags:SFPU`), 1000011 (`flags:SEC; window:3`) and 1000012 (`itype:8; icode:9`) alert on one probe each, with no threshold; Snort 1000016 counts SYNs (ACK/FIN/RST/PSH/URG clear) with `detection_filter:track by_src, count 20, seconds 2`. Suricata 1000001 (`flags:FSPU,CE`) and 1000021 (`flags:SEC; window:3` plus `byte_test` of the urgent pointer) match one probe each.
+
+**Look-alikes.** An RFC 3168 ECN-setup SYN carries a real window and no urgent pointer, so the ECN rules leave it alone; none of the writers' benign traces (HTTP browsing, ECN SYN, pings) raised an alert. The rate rule 1000016 also fires on any single-source SYN flood (it overlaps Snort 1000007) and on a busy client that opens 20 connections in 2 s. On Kitsune, Snort's OS Scan score comes mostly from 1000016 and 1000007; the probe rules fired once each (section 4.2).
+
+**Evasions.** A scan without `-O` (port or version scan only) never sends the probes, so 254, 1000001, 1000011, 1000012, 1000021 stay silent; only Snort 1000016 sees the SYN sweep, and a scan slower than 10 SYNs per second evades it. Probes above the 200-byte snap (U1) are invisible. MMT 254 leaves out the NULL-flag T2 probe, and a tool with other probe windows misses 254.
+
+**Sources.**
+- Attack: https://nmap.org/book/osdetect-methods.html — the OS-detection probe set (T1–T7, ECN, SEQ, IE) and their flags and windows
+- Detection: none found — searched: the rule writers' research (`rulegen/mmt.md`, `rulegen/snort.md`, `rulegen/suricata.md`); https://github.com/nmap/nmap/blob/master/osscan2.cc gives the exact probe values the rules match
+
+**References.**
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's rule files and rulegen notes (a generic flood, scan or password guess exploits no vulnerability)
+
+### Rules 255 and 1000002 (Snort, Suricata) — Fuzzing (SFuzz on the camera web server)
+
+**Attack.** SFuzz (Simple Fuzzer) replays HTTP request templates against the cameras' web server and CGIs, one request per connection, with its FUZZ marker replaced by long character runs, printf format strings (%n, %s, %x), high bytes, traversal strings and junk literals such as AREALLYBADSTRING, hoping to crash the server.
+
+**Signal.** TCP, client to server, a segment that starts with an HTTP method and whose request line breaks HTTP syntax: a percent sign not followed by two hex digits, a control or non-ASCII byte, a run of 48 identical characters, a traversal, the literal AREALLYBADSTRING, or a malformed version. Browsers, the DVR and camera apps percent-encode URIs and send well-formed request lines, so these tokens do not occur in normal camera traffic.
+
+**Rule logic.** MMT 255: `em_http_fuzz` scans the first 146 bytes of `tcp.p_payload` after an allowlisted HTTP method and one space and returns 1 on any of the malformations above; no threshold. Snort 1000002: TCP to `$HTTP_PORTS`, `flow:to_server`, a `pcre` anchored on the method that looks within the next 120 bytes for a printf conversion, a lone percent with one hex digit, AREALLYBADSTRING, 48 A, a raw 0x99/0xCB/0xCD byte or ../etc. Suricata 1000002: `alert http`, `http.request_line`, a `pcre` for a malformed percent escape, AREALLYBADSTRING or ../../.
+
+**Look-alikes.** Valid escapes such as %20s or %08x are legal URL encoding and are not flagged by the Snort and Suricata rules. MMT 255 accepts RTSP and SIP version tokens because they share OPTIONS, after a first version alerted on RTSP; the writers' benign traces (camera CGI requests with escapes, an RTSP session, an FTP login) raised no alert.
+
+**Evasions.** Fuzz cases that stay syntactically valid HTTP (null, -1, valid escapes) are missed. Requests longer than the 200-byte snap are discarded by Snort and Suricata, so only short cases are visible. Fuzzing on a non-HTTP port is missed by all three, which is what the Kitsune capture holds: its labelled fuzzing traffic is UDP to port 51002 (section 5).
+
+**Sources.**
+- Attack: https://github.com/orgcandman/Simple-Fuzzer — SFuzz and its sample HTTP scripts and fuzz-string lists (basic.http, basic-fuzz-strings.list)
+- Detection: none found — searched: the rule writers' research (`rulegen/*.md`); https://www.rfc-editor.org/rfc/rfc3986#section-2.1 defines the percent-encoding the rules test
+
+**References.** The Snort writer recorded T1595.002; the MMT and Suricata writers found no fitting technique.
+- ATT&CK: T1595.002 https://attack.mitre.org/techniques/T1595/002/ — Active Scanning: Vulnerability Scanning
+- CVE: none found — searched: this bundle's rule files and rulegen notes (generic fuzzing, no product CVE)
+
+### Rule 256 — Video Injection (Video Jack)
+
+**Attack.** From a man-in-the-middle position, Video Jack (VideoJak) learns the RTP port, sequence numbers and timestamps of a camera's live stream and sends a recorded clip to the DVR over the same RTP flow, with rewritten sequence numbers and timestamps, so the DVR shows the attacker's video.
+
+**Signal.** RTP over UDP, camera to DVR, one flow whose header continuity breaks at least 10 times in a second: the SSRC changes, or the sequence number repeats, goes back by more than 3 or jumps forward by more than 1000. One RTP sender increments the sequence number by one per packet and keeps its SSRC (RFC 3550), so a second sender on the same flow interleaves two counters.
+
+**Rule logic.** MMT 256: `em_rtp_inject` keeps per-flow state (addresses and ports) in a fixed table, counts discontinuities from `rtp.ssrc` and `rtp.seqnb` in one-second windows of `meta.utime`, and alerts once per flow and second at the 10th. Snort and Suricata have no rule: they cannot compare fields across packets, and RTP video frames exceed the 200-byte snap (section 3).
+
+**Look-alikes.** Loss and reordering give one or two breaks per second, and a sequence wrap at 65535 is handled, so the writer's benign streams stayed silent. On Kitsune the rule is loose: it fired 1,006 times on a benign UDP flow in the SSL Renegotiation capture and on the relayed RTP stream in Active Wiretap (section 4.3).
+
+**Evasions.** An injector that drops the live packets and continues the counters seamlessly changes nothing in the RTP headers. RTP interleaved in RTSP over TCP exposes no `rtp.*` attributes, so the rule cannot fire there.
+
+**Sources.**
+- Attack: https://videojak.sourceforge.net/ — VideoJak's method: learn the RTP stream, rewrite and inject a recorded clip
+- Detection: none found — searched: the rule writers' research (`rulegen/mmt.md`); https://www.rfc-editor.org/rfc/rfc3550#section-5.1 defines the sequence number and SSRC the rule tracks
+
+**References.**
+- ATT&CK: T1565.002 https://attack.mitre.org/techniques/T1565/002/ — Data Manipulation: Transmitted Data Manipulation; T1557 https://attack.mitre.org/techniques/T1557/ — Adversary-in-the-Middle
+- CVE: none found — searched: this bundle's rule files and rulegen notes (VideoJak abuses RTP's lack of authentication, not a product flaw)
+
+### Rule 257 — ARP MitM (ettercap)
+
+**Attack.** ettercap (`-M arp`) poisons the ARP caches of a camera and the DVR by sending each of them forged ARP replies, at start-up and then every 10 s, that bind the other victim's IP address to the attacker's MAC address, so their traffic flows through the attacker.
+
+**Signal.** ARP, two messages within 15 s where the same sender MAC claims two different sender IPs (the attacker answers for both victims), or the same sender IP is announced from two different MACs (the forged binding against the real owner). On a LAN each host has one MAC and one IP, and a binding changes only when hardware is replaced.
+
+**Rule logic.** MMT 257: event 1 is an ARP request or reply with a sender IP other than 0.0.0.0 (`em_ip_set`, which skips RFC 5227 probes); event 2, within 15 s, is another one whose `arp.ar_sha` equals event 1's with a different `arp.ar_sip`, or the same `arp.ar_sip` with a different `arp.ar_sha`. Snort and Suricata rules cannot match ARP (section 3).
+
+**Look-alikes.** A host with several IPs on one NIC, proxy-ARP routers and VRRP/HSRP failover produce the same pattern and are not told apart. The writer's benign trace (all-pairs ARP, a camera reboot with a probe and a gratuitous ARP) stayed silent; on Kitsune the rule fired 4 times in the benign part of Mirai (section 4.3).
+
+**Evasions.** Poisoning only one direction with a MAC never seen with another IP, or spacing the forged replies more than 15 s apart, avoids the pairing.
+
+**Sources.**
+- Attack: https://raw.githubusercontent.com/Ettercap/ettercap/master/share/etter.conf.v4 — ettercap's ARP poisoning settings (warm-up 1 s, re-poisoning every 10 s, replies)
+- Detection: https://attack.mitre.org/techniques/T1557/002/ — ATT&CK's detection notes: multiple IPs mapped to one MAC, inconsistent IP-to-MAC mappings
+
+**References.**
+- ATT&CK: T1557.002 https://attack.mitre.org/techniques/T1557/002/ — Adversary-in-the-Middle: ARP Cache Poisoning
+- CVE: none found — searched: this bundle's rule files and rulegen notes (ARP has no authentication by design)
+
+### Rules 259 and 1000006 (Snort, Suricata) — SSDP Flood (Saddam)
+
+**Attack.** Saddam sends SSDP M-SEARCH requests with the DVR's address as spoofed source to UDP 1900 of every camera, and each camera answers the DVR with unicast SSDP responses, so the DVR is flooded by reflection.
+
+**Signal.** UDP on port 1900. The response side is a stream of unicast datagrams from source port 1900 to one host, hundreds per second, where SSDP announcements go to the multicast group 239.255.255.250 and responses only follow a real search. The request side is a burst of unicast M-SEARCH requests from one (spoofed) source, where a control point sends a handful per discovery, MX seconds apart.
+
+**Rule logic.** MMT 259: UDP from source port 1900 to a unicast destination (`em_ssdp_rate` skips multicast and .255), alerting once per destination and second at the 100th packet. Snort 1000006: UDP to port 1900 at an address other than 239.255.255.250, payload starting with M-SEARCH * HTTP/1.1 and holding ssdp:discover, `detection_filter:track by_src, count 20, seconds 1`. Suricata 1000006: UDP to port 1900, M-SEARCH * HTTP/1.1 in the first 19 bytes, the same 20 per second by source. The Snort and Suricata rules watch the requests because the camera responses exceed the 200-byte snap and are discarded.
+
+**Look-alikes.** A large UPnP network answering one ssdp:all search can reach 100 responses in a second (MMT), and a tool that unicast-probes a whole subnet quickly would cross the request threshold (Snort, Suricata). On Kitsune no benign packet raised an alert from either request rule (section 4.3).
+
+**Evasions.** A flood below the thresholds (fewer than 20 requests per second per source, or 100 responses per destination) is missed. A reflection driven by NOTIFY or unsolicited responses, with no spoofed requests, evades the Snort and Suricata rules.
+
+**Sources.**
+- Attack: https://github.com/OffensivePython/Saddam — Saddam's SSDP payload and its spoofed-source send to the reflectors
+- Detection: https://attack.mitre.org/techniques/T1498/002/ — ATT&CK's detection notes: disproportionate traffic from reflector ports
+
+**References.**
+- ATT&CK: T1498.002 https://attack.mitre.org/techniques/T1498/002/ — Network Denial of Service: Reflection Amplification
+- CVE: none found — searched: this bundle's rule files and rulegen notes (a generic flood, scan or password guess exploits no vulnerability)
+
+### Rules 260 and 1000007 (Snort, Suricata) — SYN DoS (hping3)
+
+**Attack.** hping3 `-S` floods a camera's web server with TCP SYN segments it builds itself, faster than the server can complete handshakes, filling its backlog of half-open connections.
+
+**Signal.** TCP, client to server, SYN-only segments at 40 or more per second to one destination. hping3's SYNs carry a bare 20-byte TCP header (data offset 5) where every operating system adds at least MSS, and normal clients open a few connections per second.
+
+**Rule logic.** MMT 260: `tcp.flags == 2` and `tcp.data_offset == 5`, counted per destination address and port by `em_syn_rate`, one alert per destination and second at the 40th. Snort 1000007: `flags:S,CE` with `detection_filter:track by_dst, count 40, seconds 1`, any port. Suricata 1000007: the same flags to camera web ports, a `byte_test` that the data offset is below 6 (no options), 40 per second by destination.
+
+**Look-alikes.** A burst of real client connections carries TCP options, so MMT 260 and Suricata 1000007 ignore it (the Suricata writer's ablation trace showed the no-option test is what keeps it silent). Snort 1000007 has no option test, so an nmap SYN scan of one host also crosses it, as it did on Kitsune's OS Scan capture (section 4.2).
+
+**Evasions.** A flood below 40 SYNs per second per destination, spread over many destinations, or (MMT, Suricata) SYNs with TCP options, is missed; Suricata 1000007 also misses web servers on ports outside its list.
+
+**Sources.**
+- Attack: https://www.rfc-editor.org/rfc/rfc4987 — RFC 4987, TCP SYN flooding attacks and common mitigations
+- Detection: none found — searched: the rule writers' research (`rulegen/*.md`); the rate idea is reused from the TII-SSRC-23 bundle (rules 233 and 1000001)
+
+**References.**
+- ATT&CK: T1499.001 https://attack.mitre.org/techniques/T1499/001/ — Endpoint Denial of Service: OS Exhaustion Flood; T1498.001 https://attack.mitre.org/techniques/T1498/001/ — Network Denial of Service: Direct Network Flood
+- CVE: none found — searched: this bundle's rule files and rulegen notes (a generic flood, scan or password guess exploits no vulnerability)
+
+### Rules 261 and 1000008 (Snort, Suricata) — SSL Renegotiation (THC-SSL-DOS)
+
+**Attack.** THC-SSL-DOS opens a TLS connection to the camera and calls SSL_renegotiate in a loop, so one TCP connection carries handshake after handshake and the server spends an RSA operation on each.
+
+**Signal.** TCP, inside one connection, more TLS handshake activity than a session needs. A normal TLS 1.0–1.2 session sends two or three handshake records per side, then only application data; every renegotiation adds an encrypted ClientHello and an encrypted ChangeCipherSpec, whose record headers stay in clear. An encrypted ChangeCipherSpec (length 17–96 instead of 1) exists only inside a renegotiation.
+
+**Rule logic.** MMT 261: `em_tls_reneg` counts segments that start with a handshake record header (0x16, version 0x03 0x00–0x03) per directed connection in 10 s buckets and alerts at the 6th. Snort 1000008: a ChangeCipherSpec record header (0x14 0x03) whose length field is 17–96, `detection_filter:track by_src, count 3, seconds 10`. Suricata 1000008 with its noalert helper 1000022: the helper adds 1 to the flowint `kit_tls_hs` for each client handshake record (`flow:to_server,established,no_stream`), and 1000008 alerts once more than 4 were counted in the connection.
+
+**Look-alikes.** A benign session has one plaintext ChangeCipherSpec per handshake and no encrypted one, and the writers' benign TLS sessions stayed silent. A legitimate server-requested renegotiation, or many short records of an unusual stack, could cross the MMT and Suricata counts.
+
+**Evasions.** THC-SSL-DOS's reconnect mode (`-r`, a fresh handshake per connection) is not covered by any of the three. With the 200-byte snap, a record behind other records in a segment longer than the snap is lost to Snort and Suricata; MMT counts only records that start a segment.
+
+**Sources.**
+- Attack: https://github.com/azet/thc-tls-dos — THC-SSL-DOS source: the SSL_renegotiate loop
+- Detection: https://attack.mitre.org/techniques/T1499/002/ — ATT&CK's detection notes: high-frequency TLS renegotiation
+
+**References.**
+- ATT&CK: T1499.002 https://attack.mitre.org/techniques/T1499/002/ — Endpoint Denial of Service: Service Exhaustion Flood
+- CVE: CVE-2011-1473 https://www.cve.org/CVERecord?id=CVE-2011-1473 — many TLS renegotiations within a single connection exhaust the server's CPU
+
+### Rules 262, 263, 264, 1000009, 1000010 and 1000015 — Mirai
+
+**Attack.** An infected device's scanner sends raw TCP SYNs to random IPv4 addresses on Telnet (port 23, 2323 for one probe in ten), about 160 per second. On a hit it logs in with its built-in table of default credentials, one user/password pair per connection, and after each password types enable, system, shell, sh and the probe /bin/busybox MIRAI to check it has a busybox shell.
+
+**Signal.** TCP to 23 or 2323. The scan SYNs carry no options and a sequence number equal to the destination IPv4 address (a real stack picks a random one: 1 chance in 2^32). The login stage shows a burst of connections from one client to one device, failed-login replies (Login incorrect) every few seconds, Mirai-only passwords (xc3511, vizxv and others) and the string /bin/busybox MIRAI. Telnet is rare and a person opens one session and mistypes once or twice.
+
+**Rule logic.** MMT 262: four SYN-only segments to 23/2323 from the same source to the same destination within 10 s. MMT 263 and Suricata 1000010: a SYN to 23/2323 whose sequence number equals `ip.dst` (`em_seq_is_dst`; Suricata `byte_extract` of the IPv4 destination and `byte_test` of the TCP sequence, plus no options). MMT 264: the first 146 payload bytes to 23/2323 contain /bin/busybox MIRAI or a Mirai-only password. Snort 1000009: replies from 23/2323 containing ncorrect, `detection_filter:track by_dst, count 3, seconds 60`. Snort 1000010: SYNs to 23/2323, 20 in 10 s by source (Snort cannot compare two header fields). Snort 1000015 and Suricata 1000009: /bin/busybox followed by an upper-case token, or /bin/busybox MIRAI, client to server, one packet.
+
+**Look-alikes.** A client opening many short Telnet connections looks like a brute force to MMT 262 (31 alerts on the writer's scan benign trace) and Snort 1000010. Busybox applet names are lower case, so a person's /bin/busybox ls does not match 1000015. The sequence-number fingerprint and the Mirai-only strings raised no alert on the writers' benign traces; on Kitsune, Snort and Suricata stayed silent on benign packets (section 4.3).
+
+**Evasions.** Variants that randomise the sequence number evade 263 and Suricata 1000010; variants with another credential table or busybox token (ECCHI) evade 264 and Suricata 1000009 (Snort 1000015 still matches an upper-case token). A slow scan evades the Snort rate, and a telnetd with another failure banner evades Snort 1000009. On Kitsune most labelled Mirai packets are ARP broadcasts, which no Telnet rule sees (section 5).
+
+**Sources.**
+- Attack: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c — Mirai's scanner: raw SYNs with seq = daddr, the credential table, the login state machine
+- Detection: https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis — the Mirai botnet study (USENIX Security 2017), which the Snort writer cited for the Telnet scanning and brute force behaviour
+
+**References.**
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing; T1059.004 https://attack.mitre.org/techniques/T1059/004/ — Command and Scripting Interpreter: Unix Shell; T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery; T1595.001 https://attack.mitre.org/techniques/T1595/001/ — Active Scanning: Scanning IP Blocks
+- CVE: none found — searched: this bundle's rule files and rulegen notes (a generic flood, scan or password guess exploits no vulnerability)
+
 ## 1. Setup
 
 | Component | Version / source |
@@ -108,9 +274,9 @@ Wall time for the whole matrix was about 4 minutes; MMT on Mirai was the slowest
 | Mirai | 262 (telnet brute force), 263 (scan, seq = dst IP), 264 (Mirai credentials) | 1000009, 1000010, 1000015 | 1000009, 1000010 | |
 
 Rule files: `mmt-rules/` (10 XML), `rules/` (11 Snort rules, one file per sid) and `rules-suricata/` (9
-Suricata rules, one file per sid). `kitsune.rules` in `rules/` and `rules-suricata/` is kept for comparison runs: the combined file the replays loaded, repeating the per-sid files, not a separate rule.
+Suricata rules, one file per sid). `evidence/replay/snort.rules` and `evidence/replay/suricata.rules` are the combined files the replays loaded, repeating the per-sid files, not separate rules (they were `rules/kitsune.rules` and `rules-suricata/kitsune.rules` during the run).
 Each rule starts with an `Attack:` / `Signal:` /
-`Sources:` header. The per-engine notes in `rulegen/` hold the signals, thresholds, lab results and the
+`Sources:` / `References:` header, completed after the replays without any change to rule logic (see *How the attack works and how the rule detects it*). The per-engine notes in `rulegen/` hold the signals, thresholds, lab results and the
 writers' unattended questions.
 
 All rules were loaded together on every capture, as a deployed IDS would load them. A packet counts as
@@ -333,8 +499,9 @@ Suricata sits at 0.5.
   or Docker-lab traces, so every rule is at most PARTIAL by the skills' own standard. SFuzz, Saddam,
   THC-SSL-DOS and Mirai were re-implemented from their sources, or approximated with openssl, not run.
 - **Skill steps not run.** No `check/` registration or regression in mmt-security (that checkout was used
-  read-only). Neither `check_attack_signal.py` nor the cyberlab provenance step of `test_rule.sh` was run
-  for the crafted traces (`rulegen/*.md`).
+  read-only). `check_attack_signal.py` was not run by the writers; it was run after the replays, when the
+  rule headers and the attack-signal section were completed (it passes now). The cyberlab provenance step
+  of `test_rule.sh` was not run for the crafted traces (`rulegen/*.md`).
 - **Paper numbers.** The baseline values were read from the rendered Fig. 9, as given in the issue.
 
 ## 7. Reproduction
@@ -369,6 +536,7 @@ bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_f
 | `rulegen/{mmt,snort,suricata}.md` | Per-engine generation notes: signals, sources, thresholds, lab results, unattended questions |
 | `lab/{mmt,snort,suricata}/` | Lab generators and test pcaps (all < 1 MB, 200-byte snap; none from Kitsune) |
 | `evidence/scripts/` | The harness |
+| `evidence/replay/{snort,suricata}.rules` | The combined Snort and Suricata rule files the replays loaded (the per-sid files concatenated) |
 | `evidence/captures.tsv` | Per-capture metadata and split |
 | `evidence/scores.csv`, `evidence/detection.csv` | Main run |
 | `evidence/*-repaired.*` | The truncation-repaired run |

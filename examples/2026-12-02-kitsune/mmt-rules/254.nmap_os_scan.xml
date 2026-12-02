@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "OS Scan": nmap -O fingerprints the operating system of hosts on the surveillance LAN by sending about 16 crafted TCP, UDP and ICMP probes and comparing the replies with its database.
      Signal: TCP, scanner to target, two different nmap OS-detection probes from the same source to the same destination within 5 s. Probes recognised (flags, window): T3 SYN+FIN+PSH+URG/256, T7 FIN+PSH+URG/65535, ECN SYN+ECE+CWR/3, T5 SYN/31337, SEQ SYNs with window 1, 63, 4 or 16. Distinctive because no normal TCP stack sends SYN with FIN, or these fixed windows, and nmap sends all of them within a second.
      Sources: https://nmap.org/book/osdetect-methods.html (probe set); detection: none found
-     References: ATT&amp;CK T1046; CVE none found
+     References: ATT&CK T1046; CVE none found
      Thresholds: 2 distinct probes (different window) in 5 s: nmap sends the T2-T7 and ECN probes within about 1 s, so 5 s is a wide margin; one odd packet alone (a corrupted or crafted segment) does not alert. -->
 <!-- Property 254: Kitsune OS Scan (nmap -O). Evidence: lab/mmt/254.nmap_os_scan.attack.pcap (cyberlab lab capture, real nmap 7.95). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="5" property_id="254" type_property="ATTACK"

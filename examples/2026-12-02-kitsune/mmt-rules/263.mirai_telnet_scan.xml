@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "Mirai" (scanning stage): the bot's scanner sends raw TCP SYNs to random IPv4 addresses on port 23 (2323 for every tenth), 160 per second, to find Telnet services to brute force.
      Signal: TCP, bot to any address, a SYN-only segment to port 23 or 2323 whose sequence number equals the destination IPv4 address (scanner.c sets tcph->seq = iph->daddr). Distinctive because a normal stack picks a random initial sequence number: the chance that it equals the destination address is 1 in 2^32.
      Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (raw SYN: seq = daddr, doff 5, dest 23/2323, SCANNER_RAW_PPS 160); detection: none found
-     References: ATT&amp;CK T1046, T1595.001; CVE none found
+     References: ATT&CK T1046, T1595.001; CVE none found
      Thresholds: none (single-packet fingerprint); every scan SYN alerts, about 160 per second per bot. -->
 <!-- Property 263: Kitsune Mirai Telnet scanning. Evidence: lab/mmt/263.mirai_telnet_scan.attack.pcap (crafted from Mirai scanner.c). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="263" type_property="ATTACK"

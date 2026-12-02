@@ -28,13 +28,13 @@ fi
 
 case "$rs" in
   snort)
-    "$SNORT" replay --rules "$KIT_BUNDLE/rules/kitsune.rules" --pcap "$p" --out "$od" > "$od/run.log" 2>&1; rc=$?
+    "$SNORT" replay --rules "$KIT_BUNDLE/evidence/replay/snort.rules" --pcap "$p" --out "$od" > "$od/run.log" 2>&1; rc=$?
     python3 "$BIN/alerts.py" snort "$od/alert_json.txt" "$od" >> "$od/run.log" 2>&1
     analyzed=$(awk '/analyzed:/{print $NF; exit}' "$od/snort.log" 2>/dev/null)
     rm -f "$od/alert_json.txt" "$od/rules.rules" ;;
   suricata|et-suricata)
     vars=()
-    if [ "$rs" = suricata ]; then rules="$KIT_BUNDLE/rules-suricata/kitsune.rules"   # all our rules in one file
+    if [ "$rs" = suricata ]; then rules="$KIT_BUNDLE/evidence/replay/suricata.rules"   # all our rules in one file
     else rules="$KIT_EXP/et/enabled.rules"   # ET Open as shipped: only rules enabled by default
       # ET's negated groups (!$HOME_NET) need a real HOME_NET; the testbed is RFC 1918 on both sides
       vars=(--var "HOME_NET=[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12]" --var EXTERNAL_NET=any); fi

@@ -211,7 +211,7 @@ const TD = "whitespace-nowrap px-4 py-3";
 
 function Table({ caption, head, children, min = "52rem" }: { caption: string; head: React.ReactNode[]; children: React.ReactNode; min?: string }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-line">
+    <div tabIndex={0} role="region" aria-label={caption} className="overflow-x-auto rounded-xl border border-line focus-visible:outline-offset-[-2px]">
       <table className="w-full text-left text-sm" style={{ minWidth: min }}>
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-panel text-subtle">
@@ -323,15 +323,24 @@ function Results() {
                   {OURS_SETS.filter((r) => at !== "pkt" || r.id !== "mmt").map((r) => {
                     const s = scoreOf(data.scores, c.id, r.id, at);
                     return (
-                      <td key={r.id} className={cn(TD, "font-mono text-[13px] tabular-nums text-muted")} title={s ? `TP ${s.tp} FN ${s.fn} FP ${s.fp} TN ${s.tn}` : undefined}>
-                        {s ? <>{s.tpr.toFixed(3)} / {s.fpr.toFixed(4)} / <Auc v={s.auc} /></> : "n/a"}
+                      <td key={r.id} className={cn(TD, "font-mono text-[13px] tabular-nums text-muted")}>
+                        {s ? (
+                          <>
+                            {s.tpr.toFixed(3)} / {s.fpr.toFixed(4)} / <Auc v={s.auc} />
+                            <span className="mt-1 block text-[12px] text-subtle">
+                              TP {int(s.tp)} · FN {int(s.fn)} · FP {int(s.fp)} · TN {int(s.tn)}
+                            </span>
+                          </>
+                        ) : (
+                          "n/a"
+                        )}
                       </td>
                     );
                   })}
                 </Row>
               ))}
             </Table>
-            <p className="mt-3 text-sm text-subtle">Hover a cell for its TP / FN / FP / TN counts. {at === "pkt" ? "MMT has no pkt attribution: it reports incidents without a packet number." : at === "strict" ? "Strict is not time-bounded and is bidirectional, so victim replies (labelled benign) count as false positives." : "Pair credits every packet between the two hosts within ±60 s of an alert."}</p>
+            <p className="mt-3 text-sm text-subtle">Each cell gives TPR / FPR / AUC, with its TP / FN / FP / TN packet counts below. {at === "pkt" ? "MMT has no pkt attribution: it reports incidents without a packet number." : at === "strict" ? "Strict is not time-bounded and is bidirectional, so victim replies (labelled benign) count as false positives." : "Pair credits every packet between the two hosts within ±60 s of an alert."}</p>
           </More>
         ))}
       </div>
@@ -568,7 +577,7 @@ function Rules() {
         <p className="mb-3 text-sm font-medium text-signal">The rules</p>
         <h2 className="max-w-3xl font-display text-[clamp(1.9rem,4vw,2.9rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-balance">Nine attacks, three engines</h2>
         <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted">Each id opens the rule in the catalog, with how the attack works, the signal, its limits and the rule text.</p>
-        <div className="mt-10 overflow-x-auto rounded-xl border border-line">
+        <div tabIndex={0} role="region" aria-label="Rules written in the Kitsune run" className="mt-10 overflow-x-auto rounded-xl border border-line focus-visible:outline-offset-[-2px]">
           <table className="w-full min-w-[44rem] text-left text-sm">
             <caption className="sr-only">Rules written in the Kitsune run</caption>
             <thead className="bg-panel text-subtle">

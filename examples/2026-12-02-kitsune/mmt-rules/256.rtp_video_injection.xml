@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "Video Injection": Video Jack (VideoJak), from a man-in-the-middle position, learns the RTP port, sequence numbers and timestamps of a camera's live stream and sends a recorded clip to the DVR over the same RTP flow with rewritten sequence numbers and timestamps.
      Signal: RTP over UDP, camera to DVR, one flow (addresses and ports) whose RTP header breaks continuity at least 10 times in one second: the SSRC changes, or the sequence number repeats, goes back by more than 3, or jumps forward by more than 1000. Distinctive because a single RTP sender increments the sequence number by one per packet (RFC 3550) and keeps its SSRC, so a second sender on the same flow interleaves two counters.
      Sources: https://videojak.sourceforge.net/ (VideoJak method); https://www.rfc-editor.org/rfc/rfc3550#section-5.1 (sequence number, SSRC); detection: none found
-     References: ATT&amp;CK T1565.002, T1557; CVE none found
+     References: ATT&CK T1565.002, T1557; CVE none found
      Thresholds: 10 discontinuities per flow per second, one alert per flow and second: a few reordered or lost packets give 1-2 discontinuities, an interleaved second sender gives one per packet (tens per second at video rates); jump bound 1000 packets is about 3 s of a 2-4 Mbit/s stream. -->
 <!-- Property 256: Kitsune Video Injection (VideoJak). Evidence: lab/mmt/256.rtp_video_injection.attack*.pcap (crafted from the VideoJak description and RFC 3550). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="256" type_property="ATTACK"

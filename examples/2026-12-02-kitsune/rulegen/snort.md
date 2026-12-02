@@ -11,7 +11,7 @@ derived from it.
 
 Files
 - Rules: rules/<sid>.<name>.rules (one alerting rule each, with an Attack/Signal/Sources/References/Thresholds/Lab header) and
-  rules/kitsune.rules (all 11 rules; lints clean together).
+  rules/kitsune.rules (all 11 rules; lints clean together; in the bundle: evidence/replay/snort.rules).
 - Lab: lab/snort/gen_traces.py (generator), lab/snort/*.pcap (+ .provenance.json, origin "crafted (synthetic)", snaplen 200),
   lab/snort/run_tests.sh, lab/snort/run_tests.log (raw output of the run reported below).
 

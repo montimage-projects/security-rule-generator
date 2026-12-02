@@ -8,7 +8,7 @@ Skill: `suricata-rule-generator` (unattended mode: no push, no PR, no issue). En
 
 | What | Path (repo-relative) |
 |---|---|
-| All rules, one file (lints clean together) | `examples/2026-12-02-kitsune/rules-suricata/kitsune.rules` |
+| All rules, one file (lints clean together) | `examples/2026-12-02-kitsune/evidence/replay/suricata.rules` (was `rules-suricata/kitsune.rules`) |
 | One file per rule, with the Attack/Signal/Sources/References/Thresholds header | `examples/2026-12-02-kitsune/rules-suricata/<sid>.<name>.rules` |
 | Lab image, generators, capture scripts, test script | `examples/2026-12-02-kitsune/lab/suricata/{Dockerfile,kitlab.py,run_lab.sh,run_lab_extra.sh,test_rules.sh}` |
 | Ablation rules for the negative controls | `examples/2026-12-02-kitsune/lab/suricata/controls/ablation.rules` |

@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "SYN DoS": hping3 -S floods a camera's web server with TCP SYN segments that it builds itself, filling the server's backlog of half-open connections.
      Signal: TCP, client to server, SYN-only segments with a bare 20-byte TCP header (data offset 5, no options), at least 40 to the same destination address and port within one second. Distinctive because every SYN of a normal operating system carries options (at least MSS), and hping3 sends none by default; normal clients also open far fewer connections per second.
      Sources: https://linux.die.net/man/8/hping3 (options -S, -i and flood; window 64 and no TCP options by default); https://www.rfc-editor.org/rfc/rfc4987 (SYN flooding); TII bundle rule 233 (examples/2026-11-19-tii-ssrc-23/mmt-rules/233.tcp_syn_flood.xml) adapted: per destination and option-less
-     References: ATT&amp;CK T1499.001, T1498.001; CVE none found
+     References: ATT&CK T1499.001, T1498.001; CVE none found
      Thresholds: 40 per destination address and port per second (TII rule 233 used 40/s globally), one alert per destination and second; Mirai's option-less scan SYNs go to random addresses, so they stay under the per-destination count. -->
 <!-- Property 260: Kitsune SYN DoS (hping3). Evidence: lab/mmt/260.hping3_syn_dos.attack.pcap (cyberlab lab capture, real hping3 at 1000 pps). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="260" type_property="ATTACK"

@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "SSL Renegotiation": THC-SSL-DOS opens a TLS connection to the camera and calls SSL_renegotiate in a loop, so one TCP connection carries handshake after handshake and the server spends RSA work on each.
      Signal: TCP, one direction of one connection, segments whose payload starts with a TLS handshake record header (content type 0x16, version 0x03 0x00-0x03), at least 6 within 10 s. Distinctive because a normal TLS 1.0-1.2 session sends 2-3 such segments per side (hello, key exchange/finished), then only application data (0x17); renegotiated handshakes are encrypted but keep their clear record header.
      Sources: https://github.com/azet/thc-tls-dos (THC-SSL-DOS source: SSL_renegotiate loop); https://www.rfc-editor.org/rfc/rfc5246#section-6.2.1 (record header); https://www.rfc-editor.org/rfc/rfc5746 (renegotiation); https://attack.mitre.org/techniques/T1499/002/ (detection: high-frequency TLS renegotiation)
-     References: ATT&amp;CK T1499.002; CVE-2011-1473
+     References: ATT&CK T1499.002; CVE CVE-2011-1473
      Thresholds: 6 handshake segments per directed connection within a 10 s bucket, one alert per connection and bucket: twice a normal handshake; a renegotiation loop produces 2 per renegotiation, tens per second. -->
 <!-- Property 261: Kitsune SSL Renegotiation (THC-SSL-DOS). Evidence: lab/mmt/261.tls_renegotiation.attack.pcap (cyberlab lab capture, openssl s_client R loop, TLSv1). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="261" type_property="ATTACK"

@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "Mirai" (credential stage, payload view): the bot types credentials from its built-in list into the Telnet login prompt and, once logged in, runs "enable", "system", "shell", "sh" and the probe "/bin/busybox MIRAI".
      Signal: TCP, client to server on port 23 or 2323, a segment whose first 146 bytes contain "/bin/busybox MIRAI" or a password found only in Mirai's credential table (xc3511, vizxv, xmhdipc, juantech, 7ujMko0, klv123, Zte521, hi3518, jvbzd, zlxx., ikwb, dreambox, realtek, smcadmin). Distinctive because these strings are Mirai's own vendor-default list and its busybox probe; common passwords such as admin or 123456 are left out to keep benign logins silent.
      Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (add_auth_entry list); https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/table.c (TABLE_SCAN_QUERY = "/bin/busybox MIRAI", XOR key 0x22); detection: none found
-     References: ATT&amp;CK T1110.001; CVE none found
+     References: ATT&CK T1110.001; CVE none found
      Thresholds: none (string match), scan bounded to the first 146 payload bytes (200-byte snap). Companion of rule 262 (connection burst): this one names Mirai, 262 catches any credential burst. -->
 <!-- Property 264: Kitsune Mirai Telnet credentials/busybox probe. Evidence: lab/mmt/262.mirai_telnet_bruteforce.attack.pcap (crafted from Mirai scanner.c and table.c). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="264" type_property="ATTACK"

@@ -2,7 +2,7 @@
 <!-- Attack: Kitsune "SSDP Flood": Saddam sends SSDP M-SEARCH (ST: ssdp:all) requests with the DVR's address as spoofed source to UDP 1900 of the cameras, and every camera answers the DVR with unicast "HTTP/1.1 200 OK" SSDP responses, flooding it (reflection).
      Signal: UDP from source port 1900 to a unicast destination, at least 100 packets to the same destination address within one second. Distinctive because SSDP announcements (NOTIFY) go to the multicast group 239.255.255.250 and unicast responses only follow a real M-SEARCH, a few per device within the MX window.
      Sources: https://github.com/OffensivePython/Saddam (SSDP payload and spoofed reflection); https://datatracker.ietf.org/doc/html/draft-cai-ssdp-v1-03 (M-SEARCH, unicast responses, NOTIFY to multicast); https://attack.mitre.org/techniques/T1498/002/ (detection: disproportionate traffic from reflector ports)
-     References: ATT&amp;CK T1498.002; CVE none found
+     References: ATT&CK T1498.002; CVE none found
      Thresholds: 100 responses per destination per second, one alert per destination and second: a legitimate M-SEARCH in a LAN of a dozen UPnP devices draws a few responses each, spread over MX (2-5 s); a reflection flood sends hundreds per second. -->
 <!-- Property 259: Kitsune SSDP Flood (Saddam). Evidence: lab/mmt/259.ssdp_flood.attack.pcap (crafted from the Saddam payload). -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="259" type_property="ATTACK"
