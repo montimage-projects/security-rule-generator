@@ -10,7 +10,7 @@
 @import "@fontsource/ibm-plex-sans/600.css";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Palette = the SecRulgen brand kit (assets/logo): near-black ground, #FAFAFA ink,
+/* Palette = the SecRuleGen brand kit (assets/logo): near-black ground, #FAFAFA ink,
    #A1A1A1 secondary, terminal green #00FF41 as the one accent. Green is used for text,
    lines and focus rings only, never as a fill. Amber/red are status text only. */
 @theme {

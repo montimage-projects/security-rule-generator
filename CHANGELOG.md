@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Other Changes
+- New logo and rename to SecRuleGen: a single-line infinity loop (the write-and-replay cycle) whose right lobe lets a Montimage-gold check out, with an outlined Source Sans 3 SemiBold wordmark; `assets/logo/` gets every SVG variant, PNG exports, `favicon.ico` and a rebuilt `brand-showcase.html`. The product name SecRulgen becomes SecRuleGen across the README, landing page and package metadata (the `secrulegen` CLI is unchanged), and every landing-page footer links to Montimage (https://www.montimage.eu) with its logo @luongnv89
 - The landing page moves from Vercel to GitHub Pages (https://montimage-projects.github.io/security-rule-generator/): `.github/workflows/pages.yml` builds and deploys it on pushes to `main` that touch `landing-page/`, `examples/` or `LICENSE`; `vercel.json` is removed. The catalog build skips the two 2026-11-30 runs that publish no catalog rule (an engine experiment and a local-model run whose rule duplicates stock rule 77), which had broken the site build @luongnv89
 
 ## v0.2.0 — 2026-12-01
@@ -42,7 +43,7 @@
 
 ## v0.1.0 — 2026-11-20
 
-First release: **SecRulgen** — agent skills that write tested network-detection rules for mmt-security, Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules.
+First release: **SecRuleGen** — agent skills that write tested network-detection rules for mmt-security, Snort 3 and Suricata 7, and convert Snort and Suricata rules into mmt-security rules.
 
 ### Features
 - Add `mmt-rule-generator` skill: attack description, CVE or ATT&CK id → tested mmt-security XML rule @luongnv89
@@ -67,7 +68,7 @@ First release: **SecRulgen** — agent skills that write tested network-detectio
 - Renumber the BroadWorks OCI-P XXE example rule from 231 to 232 (#26) @luongnv89
 
 ### Documentation
-- Add the SecRulgen logo set and a theme-independent banner in the README (#20, #21, #23) @luongnv89
+- Add the SecRuleGen logo set and a theme-independent banner in the README (#20, #21, #23) @luongnv89
 
 ### Other Changes
 - Rename the repository to `security-rule-generator` and move the skills under `skills/` (#18) @luongnv89

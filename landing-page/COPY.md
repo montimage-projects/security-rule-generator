@@ -1,10 +1,10 @@
-# SecRulgen site copy
+# SecRuleGen site copy
 
 Source of truth for the words on the site. Section eyebrows on the page (The problem, The skills, How it works, FAQ) are structure labels. Every fact traces to `README.md`, `examples/`, or `skills/*/` in this repo; gaps are marked `[proof needed — …]`.
 
 ```
 LANDING PAGE COPY
-Product/Service: SecRulgen (security-rule-generator)
+Product/Service: SecRuleGen (security-rule-generator)
 Framework: PAS
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -13,7 +13,7 @@ HERO SECTION
 
 Headline: Detection rules proven on attack and benign traces
 
-Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
 
 CTA Button: "Get the six skills"
 Secondary CTA: "Browse the rule catalog"
@@ -178,7 +178,7 @@ Skipped: Terms of Use — open-source tool with no accounts, plans or trial; Apa
 
 ```
 PRIVACY POLICY
-Product/Service: SecRulgen website (this site)
+Product/Service: SecRuleGen website (this site)
 Effective date: [proof needed — effective date]
 
 Summary: This site is a set of static pages. The pages contain no analytics, tracking or advertising scripts, set no cookies and load no third-party resources; fonts are bundled with the site. The server that hosts the pages may log requests: [proof needed — hosting provider and what it logs].
@@ -196,7 +196,7 @@ Summary: This site is a set of static pages. The pages contain no analytics, tra
 
 ```
 CHANGELOG
-Product/Service: SecRulgen (security-rule-generator)
+Product/Service: SecRuleGen (security-rule-generator)
 
 Lead: What changed in each skill release, newest first. Older history is available on request.
 
@@ -227,7 +227,7 @@ Improved
 
 ```
 DOCS: GETTING STARTED
-Product/Service: SecRulgen (security-rule-generator)
+Product/Service: SecRuleGen (security-rule-generator)
 
 Lead: Install the six skills, add cyberlab for lab traffic, and run your first rule.
 Requirements: the six skills, from the public repo; Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; Node.js 22.20+ (npx skills) or asm to install the skills and cyberlab.

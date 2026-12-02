@@ -101,7 +101,7 @@ function Hero() {
             Detection rules proven on attack and benign traces
           </h1>
           <p className="animate-rise mt-6 max-w-xl text-[17px] leading-relaxed text-muted text-pretty [animation-delay:120ms] sm:text-lg">
-            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRulgen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
           </p>
           <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:220ms]">
             <Button asChild size="lg">

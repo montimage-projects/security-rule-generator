@@ -147,11 +147,11 @@ export function matchRule(r: Rule, f: Filters, skip?: FilterKey): boolean {
 /** mailto: asking Montimage for a rule the catalog lacks. Built from the query only (no window). */
 export function ruleRequestHref(query: string): string {
   const q = query.trim();
-  const subject = `SecRulgen: rule request: ${q || "new rule"}`;
+  const subject = `SecRuleGen: rule request: ${q || "new rule"}`;
   const body = [
     "Hello Montimage team,",
     "",
-    `The SecRulgen rule catalog has no rule for${q ? ` "${q}"` : " the attack I need"}. Could you write one?`,
+    `The SecRuleGen rule catalog has no rule for${q ? ` "${q}"` : " the attack I need"}. Could you write one?`,
     "",
     "Attack or CVE: ",
     "Engine (mmt-security, Snort 3 or Suricata 7): ",
@@ -394,7 +394,7 @@ export function usageSteps(r: Rule): UsageStep[] {
  */
 export function agentPrompt(r: Rule): string {
   const header = [
-    `Install and test this ${ENGINE_LABEL[r.engine]} rule from the SecRulgen rule catalog.`,
+    `Install and test this ${ENGINE_LABEL[r.engine]} rule from the SecRuleGen rule catalog.`,
     "",
     `Rule: ${r.title} (${idLabel(r)} ${r.ruleId})`,
     `Rule file: ${siteUrl(r.download)}`,
