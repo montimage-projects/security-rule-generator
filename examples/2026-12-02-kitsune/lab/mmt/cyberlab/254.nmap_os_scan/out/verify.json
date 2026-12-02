@@ -1,0 +1,66 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "52 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x02b && tcp.window_size_value == 256' matches 4 frame(s), expected 1..\u221e [claim: T3 probe: SYN+FIN+PSH+URG, window 256]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x029 && tcp.window_size_value == 65535' matches 1 frame(s), expected 1..\u221e [claim: T7 probe: FIN+PSH+URG, window 65535]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 31337' matches 1 frame(s), expected 1..\u221e [claim: T5 probe: SYN window 31337 to a closed port]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.cwr == 1 && tcp.flags.ece == 1 && tcp.window_size_value == 3' matches 1 frame(s), expected 1..\u221e [claim: ECN probe: SYN+ECE+CWR, window 3]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport && ip.src != ip.dst' matches 1 frame(s), expected 1..\u221e [claim: U1 probe to a closed UDP port]"
+   }
+  ],
+  "frames": 52,
+  "linktype": "ether",
+  "duration": "1.124852 second",
+  "sha256": "75ce42c96550f40e4be503953df9a3629ee80605c282c9c61da6f66ed3ce855b"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "62 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 5 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x02b || tcp.flags == 0x029 || tcp.window_size_value == 31337' matches 0 frame(s), expected 0..0 [claim: no OS-detection probe]"
+   }
+  ],
+  "frames": 62,
+  "linktype": "ether",
+  "duration": "2.022923 seconds",
+  "sha256": "38eccc1673581bece3349b20fbaf1a412f9d5e2ec754df80d27d3044d9405ae5"
+ }
+}

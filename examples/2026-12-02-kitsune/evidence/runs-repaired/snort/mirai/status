@@ -1,0 +1,2 @@
+ruleset=snort	name=mirai	pcap=/home/montimage/datasets/kitsune/repaired/mirai.pcap
+rc=0	analyzed=764137	seconds=4

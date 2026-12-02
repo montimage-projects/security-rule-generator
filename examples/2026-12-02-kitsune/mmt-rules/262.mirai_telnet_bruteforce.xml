@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: Kitsune "Mirai" (credential stage): an infected device's scanner logs in to other devices over Telnet with its built-in list of default credentials, one user/password pair per TCP connection, reconnecting after each failure.
+     Signal: TCP, client to server, SYN-only segments to port 23 or 2323, 4 from the same source to the same destination within 10 s. Distinctive because Telnet is rare and a person opens one session, not a burst of connections to the same device.
+     Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (one credential per connection, add_auth_entry list, reconnect on failure); TII bundle rule 241 (examples/2026-11-19-tii-ssrc-23/mmt-rules/241.telnet_bruteforce.xml) reused
+     References: ATT&amp;CK T1110.001; CVE none found
+     Thresholds: 4 connection attempts in 10 s, as TII rule 241: each Mirai attempt (connect, login prompt, user, password, failure) takes about 1-2 s, so 4 attempts fit in 10 s; a user retyping a password reuses the same connection. -->
+<!-- Property 262: Kitsune Mirai Telnet brute force. Evidence: lab/mmt/262.mirai_telnet_bruteforce.attack.pcap (crafted from Mirai scanner.c). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="10" property_id="262" type_property="ATTACK"
+    description="Kitsune Mirai: Telnet brute force (4 connection attempts to 23/2323 in 10s)">
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="10">
+      <event value="COMPUTE" event_id="1"
+             description="SYN to port 23/2323"
+             boolean_expression="((tcp.flags == 2) &amp;&amp; (((tcp.dest_port == 23) || (tcp.dest_port == 2323)) &amp;&amp; (ip.src != ip.dst)))"/>
+      <event value="COMPUTE" event_id="2"
+             description="2nd SYN to port 23/2323"
+             boolean_expression="((tcp.flags == 2) &amp;&amp; (((tcp.dest_port == 23) || (tcp.dest_port == 2323)) &amp;&amp; ((ip.src == ip.src.1) &amp;&amp; (ip.dst == ip.dst.1))))"/>
+    </operator>
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="10">
+      <event value="COMPUTE" event_id="3"
+             description="3rd SYN to port 23/2323"
+             boolean_expression="((tcp.flags == 2) &amp;&amp; (((tcp.dest_port == 23) || (tcp.dest_port == 2323)) &amp;&amp; ((ip.src == ip.src.1) &amp;&amp; (ip.dst == ip.dst.1))))"/>
+      <event value="COMPUTE" event_id="4"
+             description="4th SYN to port 23/2323"
+             boolean_expression="((tcp.flags == 2) &amp;&amp; (((tcp.dest_port == 23) || (tcp.dest_port == 2323)) &amp;&amp; ((ip.src == ip.src.1) &amp;&amp; (ip.dst == ip.dst.1))))"/>
+    </operator>
+</property>
+</beginning>

@@ -1,0 +1,2 @@
+alert tcp any any -> any [23,2323] (msg:"control: 1000010 without seq==daddr"; flow:stateless; flags:S; tcp.hdr; byte_test:1,<,0x60,12; sid:401;)
+alert tcp any any -> any [80,81,443,8000,8080,8081,8443] (msg:"control: 1000007 without no-option check"; flow:stateless; flags:S,CE; detection_filter:track by_dst, count 40, seconds 1; sid:402;)

@@ -1,0 +1,33 @@
+<beginning>
+<!-- Attack: Kitsune "SYN DoS": hping3 -S floods a camera's web server with TCP SYN segments that it builds itself, filling the server's backlog of half-open connections.
+     Signal: TCP, client to server, SYN-only segments with a bare 20-byte TCP header (data offset 5, no options), at least 40 to the same destination address and port within one second. Distinctive because every SYN of a normal operating system carries options (at least MSS), and hping3 sends none by default; normal clients also open far fewer connections per second.
+     Sources: https://linux.die.net/man/8/hping3 (options -S, -i and flood; window 64 and no TCP options by default); https://www.rfc-editor.org/rfc/rfc4987 (SYN flooding); TII bundle rule 233 (examples/2026-11-19-tii-ssrc-23/mmt-rules/233.tcp_syn_flood.xml) adapted: per destination and option-less
+     References: ATT&amp;CK T1499.001, T1498.001; CVE none found
+     Thresholds: 40 per destination address and port per second (TII rule 233 used 40/s globally), one alert per destination and second; Mirai's option-less scan SYNs go to random addresses, so they stay under the per-destination count. -->
+<!-- Property 260: Kitsune SYN DoS (hping3). Evidence: lab/mmt/260.hping3_syn_dos.attack.pcap (cyberlab lab capture, real hping3 at 1000 pps). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="260" type_property="ATTACK"
+    description="Kitsune SYN DoS: 40 option-less TCP SYNs to one destination in 1s (hping3 flood)">
+    <event value="COMPUTE" event_id="1"
+        description="SYN-only, no TCP options, 40th to this destination and port in this second"
+        boolean_expression="(((tcp.flags == 2) &amp;&amp; (tcp.data_offset == 5)) &amp;&amp; (#em_syn_rate( ip.dst, tcp.dest_port, meta.utime, 40 ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define EM_SYN_SLOTS 128
+static inline int em_syn_rate( const void *dst, double port, const void *tv, double limit ){
+	static unsigned int key[EM_SYN_SLOTS];
+	static long win[EM_SYN_SLOTS];
+	static unsigned int cnt[EM_SYN_SLOTS];
+	const unsigned char *d = (const unsigned char *) dst;
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int k, h, lim = ( limit > 0 ) ? (unsigned int) limit : 40;
+	if( d == NULL || now == NULL ) return 0;
+	k = ( (unsigned int) d[0] << 24 | d[1] << 16 | d[2] << 8 | d[3] ) ^ ( (unsigned int) port * 2654435761u );
+	h = ( k ^ ( k >> 15 ) ) % EM_SYN_SLOTS;
+	if( key[h] != k || win[h] != now->tv_sec ){ key[h] = k; win[h] = now->tv_sec; cnt[h] = 0; }
+	return ++cnt[h] == lim;
+}
+]]></embedded_functions>
+</beginning>

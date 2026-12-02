@@ -1,0 +1,70 @@
+# Kitsune (NDSS 2018) - Suricata 7 rules written by SecRuleGen (suricata-rule-generator, unattended), issue #89.
+# All rules of rules-suricata/<sid>.<name>.rules concatenated with their headers (Attack/Signal/Sources/References/Thresholds).
+# No rule: Video Injection (1000003), ARP MitM (1000004), Active Wiretap (1000005) - see rulegen/suricata.md.
+# Capture note: Kitsune pcaps are truncated to 200 bytes; Suricata 7 drops any frame whose IP length exceeds the captured
+# bytes (decoder event ipv4.trunc_pkt), so every rule here matches frames of <= 200 bytes on the wire.
+
+# Attack: Kitsune OS Scan - nmap -O fingerprints each host with crafted TCP probes (T2-T7, ECN, SEQ) to open and closed ports and reads how the stack answers.
+# Signal: TCP, one packet with exactly SYN+FIN+PSH+URG set (nmap probe T3); distinctive because no TCP stack sends SYN and FIN together, so it is a probe, not traffic.
+# Sources: https://nmap.org/book/osdetect-methods.html (T3: SYN, FIN, URG, PSH, window 256, open port); detection: none found
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none, one probe is enough (nmap -O sends T3 to each target, more with retries). Window 256 left out on purpose so other nmap releases still match.
+# Lab: lab/suricata (own Docker lab on lg-remote, nmap 7.80 -O, tcpdump -s 200): pcaps/os_scan-attack.pcap, os_scan-benign.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection probe T3 (SYN+FIN+PSH+URG)"; flow:stateless; flags:FSPU,CE; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000001; rev:1;)
+
+# Attack: Kitsune Fuzzing - SFuzz sends test cases to the cameras' web server and CGIs, one TCP connection each, with FUZZ replaced by format strings (%n, %s%s, %.1024d, %#123456x), literals (AREALLYBADSTRING) and path traversal.
+# Signal: HTTP request line (raw, not normalized) holding a malformed percent escape (a % not followed by two hex digits, RFC 3986 section 2.1), the SFuzz literal AREALLYBADSTRING, or ../../ traversal; distinctive because browsers and the DVR always percent-encode and never send ../
+# Sources: https://github.com/orgcandman/Simple-Fuzzer (sfuzz-sample/basic.http, basic-fuzz-strings.list, http-etc-enumeration.list); https://www.rfc-editor.org/rfc/rfc3986#section-2.1; detection: none found
+# References: ATT&CK none found — searched: attack.mitre.org (no technique for protocol fuzzing of a web server); CVE none found — searched: cve.org (generic fuzzing, no product CVE)
+# Thresholds: none, alert per request. Valid escapes such as %20s, %08x are not flagged (they are legal URL encodings). Requests over 200 bytes on the wire are dropped by Suricata's decoder in the 200-byte Kitsune capture, so only short test cases can alert.
+# Lab: lab/suricata: pcaps/fuzzing-attack.pcap (SFuzz basic.http cases re-implemented in kitlab.py), fuzzing-benign.pcap
+alert http any any -> any any (msg:"KITSUNE SFuzz HTTP fuzzing string in request line"; flow:to_server,established; http.request_line; pcre:"/%(?![0-9A-Fa-f]{2})|AREALLYBADSTRING|(?:\.\.\/){2}/"; classtype:web-application-attack; reference:url,github.com/orgcandman/Simple-Fuzzer; sid:1000002; rev:1;)
+
+# Attack: Kitsune SSDP Flood - Saddam sends SSDP M-SEARCH ssdp:all requests to the cameras with the source address spoofed to the DVR, so every camera answers the DVR (reflection).
+# Signal: UDP to port 1900 whose payload starts with "M-SEARCH * HTTP/1.1", at least 20 in one second from one source (the spoofed victim); distinctive because a UPnP control point sends a handful of M-SEARCH per discovery, MX seconds apart.
+# Sources: https://github.com/OffensivePython/Saddam (Saddam.py lines 69-70 payload, 182-188 spoofed send); UPnP Device Architecture 1.1 section 1.3.2; detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 20 / 1 s, track by_src: Saddam sends hundreds per second; the benign discovery sends 6 in 3 s. The camera replies (HTTP/1.1 200 OK, 271 bytes in the lab) exceed the 200-byte snap and are dropped by Suricata's decoder, so the requests are the only visible side.
+# Lab: lab/suricata: pcaps/ssdp_flood-attack.pcap (Saddam SSDP mode re-implemented with scapy, crafted packets sent through a real interface), ssdp_flood-benign.pcap (lab capture)
+alert udp any any -> any 1900 (msg:"KITSUNE SSDP M-SEARCH flood (Saddam reflection)"; content:"M-SEARCH * HTTP/1.1"; depth:19; detection_filter:track by_src, count 20, seconds 1; classtype:attempted-dos; reference:url,github.com/OffensivePython/Saddam; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1000006; rev:1;)
+
+# Attack: Kitsune SYN DoS - hping3 -S floods a camera's web server with SYN segments so its backlog of half-open connections fills.
+# Signal: TCP SYN (ECE/CWR ignored) with a 20-byte TCP header (no options, as hping3 builds it) to a web port, at least 40 in one second per destination; distinctive because kernel SYNs always carry MSS/SACK/timestamp options and clients open a few connections per second.
+# Sources: https://www.rfc-editor.org/rfc/rfc4987; https://linux.die.net/man/8/hping3; TII-SSRC-23 bundle rule 1000001 (rate idea); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: count 40 / 1 s, track by_dst (as the TII bundle). Ports limited to web ports so the SYNs of an nmap port scan or OS scan (spread over many ports) do not count.
+# Lab: lab/suricata: pcaps/syn_dos-attack.pcap (hping3 -S -p 80 -c 3000 -i u1000), syn_dos-benign.pcap
+alert tcp any any -> any [80,81,443,8000,8080,8081,8443] (msg:"KITSUNE SYN flood on camera web server (no-option SYNs)"; flow:stateless; flags:S,CE; tcp.hdr; byte_test:1,<,0x60,12; detection_filter:track by_dst, count 40, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1000007; rev:1;)
+
+# Attack: Kitsune SSL Renegotiation - THC-SSL-DOS completes a TLS handshake with the camera, then renegotiates again and again in the same connection, each renegotiation costing the server an RSA operation.
+# Signal: client-to-server packets that start a TLS handshake record (16 03 0x), counted per flow in a flowint by the noalert helper sid 1000022; the checker sid 1000008 alerts on such packets once more than 4 were counted in that connection. A normal session sends one or two (ClientHello, key exchange flight); every renegotiation adds an encrypted ClientHello.
+# Sources: https://github.com/BlackArch/thc-ssl-dos (src/thc-ssl-dos.c lines 144, 282-298); https://www.rfc-editor.org/rfc/rfc5746; CVE-2011-1473 (https://www.cve.org/CVERecord?id=CVE-2011-1473)
+# References: ATT&CK T1499.002; CVE-2011-1473
+# Thresholds: flowint kit_tls_hs > 4 per flow (with the 200-byte snap, about 3 renegotiations). flow:no_stream inspects each packet: TLS encryption-handling 'default' stops plain stream content inspection, and with the 200-byte snap the key-exchange flight (333 bytes in the lab) is dropped while the encrypted ClientHello (171 bytes) stays visible. A flowint compare in the same rule as its increment never fires (the increment runs only after a full match), hence the helper/checker pair.
+# Lab: lab/suricata: pcaps/ssl_reneg-attack.pcap (openssl s_client 'R' against s_server -tls1 -client_renegotiation), ssl_reneg-benign.pcap
+alert tcp any any -> any any (msg:"KITSUNE helper TLS handshake record from client (count per flow)"; flow:to_server,established,no_stream; content:"|16 03|"; depth:2; byte_test:1,<=,3,2; flowint:kit_tls_hs,+,1; noalert; sid:1000022; rev:1;)
+alert tcp any any -> any any (msg:"KITSUNE TLS renegotiation flood (THC-SSL-DOS)"; flow:to_server,established,no_stream; content:"|16 03|"; depth:2; byte_test:1,<=,3,2; flowint:kit_tls_hs,>,4; classtype:attempted-dos; reference:cve,2011-1473; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1000008; rev:1;)
+
+# Attack: Kitsune Mirai - the bot logs in to telnet with its built-in default credentials (one pair per connection), then types enable/system/shell/sh and "/bin/busybox MIRAI" to check for a busybox shell; it sends this after every password, failed or not.
+# Signal: TCP to 23/2323, client to server, payload "/bin/busybox MIRAI"; distinctive because it is the Mirai bot's hard-coded check string.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code (mirai/bot/table.c line 45 TABLE_SCAN_QUERY, XOR 0x22 decoded; mirai/bot/scanner.c lines 462-600 login state machine, 124-185 credentials)
+# References: ATT&CK T1110.001; CVE none found
+# Thresholds: none, one per login attempt (each attempt is a new connection and sends the string once).
+# Lab: lab/suricata: pcaps/mirai_brute-attack.pcap (scanner.c sequence re-implemented in kitlab.py against a telnet login service), mirai_brute-benign.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai telnet brute force (busybox MIRAI check)"; flow:to_server,established; content:"/bin/busybox MIRAI"; classtype:attempted-admin; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000009; rev:1;)
+
+# Attack: Kitsune Mirai - infected devices scan random IPv4 addresses for telnet with raw SYN packets to port 23 (2323 one time in ten).
+# Signal: TCP SYN to 23/2323 with no TCP options (doff 5) whose sequence number equals the destination IPv4 address; distinctive because Mirai sets seq = daddr to recognise replies statelessly, while a real stack picks a random ISN and adds options.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code (mirai/bot/scanner.c lines 111-121 header, 213-225 seq = daddr, 270 reply check)
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none, one packet carries the fingerprint (chance match 1 in 2^32).
+# Lab: lab/suricata: pcaps/mirai_scan-attack.pcap (scanner.c packet layout re-implemented with scapy, crafted packets sent through a real stack), mirai_scan-benign.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai telnet scan SYN (seq = destination IP)"; flow:stateless; flags:S; ipv4.hdr; byte_extract:4,16,kit_daddr; tcp.hdr; byte_test:4,=,kit_daddr,4; byte_test:1,<,0x60,12; classtype:attempted-recon; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1046/; sid:1000010; rev:1;)
+
+# Attack: Kitsune OS Scan - nmap -O ECN probe, part of the same OS fingerprinting run as sid 1000001.
+# Signal: TCP SYN+ECE+CWR with window 3 and urgent pointer 0xF7F5 while URG is not set; distinctive because a real ECN-setup SYN (RFC 3168) never carries an urgent pointer without URG.
+# Sources: https://nmap.org/book/osdetect-methods.html (ECN probe: SYN+CWR+ECE, window 3, urgent field 0xF7F5 without URG); detection: none found
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none, one probe is enough. tcp.hdr bytes 18-19 hold the urgent pointer.
+# Lab: lab/suricata: pcaps/os_scan-attack.pcap, os_scan-benign.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection ECN probe (SYN+ECE+CWR, urgent ptr 0xF7F5)"; flow:stateless; flags:SEC; window:3; tcp.hdr; byte_test:2,=,0xF7F5,18; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000021; rev:1;)

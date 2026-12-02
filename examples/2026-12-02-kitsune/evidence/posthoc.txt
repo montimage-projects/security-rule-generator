@@ -1,0 +1,29 @@
+Post-hoc checks on the execute parts, run after scores.csv was final (no rule was changed afterwards).
+Commands: evidence/scripts/posthoc.sh (copy of the one-off script run on lg-montimage).
+
+== SYN DoS: SYNs to 192.168.100.5 in the execute part (post-hoc)
+syns  max_per_wallsecond 0 seconds_with_>=40 0
+== Fuzzing: attacker 192.168.100.222 -> camera (post-hoc)
+   1251 UDP	51002		False	0
+    544 UDP	51002		True	0
+    544 IPv4			True	925
+    544 IPv4			True	897
+    544 IPv4			True	740
+    544 IPv4			True	712
+    544 IPv4			True	555
+    544 IPv4			True	527
+== SSL renegotiation: TLS records from 192.168.3.11 (post-hoc)
+ 151788 hi/443
+== SYN DoS: every packet on tcp port 63453 in the execute part (flags)
+ 337892 192.168.3.11 -> 192.168.100.5 443 -> 63453 0x0010 (ACK)
+ 153944 192.168.100.5 -> 192.168.3.11 63453 -> 443 0x0010 (ACK)
+  27192 192.168.3.11 -> 192.168.100.5 443 -> 63453 0x0018 (PSH+ACK)
+      3 192.168.100.5 -> 192.168.3.11 63453 -> 443 0x0018
+      1 192.168.100.5 -> 192.168.3.11 63453 -> 443 0x0014 (RST+ACK)
+      1 192.168.100.5 -> 192.168.3.11 63453 -> 443 0x0004 (RST)
+== SYN DoS: SYN-only packets in the execute part, top destinations
+     56 132.72.141.168:389
+     54 132.72.141.185:389
+     54 132.72.136.142:389
+     54 132.72.124.120:389
+     25 192.168.3.11:443

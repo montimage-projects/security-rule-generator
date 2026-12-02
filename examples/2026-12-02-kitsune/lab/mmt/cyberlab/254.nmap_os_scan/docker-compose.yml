@@ -1,0 +1,28 @@
+# summary: nmap OS detection (-O) against an nginx victim with one open port, vs plain HTTP requests
+# Run: cyberlab run <lab> attack ; cyberlab run <lab> benign
+name: cyberlab-254.nmap_os_scan
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: nginx:1.27-alpine
+    networks: [lab]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp or udp or icmp
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./generator-image
+    networks: [lab]
+    cap_add: [NET_RAW]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    environment: { MODE: "${MODE:-attack}" }
+    command: ["sh", "/lab/gen.sh"]
+    volumes: ["./gen.sh:/lab/gen.sh:ro"]
+

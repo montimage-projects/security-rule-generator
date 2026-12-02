@@ -1,0 +1,2 @@
+ruleset=suricata	name=arp_mitm	pcap=/home/montimage/datasets/kitsune/repaired/arp_mitm.pcap
+rc=0	analyzed=2504267	seconds=7

@@ -1,0 +1,51 @@
+round-trip min/avg/max = 0.0/1.1/2.1 ms
+HPING 192.168.77.10 (eth0 192.168.77.10): S set, 40 headers + 0 data bytes
+HPING 192.168.77.10 (eth0 192.168.77.10): S set, 40 headers + 0 data bytes
+-rw-r--r-- 1 messagebus lxd 51620 Dec  2 14:06 /home/montimage/experiments/kitsune/lab-suricata/pcaps/syn_burst-benign.pcap
+-rw-r--r-- 1 messagebus lxd 47130 Dec  2 13:54 /home/montimage/experiments/kitsune/lab-suricata/pcaps/syn_dos-benign.pcap
+-rw-r--r-- 1 messagebus lxd 54306 Dec  2 14:06 /home/montimage/experiments/kitsune/lab-suricata/pcaps/syn_nooption-benign.pcap
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+### lint
+1000001.nmap_os_probe_t3.rules                lint PASS
+1000002.sfuzz_http_fuzzing.rules              lint PASS
+1000006.ssdp_msearch_flood.rules              lint PASS
+1000007.hping3_syn_flood_web.rules            lint PASS
+1000008.tls_renegotiation_flood.rules         lint PASS
+1000009.mirai_telnet_bruteforce.rules         lint PASS
+1000010.mirai_scan_seq_eq_dst.rules           lint PASS
+1000021.nmap_os_probe_ecn.rules               lint PASS
+kitsune.rules                                 lint PASS
+### per-rule replay (rule file alone, own attack and benign trace)
+RESULT sid=1000001 trace=os_scan-attack.pcap alerts=20
+RESULT sid=1000001 trace=os_scan-benign.pcap alerts=0
+RESULT sid=1000002 trace=fuzzing-attack.pcap alerts=273
+RESULT sid=1000002 trace=fuzzing-benign.pcap alerts=0
+RESULT sid=1000006 trace=ssdp_flood-attack.pcap alerts=260
+RESULT sid=1000006 trace=ssdp_flood-benign.pcap alerts=0
+RESULT sid=1000007 trace=syn_dos-attack.pcap alerts=2840
+RESULT sid=1000007 trace=syn_dos-benign.pcap alerts=0
+RESULT sid=1000008 trace=ssl_reneg-attack.pcap alerts=3
+RESULT sid=1000008 trace=ssl_reneg-benign.pcap alerts=0
+RESULT sid=1000009 trace=mirai_brute-attack.pcap alerts=12
+RESULT sid=1000009 trace=mirai_brute-benign.pcap alerts=0
+RESULT sid=1000010 trace=mirai_scan-attack.pcap alerts=57
+RESULT sid=1000010 trace=mirai_scan-benign.pcap alerts=0
+RESULT sid=1000021 trace=os_scan-attack.pcap alerts=5
+RESULT sid=1000021 trace=os_scan-benign.pcap alerts=0
+### matrix (kitsune.rules on every trace): gid:sid count
+MATRIX fuzzing-attack.pcap: 1:1000002 273 
+MATRIX fuzzing-benign.pcap: 
+MATRIX mirai_brute-attack.pcap: 1:1000009 12 
+MATRIX mirai_brute-benign.pcap: 
+MATRIX mirai_scan-attack.pcap: 1:1000010 57 
+MATRIX mirai_scan-benign.pcap: 
+MATRIX os_scan-attack.pcap: 1:1000001 20 1:1000021 5 
+MATRIX os_scan-benign.pcap: 
+MATRIX ssdp_flood-attack.pcap: 1:1000006 260 
+MATRIX ssdp_flood-benign.pcap: 
+MATRIX ssl_reneg-attack.pcap: 1:1000008 3 
+MATRIX ssl_reneg-benign.pcap: 
+MATRIX syn_burst-benign.pcap: 
+MATRIX syn_dos-attack.pcap: 1:1000007 2840 
+MATRIX syn_dos-benign.pcap: 
+MATRIX syn_nooption-benign.pcap: 

@@ -1,0 +1,7 @@
+# Attack: nmap -O first runs a SYN port scan (default -sS of the top 1000 ports) to find the open and closed ports the OS probes need.
+# Signal: TCP, scanner to target, SYN set and ACK/FIN/RST/PSH/URG clear (ECN bits ignored), 20 such packets from one source within 2 s (detection_filter by_src); distinctive only by rate, since every connection starts with a SYN.
+# Sources: https://nmap.org/book/osdetect-usage.html; https://nmap.org/book/man-port-scanning-techniques.html; adapted from examples/2026-11-19-tii-ssrc-23/rules/1000007.tcp_syn_portscan.rules
+# References: ATT&CK T1046; CVE none found
+# Thresholds: 20 SYN in 2 s by source: nmap -T3 sends hundreds of SYN per second; a busy client (browser opening 6 parallel connections, a DVR polling cameras) stays well under 10 per second. Also fires on a single-source SYN flood (overlap with sid 1000007).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE TCP SYN port scan (nmap -O port discovery)"; flow:stateless; flags:S,CE; detection_filter:track by_src, count 20, seconds 2; classtype:attempted-recon; reference:url,nmap.org/book/man-port-scanning-techniques.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000016; rev:1;)

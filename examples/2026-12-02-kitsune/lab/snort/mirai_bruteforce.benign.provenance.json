@@ -1,0 +1,8 @@
+{
+ "trace": "mirai_bruteforce.benign.pcap",
+ "sha256": "1ea9dee8fa33b6216e233629912fae886d6554fe02bf5284330b812db544821d",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py mirai_bruteforce.benign",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

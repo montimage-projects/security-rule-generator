@@ -1,0 +1,8 @@
+{
+ "trace": "os_scan.benign.pcap",
+ "sha256": "a9598682ff43f22b4c786264adf5937154d0d901f6cf1991030b0499bf3a3821",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py os_scan.benign",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

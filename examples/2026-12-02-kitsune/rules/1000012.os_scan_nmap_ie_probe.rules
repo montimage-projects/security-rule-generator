@@ -1,0 +1,7 @@
+# Attack: nmap OS detection (-O) sends two ICMP echo requests (IE probes) to learn how the target answers odd ICMP fields.
+# Signal: ICMP echo request (type 8) with code 9 (nmap IE probe 1: code 9, 120 zero bytes, DF), one packet, no threshold; distinctive because echo requests always use code 0.
+# Sources: https://nmap.org/book/osdetect-methods.html; https://github.com/nmap/nmap/blob/master/osscan2.cc (lines 1870-1871: send_icmp_echo_probe(..., true, 9, ..., 120))
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none (single fixed probe).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert icmp any any -> any any (msg:"KITSUNE nmap OS detection IE probe (ICMP echo code 9)"; itype:8; icode:9; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000012; rev:1;)

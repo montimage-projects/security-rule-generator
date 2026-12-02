@@ -1,0 +1,2 @@
+ruleset=snort	name=syn_dos	pcap=/home/montimage/datasets/kitsune/extracted/syn_dos/SYN DoS_pcap.pcap
+rc=0	analyzed=2771276	seconds=18

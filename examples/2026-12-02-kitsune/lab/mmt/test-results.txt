@@ -1,0 +1,283 @@
+  File "/home/montimage/experiments/kitsune/lab-mmt/gen_crafted.py", line 95
+    for i, rq in enumerate([b"OPTIONS rtsp://192.168.2.11:554/11 RTSP/1.0
+                            ^
+SyntaxError: unterminated string literal (detected at line 95)
+COMPILE OK 254
+COMPILE OK 255
+COMPILE OK 256
+COMPILE OK 257
+COMPILE OK 259
+COMPILE OK 260
+COMPILE OK 261
+COMPILE OK 262
+COMPILE OK 263
+COMPILE OK 264
+### rule 254 snapfull: test_rule.sh --rule xml/254.nmap_os_scan.xml --id 254 --attack pcap/254.nmap_os_scan.attack.pcap --benign pcap/254.nmap_os_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   254.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.flags (354.6), tcp.window (354.15)
+PASS runtime   254.nmap_os_scan.attack.pcap exit=0
+PASS attack    254.nmap_os_scan.attack.pcap: 9 alert(s) for rule 254 (need >= 1)
+     sample: 10,0,"",1796220455,254,"detected","attack","Kitsune OS Scan: nmap OS-detection probes (2 distinct probes from one source in 5s)",{"event_1":{"timestamp":1796219469.444597,"counter":10,"attributes":[["ip.src","172.22.0.2"],["ip.dst","172.22.0.1"],["tcp.flags",2],["tcp.window",1]]},"event
+     sample: 10,0,"",1796220455,254,"detected","attack","Kitsune OS Scan: nmap OS-detection probes (2 distinct probes from one source in 5s)",{"event_1":{"timestamp":1796219469.544787,"counter":13,"attributes":[["ip.src","172.22.0.2"],["ip.dst","172.22.0.1"],["tcp.flags",2],["tcp.window",63]]},"even
+PASS runtime   254.nmap_os_scan.benign.pcap exit=0
+PASS benign    254.nmap_os_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 254 snap.s200: test_rule.sh --rule xml/254.nmap_os_scan.xml --id 254 --attack pcap/254.nmap_os_scan.attack.s200.pcap --benign pcap/254.nmap_os_scan.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   254.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.flags (354.6), tcp.window (354.15)
+PASS runtime   254.nmap_os_scan.attack.s200.pcap exit=0
+PASS attack    254.nmap_os_scan.attack.s200.pcap: 9 alert(s) for rule 254 (need >= 1)
+     sample: 10,0,"",1796220458,254,"detected","attack","Kitsune OS Scan: nmap OS-detection probes (2 distinct probes from one source in 5s)",{"event_1":{"timestamp":1796219469.444597,"counter":10,"attributes":[["ip.src","172.22.0.2"],["ip.dst","172.22.0.1"],["tcp.flags",2],["tcp.window",1]]},"event
+     sample: 10,0,"",1796220458,254,"detected","attack","Kitsune OS Scan: nmap OS-detection probes (2 distinct probes from one source in 5s)",{"event_1":{"timestamp":1796219469.544787,"counter":13,"attributes":[["ip.src","172.22.0.2"],["ip.dst","172.22.0.1"],["tcp.flags",2],["tcp.window",63]]},"even
+PASS runtime   254.nmap_os_scan.benign.s200.pcap exit=0
+PASS benign    254.nmap_os_scan.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 255 snapfull: test_rule.sh --rule xml/255.http_cgi_fuzzing.xml --id 255 --attack pcap/255.http_cgi_fuzzing.attack.pcap --benign pcap/255.http_cgi_fuzzing.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   255.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   255.http_cgi_fuzzing.attack.pcap exit=0
+PASS attack    255.http_cgi_fuzzing.attack.pcap: 50 alert(s) for rule 255 (need >= 1)
+     sample: 10,0,"",1796220460,255,"detected","attack","Kitsune Fuzzing: malformed HTTP request line (SFuzz-style fuzz string) to a web server",{"event_1":{"timestamp":1764680000.002000,"counter":4,"attributes":[["tcp.payload_len",1267],["tcp.p_payload","GET /cgi-bin/hi3510/param.cgi?cmd=AAAAAAAAAA
+     sample: 10,0,"",1796220460,255,"detected","attack","Kitsune Fuzzing: malformed HTTP request line (SFuzz-style fuzz string) to a web server",{"event_1":{"timestamp":1764680000.202000,"counter":14,"attributes":[["tcp.payload_len",1263],["tcp.p_payload","GET /cgi-bin/snapshot.cgi?chn=AAAAAAAAAAAAA
+PASS runtime   255.http_cgi_fuzzing.benign.pcap exit=0
+PASS benign    255.http_cgi_fuzzing.benign.pcap: 0 alerts
+RESULT PASS
+### rule 255 snap.s200: test_rule.sh --rule xml/255.http_cgi_fuzzing.xml --id 255 --attack pcap/255.http_cgi_fuzzing.attack.s200.pcap --benign pcap/255.http_cgi_fuzzing.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   255.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   255.http_cgi_fuzzing.attack.s200.pcap exit=0
+PASS attack    255.http_cgi_fuzzing.attack.s200.pcap: 50 alert(s) for rule 255 (need >= 1)
+     sample: 10,0,"",1796220463,255,"detected","attack","Kitsune Fuzzing: malformed HTTP request line (SFuzz-style fuzz string) to a web server",{"event_1":{"timestamp":1764680000.002000,"counter":4,"attributes":[["tcp.payload_len",146],["tcp.p_payload","GET /cgi-bin/hi3510/param.cgi?cmd=AAAAAAAAAAA
+     sample: 10,0,"",1796220463,255,"detected","attack","Kitsune Fuzzing: malformed HTTP request line (SFuzz-style fuzz string) to a web server",{"event_1":{"timestamp":1764680000.202000,"counter":14,"attributes":[["tcp.payload_len",146],["tcp.p_payload","GET /cgi-bin/snapshot.cgi?chn=AAAAAAAAAAAAAA
+PASS runtime   255.http_cgi_fuzzing.benign.s200.pcap exit=0
+PASS benign    255.http_cgi_fuzzing.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 256 snapfull: test_rule.sh --rule xml/256.rtp_video_injection.xml --id 256 --attack pcap/256.rtp_video_injection.attack.pcap --attack pcap/256.rtp_video_injection.attack_ssrc.pcap --benign pcap/256.rtp_video_injection.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   256.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), rtp.seqnb (298.7), rtp.ssrc (298.9), udp.dest_port (376.2), udp.src_port (376.1)
+PASS runtime   256.rtp_video_injection.attack.pcap exit=0
+PASS attack    256.rtp_video_injection.attack.pcap: 4 alert(s) for rule 256 (need >= 1)
+     sample: 10,0,"",1796220466,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680002.084000,"counter":221,"attributes":[["meta.utime",1764680002.084000],["ip.src","192.168.2.12"],["ip.ds
+     sample: 10,0,"",1796220466,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680003.082000,"counter":419,"attributes":[["meta.utime",1764680003.082000],["ip.src","192.168.2.12"],["ip.ds
+PASS runtime   256.rtp_video_injection.attack_ssrc.pcap exit=0
+PASS attack    256.rtp_video_injection.attack_ssrc.pcap: 4 alert(s) for rule 256 (need >= 1)
+     sample: 10,0,"",1796220467,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680002.042000,"counter":211,"attributes":[["meta.utime",1764680002.042000],["ip.src","192.168.2.12"],["ip.ds
+     sample: 10,0,"",1796220467,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680003.040000,"counter":410,"attributes":[["meta.utime",1764680003.040000],["ip.src","192.168.2.12"],["ip.ds
+PASS runtime   256.rtp_video_injection.benign.pcap exit=0
+PASS benign    256.rtp_video_injection.benign.pcap: 0 alerts
+RESULT PASS
+### rule 256 snap.s200: test_rule.sh --rule xml/256.rtp_video_injection.xml --id 256 --attack pcap/256.rtp_video_injection.attack.s200.pcap --attack pcap/256.rtp_video_injection.attack_ssrc.s200.pcap --benign pcap/256.rtp_video_injection.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   256.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), rtp.seqnb (298.7), rtp.ssrc (298.9), udp.dest_port (376.2), udp.src_port (376.1)
+PASS runtime   256.rtp_video_injection.attack.s200.pcap exit=0
+PASS attack    256.rtp_video_injection.attack.s200.pcap: 4 alert(s) for rule 256 (need >= 1)
+     sample: 10,0,"",1796220469,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680002.084000,"counter":221,"attributes":[["meta.utime",1764680002.084000],["ip.src","192.168.2.12"],["ip.ds
+     sample: 10,0,"",1796220469,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680003.082000,"counter":419,"attributes":[["meta.utime",1764680003.082000],["ip.src","192.168.2.12"],["ip.ds
+PASS runtime   256.rtp_video_injection.attack_ssrc.s200.pcap exit=0
+PASS attack    256.rtp_video_injection.attack_ssrc.s200.pcap: 4 alert(s) for rule 256 (need >= 1)
+     sample: 10,0,"",1796220471,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680002.042000,"counter":211,"attributes":[["meta.utime",1764680002.042000],["ip.src","192.168.2.12"],["ip.ds
+     sample: 10,0,"",1796220471,256,"detected","attack","Kitsune Video Injection: RTP stream continuity broken by a second sender on the same flow (10 per second)",{"event_1":{"timestamp":1764680003.040000,"counter":410,"attributes":[["meta.utime",1764680003.040000],["ip.src","192.168.2.12"],["ip.ds
+PASS runtime   256.rtp_video_injection.benign.s200.pcap exit=0
+PASS benign    256.rtp_video_injection.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 257 snapfull: test_rule.sh --rule xml/257.arp_mitm_poisoning.xml --id 257 --attack pcap/257.arp_mitm_poisoning.attack.pcap --benign pcap/257.arp_mitm_poisoning.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   257.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : arp.ar_op (30.5), arp.ar_sha (30.6), arp.ar_sip (30.7)
+PASS runtime   257.arp_mitm_poisoning.attack.pcap exit=0
+PASS attack    257.arp_mitm_poisoning.attack.pcap: 20 alert(s) for rule 257 (need >= 1)
+     sample: 10,0,"",1796220473,257,"detected","attack","Kitsune ARP MitM: one MAC claims two IPs, or one IP announced by two MACs, within 15s (ARP poisoning)",{"event_1":{"timestamp":1764680001.550000,"counter":17,"attributes":[["arp.ar_op",1],["arp.ar_sha","02:00:00:00:00:42"],["arp.ar_sip","192.1
+     sample: 10,0,"",1796220473,257,"detected","attack","Kitsune ARP MitM: one MAC claims two IPs, or one IP announced by two MACs, within 15s (ARP poisoning)",{"event_1":{"timestamp":1764680002.500000,"counter":19,"attributes":[["arp.ar_op",2],["arp.ar_sha","02:00:00:00:00:42"],["arp.ar_sip","192.1
+PASS runtime   257.arp_mitm_poisoning.benign.pcap exit=0
+PASS benign    257.arp_mitm_poisoning.benign.pcap: 0 alerts
+RESULT PASS
+### rule 257 snap.s200: test_rule.sh --rule xml/257.arp_mitm_poisoning.xml --id 257 --attack pcap/257.arp_mitm_poisoning.attack.s200.pcap --benign pcap/257.arp_mitm_poisoning.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   257.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : arp.ar_op (30.5), arp.ar_sha (30.6), arp.ar_sip (30.7)
+PASS runtime   257.arp_mitm_poisoning.attack.s200.pcap exit=0
+PASS attack    257.arp_mitm_poisoning.attack.s200.pcap: 20 alert(s) for rule 257 (need >= 1)
+     sample: 10,0,"",1796220476,257,"detected","attack","Kitsune ARP MitM: one MAC claims two IPs, or one IP announced by two MACs, within 15s (ARP poisoning)",{"event_1":{"timestamp":1764680001.550000,"counter":17,"attributes":[["arp.ar_op",1],["arp.ar_sha","02:00:00:00:00:42"],["arp.ar_sip","192.1
+     sample: 10,0,"",1796220476,257,"detected","attack","Kitsune ARP MitM: one MAC claims two IPs, or one IP announced by two MACs, within 15s (ARP poisoning)",{"event_1":{"timestamp":1764680002.500000,"counter":19,"attributes":[["arp.ar_op",2],["arp.ar_sha","02:00:00:00:00:42"],["arp.ar_sip","192.1
+PASS runtime   257.arp_mitm_poisoning.benign.s200.pcap exit=0
+PASS benign    257.arp_mitm_poisoning.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 259 snapfull: test_rule.sh --rule xml/259.ssdp_flood.xml --id 259 --attack pcap/259.ssdp_flood.attack.pcap --benign pcap/259.ssdp_flood.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   259.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.src_port (376.1)
+PASS runtime   259.ssdp_flood.attack.pcap exit=0
+PASS attack    259.ssdp_flood.attack.pcap: 3 alert(s) for rule 259 (need >= 1)
+     sample: 10,0,"",1796220478,259,"detected","attack","Kitsune SSDP Flood: 100 unicast SSDP (UDP 1900) responses to one host in 1s (reflection)",{"event_1":{"timestamp":1764680000.167004,"counter":134,"attributes":[["meta.utime",1764680000.167004],["ip.dst","192.168.2.2"],["udp.src_port",1900]]},"
+     sample: 10,0,"",1796220479,259,"detected","attack","Kitsune SSDP Flood: 100 unicast SSDP (UDP 1900) responses to one host in 1s (reflection)",{"event_1":{"timestamp":1764680001.167027,"counter":934,"attributes":[["meta.utime",1764680001.167027],["ip.dst","192.168.2.2"],["udp.src_port",1900]]},"
+PASS runtime   259.ssdp_flood.benign.pcap exit=0
+PASS benign    259.ssdp_flood.benign.pcap: 0 alerts
+RESULT PASS
+### rule 259 snap.s200: test_rule.sh --rule xml/259.ssdp_flood.xml --id 259 --attack pcap/259.ssdp_flood.attack.s200.pcap --benign pcap/259.ssdp_flood.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   259.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.src_port (376.1)
+PASS runtime   259.ssdp_flood.attack.s200.pcap exit=0
+PASS attack    259.ssdp_flood.attack.s200.pcap: 3 alert(s) for rule 259 (need >= 1)
+     sample: 10,0,"",1796220481,259,"detected","attack","Kitsune SSDP Flood: 100 unicast SSDP (UDP 1900) responses to one host in 1s (reflection)",{"event_1":{"timestamp":1764680000.167004,"counter":134,"attributes":[["meta.utime",1764680000.167004],["ip.dst","192.168.2.2"],["udp.src_port",1900]]},"
+     sample: 10,0,"",1796220481,259,"detected","attack","Kitsune SSDP Flood: 100 unicast SSDP (UDP 1900) responses to one host in 1s (reflection)",{"event_1":{"timestamp":1764680001.167027,"counter":934,"attributes":[["meta.utime",1764680001.167027],["ip.dst","192.168.2.2"],["udp.src_port",1900]]},"
+PASS runtime   259.ssdp_flood.benign.s200.pcap exit=0
+PASS benign    259.ssdp_flood.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 260 snapfull: test_rule.sh --rule xml/260.hping3_syn_dos.xml --id 260 --attack pcap/260.hping3_syn_dos.attack.pcap --benign pcap/260.hping3_syn_dos.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   260.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.data_offset (354.5), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   260.hping3_syn_dos.attack.pcap exit=0
+PASS attack    260.hping3_syn_dos.attack.pcap: 4 alert(s) for rule 260 (need >= 1)
+     sample: 10,0,"",1796220484,260,"detected","attack","Kitsune SYN DoS: 40 option-less TCP SYNs to one destination in 1s (hping3 flood)",{"event_1":{"timestamp":1796219501.419828,"counter":118,"attributes":[["meta.utime",1796219501.419828],["ip.dst","172.22.0.1"],["tcp.dest_port",80],["tcp.data_of
+     sample: 10,0,"",1796220484,260,"detected","attack","Kitsune SYN DoS: 40 option-less TCP SYNs to one destination in 1s (hping3 flood)",{"event_1":{"timestamp":1796219502.042250,"counter":1858,"attributes":[["meta.utime",1796219502.042250],["ip.dst","172.22.0.1"],["tcp.dest_port",80],["tcp.data_o
+PASS runtime   260.hping3_syn_dos.benign.pcap exit=0
+PASS benign    260.hping3_syn_dos.benign.pcap: 0 alerts
+RESULT PASS
+### rule 260 snap.s200: test_rule.sh --rule xml/260.hping3_syn_dos.xml --id 260 --attack pcap/260.hping3_syn_dos.attack.s200.pcap --benign pcap/260.hping3_syn_dos.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   260.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.data_offset (354.5), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   260.hping3_syn_dos.attack.s200.pcap exit=0
+PASS attack    260.hping3_syn_dos.attack.s200.pcap: 4 alert(s) for rule 260 (need >= 1)
+     sample: 10,0,"",1796220488,260,"detected","attack","Kitsune SYN DoS: 40 option-less TCP SYNs to one destination in 1s (hping3 flood)",{"event_1":{"timestamp":1796219501.419828,"counter":118,"attributes":[["meta.utime",1796219501.419828],["ip.dst","172.22.0.1"],["tcp.dest_port",80],["tcp.data_of
+     sample: 10,0,"",1796220488,260,"detected","attack","Kitsune SYN DoS: 40 option-less TCP SYNs to one destination in 1s (hping3 flood)",{"event_1":{"timestamp":1796219502.042250,"counter":1858,"attributes":[["meta.utime",1796219502.042250],["ip.dst","172.22.0.1"],["tcp.dest_port",80],["tcp.data_o
+PASS runtime   260.hping3_syn_dos.benign.s200.pcap exit=0
+PASS benign    260.hping3_syn_dos.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 261 snapfull: test_rule.sh --rule xml/261.tls_renegotiation.xml --id 261 --attack pcap/261.tls_renegotiation.attack.pcap --benign pcap/261.tls_renegotiation.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   261.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   261.tls_renegotiation.attack.pcap exit=0
+PASS attack    261.tls_renegotiation.attack.pcap: 2 alert(s) for rule 261 (need >= 1)
+     sample: 10,0,"",1796220492,261,"detected","attack","Kitsune SSL Renegotiation: 6 TLS handshake records in one connection within 10s (renegotiation loop)",{"event_1":{"timestamp":1796220034.156380,"counter":20,"attributes":[["meta.utime",1796220034.156380],["ip.src","172.22.0.2"],["ip.dst","172.
+     sample: 10,0,"",1796220492,261,"detected","attack","Kitsune SSL Renegotiation: 6 TLS handshake records in one connection within 10s (renegotiation loop)",{"event_1":{"timestamp":1796220034.156661,"counter":21,"attributes":[["meta.utime",1796220034.156661],["ip.src","172.22.0.1"],["ip.dst","172.
+PASS runtime   261.tls_renegotiation.benign.pcap exit=0
+PASS benign    261.tls_renegotiation.benign.pcap: 0 alerts
+RESULT PASS
+### rule 261 snap.s200: test_rule.sh --rule xml/261.tls_renegotiation.xml --id 261 --attack pcap/261.tls_renegotiation.attack.s200.pcap --benign pcap/261.tls_renegotiation.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   261.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   261.tls_renegotiation.attack.s200.pcap exit=0
+PASS attack    261.tls_renegotiation.attack.s200.pcap: 2 alert(s) for rule 261 (need >= 1)
+     sample: 10,0,"",1796220495,261,"detected","attack","Kitsune SSL Renegotiation: 6 TLS handshake records in one connection within 10s (renegotiation loop)",{"event_1":{"timestamp":1796220034.156380,"counter":20,"attributes":[["meta.utime",1796220034.156380],["ip.src","172.22.0.2"],["ip.dst","172.
+     sample: 10,0,"",1796220495,261,"detected","attack","Kitsune SSL Renegotiation: 6 TLS handshake records in one connection within 10s (renegotiation loop)",{"event_1":{"timestamp":1796220034.156661,"counter":21,"attributes":[["meta.utime",1796220034.156661],["ip.src","172.22.0.1"],["ip.dst","172.
+PASS runtime   261.tls_renegotiation.benign.s200.pcap exit=0
+PASS benign    261.tls_renegotiation.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 262 snapfull: test_rule.sh --rule xml/262.mirai_telnet_bruteforce.xml --id 262 --attack pcap/262.mirai_telnet_bruteforce.attack.pcap --benign pcap/262.mirai_telnet_bruteforce.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   262.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   262.mirai_telnet_bruteforce.attack.pcap exit=0
+PASS attack    262.mirai_telnet_bruteforce.attack.pcap: 4 alert(s) for rule 262 (need >= 1)
+     sample: 10,0,"",1796220498,262,"detected","attack","Kitsune Mirai: Telnet brute force (4 connection attempts to 23/2323 in 10s)",{"event_1":{"timestamp":1764680000.000000,"counter":1,"attributes":[["ip.src","192.168.10.23"],["ip.dst","192.168.10.31"],["tcp.dest_port",23],["tcp.flags",2]]},"even
+     sample: 10,0,"",1796220498,262,"detected","attack","Kitsune Mirai: Telnet brute force (4 connection attempts to 23/2323 in 10s)",{"event_1":{"timestamp":1764680000.514999,"counter":21,"attributes":[["ip.src","192.168.10.23"],["ip.dst","192.168.10.31"],["tcp.dest_port",23],["tcp.flags",2]]},"eve
+PASS runtime   262.mirai_telnet_bruteforce.benign.pcap exit=0
+PASS benign    262.mirai_telnet_bruteforce.benign.pcap: 0 alerts
+RESULT PASS
+### rule 262 snap.s200: test_rule.sh --rule xml/262.mirai_telnet_bruteforce.xml --id 262 --attack pcap/262.mirai_telnet_bruteforce.attack.s200.pcap --benign pcap/262.mirai_telnet_bruteforce.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   262.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   262.mirai_telnet_bruteforce.attack.s200.pcap exit=0
+PASS attack    262.mirai_telnet_bruteforce.attack.s200.pcap: 4 alert(s) for rule 262 (need >= 1)
+     sample: 10,0,"",1796220501,262,"detected","attack","Kitsune Mirai: Telnet brute force (4 connection attempts to 23/2323 in 10s)",{"event_1":{"timestamp":1764680000.000000,"counter":1,"attributes":[["ip.src","192.168.10.23"],["ip.dst","192.168.10.31"],["tcp.dest_port",23],["tcp.flags",2]]},"even
+     sample: 10,0,"",1796220501,262,"detected","attack","Kitsune Mirai: Telnet brute force (4 connection attempts to 23/2323 in 10s)",{"event_1":{"timestamp":1764680000.514999,"counter":21,"attributes":[["ip.src","192.168.10.23"],["ip.dst","192.168.10.31"],["tcp.dest_port",23],["tcp.flags",2]]},"eve
+PASS runtime   262.mirai_telnet_bruteforce.benign.s200.pcap exit=0
+PASS benign    262.mirai_telnet_bruteforce.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 263 snapfull: test_rule.sh --rule xml/263.mirai_telnet_scan.xml --id 263 --attack pcap/263.mirai_telnet_scan.attack.pcap --benign pcap/263.mirai_telnet_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   263.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.flags (354.6), tcp.seq_nb (354.3)
+PASS runtime   263.mirai_telnet_scan.attack.pcap exit=0
+PASS attack    263.mirai_telnet_scan.attack.pcap: 480 alert(s) for rule 263 (need >= 1)
+     sample: 10,0,"",1796220504,263,"detected","attack","Kitsune Mirai: Telnet scan SYN with sequence number equal to the destination address",{"event_1":{"timestamp":1764680000.000000,"counter":1,"attributes":[["ip.dst","192.168.10.2"],["tcp.dest_port",2323],["tcp.seq_nb",3232238082],["tcp.flags",2
+     sample: 10,0,"",1796220504,263,"detected","attack","Kitsune Mirai: Telnet scan SYN with sequence number equal to the destination address",{"event_1":{"timestamp":1764680000.006000,"counter":2,"attributes":[["ip.dst","91.135.210.164"],["tcp.dest_port",23],["tcp.seq_nb",1535627940],["tcp.flags",2
+PASS runtime   263.mirai_telnet_scan.benign.pcap exit=0
+PASS benign    263.mirai_telnet_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 263 snap.s200: test_rule.sh --rule xml/263.mirai_telnet_scan.xml --id 263 --attack pcap/263.mirai_telnet_scan.attack.s200.pcap --benign pcap/263.mirai_telnet_scan.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   263.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.flags (354.6), tcp.seq_nb (354.3)
+PASS runtime   263.mirai_telnet_scan.attack.s200.pcap exit=0
+PASS attack    263.mirai_telnet_scan.attack.s200.pcap: 480 alert(s) for rule 263 (need >= 1)
+     sample: 10,0,"",1796220507,263,"detected","attack","Kitsune Mirai: Telnet scan SYN with sequence number equal to the destination address",{"event_1":{"timestamp":1764680000.000000,"counter":1,"attributes":[["ip.dst","192.168.10.2"],["tcp.dest_port",2323],["tcp.seq_nb",3232238082],["tcp.flags",2
+     sample: 10,0,"",1796220507,263,"detected","attack","Kitsune Mirai: Telnet scan SYN with sequence number equal to the destination address",{"event_1":{"timestamp":1764680000.006000,"counter":2,"attributes":[["ip.dst","91.135.210.164"],["tcp.dest_port",23],["tcp.seq_nb",1535627940],["tcp.flags",2
+PASS runtime   263.mirai_telnet_scan.benign.s200.pcap exit=0
+PASS benign    263.mirai_telnet_scan.benign.s200.pcap: 0 alerts
+RESULT PASS
+### rule 264 snapfull: test_rule.sh --rule xml/264.mirai_telnet_payload.xml --id 264 --attack pcap/262.mirai_telnet_bruteforce.attack.pcap --benign pcap/262.mirai_telnet_bruteforce.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   264.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   262.mirai_telnet_bruteforce.attack.pcap exit=0
+PASS attack    262.mirai_telnet_bruteforce.attack.pcap: 5 alert(s) for rule 264 (need >= 1)
+     sample: 10,0,"",1796220511,264,"detected","attack","Kitsune Mirai: Mirai default credential or busybox MIRAI probe in a Telnet session",{"event_1":{"timestamp":1764680000.109999,"counter":14,"attributes":[["tcp.dest_port",23],["tcp.payload_len",8],["tcp.p_payload","xc3511.."]]},"event_2":{"time
+     sample: 10,0,"",1796220511,264,"detected","attack","Kitsune Mirai: Mirai default credential or busybox MIRAI probe in a Telnet session",{"event_1":{"timestamp":1764680000.624998,"counter":34,"attributes":[["tcp.dest_port",23],["tcp.payload_len",7],["tcp.p_payload","vizxv.."]]},"event_2":{"times
+PASS runtime   262.mirai_telnet_bruteforce.benign.pcap exit=0
+PASS benign    262.mirai_telnet_bruteforce.benign.pcap: 0 alerts
+RESULT PASS
+### rule 264 snap.s200: test_rule.sh --rule xml/264.mirai_telnet_payload.xml --id 264 --attack pcap/262.mirai_telnet_bruteforce.attack.s200.pcap --benign pcap/262.mirai_telnet_bruteforce.benign.s200.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   264.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   262.mirai_telnet_bruteforce.attack.s200.pcap exit=0
+PASS attack    262.mirai_telnet_bruteforce.attack.s200.pcap: 5 alert(s) for rule 264 (need >= 1)
+     sample: 10,0,"",1796220514,264,"detected","attack","Kitsune Mirai: Mirai default credential or busybox MIRAI probe in a Telnet session",{"event_1":{"timestamp":1764680000.109999,"counter":14,"attributes":[["tcp.dest_port",23],["tcp.payload_len",8],["tcp.p_payload","xc3511.."]]},"event_2":{"time
+     sample: 10,0,"",1796220514,264,"detected","attack","Kitsune Mirai: Mirai default credential or busybox MIRAI probe in a Telnet session",{"event_1":{"timestamp":1764680000.624998,"counter":34,"attributes":[["tcp.dest_port",23],["tcp.payload_len",7],["tcp.p_payload","vizxv.."]]},"event_2":{"times
+PASS runtime   262.mirai_telnet_bruteforce.benign.s200.pcap exit=0
+PASS benign    262.mirai_telnet_bruteforce.benign.s200.pcap: 0 alerts
+RESULT PASS
+### matrix (s200 pcaps, all rules): cd /home/montimage/experiments/kitsune/lab-mmt && /home/montimage/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t pcap/<p>.s200.pcap -f out/<p>/
+pcap                                             254   255   256   257   259   260   261   262   263   264
+254.nmap_os_scan.attack                            9     0     0     0     0     0     0     0     0     0
+254.nmap_os_scan.benign                            0     0     0     0     0     0     0     0     0     0
+255.http_cgi_fuzzing.attack                        0    50     0     0     0     0     0     0     0     0
+255.http_cgi_fuzzing.benign                        0     0     0     0     0     0     0     0     0     0
+256.rtp_video_injection.attack                     0     0     4     0     0     0     0     0     0     0
+256.rtp_video_injection.attack_ssrc                0     0     4     0     0     0     0     0     0     0
+256.rtp_video_injection.benign                     0     0     0     0     0     0     0     0     0     0
+257.arp_mitm_poisoning.attack                      0     0     0    20     0     0     0     0     0     0
+257.arp_mitm_poisoning.benign                      0     0     0     0     0     0     0     0     0     0
+259.ssdp_flood.attack                              0     0     0     0     3     0     0     0     0     0
+259.ssdp_flood.benign                              0     0     0     0     0     0     0     0     0     0
+260.hping3_syn_dos.attack                          0     0     0     0     0     4     0     0     0     0
+260.hping3_syn_dos.benign                          0     0     0     0     0     0     0     0     0     0
+261.tls_renegotiation.attack                       0     0     0     0     0     0     2     0     0     0
+261.tls_renegotiation.benign                       0     0     0     0     0     0     0     0     0     0
+262.mirai_telnet_bruteforce.attack                 0     0     0     0     0     0     0     4     0     5
+262.mirai_telnet_bruteforce.benign                 0     0     0     0     0     0     0     0     0     0
+263.mirai_telnet_scan.attack                       0     0     0     0     0     0     0     0   480     0
+263.mirai_telnet_scan.benign                       0     0     0     0     0     0     0    31     0     0

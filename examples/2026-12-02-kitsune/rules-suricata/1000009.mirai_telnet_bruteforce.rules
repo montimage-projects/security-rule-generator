@@ -1,0 +1,7 @@
+# Attack: Kitsune Mirai - the bot logs in to telnet with its built-in default credentials (one pair per connection), then types enable/system/shell/sh and "/bin/busybox MIRAI" to check for a busybox shell; it sends this after every password, failed or not.
+# Signal: TCP to 23/2323, client to server, payload "/bin/busybox MIRAI"; distinctive because it is the Mirai bot's hard-coded check string.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code (mirai/bot/table.c line 45 TABLE_SCAN_QUERY, XOR 0x22 decoded; mirai/bot/scanner.c lines 462-600 login state machine, 124-185 credentials)
+# References: ATT&CK T1110.001; CVE none found
+# Thresholds: none, one per login attempt (each attempt is a new connection and sends the string once).
+# Lab: lab/suricata: pcaps/mirai_brute-attack.pcap (scanner.c sequence re-implemented in kitlab.py against a telnet login service), mirai_brute-benign.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai telnet brute force (busybox MIRAI check)"; flow:to_server,established; content:"/bin/busybox MIRAI"; classtype:attempted-admin; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000009; rev:1;)

@@ -1,0 +1,8 @@
+{
+ "trace": "fuzzing.attack.pcap",
+ "sha256": "eba1c748b0b2a74cad267dc409b5f5b4259a80ce14d3471d060ff46c98e7858a",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py fuzzing.attack",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

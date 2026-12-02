@@ -1,0 +1,2 @@
+ruleset=et-suricata	name=active_wiretap	pcap=/home/montimage/datasets/kitsune/repaired/active_wiretap.pcap
+rc=0	analyzed=2278689	seconds=50

@@ -1,0 +1,8 @@
+{
+ "trace": "ssdp_flood.attack.pcap",
+ "sha256": "0336f5118fa77c8c3b374bb00a8ba5a482951bab898d563b41bf5ab0f102c3fe",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py ssdp_flood.attack",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

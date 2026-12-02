@@ -1,0 +1,7 @@
+# Attack: hping3 -S --flood sends SYN segments to the camera web server faster than it can complete handshakes, filling its backlog of half-open connections.
+# Signal: TCP, attacker to victim, SYN set and ACK/FIN/RST/PSH/URG clear (ECN bits ignored), 40 such packets to one destination within 1 s (detection_filter by_dst); distinctive because legitimate clients open a few connections per second and complete each handshake.
+# Sources: https://www.rfc-editor.org/rfc/rfc4987; https://github.com/antirez/hping (DEFAULT_SRCWINSIZE 512, window not used by the rule); adapted from examples/2026-11-19-tii-ssrc-23/rules/1000001.tcp_syn_flood.rules
+# References: ATT&CK T1498.001, T1499.001; CVE none found
+# Thresholds: 40 per second per destination (TII bundle value): a camera serving a DVR and a browser sees < 10 new connections per second. An nmap SYN scan of one camera also crosses it (overlap with sid 1000016).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/syn_dos.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE TCP SYN flood (hping3)"; flow:stateless; flags:S,CE; detection_filter:track by_dst, count 40, seconds 1; classtype:attempted-dos; reference:url,www.rfc-editor.org/rfc/rfc4987; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1000007; rev:1;)

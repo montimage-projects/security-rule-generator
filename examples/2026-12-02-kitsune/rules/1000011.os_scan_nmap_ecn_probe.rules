@@ -1,0 +1,7 @@
+# Attack: nmap OS detection (-O) sends a fixed set of TCP, UDP and ICMP probes; one of them is the ECN probe.
+# Signal: TCP, scanner to target, flags exactly SYN+ECE+CWR with window 3 (nmap ECN probe, urgent pointer 0xF7F5), one packet, no threshold; distinctive because an RFC 3168 ECN-setup SYN carries a real receive window, never 3.
+# Sources: https://nmap.org/book/osdetect-methods.html; https://github.com/nmap/nmap/blob/master/osscan2.cc (line 1785: TH_CWR|TH_ECE|TH_SYN, prbWindowSz[6]=3, urp 63477)
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none (single fixed probe).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection ECN probe (SYN+ECE+CWR window 3)"; flow:stateless; flags:SEC; window:3; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000011; rev:1;)

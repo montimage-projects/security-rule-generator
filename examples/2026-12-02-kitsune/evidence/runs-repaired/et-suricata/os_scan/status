@@ -1,0 +1,2 @@
+ruleset=et-suricata	name=os_scan	pcap=/home/montimage/datasets/kitsune/repaired/os_scan.pcap
+rc=0	analyzed=1697851	seconds=34
