@@ -18,22 +18,23 @@ export function DocPage({ title, lead, children, aside }: { title: string; lead?
   );
 }
 
-export function DocSection({ id, title, children, className }: { id?: string; title: string; children: React.ReactNode; className?: string }) {
+export function DocSection({ id, title, children, className, level = 2 }: { id?: string; title: string; children: React.ReactNode; className?: string; level?: 2 | 3 }) {
+  const Heading = level === 3 ? "h3" : "h2";
   return (
     <section id={id} className={cn("scroll-mt-24", className)}>
-      <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">{title}</h2>
+      <Heading className={cn("font-display font-semibold tracking-[-0.02em]", level === 3 ? "text-xl" : "text-2xl")}>{title}</Heading>
       <div className="mt-4 space-y-4 text-[15.5px] leading-relaxed text-muted">{children}</div>
     </section>
   );
 }
 
-export function Toc({ items }: { items: { id: string; label: string }[] }) {
+export function Toc({ items }: { items: { id: string; label: string; sub?: boolean }[] }) {
   return (
     <nav aria-label="On this page" className="sticky top-24 border-l border-line pl-4 text-sm">
       <p className="mb-3 font-medium text-ink">On this page</p>
       <ul className="space-y-2">
         {items.map((i) => (
-          <li key={i.id}>
+          <li key={i.id} className={cn(i.sub && "pl-3 text-[13px]")}>
             <a href={`#${i.id}`} className="text-muted transition-colors hover:text-ink">
               {i.label}
             </a>
