@@ -4,6 +4,7 @@
 
 ### Other Changes
 - New logo and rename to SecRuleGen: a single-line infinity loop (the write-and-replay cycle) whose right lobe lets a Montimage-gold check out, with an outlined Source Sans 3 SemiBold wordmark; `assets/logo/` gets every SVG variant, PNG exports, `favicon.ico` and a rebuilt `brand-showcase.html`. The product name SecRulgen becomes SecRuleGen across the README, landing page and package metadata (the `secrulegen` CLI is unchanged), and every landing-page footer links to Montimage (https://www.montimage.eu) with its logo @luongnv89
+- The landing page is rethemed to the new brand: brand ink `#141414` ground and Montimage gold `#E9AB34` as the one accent (links, focus rings, the scan line, COMPLETE badges), replacing terminal green; the status orange moves to `#FB7F4B` so PARTIAL and warning text stay apart from the gold @luongnv89
 - The landing page moves from Vercel to GitHub Pages (https://montimage-projects.github.io/security-rule-generator/): `.github/workflows/pages.yml` builds and deploys it on pushes to `main` that touch `landing-page/`, `examples/` or `LICENSE`; `vercel.json` is removed. The catalog build skips the two 2026-11-30 runs that publish no catalog rule (an engine experiment and a local-model run whose rule duplicates stock rule 77), which had broken the site build @luongnv89
 
 ## v0.2.0 — 2026-12-01

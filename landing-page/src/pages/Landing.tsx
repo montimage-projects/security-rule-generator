@@ -63,7 +63,7 @@ const FAQ = [
 
 function TestedPanel() {
   return (
-    <figure className="signal-edge overflow-hidden rounded-xl border border-line bg-panel shadow-[0_30px_80px_-40px_rgb(0_255_65/0.25)]">
+    <figure className="signal-edge overflow-hidden rounded-xl border border-line bg-panel shadow-[0_30px_80px_-40px_rgb(233_171_52/0.2)]">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <FileCheck2 className="size-4 text-signal" aria-hidden />
         <span className="text-xs text-subtle">Before a rule ships</span>
