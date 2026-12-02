@@ -63,11 +63,15 @@ def test_all_six_skills_ship_the_same_checker_and_spec() -> None:
     ]
     checker = CHECKER.read_bytes()
     spec = (REAL_SKILLS / "mmt-rule-generator" / "references" / "attack-signal.md").read_bytes()
+    fetch_intel = (REAL_SKILLS / "mmt-rule-generator" / "scripts" / "fetch_intel.py").read_bytes()
     for skill in SKILLS:
         assert (REAL_SKILLS / skill / "scripts" / "check_attack_signal.py").read_bytes() == checker, skill
         assert (REAL_SKILLS / skill / "references" / "attack-signal.md").read_bytes() == spec, skill
         text = (REAL_SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
         assert "attack-signal.md" in text and "check_attack_signal.py" in text, skill
+        # #87: one fetch_intel.py, the same in every skill, and each skill runs its own copy.
+        assert (REAL_SKILLS / skill / "scripts" / "fetch_intel.py").read_bytes() == fetch_intel, skill
+        assert "$S/fetch_intel.py" in text and "$MRG/scripts/fetch_intel.py" not in text, skill
 
 
 def test_the_manifest_covers_every_example_with_rules() -> None:

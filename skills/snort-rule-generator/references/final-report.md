@@ -38,6 +38,7 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 
 **References.**
 - ATT&CK: <technique id> <its attack.mitre.org url> — <technique name> (or: none found — searched: <where>)
+- CAPEC: <capec id> <its capec.mitre.org url> — <pattern name> (or: none found — searched: <where>; optional, drop the line if not looked up)
 - CVE: <cve id> <its cve.org or nvd url> — <what it is> (or: none found — searched: <where>)
 
 ## Checks

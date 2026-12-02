@@ -64,7 +64,7 @@ Run it inside a rules repo: a git repo with a `.suricata-rule-generator` marker 
 | `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after); an unreadable `expect.json` fails |
 | `scripts/cyberlab_deps.sh` | cyberlab reachability: `probe`/`acquire`/`release` via `asm deps`, or a local checkout (`CYBERLAB_DIR`, then a sibling `cyberlab/`) when `asm deps` is unavailable |
 | `scripts/selftest.sh` | prove the harness fails each bad case and passes a good rule, register/regression catch regressions in a scratch repo, and no script hangs on a missing option value (`--lab <ftp-bruteforce lab>` for the lab cases) |
-| `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary |
+| `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary; `--capec` lists the CAPEC attack patterns mapped to a technique id, or linked to a CVE id's CWE ids (`--bundle <path>` reuses a downloaded STIX bundle) |
 | `references/` | Suricata 7 rule syntax & patterns, feasibility, research/evidence, existing rules and external traces (search and comparison), the cyberlab request and provenance, integration/PR, report template |
 
 ## Dependencies

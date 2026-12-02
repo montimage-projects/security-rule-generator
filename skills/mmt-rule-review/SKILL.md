@@ -7,7 +7,7 @@ dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
   - github:montimage-projects/security-rule-generator:skills/mmt-rule-generator
 metadata:
-  version: 1.2.0
+  version: 1.3.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -102,7 +102,7 @@ A complaint that cannot be reproduced at rungs 1–3 is not silently "fixed": if
 
 Read `references/fix-options.md`. List every candidate fix in `$WORK/candidates.txt` with its class, the trade-off it makes (precision vs recall, evasion surface, engine cost) and — before picking — the count it should change on the reproduction traces. A "working as intended" root cause, or one whose only fix needs a DPI attribute MMT-DPI does not expose, ends as WONT_FIX or PARTIAL with the maintainers' request written — never an unverifiable guess.
 
-Then write `$WORK/attack-signal.md` per `references/attack-signal.md` for the rule as it will ship: how the attack works, the signal the rule keys on and why it is distinctive (say how the fix changes it), look-alikes (the complaint's traffic, if it was a false positive), evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references. For the references, check whether the original rule carries ATT&CK or CVE ids (its description, comments or a `References:` line) and record one line under `## References` in `$WORK/research.md`: `present: <ids>`, `missing — added: <ids>` (found per `references/attack-signal.md` → *Finding the references*, each confirmed by a fetched page, never from memory) or `missing — none found — searched: <where>`. The ids, or `none found — searched: …`, go in **References.** `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 5.
+Then write `$WORK/attack-signal.md` per `references/attack-signal.md` for the rule as it will ship: how the attack works, the signal the rule keys on and why it is distinctive (say how the fix changes it), look-alikes (the complaint's traffic, if it was a false positive), evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references. For the references, check whether the original rule carries ATT&CK, CAPEC or CVE ids (its description, comments or a `References:` line) and record one line under `## References` in `$WORK/research.md`: `present: <ids>`, `missing — added: <ids>` (found per `references/attack-signal.md` → *Finding the references*, each confirmed by a fetched page such as `$S/fetch_intel.py <id>`, never from memory) or `missing — none found — searched: <where>`. CAPEC is optional: `$S/fetch_intel.py <T-id> --capec` or `$S/fetch_intel.py <CVE-id> --capec` lists candidates, kept only when the pattern's page (`$S/fetch_intel.py CAPEC-<n>`) describes this attack; it never blocks the review. The ids, or `none found — searched: …`, go in **References.** `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 5.
 
 ### Step 5 — Fix
 
