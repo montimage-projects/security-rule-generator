@@ -10,7 +10,9 @@ Fig. 9), with Kitsune's own AUC, and with a re-run of today's ET Open on the sam
 execute parts, our Snort rules reach a binary AUC of **0.999 on OS Scan** and **1.000 on SSDP Flood**, where
 the paper's Suricata+ET scored 0.50001 on both and Kitsune scored 0.948 and 0.99984. Our Suricata rules match
 SSDP Flood (1.000) but not OS Scan. MMT reaches **0.862 on Video Injection** (Kitsune 0.854). On the other
-attacks every signature engine, ours and ET, stays at or below 0.52. Section 5 shows why: for SYN DoS,
+attacks every signature engine, ours and ET, stays at or below 0.52, with one exception: MMT on Active
+Wiretap reaches 0.704 under pair attribution (0.523 strict), because rule 256 loosely overlaps the relayed
+RTP stream; it is a loose rule, not a wiretap detector (section 4.3). Section 5 shows why: for SYN DoS,
 Fuzzing, ARP MitM and Mirai the packets labelled malicious are not the packets a signature for the named attack
 looks at.
 
@@ -32,7 +34,7 @@ md5 files. The re-run therefore uses current ET Open, which is about four times 
 
 ### 1.1 Captures and split
 
-| Capture | Packets | Paper Table III | Attack packets (labels) | First attack packet | Split (first execute packet) | Split rule | Frames cut to 200 B (first 300k) |
+| Capture | Packets | Paper Table III | Attack packets (labels) | First attack packet | Split (first execute packet) | Split rule | Frames cut to 200 B (first 300k, `cut_frames.tsv`) |
 |---|---|---|---|---|---|---|---|
 | ARP MitM | 2,504,267 | 2,504,267 | 1,145,272 | 1,300,001 | 1,000,001 | first-1M-packets | 280,367 (93%) |
 | Fuzzing | 2,244,139 | 2,244,139 | 432,783 | 1,300,006 | 1,000,001 | first-1M-packets | 272,290 (91%) |
@@ -62,13 +64,14 @@ paths). The TII bundle itself was not edited.
 
 1. `prep.sh` and `split.py`: extract, run `capinfos`, count labels, fix the split (`captures.tsv`).
 2. `pkt_table.sh`: one tshark row per packet (`frame.number`, time, MACs, IPs, proto, ports, ARP
-   addresses). These tables stay on the remote host: 27 M rows.
+   addresses). These tables stay on the remote host: 21 M rows.
 3. `run_all.sh` and `run_one.sh`: every ruleset on every **full** capture, so flow state carries over the
    split. `alerts.py` stream-converts each raw alert log into a per-alert table (Snort `pkt_num`,
    Suricata `pcap_cnt`, MMT trace timestamp) plus the TII aggregates, then deletes the raw log.
 4. `score.py` and `score_all.sh`: packet-level scoring of the execute parts (`scores.csv`,
    `detection.csv`).
-5. `profile.py` and `posthoc.sh`: post-hoc look at the labelled packets, run after the scores were final.
+5. `profile.py` and `posthoc.sh`: post-hoc look at the labelled packets, run after the scores were final
+   (`attack_profile.tsv`, `posthoc.txt`). `posthoc.sh` also recounts the cut frames (`cut_frames.tsv`).
 
 All 36 replays exited 0, and Snort and Suricata analysed every packet of every capture (`runs/*/*/status`).
 Wall time for the whole matrix was about 4 minutes; MMT on Mirai was the slowest job at 230 s.
@@ -221,7 +224,7 @@ packet-level reading of this kind of output.
 
 Both the Snort and Suricata writers found in their labs that a frame cut to the 200-byte snap is flagged as
 truncated (`116:6` / `ipv4.trunc_pkt`) and not decoded past IP. 56–98% of the surveillance frames are
-cut (section 1.1). To check whether that explains the misses, the same rulesets were replayed on copies
+cut (section 1.1, `evidence/cut_frames.tsv`). To check whether that explains the misses, the same rulesets were replayed on copies
 made with `tcprewrite --fixlen=trunc` (`repair.sh`). It shrinks each IP length field to the captured bytes
 and adds none; packet count and order are unchanged.
 
@@ -290,6 +293,7 @@ bash $H/score_all.sh                  # scores.csv, detection.csv
 bash $H/repair.sh && CAPS=~/experiments/kitsune/captures-repaired.tsv OUT_SUFFIX=-repaired \
   bash $H/run_all.sh snort suricata et-suricata && bash $H/score_all.sh --out out-repaired --rulesets snort,suricata,et-suricata
 python3 $H/profile.py > attack_profile.tsv   # post-hoc only
+bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_frames.tsv
 ```
 
 ## 8. Bundle
@@ -306,6 +310,7 @@ python3 $H/profile.py > attack_profile.tsv   # post-hoc only
 | `evidence/runs/<ruleset>/<capture>/` | `counts.tsv`, `tuples.tsv.gz`, a 50-line `sample.txt` and `status` per replay (`runs-repaired/` likewise) |
 | `evidence/et-open/` | ET Open ruleset id, sha256, load log |
 | `evidence/attack_profile.tsv`, `evidence/posthoc.txt` | Post-hoc label analysis |
+| `evidence/cut_frames.tsv` | Frames cut to the 200-byte snap, first 300k packets per capture |
 
 No pcap or dataset CSV from Kitsune is committed.
 

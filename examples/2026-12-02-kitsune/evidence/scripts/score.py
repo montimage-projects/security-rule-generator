@@ -15,7 +15,7 @@ A packet counts as detected when an alert attributable to it fired:
   strict  an execute-part alert carries the packet's bidirectional 5-tuple
           (proto, {ip:port, ip:port}); for ARP the sender (MAC, IP) binding.
           MMT alerts without both ports fall back to (proto, {ip, ip}).
-  pair    an alert on the same host pair ({ip, ip}; ARP: {sender ip, target
+  pair    an execute-part alert on the same host pair ({ip, ip}; ARP: {sender ip, target
           ip}; non-IP: {mac, mac}) within +-WINDOW seconds of the packet.
 Binary AUC = (TPR + 1 - FPR) / 2, the single ROC point of a binary detector.
 """
@@ -152,12 +152,13 @@ def main():
                         s3.add(k3)
                     if ka is not None:
                         sarp.add(ka)
-                if kp is not None:
-                    pair[kp].append(ts)
+                    if kp is not None:
+                        pair[kp].append(ts)
             for v in pair.values():
                 v.sort()
+            # pkt attribution exists for every packet-level engine, alerts or not; MMT reports incidents
             idx[rs] = dict(pk=pk, s5=s5, s3=s3, sarp=sarp, pair=pair, times=sorted(times), own=own_lab,
-                           ids=any(r[0] not in ("-", "") for r in lst))
+                           ids=rs != "mmt")
         # 4. score the execute part
         cnt = {(rs, at): [0, 0, 0, 0] for rs in idx for at in ("pkt", "strict", "pair")}
         W = a.window
