@@ -2,8 +2,10 @@
 """Check that a rule ships with its attack-and-signal explanation (references/attack-signal.md).
 
 The explanation has seven parts; the last, References, gives the MITRE ATT&CK technique ids and the
-CVE ids of the attack (each with its URL), or says "none found — searched: …". The rule file's comment
-carries a References line naming the same ids, or "none found".
+CVE ids of the attack (each with its URL), or says "none found — searched: …", and may add a CAPEC line
+(CAPEC attack-pattern ids with their capec.mitre.org URLs, or "none found — searched: …"). The rule
+file's comment carries a References line naming the same ids, or "none found": an ATT&CK part and a
+CVE part, plus an optional CAPEC part, keyed by their leading word in any order.
 
 Usage:
   check_attack_signal.py --report REPORT.md --rule RULE [--rule RULE ...]
@@ -46,11 +48,19 @@ REF_KINDS = {
     "ATT&CK": (re.compile(r"(?<![A-Za-z0-9])T\d+(?:\.\d+)?"), re.compile(r"T\d{4}(?:\.\d{3})?"), ("attack.mitre.org/techniques/",), "T1234 or T1234.001"),
     "CVE": (re.compile(r"(?<![A-Za-z0-9])CVE-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.IGNORECASE), re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE), ("cve.org/", "nvd.nist.gov/"), "CVE-YYYY-NNNN"),
 }
+# Checked when present, never required: CAPEC covers network and DoS attacks poorly, and rules written
+# before CAPEC was added carry no CAPEC part.
+OPTIONAL_REF_KINDS = {
+    "CAPEC": (re.compile(r"(?<![A-Za-z0-9])CAPEC-[A-Za-z0-9]+", re.IGNORECASE), re.compile(r"CAPEC-[1-9]\d*", re.IGNORECASE), ("capec.mitre.org/data/definitions/",), "CAPEC-123"),
+}
+ALL_REF_KINDS = {**REF_KINDS, **OPTIONAL_REF_KINDS}
+# The keyword that opens a part of a rule's References line; "CVE-2021-…" is an id, not the CVE keyword.
+PART_KEY = re.compile(r"(ATT&CK|CAPEC|CVE)(?![A-Za-z0-9-])")
 
 
 def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
     """(well-formed ids, malformed ids) of one kind in text, URLs left out."""
-    loose, strict, _, _ = REF_KINDS[kind]
+    loose, strict, _, _ = ALL_REF_KINDS[kind]
     tokens = [t.rstrip(".") for t in loose.findall(URL.sub(" ", text))]
     good = [t.upper() for t in tokens if strict.fullmatch(t)]
     return good, [t for t in tokens if not strict.fullmatch(t)]
@@ -58,7 +68,7 @@ def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
 
 def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
     """A report References line: ids each with a URL on the right site, or 'none found — searched: …'."""
-    _, _, hosts, shape = REF_KINDS[kind]
+    _, _, hosts, shape = ALL_REF_KINDS[kind]
     good, bad = ref_ids(kind, line)
     if not line:
         return False, "no line"
@@ -75,13 +85,17 @@ def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
     return False, "needs an id with its URL, or 'none found — searched: …'"
 
 
+def reference_line(references: str, kind: str) -> str:
+    """The "- <kind>: …" line of a report's **References.** text, or ""."""
+    return next((l for l in references.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+
+
 def block_reference_ids(block: str) -> set[str]:
     """The well-formed ids on the References lines of a report block."""
     refs = label_texts(block).get("references", "")
     ids: set[str] = set()
-    for kind in REF_KINDS:
-        line = next((l for l in refs.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
-        ids.update(ref_ids(kind, line)[0])
+    for kind in ALL_REF_KINDS:
+        ids.update(ref_ids(kind, reference_line(refs, kind))[0])
     return ids
 
 
@@ -117,8 +131,10 @@ def check_block(where: str, block: str, out: list[tuple[bool, str]]) -> None:
             detail = "URL or 'none found — searched'" if ok else ("no line" if not line else "needs a URL or 'none found — searched: …'")
         out.append((ok, f"{where}: Sources {kind}: {detail}"))
     references = texts.get("references", "")
-    for kind in REF_KINDS:
-        line = next((l for l in references.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+    for kind in ALL_REF_KINDS:
+        line = reference_line(references, kind)
+        if not line and kind in OPTIONAL_REF_KINDS:
+            continue
         ok, detail = check_reference_line(kind, line)
         out.append((ok, f"{where}: References {kind}: {detail}"))
 
@@ -149,8 +165,28 @@ def rule_comments(path: Path, text: str) -> str:
     return "\n".join(l.lstrip()[1:] for l in text.splitlines() if l.lstrip().startswith("#"))
 
 
+def reference_parts(line: str) -> dict[str, str]:
+    """The text of each part of a rule's References line, keyed by the word that opens it.
+
+    The line is split on ";" and a piece that opens with ATT&CK, CAPEC or CVE starts a part; any other
+    piece continues the part before it, so "CVE none found — searched: NVD; vendor site" stays one part
+    and a CAPEC mentioned inside another part is never read as the CAPEC part. The first part of a kind
+    counts."""
+    parts: dict[str, str] = {}
+    current = None
+    for piece in line.split(";"):
+        piece = piece.strip()
+        m = PART_KEY.match(piece)
+        if m and m.group(1) not in parts:
+            current = m.group(1)
+            parts[current] = piece[m.end():]
+        elif current is not None:
+            parts[current] += "; " + piece
+    return parts
+
+
 def check_rule_references(name: str, comments: str, report_ids: set[str] | None, out: list[tuple[bool, str]]) -> None:
-    """The comment line "References: ATT&CK <ids or none found>; CVE <ids or none found>"."""
+    """The comment line "References: ATT&CK <ids or none found>; [CAPEC <ids or none found>;] CVE <ids or none found>"."""
     m = re.search(r"\bReferences[ \t]*:[ \t]*(\S[^\n]*)", comments)
     if not m:
         out.append((False, f"{name}: comment References: missing"))
@@ -160,16 +196,19 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
         out.append((False, f"{name}: comment References: holds an unfilled placeholder"))
         return
     named: set[str] = set()
-    for kind, part_re in (("ATT&CK", r"ATT&CK\b([^;]*)"), ("CVE", r"\bCVE\b(?!-)([^;]*)")):
-        part = re.search(part_re, line)
-        good, bad = ref_ids(kind, part.group(1)) if part else ([], [])
-        if not part:
+    parts = reference_parts(line)
+    for kind in ALL_REF_KINDS:
+        part = parts.get(kind)
+        if part is None and kind in OPTIONAL_REF_KINDS:
+            continue
+        good, bad = ref_ids(kind, part) if part is not None else ([], [])
+        if part is None:
             ok, detail = False, "no part"
         elif bad:
-            ok, detail = False, f"malformed id {bad[0]!r} (want {REF_KINDS[kind][3]})"
+            ok, detail = False, f"malformed id {bad[0]!r} (want {ALL_REF_KINDS[kind][3]})"
         elif good:
             ok, detail = True, ", ".join(good)
-        elif re.search(r"none found", part.group(1), re.IGNORECASE):
+        elif re.search(r"none found", part, re.IGNORECASE):
             ok, detail = True, "none found"
         else:
             ok, detail = False, "needs ids or 'none found'"

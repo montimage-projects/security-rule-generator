@@ -140,6 +140,14 @@ def test_the_cve_example_report_links_its_cve_record() -> None:
         ("CVE", "- CVE: none found", False, "needs an id with its URL"),
         ("CVE", "- CVE: none found — searched: …", False, "needs an id with its URL"),
         ("ATT&CK", "- ATT&CK: <technique id> <its attack.mitre.org url> — <technique name>", False, "unfilled placeholder"),
+        # #87: the optional CAPEC line follows the same rules, with capec.mitre.org URLs.
+        ("CAPEC", "- CAPEC: CAPEC-49 https://capec.mitre.org/data/definitions/49.html — Password Brute Forcing", True, "CAPEC-49"),
+        ("CAPEC", "- CAPEC: capec-49 https://capec.mitre.org/data/definitions/49.html — lower case", True, "CAPEC-49"),
+        ("CAPEC", "- CAPEC: none found — searched: fetch_intel.py T1498 --capec", True, "none found — searched"),
+        ("CAPEC", "- CAPEC: CAPEC-049 https://capec.mitre.org/data/definitions/49.html — leading zero", False, "malformed id 'CAPEC-049'"),
+        ("CAPEC", "- CAPEC: CAPEC-4x https://capec.mitre.org/data/definitions/4.html — bad", False, "malformed id 'CAPEC-4x'"),
+        ("CAPEC", "- CAPEC: CAPEC-49 https://attack.mitre.org/techniques/T1110/001/ — wrong site", False, "capec.mitre.org URL"),
+        ("CAPEC", "- CAPEC: none found", False, "needs an id with its URL"),
     ],
 )
 def test_a_report_references_line_needs_well_formed_ids_with_urls_or_none_found(kind: str, line: str, ok: bool, detail: str) -> None:
@@ -159,6 +167,17 @@ def test_a_report_references_line_needs_well_formed_ids_with_urls_or_none_found(
         ("References: ATT&CK T1046.1; CVE none found", None, ["malformed id 'T1046.1'"]),
         ("References: ATT&CK T1046", None, ["CVE: no part"]),
         ("reference: url,attack.mitre.org/techniques/T1046/", None, ["References: missing"]),
+        # #87: an optional CAPEC part, in any position, checked like the others when present.
+        ("References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found", {"T1110.001", "CAPEC-49"}, []),
+        ("References: CVE none found; ATT&CK T1110.001; CAPEC CAPEC-49", {"T1110.001", "CAPEC-49"}, []),
+        ("References: ATT&CK T1046; CAPEC none found — searched: fetch_intel.py T1046 --capec; CVE none found", {"T1046"}, []),
+        ("References: ATT&CK T1046; CAPEC CAPEC-049; CVE none found", None, ["CAPEC: malformed id 'CAPEC-049'"]),
+        ("References: ATT&CK T1046; CAPEC 300; CVE none found", None, ["CAPEC: needs ids or 'none found'"]),
+        ("References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found", {"T1110.001"}, ["names CAPEC-49"]),
+        # A CAPEC named inside another part is not a CAPEC part, and the CVE keyword is not read inside one.
+        ("References: ATT&CK T1046; CVE none found — searched: NVD, CAPEC", {"T1046"}, []),
+        ("References: ATT&CK T1046; CAPEC none found — searched: CVE list; CVE none found — searched: NVD; vendor site", {"T1046"}, []),
+        ("References: ATT&CK T1046; CAPEC none found — searched: CVE list", None, ["CVE: no part"]),
     ],
 )
 def test_a_rule_references_line_names_ids_or_none_found_and_matches_the_report(comment: str, report_ids: set[str] | None, failing: list[str]) -> None:
@@ -170,3 +189,42 @@ def test_a_rule_references_line_names_ids_or_none_found_and_matches_the_report(c
     assert [line for ok, line in out if not ok and not any(f in line for f in failing)] == []
     assert all(any(f in line for ok, line in out if not ok) for f in failing)
     assert all(ok for ok, _ in out) == (not failing)
+
+
+def test_a_report_capec_line_is_optional_and_checked_when_present() -> None:
+    checker = load_checker()
+    block = """
+**Attack.** The attacker sends many login attempts with guessed passwords to one server.
+
+**Signal.** The server answers each failure with reply 530 to the same client; normal users rarely fail that often.
+
+**Rule logic.** Five failure replies from one server to one client within 60 seconds raise one alert.
+
+**Look-alikes.** A user who mistypes a password once or twice stays below the threshold.
+
+**Evasions.** Guessing slower than five failures a minute is not detected.
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1110/001/ — the technique
+- Detection: none found — searched: vendor guides and public rule sets
+
+**References.**
+- ATT&CK: T1110.001 https://attack.mitre.org/techniques/T1110/001/ — Brute Force: Password Guessing
+CAPEC_LINE- CVE: none found — searched: the advisory and NVD
+"""
+
+    def run(capec_line: str) -> list[tuple[bool, str]]:
+        out: list[tuple[bool, str]] = []
+        checker.check_block("r", block.replace("CAPEC_LINE", capec_line), out)
+        return out
+
+    without = run("")
+    assert all(ok for ok, _ in without)
+    assert not any("CAPEC" in line for _, line in without)
+
+    found = run("- CAPEC: CAPEC-49 https://capec.mitre.org/data/definitions/49.html — Password Brute Forcing\n")
+    assert (True, "r: References CAPEC: CAPEC-49") in found
+    assert checker.block_reference_ids(block.replace("CAPEC_LINE", "- CAPEC: CAPEC-49 https://capec.mitre.org/data/definitions/49.html — x\n")) == {"T1110.001", "CAPEC-49"}
+
+    bad = run("- CAPEC: CAPEC-0 https://capec.mitre.org/data/definitions/0.html — not an id\n")
+    assert (False, "r: References CAPEC: malformed id 'CAPEC-0' (want CAPEC-123)") in bad
