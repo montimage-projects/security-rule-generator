@@ -13,7 +13,7 @@ HERO SECTION
 
 Headline: Detection rules proven on attack and benign traces
 
-Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+Subheadline: An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw. Run them in your coding agent, from the command line, or through the Python API.
 
 CTA Button: "Get the six skills"
 Secondary CTA: "Browse the rule catalog"
@@ -25,6 +25,18 @@ Trust Bar:
     Benign trace: The rule must stay silent on normal traffic of the same protocol.
     PARTIAL when unproven: When a skill cannot prove both, it marks the rule PARTIAL and says why.
     Caption: The traces and test details are public: open a rule in the rule catalog and choose Run files.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+THREE WAYS TO RUN IT (band under the hero)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Eyebrow: Three ways to run it
+Heading: In your agent, from a terminal or inside your own agentic workflow
+Intro: All three run the same skill workflow and end with the same rule, report and evidence.
+Card 1 [Icon: bot] As an agent skill — Install the six skills in Claude Code or any agent that loads skill folders, then type the skill's name in the target repository. Code: /mmt-rule-generator CVE-2021-44228. Link: "Install the skills" (docs.html#skill)
+Card 2 [Icon: terminal] From the command line — secrulegen runs the same skills with no interactive agent, on Anthropic, vLLM or another OpenAI-compatible server, or Ollama. JSON output and one exit code per status make it scriptable in CI. Code: secrulegen run mmt-rule-generator CVE-2021-44228 --json --model ollama:<tag>. Link: "Use the CLI" (docs.html#cli)
+Card 3 [Icon: workflow] Through the Python API — Call RuleAgent from your own agent or pipeline, stream an event per step, answer approvals in code, or add build_graph() as a node in your LangGraph workflow. Code: agent.run("mmt-rule-generator", "CVE-2021-44228"). Link: "Use the Python API" (docs.html#python-api)
+Source: README "Run headless", docs/api.md. "API" is the Python API; there is no HTTP endpoint.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 PROBLEM
@@ -103,7 +115,10 @@ FAQ
 
 Heading: Questions engineers ask first
 Q: Which agents can run the skills?
-A: Any agent that loads skill folders: install the skills under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent.
+A: Any agent that loads skill folders: install the skills under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent. With no such agent, run them with `secrulegen`, from the command line or from Python.
+
+Q: Can I plug it into my own agent workflow?
+A: Yes. From Python, `RuleAgent` runs a skill and returns its status, rule paths and evidence, `stream()` yields an event per step, and `build_graph()` returns the compiled LangGraph graph to add as a node. From anything else, run `secrulegen run <skill> <input> --json` and read the JSON and the exit code. Unattended runs never push, open a pull request or file an issue.
 
 Q: A deployed rule raises false alerts. Can a skill fix it?
 A: Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE.
@@ -229,15 +244,29 @@ Improved
 DOCS: GETTING STARTED
 Product/Service: SecRuleGen (security-rule-generator)
 
-Lead: Install the six skills, add cyberlab for lab traffic, and run your first rule.
-Requirements: the six skills, from the public repo; Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/`; Node.js 22.20+ (npx skills) or asm to install the skills and cyberlab.
+Lead: SecRuleGen's six skills run three ways: inside your coding agent as skills, from the command line, or from Python inside your own agent workflow. All three run the same SKILL.md workflow and end with the same rule, report and evidence.
+Three ways to run it (#ways): one card per way — Best for / You need / Start a run / You get back — each linking to its part. Every tool that can start a process can drive the command line (JSON on stdout, exit code); Python code, LangGraph applications in particular, can call the API directly. Docker in every case.
+
+Way 1 — As an agent skill (#skill)
+Requirements: the six skills, from the public repo; Docker; an agent such as Claude Code that loads `~/.agents/skills/` or `.claude/skills/` (no such agent? use the command line or the Python API); Node.js 22.20+ (npx skills) or asm to install the skills and cyberlab.
 Install: The six skills from montimage-projects/security-rule-generator — the README's npx skills / asm commands for all six, verbatim. cyberlab: npx skills / asm commands, verbatim.
 Configure: Install globally (`-g` / `-s global`) or into the current project. The converters need the generators installed next to them.
 First run: Start your agent inside the repository the skill works on and type `/<skill-name>`, for example `/mmt-rule-generator CVE-2021-44228`.
 Commands: one line per skill, its usage string from skills/<name>/docs/README.md in the repo
-Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raises false alerts or misses an attack — one sentence is enough, and a report file (`rule-feedback.schema.json`, minimal and full examples beside it) makes the review faster. Every review ends COMPLETE, PARTIAL or WONT_FIX, and four reviews are in the rule catalog.
+Review a deployed rule: `mmt-rule-review` audits an mmt-security rule that raises false alerts or misses an attack — one sentence is enough, and a report file (`rule-feedback.schema.json`, minimal and full examples beside it) makes the review faster. Every review ends COMPLETE, PARTIAL or WONT_FIX.
+
+Way 2 — From the command line (#cli)
+Install (#cli-install): not on PyPI; git clone + `uv tool install .` (or pipx), Python 3.11+. MMT builds on Linux only: on macOS and Windows use the container image.
+Run a skill (#cli-run): `secrulegen list`, `doctor`, `run … --unattended --json --model … --checkout … --work …` (README "Run headless"). Models table (Anthropic, vLLM/OpenAI-compatible, Ollama); no model built in. Run modes, `secrulegen resume`. Exit codes 0 COMPLETE, 1 PARTIAL, 2 BLOCKED, 3 WONT_FIX, 4 NO_REPORT, 5 ERROR, 6 WAITING, 64 usage error. The runner's own check of a reported COMPLETE for mmt-rule-generator (docs/api.md, Checked status).
+Container image (#container): build locally (no published image), run command from README; the container is the sandbox; no Docker socket → at most PARTIAL, socket = root on host.
+
+Way 3 — Through the Python API (#python-api)
+RuleAgent (#api-run): quick start, RunResult fields, `stream()` events, `on_question` callback and `resume()` (docs/api.md).
+In a LangGraph workflow (#langgraph): `build_graph()` as a node of a parent StateGraph (docs/api.md example, verbatim).
+From any other workflow (#other-workflows): run `secrulegen run <skill> <input> --unattended --json` as a tool, read the JSON and the exit code. Link to docs/api.md on GitHub.
+
 Troubleshooting: none documented
-Uninstall: delete the installed skill folders under `~/.agents/skills/` or `.claude/skills/`; nothing else is written on the machine.
+Uninstall: delete the installed skill folders under `~/.agents/skills/` or `.claude/skills/`; `uv tool uninstall secrulegen` (or pipx), `docker rmi secrulegen:dev`, and the work dirs under `~/.cache/secrulegen/`.
 ```
 
 ```

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Boxes, CircleCheck, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, SearchCheck, ShieldAlert, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bot, Boxes, CircleCheck, FileCheck2, FlaskConical, GitCompareArrows, GitPullRequest, MessageSquareText, Plus, Radar, SearchCheck, ShieldAlert, SquareTerminal, Terminal, Workflow } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
@@ -31,7 +31,35 @@ const FEATURES = [
   { icon: Boxes, text: "Snort and Suricata run in pinned Docker containers with no network, no capabilities and a read-only filesystem; MMT runs in its own Linux container, never on the host." },
   { icon: SearchCheck, text: "Before a rule ships, the generator searches public rulesets and external pcaps for the same attack, replays the closest existing rule on the same traces and reports a rule-by-rule comparison." },
   { icon: MessageSquareText, text: "Every rule explains how the attack works and which network signal detects it, with sources, and lists the MITRE ATT&CK techniques and CVEs it detects, with links." },
-  { icon: Terminal, text: "secrulegen runs the same skills without an interactive agent: a Python API and command-line tool for Anthropic, vLLM or other OpenAI-compatible servers, and Ollama, which checks a reported COMPLETE itself before you trust it." },
+  { icon: Terminal, text: "Run headless, secrulegen does not take the model's word for COMPLETE. For mmt-rule-generator it compiles each rule with -Werror, reruns the attack-signal check and reads the report's Checks table; a failed check sets the run's checked status to PARTIAL." },
+];
+
+// Three ways to run the same skills (README "Run headless", docs/api.md). Each card links to its docs.html section.
+const WAYS = [
+  {
+    icon: Bot,
+    title: "As an agent skill",
+    text: "Install the six skills in Claude Code or any agent that loads skill folders, then type the skill's name in the target repository.",
+    code: "/mmt-rule-generator CVE-2021-44228",
+    href: "docs.html#skill",
+    cta: "Install the skills",
+  },
+  {
+    icon: SquareTerminal,
+    title: "From the command line",
+    text: "secrulegen runs the same skills with no interactive agent, on Anthropic, vLLM or another OpenAI-compatible server, or Ollama. JSON output and one exit code per status make it scriptable in CI.",
+    code: "secrulegen run mmt-rule-generator CVE-2021-44228 --json --model ollama:<tag>",
+    href: "docs.html#cli",
+    cta: "Use the CLI",
+  },
+  {
+    icon: Workflow,
+    title: "Through the Python API",
+    text: "Call RuleAgent from your own agent or pipeline, stream an event per step, answer approvals in code, or add build_graph() as a node in your LangGraph workflow.",
+    code: 'agent.run("mmt-rule-generator", "CVE-2021-44228")',
+    href: "docs.html#python-api",
+    cta: "Use the Python API",
+  },
 ];
 
 const SKILLS = [
@@ -51,7 +79,8 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: "Which agents can run the skills?", a: "Any agent that loads skill folders: install the skills under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent." },
+  { q: "Which agents can run the skills?", a: "Any agent that loads skill folders: install the skills under `~/.agents/skills/` or a project's `.claude/skills/`. The mmt-rule-generator evals ran on a Pi agent. With no such agent, run them with `secrulegen`, from the command line or from Python." },
+  { q: "Can I plug it into my own agent workflow?", a: "Yes. From Python, `RuleAgent` runs a skill and returns its status, rule paths and evidence, `stream()` yields an event per step, and `build_graph()` returns the compiled LangGraph graph to add as a node. From anything else, run `secrulegen run <skill> <input> --json` and read the JSON and the exit code. Unattended runs never push, open a pull request or file an issue." },
   { q: "A deployed rule raises false alerts. Can a skill fix it?", a: "Yes, for mmt-security rules. Type `/mmt-rule-review review and fix the rule 56, there are so many false positive`: one sentence is enough, and a report file with evidence is better. The skill reproduces the problem, finding its own traces when you send none, explains the root cause and writes a fixed rule. A fix that lowers detection, or whose detection was not measured, is reported PARTIAL with the numbers, never COMPLETE." },
   { q: "Do I need Docker?", a: "Yes. MMT, Snort and Suricata run only inside Linux containers that the skills build and pin." },
   { q: "Where does the test traffic come from?", a: "From the cyberlab skill, which captures attack and benign traces in an isolated Docker lab. mmt-rule-generator can also use pcaps from the repo or public sources; without cyberlab it falls back to a crafted pcap labelled synthetic. The Snort and Suricata generators stop at PARTIAL instead of faking traffic." },
@@ -101,7 +130,7 @@ function Hero() {
             Detection rules proven on attack and benign traces
           </h1>
           <p className="animate-rise mt-6 max-w-xl text-[17px] leading-relaxed text-muted text-pretty [animation-delay:120ms] sm:text-lg">
-            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw.
+            An AI agent can write a Snort, Suricata or mmt-security rule in seconds, and nothing tells you whether it fires. SecRuleGen's six agent skills treat a rule that only compiles as a draft: each one replays the rule on attack and benign traffic and reports what it saw. Run them in your coding agent, from the command line, or through the Python API.
           </p>
           <div className="animate-rise mt-8 flex flex-wrap gap-3 [animation-delay:220ms]">
             <Button asChild size="lg">
@@ -125,6 +154,40 @@ function Hero() {
         </div>
       </div>
     </div>
+  );
+}
+
+function Ways() {
+  return (
+    <section id="ways" aria-labelledby="ways-title" className="border-y border-line bg-panel/40">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
+        <div className="max-w-3xl">
+          <p className="text-sm font-medium text-signal">Three ways to run it</p>
+          <h2 id="ways-title" className="mt-3 font-display text-[clamp(1.7rem,3.6vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-balance">
+            In your agent, from a terminal or inside your own agentic workflow
+          </h2>
+          <p className="mt-4 text-[16px] leading-relaxed text-muted text-pretty">
+            All three run the same skill workflow and end with the same rule, report and evidence.
+          </p>
+        </div>
+        <ul role="list" className="mt-10 grid gap-4 md:grid-cols-3">
+          {WAYS.map(({ icon: Icon, title, text, code, href, cta }) => (
+            <li key={title}>
+              <a href={href} className="group flex h-full flex-col rounded-xl border border-line bg-ground p-6 transition-colors hover:border-signal/50">
+                <Icon className="size-6 text-signal" aria-hidden />
+                <h3 className="mt-4 font-display text-xl font-semibold tracking-[-0.02em] text-ink">{title}</h3>
+                <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted">{text}</p>
+                <code className="mt-5 block rounded-md border border-line bg-panel px-3 py-2 font-mono text-[12.5px] text-ink [overflow-wrap:anywhere]">{code}</code>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+                  {cta}
+                  <ArrowRight className="size-4 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-signal" aria-hidden />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -322,6 +385,7 @@ export default function Landing() {
   return (
     <Layout page="index">
       <Hero />
+      <Ways />
       <Problem />
       <Agitate />
       <Solution />
