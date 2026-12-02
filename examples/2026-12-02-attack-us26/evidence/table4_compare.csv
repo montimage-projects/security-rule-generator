@@ -1,0 +1,21 @@
+technique,paper_pcaps,pilot_pcaps,paper_RS2,paper_RS5,ruleset,paper_cell,pilot_detected,check
+T1046,3,1,all,all,et2-default,all,1/1,agrees
+T1046,3,1,all,all,et2-max,all,1/1,agrees
+T1046,3,1,all,all,et2-max-nodeleted,all,1/1,agrees
+T1046,3,1,all,all,et-suricata,all,1/1,agrees
+T1190,5,1,all,all,et2-default,all,1/1,agrees
+T1190,5,1,all,all,et2-max,all,1/1,agrees
+T1190,5,1,all,all,et2-max-nodeleted,all,1/1,agrees
+T1190,5,1,all,all,et-suricata,all,1/1,agrees
+T1203,1,1,all,all,et2-default,all,1/1,agrees
+T1203,1,1,all,all,et2-max,all,1/1,agrees
+T1203,1,1,all,all,et2-max-nodeleted,all,1/1,agrees
+T1203,1,1,all,all,et-suricata,all,1/1,agrees
+T1210,3,1,1/3,all,et2-default,1/3,0/1,consistent (uncheckable)
+T1210,3,1,1/3,all,et2-max,all,1/1,agrees
+T1210,3,1,1/3,all,et2-max-nodeleted,all,1/1,agrees
+T1210,3,1,1/3,all,et-suricata,1/3,0/1,consistent (uncheckable)
+T1498,8,2,2/8,all,et2-default,2/8,2/2,consistent (uncheckable)
+T1498,8,2,2/8,all,et2-max,all,2/2,agrees
+T1498,8,2,2/8,all,et2-max-nodeleted,all,2/2,agrees
+T1498,8,2,2/8,all,et-suricata,2/8,2/2,consistent (uncheckable)

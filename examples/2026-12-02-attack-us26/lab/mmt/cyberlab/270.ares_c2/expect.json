@@ -1,0 +1,52 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+_[0-9]+/hello$\"",
+    "min": 8,
+    "claim": "agent hellos to /api/<user>_<node>/hello"
+   },
+   {
+    "filter": "http.request.uri matches \"/report$\"",
+    "min": 3,
+    "claim": "command output reports"
+   },
+   {
+    "filter": "http.request.uri matches \"/upload$\" && mime_multipart.header.content-disposition contains \"uploaded\"",
+    "min": 1,
+    "claim": "screenshot upload in multipart field uploaded"
+   },
+   {
+    "filter": "http.server == \"Ares\"",
+    "min": 8,
+    "claim": "every C2 response says Server: Ares"
+   },
+   {
+    "filter": "http.user_agent contains \"python-requests/2.18.4\"",
+    "min": 8,
+    "claim": "python-requests 2.18.4 user agent"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 12
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.server == \"Ares\"",
+    "max": 0,
+    "claim": "no Ares server header"
+   },
+   {
+    "filter": "http.request.uri matches \"^/api/[^/]+_[0-9]{8,}/(hello|report|upload)\"",
+    "max": 0,
+    "claim": "no Ares agent path"
+   }
+  ]
+ }
+}

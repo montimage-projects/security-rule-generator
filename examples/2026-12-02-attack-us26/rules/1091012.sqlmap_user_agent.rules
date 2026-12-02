@@ -1,0 +1,7 @@
+# Attack: sqlmap automates SQL injection: it sends hundreds of probe requests to each parameter and, unless told otherwise, identifies itself in every request.
+# Signal: HTTP client to server, User-Agent header value starting "sqlmap/" (lib/core/settings.py: DEFAULT_USER_AGENT = "%s (%s)" % (VERSION_STRING, SITE), e.g. "sqlmap/1.10.11#pip (https://sqlmap.org)"); distinctive because only sqlmap sends it.
+# Sources: https://github.com/sqlmapproject/sqlmap/blob/master/lib/core/settings.py; https://capec.mitre.org/data/definitions/66.html; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET SCAN Sqlmap SQL Injection Scan, User-Agent sqlmap)
+# References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found
+# Thresholds: none (each request is reported). sqlmap --random-agent or --user-agent evades it; sids 1091010/1091011 still see the payloads.
+# Lab: cyberlab lab capture labs/1091010.dvwa_sqli (attack.pcap fires; attack-manual.pcap and benign.pcap silent)
+alert http any any -> any any (msg:"US26 T1190 sqlmap User-Agent"; flow:to_server,established; http_header:field user-agent; content:"sqlmap/",depth 7,nocase,fast_pattern; classtype:web-application-attack; reference:url,github.com/sqlmapproject/sqlmap; reference:url,attack.mitre.org/techniques/T1190/; sid:1091012; rev:1;)

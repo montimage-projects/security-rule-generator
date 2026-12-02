@@ -1,0 +1,5 @@
+sid	alerts	on_P	on_C	on_L	on_U	off_flow	P_flows_strict	et_file	et_default_enabled
+2000419	2	1	1	0	0	0	1	emerging-policy	0
+2002749	14	13	1	0	0	0	1	emerging-policy	0
+2025644	2	1	1	0	0	0	1	emerging-trojan	1
+2035480	2	1	1	0	0	0	1	emerging-info	1

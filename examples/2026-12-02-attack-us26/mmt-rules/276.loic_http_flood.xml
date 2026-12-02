@@ -1,0 +1,63 @@
+<beginning>
+<!-- Attack: issue #91 T1498.001 "HTTP flood" with LOIC: each LOIC thread opens a new TCP connection, sends one GET (or HEAD) with only Host, a random Firefox 36-46 User-Agent and Accept, closes, and repeats after Delay+1 ms; 10 threads by default.
+     Signal: TCP, client to server, segments that start with an HTTP request method, at least 100 from one source to one server address and port within one second. Distinctive because a browser loading a page sends a few dozen requests in a burst over a handful of keep-alive connections, and nothing like 100 per second for long.
+     Sources: https://github.com/NewEraCracker/LOIC/blob/master/src/HTTPFlooder.cs (new connection per request, Sleep(Delay+1)); https://github.com/NewEraCracker/LOIC/blob/master/src/Functions.cs (RandomHttpHeader); detection: https://attack.mitre.org/techniques/T1498/001/ (DET0343: anomalously high traffic to the same destination in a short window)
+     References: ATT&CK T1498.001; CAPEC CAPEC-469, CAPEC-125; CVE none found
+     Thresholds: 100 requests per (source, server, port) per one-second bucket, one alert per bucket. LOIC at speed 20 (the lab) sends about 450 per second; at the default speed 0 it is limited only by the round trip. A page load in the lab reached 62 in its busiest second.
+     Evidence: lab/mmt/cyberlab/276.loic_http_flood (cyberlab lab capture, source-faithful LOIC emulator against nginx). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="276" type_property="ATTACK"
+    description="HTTP flood (T1498.001): 100 HTTP requests from one source to one server port within 1 s (LOIC-style)">
+    <event value="COMPUTE" event_id="1"
+        description="client segment starting with an HTTP method; 100th from this source to this server and port in this second"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_http_rate( ip.src, ip.dst, tcp.dest_port, tcp.p_payload, tcp.payload_len, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define HR_SLOTS 4096
+#define HR_WAYS 4
+#define HR_NEED 100
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+/* 1 when the segment starts with an HTTP/1.x request method and a space. */
+static inline int em_is_http_req( const unsigned char *p, size_t n ){
+	static const char *m[] = { "GET ", "HEAD ", "POST ", "PUT ", "DELETE ", "OPTIONS ", "PATCH ", "TRACE ", "CONNECT " };
+	size_t i, k;
+	for( i = 0; i < sizeof m / sizeof m[0]; i++ ){
+		k = strlen( m[i] );
+		if( n >= k && memcmp( p, m[i], k ) == 0 ) return 1;
+	}
+	return 0;
+}
+struct em_hr_slot { unsigned int s, d, port; long sec; unsigned int n; };
+static struct em_hr_slot em_hr_tab[HR_SLOTS];
+static inline int em_http_rate( const void *src, const void *dst, double port, const void *payload, double len, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, d, pt = (unsigned int) port, h, w;
+	struct em_hr_slot *e = NULL, *c;
+	if( src == NULL || dst == NULL || payload == NULL || now == NULL ) return 0;
+	if( ! em_is_http_req( (const unsigned char *) payload, (size_t) len ) ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst );
+	h = ( s * 2654435761u ^ d * 40503u ^ pt * 97u ) % HR_SLOTS;
+	for( w = 0; w < HR_WAYS && e == NULL; w++ ){
+		c = &em_hr_tab[ ( h + w ) % HR_SLOTS ];
+		if( c->s == s && c->d == d && c->port == pt && c->sec == now->tv_sec ) e = c;
+	}
+	if( e == NULL ){
+		for( w = 0; w < HR_WAYS && e == NULL; w++ ){
+			c = &em_hr_tab[ ( h + w ) % HR_SLOTS ];
+			if( c->sec != now->tv_sec ) e = c;
+		}
+		if( e == NULL ) e = &em_hr_tab[ h ];
+		e->s = s; e->d = d; e->port = pt; e->sec = now->tv_sec; e->n = 0;
+	}
+	return ++e->n == HR_NEED;
+}
+]]></embedded_functions>
+</beginning>

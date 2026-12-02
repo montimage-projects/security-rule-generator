@@ -1,0 +1,82 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1106 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+_[0-9]+/hello$\"' matches 36 frame(s), expected 5..\u221e [claim: agent beacons POST /api/<user>_<mac>/hello]"
+   },
+   {
+    "ok": true,
+    "check": "'json.member_with_value contains \"platform\"' matches 36 frame(s), expected 5..\u221e [claim: hello body carries platform]"
+   },
+   {
+    "ok": true,
+    "check": "'http.server == \"Ares\"' matches 54 frame(s), expected 5..\u221e [claim: replies carry Server: Ares]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+/report$\"' matches 8 frame(s), expected 3..\u221e [claim: command output posted to /api/<id>/report]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+/upload$\"' matches 2 frame(s), expected 2..\u221e [claim: two uploads (screenshot, file)]"
+   },
+   {
+    "ok": true,
+    "check": "'mime_multipart.header.content-disposition contains \"uploaded\"' matches 2 frame(s), expected 2..\u221e [claim: multipart field \"uploaded\"]"
+   }
+  ],
+  "frames": 1106,
+  "linktype": "ether",
+  "duration": "19.275082 seconds",
+  "sha256": "02b66e8f44c6c0c993f9abfdcbdc68a3320c47cdcfe17ff215d4a29963e2b43d"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "438 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 20 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/api/pop?\"' matches 8 frame(s), expected 5..\u221e [claim: near miss: job-queue polling on /api/pop]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/api/upload\"' matches 1 frame(s), expected 1..\u221e [claim: near miss: multipart upload to /api/upload]"
+   },
+   {
+    "ok": true,
+    "check": "'http.server == \"Ares\" || http.request.uri contains \"botid=\" || mime_multipart.header.content-disposition contains \"uploaded\"' matches 0 frame(s), expected 0..0 [claim: no Ares marker]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"/hello$\"' matches 1 frame(s), expected 1..\u221e [claim: near miss: a JSON hello to a REST API]"
+   }
+  ],
+  "frames": 438,
+  "linktype": "ether",
+  "duration": "8.063690 seconds",
+  "sha256": "4598f9767ce5f96382f1cba99a32cf24cf87938ffca1aae9e89f8ee619dd0119"
+ }
+}

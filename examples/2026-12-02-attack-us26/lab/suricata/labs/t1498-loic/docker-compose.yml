@@ -1,0 +1,26 @@
+# summary: LOIC HTTP flood (current and legacy request formats) and TCP flood ("U dun goofed" message) re-implemented from LOIC source, against nginx; vs browser, curl-like, interactive and upload traffic; for Suricata rules 1092040-1092042 (T1498.001)
+# Run: cyberlab run <lab> <mode>   (modes: attack-http, attack-http-legacy, attack-tcp, attack-tcp-random, benign)
+name: cyberlab-t1498-loic
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: nginx:1.27-alpine
+    networks: [lab]
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 65536 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 80
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: python:3.12-slim
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./loic.py:/lab/loic.py:ro"]
+    command: python /lab/loic.py victim ${MODE:-attack-http}

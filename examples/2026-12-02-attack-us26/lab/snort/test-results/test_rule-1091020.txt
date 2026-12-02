@@ -1,0 +1,16 @@
+INFO image snort-rule-generator/snort:3.7.3.0 d3fd490660a5 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091020 + 0 flowbits:noalert helper(s)
+     WARNING: http3 rule 1:1091020:1 has no fast pattern
+NOTE lint-perf rule 1:1091020:1 has no fast pattern
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-xss.pcap: lab capture, sha256 facc22d1b8c5 matches, cyberlab verify 6 check(s) ok, lab 1091020.dvwa_web_attacks, 130 frames
+PASS provenance benign.pcap: lab capture, sha256 54fa5a6f7207 matches, cyberlab verify 10 check(s) ok, lab 1091020.dvwa_web_attacks, 135 frames
+PASS provenance benign.pcap: lab capture, sha256 3ecd0fba4a37 matches, cyberlab verify 7 check(s) ok, lab 1091010.dvwa_sqli, 66 frames
+PASS runtime   attack-xss.pcap: exit 0, 130 packets analyzed
+PASS attack    attack-xss.pcap: 3 alert(s) for sid 1091020 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 135 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091020
+PASS runtime   benign.pcap: exit 0, 66 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091020
+RESULT PASS

@@ -1,0 +1,508 @@
+ruleset,sid,fp_alerts,fp_flows,captures,alerts_on_repaired,repaired_captures_of_28,alerts_on_clean_desktop,clean_desktop_captures_of_10,alerts_both_private,et_file,et_default_enabled,msg
+snort,1091053,411438,47254,188,85009,28,31830,10,0,,,US26 T1498.001 TCP flood: non-HTTP data opening connections to a web port
+snort,1091001,1191,476,24,0,0,0,0,0,,,US26 T1046 port scan: burst of closed-port resets to one host
+snort,1091011,2,2,1,0,0,0,0,0,,,US26 T1190 SQL injection syntax in request body
+suricata,1092002,3758,1768,96,20,8,3,3,0,,,ATTACK-US26 T1046 port scan - burst of RST/ACK from closed ports to one host
+mmt,269,2,2,1,0,0,0,0,0,,,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body"
+mmt,276,1,1,1,1,1,0,0,0,,,HTTP flood (T1498.001): 100 HTTP requests from one source to one server port within 1 s (LOIC-style)
+et2-default,2001330,468693,436111,204,84140,28,17309,10,0,emerging-info,1,ET INFO RDP - Response To External Host
+et2-default,2102466,49407,49242,204,6351,28,2845,10,0,emerging-netbios,1,GPL NETBIOS SMB-DS IPC$ unicode share access
+et2-default,2102465,47933,47788,204,5505,28,2547,10,0,emerging-netbios,1,GPL NETBIOS SMB-DS IPC$ share access
+et2-default,2012709,31445,31216,100,1261,14,2,2,0,emerging-policy,1,ET POLICY MS Remote Desktop Administrator Login Request
+et2-default,2025649,16090,16089,74,5381,28,2496,10,0,emerging-exploit,1,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (MSF style)
+et2-default,2025992,16090,16089,74,5381,28,2496,10,0,emerging-exploit,1,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (Generic Flags)
+et2-default,2100366,7432,490,27,289,1,470,3,0,emerging-icmp_info,1,GPL ICMP_INFO PING *NIX
+et2-default,2008578,4387,3906,204,603,28,239,10,0,emerging-scan,1,ET SCAN Sipvicious Scan
+et2-default,2011716,4363,3882,204,601,28,239,10,0,emerging-scan,1,ET SCAN Sipvicious User-Agent Detected (friendly-scanner)
+et2-default,2001972,2210,2208,98,704,12,3,3,0,emerging-scan,1,ET SCAN Behavioral Unusually fast Terminal Server Traffic Potential Scan or Infection (Inbound)
+et2-default,2100372,1858,2,1,0,0,0,0,0,emerging-scan,1,GPL SCAN PING Delphi-Piette Windows
+et2-default,2010937,1040,1023,204,149,28,34,10,0,emerging-scan,1,ET SCAN Suspicious inbound to mySQL port 3306
+et2-default,2100368,742,62,23,0,0,118,3,0,emerging-icmp_info,1,GPL ICMP_INFO PING BSDtype
+et2-default,2010935,508,506,204,55,28,16,10,0,emerging-scan,1,ET SCAN Suspicious inbound to MSSQL port 1433
+et2-default,2403562,428,428,184,71,26,20,10,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 132
+et2-default,2033078,322,2,1,0,0,0,0,0,emerging-info,1,ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+et2-default,2019401,258,258,129,56,28,20,10,0,emerging-policy,1,ET POLICY Vulnerable Java Version 1.8.x Detected
+et2-default,2101411,233,223,204,30,28,12,10,0,emerging-snmp,1,GPL SNMP public access udp
+et2-default,2016149,231,34,22,156,15,75,7,0,emerging-info,1,ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+et2-default,2527036,231,231,152,22,16,12,9,0,threatview_CS_c2,1,ET Threatview.io High Confidence Cobalt Strike C2 TCP group 19
+et2-default,2001219,217,217,38,87,6,4,1,0,emerging-scan,1,ET SCAN Potential SSH Scan
+et2-default,2403546,185,185,129,24,17,9,7,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 124
+et2-default,2403534,140,140,103,21,15,5,4,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 118
+et2-default,2025650,131,131,38,96,28,35,10,0,emerging-exploit,1,ET EXPLOIT ETERNALBLUE Probe Vulnerable System Response MS17-010
+et2-default,2403815,130,130,130,20,20,5,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 258
+et2-default,2403495,125,125,125,15,15,3,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 98
+et2-default,2403580,109,109,88,18,16,5,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 141
+et2-default,2403563,99,99,81,11,9,7,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 132
+et2-default,2403592,79,79,68,15,12,6,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 147
+et2-default,2403668,69,69,66,7,7,3,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 185
+et2-default,2500034,62,62,55,6,5,2,2,0,emerging-compromised,1,ET COMPROMISED Known Compromised or Hostile Host Traffic TCP group 18
+et2-default,2010939,54,54,38,5,5,7,4,0,emerging-scan,1,ET SCAN Suspicious inbound to PostgreSQL port 5432
+et2-default,2027413,46,46,41,4,4,2,1,0,emerging-policy,1,ET POLICY Inbound RDP Connection with Minimal Security Protocol Requested
+et2-default,2102924,46,3,1,0,0,0,0,0,emerging-netbios,1,GPL NETBIOS SMB-DS repeated logon failure
+et2-default,2403547,45,45,39,2,2,1,1,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 124
+et2-default,2053892,34,34,24,23,15,8,7,34,emerging-info,1,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup
+et2-default,2403535,34,34,32,5,5,2,2,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 118
+et2-default,2027757,26,19,6,0,0,0,0,26,emerging-dns,1,ET DNS Query for .to TLD
+et2-default,2053893,25,25,21,15,12,7,7,0,emerging-info,1,ET INFO Suspicious Domain (polyfill .io) in TLS SNI
+et2-default,2403581,23,23,21,1,1,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 141
+et2-default,2027863,22,21,4,0,0,0,0,22,emerging-info,1,ET INFO Observed DNS Query to .biz TLD
+et2-default,2010936,20,20,17,3,3,2,1,0,emerging-scan,1,ET SCAN Suspicious inbound to Oracle SQL port 1521
+et2-default,2023640,20,20,1,0,0,0,0,0,emerging-info,1,ET INFO Noction IRP Probe
+et2-default,2100369,18,17,8,0,0,5,2,0,emerging-icmp_info,1,GPL ICMP_INFO PING BayRS Router
+et2-default,2100373,18,17,8,0,0,5,2,0,emerging-icmp_info,1,GPL ICMP_INFO PING Flowpoint2200 or Network Management Software
+et2-default,2101616,18,18,18,2,2,0,0,0,emerging-dns,1,GPL DNS named version attempt
+et2-default,2403593,18,18,18,3,3,1,1,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 147
+et2-default,2027390,15,11,1,0,0,0,0,0,emerging-user_agents,1,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent
+et2-default,2049326,15,15,2,0,0,0,0,15,emerging-info,1,ET INFO File Sharing Related Domain in DNS Lookup (wetransfer .com)
+et2-default,2035466,13,13,2,0,0,0,0,13,emerging-info,1,ET INFO Observed Discord Domain in DNS Lookup (discordapp .com)
+et2-default,2100579,8,2,2,0,0,0,0,0,emerging-rpc,1,GPL RPC portmap mountd request UDP
+et2-default,2500035,8,8,8,2,2,0,0,0,emerging-compromised,1,ET COMPROMISED Known Compromised or Hostile Host Traffic UDP group 18
+et2-default,2527030,7,7,3,0,0,0,0,0,threatview_CS_c2,1,ET Threatview.io High Confidence Cobalt Strike C2 TCP group 16
+et2-default,2016778,6,6,2,0,0,0,0,6,emerging-dns,1,ET DNS Query to a *.pw domain - Likely Hostile
+et2-default,2025822,6,6,6,0,0,1,1,0,emerging-scan,1,ET SCAN HID VertX and Edge door controllers discover
+et2-default,2018585,4,4,4,0,0,0,0,0,emerging-exploit,1,ET EXPLOIT Supermicro BMC Password Disclosure 1
+et2-default,2035464,4,4,2,0,0,0,0,0,emerging-info,1,ET INFO Observed Discord Domain (discordapp .com in TLS SNI)
+et2-default,2023882,3,3,1,0,0,0,0,0,emerging-info,1,ET INFO HTTP Request to a *.top domain
+et2-default,2023883,3,3,1,0,0,0,0,3,emerging-dns,1,ET DNS Query to a *.top domain - Likely Hostile
+et2-default,2032987,3,3,2,0,0,0,0,0,emerging-info,1,ET INFO HTTP Request to a *.tw domain
+et2-default,2023753,2,2,2,1,1,0,0,0,emerging-scan,1,ET SCAN MS Terminal Server Traffic on Non-standard Port
+et2-default,2025275,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO Windows OS Submitting USB Metadata to Microsoft
+et2-default,2049354,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO File Sharing Domain Observed in TLS SNI (wetransfer .com)
+et2-default,2070079,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO Javascript Mobile Device Check
+et2-default,2013267,1,1,1,0,0,0,0,0,emerging-info,1,ET INFO Possible Hex Obfuscated JavaScript Heap Spray 0a0a0a0a
+et2-default,2019988,1,1,1,0,0,0,0,1,emerging-policy,1,ET POLICY DNS Query for Invisible Internet Project Domain (I2P)
+et2-default,2021746,1,1,1,0,0,0,0,0,emerging-current_events,1,ET CURRENT_EVENTS Evil Redirector Leading to EK September 04 2015
+et2-default,2030821,1,1,1,0,0,0,0,0,emerging-malware,1,ET MALWARE Win32/Zonebac Traffic Redirect
+et2-default,2036300,1,1,1,0,0,0,0,0,emerging-info,1,ET INFO [TW] Likely Javascript-Obfuscator Usage Observed M1
+et2-default,2400010,1,1,1,0,0,0,0,0,emerging-drop,1,ET DROP Spamhaus DROP Listed Traffic Inbound group 11
+et2-default,2403368,1,1,1,1,1,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 35
+et2-default,2403628,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 165
+et2-default,2403652,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 177
+et2-default,2403800,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 251
+et2-max,2002749,633791,606146,204,95369,28,33785,10,43736,emerging-policy,0,ET POLICY Unallocated IP Space Traffic - Bogon Nets
+et2-max,2001330,468693,436111,204,84140,28,17309,10,0,emerging-info,1,ET INFO RDP - Response To External Host
+et2-max,2001329,460264,437389,204,82900,28,17133,10,0,emerging-policy,0,ET POLICY RDP connection request
+et2-max,2101447,460264,437389,204,82900,28,17133,10,0,emerging-policy,0,GPL POLICY MS Remote Desktop Request RDP
+et2-max,2101448,460264,437389,204,82900,28,17133,10,0,emerging-deleted,0,GPL DELETED MS Terminal server request
+et2-max,2100254,138789,124602,204,21811,28,7498,10,138789,emerging-dns,0,GPL DNS SPOOF query response with TTL of 1 min. and no authority
+et2-max,2007670,106632,67123,204,17748,28,6566,10,0,emerging-deleted,0,ET DELETED Likely Binary in HTTP by Type Flowbit
+et2-max,2034857,53151,52359,105,1271,15,4,3,0,emerging-info,0,ET INFO RDP Authentication Bypass Attempt
+et2-max,2102466,49408,49242,204,6351,28,2846,10,0,emerging-netbios,1,GPL NETBIOS SMB-DS IPC$ unicode share access
+et2-max,2023997,48371,48366,204,5617,28,2557,10,0,emerging-info,0,ET INFO Potentially unsafe SMBv1 protocol in use
+et2-max,2102465,47933,47788,204,5505,28,2547,10,0,emerging-netbios,1,GPL NETBIOS SMB-DS IPC$ share access
+et2-max,2002752,43730,36333,204,6908,28,2489,10,43730,emerging-policy,0,ET POLICY Reserved Internal IP Traffic
+et2-max,2002750,33870,33494,204,4566,28,1634,10,1,emerging-deleted,0,ET DELETED Reserved IP Space Traffic - Bogon Nets 2
+et2-max,2012709,31445,31216,100,1261,14,2,2,0,emerging-policy,1,ET POLICY MS Remote Desktop Administrator Login Request
+et2-max,2024766,16996,16991,74,5856,28,2661,10,0,emerging-exploit,0,ET EXPLOIT [PTsecurity] DoublePulsar Backdoor installation communication
+et2-max,2025649,16090,16089,74,5381,28,2496,10,0,emerging-exploit,1,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (MSF style)
+et2-max,2025992,16090,16089,74,5381,28,2496,10,0,emerging-exploit,1,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (Generic Flags)
+et2-max,2008054,15490,13241,204,2681,28,997,10,0,emerging-deleted,0,ET DELETED Nginx Server in use - Often Hostile Traffic
+et2-max,2022218,12565,6264,167,986,28,374,10,0,emerging-policy,0,ET POLICY Lets Encrypt Free SSL Cert Observed
+et2-max,2001117,11491,10805,204,1906,28,674,10,11491,emerging-dns,0,"ET DNS Standard query response, Name Error"
+et2-max,2100384,11139,1765,204,530,28,494,10,0,emerging-icmp_info,0,GPL ICMP_INFO PING
+et2-max,2100366,7432,490,27,289,1,470,3,0,emerging-icmp_info,1,GPL ICMP_INFO PING *NIX
+et2-max,2102925,7411,1813,134,1892,27,718,10,0,emerging-web_client,0,GPL WEB_CLIENT web bug 0x0 gif attempt
+et2-max,2008064,6248,5254,183,844,28,325,10,0,emerging-deleted,0,ET DELETED Nginx Server with no version string - Often Hostile Traffic
+et2-max,2008578,4387,3906,204,603,28,239,10,0,emerging-scan,1,ET SCAN Sipvicious Scan
+et2-max,2011716,4363,3882,204,601,28,239,10,0,emerging-scan,1,ET SCAN Sipvicious User-Agent Detected (friendly-scanner)
+et2-max,2014384,3738,2837,204,522,28,211,10,0,emerging-dos,0,ET DOS Microsoft Remote Desktop (RDP) Syn then Reset 30 Second DoS Attempt
+et2-max,2027759,3225,2691,123,504,28,153,10,3225,emerging-dns,0,ET DNS Query for .co TLD
+et2-max,2021630,2762,2584,83,2641,13,3,2,0,emerging-trojan,0,ET TROJAN MS Terminal Server Single Character Login possible Morto inbound
+et2-max,2100486,2613,917,138,24,11,5,3,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Communication with Destination Host is Administratively Prohibited
+et2-max,2001331,2517,2463,3,2506,1,0,0,0,emerging-policy,0,ET POLICY RDP disconnect request
+et2-max,2001972,2210,2208,98,704,12,3,3,0,emerging-scan,1,ET SCAN Behavioral Unusually fast Terminal Server Traffic Potential Scan or Infection (Inbound)
+et2-max,2100372,1858,2,1,0,0,0,0,0,emerging-scan,1,GPL SCAN PING Delphi-Piette Windows
+et2-max,2034213,1322,379,77,498,24,297,10,0,emerging-deleted,0,ET DELETED Possible BlackByte Ransomware Encryption Key Inbound (fake .png)
+et2-max,2010937,1040,1023,204,149,28,34,10,0,emerging-scan,1,ET SCAN Suspicious inbound to mySQL port 3306
+et2-max,2003595,1029,169,74,476,28,155,9,0,emerging-policy,0,ET POLICY exe download via HTTP - Informational
+et2-max,2011873,944,489,83,288,28,106,10,0,emerging-deleted,0,ET DELETED Suspicious HTTP GET to JPG with query string
+et2-max,2008576,770,165,73,459,28,149,9,0,emerging-deleted,0,ET DELETED TinyPE Binary - Possibly Hostile
+et2-max,2100368,742,62,23,0,0,118,3,0,emerging-icmp_info,1,GPL ICMP_INFO PING BSDtype
+et2-max,2027865,559,485,88,0,0,0,0,559,emerging-info,0,ET INFO Observed DNS Query to .cloud TLD
+et2-max,2010935,508,506,204,55,28,16,10,0,emerging-scan,1,ET SCAN Suspicious inbound to MSSQL port 1433
+et2-max,2013029,476,476,129,82,28,30,10,0,emerging-deleted,0,ET DELETED Java User Agent
+et2-max,2403562,428,428,184,71,26,20,10,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 132
+et2-max,2011408,375,230,9,0,0,0,0,375,emerging-dns,0,ET DNS DNS Query for Suspicious .com.cn Domain
+et2-max,2101917,373,372,188,55,26,16,9,0,emerging-misc,0,GPL MISC UPnP service discover attempt
+et2-max,2033078,322,2,1,0,0,0,0,0,emerging-info,1,ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+et2-max,2019401,258,258,129,56,28,20,10,0,emerging-policy,1,ET POLICY Vulnerable Java Version 1.8.x Detected
+et2-max,2101411,233,223,204,30,28,12,10,0,emerging-snmp,1,GPL SNMP public access udp
+et2-max,2101417,233,223,204,30,28,12,10,0,emerging-snmp,0,GPL SNMP request udp
+et2-max,2016149,231,34,22,156,15,75,7,0,emerging-info,1,ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+et2-max,2527036,231,231,152,22,16,12,9,0,threatview_CS_c2,1,ET Threatview.io High Confidence Cobalt Strike C2 TCP group 19
+et2-max,2014098,226,157,51,84,24,33,10,0,emerging-deleted,0,ET DELETED Excessive JavaScript replace /g - Exploit Kit Behavior Flowbit Set
+et2-max,2008597,222,222,204,29,28,11,10,0,emerging-deleted,0,ET DELETED Cisco Torch SNMP Scan
+et2-max,2001219,217,217,38,87,6,4,1,0,emerging-scan,1,ET SCAN Potential SSH Scan
+et2-max,2100615,213,213,162,29,23,13,9,0,emerging-policy,0,GPL POLICY SOCKS Proxy attempt
+et2-max,2009582,204,204,204,28,28,10,10,0,emerging-scan,0,ET SCAN NMAP -sS window 1024
+et2-max,2011411,194,129,29,0,0,0,0,194,emerging-dns,0,ET DNS DNS Query for Suspicious .co.kr Domain
+et2-max,2403546,185,185,129,24,17,9,7,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 124
+et2-max,2010666,146,117,49,4,4,3,3,0,emerging-deleted,0,ET DELETED Adobe Macromedia Flash Player In Windows XP Remote Arbitrary Code Execution CLSID Access Attempt
+et2-max,2403534,140,140,103,21,15,5,4,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 118
+et2-max,2002948,135,135,73,74,28,25,9,0,emerging-policy,0,ET POLICY External Windows Update in Progress
+et2-max,2100469,132,128,97,20,14,6,6,0,emerging-scan,0,GPL SCAN PING NMAP
+et2-max,2010815,131,116,12,10,1,0,0,0,emerging-deleted,0,ET DELETED Incoming Connection Attempt From Amazon EC2 Cloud
+et2-max,2025650,131,131,38,96,28,35,10,0,emerging-exploit,1,ET EXPLOIT ETERNALBLUE Probe Vulnerable System Response MS17-010
+et2-max,2403815,130,130,130,20,20,5,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 258
+et2-max,2403495,125,125,125,15,15,3,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 98
+et2-max,2403580,109,109,88,18,16,5,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 141
+et2-max,2013497,104,104,82,15,13,3,2,0,emerging-deleted,0,"ET DELETED MS Terminal Server User A Login, possible Morto inbound"
+et2-max,2403563,99,99,81,11,9,7,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 132
+et2-max,2009768,79,79,38,57,28,22,10,0,emerging-scan,0,"ET SCAN NBTStat Query Response to External Destination, Possible Windows Network Enumeration"
+et2-max,2403592,79,79,68,15,12,6,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 147
+et2-max,2100402,73,52,39,7,5,3,3,13,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Port Unreachable
+et2-max,2403668,69,69,66,7,7,3,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 185
+et2-max,2500034,62,62,55,6,5,2,2,0,emerging-compromised,1,ET COMPROMISED Known Compromised or Hostile Host Traffic TCP group 18
+et2-max,2012510,61,20,8,0,0,0,0,0,emerging-shellcode,0,ET SHELLCODE UTF-8/16 Encoded Shellcode
+et2-max,2031491,55,55,55,0,0,0,0,0,emerging-policy,0,ET POLICY TLSv1.0 Used in Session
+et2-max,2010939,54,54,38,5,5,7,4,0,emerging-scan,1,ET SCAN Suspicious inbound to PostgreSQL port 5432
+et2-max,2100399,54,14,13,34,3,8,2,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Host Unreachable
+et2-max,2049956,52,52,4,0,0,0,0,52,emerging-trojan,0,ET TROJAN Test CnC Domain in DNS Lookup (test .com)
+et2-max,2049957,52,52,4,0,0,0,0,52,emerging-trojan,0,ET TROJAN X CnC Domain in DNS Lookup (test .com)
+et2-max,2100385,50,50,23,9,4,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO traceroute
+et2-max,2010706,46,46,43,31,28,10,10,0,emerging-policy,0,ET POLICY Internet Explorer 6 in use - Significant Security Risk
+et2-max,2027413,46,46,41,4,4,2,1,0,emerging-policy,1,ET POLICY Inbound RDP Connection with Minimal Security Protocol Requested
+et2-max,2102924,46,3,1,0,0,0,0,0,emerging-netbios,1,GPL NETBIOS SMB-DS repeated logon failure
+et2-max,2403547,45,45,39,2,2,1,1,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 124
+et2-max,2102418,42,42,29,0,0,0,0,0,emerging-deleted,0,GPL DELETED MS Remote Desktop non-encrypted session initiation attempt
+et2-max,2013273,34,34,24,24,17,8,6,0,emerging-shellcode,0,ET SHELLCODE Hex Obfuscated JavaScript Heap Spray 41414141
+et2-max,2053892,34,34,24,23,15,8,7,34,emerging-info,1,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup
+et2-max,2403535,34,34,32,5,5,2,2,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 118
+et2-max,2000537,30,30,30,6,6,1,1,0,emerging-scan,0,ET SCAN NMAP -sS window 2048
+et2-max,2000545,30,30,30,6,6,1,1,0,emerging-scan,0,ET SCAN NMAP -f -sV
+et2-max,2012119,30,7,6,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible Hex Obfuscation Usage On Webpage
+et2-max,2101418,29,29,29,3,3,3,3,0,emerging-snmp,0,GPL SNMP request tcp
+et2-max,2101420,27,27,27,3,3,0,0,0,emerging-snmp,0,GPL SNMP trap tcp
+et2-max,2027757,26,19,6,0,0,0,0,26,emerging-dns,1,ET DNS Query for .to TLD
+et2-max,2053893,25,25,21,15,12,7,7,0,emerging-info,1,ET INFO Suspicious Domain (polyfill .io) in TLS SNI
+et2-max,2011347,23,8,7,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible String.FromCharCode Javascript Obfuscation Attempt
+et2-max,2100312,23,23,22,0,0,0,0,0,emerging-exploit,0,GPL EXPLOIT ntpdx overflow attempt
+et2-max,2403581,23,23,21,1,1,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 141
+et2-max,2027863,22,21,4,0,0,0,0,22,emerging-info,1,ET INFO Observed DNS Query to .biz TLD
+et2-max,2100381,21,21,21,1,1,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO PING Sun Solaris
+et2-max,2009583,20,20,20,1,1,1,1,0,emerging-scan,0,ET SCAN NMAP -sS window 3072
+et2-max,2010936,20,20,17,3,3,2,1,0,emerging-scan,1,ET SCAN Suspicious inbound to Oracle SQL port 1521
+et2-max,2023640,20,20,1,0,0,0,0,0,emerging-info,1,ET INFO Noction IRP Probe
+et2-max,2100369,18,17,8,0,0,5,2,0,emerging-icmp_info,1,GPL ICMP_INFO PING BayRS Router
+et2-max,2100373,18,17,8,0,0,5,2,0,emerging-icmp_info,1,GPL ICMP_INFO PING Flowpoint2200 or Network Management Software
+et2-max,2101616,18,18,18,2,2,0,0,0,emerging-dns,1,GPL DNS named version attempt
+et2-max,2403593,18,18,18,3,3,1,1,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 147
+et2-max,2010518,17,17,9,4,4,1,1,0,emerging-web_client,0,ET WEB_CLIENT Possible HTTP 404 XSS Attempt (External Source)
+et2-max,2027390,15,11,1,0,0,0,0,0,emerging-user_agents,1,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent
+et2-max,2049326,15,15,2,0,0,0,0,15,emerging-info,1,ET INFO File Sharing Related Domain in DNS Lookup (wetransfer .com)
+et2-max,2036751,14,12,11,2,1,0,0,14,emerging-trojan,0,ET TROJAN Suspected BPFDoor UDP Magic Packet (Inbound)
+et2-max,2009584,13,13,13,1,1,1,1,0,emerging-scan,0,ET SCAN NMAP -sS window 4096
+et2-max,2035466,13,13,2,0,0,0,0,13,emerging-info,1,ET INFO Observed Discord Domain in DNS Lookup (discordapp .com)
+et2-max,2038648,13,8,2,0,0,0,0,13,emerging-info,0,ET INFO URL Shortening Service Domain in DNS Lookup (vk .com)
+et2-max,2010938,11,11,11,1,1,0,0,0,emerging-scan,0,ET SCAN Suspicious inbound to mSQL port 4333
+et2-max,2102336,10,10,10,0,0,1,1,0,emerging-tftp,0,GPL TFTP NULL command attempt
+et2-max,2000428,9,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY ZIP file download
+et2-max,2001375,8,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY Credit Card Number Detected in Clear (16 digit spaced)
+et2-max,2009205,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible KEYPLUG/Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 1)
+et2-max,2009206,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible KEYPLUG/Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 4)
+et2-max,2009207,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible KEYPLUG/Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 5)
+et2-max,2009208,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 16)
+et2-max,2100579,8,2,2,0,0,0,0,0,emerging-rpc,1,GPL RPC portmap mountd request UDP
+et2-max,2101620,8,6,6,0,0,0,0,8,emerging-policy,0,GPL POLICY TRAFFIC Non-Standard IP protocol
+et2-max,2102049,8,8,8,0,0,1,1,0,emerging-sql,0,GPL SQL ping attempt
+et2-max,2500035,8,8,8,2,2,0,0,0,emerging-compromised,1,ET COMPROMISED Known Compromised or Hostile Host Traffic UDP group 18
+et2-max,2100485,7,3,3,2,1,4,1,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Communication Administratively Prohibited
+et2-max,2527030,7,7,3,0,0,0,0,0,threatview_CS_c2,1,ET Threatview.io High Confidence Cobalt Strike C2 TCP group 16
+et2-max,2012046,6,6,6,0,0,0,0,0,emerging-deleted,0,ET DELETED Android Use-After-Free Remote Code Execution on Webkit
+et2-max,2016778,6,6,2,0,0,0,0,6,emerging-dns,1,ET DNS Query to a *.pw domain - Likely Hostile
+et2-max,2025822,6,6,6,0,0,1,1,0,emerging-scan,1,ET SCAN HID VertX and Edge door controllers discover
+et2-max,2100404,6,6,6,2,2,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Protocol Unreachable
+et2-max,2100408,5,5,5,1,1,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Echo Reply
+et2-max,2002553,4,3,1,0,0,0,0,0,emerging-deleted,0,ET DELETED HTTP - Date of Birth
+et2-max,2008065,4,4,1,0,0,0,0,0,emerging-deleted,0,ET DELETED Nginx Server with modified version string - Often Hostile Traffic
+et2-max,2017919,4,4,4,0,0,0,0,0,emerging-deleted,0,ET DELETED Possible NTP DDoS Inbound Frequent Un-Authed MON_LIST Requests IMPL 0x03
+et2-max,2018585,4,4,4,0,0,0,0,0,emerging-exploit,1,ET EXPLOIT Supermicro BMC Password Disclosure 1
+et2-max,2035464,4,4,2,0,0,0,0,0,emerging-info,1,ET INFO Observed Discord Domain (discordapp .com in TLS SNI)
+et2-max,2100649,4,2,2,0,0,0,0,0,emerging-shellcode,0,GPL SHELLCODE x86 setgid 0
+et2-max,2001904,3,1,1,0,0,0,0,0,emerging-scan,0,"ET SCAN Behavioral Unusually fast inbound Telnet Connections, Potential Scan or Brute Force"
+et2-max,2012913,3,3,3,0,0,0,0,0,emerging-policy,0,ET POLICY URL Contains pass Parameter
+et2-max,2013437,3,3,3,0,0,0,0,0,emerging-deleted,0,ET DELETED Executable served from Amazon S3
+et2-max,2013804,3,2,2,0,0,0,0,0,emerging-deleted,0,ET DELETED Possible Redirection to Unknown Exploit Pack
+et2-max,2023882,3,3,1,0,0,0,0,0,emerging-info,1,ET INFO HTTP Request to a *.top domain
+et2-max,2023883,3,3,1,0,0,0,0,3,emerging-dns,1,ET DNS Query to a *.top domain - Likely Hostile
+et2-max,2032987,3,3,2,0,0,0,0,0,emerging-info,1,ET INFO HTTP Request to a *.tw domain
+et2-max,2045173,3,3,2,0,0,0,0,0,emerging-current_events,0,ET CURRENT_EVENTS W3LL STORE Phish Kit Landing Page 2023-04-24
+et2-max,2100628,3,3,3,0,0,1,1,0,emerging-scan,0,GPL SCAN nmap TCP
+et2-max,2002567,2,1,1,0,0,0,0,0,emerging-deleted,0,ET DELETED HTTP - Password
+et2-max,2010931,2,2,2,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible IE iepeers.dll Use-after-free Code Execution Attempt
+et2-max,2012086,2,1,1,0,0,0,0,0,emerging-deleted,0,ET DELETED Possible Call with No Offset TCP Shellcode
+et2-max,2023753,2,2,2,1,1,0,0,0,emerging-scan,1,ET SCAN MS Terminal Server Traffic on Non-standard Port
+et2-max,2025275,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO Windows OS Submitting USB Metadata to Microsoft
+et2-max,2038650,2,2,2,0,0,0,0,0,emerging-info,0,ET INFO Observed URL Shortening Service Domain (vk .com in TLS SNI)
+et2-max,2049354,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO File Sharing Domain Observed in TLS SNI (wetransfer .com)
+et2-max,2059172,2,2,2,0,0,0,0,2,emerging-info,0,ET INFO Authoritative Nameservers in DNS Query Response
+et2-max,2070079,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO Javascript Mobile Device Check
+et2-max,2100401,2,2,2,0,0,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Network Unreachable
+et2-max,2000538,1,1,1,0,0,0,0,0,emerging-scan,0,ET SCAN NMAP -sA (1)
+et2-max,2001882,1,1,1,0,0,0,0,0,emerging-dos,0,ET DOS ICMP Path MTU lowered below acceptable threshold
+et2-max,2006408,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY HTTP Request on Unusual Port Possibly Hostile
+et2-max,2009099,1,1,1,0,0,0,0,0,emerging-p2p,0,ET P2P ThunderNetwork UDP Traffic
+et2-max,2010816,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY Incoming UDP Packet From Amazon EC2 Cloud
+et2-max,2010884,1,1,1,0,0,0,0,0,emerging-deleted,0,ET DELETED .pdf File Possibly Containing Basic Hex Obfuscation
+et2-max,2011085,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY HTTP Redirect to IPv4 Address
+et2-max,2011504,1,1,1,0,0,0,0,0,emerging-deleted,0,"ET DELETED String Replace in PDF File, Likely Hostile"
+et2-max,2011764,1,1,1,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible Microsoft Internet Explorer mshtml.dll Timer ID Memory Pointer Information Disclosure Attempt
+et2-max,2012056,1,1,1,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Flash Player Flash6.ocx AllowScriptAccess Denial of Service
+et2-max,2012229,1,1,1,0,0,0,0,0,emerging-malware,0,ET MALWARE Suspicious Chinese Content-Language zh-cn Which May be Malware Related
+et2-max,2013267,1,1,1,0,0,0,0,0,emerging-info,1,ET INFO Possible Hex Obfuscated JavaScript Heap Spray 0a0a0a0a
+et2-max,2013491,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY NetBIOS nbtstat Type Query Inbound
+et2-max,2016653,1,1,1,0,0,0,0,0,emerging-info,0,ET INFO Old/Rare PDF Generator Adobe PDF Library 9.0
+et2-max,2016662,1,1,1,0,0,0,0,1,emerging-p2p,0,ET P2P Possible Bittorrent Activity - Multiple DNS Queries For tracker hosts
+et2-max,2016712,1,1,1,0,0,0,0,0,emerging-deleted,0,ET DELETED Empty HTTP Content Type Server Response - Potential CnC Server
+et2-max,2019988,1,1,1,0,0,0,0,1,emerging-policy,1,ET POLICY DNS Query for Invisible Internet Project Domain (I2P)
+et2-max,2021746,1,1,1,0,0,0,0,0,emerging-current_events,1,ET CURRENT_EVENTS Evil Redirector Leading to EK September 04 2015
+et2-max,2027872,1,1,1,0,0,0,0,0,emerging-info,0,ET INFO HTTP Request to Suspicious *.biz Domain
+et2-max,2030390,1,1,1,0,0,0,0,0,emerging-exploit,0,"ET EXPLOIT Possible CVE-2020-11910 anomalous ICMPv4 type 3,code 4 Path MTU Discovery"
+et2-max,2030821,1,1,1,0,0,0,0,0,emerging-malware,1,ET MALWARE Win32/Zonebac Traffic Redirect
+et2-max,2036300,1,1,1,0,0,0,0,0,emerging-info,1,ET INFO [TW] Likely Javascript-Obfuscator Usage Observed M1
+et2-max,2100382,1,1,1,0,0,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO PING Windows
+et2-max,2100396,1,1,1,0,0,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Fragmentation Needed and DF bit was set
+et2-max,2100648,1,1,1,0,0,0,0,0,emerging-shellcode,0,GPL SHELLCODE x86 NOOP
+et2-max,2400010,1,1,1,0,0,0,0,0,emerging-drop,1,ET DROP Spamhaus DROP Listed Traffic Inbound group 11
+et2-max,2403368,1,1,1,1,1,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 35
+et2-max,2403628,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 165
+et2-max,2403652,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 177
+et2-max,2403800,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 251
+et2-max-nodeleted,2002749,633791,606146,204,95369,28,33785,10,43736,emerging-policy,0,ET POLICY Unallocated IP Space Traffic - Bogon Nets
+et2-max-nodeleted,2001330,468693,436111,204,84140,28,17309,10,0,emerging-info,1,ET INFO RDP - Response To External Host
+et2-max-nodeleted,2001329,460264,437389,204,82900,28,17133,10,0,emerging-policy,0,ET POLICY RDP connection request
+et2-max-nodeleted,2101447,460264,437389,204,82900,28,17133,10,0,emerging-policy,0,GPL POLICY MS Remote Desktop Request RDP
+et2-max-nodeleted,2100254,138789,124602,204,21811,28,7498,10,138789,emerging-dns,0,GPL DNS SPOOF query response with TTL of 1 min. and no authority
+et2-max-nodeleted,2034857,53151,52359,105,1271,15,4,3,0,emerging-info,0,ET INFO RDP Authentication Bypass Attempt
+et2-max-nodeleted,2102466,49408,49242,204,6351,28,2846,10,0,emerging-netbios,1,GPL NETBIOS SMB-DS IPC$ unicode share access
+et2-max-nodeleted,2023997,48371,48366,204,5617,28,2557,10,0,emerging-info,0,ET INFO Potentially unsafe SMBv1 protocol in use
+et2-max-nodeleted,2102465,47933,47788,204,5505,28,2547,10,0,emerging-netbios,1,GPL NETBIOS SMB-DS IPC$ share access
+et2-max-nodeleted,2002752,43730,36333,204,6908,28,2489,10,43730,emerging-policy,0,ET POLICY Reserved Internal IP Traffic
+et2-max-nodeleted,2012709,31445,31216,100,1261,14,2,2,0,emerging-policy,1,ET POLICY MS Remote Desktop Administrator Login Request
+et2-max-nodeleted,2024766,16996,16991,74,5856,28,2661,10,0,emerging-exploit,0,ET EXPLOIT [PTsecurity] DoublePulsar Backdoor installation communication
+et2-max-nodeleted,2025649,16090,16089,74,5381,28,2496,10,0,emerging-exploit,1,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (MSF style)
+et2-max-nodeleted,2025992,16090,16089,74,5381,28,2496,10,0,emerging-exploit,1,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (Generic Flags)
+et2-max-nodeleted,2022218,12565,6264,167,986,28,374,10,0,emerging-policy,0,ET POLICY Lets Encrypt Free SSL Cert Observed
+et2-max-nodeleted,2001117,11491,10805,204,1906,28,674,10,11491,emerging-dns,0,"ET DNS Standard query response, Name Error"
+et2-max-nodeleted,2100384,11139,1765,204,530,28,494,10,0,emerging-icmp_info,0,GPL ICMP_INFO PING
+et2-max-nodeleted,2100366,7432,490,27,289,1,470,3,0,emerging-icmp_info,1,GPL ICMP_INFO PING *NIX
+et2-max-nodeleted,2102925,7411,1813,134,1892,27,718,10,0,emerging-web_client,0,GPL WEB_CLIENT web bug 0x0 gif attempt
+et2-max-nodeleted,2008578,4387,3906,204,603,28,239,10,0,emerging-scan,1,ET SCAN Sipvicious Scan
+et2-max-nodeleted,2011716,4363,3882,204,601,28,239,10,0,emerging-scan,1,ET SCAN Sipvicious User-Agent Detected (friendly-scanner)
+et2-max-nodeleted,2014384,3738,2837,204,522,28,211,10,0,emerging-dos,0,ET DOS Microsoft Remote Desktop (RDP) Syn then Reset 30 Second DoS Attempt
+et2-max-nodeleted,2027759,3225,2691,123,504,28,153,10,3225,emerging-dns,0,ET DNS Query for .co TLD
+et2-max-nodeleted,2021630,2762,2584,83,2641,13,3,2,0,emerging-trojan,0,ET TROJAN MS Terminal Server Single Character Login possible Morto inbound
+et2-max-nodeleted,2100486,2613,917,138,24,11,5,3,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Communication with Destination Host is Administratively Prohibited
+et2-max-nodeleted,2001331,2517,2463,3,2506,1,0,0,0,emerging-policy,0,ET POLICY RDP disconnect request
+et2-max-nodeleted,2001972,2210,2208,98,704,12,3,3,0,emerging-scan,1,ET SCAN Behavioral Unusually fast Terminal Server Traffic Potential Scan or Infection (Inbound)
+et2-max-nodeleted,2100372,1858,2,1,0,0,0,0,0,emerging-scan,1,GPL SCAN PING Delphi-Piette Windows
+et2-max-nodeleted,2010937,1040,1023,204,149,28,34,10,0,emerging-scan,1,ET SCAN Suspicious inbound to mySQL port 3306
+et2-max-nodeleted,2003595,1029,169,74,476,28,155,9,0,emerging-policy,0,ET POLICY exe download via HTTP - Informational
+et2-max-nodeleted,2100368,742,62,23,0,0,118,3,0,emerging-icmp_info,1,GPL ICMP_INFO PING BSDtype
+et2-max-nodeleted,2027865,559,485,88,0,0,0,0,559,emerging-info,0,ET INFO Observed DNS Query to .cloud TLD
+et2-max-nodeleted,2010935,508,506,204,55,28,16,10,0,emerging-scan,1,ET SCAN Suspicious inbound to MSSQL port 1433
+et2-max-nodeleted,2403562,428,428,184,71,26,20,10,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 132
+et2-max-nodeleted,2011408,375,230,9,0,0,0,0,375,emerging-dns,0,ET DNS DNS Query for Suspicious .com.cn Domain
+et2-max-nodeleted,2101917,373,372,188,55,26,16,9,0,emerging-misc,0,GPL MISC UPnP service discover attempt
+et2-max-nodeleted,2033078,322,2,1,0,0,0,0,0,emerging-info,1,ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+et2-max-nodeleted,2019401,258,258,129,56,28,20,10,0,emerging-policy,1,ET POLICY Vulnerable Java Version 1.8.x Detected
+et2-max-nodeleted,2101411,233,223,204,30,28,12,10,0,emerging-snmp,1,GPL SNMP public access udp
+et2-max-nodeleted,2101417,233,223,204,30,28,12,10,0,emerging-snmp,0,GPL SNMP request udp
+et2-max-nodeleted,2016149,231,34,22,156,15,75,7,0,emerging-info,1,ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+et2-max-nodeleted,2527036,231,231,152,22,16,12,9,0,threatview_CS_c2,1,ET Threatview.io High Confidence Cobalt Strike C2 TCP group 19
+et2-max-nodeleted,2001219,217,217,38,87,6,4,1,0,emerging-scan,1,ET SCAN Potential SSH Scan
+et2-max-nodeleted,2100615,213,213,162,29,23,13,9,0,emerging-policy,0,GPL POLICY SOCKS Proxy attempt
+et2-max-nodeleted,2009582,204,204,204,28,28,10,10,0,emerging-scan,0,ET SCAN NMAP -sS window 1024
+et2-max-nodeleted,2011411,194,129,29,0,0,0,0,194,emerging-dns,0,ET DNS DNS Query for Suspicious .co.kr Domain
+et2-max-nodeleted,2403546,185,185,129,24,17,9,7,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 124
+et2-max-nodeleted,2403534,140,140,103,21,15,5,4,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 118
+et2-max-nodeleted,2002948,135,135,73,74,28,25,9,0,emerging-policy,0,ET POLICY External Windows Update in Progress
+et2-max-nodeleted,2100469,132,128,97,20,14,6,6,0,emerging-scan,0,GPL SCAN PING NMAP
+et2-max-nodeleted,2025650,131,131,38,96,28,35,10,0,emerging-exploit,1,ET EXPLOIT ETERNALBLUE Probe Vulnerable System Response MS17-010
+et2-max-nodeleted,2403815,130,130,130,20,20,5,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 258
+et2-max-nodeleted,2403495,125,125,125,15,15,3,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 98
+et2-max-nodeleted,2403580,109,109,88,18,16,5,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 141
+et2-max-nodeleted,2403563,99,99,81,11,9,7,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 132
+et2-max-nodeleted,2009768,79,79,38,57,28,22,10,0,emerging-scan,0,"ET SCAN NBTStat Query Response to External Destination, Possible Windows Network Enumeration"
+et2-max-nodeleted,2403592,79,79,68,15,12,6,5,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 147
+et2-max-nodeleted,2100402,73,52,39,7,5,3,3,13,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Port Unreachable
+et2-max-nodeleted,2403668,69,69,66,7,7,3,3,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 185
+et2-max-nodeleted,2500034,62,62,55,6,5,2,2,0,emerging-compromised,1,ET COMPROMISED Known Compromised or Hostile Host Traffic TCP group 18
+et2-max-nodeleted,2012510,61,20,8,0,0,0,0,0,emerging-shellcode,0,ET SHELLCODE UTF-8/16 Encoded Shellcode
+et2-max-nodeleted,2031491,55,55,55,0,0,0,0,0,emerging-policy,0,ET POLICY TLSv1.0 Used in Session
+et2-max-nodeleted,2010939,54,54,38,5,5,7,4,0,emerging-scan,1,ET SCAN Suspicious inbound to PostgreSQL port 5432
+et2-max-nodeleted,2100399,54,14,13,34,3,8,2,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Host Unreachable
+et2-max-nodeleted,2049956,52,52,4,0,0,0,0,52,emerging-trojan,0,ET TROJAN Test CnC Domain in DNS Lookup (test .com)
+et2-max-nodeleted,2049957,52,52,4,0,0,0,0,52,emerging-trojan,0,ET TROJAN X CnC Domain in DNS Lookup (test .com)
+et2-max-nodeleted,2100385,50,50,23,9,4,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO traceroute
+et2-max-nodeleted,2010706,46,46,43,31,28,10,10,0,emerging-policy,0,ET POLICY Internet Explorer 6 in use - Significant Security Risk
+et2-max-nodeleted,2027413,46,46,41,4,4,2,1,0,emerging-policy,1,ET POLICY Inbound RDP Connection with Minimal Security Protocol Requested
+et2-max-nodeleted,2102924,46,3,1,0,0,0,0,0,emerging-netbios,1,GPL NETBIOS SMB-DS repeated logon failure
+et2-max-nodeleted,2403547,45,45,39,2,2,1,1,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 124
+et2-max-nodeleted,2013273,34,34,24,24,17,8,6,0,emerging-shellcode,0,ET SHELLCODE Hex Obfuscated JavaScript Heap Spray 41414141
+et2-max-nodeleted,2053892,34,34,24,23,15,8,7,34,emerging-info,1,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup
+et2-max-nodeleted,2403535,34,34,32,5,5,2,2,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 118
+et2-max-nodeleted,2000537,30,30,30,6,6,1,1,0,emerging-scan,0,ET SCAN NMAP -sS window 2048
+et2-max-nodeleted,2000545,30,30,30,6,6,1,1,0,emerging-scan,0,ET SCAN NMAP -f -sV
+et2-max-nodeleted,2012119,30,7,6,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible Hex Obfuscation Usage On Webpage
+et2-max-nodeleted,2101418,29,29,29,3,3,3,3,0,emerging-snmp,0,GPL SNMP request tcp
+et2-max-nodeleted,2101420,27,27,27,3,3,0,0,0,emerging-snmp,0,GPL SNMP trap tcp
+et2-max-nodeleted,2027757,26,19,6,0,0,0,0,26,emerging-dns,1,ET DNS Query for .to TLD
+et2-max-nodeleted,2053893,25,25,21,15,12,7,7,0,emerging-info,1,ET INFO Suspicious Domain (polyfill .io) in TLS SNI
+et2-max-nodeleted,2011347,23,8,7,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible String.FromCharCode Javascript Obfuscation Attempt
+et2-max-nodeleted,2100312,23,23,22,0,0,0,0,0,emerging-exploit,0,GPL EXPLOIT ntpdx overflow attempt
+et2-max-nodeleted,2403581,23,23,21,1,1,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 141
+et2-max-nodeleted,2027863,22,21,4,0,0,0,0,22,emerging-info,1,ET INFO Observed DNS Query to .biz TLD
+et2-max-nodeleted,2100381,21,21,21,1,1,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO PING Sun Solaris
+et2-max-nodeleted,2009583,20,20,20,1,1,1,1,0,emerging-scan,0,ET SCAN NMAP -sS window 3072
+et2-max-nodeleted,2010936,20,20,17,3,3,2,1,0,emerging-scan,1,ET SCAN Suspicious inbound to Oracle SQL port 1521
+et2-max-nodeleted,2023640,20,20,1,0,0,0,0,0,emerging-info,1,ET INFO Noction IRP Probe
+et2-max-nodeleted,2100369,18,17,8,0,0,5,2,0,emerging-icmp_info,1,GPL ICMP_INFO PING BayRS Router
+et2-max-nodeleted,2100373,18,17,8,0,0,5,2,0,emerging-icmp_info,1,GPL ICMP_INFO PING Flowpoint2200 or Network Management Software
+et2-max-nodeleted,2101616,18,18,18,2,2,0,0,0,emerging-dns,1,GPL DNS named version attempt
+et2-max-nodeleted,2403593,18,18,18,3,3,1,1,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP UDP group 147
+et2-max-nodeleted,2010518,17,17,9,4,4,1,1,0,emerging-web_client,0,ET WEB_CLIENT Possible HTTP 404 XSS Attempt (External Source)
+et2-max-nodeleted,2027390,15,11,1,0,0,0,0,0,emerging-user_agents,1,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent
+et2-max-nodeleted,2049326,15,15,2,0,0,0,0,15,emerging-info,1,ET INFO File Sharing Related Domain in DNS Lookup (wetransfer .com)
+et2-max-nodeleted,2036751,14,12,11,2,1,0,0,14,emerging-trojan,0,ET TROJAN Suspected BPFDoor UDP Magic Packet (Inbound)
+et2-max-nodeleted,2009584,13,13,13,1,1,1,1,0,emerging-scan,0,ET SCAN NMAP -sS window 4096
+et2-max-nodeleted,2035466,13,13,2,0,0,0,0,13,emerging-info,1,ET INFO Observed Discord Domain in DNS Lookup (discordapp .com)
+et2-max-nodeleted,2038648,13,8,2,0,0,0,0,13,emerging-info,0,ET INFO URL Shortening Service Domain in DNS Lookup (vk .com)
+et2-max-nodeleted,2010938,11,11,11,1,1,0,0,0,emerging-scan,0,ET SCAN Suspicious inbound to mSQL port 4333
+et2-max-nodeleted,2102336,10,10,10,0,0,1,1,0,emerging-tftp,0,GPL TFTP NULL command attempt
+et2-max-nodeleted,2000428,9,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY ZIP file download
+et2-max-nodeleted,2001375,8,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY Credit Card Number Detected in Clear (16 digit spaced)
+et2-max-nodeleted,2009205,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible KEYPLUG/Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 1)
+et2-max-nodeleted,2009206,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible KEYPLUG/Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 4)
+et2-max-nodeleted,2009207,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible KEYPLUG/Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 5)
+et2-max-nodeleted,2009208,8,2,1,0,0,0,0,0,emerging-trojan,0,ET TROJAN Possible Downadup/Conficker-C P2P encrypted traffic UDP Ping Packet (bit value 16)
+et2-max-nodeleted,2100579,8,2,2,0,0,0,0,0,emerging-rpc,1,GPL RPC portmap mountd request UDP
+et2-max-nodeleted,2101620,8,6,6,0,0,0,0,8,emerging-policy,0,GPL POLICY TRAFFIC Non-Standard IP protocol
+et2-max-nodeleted,2102049,8,8,8,0,0,1,1,0,emerging-sql,0,GPL SQL ping attempt
+et2-max-nodeleted,2500035,8,8,8,2,2,0,0,0,emerging-compromised,1,ET COMPROMISED Known Compromised or Hostile Host Traffic UDP group 18
+et2-max-nodeleted,2100485,7,3,3,2,1,4,1,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Communication Administratively Prohibited
+et2-max-nodeleted,2527030,7,7,3,0,0,0,0,0,threatview_CS_c2,1,ET Threatview.io High Confidence Cobalt Strike C2 TCP group 16
+et2-max-nodeleted,2016778,6,6,2,0,0,0,0,6,emerging-dns,1,ET DNS Query to a *.pw domain - Likely Hostile
+et2-max-nodeleted,2025822,6,6,6,0,0,1,1,0,emerging-scan,1,ET SCAN HID VertX and Edge door controllers discover
+et2-max-nodeleted,2100404,6,6,6,2,2,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Protocol Unreachable
+et2-max-nodeleted,2100408,5,5,5,1,1,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Echo Reply
+et2-max-nodeleted,2018585,4,4,4,0,0,0,0,0,emerging-exploit,1,ET EXPLOIT Supermicro BMC Password Disclosure 1
+et2-max-nodeleted,2035464,4,4,2,0,0,0,0,0,emerging-info,1,ET INFO Observed Discord Domain (discordapp .com in TLS SNI)
+et2-max-nodeleted,2100649,4,2,2,0,0,0,0,0,emerging-shellcode,0,GPL SHELLCODE x86 setgid 0
+et2-max-nodeleted,2001904,3,1,1,0,0,0,0,0,emerging-scan,0,"ET SCAN Behavioral Unusually fast inbound Telnet Connections, Potential Scan or Brute Force"
+et2-max-nodeleted,2012913,3,3,3,0,0,0,0,0,emerging-policy,0,ET POLICY URL Contains pass Parameter
+et2-max-nodeleted,2023882,3,3,1,0,0,0,0,0,emerging-info,1,ET INFO HTTP Request to a *.top domain
+et2-max-nodeleted,2023883,3,3,1,0,0,0,0,3,emerging-dns,1,ET DNS Query to a *.top domain - Likely Hostile
+et2-max-nodeleted,2032987,3,3,2,0,0,0,0,0,emerging-info,1,ET INFO HTTP Request to a *.tw domain
+et2-max-nodeleted,2045173,3,3,2,0,0,0,0,0,emerging-current_events,0,ET CURRENT_EVENTS W3LL STORE Phish Kit Landing Page 2023-04-24
+et2-max-nodeleted,2100628,3,3,3,0,0,1,1,0,emerging-scan,0,GPL SCAN nmap TCP
+et2-max-nodeleted,2010931,2,2,2,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible IE iepeers.dll Use-after-free Code Execution Attempt
+et2-max-nodeleted,2023753,2,2,2,1,1,0,0,0,emerging-scan,1,ET SCAN MS Terminal Server Traffic on Non-standard Port
+et2-max-nodeleted,2025275,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO Windows OS Submitting USB Metadata to Microsoft
+et2-max-nodeleted,2038650,2,2,2,0,0,0,0,0,emerging-info,0,ET INFO Observed URL Shortening Service Domain (vk .com in TLS SNI)
+et2-max-nodeleted,2049354,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO File Sharing Domain Observed in TLS SNI (wetransfer .com)
+et2-max-nodeleted,2059172,2,2,2,0,0,0,0,2,emerging-info,0,ET INFO Authoritative Nameservers in DNS Query Response
+et2-max-nodeleted,2070079,2,2,1,0,0,0,0,0,emerging-info,1,ET INFO Javascript Mobile Device Check
+et2-max-nodeleted,2100401,2,2,2,0,0,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Network Unreachable
+et2-max-nodeleted,2000538,1,1,1,0,0,0,0,0,emerging-scan,0,ET SCAN NMAP -sA (1)
+et2-max-nodeleted,2001882,1,1,1,0,0,0,0,0,emerging-dos,0,ET DOS ICMP Path MTU lowered below acceptable threshold
+et2-max-nodeleted,2006408,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY HTTP Request on Unusual Port Possibly Hostile
+et2-max-nodeleted,2009099,1,1,1,0,0,0,0,0,emerging-p2p,0,ET P2P ThunderNetwork UDP Traffic
+et2-max-nodeleted,2010816,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY Incoming UDP Packet From Amazon EC2 Cloud
+et2-max-nodeleted,2011085,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY HTTP Redirect to IPv4 Address
+et2-max-nodeleted,2011764,1,1,1,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Possible Microsoft Internet Explorer mshtml.dll Timer ID Memory Pointer Information Disclosure Attempt
+et2-max-nodeleted,2012056,1,1,1,0,0,0,0,0,emerging-web_client,0,ET WEB_CLIENT Flash Player Flash6.ocx AllowScriptAccess Denial of Service
+et2-max-nodeleted,2012229,1,1,1,0,0,0,0,0,emerging-malware,0,ET MALWARE Suspicious Chinese Content-Language zh-cn Which May be Malware Related
+et2-max-nodeleted,2013267,1,1,1,0,0,0,0,0,emerging-info,1,ET INFO Possible Hex Obfuscated JavaScript Heap Spray 0a0a0a0a
+et2-max-nodeleted,2013491,1,1,1,0,0,0,0,0,emerging-policy,0,ET POLICY NetBIOS nbtstat Type Query Inbound
+et2-max-nodeleted,2016653,1,1,1,0,0,0,0,0,emerging-info,0,ET INFO Old/Rare PDF Generator Adobe PDF Library 9.0
+et2-max-nodeleted,2016662,1,1,1,0,0,0,0,1,emerging-p2p,0,ET P2P Possible Bittorrent Activity - Multiple DNS Queries For tracker hosts
+et2-max-nodeleted,2019988,1,1,1,0,0,0,0,1,emerging-policy,1,ET POLICY DNS Query for Invisible Internet Project Domain (I2P)
+et2-max-nodeleted,2021746,1,1,1,0,0,0,0,0,emerging-current_events,1,ET CURRENT_EVENTS Evil Redirector Leading to EK September 04 2015
+et2-max-nodeleted,2027872,1,1,1,0,0,0,0,0,emerging-info,0,ET INFO HTTP Request to Suspicious *.biz Domain
+et2-max-nodeleted,2030390,1,1,1,0,0,0,0,0,emerging-exploit,0,"ET EXPLOIT Possible CVE-2020-11910 anomalous ICMPv4 type 3,code 4 Path MTU Discovery"
+et2-max-nodeleted,2030821,1,1,1,0,0,0,0,0,emerging-malware,1,ET MALWARE Win32/Zonebac Traffic Redirect
+et2-max-nodeleted,2036300,1,1,1,0,0,0,0,0,emerging-info,1,ET INFO [TW] Likely Javascript-Obfuscator Usage Observed M1
+et2-max-nodeleted,2100382,1,1,1,0,0,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO PING Windows
+et2-max-nodeleted,2100396,1,1,1,0,0,0,0,0,emerging-icmp_info,0,GPL ICMP_INFO Destination Unreachable Fragmentation Needed and DF bit was set
+et2-max-nodeleted,2100648,1,1,1,0,0,0,0,0,emerging-shellcode,0,GPL SHELLCODE x86 NOOP
+et2-max-nodeleted,2400010,1,1,1,0,0,0,0,0,emerging-drop,1,ET DROP Spamhaus DROP Listed Traffic Inbound group 11
+et2-max-nodeleted,2403368,1,1,1,1,1,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 35
+et2-max-nodeleted,2403628,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 165
+et2-max-nodeleted,2403652,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 177
+et2-max-nodeleted,2403800,1,1,1,0,0,0,0,0,emerging-ciarmy,1,ET CINS Active Threat Intelligence Poor Reputation IP TCP group 251
+et-suricata,2001330,910848,436111,204,164190,28,33461,10,0,,,ET INFO RDP - Response To External Host
+et-suricata,2012709,62872,31216,100,2522,14,4,2,0,,,ET REMOTE_ACCESS MS Remote Desktop Administrator Login Request
+et-suricata,2102466,50946,49242,204,6352,28,2845,10,0,,,GPL NETBIOS SMB-DS IPC$ unicode share access
+et-suricata,2102465,49439,47787,204,5506,28,2547,10,0,,,GPL NETBIOS SMB-DS IPC$ share access
+et-suricata,2028369,36326,36326,190,4079,28,1275,10,0,,,ET JA3 Hash - Possible Malware - Fake Firefox Font Update
+et-suricata,2025649,16062,16061,74,5377,28,2491,10,0,,,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (MSF style)
+et-suricata,2025992,16062,16061,74,5377,28,2491,10,0,,,ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (Generic Flags)
+et-suricata,2100366,7432,490,27,289,1,470,3,0,,,GPL ICMP PING *NIX
+et-suricata,2008578,4384,3904,204,602,28,239,10,0,,,ET SCAN Sipvicious Scan
+et-suricata,2011716,4363,3882,204,601,28,239,10,0,,,ET SCAN Sipvicious User-Agent Detected (friendly-scanner)
+et-suricata,2001972,2516,2512,122,771,14,8,4,0,,,ET SCAN Behavioral Unusually fast Terminal Server Traffic Potential Scan or Infection (Inbound)
+et-suricata,2100372,1858,2,1,0,0,0,0,0,,,GPL SCAN PING Delphi-Piette Windows
+et-suricata,2010937,1040,1023,204,149,28,34,10,0,,,ET SCAN Suspicious inbound to mySQL port 3306
+et-suricata,2100368,742,62,23,0,0,118,3,0,,,GPL ICMP PING BSDtype
+et-suricata,2010935,508,506,204,55,28,16,10,0,,,ET SCAN Suspicious inbound to MSSQL port 1433
+et-suricata,2403431,506,506,191,78,26,23,10,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 132
+et-suricata,2403557,324,324,204,46,28,15,10,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 258
+et-suricata,2033078,322,2,1,0,0,0,0,0,,,ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+et-suricata,2019401,258,258,129,56,28,20,10,0,,,ET INFO Vulnerable Java Version 1.8.x Detected
+et-suricata,2101411,233,223,204,30,28,12,10,0,,,GPL SNMP public access udp
+et-suricata,2016149,231,34,22,156,15,75,7,0,,,ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+et-suricata,2527018,231,231,152,22,16,12,9,0,,,ET Threatview.io High Confidence Cobalt Strike C2 IP group 19
+et-suricata,2403423,224,224,144,26,17,10,7,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 124
+et-suricata,2001219,194,193,38,65,6,4,1,0,,,ET SCAN Potential SSH Scan
+et-suricata,2403417,171,171,118,25,17,7,4,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 118
+et-suricata,2403440,130,130,99,19,17,5,3,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 141
+et-suricata,2403397,125,125,125,15,15,3,3,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 98
+et-suricata,2025650,123,123,38,92,28,31,10,0,,,ET EXPLOIT ETERNALBLUE Probe Vulnerable System Response MS17-010
+et-suricata,2403446,96,96,80,18,14,7,6,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 147
+et-suricata,2027413,91,46,41,8,4,4,1,0,,,ET REMOTE_ACCESS Inbound RDP Connection with Minimal Security Protocol Requested
+et-suricata,2014819,83,83,37,62,28,21,9,0,,,ET INFO Packed Executable Download
+et-suricata,2500034,70,70,61,8,7,2,2,0,,,ET COMPROMISED Known Compromised or Hostile Host Traffic group 18
+et-suricata,2403484,69,69,66,7,7,3,3,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 185
+et-suricata,2010939,54,54,38,5,5,7,4,0,,,ET SCAN Suspicious inbound to PostgreSQL port 5432
+et-suricata,2102924,45,4,2,0,0,0,0,0,,,GPL NETBIOS SMB-DS repeated logon failure
+et-suricata,2053892,34,34,24,23,15,8,7,34,,,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup
+et-suricata,2027757,26,19,6,0,0,0,0,26,,,ET DNS Query for .to TLD
+et-suricata,2053893,25,25,21,15,12,7,7,0,,,ET INFO Suspicious Domain (polyfill .io) in TLS SNI
+et-suricata,2027863,22,21,4,0,0,0,0,22,,,ET INFO Observed DNS Query to .biz TLD
+et-suricata,2010936,20,20,17,3,3,2,1,0,,,ET SCAN Suspicious inbound to Oracle SQL port 1521
+et-suricata,2023640,20,20,1,0,0,0,0,0,,,ET INFO Noction IRP Probe
+et-suricata,2027390,19,11,1,0,0,0,0,0,,,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent
+et-suricata,2100369,18,17,8,0,0,5,2,0,,,GPL ICMP PING BayRS Router
+et-suricata,2100373,18,17,8,0,0,5,2,0,,,GPL ICMP PING Flowpoint2200 or Network Management Software
+et-suricata,2101616,18,18,18,2,2,0,0,0,,,GPL DNS named version attempt
+et-suricata,2049326,15,15,2,0,0,0,0,15,,,ET FILE_SHARING File Sharing Related Domain in DNS Lookup (wetransfer .com)
+et-suricata,2035466,13,13,2,0,0,0,0,13,,,ET INFO Observed Discord Domain in DNS Lookup (discordapp .com)
+et-suricata,2017515,10,10,10,1,1,0,0,0,,,ET INFO User-Agent (python-requests) Inbound to Webserver
+et-suricata,2100579,8,2,2,0,0,0,0,0,,,GPL RPC portmap mountd request UDP
+et-suricata,2403399,8,8,8,0,0,0,0,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 100
+et-suricata,2029709,7,6,1,0,0,0,0,7,,,ET HUNTING Suspicious Domain Request for Possible COVID-19 Domain M1
+et-suricata,2527015,7,7,3,0,0,0,0,0,,,ET Threatview.io High Confidence Cobalt Strike C2 IP group 16
+et-suricata,2016778,6,6,2,0,0,0,0,6,,,ET DNS Query to a *.pw domain - Likely Hostile
+et-suricata,2025822,6,6,6,0,0,1,1,0,,,ET SCAN HID VertX and Edge door controllers discover
+et-suricata,2018585,4,4,4,0,0,0,0,0,,,ET EXPLOIT Supermicro BMC Password Disclosure 1
+et-suricata,2023753,4,2,2,2,1,0,0,0,,,ET SCAN MS Terminal Server Traffic on Non-standard Port
+et-suricata,2035464,4,4,2,0,0,0,0,0,,,ET INFO Observed Discord Domain (discordapp .com in TLS SNI)
+et-suricata,2400004,4,4,4,0,0,0,0,0,,,ET DROP Spamhaus DROP Listed Traffic Inbound group 5
+et-suricata,2527014,4,4,4,0,0,0,0,0,,,ET Threatview.io High Confidence Cobalt Strike C2 IP group 15
+et-suricata,2023882,3,3,1,0,0,0,0,0,,,ET INFO HTTP Request to a *.top domain
+et-suricata,2023883,3,3,1,0,0,0,0,3,,,ET DNS Query to a *.top domain - Likely Hostile
+et-suricata,2032987,3,3,2,0,0,0,0,0,,,ET INFO HTTP Request to a *.tw domain
+et-suricata,2025275,2,2,1,0,0,0,0,0,,,ET INFO Windows OS Submitting USB Metadata to Microsoft
+et-suricata,2049354,2,2,1,0,0,0,0,0,,,ET FILE_SHARING File Sharing Domain Observed in TLS SNI (wetransfer .com)
+et-suricata,2070079,2,2,1,0,0,0,0,0,,,ET HUNTING Javascript Mobile Device Check
+et-suricata,2013267,1,1,1,0,0,0,0,0,,,ET HUNTING Possible Hex Obfuscated JavaScript Heap Spray 0a0a0a0a
+et-suricata,2019988,1,1,1,0,0,0,0,1,,,ET INFO DNS Query for Invisible Internet Project Domain (I2P)
+et-suricata,2021746,1,1,1,0,0,0,0,0,,,ET EXPLOIT_KIT Evil Redirector Leading to EK September 04 2015
+et-suricata,2030821,1,1,1,0,0,0,0,0,,,ET ADWARE_PUP Win32/Zonebac Traffic Redirect
+et-suricata,2036300,1,1,1,0,0,0,0,0,,,ET HUNTING [TW] Likely Javascript-Obfuscator Usage Observed M1
+et-suricata,2400010,1,1,1,0,0,0,0,0,,,ET DROP Spamhaus DROP Listed Traffic Inbound group 11
+et-suricata,2403334,1,1,1,1,1,0,0,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 35
+et-suricata,2403464,1,1,1,0,0,0,0,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 165
+et-suricata,2403476,1,1,1,0,0,0,0,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 177
+et-suricata,2403550,1,1,1,0,0,0,0,0,,,ET CINS Active Threat Intelligence Poor Reputation IP group 251

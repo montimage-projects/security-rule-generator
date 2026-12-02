@@ -1,0 +1,7 @@
+# Attack: T1210 Exploitation of Remote Services (web application attack on DVWA) - password guessing against a login form (DVWA login.php: POST username, password), one submission per guessed password.
+# Signal: HTTP POST requests whose body holds password=, 10 or more from one source within 60 s; distinctive because a person submits a login form once or twice, while a password-list driver submits it once per guess
+# Sources: https://attack.mitre.org/techniques/T1210/; https://attack.mitre.org/techniques/T1110/001/; https://capec.mitre.org/data/definitions/49.html; detection: none found
+# References: ATT&CK T1210, T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: count 10 / 60 s, track by_src. A slow guesser is missed; a field named otherwise (pass=, pwd=) is missed.
+# Lab: lab/suricata/labs/t1210-webattack (cyberlab lab capture): out/attack-brute-post.pcap fires (25 guesses); out/benign.pcap (1 login, 1 password change) and the other traces stay silent
+alert http any any -> any any (msg:"ATTACK-US26 T1210 web login brute force - repeated POST with password field"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"password="; nocase; detection_filter:track by_src, count 10, seconds 60; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1210/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092033; rev:1;)

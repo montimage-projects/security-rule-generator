@@ -1,0 +1,107 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request.method == \"GET\"",
+    "min": 300,
+    "claim": "300 LOIC requests"
+   },
+   {
+    "filter": "http.user_agent matches \"^Mozilla/5\\\\.0 \\\\(Windows NT [0-9.]+; (WOW64; )?rv:[0-9]+\\\\.0\\\\) Gecko/20100101 Firefox/[0-9]+\\\\.0$\"",
+    "min": 300,
+    "claim": "random Firefox 36-46 User-Agent (Functions.RandomUserAgent)"
+   },
+   {
+    "filter": "http.request && http.accept == \"*/*\" && !http.accept_language && !http.connection",
+    "min": 300,
+    "claim": "Host, User-Agent, Accept: */* and nothing else"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 80",
+    "window": 1,
+    "min": 51,
+    "claim": ">50 SYN to port 80 in 1 s (rule 1091051 threshold)"
+   },
+   {
+    "filter": "http.request",
+    "window": 1,
+    "min": 21,
+    "claim": ">20 LOIC requests in 1 s (rule 1091050 threshold)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+    "distinct": "tcp.srcport",
+    "min": 300,
+    "claim": "one request per new TCP connection"
+   },
+   {
+    "filter": "http.response",
+    "min": 1,
+    "endpoints": 1
+   }
+  ],
+  "attack-v2010.pcap": [
+   {
+    "filter": "http.user_agent == \"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)\"",
+    "min": 300,
+    "claim": "older LOIC generation User-Agent"
+   },
+   {
+    "filter": "http.request && !http.accept && !http.accept_language",
+    "min": 300,
+    "claim": "Host and User-Agent only"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 80",
+    "window": 1,
+    "min": 51,
+    "claim": ">50 SYN to port 80 in 1 s"
+   },
+   {
+    "filter": "http.request",
+    "window": 1,
+    "min": 21,
+    "claim": ">20 requests in 1 s"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 20
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.accept_language",
+    "min": 18,
+    "claim": "browser page loads carry Accept-Language"
+   },
+   {
+    "filter": "http.user_agent contains \"MSIE 6.0\" || (http.user_agent contains \"Firefox\" && !http.accept_language)",
+    "max": 0,
+    "claim": "no LOIC header block (a Firefox or MSIE 6.0 User-Agent without the headers a browser sends); curl-style requests with Host/User-Agent/Accept only are allowed and present"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 80",
+    "window": 1,
+    "max": 50,
+    "claim": "under the rule 1091051 SYN threshold"
+   },
+   {
+    "filter": "http.request",
+    "window": 1,
+    "max": 20,
+    "claim": "under the rule 1091050 request threshold"
+   },
+   {
+    "filter": "http.user_agent contains \"curl/\"",
+    "min": 5,
+    "claim": "curl-like requests (Host, User-Agent, Accept: */* only) as a near miss"
+   }
+  ]
+ }
+}

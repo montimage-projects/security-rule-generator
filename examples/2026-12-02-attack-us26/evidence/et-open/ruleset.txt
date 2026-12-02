@@ -1,0 +1,23 @@
+ET Open rulesets used for the baseline re-run (stand-ins for the paper's RS2 / RS5)
+Downloaded: 2026-12-02 on the replay host
+
+Snort 2.9 ruleset
+  URL:            https://rules.emergingthreats.net/open/snort-2.9.0/emerging.rules.tar.gz
+  sha256:         558906f4d5a2fe099f469588ccb5ecf09a3da8f94d92debb567e09d816202c4d
+  version.txt:    11346      Last-Modified: Tue, 01 Dec 2026 21:18:12 GMT
+  files:          47 *.rules (per-file.tsv)
+  et2-default:    52996 rules loaded, 0 disabled as unloadable (enabled "alert" lines as shipped)
+  et2-max:        71918 rules loaded, 1 disabled as unloadable (every "#alert" uncommented, all files;
+                  2906 of them come from emerging-deleted.rules, so without that file et2-max would hold 69012)
+  Paper (Apr 2026): RS2 ET Open 36,658 active rules, RS5 ET Open max 64,762.
+  Engine:         Snort 2.9.20 (Ubuntu 24.04 package 2.9.20-0+deb11u1ubuntu1, image attack-us26/snort2:2.9), -k none -y -U
+  Config:         stock Debian snort.conf: stream5 (max_tcp 1048576), frag3, http_inspect, smtp, ftp_telnet, ssh,
+                  ssl, dcerpc2, dns, sip, imap, pop, modbus, dnp3, sensitive_data; no SO rules, no Debian rules
+                  HOME_NET=[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] EXTERNAL_NET=any
+
+Suricata 7.0.17 ruleset (secondary baseline et-suricata)
+  URL:            https://rules.emergingthreats.net/open/suricata-7.0.17/emerging.rules.tar.gz
+  sha256:         9edbdc58b840fdf122ba9df25332e52b0e988f7919894d6a00b648319f2060a6
+  version.txt:    11346      Last-Modified: Tue, 01 Dec 2026 21:18:20 GMT
+  enabled:        53116 rules ("alert" lines as shipped); load result in et-suricata.lint.log
+  Vars:           HOME_NET=[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] EXTERNAL_NET=any

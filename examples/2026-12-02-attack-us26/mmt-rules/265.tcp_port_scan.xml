@@ -1,0 +1,60 @@
+<beginning>
+<!-- Attack: issue #91 T1046 "multiple scanning activities": a scanner (nmap -sS/-sT/-sF/-sX and similar) sends one probe to each of many TCP ports of a host to list its services.
+     Signal: TCP, scanner to host, probe segments (SYN-only, FIN-only or FIN+PSH+URG) to 20 distinct destination ports from one source to one host within 5 s. Distinctive because a normal client talks to one or a few service ports of a server; the ephemeral ports change on the client side, not the server side.
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html (what -sS, -sT, -sF, -sX send); detection: https://attack.mitre.org/techniques/T1046/ (DET0376: rapid connections to multiple services within a time window)
+     References: ATT&CK T1046; CAPEC CAPEC-300; CVE none found
+     Thresholds: 20 distinct ports per (source, host) in a 5 s tumbling window, one alert per pair and window. nmap -T4 probes 1000 ports in about 1 s; slow scans (nmap -T0/-T1, one probe every 15 s or more) stay under it.
+     Evidence: lab/mmt/cyberlab/265.port_scan (cyberlab lab capture, real nmap 7.95). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="265" type_property="ATTACK"
+    description="Port scan (T1046): one source probed 20 distinct TCP ports of one host within 5 s">
+    <event value="COMPUTE" event_id="1"
+        description="probe segment (SYN-only, FIN-only or FIN+PSH+URG); 20th distinct destination port from this source to this host in 5 s"
+        boolean_expression="((((tcp.flags == 2) || (tcp.flags == 1)) || (tcp.flags == 41)) &amp;&amp; (#em_vscan( ip.src, ip.dst, tcp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define VS_SLOTS 4096
+#define VS_WAYS 4
+#define VS_NEED 20
+#define VS_WIN 5
+/* One slot per (source, destination) pair, hashed, 4-way: a pair takes a free or expired slot among 4 neighbours,
+ * and evicts a live one only when all 4 are in use (approximation).
+ * Window: tumbling, VS_WIN seconds from the first probe of the pair; one alert per pair and window. */
+struct em_vs_slot { unsigned int s, d; long t0; unsigned int n; unsigned short p[VS_NEED]; int fired; };
+static struct em_vs_slot em_vs_tab[VS_SLOTS];
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline int em_vscan( const void *src, const void *dst, double port, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, d, i, h, w;
+	unsigned short pt = (unsigned short) port;
+	struct em_vs_slot *e = NULL, *c;
+	if( src == NULL || dst == NULL || now == NULL ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst );
+	h = ( s * 2654435761u ^ d * 40503u ) % VS_SLOTS;
+	for( w = 0; w < VS_WAYS && e == NULL; w++ ){
+		c = &em_vs_tab[ ( h + w ) % VS_SLOTS ];
+		if( c->s == s && c->d == d && now->tv_sec - c->t0 < VS_WIN ) e = c;
+	}
+	if( e == NULL ){
+		for( w = 0; w < VS_WAYS && e == NULL; w++ ){
+			c = &em_vs_tab[ ( h + w ) % VS_SLOTS ];
+			if( c->n == 0 || now->tv_sec - c->t0 >= VS_WIN ) e = c;
+		}
+		if( e == NULL ) e = &em_vs_tab[ h ];
+		e->s = s; e->d = d; e->t0 = now->tv_sec; e->n = 0; e->fired = 0;
+	}
+	for( i = 0; i < e->n; i++ ) if( e->p[i] == pt ) return 0;
+	if( e->n < VS_NEED ) e->p[ e->n++ ] = pt;
+	if( e->n >= VS_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

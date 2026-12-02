@@ -1,0 +1,78 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1964 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri matches \"^/api/[^/]+_[0-9]+/hello$\"' matches 88 frame(s), expected 10..\u221e [claim: agent polls POST /api/<user>_<mac>/hello (agent.py server_hello)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"^/api/[^/]+_[0-9]+/report$\"' matches 9 frame(s), expected 5..\u221e [claim: command output sent to /report (send_output)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"^/api/[^/]+_[0-9]+/upload$\"' matches 1 frame(s), expected 1..\u221e [claim: file upload to /upload]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"python-requests/2.18.4\"' matches 98 frame(s), expected 10..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.server == \"Ares\"' matches 98 frame(s), expected 10..\u221e [claim: server replies carry Server: Ares (server/ares.py)]"
+   }
+  ],
+  "frames": 1964,
+  "linktype": "ether",
+  "duration": "44.670663 seconds",
+  "sha256": "e1fdb6a244ce391a4d36d9f87b61d216eeee9dc7ddf9932813de68df7fb9539e"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "350 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 15 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 30 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"python-requests/2.18.4\"' matches 15 frame(s), expected 15..\u221e [claim: same client library as the agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/report\" || http.request.uri contains \"/upload\"' matches 2 frame(s), expected 2..\u221e [claim: look-alike REST paths]"
+   },
+   {
+    "ok": true,
+    "check": "'http.server == \"Ares\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 15 frame(s), expected 15..\u221e"
+   }
+  ],
+  "frames": 350,
+  "linktype": "ether",
+  "duration": "24.125446 seconds",
+  "sha256": "cc31a5b7bc6e39e5b3728c6d4608818d13606e74d43b56f08cc3992f7307f7b3"
+ }
+}

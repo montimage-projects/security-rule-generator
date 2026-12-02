@@ -1,0 +1,17 @@
+# Normal DVWA use (one failed and one good login, ping, include, guestbook) and near-miss searches: rules 272-275 must stay silent.
+{"name":"home","path":"/dvwa/index.php"}
+{"name":"xss-r-name","path":"/dvwa/vulnerabilities/xss_r/?name=Alice"}
+{"name":"xss-r-ampersand","path":"/dvwa/vulnerabilities/xss_r/?name=Bob+%26+Carol"}
+{"name":"xss-s-normal","method":"POST","path":"/dvwa/vulnerabilities/xss_s/","body":"txtName=Ann&mtxMessage=Great+site+%3B+thanks+%3C3&btnSign=Sign+Guestbook"}
+{"name":"xss-s-bold","method":"POST","path":"/dvwa/vulnerabilities/xss_s/","body":"txtName=Tom&mtxMessage=%3Cb%3Enice%3C%2Fb%3E+work&btnSign=Sign+Guestbook"}
+{"name":"exec-localhost","method":"POST","path":"/dvwa/vulnerabilities/exec/","body":"ip=127.0.0.1&Submit=Submit"}
+{"name":"exec-lan","method":"POST","path":"/dvwa/vulnerabilities/exec/","body":"ip=192.168.1.1&Submit=Submit"}
+{"name":"fi-include","path":"/dvwa/vulnerabilities/fi/?page=include.php"}
+{"name":"fi-file1","path":"/dvwa/vulnerabilities/fi/?page=file1.php"}
+{"name":"search-cat-toys","path":"/search?q=cat+toys+%26+fish+%26+chips"}
+{"name":"search-semicolon","path":"/search?q=salt%3B+pepper+%7C+paper"}
+{"name":"search-echo","path":"/search?q=echo+chamber&type=book"}
+{"name":"login-wrong","method":"POST","path":"/dvwa/login.php","body":"username=admin&password=passw0rd&Login=Login","delay":3}
+{"name":"login-ok","method":"POST","path":"/dvwa/login.php","body":"username=admin&password=password&Login=Login","delay":2}
+{"name":"brute-page-once","path":"/dvwa/vulnerabilities/brute/?username=admin&password=letmein&Login=Login"}
+{"name":"csrf-change","path":"/dvwa/vulnerabilities/csrf/?password_new=n3w&password_conf=n3w&Change=Change"}

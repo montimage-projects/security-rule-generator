@@ -20,6 +20,7 @@ export default defineConfig({
         privacy: resolve(import.meta.dirname, "privacy.html"),
         "tii-ssrc-23": resolve(import.meta.dirname, "tii-ssrc-23.html"),
         kitsune: resolve(import.meta.dirname, "kitsune.html"),
+        "attack-us26": resolve(import.meta.dirname, "attack-us26.html"),
       },
     },
   },

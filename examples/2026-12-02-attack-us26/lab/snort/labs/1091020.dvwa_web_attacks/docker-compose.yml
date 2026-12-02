@@ -1,0 +1,26 @@
+# summary: Selenium-driven web attacks (brute force, command injection, XSS, file inclusion) vs normal Selenium browsing against DVWA
+# Run: cyberlab run <lab> attack-brute | attack-cmdi | attack-xss | attack-lfi | benign
+name: cyberlab-1091020-dvwa-web-attacks
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+    networks: [lab]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 80
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: { context: ./generator-image }
+    networks: [lab]
+    environment: { MODE: "${MODE:-attack}" }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./gen:/lab:ro"]
+    command: python /lab/run.py

@@ -1,0 +1,8 @@
+sid	alerts	on_P	on_C	on_L	on_U	off_flow	P_flows_strict	et_file	et_default_enabled
+2002749	90	50	0	0	0	40	50	emerging-policy	0
+2002828	67110	40446	0	0	0	26664	40446	emerging-policy	0
+2002829	419	256	0	0	0	163	256	emerging-policy	0
+2009219	1074363	659748	0	0	0	414615	659748	emerging-deleted	0
+2009954	1074363	659748	0	0	0	414615	659748	emerging-deleted	0
+2014153	540	335	0	0	0	205	335	emerging-dos	1
+2015526	67110	40446	0	0	0	26664	40446	emerging-web_server	0

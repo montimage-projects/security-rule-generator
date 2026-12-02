@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 
 // The case-study pages, newest first. Each page shows this switcher above its hero eyebrow.
 export const CASE_STUDIES = [
+  { id: "attack-us26", label: "ATT&CK US26 (pilot)", href: "attack-us26.html" },
   { id: "kitsune", label: "Kitsune (NDSS 2018)", href: "kitsune.html" },
   { id: "tii-ssrc-23", label: "TII-SSRC-23", href: "tii-ssrc-23.html" },
 ] as const;

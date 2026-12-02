@@ -1,0 +1,90 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2234 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 1026 frame(s), expected 1000..\u221e [claim: nmap SYN probes with window 1024 (nmap tcpip.cc)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 1026 frame(s) with 1024 distinct tcp.dstport value(s), expected 1000..\u221e [claim: ports 1-1024]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 1026 frame(s), at most 1026 in any 2 s window, expected 21..\u221e in 2 s [claim: >20 probes in 2 s (rule 1091002 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 1021 frame(s), expected 900..\u221e [claim: RST/ACK with seq 0 from closed ports (RFC 9293 3.10.7.1)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 1021 frame(s), at most 1021 in any 3 s window, expected 31..\u221e in 3 s [claim: >30 closed-port resets in 3 s (rule 1091001 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 514 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.srcport < 1024' matches 4 frame(s), expected 4..\u221e [claim: rsh attempts from privileged source ports]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 514 && tcp.payload contains \"root\"' matches 4 frame(s), expected 1..\u221e [claim: rsh request naming user root]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 8 frame(s), expected 1..\u221e [claim: version scan touches the web server]"
+   }
+  ],
+  "frames": 2234,
+  "linktype": "ether",
+  "duration": "9.818868 seconds",
+  "sha256": "9f6c72b68a19121155dcfe74a7f87c2f940b2575cd05dab904aa48c62401eab3"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "127 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 10 frame(s), expected 10..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 20 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 3 frame(s), expected 3..\u221e [claim: closed-port retries answered by RST (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 3 frame(s), at most 3 in any 3 s window, expected 0..30 in 3 s [claim: under the rule 1091001 threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 0 frame(s), expected 0..0 [claim: no nmap-style probe]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 514' matches 0 frame(s), expected 0..0 [claim: no rsh]"
+   }
+  ],
+  "frames": 127,
+  "linktype": "ether",
+  "duration": "7.048983 seconds",
+  "sha256": "6738a667fd61f9075d689549e7a2eeb95132280254627b650e7829fe48dbc598"
+ }
+}

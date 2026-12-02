@@ -1,0 +1,2 @@
+ruleset=mmt	name=T1046-Network_Service_Discovery1	pcap=T1046-Network_Service_Discovery1.pcapng
+rc=0	analyzed=?	seconds=0

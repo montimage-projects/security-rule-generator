@@ -1,0 +1,220 @@
+XMLLINT OK 265.tcp_port_scan.xml
+XMLLINT OK 266.udp_port_scan.xml
+XMLLINT OK 267.tcp_host_sweep.xml
+XMLLINT OK 268.bsd_rservices_remote_shell.xml
+XMLLINT OK 269.http_sqli.xml
+XMLLINT OK 270.ares_c2_agent_request.xml
+XMLLINT OK 271.ares_c2_server_header.xml
+XMLLINT OK 272.http_xss.xml
+XMLLINT OK 273.http_os_command_injection.xml
+XMLLINT OK 274.http_path_traversal_file_inclusion.xml
+XMLLINT OK 275.http_login_bruteforce.xml
+XMLLINT OK 276.loic_http_flood.xml
+XMLLINT OK 277.tcp_small_segment_flood.xml
+XMLLINT OK 278.loic_default_message.xml
+COMPILE OK 265
+COMPILE OK 266
+COMPILE OK 267
+COMPILE OK 268
+COMPILE OK 269
+COMPILE OK 270
+COMPILE OK 271
+COMPILE OK 272
+COMPILE OK 273
+COMPILE OK 274
+COMPILE OK 275
+COMPILE OK 276
+COMPILE OK 277
+COMPILE OK 278
+### rule 265: test_rule.sh --rule xml/265.tcp_port_scan.xml --id 265 --attack pcap/265.port_scan.attack.pcap --benign pcap/265.port_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   265.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   265.port_scan.attack.pcap exit=0
+PASS attack    265.port_scan.attack.pcap: 1 alert(s) for rule 265 (need >= 1)
+PASS runtime   265.port_scan.benign.pcap exit=0
+PASS benign    265.port_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 266: test_rule.sh --rule xml/266.udp_port_scan.xml --id 266 --attack pcap/265.port_scan.attack.pcap --benign pcap/265.port_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   266.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.src_port (376.1)
+PASS runtime   265.port_scan.attack.pcap exit=0
+PASS attack    265.port_scan.attack.pcap: 1 alert(s) for rule 266 (need >= 1)
+PASS runtime   265.port_scan.benign.pcap exit=0
+PASS benign    265.port_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 267: test_rule.sh --rule xml/267.tcp_host_sweep.xml --id 267 --attack pcap/267.tcp_host_sweep.attack.pcap --benign pcap/267.tcp_host_sweep.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   267.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.flags (354.6)
+PASS runtime   267.tcp_host_sweep.attack.pcap exit=0
+PASS attack    267.tcp_host_sweep.attack.pcap: 1 alert(s) for rule 267 (need >= 1)
+PASS runtime   267.tcp_host_sweep.benign.pcap exit=0
+PASS benign    267.tcp_host_sweep.benign.pcap: 0 alerts
+RESULT PASS
+### rule 268: test_rule.sh --rule xml/268.bsd_rservices_remote_shell.xml --id 268 --attack pcap/268.bsd_rservices_remote_shell.attack.pcap --benign pcap/268.bsd_rservices_remote_shell.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   268.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   268.bsd_rservices_remote_shell.attack.pcap exit=0
+PASS attack    268.bsd_rservices_remote_shell.attack.pcap: 4 alert(s) for rule 268 (need >= 1)
+PASS runtime   268.bsd_rservices_remote_shell.benign.pcap exit=0
+PASS benign    268.bsd_rservices_remote_shell.benign.pcap: 0 alerts
+RESULT PASS
+### rule 276: test_rule.sh --rule xml/276.loic_http_flood.xml --id 276 --attack pcap/276.loic_http_flood.attack.pcap --benign pcap/276.loic_http_flood.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   276.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   276.loic_http_flood.attack.pcap exit=0
+PASS attack    276.loic_http_flood.attack.pcap: 2 alert(s) for rule 276 (need >= 1)
+PASS runtime   276.loic_http_flood.benign.pcap exit=0
+PASS benign    276.loic_http_flood.benign.pcap: 0 alerts
+RESULT PASS
+### rule 277: test_rule.sh --rule xml/277.tcp_small_segment_flood.xml --id 277 --attack pcap/277.loic_tcp_flood.attack.pcap --benign pcap/277.loic_tcp_flood.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   277.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   277.loic_tcp_flood.attack.pcap exit=0
+PASS attack    277.loic_tcp_flood.attack.pcap: 2 alert(s) for rule 277 (need >= 1)
+PASS runtime   277.loic_tcp_flood.benign.pcap exit=0
+PASS benign    277.loic_tcp_flood.benign.pcap: 0 alerts
+RESULT PASS
+### rule 278: test_rule.sh --rule xml/278.loic_default_message.xml --id 278 --attack pcap/277.loic_tcp_flood.attack.pcap --benign pcap/277.loic_tcp_flood.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   278.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   277.loic_tcp_flood.attack.pcap exit=0
+PASS attack    277.loic_tcp_flood.attack.pcap: 20 alert(s) for rule 278 (need >= 1)
+PASS runtime   277.loic_tcp_flood.benign.pcap exit=0
+PASS benign    277.loic_tcp_flood.benign.pcap: 0 alerts
+RESULT PASS
+### rule 269: test_rule.sh --rule xml/269.http_sqli.xml --id 269 --attack pcap/269.http_sqli.attack.pcap --benign pcap/269.http_sqli.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   269.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   269.http_sqli.attack.pcap exit=0
+PASS attack    269.http_sqli.attack.pcap: 14 alert(s) for rule 269 (need >= 1)
+PASS runtime   269.http_sqli.benign.pcap exit=0
+PASS benign    269.http_sqli.benign.pcap: 0 alerts
+RESULT PASS
+### rule 272: test_rule.sh --rule xml/272.http_xss.xml --id 272 --attack pcap/272.dvwa_web_attacks.attack.pcap --benign pcap/272.dvwa_web_attacks.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   272.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   272.dvwa_web_attacks.attack.pcap exit=0
+PASS attack    272.dvwa_web_attacks.attack.pcap: 10 alert(s) for rule 272 (need >= 1)
+PASS runtime   272.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    272.dvwa_web_attacks.benign.pcap: 0 alerts
+RESULT PASS
+### rule 273: test_rule.sh --rule xml/273.http_os_command_injection.xml --id 273 --attack pcap/272.dvwa_web_attacks.attack.pcap --benign pcap/272.dvwa_web_attacks.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   273.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   272.dvwa_web_attacks.attack.pcap exit=0
+PASS attack    272.dvwa_web_attacks.attack.pcap: 8 alert(s) for rule 273 (need >= 1)
+PASS runtime   272.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    272.dvwa_web_attacks.benign.pcap: 0 alerts
+RESULT PASS
+### rule 274: test_rule.sh --rule xml/274.http_path_traversal_file_inclusion.xml --id 274 --attack pcap/272.dvwa_web_attacks.attack.pcap --benign pcap/272.dvwa_web_attacks.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   274.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   272.dvwa_web_attacks.attack.pcap exit=0
+PASS attack    272.dvwa_web_attacks.attack.pcap: 9 alert(s) for rule 274 (need >= 1)
+PASS runtime   272.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    272.dvwa_web_attacks.benign.pcap: 0 alerts
+RESULT PASS
+### rule 275: test_rule.sh --rule xml/275.http_login_bruteforce.xml --id 275 --attack pcap/272.dvwa_web_attacks.attack-brute.pcap --benign pcap/272.dvwa_web_attacks.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   275.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   272.dvwa_web_attacks.attack-brute.pcap exit=0
+PASS attack    272.dvwa_web_attacks.attack-brute.pcap: 1 alert(s) for rule 275 (need >= 1)
+PASS runtime   272.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    272.dvwa_web_attacks.benign.pcap: 0 alerts
+RESULT PASS
+### rule 270: test_rule.sh --rule xml/270.ares_c2_agent_request.xml --id 270 --attack pcap/270.ares_c2.attack.pcap --benign pcap/270.ares_c2.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   270.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   270.ares_c2.attack.pcap exit=0
+PASS attack    270.ares_c2.attack.pcap: 25 alert(s) for rule 270 (need >= 1)
+PASS runtime   270.ares_c2.benign.pcap exit=0
+PASS benign    270.ares_c2.benign.pcap: 0 alerts
+RESULT PASS
+### rule 271: test_rule.sh --rule xml/271.ares_c2_server_header.xml --id 271 --attack pcap/270.ares_c2.attack.pcap --benign pcap/270.ares_c2.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   271.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   270.ares_c2.attack.pcap exit=0
+PASS attack    270.ares_c2.attack.pcap: 25 alert(s) for rule 271 (need >= 1)
+PASS runtime   270.ares_c2.benign.pcap exit=0
+PASS benign    270.ares_c2.benign.pcap: 0 alerts
+RESULT PASS
+### matrix (all new rules): cd ~/experiments/attack-us26-rulegen/mmt && ~/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t <pcap> -f out/<name>/
+pcap                                                   265   266   267   268   269   270   271   272   273   274   275   276   277   278
+265.port_scan.attack                                     1     1     0     0     0     0     0     0     0     0     0     0     0     0
+265.port_scan.benign                                     0     0     0     0     0     0     0     0     0     0     0     0     0     0
+267.tcp_host_sweep.attack                                0     0     1     0     0     0     0     0     0     0     0     0     0     0
+267.tcp_host_sweep.benign                                0     0     0     0     0     0     0     0     0     0     0     0     0     0
+268.bsd_rservices_remote_shell.attack                    0     0     0     4     0     0     0     0     0     0     0     0     0     0
+268.bsd_rservices_remote_shell.benign                    0     0     0     0     0     0     0     0     0     0     0     0     0     0
+269.http_sqli.attack                                     0     0     0     0    14     0     0     0     0     0     0     0     0     0
+269.http_sqli.benign                                     0     0     0     0     0     0     0     0     0     0     0     0     0     0
+270.ares_c2.attack                                       0     0     0     0     0    25    25     0     0     0     0     0     0     0
+270.ares_c2.benign                                       0     0     0     0     0     0     0     0     0     0     0     0     0     0
+272.dvwa_web_attacks.attack-brute                        0     0     0     0     0     0     0     0     0     0     1     0     0     0
+272.dvwa_web_attacks.attack                              0     0     0     0     0     0     0    10     8     9     0     0     0     0
+272.dvwa_web_attacks.benign                              0     0     0     0     0     0     0     0     0     0     0     0     0     0
+276.loic_http_flood.attack                               0     0     0     0     0     0     0     0     0     0     0     2     0     0
+276.loic_http_flood.benign                               0     0     0     0     0     0     0     0     0     0     0     0     0     0
+277.loic_tcp_flood.attack                                0     0     0     0     0     0     0     0     0     0     0     0     2    20
+277.loic_tcp_flood.benign                                0     0     0     0     0     0     0     0     0     0     0     0     0     0
+background                                               0     0     0     0     0     0     0     0     0     0     0     0     0     0
+254.nmap_os_scan.attack                                  0     0     0     0     0     0     0     0     0     0     0     0     0     0
+254.nmap_os_scan.benign                                  0     0     0     0     0     0     0     0     0     0     0     0     0     0
+255.http_cgi_fuzzing.attack                              0     0     0     0     0     0     0     0     0     5     0     0     0     0
+255.http_cgi_fuzzing.benign                              0     0     0     0     0     0     0     0     0     0     0     0     0     0
+257.arp_mitm_poisoning.attack                            0     0     0     0     0     0     0     0     0     0     0     0     0     0
+257.arp_mitm_poisoning.benign                            0     0     0     0     0     0     0     0     0     0     0     0     0     0
+259.ssdp_flood.attack                                    0     0     0     0     0     0     0     0     0     0     0     0     0     0
+259.ssdp_flood.benign                                    0     0     0     0     0     0     0     0     0     0     0     0     0     0
+260.hping3_syn_dos.attack                                0     0     0     0     0     0     0     0     0     0     0     0     0     0
+260.hping3_syn_dos.benign                                0     0     0     0     0     0     0     0     0     0     0     0     0     0
+261.tls_renegotiation.attack                             0     0     0     0     0     0     0     0     0     0     0     0     0     0
+261.tls_renegotiation.benign                             0     0     0     0     0     0     0     0     0     0     0     0     0     0
+262.mirai_telnet_bruteforce.attack                       0     0     0     0     0     0     0     0     0     0     0     0     0     0
+262.mirai_telnet_bruteforce.benign                       0     0     0     0     0     0     0     0     0     0     0     0     0     0
+263.mirai_telnet_scan.attack                             0     0     1     0     0     0     0     0     0     0     0     0     0     0
+263.mirai_telnet_scan.benign                             0     0     0     0     0     0     0     0     0     0     0     0     0     0
+### mixed traffic (attack + background.pcap, all new rules): editcap -t <delta> ; mergecap -F pcap ; mmt_sec_standalone
+pcap                                                   265   266   267   268   269   270   271   272   273   274   275   276   277   278  same-as-attack-only
+265.port_scan.attack+bg                                  1     1     0     0     0     0     0     0     0     0     0     0     0     0  yes
+267.tcp_host_sweep.attack+bg                             0     0     1     0     0     0     0     0     0     0     0     0     0     0  yes
+268.bsd_rservices_remote_shell.attack+bg                 0     0     0     4     0     0     0     0     0     0     0     0     0     0  yes
+269.http_sqli.attack+bg                                  0     0     0     0    14     0     0     0     0     0     0     0     0     0  yes
+270.ares_c2.attack+bg                                    0     0     0     0     0    25    25     0     0     0     0     0     0     0  yes
+272.dvwa_web_attacks.attack-brute+bg                     0     0     0     0     0     0     0     0     0     0     1     0     0     0  yes
+272.dvwa_web_attacks.attack+bg                           0     0     0     0     0     0     0    10     8     9     0     0     0     0  yes
+272.dvwa_web_attacks.benign+bg                           0     0     0     0     0     0     0     0     0     0     0     0     0     0  yes
+276.loic_http_flood.attack+bg                            0     0     0     0     0     0     0     0     0     0     0     2     0     0  yes
+277.loic_tcp_flood.attack+bg                             0     0     0     0     0     0     0     0     0     0     0     0     2    20  yes
+### pcapng (editcap -F pcapng)
+265.port_scan.attack: pcap 2 alerts, pcapng 2 alerts (same)
+277.loic_tcp_flood.attack: pcap 22 alerts, pcapng 22 alerts (same)
+269.http_sqli.attack: pcap 14 alerts, pcapng 14 alerts (same)

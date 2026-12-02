@@ -1,0 +1,80 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.user_agent contains \"sqlmap/\"",
+    "min": 20,
+    "claim": "sqlmap default User-Agent"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/\" && http.request.uri contains \"UNION\"",
+    "min": 1,
+    "claim": "UNION payloads"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/\" && http.request.uri contains \"AND\"",
+    "min": 1,
+    "claim": "boolean payloads"
+   },
+   {
+    "filter": "http.file_data contains \"You have an error in your SQL syntax\"",
+    "min": 1,
+    "claim": "MySQL error pages in replies"
+   }
+  ],
+  "attack-manual.pcap": [
+   {
+    "filter": "http.request.method == \"GET\" && http.request.uri contains \"UNION\"",
+    "min": 1,
+    "claim": "UNION by GET"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && urlencoded-form.value contains \"UNION\"",
+    "min": 1,
+    "claim": "UNION by POST"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && urlencoded-form.value contains \"OR\"",
+    "min": 1,
+    "claim": "OR '1'='1 by POST"
+   },
+   {
+    "filter": "http.file_data contains \"You have an error in your SQL syntax\"",
+    "min": 1,
+    "claim": "error page from a lone quote"
+   },
+   {
+    "filter": "http.user_agent contains \"sqlmap\"",
+    "max": 0,
+    "claim": "browser-like User-Agent"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 10
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/?id=\"",
+    "min": 5,
+    "claim": "legitimate id lookups"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && urlencoded-form.key == \"id\"",
+    "min": 2,
+    "claim": "legitimate POST lookups"
+   },
+   {
+    "filter": "http.request.uri contains \"%27\" || http.request.uri contains \"UNION\" || http.user_agent contains \"sqlmap\" || http.file_data contains \"SQL syntax\" || urlencoded-form.value contains \"\\x27\"",
+    "max": 0,
+    "claim": "no injection"
+   }
+  ]
+ }
+}

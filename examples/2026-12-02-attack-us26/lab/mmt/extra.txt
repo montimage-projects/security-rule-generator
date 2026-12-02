@@ -1,0 +1,65 @@
+### probe_attrs.sh
+## 265.port_scan.attack
+  2294 packets  tcp.flags                           sample=["tcp.flags",2]
+  2294 packets  tcp.dest_port                       sample=["tcp.dest_port",143]
+    74 packets  udp.dest_port                       sample=["udp.dest_port",631]
+    74 packets  udp.src_port                        sample=["udp.src_port",53930]
+  2375 packets  ip.src                              sample=["ip.src","172.22.0.2"]
+  2375 packets  ip.dst                              sample=["ip.dst","172.22.0.1"]
+  2375 packets  meta.utime                          sample=["meta.utime",1796243088.785000]
+## 267.tcp_host_sweep.attack
+   515 packets  tcp.flags                           sample=["tcp.flags",2]
+   769 packets  ip.src                              sample=["ip.src","192.0.2.66"]
+   769 packets  ip.dst                              sample=["ip.dst","198.51.100.1"]
+## 268.bsd_rservices_remote_shell.attack
+    48 packets  tcp.dest_port                       sample=["tcp.dest_port",514]
+    12 packets  tcp.p_payload                       sample=["tcp.p_payload","1021"]
+    48 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+## 269.http_sqli.attack
+    30 packets  tcp.p_payload                       sample=["tcp.p_payload","GET /dvwa/vulnerabilities/sqli/?id=1%27+or+%271%27%3D%271&Submit=Submit HTTP/1.1..Accept-Encoding: identity..Host: dvwa.invalid..User-Agent: M
+   144 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+   144 packets  tcp.src_port                        sample=["tcp.src_port",58950]
+    14 packets  http.uri                            sample=["http.uri","/dvwa/vulnerabilities/sqli/?id=1%27+or+%271%27%3D%271&Submit=Submit"]
+    14 packets  http.method                         sample=["http.method","GET"]
+## 270.ares_c2.attack
+    77 packets  tcp.p_payload                       sample=["tcp.p_payload","POST /api/root_42200444265238/hello HTTP/1.1..Host: victim:8080..User-Agent: python-requests/2.18.4..Accept-Encoding: gzip, deflate..Accept: *
+   304 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+    25 packets  http.uri                            sample=["http.uri","/api/root_42200444265238/hello"]
+    25 packets  http.server                         sample=["http.server","Ares"]
+## 272.dvwa_web_attacks.attack
+    62 packets  tcp.p_payload                       sample=["tcp.p_payload","GET /dvwa/vulnerabilities/xss_r/?name=%3Cscript%3Ealert%28document.cookie%29%3C%2Fscript%3E HTTP/1.1..Accept-Encoding: identity..Host: dvwa.in
+   280 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+    26 packets  http.uri                            sample=["http.uri","/dvwa/vulnerabilities/xss_r/?name=%3Cscript%3Ealert%28document.cookie%29%3C%2Fscript%3E"]
+    26 packets  http.method                         sample=["http.method","GET"]
+## 272.dvwa_web_attacks.attack-brute
+    50 packets  tcp.p_payload                       sample=["tcp.p_payload","GET /dvwa/vulnerabilities/brute/?username=admin&password=123456&Login=Login HTTP/1.1..Accept-Encoding: identity..Host: dvwa.invalid..User-Agen
+    25 packets  http.uri                            sample=["http.uri","/dvwa/vulnerabilities/brute/?username=admin&password=123456&Login=Login"]
+## 276.loic_http_flood.attack
+  1300 packets  tcp.p_payload                       sample=["tcp.p_payload","GET / HTTP/1.1..Host: victim..User-Agent: Mozilla/5.0 (Windows NT 6.0; rv:46.0) Gecko/20100101 Firefox/46.0..Accept: */*...."]
+  5214 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+  5214 packets  tcp.dest_port                       sample=["tcp.dest_port",80]
+   650 packets  http.method                         sample=["http.method","GET"]
+## 277.loic_tcp_flood.attack
+  2348 packets  tcp.p_payload                       sample=["tcp.p_payload","U dun goofed"]
+  3580 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+  3580 packets  tcp.src_port                        sample=["tcp.src_port",35714]
+  3580 packets  tcp.dest_port                       sample=["tcp.dest_port",80]
+### existing rules (stock + TII bundle, 115 compiled .so) per pcap
+265.port_scan.attack                     27:40 40:1094 44:8 45:5 47:1 56:5 233:1 235:1098 238:5 249:2 
+265.port_scan.benign                     44:20 45:20 56:25 238:32 249:1 
+267.tcp_host_sweep.attack                232:3 233:3 
+267.tcp_host_sweep.benign                234:2 
+268.bsd_rservices_remote_shell.attack    238:1 
+268.bsd_rservices_remote_shell.benign    
+269.http_sqli.attack                     238:11 
+269.http_sqli.benign                     238:9 
+270.ares_c2.attack                       44:7 45:2 56:5 238:22 
+270.ares_c2.benign                       56:1 238:12 
+272.dvwa_web_attacks.attack-brute        238:22 
+272.dvwa_web_attacks.attack              238:23 
+272.dvwa_web_attacks.benign              238:13 
+276.loic_http_flood.attack               44:455 56:648 233:3 234:3 238:4 
+276.loic_http_flood.benign               44:24 45:22 56:30 234:5 238:40 
+277.loic_tcp_flood.attack                44:1166 45:7 56:8 238:7 
+277.loic_tcp_flood.benign                44:23 45:18 56:30 234:5 238:40 
+background                               234:4 249:1 

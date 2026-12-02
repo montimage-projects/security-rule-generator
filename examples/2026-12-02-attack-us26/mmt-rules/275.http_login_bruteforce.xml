@@ -1,0 +1,160 @@
+<beginning>
+<!-- Attack: issue #91 T1210 "web application attack" against DVWA, brute force variant: the attacker (driven by Selenium) submits the DVWA login form again and again with different passwords (vulnerabilities/brute by GET, login.php by POST: username, password, Login).
+     Signal: HTTP requests, client to server, whose request line or body carries a password parameter (password=, passwd=, pass= or pwd= at the start of a parameter), with at least 10 different password values from one source to one server within 60 s. Distinctive because a person logs in once or retries two or three times, and a client that polls with credentials in the URL (IP cameras) repeats the same password; ten different passwords in a minute is a guessing loop.
+     Sources: https://github.com/digininja/DVWA/blob/master/vulnerabilities/brute/source/low.php (GET username, password, Login; no lockout); https://capec.mitre.org/data/definitions/49.html (password brute forcing); detection: https://attack.mitre.org/techniques/T1110/001/ (many failed authentication attempts from one source)
+     References: ATT&CK T1110.001, T1210; CAPEC CAPEC-49; CVE none found
+     Thresholds: 10 distinct password values per (source, server) in a 60 s tumbling window, one alert per pair and window. The lab brute force sent one attempt every 0.4 s, like a Selenium loop that reloads the form; a guesser slower than 10 per minute is missed.
+     Evidence: lab/mmt/cyberlab/272.dvwa_web_attacks attack-brute.pcap (cyberlab lab capture: 25 DVWA login attempts 0.4 s apart against nginx). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="275" type_property="ATTACK"
+    description="Login brute force (T1110.001/T1210): 10 different passwords sent in HTTP requests from one source to one server within 60 s">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request (or the body segment that follows a POST) with a password parameter; 10th distinct password value from this source to this server in 60 s"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_pw_rate( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+/* 1 when the segment starts with an HTTP/1.x request method and a space. */
+static inline int em_is_http_req( const unsigned char *p, size_t n ){
+	static const char *m[] = { "GET ", "HEAD ", "POST ", "PUT ", "DELETE ", "OPTIONS ", "PATCH ", "TRACE ", "CONNECT " };
+	size_t i, k;
+	for( i = 0; i < sizeof m / sizeof m[0]; i++ ){
+		k = strlen( m[i] );
+		if( n >= k && memcmp( p, m[i], k ) == 0 ) return 1;
+	}
+	return 0;
+}
+#define WN_MAX 4096
+static inline int em_hexv( unsigned char c ){
+	if( c >= '0' && c <= '9' ) return c - '0';
+	if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+	if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+	return -1;
+}
+/* URL-decode in[0..n) into out ('%XX' and '+' as a space); returns the new length. */
+static inline size_t em_url_decode( const char *in, size_t n, char *out ){
+	size_t i, m = 0;
+	for( i = 0; i < n; i++ ){
+		if( in[i] == '%' && i + 2 < n && em_hexv( (unsigned char) in[i+1] ) >= 0 && em_hexv( (unsigned char) in[i+2] ) >= 0 ){
+			out[m++] = (char) ( em_hexv( (unsigned char) in[i+1] ) * 16 + em_hexv( (unsigned char) in[i+2] ) ); i += 2;
+		} else out[m++] = ( in[i] == '+' ) ? ' ' : in[i];
+	}
+	return m;
+}
+/* The request line and the body (after the blank line, in this segment or, for a POST/PUT/PATCH whose segment ends
+ * with the headers, in the next client segment of the same connection) of an HTTP request, URL-decoded twice, lower-cased, with control characters and SQL comments turned into spaces and runs of spaces
+ * collapsed, are written to out (WN_MAX bytes). Headers are skipped. Returns the length, 0 when not a request. */
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define WB_SLOTS 4096
+/* Flows whose last request segment was a POST/PUT/PATCH with no body in it: their next client segment is the body. */
+static unsigned int em_wb_key[WB_SLOTS];
+static unsigned char em_wb_on[WB_SLOTS];
+static inline size_t em_web_norm( const void *payload, double len, const void *src, const void *dst, double sport, double dport, char *out ){
+	const char *p = (const char *) payload;
+	char a[WN_MAX], b[WN_MAX];
+	size_t n = (size_t) len, i, le, body = 0, t = 0, m, o = 0;
+	unsigned int key, slot;
+	if( p == NULL || src == NULL || dst == NULL || n == 0 ) return 0;
+	if( n > WN_MAX - 2 ) n = WN_MAX - 2;
+	key = em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u ^ (unsigned int) sport * 97u ^ (unsigned int) dport;
+	slot = key % WB_SLOTS;
+	if( ! em_is_http_req( (const unsigned char *) p, n ) ){
+		if( em_wb_key[slot] != key || ! em_wb_on[slot] ) return 0;
+		em_wb_on[slot] = 0;
+		memcpy( a, p, n ); t = n;
+	} else {
+		for( le = 0; le < n && p[le] != '\r' && p[le] != '\n'; le++ );
+		for( i = le; i + 3 < n; i++ ) if( p[i] == '\r' && p[i+1] == '\n' && p[i+2] == '\r' && p[i+3] == '\n' ){ body = i + 4; break; }
+		memcpy( a, p, le ); t = le;
+		if( body > 0 && body < n ){ a[t++] = ' '; memcpy( a + t, p + body, n - body ); t += n - body; }
+		em_wb_key[slot] = key;
+		em_wb_on[slot] = ( ( memcmp( p, "POST ", 5 ) == 0 || memcmp( p, "PUT ", 4 ) == 0 || memcmp( p, "PATCH ", 6 ) == 0 ) && ( body == 0 || body >= n ) ) ? 1 : 0;
+	}
+	m = em_url_decode( a, t, b );
+	m = em_url_decode( b, m, a );
+	for( i = 0; i < m; i++ ){
+		unsigned char c = (unsigned char) a[i];
+		if( c == '/' && i + 1 < m && a[i+1] == '*' ){
+			for( i += 2; i + 1 < m && ! ( a[i] == '*' && a[i+1] == '/' ); i++ );
+			i++; c = ' ';
+		}
+		if( c < 0x20 || c == 0x7f ) c = ' ';
+		if( c >= 'A' && c <= 'Z' ) c = (unsigned char) ( c + 32 );
+		if( c == ' ' && o > 0 && out[o-1] == ' ' ) continue;
+		out[o++] = (char) c;
+	}
+	return o;
+}
+/* bounded substring search */
+static inline int em_has( const char *s, size_t n, const char *tok ){
+	size_t i, k = strlen( tok );
+	if( k == 0 || n < k ) return 0;
+	for( i = 0; i + k <= n; i++ ) if( s[i] == tok[0] && memcmp( s + i, tok, k ) == 0 ) return 1;
+	return 0;
+}
+static inline int em_has_any( const char *s, size_t n, const char *const *toks, size_t nt ){
+	size_t i;
+	for( i = 0; i < nt; i++ ) if( em_has( s, n, toks[i] ) ) return 1;
+	return 0;
+}
+#define BF_SLOTS 4096
+#define BF_WAYS 4
+#define BF_NEED 10
+#define BF_WIN 60
+struct em_bf_slot { unsigned int s, d; long t0; unsigned int n; unsigned int h[BF_NEED]; int fired; };
+static struct em_bf_slot em_bf_tab[BF_SLOTS];
+/* 1 when a parameter password=, passwd=, pass= or pwd= starts a parameter; *hash gets the FNV-1a hash of its value. */
+static inline int em_has_pw_param( const char *s, size_t n, unsigned int *hash ){
+	static const char *const keys[] = { "password=", "passwd=", "pass=", "pwd=" };
+	size_t i, c, k, j;
+	for( i = 1; i < n; i++ ){
+		if( s[i-1] != '?' && s[i-1] != '&' && s[i-1] != ' ' ) continue;
+		for( c = 0; c < 4; c++ ){
+			k = strlen( keys[c] );
+			if( i + k <= n && memcmp( s + i, keys[c], k ) == 0 ){
+				unsigned int h = 2166136261u;
+				for( j = i + k; j < n && s[j] != '&' && s[j] != ' '; j++ ) h = ( h ^ (unsigned char) s[j] ) * 16777619u;
+				*hash = h;
+				return 1;
+			}
+		}
+	}
+	return 0;
+}
+static inline int em_pw_rate( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	char s[WN_MAX];
+	size_t n;
+	unsigned int a, b, h = 0, i, k, w;
+	struct em_bf_slot *e = NULL, *c;
+	if( src == NULL || dst == NULL || now == NULL ) return 0;
+	n = em_web_norm( payload, len, src, dst, sport, dport, s );
+	if( n == 0 || ! em_has_pw_param( s, n, &h ) ) return 0;
+	a = em_ip4( src ); b = em_ip4( dst );
+	k = ( a * 2654435761u ^ b * 40503u ) % BF_SLOTS;
+	for( w = 0; w < BF_WAYS && e == NULL; w++ ){
+		c = &em_bf_tab[ ( k + w ) % BF_SLOTS ];
+		if( c->s == a && c->d == b && now->tv_sec - c->t0 < BF_WIN ) e = c;
+	}
+	if( e == NULL ){
+		for( w = 0; w < BF_WAYS && e == NULL; w++ ){
+			c = &em_bf_tab[ ( k + w ) % BF_SLOTS ];
+			if( c->n == 0 || now->tv_sec - c->t0 >= BF_WIN ) e = c;
+		}
+		if( e == NULL ) e = &em_bf_tab[ k ];
+		e->s = a; e->d = b; e->t0 = now->tv_sec; e->n = 0; e->fired = 0;
+	}
+	for( i = 0; i < e->n; i++ ) if( e->h[i] == h ) return 0;
+	if( e->n < BF_NEED ) e->h[ e->n++ ] = h;
+	if( e->n >= BF_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

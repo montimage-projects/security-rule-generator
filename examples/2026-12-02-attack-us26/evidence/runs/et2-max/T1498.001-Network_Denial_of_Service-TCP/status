@@ -1,0 +1,2 @@
+ruleset=et2-max	name=T1498.001-Network_Denial_of_Service-TCP	pcap=T1498.001-Network_Denial_of_Service-TCP.pcapng
+rc=0	analyzed=10749179	seconds=1361

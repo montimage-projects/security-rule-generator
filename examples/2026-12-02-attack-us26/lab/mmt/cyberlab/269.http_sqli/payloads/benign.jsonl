@@ -1,0 +1,13 @@
+# Normal DVWA use and near-miss searches: rule 269 must stay silent.
+{"name":"normal-id-1","path":"/dvwa/vulnerabilities/sqli/?id=1&Submit=Submit"}
+{"name":"normal-id-2","path":"/dvwa/vulnerabilities/sqli/?id=2&Submit=Submit"}
+{"name":"normal-id-5","path":"/dvwa/vulnerabilities/sqli/?id=5&Submit=Submit"}
+{"name":"medium-post","method":"POST","path":"/dvwa/vulnerabilities/sqli/","body":"id=3&Submit=Submit"}
+{"name":"blind-normal","path":"/dvwa/vulnerabilities/sqli_blind/?id=4&Submit=Submit"}
+{"name":"search-apostrophe","path":"/search?q=O%27Reilly+books+and+more"}
+{"name":"search-select-from","path":"/search?q=select+the+best+dishes+from+our+menu"}
+{"name":"search-rock-and-roll","path":"/search?q=rock+and+roll+or+jazz"}
+{"name":"name-apostrophe","path":"/profile?first=D%27Angelo&last=Smith"}
+{"name":"filter-or","path":"/items?filter=status%3D1+or+status%3D2&order=desc"}
+{"name":"comment-dash","method":"POST","path":"/comment","body":"text=I%27ll+be+there+at+5+-+see+you&send=1"}
+{"name":"home","path":"/dvwa/index.php"}

@@ -1,0 +1,123 @@
+{
+ "trace": "attack-brute.pcap",
+ "origin": "lab capture",
+ "generator": "272.dvwa_web_attacks mode attack-brute",
+ "lab": "272.dvwa_web_attacks",
+ "created_at": "2026-12-02T20:38:43Z",
+ "frames": 250,
+ "sha256": "0cb31f5048b59dc0164b8caaec2b36efc5181df257e6d01edcb773c9943a8426",
+ "project": "cyberlab-272-dvwa-web-attacks",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab/tools:local@sha256:028317914509",
+  "nginx:1.27-alpine@sha256:65645c7bb6a0",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.24.0.2",
+   "ipv6": "",
+   "mac": "7e:a7:31:b9:67:1a"
+  },
+  "victim": {
+   "ipv4": "172.24.0.1",
+   "ipv6": "",
+   "mac": "3e:5e:f1:ee:70:bc"
+  }
+ },
+ "cyberlab_version": "1.5.0",
+ "command": "cyberlab run <lab> attack-brute",
+ "env": {
+  "MODE": "attack-brute",
+  "PCAP": "attack-brute",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "5378b1f72a72d5eb42441e8f5d738c1da20933fbbaba1930ac80e763c33f5cbc",
+  "nginx.conf": "aa423416df5a3f0a521fe085253cac43acb77412a3cf8f599469019e4d6cb030",
+  "web_client.py": "15cefd7008a0130de544d232f5417945077e74df686a3e1960bfdaae9d2e6efb",
+  "payloads/attack-brute.jsonl": "685c7abbfb57330c35e2ce35683f4f399dcdc9eae71f81b67b1d4388543d9f42",
+  "payloads/attack.jsonl": "37676a6e120acd6c534fee38a6e11ade75d001c795076b70b5660741d7c9a2cf",
+  "payloads/benign.jsonl": "eb65178fbdc84f95e0a3045e17e3a207b75fc154b370aa1ba5a23633b0eb66fc"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack-brute.pcap",
+    "tcp",
+    "port",
+    "80"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/web_client.py",
+    "victim",
+    "/lab/payloads/attack-brute.jsonl"
+   ]
+  },
+  "victim": {
+   "image": "nginx:1.27-alpine"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-11-05T08:00:30.329058258Z"
+  },
+  {
+   "id": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+   "tags": [
+    "nginx:1.27-alpine"
+   ],
+   "repo_digests": [
+    "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+   ],
+   "platform": "linux/amd64",
+   "created": "2025-04-16T14:50:31Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}

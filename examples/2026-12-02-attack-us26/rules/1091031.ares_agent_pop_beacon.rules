@@ -1,0 +1,7 @@
+# Attack: The 2015-2016 Ares agent (the version with the screenshot and keylogger modules) asks its C2 server for the next command every REQUEST_INTERVAL seconds with an HTTP GET that names the bot and its operating system.
+# Signal: HTTP client to server, GET whose URI starts "/api/pop?botid=" and also holds "&sysinfo=" (agent.py: SERVER_URL + "/api/pop?botid=" + BOT_ID + "&sysinfo=" + platform.system() + " " + platform.release()); distinctive because the pair botid/sysinfo on /api/pop is Ares's own beacon format.
+# Sources: https://github.com/sweetsoftware/Ares/tree/65503b38406ed2b85b030a5421b2aa2feb64afc1/agent/python/agent.py; https://github.com/sweetsoftware/Ares/tree/65503b38406ed2b85b030a5421b2aa2feb64afc1/server/server.py; detection: none found (searched ET Open emerging-all.rules for "/api/pop")
+# References: ATT&CK T1203, T1071.001; CAPEC none found; CVE none found
+# Thresholds: none (each beacon is reported; the agent polls every 10 s by default, every 100 s when idle).
+# Lab: cyberlab lab capture labs/1091030.ares_c2 (attack.pcap fires, benign.pcap with /api/pop?queue=.. polling silent)
+alert http any any -> any any (msg:"US26 T1203 Ares RAT agent beacon (GET /api/pop?botid=&sysinfo=)"; flow:to_server,established; http_method; content:"GET",depth 3; http_uri; content:"/api/pop?botid=",depth 15,fast_pattern; content:"&sysinfo=",distance 0; classtype:trojan-activity; reference:url,github.com/sweetsoftware/Ares; reference:url,attack.mitre.org/techniques/T1203/; reference:url,attack.mitre.org/techniques/T1071/001/; sid:1091031; rev:1;)

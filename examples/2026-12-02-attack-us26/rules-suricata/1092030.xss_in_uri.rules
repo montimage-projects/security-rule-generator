@@ -1,0 +1,7 @@
+# Attack: T1210 Exploitation of Remote Services (web application attack on DVWA) - reflected cross-site scripting: the attacker puts script markup in a parameter (DVWA xss_r name) that the page echoes back, so it runs in the victim's browser.
+# Signal: HTTP request, client to server, normalized URI holding <script, an HTML tag with an on<EVENT>= handler (onerror, onload, onmouseover...), javascript:, document.cookie, or an <iframe/<svg/<object/<embed tag; distinctive because query strings of ordinary use do not carry HTML tags or script handlers
+# Sources: https://attack.mitre.org/techniques/T1210/; https://capec.mitre.org/data/definitions/63.html; detection: none found
+# References: ATT&CK T1210; CAPEC CAPEC-63; CVE none found
+# Thresholds: none, one alert per request.
+# Lab: lab/suricata/labs/t1210-webattack (cyberlab lab capture): out/attack-xss.pcap fires (9 reflected GETs); out/benign.pcap and the brute/cmdi traces stay silent
+alert http any any -> any any (msg:"ATTACK-US26 T1210 cross-site scripting markup in HTTP request URI"; flow:to_server,established; http.uri; pcre:"/(?:<[\s+\/]*script\b|<[^>]*[\s+\/"']on(?:error|load|mouseover|focus|click|toggle|begin|animationstart)[\s+]*=|javascript[\s+]*:|\bdocument\.cookie\b|<[\s+\/]*(?:iframe|svg|object|embed)\b)/i"; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1210/; reference:url,capec.mitre.org/data/definitions/63.html; metadata:mitre_technique_id T1210; sid:1092030; rev:1;)

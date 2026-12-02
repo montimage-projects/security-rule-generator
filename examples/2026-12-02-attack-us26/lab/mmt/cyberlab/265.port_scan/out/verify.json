@@ -1,0 +1,74 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2375 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 1109 frame(s) with 1055 distinct tcp.dstport value(s), expected 1000..\u221e [claim: SYN probes to at least 1000 different TCP ports (SYN scan 1-1000 plus connect scan)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1' matches 1101 frame(s), expected 900..\u221e [claim: RST from the closed ports]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.options.mss_val' matches 1109 frame(s), expected 100..\u221e [claim: SYN probes carry an MSS option (nmap raw SYNs and kernel connect SYNs alike)]"
+   },
+   {
+    "ok": true,
+    "check": "'udp && !icmp' matches 74 frame(s) with 25 distinct udp.dstport value(s), expected 20..\u221e [claim: UDP probes to at least 20 different ports]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 10 frame(s), expected 1..\u221e [claim: version scan sends HTTP probes to port 80]"
+   }
+  ],
+  "frames": 2375,
+  "linktype": "ether",
+  "duration": "8.292377 seconds",
+  "sha256": "26e2cef829aec6a7bec4b20009c4f670aa1b252bc1651a7b9731a13c449aecb4"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "469 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 65 frame(s), expected 60..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 130 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 35 frame(s) with 1 distinct tcp.dstport value(s), expected 0..1 [claim: TCP to one destination port only]"
+   },
+   {
+    "ok": true,
+    "check": "'udp && !icmp' matches 40 frame(s) with 1 distinct udp.dstport value(s), expected 0..1 [claim: UDP to one destination port only]"
+   },
+   {
+    "ok": true,
+    "check": "'udp && !icmp' matches 40 frame(s), expected 40..\u221e [claim: 40 UDP queries]"
+   }
+  ],
+  "frames": 469,
+  "linktype": "ether",
+  "duration": "8.946733 seconds",
+  "sha256": "7e803d48e0042817949ce9bb360ace017fcac010e251328b3978bb572c3a2c8e"
+ }
+}
