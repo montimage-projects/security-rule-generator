@@ -1,0 +1,7 @@
+# Attack: an infected Mirai device scans random IPv4 addresses with raw SYN packets to telnet, 23 in 9 of 10 probes and 2323 in the other.
+# Signal: TCP, bot to any address, SYN set and ACK/FIN/RST/PSH/URG clear to port 23 or 2323, 20 such packets from one source within 10 s (detection_filter by_src); distinctive because devices rarely open telnet sessions and never to many hosts. Mirai also sets seq = destination IP, but Snort 3 cannot compare two header fields, so that fingerprint is not used.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (lines 117-121, 219-225: dest 23/2323, doff 5, random window, seq = daddr); adapted from examples/2026-11-19-tii-ssrc-23/rules/1000015.telnet_bruteforce.rules
+# References: ATT&CK T1046, T1595.001; CVE none found
+# Thresholds: 20 in 10 s by source: Mirai sends about 160 SYN per second (SCANNER_RAW_PPS); an admin telnet client opens one session.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/mirai_scan.{attack,benign}.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai telnet scan - SYN storm to 23/2323"; flow:stateless; flags:S,CE; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1046/; sid:1000010; rev:1;)

@@ -1,0 +1,33 @@
+<beginning>
+<!-- Attack: Kitsune "Mirai" (credential stage, payload view): the bot types credentials from its built-in list into the Telnet login prompt and, once logged in, runs "enable", "system", "shell", "sh" and the probe "/bin/busybox MIRAI".
+     Signal: TCP, client to server on port 23 or 2323, a segment whose first 146 bytes contain "/bin/busybox MIRAI" or a password found only in Mirai's credential table (xc3511, vizxv, xmhdipc, juantech, 7ujMko0, klv123, Zte521, hi3518, jvbzd, zlxx., ikwb, dreambox, realtek, smcadmin). Distinctive because these strings are Mirai's own vendor-default list and its busybox probe; common passwords such as admin or 123456 are left out to keep benign logins silent.
+     Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (add_auth_entry list); https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/table.c (TABLE_SCAN_QUERY = "/bin/busybox MIRAI", XOR key 0x22); detection: none found
+     References: ATT&CK T1110.001; CVE none found
+     Thresholds: none (string match), scan bounded to the first 146 payload bytes (200-byte snap). Companion of rule 262 (connection burst): this one names Mirai, 262 catches any credential burst. -->
+<!-- Property 264: Kitsune Mirai Telnet credentials/busybox probe. Evidence: lab/mmt/262.mirai_telnet_bruteforce.attack.pcap (crafted from Mirai scanner.c and table.c). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="264" type_property="ATTACK"
+    description="Kitsune Mirai: Mirai default credential or busybox MIRAI probe in a Telnet session">
+    <event value="COMPUTE" event_id="1"
+        description="client to Telnet with a Mirai credential or probe string"
+        boolean_expression="(((tcp.dest_port == 23) || (tcp.dest_port == 2323)) &amp;&amp; (#em_mirai_str( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_mirai_str( const void *data, double len ){
+	static const char *pat[] = { "/bin/busybox MIRAI", "xc3511", "vizxv", "xmhdipc", "juantech", "7ujMko0",
+		"klv123", "Zte521", "hi3518", "jvbzd", "zlxx.", "ikwb", "dreambox", "realtek", "smcadmin" };
+	const char *p = (const char *) data;
+	size_t n = (size_t) len, i, j, m;
+	if( p == NULL || n < 4 ) return 0;
+	if( n > 146 ) n = 146;
+	for( j = 0; j < sizeof( pat ) / sizeof( pat[0] ); j++ ){
+		m = strlen( pat[j] );
+		for( i = 0; i + m <= n; i++ )
+			if( p[i] == pat[j][0] && memcmp( p + i, pat[j], m ) == 0 ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,37 @@
+<beginning>
+<!-- Attack: Kitsune "SSL Renegotiation": THC-SSL-DOS opens a TLS connection to the camera and calls SSL_renegotiate in a loop, so one TCP connection carries handshake after handshake and the server spends RSA work on each.
+     Signal: TCP, one direction of one connection, segments whose payload starts with a TLS handshake record header (content type 0x16, version 0x03 0x00-0x03), at least 6 within 10 s. Distinctive because a normal TLS 1.0-1.2 session sends 2-3 such segments per side (hello, key exchange/finished), then only application data (0x17); renegotiated handshakes are encrypted but keep their clear record header.
+     Sources: https://github.com/azet/thc-tls-dos (THC-SSL-DOS source: SSL_renegotiate loop); https://www.rfc-editor.org/rfc/rfc5246#section-6.2.1 (record header); https://www.rfc-editor.org/rfc/rfc5746 (renegotiation); https://attack.mitre.org/techniques/T1499/002/ (detection: high-frequency TLS renegotiation)
+     References: ATT&CK T1499.002; CVE CVE-2011-1473
+     Thresholds: 6 handshake segments per directed connection within a 10 s bucket, one alert per connection and bucket: twice a normal handshake; a renegotiation loop produces 2 per renegotiation, tens per second. -->
+<!-- Property 261: Kitsune SSL Renegotiation (THC-SSL-DOS). Evidence: lab/mmt/261.tls_renegotiation.attack.pcap (cyberlab lab capture, openssl s_client R loop, TLSv1). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="261" type_property="ATTACK"
+    description="Kitsune SSL Renegotiation: 6 TLS handshake records in one connection within 10s (renegotiation loop)">
+    <event value="COMPUTE" event_id="1"
+        description="TLS handshake record, 6th in this connection and direction in this 10 s bucket"
+        boolean_expression="(#em_tls_reneg( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime ) == 1)"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define EM_TLS_SLOTS 256
+static inline int em_tls_reneg( const void *data, double len, const void *src, const void *dst, double sp, double dp, const void *tv ){
+	static unsigned int key[EM_TLS_SLOTS];
+	static long win[EM_TLS_SLOTS];
+	static unsigned int cnt[EM_TLS_SLOTS];
+	const unsigned char *p = (const unsigned char *) data, *s = (const unsigned char *) src, *d = (const unsigned char *) dst;
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int k, h;
+	long w;
+	if( p == NULL || s == NULL || d == NULL || now == NULL || len < 5 ) return 0;
+	if( p[0] != 0x16 || p[1] != 0x03 || p[2] > 0x03 ) return 0;   /* handshake record, SSL 3.0 to TLS 1.2 */
+	k = ( (unsigned int) s[0] << 24 | s[1] << 16 | s[2] << 8 | s[3] ) * 2654435761u
+	    ^ ( (unsigned int) d[0] << 24 | d[1] << 16 | d[2] << 8 | d[3] ) ^ ( (unsigned int) sp << 16 | (unsigned int) dp );
+	h = ( k ^ ( k >> 15 ) ) % EM_TLS_SLOTS;
+	w = now->tv_sec / 10;
+	if( key[h] != k || win[h] != w ){ key[h] = k; win[h] = w; cnt[h] = 0; }
+	return ++cnt[h] == 6;
+}
+]]></embedded_functions>
+</beginning>

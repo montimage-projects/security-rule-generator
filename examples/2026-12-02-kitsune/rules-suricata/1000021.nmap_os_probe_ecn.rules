@@ -1,0 +1,7 @@
+# Attack: Kitsune OS Scan - nmap -O ECN probe, part of the same OS fingerprinting run as sid 1000001.
+# Signal: TCP SYN+ECE+CWR with window 3 and urgent pointer 0xF7F5 while URG is not set; distinctive because a real ECN-setup SYN (RFC 3168) never carries an urgent pointer without URG.
+# Sources: https://nmap.org/book/osdetect-methods.html (ECN probe: SYN+CWR+ECE, window 3, urgent field 0xF7F5 without URG); detection: none found
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none, one probe is enough. tcp.hdr bytes 18-19 hold the urgent pointer.
+# Lab: lab/suricata: pcaps/os_scan-attack.pcap, os_scan-benign.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection ECN probe (SYN+ECE+CWR, urgent ptr 0xF7F5)"; flow:stateless; flags:SEC; window:3; tcp.hdr; byte_test:2,=,0xF7F5,18; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000021; rev:1;)

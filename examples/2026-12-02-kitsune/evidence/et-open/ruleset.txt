@@ -1,0 +1,11 @@
+ET Open ruleset used for the baseline re-run
+URL:        https://rules.emergingthreats.net/open/suricata-7.0.17/emerging.rules.tar.gz (downloaded 2026-12-02)
+sha256:     9edbdc58b840fdf122ba9df25332e52b0e988f7919894d6a00b648319f2060a6
+Files:      54 *.rules files
+Enabled:    53116 rules (lines starting "alert"; the disabled "#alert" rules were left off, as shipped)
+Load:       53116 loaded, 0 failed (lint.log), Suricata 7.0.17
+Vars:       HOME_NET=[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12] EXTERNAL_NET=any
+            (with HOME_NET=any, 3 rules fail to load: their negated groups become empty)
+2017 snapshot: not found. The Wayback Machine has no capture of any
+emerging.rules.tar.gz for Oct 2017 - Jan 2018 (CDX queries on
+rules.emergingthreats.net/open/*, 2026-12-02); only directory listings and md5 files.

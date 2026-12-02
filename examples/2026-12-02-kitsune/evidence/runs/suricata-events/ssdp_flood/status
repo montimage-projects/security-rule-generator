@@ -1,0 +1,2 @@
+ruleset=suricata-events	name=ssdp_flood	pcap=~/datasets/kitsune/extracted/ssdp_flood/SSDP Flood_pcap.pcap
+rc=0	analyzed=4077266	seconds=48

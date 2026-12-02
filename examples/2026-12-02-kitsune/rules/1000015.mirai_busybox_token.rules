@@ -1,0 +1,7 @@
+# Attack: after a Mirai bot guesses a telnet password it sends enable/system/shell/sh and then "/bin/busybox MIRAI" to check it has a busybox shell (it expects "MIRAI: applet not found").
+# Signal: TCP to port 23/2323 on an established session, "/bin/busybox " followed by an all-uppercase token of 4+ letters (MIRAI in the public source; variants use ECCHI, OKIRU, SATORI...), one packet, no threshold; distinctive because busybox applet names are lower case.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/table.c (TABLE_SCAN_QUERY XOR 0x22 = "/bin/busybox MIRAI"); https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (SC_WAITING_SH_RESP)
+# References: ATT&CK T1110.001, T1059.004; CVE none found
+# Thresholds: none (one successful login is enough).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/mirai_bruteforce.{attack,benign}.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai busybox check after telnet login"; flow:to_server,established; content:"/bin/busybox ",fast_pattern; pcre:"/\/bin\/busybox [A-Z]{4,}\b/"; classtype:trojan-activity; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000015; rev:1;)

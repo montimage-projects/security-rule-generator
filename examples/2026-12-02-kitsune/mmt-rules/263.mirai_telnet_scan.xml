@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: Kitsune "Mirai" (scanning stage): the bot's scanner sends raw TCP SYNs to random IPv4 addresses on port 23 (2323 for every tenth), 160 per second, to find Telnet services to brute force.
+     Signal: TCP, bot to any address, a SYN-only segment to port 23 or 2323 whose sequence number equals the destination IPv4 address (scanner.c sets tcph->seq = iph->daddr). Distinctive because a normal stack picks a random initial sequence number: the chance that it equals the destination address is 1 in 2^32.
+     Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (raw SYN: seq = daddr, doff 5, dest 23/2323, SCANNER_RAW_PPS 160); detection: none found
+     References: ATT&CK T1046, T1595.001; CVE none found
+     Thresholds: none (single-packet fingerprint); every scan SYN alerts, about 160 per second per bot. -->
+<!-- Property 263: Kitsune Mirai Telnet scanning. Evidence: lab/mmt/263.mirai_telnet_scan.attack.pcap (crafted from Mirai scanner.c). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="263" type_property="ATTACK"
+    description="Kitsune Mirai: Telnet scan SYN with sequence number equal to the destination address">
+    <event value="COMPUTE" event_id="1"
+        description="SYN to 23/2323 with seq == destination IPv4 address"
+        boolean_expression="(((tcp.flags == 2) &amp;&amp; ((tcp.dest_port == 23) || (tcp.dest_port == 2323))) &amp;&amp; (#em_seq_is_dst( tcp.seq_nb, ip.dst ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+/* tcp.seq_nb is in host order; ip.dst points to the 4 address bytes in network order. */
+static inline int em_seq_is_dst( double seq, const void *dst ){
+	const unsigned char *d = (const unsigned char *) dst;
+	unsigned int a;
+	if( d == NULL ) return 0;
+	a = (unsigned int) d[0] << 24 | (unsigned int) d[1] << 16 | (unsigned int) d[2] << 8 | (unsigned int) d[3];
+	return (unsigned int) seq == a;
+}
+]]></embedded_functions>
+</beginning>

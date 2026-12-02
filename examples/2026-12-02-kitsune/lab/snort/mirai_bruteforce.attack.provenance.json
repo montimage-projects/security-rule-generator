@@ -1,0 +1,8 @@
+{
+ "trace": "mirai_bruteforce.attack.pcap",
+ "sha256": "2fa8e2321b27ae3e5a3aace5cda303113334311646950273a314fb8bfdc87590",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py mirai_bruteforce.attack",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

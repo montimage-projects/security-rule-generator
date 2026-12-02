@@ -1,0 +1,3 @@
+alert udp any any -> any 1900 (msg:"udp dsize"; dsize:>0; sid:7;)
+alert tcp any any -> any any (msg:"tcp PA"; flow:stateless; flags:PA; sid:8;)
+alert udp any any -> any 1900 (msg:"udp df"; dsize:>0; detection_filter:track by_src, count 1, seconds 10; sid:9;)

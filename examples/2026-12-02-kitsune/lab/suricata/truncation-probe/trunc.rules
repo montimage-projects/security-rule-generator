@@ -1,0 +1,6 @@
+alert tcp any any -> any any (msg:"tcp big content"; content:"BIGX"; sid:1;)
+alert tcp any any -> any any (msg:"tcp small content"; content:"SMALL"; sid:2;)
+alert udp any any -> any 1900 (msg:"udp hdr only"; sid:3;)
+alert udp any any -> any any (msg:"udp big content"; content:"UBIG"; sid:4;)
+alert pkthdr any any -> any any (msg:"trunc event"; decode-event:ipv4.trunc_pkt; sid:5;)
+alert ip any any -> any any (msg:"ip any"; sid:6;)

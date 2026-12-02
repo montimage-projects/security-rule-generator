@@ -1,0 +1,54 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "196 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.content_type == 22 && tcp.dstport == 443' matches 62 frame(s), expected 40..\u221e [claim: client handshake records: the first handshake plus 30 encrypted renegotiation handshakes in one connection]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 1 frame(s), expected 0..1 [claim: one TCP connection]"
+   }
+  ],
+  "frames": 196,
+  "linktype": "ether",
+  "duration": "5.001440 seconds",
+  "sha256": "15bed0fe5a30eb2ff4978300404bd58027a29858276b42dea907b77a995ce387"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "57 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.content_type == 23' matches 6 frame(s), expected 3..\u221e [claim: application data in each session]"
+   },
+   {
+    "ok": true,
+    "check": "'tls' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.content_type == 22 && tcp.dstport == 443' matches 6 frame(s), expected 0..9 [claim: at most 3 client handshake segments per session (3 sessions)]"
+   }
+  ],
+  "frames": 57,
+  "linktype": "ether",
+  "duration": "5.985563 seconds",
+  "sha256": "bb53c21acbe554e91044ac6b7bcc98d13221c19edda8c79a6645311fe462b4b6"
+ }
+}

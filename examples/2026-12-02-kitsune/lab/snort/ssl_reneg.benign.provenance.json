@@ -1,0 +1,8 @@
+{
+ "trace": "ssl_reneg.benign.pcap",
+ "sha256": "3c5358f7961bcc9f3f549516cf2bda78c811b820f54b2e2c5d3eae351cf275e6",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py ssl_reneg.benign",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

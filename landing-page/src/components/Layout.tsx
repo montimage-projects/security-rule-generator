@@ -16,6 +16,7 @@ function Wordmark() {
 
 export function Layout({ page, children }: { page: PageId; children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
+  const isCurrent = (n: { id: string; also?: PageId[] }) => page === n.id || (n.also ?? []).includes(page);
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-ground">
@@ -29,10 +30,10 @@ export function Layout({ page, children }: { page: PageId; children: React.React
               <a
                 key={n.id}
                 href={n.href}
-                aria-current={page === n.id ? "page" : undefined}
+                aria-current={isCurrent(n) ? "page" : undefined}
                 className={cn(
                   "rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-ink",
-                  page === n.id && "text-ink shadow-[inset_0_-2px_0_0_var(--color-signal)] rounded-none",
+                  isCurrent(n) && "text-ink shadow-[inset_0_-2px_0_0_var(--color-signal)] rounded-none",
                 )}
               >
                 {n.label}
@@ -56,7 +57,7 @@ export function Layout({ page, children }: { page: PageId; children: React.React
         {open && (
           <nav id="mobile-nav" aria-label="Main" className="border-t border-line px-4 pb-4 pt-2 md:hidden">
             {[...NAV, { id: "contact", label: "Contact", href: CONTACT }].map((n) => (
-              <a key={n.id} href={n.href} aria-current={page === n.id ? "page" : undefined} className={cn("block rounded-md px-2 py-3 text-[15px] text-muted hover:text-ink", page === n.id && "text-ink")}>
+              <a key={n.id} href={n.href} aria-current={isCurrent(n) ? "page" : undefined} className={cn("block rounded-md px-2 py-3 text-[15px] text-muted hover:text-ink", isCurrent(n) && "text-ink")}>
                 {n.label}
               </a>
             ))}

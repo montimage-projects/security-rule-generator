@@ -1,0 +1,32 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.flags == 0x002 && tcp.hdr_len == 20 && tcp.dstport == 80",
+    "min": 2500,
+    "claim": "about 3000 option-less SYNs to port 80 (hping3 default header)"
+   },
+   {
+    "filter": "tcp.flags == 0x012",
+    "min": 100,
+    "claim": "the victim answers SYN-ACK"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 5
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "tcp.flags == 0x002 && tcp.hdr_len == 20",
+    "max": 0,
+    "claim": "every SYN carries options (kernel stack)"
+   }
+  ]
+ }
+}

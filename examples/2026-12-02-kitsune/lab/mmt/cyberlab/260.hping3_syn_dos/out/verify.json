@@ -1,0 +1,54 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "9000 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x002 && tcp.hdr_len == 20 && tcp.dstport == 80' matches 3000 frame(s), expected 2500..\u221e [claim: about 3000 option-less SYNs to port 80 (hping3 default header)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x012' matches 3000 frame(s), expected 100..\u221e [claim: the victim answers SYN-ACK]"
+   }
+  ],
+  "frames": 9000,
+  "linktype": "ether",
+  "duration": "3.198256 seconds",
+  "sha256": "8bcc2c06df4887e189dad1a7f38f8fc87f817e074e7fafb01d808860c2915b29"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "60 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 5 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x002 && tcp.hdr_len == 20' matches 0 frame(s), expected 0..0 [claim: every SYN carries options (kernel stack)]"
+   }
+  ],
+  "frames": 60,
+  "linktype": "ether",
+  "duration": "2.042347 seconds",
+  "sha256": "5bc949d211044bb1773690f10c099b642a1b621d7d4e2183d81fc5b21dc607f5"
+ }
+}

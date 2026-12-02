@@ -1,0 +1,7 @@
+# Attack: Mirai bots log in to telnet (23/2323) on IoT devices with a built-in table of 62 default credentials, one user/password pair per connection.
+# Signal: TCP from port 23/2323 to the client on an established session, a reply containing "ncorrect" (the failed-login string Mirai itself waits for, TABLE_SCAN_NCORRECT; busybox login prints "Login incorrect"), 3 such replies to one client within 60 s (detection_filter by_dst = the bot); distinctive because a person mistypes a password once or twice, not every few seconds.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (add_auth_entry table, lines 463-480 send user/password); https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/table.c (TABLE_SCAN_NCORRECT, XOR 0x22 = "ncorrect"); https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis
+# References: ATT&CK T1110.001; CVE none found
+# Thresholds: 3 failures in 60 s by destination (the bot). The reply is a short segment, well inside the 200-byte snap.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/mirai_bruteforce.{attack,benign}.pcap
+alert tcp any [23,2323] -> any any (msg:"KITSUNE Mirai telnet brute force - repeated login failures"; flow:to_client,established; content:"ncorrect",fast_pattern; detection_filter:track by_dst, count 3, seconds 60; classtype:attempted-user; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000009; rev:1;)

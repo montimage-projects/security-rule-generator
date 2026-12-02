@@ -1,0 +1,149 @@
+{
+ "trace": "attack.pcap",
+ "origin": "lab capture",
+ "generator": "261.tls_renegotiation mode attack",
+ "lab": "261.tls_renegotiation",
+ "created_at": "2026-12-02T14:00:53Z",
+ "frames": 196,
+ "sha256": "15bed0fe5a30eb2ff4978300404bd58027a29858276b42dea907b77a995ce387",
+ "project": "cyberlab-261tls_renegotiation",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-261tls_renegotiation-generator:latest@sha256:3054a35c97fe",
+  "cyberlab-261tls_renegotiation-victim:latest@sha256:1eeda335533e",
+  "cyberlab/tools:local@sha256:028317914509"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.22.0.2",
+   "ipv6": "",
+   "mac": "d6:ec:e5:67:da:00"
+  },
+  "victim": {
+   "ipv4": "172.22.0.1",
+   "ipv6": "",
+   "mac": "22:e7:3e:bc:48:0f"
+  }
+ },
+ "cyberlab_version": "1.4.0",
+ "command": "cyberlab run <lab> attack",
+ "env": {
+  "MODE": "attack",
+  "PCAP": "attack",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "97b1dd45885d8fe68cdd6f6760c3a6e66d8860fb204d2b58df4212618da31e74",
+  "gen.sh": "bec03d48c94189021f46d4758e9b4372c6e3072d558e21b1f61fdcefce75570a",
+  "tls-image/Dockerfile": "b3ad3c12696e12338b8f5146edfa70f6acd95e1696f1a4a5018d650663bd3152"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack.pcap",
+    "tcp",
+    "port",
+    "443"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "tls-image",
+   "command": [
+    "sh",
+    "/lab/gen.sh"
+   ],
+   "environment": {
+    "MODE": "attack"
+   }
+  },
+  "victim": {
+   "build": "tls-image",
+   "command": [
+    "openssl",
+    "s_server",
+    "-accept",
+    "443",
+    "-cert",
+    "/tls/cert.pem",
+    "-key",
+    "/tls/key.pem",
+    "-tls1",
+    "-cipher",
+    "DEFAULT:@SECLEVEL=0",
+    "-client_renegotiation"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:1eeda335533e320986a24a3dd40d755912944ab83028c6b924570f9641110ac1",
+   "tags": [
+    "cyberlab-261tls_renegotiation-victim:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-261tls_renegotiation-victim@sha256:1eeda335533e320986a24a3dd40d755912944ab83028c6b924570f9641110ac1"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:52:08.86073565Z"
+  },
+  {
+   "id": "sha256:3054a35c97fe18c24c1e8ae51716dec1ee099d5c2d09deb16d2054d8aee0a7ad",
+   "tags": [
+    "cyberlab-261tls_renegotiation-generator:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-261tls_renegotiation-generator@sha256:3054a35c97fe18c24c1e8ae51716dec1ee099d5c2d09deb16d2054d8aee0a7ad"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:52:08.86073565Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.20",
+   "id": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+   "tags": [
+    "alpine:3.20"
+   ],
+   "repo_digests": [
+    "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-04-16T23:53:26.803599608Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}

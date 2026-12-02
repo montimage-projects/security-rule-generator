@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, CircleAlert, FileSearch, FlaskConical, GitCompareArrows, ListChecks, Microscope, PenLine, Repeat, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CaseStudyNav } from "@/components/CaseStudyNav";
 import { CodeBlock } from "@/components/CodeBlock";
 import { Layout, Section } from "@/components/Layout";
 import { Rich } from "@/components/Rich";
@@ -217,6 +218,9 @@ function Hero() {
     <div className="relative">
       <div className="bg-grid pointer-events-none absolute inset-0 -top-16" aria-hidden />
       <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 md:pt-24">
+        <div className="animate-rise mb-6">
+          <CaseStudyNav current="tii-ssrc-23" />
+        </div>
         <p className="animate-rise text-sm font-medium text-signal">Case study · TII-SSRC-23</p>
         <h1 className="animate-rise mt-3 max-w-4xl font-display text-[clamp(2.4rem,5.6vw,4.2rem)] font-bold leading-[1] tracking-[-0.04em] text-balance">
           62 rules for a published intrusion dataset, scored against its own labels

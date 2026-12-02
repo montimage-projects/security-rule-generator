@@ -1,0 +1,7 @@
+# Attack: nmap OS detection (-O) sends a fixed set of TCP, UDP and ICMP probes to one open and one closed port of the target and fingerprints the replies.
+# Signal: TCP, scanner to target, flags exactly SYN+FIN+PSH+URG (nmap probe T3, sent to an open port, window 256), one packet, no threshold; distinctive because no TCP stack ever sets SYN and FIN together with PSH and URG.
+# Sources: https://nmap.org/book/osdetect-methods.html; https://github.com/nmap/nmap/blob/master/osscan2.cc (lines 119, 1824: TH_SYN|TH_FIN|TH_URG|TH_PUSH, prbWindowSz[8]=256)
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none (one probe per scanned host is enough; the flag set is impossible in normal traffic). Window 256 is not tested, so other T3-style tools match too.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection probe T3 (SYN+FIN+PSH+URG)"; flow:stateless; flags:SFPU; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000001; rev:1;)

@@ -1,0 +1,7 @@
+# Attack: Kitsune Mirai - infected devices scan random IPv4 addresses for telnet with raw SYN packets to port 23 (2323 one time in ten).
+# Signal: TCP SYN to 23/2323 with no TCP options (doff 5) whose sequence number equals the destination IPv4 address; distinctive because Mirai sets seq = daddr to recognise replies statelessly, while a real stack picks a random ISN and adds options.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code (mirai/bot/scanner.c lines 111-121 header, 213-225 seq = daddr, 270 reply check)
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none, one packet carries the fingerprint (chance match 1 in 2^32).
+# Lab: lab/suricata: pcaps/mirai_scan-attack.pcap (scanner.c packet layout re-implemented with scapy, crafted packets sent through a real stack), mirai_scan-benign.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai telnet scan SYN (seq = destination IP)"; flow:stateless; flags:S; ipv4.hdr; byte_extract:4,16,kit_daddr; tcp.hdr; byte_test:4,=,kit_daddr,4; byte_test:1,<,0x60,12; classtype:attempted-recon; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1046/; sid:1000010; rev:1;)

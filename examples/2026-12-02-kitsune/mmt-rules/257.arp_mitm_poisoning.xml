@@ -1,0 +1,25 @@
+<beginning>
+<!-- Attack: Kitsune "ARP MitM": ettercap poisons the ARP caches of a camera and the DVR (ettercap -M arp) by sending them forged ARP replies, every 10 s by default, that bind each one's IP address to the attacker's MAC address.
+     Signal: ARP, two ARP messages within 15 s where either the same sender MAC claims two different sender IPs (the attacker answers for both victims), or the same sender IP is announced from two different MACs (forged binding versus the real owner). Sender IP 0.0.0.0 (RFC 5227 probes) is ignored. Distinctive because on a LAN each host has one MAC and one IP, and an IP-to-MAC binding changes only when hardware is replaced.
+     Sources: https://raw.githubusercontent.com/Ettercap/ettercap/master/share/etter.conf.v4 (arp_poison_warm_up 1 s, arp_poison_delay 10 s, arp_poison_reply 1); https://attack.mitre.org/techniques/T1557/002/ (detection: multiple IPs mapped to one MAC, inconsistent IP-to-MAC mappings)
+     References: ATT&CK T1557.002; CVE none found
+     Thresholds: window 15 s = ettercap's 10 s re-poisoning delay plus margin, so every poisoning round pairs with the previous one; the warm-up round pairs within 1 s. -->
+<!-- Property 257: Kitsune ARP MitM (ettercap). Evidence: lab/mmt/257.arp_mitm_poisoning.attack.pcap (crafted from etter.conf timing). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="15" property_id="257" type_property="ATTACK"
+    description="Kitsune ARP MitM: one MAC claims two IPs, or one IP announced by two MACs, within 15s (ARP poisoning)">
+    <event value="COMPUTE" event_id="1"
+        description="ARP request or reply with a real sender IP"
+        boolean_expression="((arp.ar_op &lt;= 2) &amp;&amp; (#em_ip_set( arp.ar_sip ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="ARP binding that conflicts with event 1"
+        boolean_expression="(((arp.ar_op &lt;= 2) &amp;&amp; (#em_ip_set( arp.ar_sip ) == 1)) &amp;&amp; (((arp.ar_sha == arp.ar_sha.1) &amp;&amp; (arp.ar_sip != arp.ar_sip.1)) || ((arp.ar_sip == arp.ar_sip.1) &amp;&amp; (arp.ar_sha != arp.ar_sha.1))))"/>
+</property>
+<embedded_functions><![CDATA[
+/* 1 when the IPv4 address is not 0.0.0.0 (RFC 5227 ARP probes carry sender IP 0.0.0.0). */
+static inline int em_ip_set( const void *ip ){
+	const unsigned char *a = (const unsigned char *) ip;
+	if( a == NULL ) return 0;
+	return ( a[0] | a[1] | a[2] | a[3] ) != 0;
+}
+]]></embedded_functions>
+</beginning>

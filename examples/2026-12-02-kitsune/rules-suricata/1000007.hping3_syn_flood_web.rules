@@ -1,0 +1,7 @@
+# Attack: Kitsune SYN DoS - hping3 -S floods a camera's web server with SYN segments so its backlog of half-open connections fills.
+# Signal: TCP SYN (ECE/CWR ignored) with a 20-byte TCP header (no options, as hping3 builds it) to a web port, at least 40 in one second per destination; distinctive because kernel SYNs always carry MSS/SACK/timestamp options and clients open a few connections per second.
+# Sources: https://www.rfc-editor.org/rfc/rfc4987; https://linux.die.net/man/8/hping3; TII-SSRC-23 bundle rule 1000001 (rate idea); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: count 40 / 1 s, track by_dst (as the TII bundle). Ports limited to web ports so the SYNs of an nmap port scan or OS scan (spread over many ports) do not count.
+# Lab: lab/suricata: pcaps/syn_dos-attack.pcap (hping3 -S -p 80 -c 3000 -i u1000), syn_dos-benign.pcap
+alert tcp any any -> any [80,81,443,8000,8080,8081,8443] (msg:"KITSUNE SYN flood on camera web server (no-option SYNs)"; flow:stateless; flags:S,CE; tcp.hdr; byte_test:1,<,0x60,12; detection_filter:track by_dst, count 40, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1000007; rev:1;)

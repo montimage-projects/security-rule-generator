@@ -1,0 +1,8 @@
+{
+ "trace": "syn_dos.attack.pcap",
+ "sha256": "9bb8f0e2e30a812f39c22f82982104aee4a84418936083efd6da6bb6800e04e5",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py syn_dos.attack",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

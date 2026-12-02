@@ -1,0 +1,7 @@
+# Attack: Kitsune OS Scan - nmap -O fingerprints each host with crafted TCP probes (T2-T7, ECN, SEQ) to open and closed ports and reads how the stack answers.
+# Signal: TCP, one packet with exactly SYN+FIN+PSH+URG set (nmap probe T3); distinctive because no TCP stack sends SYN and FIN together, so it is a probe, not traffic.
+# Sources: https://nmap.org/book/osdetect-methods.html (T3: SYN, FIN, URG, PSH, window 256, open port); detection: none found
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none, one probe is enough (nmap -O sends T3 to each target, more with retries). Window 256 left out on purpose so other nmap releases still match.
+# Lab: lab/suricata (own Docker lab on lg-remote, nmap 7.80 -O, tcpdump -s 200): pcaps/os_scan-attack.pcap, os_scan-benign.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection probe T3 (SYN+FIN+PSH+URG)"; flow:stateless; flags:FSPU,CE; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000001; rev:1;)

@@ -1,0 +1,91 @@
+# Kitsune Network Attack dataset (NDSS 2018) - SecRuleGen Snort 3 rules, issue #89
+# Written from public tool sources and crafted lab traces only; no Kitsune data was read.
+# Per-rule rationale: rulegen/snort.md. One file per rule: rules/<sid>.<name>.rules
+
+# Attack: nmap OS detection (-O) sends a fixed set of TCP, UDP and ICMP probes to one open and one closed port of the target and fingerprints the replies.
+# Signal: TCP, scanner to target, flags exactly SYN+FIN+PSH+URG (nmap probe T3, sent to an open port, window 256), one packet, no threshold; distinctive because no TCP stack ever sets SYN and FIN together with PSH and URG.
+# Sources: https://nmap.org/book/osdetect-methods.html; https://github.com/nmap/nmap/blob/master/osscan2.cc (lines 119, 1824: TH_SYN|TH_FIN|TH_URG|TH_PUSH, prbWindowSz[8]=256)
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none (one probe per scanned host is enough; the flag set is impossible in normal traffic). Window 256 is not tested, so other T3-style tools match too.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection probe T3 (SYN+FIN+PSH+URG)"; flow:stateless; flags:SFPU; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000001; rev:1;)
+
+# Attack: SFuzz (Simple Fuzzer) replays HTTP request templates against the camera web server with the FUZZ marker replaced by format strings, long character runs, odd bytes and ../etc traversals, in the URI, version or Host field.
+# Signal: TCP to an HTTP port, a packet that starts with an HTTP method and, within the next 120 bytes, holds an SFuzz token: a printf conversion that is not valid percent-encoding (%n %s %p %x %% %# %.), a lone % followed by one hex digit, AREALLYBADSTRING, 48+ A, a raw 0x99/0xCB/0xCD byte, or ../etc; distinctive because browsers and DVRs percent-encode URIs (%20, %2F) and never send printf conversions.
+# Sources: https://github.com/foreni-packages/sfuzz/blob/master/sfuzz-sample/basic.http; https://github.com/foreni-packages/sfuzz/blob/master/sfuzz-sample/basic-fuzz-strings.list; https://github.com/foreni-packages/sfuzz/blob/master/sfuzz-sample/http-etc-enumeration.list; https://www.rfc-editor.org/rfc/rfc3986#section-2.1
+# References: ATT&CK T1595.002; CVE none found
+# Thresholds: none (each fuzz request is an attack packet). 200-byte snap: SFuzz "sequence=" payloads are expanded to maxseqlen=10024 bytes, so their frames exceed the snap and Snort 3 discards them (IPv4 dgram > caplen); only the short "literal=" requests are visible. The pcre stays within the first ~130 payload bytes.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/fuzzing.{attack,benign}.pcap
+alert tcp any any -> any $HTTP_PORTS (msg:"KITSUNE SFuzz HTTP fuzzing string in request"; flow:to_server; pcre:"/^(?:GET|HEAD|POST|PUT|OPTIONS|TRACE)\s[\s\S]{0,120}?(?:%[npsx%#.]|%[0-9a-fA-F](?![0-9a-fA-F])|AREALLYBADSTRING|A{48}|[\x99\xcb\xcd]|\.\.\/etc)/"; classtype:web-application-attack; reference:url,github.com/foreni-packages/sfuzz; reference:url,attack.mitre.org/techniques/T1595/002/; sid:1000002; rev:1;)
+
+# Attack: Saddam SSDP amplification sends M-SEARCH ssdp:discover requests with the victim (DVR) as spoofed source to each reflector (camera) by unicast, so every camera floods the DVR with SSDP search responses.
+# Signal: UDP to port 1900 at a unicast address (not 239.255.255.250), payload starts "M-SEARCH * HTTP/1.1" and holds "ssdp:discover", 20 such datagrams from one source within 1 s (detection_filter by_src = the spoofed victim); distinctive because UPnP discovery is multicast and a unicast M-SEARCH goes to one known device, not to every device many times per second.
+# Sources: https://github.com/OffensivePython/Saddam/blob/master/Saddam.py (PAYLOAD ssdp, __send: spoofed src=target, dst=reflector:1900); https://openconnectivity.org/upnp-specs/UPnP-arch-DeviceArchitecture-v2.0-20200417.pdf (UDA 2.0: multicast M-SEARCH to 239.255.255.250:1900; unicast M-SEARCH to a known device, answered within 1 s)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 20 per second by source: a control point sends a search 2-3 times and only to the multicast group; Saddam loops over all reflectors as fast as Python can send. The camera responses (~300 B frames) exceed the 200-byte snap and are discarded by Snort 3, so the requests are the only visible side.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/ssdp_flood.{attack,benign}.pcap
+alert udp any any -> !239.255.255.250 1900 (msg:"KITSUNE SSDP flood - unicast M-SEARCH ssdp:discover storm (Saddam)"; content:"M-SEARCH * HTTP/1.1",depth 19,fast_pattern; content:"ssdp:discover",nocase,distance 0; detection_filter:track by_src, count 20, seconds 1; classtype:attempted-dos; reference:url,github.com/OffensivePython/Saddam; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1000006; rev:1;)
+
+# Attack: hping3 -S --flood sends SYN segments to the camera web server faster than it can complete handshakes, filling its backlog of half-open connections.
+# Signal: TCP, attacker to victim, SYN set and ACK/FIN/RST/PSH/URG clear (ECN bits ignored), 40 such packets to one destination within 1 s (detection_filter by_dst); distinctive because legitimate clients open a few connections per second and complete each handshake.
+# Sources: https://www.rfc-editor.org/rfc/rfc4987; https://github.com/antirez/hping (DEFAULT_SRCWINSIZE 512, window not used by the rule); adapted from examples/2026-11-19-tii-ssrc-23/rules/1000001.tcp_syn_flood.rules
+# References: ATT&CK T1498.001, T1499.001; CVE none found
+# Thresholds: 40 per second per destination (TII bundle value): a camera serving a DVR and a browser sees < 10 new connections per second. An nmap SYN scan of one camera also crosses it (overlap with sid 1000016).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/syn_dos.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE TCP SYN flood (hping3)"; flow:stateless; flags:S,CE; detection_filter:track by_dst, count 40, seconds 1; classtype:attempted-dos; reference:url,www.rfc-editor.org/rfc/rfc4987; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1000007; rev:1;)
+
+# Attack: THC-SSL-DOS opens TLS connections to the camera and calls SSL_renegotiate() in a loop, so the server performs a full RSA handshake per renegotiation on one connection.
+# Signal: TCP, either side, a TLS ChangeCipherSpec record (type 0x14, version 3.0-3.3) whose length is 17-96 bytes instead of 1, i.e. a CCS protected by an already active cipher: that only happens in a renegotiation; 3 such records from one source within 10 s (detection_filter by_src). In practice the visible one is the server CCS+Finished segment (~90 B payload).
+# Sources: https://github.com/cyberaz0r/thc-ssl-dos_mod/blob/master/src/thc-ssl-dos.c (SSL_renegotiate loop, default port 443); http://vincent.bernat.im/en/blog/2011-ssl-dos-mitigation.html; https://www.rfc-editor.org/rfc/rfc2246 (6.2.3: every record is turned into TLSCiphertext under the current cipher state; 7.1: ChangeCipherSpec is one byte of value 1); https://www.rfc-editor.org/rfc/rfc5746
+# References: ATT&CK T1499.002; CVE CVE-2011-1473 (cveawg.mitre.org: many renegotiations within a single connection)
+# Thresholds: 3 in 10 s by source: a benign session has one plaintext CCS (length 1) per handshake and no encrypted CCS; THC-SSL-DOS renegotiates many times per second. 200-byte snap: client renegotiation flights (encrypted ClientHello, CKE) are larger than the snap and discarded by Snort 3, so the rule does not depend on them.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/ssl_reneg.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE TLS renegotiation flood - encrypted ChangeCipherSpec (THC-SSL-DOS)"; flow:established; content:"|14 03|"; byte_test:1,<=,3,0,relative; byte_test:2,>,16,1,relative; byte_test:2,<,97,1,relative; detection_filter:track by_src, count 3, seconds 10; classtype:attempted-dos; reference:cve,2011-1473; reference:url,github.com/cyberaz0r/thc-ssl-dos_mod; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1000008; rev:1;)
+
+# Attack: Mirai bots log in to telnet (23/2323) on IoT devices with a built-in table of 62 default credentials, one user/password pair per connection.
+# Signal: TCP from port 23/2323 to the client on an established session, a reply containing "ncorrect" (the failed-login string Mirai itself waits for, TABLE_SCAN_NCORRECT; busybox login prints "Login incorrect"), 3 such replies to one client within 60 s (detection_filter by_dst = the bot); distinctive because a person mistypes a password once or twice, not every few seconds.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (add_auth_entry table, lines 463-480 send user/password); https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/table.c (TABLE_SCAN_NCORRECT, XOR 0x22 = "ncorrect"); https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/antonakakis
+# References: ATT&CK T1110.001; CVE none found
+# Thresholds: 3 failures in 60 s by destination (the bot). The reply is a short segment, well inside the 200-byte snap.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/mirai_bruteforce.{attack,benign}.pcap
+alert tcp any [23,2323] -> any any (msg:"KITSUNE Mirai telnet brute force - repeated login failures"; flow:to_client,established; content:"ncorrect",fast_pattern; detection_filter:track by_dst, count 3, seconds 60; classtype:attempted-user; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000009; rev:1;)
+
+# Attack: an infected Mirai device scans random IPv4 addresses with raw SYN packets to telnet, 23 in 9 of 10 probes and 2323 in the other.
+# Signal: TCP, bot to any address, SYN set and ACK/FIN/RST/PSH/URG clear to port 23 or 2323, 20 such packets from one source within 10 s (detection_filter by_src); distinctive because devices rarely open telnet sessions and never to many hosts. Mirai also sets seq = destination IP, but Snort 3 cannot compare two header fields, so that fingerprint is not used.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (lines 117-121, 219-225: dest 23/2323, doff 5, random window, seq = daddr); adapted from examples/2026-11-19-tii-ssrc-23/rules/1000015.telnet_bruteforce.rules
+# References: ATT&CK T1046, T1595.001; CVE none found
+# Thresholds: 20 in 10 s by source: Mirai sends about 160 SYN per second (SCANNER_RAW_PPS); an admin telnet client opens one session.
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/mirai_scan.{attack,benign}.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai telnet scan - SYN storm to 23/2323"; flow:stateless; flags:S,CE; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1046/; sid:1000010; rev:1;)
+
+# Attack: nmap OS detection (-O) sends a fixed set of TCP, UDP and ICMP probes; one of them is the ECN probe.
+# Signal: TCP, scanner to target, flags exactly SYN+ECE+CWR with window 3 (nmap ECN probe, urgent pointer 0xF7F5), one packet, no threshold; distinctive because an RFC 3168 ECN-setup SYN carries a real receive window, never 3.
+# Sources: https://nmap.org/book/osdetect-methods.html; https://github.com/nmap/nmap/blob/master/osscan2.cc (line 1785: TH_CWR|TH_ECE|TH_SYN, prbWindowSz[6]=3, urp 63477)
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none (single fixed probe).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE nmap OS detection ECN probe (SYN+ECE+CWR window 3)"; flow:stateless; flags:SEC; window:3; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000011; rev:1;)
+
+# Attack: nmap OS detection (-O) sends two ICMP echo requests (IE probes) to learn how the target answers odd ICMP fields.
+# Signal: ICMP echo request (type 8) with code 9 (nmap IE probe 1: code 9, 120 zero bytes, DF), one packet, no threshold; distinctive because echo requests always use code 0.
+# Sources: https://nmap.org/book/osdetect-methods.html; https://github.com/nmap/nmap/blob/master/osscan2.cc (lines 1870-1871: send_icmp_echo_probe(..., true, 9, ..., 120))
+# References: ATT&CK T1046; CVE none found
+# Thresholds: none (single fixed probe).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert icmp any any -> any any (msg:"KITSUNE nmap OS detection IE probe (ICMP echo code 9)"; itype:8; icode:9; classtype:attempted-recon; reference:url,nmap.org/book/osdetect-methods.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000012; rev:1;)
+
+# Attack: after a Mirai bot guesses a telnet password it sends enable/system/shell/sh and then "/bin/busybox MIRAI" to check it has a busybox shell (it expects "MIRAI: applet not found").
+# Signal: TCP to port 23/2323 on an established session, "/bin/busybox " followed by an all-uppercase token of 4+ letters (MIRAI in the public source; variants use ECCHI, OKIRU, SATORI...), one packet, no threshold; distinctive because busybox applet names are lower case.
+# Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/table.c (TABLE_SCAN_QUERY XOR 0x22 = "/bin/busybox MIRAI"); https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (SC_WAITING_SH_RESP)
+# References: ATT&CK T1110.001, T1059.004; CVE none found
+# Thresholds: none (one successful login is enough).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/mirai_bruteforce.{attack,benign}.pcap
+alert tcp any any -> any [23,2323] (msg:"KITSUNE Mirai busybox check after telnet login"; flow:to_server,established; content:"/bin/busybox ",fast_pattern; pcre:"/\/bin\/busybox [A-Z]{4,}\b/"; classtype:trojan-activity; reference:url,github.com/jgamblin/Mirai-Source-Code; reference:url,attack.mitre.org/techniques/T1110/001/; sid:1000015; rev:1;)
+
+# Attack: nmap -O first runs a SYN port scan (default -sS of the top 1000 ports) to find the open and closed ports the OS probes need.
+# Signal: TCP, scanner to target, SYN set and ACK/FIN/RST/PSH/URG clear (ECN bits ignored), 20 such packets from one source within 2 s (detection_filter by_src); distinctive only by rate, since every connection starts with a SYN.
+# Sources: https://nmap.org/book/osdetect-usage.html; https://nmap.org/book/man-port-scanning-techniques.html; adapted from examples/2026-11-19-tii-ssrc-23/rules/1000007.tcp_syn_portscan.rules
+# References: ATT&CK T1046; CVE none found
+# Thresholds: 20 SYN in 2 s by source: nmap -T3 sends hundreds of SYN per second; a busy client (browser opening 6 parallel connections, a DVR polling cameras) stays well under 10 per second. Also fires on a single-source SYN flood (overlap with sid 1000007).
+# Lab: crafted (synthetic) examples/2026-12-02-kitsune/lab/snort/os_scan.{attack,benign}.pcap
+alert tcp any any -> any any (msg:"KITSUNE TCP SYN port scan (nmap -O port discovery)"; flow:stateless; flags:S,CE; detection_filter:track by_src, count 20, seconds 2; classtype:attempted-recon; reference:url,nmap.org/book/man-port-scanning-techniques.html; reference:url,attack.mitre.org/techniques/T1046/; sid:1000016; rev:1;)

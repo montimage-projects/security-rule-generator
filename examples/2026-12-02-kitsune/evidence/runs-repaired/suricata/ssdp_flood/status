@@ -1,0 +1,2 @@
+ruleset=suricata	name=ssdp_flood	pcap=~/datasets/kitsune/repaired/ssdp_flood.pcap
+rc=0	analyzed=4077266	seconds=49

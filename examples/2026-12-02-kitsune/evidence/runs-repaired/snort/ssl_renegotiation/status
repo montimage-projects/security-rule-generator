@@ -1,0 +1,2 @@
+ruleset=snort	name=ssl_renegotiation	pcap=~/datasets/kitsune/repaired/ssl_renegotiation.pcap
+rc=0	analyzed=2207571	seconds=23

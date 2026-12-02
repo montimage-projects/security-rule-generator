@@ -1,0 +1,2 @@
+ruleset=et-suricata	name=video_injection	pcap=~/datasets/kitsune/extracted/video_injection/Video Injection_pcap.pcapng
+rc=0	analyzed=2472401	seconds=36

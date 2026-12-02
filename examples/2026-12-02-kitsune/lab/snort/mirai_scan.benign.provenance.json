@@ -1,0 +1,8 @@
+{
+ "trace": "mirai_scan.benign.pcap",
+ "sha256": "0c33a0c7cd54382ab0e1cce6a61dfe4a7bbae1e7d81a249d419253d46acf9ac4",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py mirai_scan.benign",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

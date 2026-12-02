@@ -1,0 +1,57 @@
+<beginning>
+<!-- Attack: Kitsune "Fuzzing": SFuzz sends malformed requests to the cameras' web-server CGIs: the FUZZ token of its HTTP scripts is replaced in the URI, method or version by long character runs, format strings (%n %s %x %p), high bytes (0x99 0xCB 0xCD), traversal strings and junk literals.
+     Signal: TCP, client to server, a segment that starts with an HTTP request line (GET, HEAD, POST, PUT, DELETE, OPTIONS, TRACE, CONNECT or PATCH, then a space) whose bytes before CR/LF break HTTP syntax: a control or non-ASCII byte, a % not followed by two hex digits, a run of 48 identical characters, "../", the SFuzz literal AREALLYBADSTRING, or (when the line ends inside the captured bytes) other than two spaces or a version that is not HTTP/ followed by a digit (RTSP/ and SIP/ accepted for OPTIONS). Distinctive because browsers, the DVR and camera apps percent-encode URIs and send well-formed request lines.
+     Sources: https://github.com/orgcandman/Simple-Fuzzer (sfuzz-sample/basic.http, basic-fuzz-strings.list); https://www.rfc-editor.org/rfc/rfc3986#section-2.1 (percent-encoding); https://www.rfc-editor.org/rfc/rfc9112#section-3 (request line); detection: none found
+     References: ATT&CK none found (fuzzing is not an ATT&CK technique; searched attack.mitre.org); CVE none found
+     Thresholds: none (one malformed request line is the signal); the scan reads only the first 146 bytes of TCP payload, what a 200-byte snap keeps; a 48-byte run fits inside it. -->
+<!-- Property 255: Kitsune Fuzzing (SFuzz on camera CGIs). Evidence: lab/mmt/255.http_cgi_fuzzing.attack.pcap (crafted from the SFuzz sample scripts). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="255" type_property="ATTACK"
+    description="Kitsune Fuzzing: malformed HTTP request line (SFuzz-style fuzz string) to a web server">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request line with fuzz content"
+        boolean_expression="(#em_http_fuzz( tcp.p_payload, tcp.payload_len ) == 1)"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_hexd( unsigned char c ){
+	return ( c >= '0' && c <= '9' ) || ( c >= 'a' && c <= 'f' ) || ( c >= 'A' && c <= 'F' );
+}
+/* 1 when the payload starts with "<METHOD> " and the request line is malformed. Bounded by the captured
+   payload length (tcp.payload_len counts captured bytes) and by 146 bytes (200-byte snap). */
+static inline int em_http_fuzz( const void *data, double len ){
+	const unsigned char *p = (const unsigned char *) data;
+	size_t n = (size_t) len, i, m = 0, run = 1, spaces = 0, eol = 0, lastsp = 0;
+	if( p == NULL || n < 8 ) return 0;
+	if( n > 146 ) n = 146;
+	while( m < n && m < 8 && p[m] >= 'A' && p[m] <= 'Z' ) m++;
+	if( m < 3 || m >= n || p[m] != ' ' ) return 0;            /* not a request line */
+	/* HTTP methods only (RFC 9110 9.3 + PATCH): FTP/SMTP/RTSP commands are not HTTP request lines */
+	if( !( ( m == 3 && ( memcmp( p, "GET", 3 ) == 0 || memcmp( p, "PUT", 3 ) == 0 ) )
+	    || ( m == 4 && ( memcmp( p, "POST", 4 ) == 0 || memcmp( p, "HEAD", 4 ) == 0 ) )
+	    || ( m == 5 && ( memcmp( p, "TRACE", 5 ) == 0 || memcmp( p, "PATCH", 5 ) == 0 ) )
+	    || ( m == 6 && memcmp( p, "DELETE", 6 ) == 0 )
+	    || ( m == 7 && ( memcmp( p, "OPTIONS", 7 ) == 0 || memcmp( p, "CONNECT", 7 ) == 0 ) ) ) ) return 0;
+	for( i = m; i < n; i++ ){
+		unsigned char c = p[i];
+		if( c == '\r' || c == '\n' ){ eol = i; break; }
+		if( c < 0x20 || c >= 0x7f ) return 1;                  /* control or non-ASCII byte */
+		if( c == ' ' ){ spaces++; lastsp = i; }
+		if( c == '%' && i + 2 < n && !( em_hexd( p[i+1] ) && em_hexd( p[i+2] ) ) ) return 1;
+		if( i > m && c == p[i-1] ){ if( ++run >= 48 ) return 1; } else run = 1;
+		if( c == '.' && i + 2 < n && p[i+1] == '.' && p[i+2] == '/' ) return 1;
+		if( c == 'A' && i + 16 <= n && memcmp( p + i, "AREALLYBADSTRING", 16 ) == 0 ) return 1;
+	}
+	if( eol ){                                                    /* whole line captured */
+		if( spaces != 2 ) return 1;                               /* method SP target SP version */
+		/* version token: HTTP/<digit>; RTSP/<digit> and SIP/<digit> share OPTIONS and are accepted */
+		if( eol - lastsp >= 7 && memcmp( p + lastsp + 1, "HTTP/", 5 ) == 0 && p[lastsp+6] >= '0' && p[lastsp+6] <= '9' ) return 0;
+		if( eol - lastsp >= 7 && memcmp( p + lastsp + 1, "RTSP/", 5 ) == 0 && p[lastsp+6] >= '0' && p[lastsp+6] <= '9' ) return 0;
+		if( eol - lastsp >= 6 && memcmp( p + lastsp + 1, "SIP/", 4 ) == 0 && p[lastsp+5] >= '0' && p[lastsp+5] <= '9' ) return 0;
+		return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

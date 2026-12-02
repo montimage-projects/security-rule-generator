@@ -1,0 +1,2 @@
+ruleset=suricata	name=fuzzing	pcap=~/datasets/kitsune/repaired/fuzzing.pcap
+rc=0	analyzed=2244139	seconds=6

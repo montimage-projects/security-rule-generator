@@ -1,0 +1,2 @@
+ruleset=suricata	name=active_wiretap	pcap=~/datasets/kitsune/repaired/active_wiretap.pcap
+rc=0	analyzed=2278689	seconds=7

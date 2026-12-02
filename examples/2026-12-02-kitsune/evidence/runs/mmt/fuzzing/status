@@ -1,0 +1,2 @@
+ruleset=mmt	name=fuzzing	pcap=~/datasets/kitsune/extracted/fuzzing/Fuzzing_pcap.pcapng
+rc=0	analyzed=?	seconds=10

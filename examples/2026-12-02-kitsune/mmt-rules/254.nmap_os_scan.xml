@@ -1,0 +1,30 @@
+<beginning>
+<!-- Attack: Kitsune "OS Scan": nmap -O fingerprints the operating system of hosts on the surveillance LAN by sending about 16 crafted TCP, UDP and ICMP probes and comparing the replies with its database.
+     Signal: TCP, scanner to target, two different nmap OS-detection probes from the same source to the same destination within 5 s. Probes recognised (flags, window): T3 SYN+FIN+PSH+URG/256, T7 FIN+PSH+URG/65535, ECN SYN+ECE+CWR/3, T5 SYN/31337, SEQ SYNs with window 1, 63, 4 or 16. Distinctive because no normal TCP stack sends SYN with FIN, or these fixed windows, and nmap sends all of them within a second.
+     Sources: https://nmap.org/book/osdetect-methods.html (probe set); detection: none found
+     References: ATT&CK T1046; CVE none found
+     Thresholds: 2 distinct probes (different window) in 5 s: nmap sends the T2-T7 and ECN probes within about 1 s, so 5 s is a wide margin; one odd packet alone (a corrupted or crafted segment) does not alert. -->
+<!-- Property 254: Kitsune OS Scan (nmap -O). Evidence: lab/mmt/254.nmap_os_scan.attack.pcap (cyberlab lab capture, real nmap 7.95). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="5" property_id="254" type_property="ATTACK"
+    description="Kitsune OS Scan: nmap OS-detection probes (2 distinct probes from one source in 5s)">
+    <event value="COMPUTE" event_id="1"
+        description="nmap OS-detection probe"
+        boolean_expression="((#em_nmap_osprobe( tcp.flags, tcp.window ) &gt; 0) &amp;&amp; (ip.src != ip.dst))"/>
+    <event value="COMPUTE" event_id="2"
+        description="a different nmap OS-detection probe, same source and destination"
+        boolean_expression="((#em_nmap_osprobe( tcp.flags, tcp.window ) &gt; 0) &amp;&amp; ((tcp.window != tcp.window.1) &amp;&amp; ((ip.src == ip.src.1) &amp;&amp; (ip.dst == ip.dst.1))))"/>
+</property>
+<embedded_functions><![CDATA[
+/* nmap OS detection probes (https://nmap.org/book/osdetect-methods.html). TCP flag byte: FIN 0x01 SYN 0x02
+   RST 0x04 PSH 0x08 ACK 0x10 URG 0x20 ECE 0x40 CWR 0x80. Returns a probe kind, 0 when not a probe. */
+static inline int em_nmap_osprobe( double flags, double window ){
+	int f = (int) flags, w = (int) window;
+	if( f == 0x2B && w == 256 )   return 3;  /* T3: SYN FIN PSH URG, window 256, open port   */
+	if( f == 0x29 && w == 65535 ) return 7;  /* T7: FIN PSH URG, window 65535, closed port   */
+	if( f == 0xC2 && w == 3 )     return 8;  /* ECN: SYN ECE CWR, window 3                   */
+	if( f == 0x02 && w == 31337 ) return 5;  /* T5: SYN, window 31337, closed port           */
+	if( f == 0x02 && ( w == 1 || w == 63 || w == 4 || w == 16 ) ) return 1; /* SEQ probes 1-5 */
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

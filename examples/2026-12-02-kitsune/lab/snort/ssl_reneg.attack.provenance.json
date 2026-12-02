@@ -1,0 +1,8 @@
+{
+ "trace": "ssl_reneg.attack.pcap",
+ "sha256": "7835cf8a82f6b4e2d89466187716b7b3bc29590db330097904b8023dc06c6c95",
+ "origin": "crafted (synthetic)",
+ "generator": "gen_traces.py ssl_reneg.attack",
+ "snaplen": 200,
+ "note": "scapy-crafted from public tool sources; timing, rate and framing are approximations (UNTESTED against real tool output)"
+}

@@ -1,0 +1,2 @@
+ruleset=mmt	name=ssl_renegotiation	pcap=~/datasets/kitsune/extracted/ssl_renegotiation/SSL Renegotiation_pcap.pcap
+rc=0	analyzed=?	seconds=11
