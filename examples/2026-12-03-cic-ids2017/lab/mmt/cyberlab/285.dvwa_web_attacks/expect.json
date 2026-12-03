@@ -1,0 +1,151 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack-brute.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "min": 31,
+    "claim": "31 guesses on the brute-force page (GET username/password/Login)"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "distinct": "http.request.uri",
+    "min": 31,
+    "claim": "every guess a different password"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"",
+    "min": 11,
+    "claim": "10 wrong passwords and the right one on login.php"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "window": 60,
+    "min": 20,
+    "claim": "at least 20 guesses inside 60 s (Selenium loop, ~0.3 s think time)"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-brute-slow.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "min": 24,
+    "claim": "24 guesses on the brute-force page"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "distinct": "http.request.uri",
+    "min": 24,
+    "claim": "every guess a different password"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "gap_min": 6,
+    "gap_max": 12,
+    "claim": "one guess every ~7.5 s"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "window": 60,
+    "max": 9,
+    "claim": "fewer than 10 guesses in any 60 s"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-xss.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && http.request.uri matches \"(?i)(%3C|<)\"",
+    "min": 8,
+    "claim": "8 reflected XSS payloads"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri contains \"xss_s\" && urlencoded-form.value contains \"<\"",
+    "min": 4,
+    "claim": "4 stored XSS guestbook posts"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_d/?default=\" && http.request.uri matches \"(?i)(%3C|<)\"",
+    "min": 2,
+    "claim": "2 DOM XSS URLs"
+   },
+   {
+    "filter": "http.request.uri matches \"(?i)union\"",
+    "max": 0,
+    "claim": "no SQL injection"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-sqli.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/?id=\" && http.request.uri matches \"(?i)(%27|')\"",
+    "min": 8,
+    "claim": "8 SQL injection payloads on sqli"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\" && http.request.uri matches \"(?i)(%27|')\"",
+    "min": 3,
+    "claim": "3 blind SQL injection payloads"
+   },
+   {
+    "filter": "http.request.uri matches \"(?i)union\"",
+    "min": 4,
+    "claim": "UNION SELECT payloads"
+   },
+   {
+    "filter": "http.request.uri matches \"(?i)(%3Cscript|<script)\"",
+    "max": 0,
+    "claim": "no XSS"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "max": 2,
+    "claim": "one wrong and one right password on the brute-force page"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"",
+    "min": 2,
+    "max": 6,
+    "claim": "a typo then the right password, plus the setup login (retried while the database starts)"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/?id=\"",
+    "min": 3,
+    "claim": "normal id lookups"
+   },
+   {
+    "filter": "http.request.uri matches \"(?i)(%3C|<)(script|img|svg|iframe|body|a )\"",
+    "max": 0,
+    "claim": "no XSS markup"
+   },
+   {
+    "filter": "http.request.uri matches \"(?i)union.select\"",
+    "max": 0,
+    "claim": "no SQL injection"
+   }
+  ]
+ }
+}

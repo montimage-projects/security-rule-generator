@@ -1,0 +1,22 @@
+# SHA256 of every cyberlab trace (issue #90, CIC-IDS2017 Suricata). Paths relative to lab/suricata/labs/.
+# NOTE: msf-meterpreter/out/attack.pcap and attack-x64.pcap carry the real Meterpreter stage DLL;
+#       they are KEPT ON lg-remote (~/experiments/cic-ids2017-rulegen/suricata/repo/labs/) and are NOT copied into the checkout.
+9c226872bcb8d5f25a9381661414d5f18ee59b41d2c15bc785da1bc9a3821d0a  dvwa-bruteforce/out/attack.pcap
+171949b71c6d00bf6c75cfc0bebb531cc855f06eb813f3b2223833b2aa00ff0e  dvwa-bruteforce/out/attack-post.pcap
+2693173447768dea7d2f7fdcbcf09b2e11785f2be52f5481ed66c04c92150998  dvwa-bruteforce/out/attack-slow.pcap
+f44c299bd2e724d8fa0181f83b4e84a36578f237f10a56f263f5a5ed994be435  dvwa-bruteforce/out/benign.pcap
+a6e968607a3b3ee7051d7a6fd349ec8b3532903eb4555297fa692d4788222404  dvwa-xss/out/attack-dom.pcap
+d2421de58c81e4745561569e85f19ea65e5ec128413b48759ff594964cc37fac  dvwa-xss/out/attack.pcap
+3a801942eea8e1c8b37ff157f840982ef79916d5485f46746d730c0eff665fa2  dvwa-xss/out/attack-stored.pcap
+dc5dc2d619aeab2ac8294c2abe9f5f54927077bdef8988b4fa71b5cc9dd6f79b  dvwa-xss/out/benign.pcap
+a4be910cd42becf0618990b23cb639476e9254bc74f3b6fba433ca4019ce1d3d  dvwa-sqli/out/attack-blind.pcap
+29e3d16af985838b65abf15d1b6d64ce2faa7d3ea8745ab5a664bfcc8c097b4e  dvwa-sqli/out/attack.pcap
+613c318520ac1439a2679f03ea6392a779b12bfde310b35e669901f6670d9974  dvwa-sqli/out/attack-post.pcap
+b1d2684d289578769e17f3c53ca9c0b26880e2905337c81c07bb33c036a6f1d5  dvwa-sqli/out/benign.pcap
+67c0d26e98c0be80421371abf242c90cc06fe94b621c1598e3cc8436c18249e7  internal-scan/out/attack-connect.pcap
+2a616fff3058bb8700afdb0f495400a7a82c10817f71ab890506a4d1ad3e2e97  internal-scan/out/attack-os.pcap
+f6a96376a419b62a20806310324c387831869371cef12e740d005ef0e00ee60b  internal-scan/out/attack.pcap
+18a4dab980408303cc2dd6816c48338f367b5c879b60b499b625ebd7f14b0ed9  internal-scan/out/benign.pcap
+c557f9ba2e35d00042a47c9f20abd2e06e771df0c968437bdaba2fe215161536  msf-meterpreter/out/attack.pcap
+d4a3b60a6aae35ef62bda910f3268d03a32b5df3f5db1e7d0b3155d7dd60bc22  msf-meterpreter/out/attack-x64.pcap
+79733e103417489fdd14c1df2fd6acc9af667462ea118c4fe5acb0e29d6dd98b  msf-meterpreter/out/benign.pcap

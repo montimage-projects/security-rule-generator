@@ -1,0 +1,88 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\"",
+        "min": 12,
+        "claim": "12 reflected payloads"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && (lower(http.request.uri) contains \"script\" || lower(http.request.uri) contains \"onerror\" || lower(http.request.uri) contains \"onload\" || lower(http.request.uri) contains \"javascript\" || lower(http.request.uri) contains \"onmouseover\")",
+        "min": 12,
+        "claim": "each carries script markup"
+      },
+      {
+        "filter": "http.file_data contains \"Hello <script>alert(1)</script>\"",
+        "min": 1,
+        "claim": "DVWA echoes the payload"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "attack-stored.pcap": [
+      {
+        "filter": "http.request.method == \"POST\" && urlencoded-form.key == \"mtxMessage\"",
+        "min": 5,
+        "claim": "5 guestbook posts"
+      },
+      {
+        "filter": "http.request.method == \"POST\" && urlencoded-form.value contains \"<\"",
+        "min": 5,
+        "claim": "each message carries markup"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "attack-dom.pcap": [
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/xss_d/?default=\"",
+        "min": 4,
+        "claim": "4 DOM XSS URLs"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/xss_d/?default=\" && lower(http.request.uri) contains \"%3c\"",
+        "min": 4,
+        "claim": "each carries an encoded tag"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\"",
+        "min": 6,
+        "claim": "6 ordinary names"
+      },
+      {
+        "filter": "http.request.method == \"POST\" && urlencoded-form.key == \"mtxMessage\"",
+        "min": 3,
+        "claim": "3 guestbook messages"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/xss_d/?default=\"",
+        "min": 4,
+        "claim": "4 language choices"
+      },
+      {
+        "filter": "lower(http.request.uri) contains \"%3cscript\" || lower(http.request.uri) contains \"onerror\"",
+        "max": 0,
+        "claim": "no XSS markup"
+      }
+    ]
+  }
+}

@@ -1,0 +1,441 @@
+2026-12-03T09:07:05Z git -C ~/workspace/montimage-projects/cyberlab pull --ff-only 2>&1; git -C ~/workspace/montimage-projects/cyberlab log -1 --oneline; uname -a; docker --version; ls ~/experiments/cic-ids2017-rulegen/suricata; ls ~/workspace/montimage-projects/cyberlab; ls ~/workspace/montimage-projects/cyberlab/skills/cyberlab 2>&1 | head
+2026-12-03T09:07:43Z ls ~/workspace/montimage-projects/cyberlab/skills/cyberlab/assets/labs; ls ~/workspace/montimage-projects/cyberlab/skills/cyberlab/references ~/workspace/montimage-projects/cyberlab/skills/cyberlab/scripts; docker images --format '{{.Repository}}:{{.Tag}}' | sort | head -80
+2026-12-03T09:07:44Z cat ~/workspace/montimage-projects/cyberlab/skills/cyberlab/SKILL.md
+2026-12-03T09:07:52Z cat ~/workspace/montimage-projects/cyberlab/skills/cyberlab/references/safety.md; echo =====MISSION; cat ~/workspace/montimage-projects/cyberlab/skills/cyberlab/references/mission.md; echo =====IMAGES; docker images --format '{{.Repository}}:{{.Tag}}' | sort | sed -n '80,200p'
+2026-12-03T09:08:07Z echo; echo '#### MISSION'; cat ~/workspace/montimage-projects/cyberlab/skills/cyberlab/references/mission.md; echo '#### IMAGES'; docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | sort | sed -n '80,200p'; echo '#### SHELL'; echo $SHELL; df -h ~ | tail -1; nproc; free -g | head -2
+2026-12-03T09:10:48Z bash -c 'docker pull metasploitframework/metasploit-framework:latest > ~/experiments/cic-ids2017-rulegen/suricata/msf-pull.log 2>&1; echo pulled $?'
+2026-12-03T09:12:11Z mkdir -p ~/experiments/cic-ids2017-rulegen/suricata/skills ~/experiments/cic-ids2017-rulegen/suricata/repo/rules ~/experiments/cic-ids2017-rulegen/suricata/repo/tests ~/experiments/cic-ids2017-rulegen/suricata/repo/labs && echo "(from Mac) rsync skills/suricata-rule-generator skills/snort-rule-generator -> ~/experiments/cic-ids2017-rulegen/suricata/skills/" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync skills/suricata-rule-generator skills/snort-rule-generator -> ~/experiments/cic-ids2017-rulegen/suricata/skills/
+2026-12-03T09:12:13Z bash -c '
+B=$HOME/experiments/cic-ids2017-rulegen/suricata
+WORK=$B/work; R=$B/repo; S=$B/skills/suricata-rule-generator/scripts
+mkdir -p $WORK; touch $R/.suricata-rule-generator
+cd $R && git init -q 2>/dev/null; true
+printf '\''WORK=%s\nR=%s\nS=%s\nexport CYBERLAB_DIR=%s\n'\'' $WORK $R $S $HOME/workspace/montimage-projects/cyberlab > $WORK/paths.env
+cat $WORK/paths.env
+. $WORK/paths.env
+git -C $CYBERLAB_DIR log -1 --oneline
+$S/cyberlab_deps.sh probe --repo $R
+$S/suricata.sh image 2>&1 | tail -2
+$S/suricata.sh info
+'
+2026-12-03T09:12:22Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; $CL/cyberlab doctor; $CL/cyberlab templates; tail -2 ~/experiments/cic-ids2017-rulegen/suricata/msf-pull.log; ls $CYBERLAB_DIR/skills/cyberlab/assets/labs/http-payloads $CYBERLAB_DIR/skills/cyberlab/assets/labs/port-scan; cat $CYBERLAB_DIR/skills/cyberlab/assets/labs/http-payloads/docker-compose.yml'
+2026-12-03T09:12:43Z bash -c 'docker run --rm --network none --entrypoint sh vulnerables/web-dvwa -c '\''ls /var/www/html /var/www/html/vulnerabilities; grep -n "security_level\|db_\|recaptcha" /var/www/html/config/config.inc.php | head; cat /main.sh; grep -rn "maxlength" /var/www/html/vulnerabilities/xss_s/index.php; grep -n "input\|form" /var/www/html/vulnerabilities/brute/index.php | head; grep -n "incorrect\|Welcome" /var/www/html/vulnerabilities/brute/source/low.php; grep -n "input\|form\|select" /var/www/html/vulnerabilities/sqli/index.php | head; cat /var/www/html/vulnerabilities/sqli/source/low.php | head -40; grep -n "dvwaRelease\|VERSION\|1\.[0-9]" /var/www/html/dvwa/includes/dvwaPage.inc.php | head -5; docker inspect 2>/dev/null; cat /etc/os-release | head -2; apache2 -v 2>/dev/null; ls /var/www/html/vulnerabilities/xss_r/source; cat /var/www/html/vulnerabilities/xss_r/source/low.php'\''; docker image inspect vulnerables/web-dvwa --format '\''{{.Id}} {{.Created}} {{json .Config.ExposedPorts}}'\'''
+2026-12-03T09:12:50Z bash -c 'cat $HOME/workspace/montimage-projects/cyberlab/skills/cyberlab/references/lab-authoring.md'
+2026-12-03T09:13:30Z bash -c 'docker image inspect python:3.12-slim vulnerables/web-dvwa metasploitframework/metasploit-framework:latest nginx:1.27-alpine alpine:3.20 --format '\''{{json .RepoTags}} {{json .RepoDigests}} {{.Id}}'\''; docker run --rm --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''cat /usr/src/metasploit-framework/lib/metasploit/framework/version.rb 2>/dev/null | grep -i "VERSION\|MAJOR\|MINOR\|PATCH" | head; ls /usr/src/metasploit-framework | head -3; which msfconsole msfvenom ruby'\'' 2>&1 | tail -15'
+2026-12-03T09:14:22Z bash -c 'docker run --rm --network none --entrypoint sh vulnerables/web-dvwa -c '\''cd /var/www/html; grep -o "name=.[a-z_A-Z]*." setup.php security.php login.php vulnerabilities/csrf/index.php vulnerabilities/xss_r/index.php vulnerabilities/xss_s/index.php vulnerabilities/sqli_blind/index.php vulnerabilities/xss_d/index.php | sort -u; grep -n "default_security\|security" config/config.inc.php | head -5; grep -n "Location\|login.php" login.php | head'\'''
+2026-12-03T09:14:28Z bash -c 'docker run --rm --network none --entrypoint sh vulnerables/web-dvwa -c '\''cd /var/www/html; grep -oh "name=..[a-z_A-Z]*" setup.php security.php login.php vulnerabilities/csrf/index.php vulnerabilities/xss_r/index.php vulnerabilities/xss_s/index.php vulnerabilities/sqli_blind/index.php | sort | uniq -c; grep -n "submit" vulnerabilities/xss_r/index.php'\'''
+2026-12-03T09:14:45Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; mkdir -p $WORK/intel; cd $WORK/intel; for i in T1110 T1110.001 T1190 T1059.007 T1204.002 T1105 T1095 T1046 T1071.001 T1059.006 T1021 CAPEC-49 CAPEC-63 CAPEC-591 CAPEC-592 CAPEC-588 CAPEC-66 CAPEC-7 CAPEC-300 CAPEC-287 CAPEC-312 CAPEC-301; do python3 $S/fetch_intel.py $i > intel-$i.txt 2>&1; echo "$i rc=$? $(head -c 160 intel-$i.txt | tr '\''\n'\'' '\'' '\'')"; done; for t in T1110.001 T1190 T1046 T1204.002 T1095; do python3 $S/fetch_intel.py $t --capec > capec-$t.txt 2>&1; echo "capec $t rc=$?"; done'
+2026-12-03T09:16:10Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T09:16:12Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; for l in dvwa-bruteforce dvwa-xss dvwa-sqli; do $CL/cyberlab check $l 2>&1 | tail -4; done'
+2026-12-03T09:16:24Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:18:19Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:18:52Z bash -c 'docker run --rm --network none --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''cat /etc/os-release | head -2; which python3 busybox httpd ruby; busybox --list 2>/dev/null | grep -E "^httpd$|^nc$"; ls /usr/src/metasploit-framework/data/templates | head; id; cat /docker-entrypoint.sh 2>/dev/null | head -20; ls /usr/local/bundle/gems 2>/dev/null | grep -i payloads'\''; docker image inspect metasploitframework/metasploit-framework:latest --format '\''{{json .Config.Entrypoint}} {{json .Config.Cmd}} {{json .Config.User}} {{json .Config.WorkingDir}}'\''; ls /usr/lib/python3/dist-packages >/dev/null; docker run --rm --network none --entrypoint sh python:3.12-slim -c '\''find / -name "t64.exe" -o -name "w64.exe" 2>/dev/null | head'\'''
+2026-12-03T09:19:02Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:19:39Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce attack-slow 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:22:43Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:23:17Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:23:42Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack-stored 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:24:05Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack-dom 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:24:35Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:24:58Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:25:22Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack-blind 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:25:46Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:26:08Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:27:02Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; for p in dvwa-bruteforce/out/attack dvwa-xss/out/attack dvwa-xss/out/attack-stored dvwa-xss/out/benign dvwa-sqli/out/attack dvwa-sqli/out/attack-blind dvwa-sqli/out/attack-post; do echo "===== $p"; tail -6 $p.generator.log; done'
+2026-12-03T09:27:08Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; echo '\''## bruteforce attack'\''; grep -E '\''Error|Exception|Traceback|line [0-9]|alert|session|tab crashed|Stacktrace|renderer|DevToolsAct'\'' dvwa-bruteforce/out/attack.generator.log | head -20; echo '\''## xss attack'\''; sed -n '\''1,30p'\'' dvwa-xss/out/attack.generator.log'
+2026-12-03T09:28:44Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T09:28:46Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:29:09Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:29:31Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack-stored 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:29:54Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:30:34Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:30:57Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack-blind 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:31:32Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:32:09Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; for p in dvwa-bruteforce/out/attack dvwa-xss/out/attack dvwa-xss/out/attack-stored dvwa-sqli/out/attack; do echo "===== $p"; grep -E '\''Error|Exception|line [0-9]+,|raise|Session info|timeout|Timed'\'' $p.generator.log | grep -v '\''0x'\'' | head -12; done'
+2026-12-03T09:32:35Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T09:32:46Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-bruteforce attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:33:35Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:34:16Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-xss attack-stored 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:39:57Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; echo '\''## verify.json status'\''; for l in dvwa-bruteforce dvwa-xss dvwa-sqli; do echo "== $l"; ls out 2>/dev/null; python3 -c "import json;v=json.load(open('\''$l/out/verify.json'\''));[print(t, d.get('\''ok'\'')) for t,d in v.items()] if isinstance(v,dict) else print(v)" 2>/dev/null; done; echo '\''## sqli attack log tail'\''; tail -20 dvwa-sqli/out/attack.generator.log 2>/dev/null'
+2026-12-03T09:40:05Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; grep -E '\''Exception|Error|line [0-9]+,|raise|Message:'\'' dvwa-sqli/out/attack.generator.log | grep -v 0x | head -15; echo '\''---tail of stdout'\''; grep -v '\''^#'\'' dvwa-sqli/out/attack.generator.log | grep -vi stacktrace | head -40 | tail -20'
+2026-12-03T09:40:17Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; for l in dvwa-bruteforce dvwa-xss dvwa-sqli; do echo "== $l line 97 + cookie check"; sed -n '\''97p'\'' $l/dvwa_driver.py; grep -c '\''reads the level from this cookie'\'' $l/dvwa_driver.py; md5sum $l/dvwa_driver.py; done'
+2026-12-03T09:40:30Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=600 $CL/cyberlab run dvwa-sqli attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T09:44:01Z bash -c 'cat $HOME/workspace/montimage-projects/cyberlab/skills/cyberlab/assets/labs/port-scan/docker-compose.yml; echo '\''#### scan.py'\''; cat $HOME/workspace/montimage-projects/cyberlab/skills/cyberlab/assets/labs/port-scan/scan.py; echo '\''#### expect'\''; cat $HOME/workspace/montimage-projects/cyberlab/skills/cyberlab/assets/labs/port-scan/expect.json'
+2026-12-03T09:44:23Z bash -c 'docker run --rm --name msfexp --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''
+set -e
+cat > /tmp/handler.rc <<'\''\'\'''\''RC'\''\'\'''\''
+use exploit/multi/handler
+set PAYLOAD windows/meterpreter/reverse_tcp
+set LHOST 0.0.0.0
+set LPORT 4444
+set ExitOnSession false
+exploit -j
+RC
+cat > /tmp/emu.py <<'\''\'\'''\''PY'\''\'\'''\''
+import socket, time, binascii, sys
+for _ in range(60):
+    try:
+        s = socket.create_connection(("127.0.0.1", 4444), timeout=5); break
+    except OSError:
+        time.sleep(2)
+else:
+    sys.exit("no handler")
+s.settimeout(15)
+data = b""
+try:
+    while len(data) < 64:
+        b = s.recv(4096)
+        if not b: break
+        data += b
+except OSError:
+    pass
+import struct
+ln = struct.unpack("<I", data[:4])[0] if len(data)>=4 else -1
+print("LEN_PREFIX", ln)
+print("FIRST32", binascii.hexlify(data[4:36]).decode())
+s.close()
+PY
+msfconsole -q -r /tmp/handler.rc >/tmp/msf.log 2>&1 &
+python3 /tmp/emu.py
+echo "---msf log tail---"; grep -iE "sending stage|started reverse|handler|stage" /tmp/msf.log | head
+'\'' 2>&1 | tail -20'
+2026-12-03T09:46:49Z bash -c 'docker run --rm --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''cat > /tmp/handler.rc <<'\''\'\'''\''RC'\''\'\'''\''
+use exploit/multi/handler
+set PAYLOAD windows/meterpreter/reverse_tcp
+set LHOST 0.0.0.0
+set LPORT 4444
+set ExitOnSession false
+exploit -j
+RC
+cat > /tmp/emu.py <<'\''\'\'''\''PY'\''\'\'''\''
+import socket, time, binascii, struct, sys
+s = socket.create_connection(("127.0.0.1", 4444), timeout=10)
+s.settimeout(20)
+data = b""
+try:
+    while len(data) < 64:
+        b = s.recv(4096)
+        if not b: break
+        data += b
+except OSError: pass
+print("LEN_PREFIX", struct.unpack("<I", data[:4])[0] if len(data)>=4 else -1)
+print("FIRST40", binascii.hexlify(data[4:44]).decode())
+s.close()
+PY
+msfconsole -q -r /tmp/handler.rc >/tmp/msf.log 2>&1 &
+for i in $(seq 1 90); do grep -q "Started reverse TCP handler" /tmp/msf.log 2>/dev/null && { echo handler-up; break; }; sleep 3; done
+python3 /tmp/emu.py || echo emu-failed
+echo ---msf---; grep -iE "sending stage|started reverse|meterpreter sess" /tmp/msf.log | head'\'' 2>&1 | tail -15'
+2026-12-03T09:51:30Z bash -c 'docker run --rm -e HOME=/tmp --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''cat > /tmp/handler.rc <<'\''\'\'''\''RC'\''\'\'''\''
+use exploit/multi/handler
+set PAYLOAD windows/meterpreter/reverse_tcp
+set LHOST 0.0.0.0
+set LPORT 4444
+exploit -j
+RC
+timeout 200 msfconsole -q -r /tmp/handler.rc > /tmp/msf.log 2>&1 &
+sleep 190
+echo "=== whoami/home ==="; id; echo HOME=$HOME; ls -la $HOME 2>&1 | head -3
+echo "=== msf.log (full) ==="; cat /tmp/msf.log
+echo "=== listening ==="; (netstat -ltnp 2>/dev/null || ss -ltnp 2>/dev/null) | grep 4444 || echo "no 4444"'\'' 2>&1 | tail -40'
+2026-12-03T09:54:53Z bash -c 'docker run --rm -e HOME=/tmp --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''cd /usr/src/metasploit-framework
+cat > /tmp/handler.rc <<'\''\'\'''\''RC'\''\'\'''\''
+use exploit/multi/handler
+set PAYLOAD windows/meterpreter/reverse_tcp
+set LHOST 0.0.0.0
+set LPORT 4444
+exploit -j
+RC
+cat > /tmp/emu.py <<'\''\'\'''\''PY'\''\'\'''\''
+import socket, time, binascii, struct, sys
+s = socket.create_connection(("127.0.0.1", 4444), timeout=10); s.settimeout(20)
+data = b""
+try:
+    while len(data) < 64:
+        b = s.recv(4096)
+        if not b: break
+        data += b
+except OSError: pass
+print("LEN_PREFIX", struct.unpack("<I", data[:4])[0] if len(data)>=4 else -1)
+print("FIRST40", binascii.hexlify(data[4:44]).decode())
+s.close()
+PY
+./msfconsole -q -r /tmp/handler.rc > /tmp/msf.log 2>&1 &
+for i in $(seq 1 90); do grep -q "Started reverse TCP handler" /tmp/msf.log 2>/dev/null && { echo handler-up; break; }; sleep 3; done
+python3 /tmp/emu.py || echo emu-failed
+echo ---msf---; grep -iE "sending stage|started reverse|error|sess" /tmp/msf.log | head'\'' 2>&1 | tail -15'
+2026-12-03T09:55:41Z bash -c 'docker run --rm -e HOME=/tmp --entrypoint sh metasploitframework/metasploit-framework:latest -c '\''cd /usr/src/metasploit-framework
+cat > /tmp/emu.py <<'\''\'\'''\''PY'\''\'\'''\''
+import socket, time, binascii, struct, sys
+s=None
+for _ in range(40):
+    try:
+        s = socket.create_connection(("127.0.0.1", 4444), timeout=5); break
+    except OSError: time.sleep(2)
+if not s: sys.exit("no handler")
+s.settimeout(20); data=b""
+try:
+    while len(data) < 64:
+        b = s.recv(4096)
+        if not b: break
+        data += b
+except OSError: pass
+print("TOTAL", len(data))
+print("LEN_PREFIX", struct.unpack("<I", data[:4])[0] if len(data)>=4 else -1)
+print("FIRST40", binascii.hexlify(data[4:44]).decode())
+s.close()
+PY
+./msfconsole -q -x "use exploit/multi/handler; set PAYLOAD windows/meterpreter/reverse_tcp; set LHOST 0.0.0.0; set LPORT 4444; set ExitOnSession false; exploit" > /tmp/msf.log 2>&1 &
+for i in $(seq 1 100); do grep -q "Started reverse TCP handler" /tmp/msf.log 2>/dev/null && { echo handler-up; break; }; sleep 3; done
+python3 /tmp/emu.py || echo emu-failed
+echo ---msf---; grep -iE "sending stage|started reverse|error" /tmp/msf.log | head'\'' 2>&1 | tail -15'
+2026-12-03T09:57:16Z bash -c 'docker run --rm --network none cyberlab/tools:local sh -c '\''
+for f in "tcp.payload contains 4d:5a:e8:00:00:00:00:5b" "frame contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5" "tcp.payload contains 4d:5a:41:52:55:48:89:e5" "tcp.len > 1000" "frame contains 4d:5a:90:00"; do
+  tshark -Y "$f" -r /dev/null >/dev/null 2>/tmp/e && echo "OK: $f" || echo "BAD: $f :: $(head -1 /tmp/e)"
+done'\'''
+2026-12-03T09:57:25Z bash -c 'docker run --rm --network none cyberlab/tools:local sh -c '\''
+which dftest tshark
+for f in "tcp.payload contains 4d:5a:e8:00:00:00:00:5b" "frame contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5" "tcp.payload contains 4d:5a:41:52:55:48:89:e5" "tcp.len > 1000" "frame contains 4d:5a:90:00" "tcp.flags.syn == 1 && tcp.flags.ack == 0"; do
+  if dftest "$f" >/dev/null 2>/tmp/e; then echo "OK: $f"; else echo "BAD: $f :: $(tail -1 /tmp/e)"; fi
+done'\'''
+2026-12-03T09:57:36Z bash -c 'docker run --rm --network none cyberlab/tools:local sh -c '\''
+python3 -c "import struct,sys; open(\"/tmp/e.pcap\",\"wb\").write(struct.pack(\"<IHHiIII\",0xa1b2c3d4,2,4,0,0,65535,1))"
+for f in "tcp.payload contains 4d:5a:e8:00:00:00:00:5b" "frame contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5" "tcp.payload contains 4d:5a:41:52:55:48:89:e5" "tcp.len > 1000" "frame contains 4d:5a:90:00"; do
+  if tshark -r /tmp/e.pcap -Y "$f" >/dev/null 2>/tmp/err; then echo "OK: $f"; else echo "BAD: $f :: $(tail -1 /tmp/err)"; fi
+done'\'''
+2026-12-03T09:59:34Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T09:59:36Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; for l in msf-meterpreter internal-scan; do echo "== $l"; $CL/cyberlab check $l 2>&1 | tail -3; done'
+2026-12-03T09:59:45Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:00:01Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan attack-connect 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:00:16Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan attack-os 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:00:31Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:00:51Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:01:56Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack-x64 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:03:03Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:03:35Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/msf-meterpreter; docker run --rm --network none -v "$PWD/out":/out cyberlab/tools:local sh -c '\''
+tshark -r /out/attack-x64.pcap -T fields -e tcp.payload -Y "tcp.len > 100" 2>/dev/null | tr -d "\n" | head -c 120; echo; echo "---x86 for compare---"; tshark -r /out/attack.pcap -T fields -e tcp.payload -Y "tcp.len > 100" 2>/dev/null | tr -d "\n" | head -c 80'\'''
+2026-12-03T10:03:49Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T10:03:54Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack-x64 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:05:56Z bash -c 'cd ~/experiments/cic-ids2017-rulegen/suricata/repo/labs; python3 -c "import json;p=json.load(open('\''internal-scan/out/attack.provenance.json'\''));print('\''scan images:'\'',json.dumps(p.get('\''images'\'',p.get('\''services'\'','\''?'\'')))[:400])" 2>/dev/null; docker run --rm --network none cyberlab-internal-scan-generator nmap --version 2>/dev/null | head -1; echo '\''--- msf stage header check x86 ---'\''; docker run --rm --network none -v "$PWD/msf-meterpreter/out":/o cyberlab/tools:local sh -c '\''for t in attack attack-x64; do echo -n "$t "; tshark -r /o/$t.pcap -T fields -e tcp.len -Y "tcp.len>100" 2>/dev/null | head -1; done'\'''
+2026-12-03T10:08:57Z bash -c '
+echo '\''## login.php failure message'\''
+docker run --rm --network none --entrypoint sh vulnerables/web-dvwa -c '\''grep -rn "Login failed\|incorrect\|not valid\|Bad login" /var/www/html/login.php /var/www/html/dvwa/includes/*.php 2>/dev/null | head'\''
+echo '\''## register_test help'\''
+. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; $S/register_test.sh --help 2>&1 | head -30
+echo '\''## suricata keywords sample'\''
+$S/suricata.sh keywords '\''http.uri'\'' 2>&1 | head -3'
+2026-12-03T10:11:01Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T10:11:15Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:12:02Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce attack-slow 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:15:05Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:17:47Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:19:02Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-xss attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:19:42Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-xss attack-stored 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:20:15Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-xss attack-dom 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:20:45Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-xss benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:21:27Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:22:11Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli attack-blind 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:22:48Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:23:21Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:24:03Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:24:17Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan attack-connect 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:24:32Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan attack-os 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:24:47Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run internal-scan benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:25:12Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:26:16Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack-x64 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:27:20Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:28:23Z echo "(from Mac) rsync labs/dvwa-bruteforce/dvwa_driver.py -> repo" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync labs/dvwa-bruteforce/dvwa_driver.py -> repo
+2026-12-03T10:28:25Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:29:13Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce attack-slow 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:32:15Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:32:58Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-bruteforce benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:33:47Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; for l in dvwa-bruteforce dvwa-xss dvwa-sqli internal-scan msf-meterpreter; do echo "== $l"; $CL/cyberlab verify $l 2>&1 | grep -E '\''RESULT|FAIL'\'' | tail -3; $CL/cyberlab doc $l 2>&1 | grep -E '\''WARN doc|RESULT'\'' | head -8; done'
+2026-12-03T10:35:00Z echo "(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync examples/2026-12-03-cic-ids2017/lab/suricata/labs/ -> ~/experiments/cic-ids2017-rulegen/suricata/repo/labs/ (no out/*.pcap)
+2026-12-03T10:35:02Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:35:46Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli attack-blind 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:36:23Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli attack-post 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:37:01Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run dvwa-sqli benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:37:44Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:38:53Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter attack-x64 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:40:06Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; CYBERLAB_TIMEOUT=400 $CL/cyberlab run msf-meterpreter benign 2>&1 | grep -v '\''^#[0-9]'\'' | tail -40'
+2026-12-03T10:40:59Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts; cd $R/labs; for l in dvwa-sqli msf-meterpreter; do echo "== $l"; $CL/cyberlab doc $l 2>&1 | grep -E '\''WARN doc|RESULT'\'' | head -6 || echo clean; done; echo DONE'
+2026-12-03T10:43:37Z echo "(from Mac) rsync rules-suricata/ -> repo/rules/" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync rules-suricata/ -> repo/rules/
+2026-12-03T10:43:41Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; cat $R/rules/*.rules > /tmp/all.rules; grep -c '\''^alert'\'' /tmp/all.rules; $S/suricata.sh image >/dev/null 2>&1; docker run --rm -v /tmp/all.rules:/all.rules:ro jasonish/suricata:7.0.17 suricata -T -S /all.rules -l /tmp 2>&1 | tail -20 || true'
+2026-12-03T10:44:01Z bash -c '. ~/experiments/cic-ids2017-rulegen/suricata/work/paths.env; $S/test_rule.sh --help 2>&1 | head -40'
+2026-12-03T10:44:44Z echo "(from Mac) rsync test_rules.sh -> repo work" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync test_rules.sh -> repo work
+2026-12-03T10:44:46Z bash -c 'bash $HOME/experiments/cic-ids2017-rulegen/suricata/repo/test_rules.sh 2>&1'
+2026-12-03T10:46:47Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+echo '\''== 1094011'\''; $S/test_rule.sh --rule $R/rules/1094011.web_xss_in_body.rules --sid 1094011 --attack $R/labs/dvwa-xss/out/attack-stored.pcap --benign $R/labs/dvwa-xss/out/benign.pcap --benign $R/labs/dvwa-xss/out/attack.pcap --min-alerts 1 --evidence $WORK/evidence/1094011 2>&1 | grep -E '\''RESULT|attack |benign |FAIL'\''
+echo '\''== 1094021'\''; $S/test_rule.sh --rule $R/rules/1094021.web_sqli_in_body.rules --sid 1094021 --attack $R/labs/dvwa-sqli/out/attack-post.pcap --benign $R/labs/dvwa-sqli/out/benign.pcap --benign $R/labs/dvwa-sqli/out/attack.pcap --min-alerts 1 --evidence $WORK/evidence/1094021 2>&1 | grep -E '\''RESULT|attack |benign |FAIL'\'''
+2026-12-03T10:47:40Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+echo '\''== 1094010'\''; $S/test_rule.sh --rule $R/rules/1094010.web_xss_in_uri.rules --sid 1094010 --attack $R/labs/dvwa-xss/out/attack.pcap --attack $R/labs/dvwa-xss/out/attack-dom.pcap --benign $R/labs/dvwa-xss/out/benign.pcap --benign $R/labs/dvwa-sqli/out/benign.pcap --benign $R/labs/dvwa-bruteforce/out/benign.pcap --min-alerts 1 --evidence $WORK/evidence/1094010 2>&1 | grep -E '\''RESULT|attack |benign |FAIL'\''
+echo '\''== 1094011'\''; $S/test_rule.sh --rule $R/rules/1094011.web_xss_in_body.rules --sid 1094011 --attack $R/labs/dvwa-xss/out/attack-stored.pcap --benign $R/labs/dvwa-xss/out/benign.pcap --benign $R/labs/dvwa-xss/out/attack.pcap --min-alerts 1 --evidence $WORK/evidence/1094011 2>&1 | grep -E '\''RESULT|attack |benign |FAIL'\'''
+2026-12-03T10:48:22Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+cat $R/rules/*.rules > /tmp/all.rules
+echo "RULES $(grep -c '\''^alert'\'' /tmp/all.rules)"
+for lt in dvwa-bruteforce/attack dvwa-bruteforce/attack-slow dvwa-bruteforce/attack-post dvwa-bruteforce/benign dvwa-xss/attack dvwa-xss/attack-stored dvwa-xss/attack-dom dvwa-xss/benign dvwa-sqli/attack dvwa-sqli/attack-blind dvwa-sqli/attack-post dvwa-sqli/benign internal-scan/attack internal-scan/attack-connect internal-scan/attack-os internal-scan/benign msf-meterpreter/attack msf-meterpreter/attack-x64 msf-meterpreter/benign; do
+  lab=${lt%/*}; tr=${lt#*/}
+  pcap=$R/labs/$lab/out/$tr.pcap
+  d=$(mktemp -d)
+  docker run --rm -v /tmp/all.rules:/all.rules:ro -v "$pcap":/t.pcap:ro -v "$d":/out jasonish/suricata:7.0.17     suricata -S /all.rules -r /t.pcap -l /out --set default-rule-path=/ >/dev/null 2>&1 || true
+  counts=$(grep -oE '\''\[1:109400[0-9]+:'\'' /out/fast.log 2>/dev/null | grep -oE '\''109400[0-9]+'\'' | sort | uniq -c | tr '\''\n'\'' '\'' '\'')
+  echo "$lt => ${counts:-none}"
+  rm -rf "$d"
+done'
+2026-12-03T10:51:00Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; $S/suricata.sh 2>&1 | head -40; echo '\''---replay help---'\''; $S/suricata.sh replay --help 2>&1 | head -20'
+2026-12-03T10:52:01Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+for lt in dvwa-bruteforce/attack dvwa-bruteforce/attack-slow dvwa-bruteforce/attack-post dvwa-bruteforce/benign dvwa-xss/attack dvwa-xss/attack-stored dvwa-xss/attack-dom dvwa-xss/benign dvwa-sqli/attack dvwa-sqli/attack-blind dvwa-sqli/attack-post dvwa-sqli/benign internal-scan/attack internal-scan/attack-connect internal-scan/attack-os internal-scan/benign msf-meterpreter/attack msf-meterpreter/attack-x64 msf-meterpreter/benign; do
+  lab=${lt%/*}; tr=${lt#*/}
+  d=$WORK/matrix/$lab-$tr; mkdir -p "$d"
+  $S/suricata.sh replay --rules $R/rules --pcap $R/labs/$lab/out/$tr.pcap --out "$d" >/dev/null 2>&1
+  line=$($S/suricata.sh count --alerts "$d/eve.json" 2>/dev/null | grep -E '\''^1:109400'\'' | sed '\''s/^1://'\'' | tr '\''\n'\'' '\'' '\'')
+  echo "$lt => ${line:-(none)}"
+done'
+2026-12-03T10:52:29Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+for k in '\''http.uri'\'' '\''http.request_body'\'' '\''http.content_type'\'' '\''file.data'\'' '\''url_decode'\'' '\''tcp.hdr'\'' '\''window'\'' '\''flags'\'' '\''seq'\''; do echo -n "$k: "; $S/suricata.sh keywords "$k" 2>&1 | head -1; done
+echo '\''--- probe http (xss attack) ---'\''; $S/suricata.sh probe $R/labs/dvwa-xss/out/attack.pcap http 2>&1 | head -3
+echo '\''--- probe tcp (msf attack) ---'\''; $S/suricata.sh probe $R/labs/msf-meterpreter/out/attack.pcap 2>&1 | head -4'
+2026-12-03T10:52:57Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+for lt in dvwa-bruteforce/attack dvwa-bruteforce/attack-slow dvwa-bruteforce/attack-post dvwa-bruteforce/benign dvwa-xss/attack dvwa-xss/attack-stored dvwa-xss/attack-dom dvwa-xss/benign dvwa-sqli/attack dvwa-sqli/attack-blind dvwa-sqli/attack-post dvwa-sqli/benign internal-scan/attack internal-scan/attack-connect internal-scan/attack-os internal-scan/benign msf-meterpreter/attack msf-meterpreter/attack-x64 msf-meterpreter/benign; do
+  lab=${lt%/*}; tr=${lt#*/}
+  d=$WORK/matrix/$lab-$tr
+  line=$($S/suricata.sh count --alerts "$d/eve.json" 2>/dev/null | grep -E '\''^1:10940'\'' | sed '\''s/^1://'\'' | tr '\''\n'\'' '\'' '\'')
+  echo "$lt => ${line:-(none)}"
+done'
+2026-12-03T10:53:14Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+echo "== 1094001"; $S/register_test.sh --sid 1094001 --name 1094001.web_login_bruteforce_get --lab labs/dvwa-bruteforce --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094003"; $S/register_test.sh --sid 1094003 --name 1094003.web_login_failure_burst --lab labs/dvwa-bruteforce --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094010"; $S/register_test.sh --sid 1094010 --name 1094010.web_xss_in_uri --lab labs/dvwa-xss --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094020"; $S/register_test.sh --sid 1094020 --name 1094020.web_sqli_in_uri --lab labs/dvwa-sqli --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094022"; $S/register_test.sh --sid 1094022 --name 1094022.web_sqli_error_response --lab labs/dvwa-sqli --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094030"; $S/register_test.sh --sid 1094030 --name 1094030.meterpreter_stage_x86 --lab labs/msf-meterpreter --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094040"; $S/register_test.sh --sid 1094040 --name 1094040.nmap_syn_scan --lab labs/internal-scan --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo "== 1094041"; $S/register_test.sh --sid 1094041 --name 1094041.port_scan_rst_burst --lab labs/internal-scan --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|expect|alert'\'' | head -4
+echo '\''== regression =='\''; $S/regression.sh --repo $R --out $WORK/regression-after.txt 2>&1 | tail -5
+'
+2026-12-03T10:53:25Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env
+cd $R
+echo "== 1094001"; $S/register_test.sh --sid 1094001 --name 1094001.web_login_bruteforce_get --lab labs/dvwa-bruteforce --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094003"; $S/register_test.sh --sid 1094003 --name 1094003.web_login_failure_burst --lab labs/dvwa-bruteforce --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094010"; $S/register_test.sh --sid 1094010 --name 1094010.web_xss_in_uri --lab labs/dvwa-xss --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094020"; $S/register_test.sh --sid 1094020 --name 1094020.web_sqli_in_uri --lab labs/dvwa-sqli --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094022"; $S/register_test.sh --sid 1094022 --name 1094022.web_sqli_error_response --lab labs/dvwa-sqli --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094030"; $S/register_test.sh --sid 1094030 --name 1094030.meterpreter_stage_x86 --lab labs/msf-meterpreter --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094040"; $S/register_test.sh --sid 1094040 --name 1094040.nmap_syn_scan --lab labs/internal-scan --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo "== 1094041"; $S/register_test.sh --sid 1094041 --name 1094041.port_scan_rst_burst --lab labs/internal-scan --repo $R 2>&1 | grep -iE '\''registered|FAIL|Error|^wrote|alert'\'' | head -4
+echo '\''== regression =='\''; $S/regression.sh --repo $R --out $WORK/regression-after.txt 2>&1 | tail -4
+echo '\''== tests dir =='\''; ls $R/tests
+'
+2026-12-03T10:54:40Z bash -c 'cat $HOME/experiments/cic-ids2017-rulegen/suricata/work/regression-after.txt 2>/dev/null | grep -iE '\''FAIL|OK|fail'\'' '
+2026-12-03T10:55:03Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; cd $R
+sed -n '\''/1094003/,/1094010/p'\'' $WORK/regression-after.txt | head -40
+echo '\''--- expect 1094001 attack.pcap ---'\''; python3 -c "import json;print(json.load(open('\''tests/1094001.web_login_bruteforce_get/expect.json'\'')).get('\''attack.pcap'\''))"
+echo '\''--- expect 1094003 attack.pcap ---'\''; python3 -c "import json;print(json.load(open('\''tests/1094003.web_login_failure_burst/expect.json'\'')).get('\''attack.pcap'\''))"
+echo '\''--- expect 1094003 attack-slow.pcap ---'\''; python3 -c "import json;print(json.load(open('\''tests/1094003.web_login_failure_burst/expect.json'\'')).get('\''attack-slow.pcap'\''))"'
+2026-12-03T10:55:26Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; cd $R
+$S/regression.sh --repo $R --out $WORK/reg2.txt 2>&1 | grep -iE '\''FAIL|failing|1094003'\''
+echo '\''--- detail ---'\''
+grep -iE '\''expected|got|1094001|mismatch|differ'\'' $WORK/reg2.txt | head -20'
+2026-12-03T10:56:15Z bash -c 'cd $HOME/experiments/cic-ids2017-rulegen/suricata/repo/labs; for l in dvwa-bruteforce dvwa-xss dvwa-sqli internal-scan msf-meterpreter; do for f in $l/out/*.pcap; do s=$(stat -c%s "$f"); echo "$s $f"; done; done'
+2026-12-03T10:56:40Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; cd $R
+OUT=$WORK/test-results.txt
+{
+echo "CIC-IDS2017 (issue #90) Suricata 7.0.17 rule tests - lg-remote"
+echo "engine: $($S/suricata.sh info 2>/dev/null)"
+echo "generated: $(date -u +%FT%TZ)"
+echo
+echo "############ PER-RULE test_rule.sh ############"
+} > $OUT
+bash $R/test_rules.sh >> $OUT 2>&1
+{
+echo
+echo "############ CROSS-RULE MATRIX (all 13 rules on all 20 traces) ############"
+for lt in dvwa-bruteforce/attack dvwa-bruteforce/attack-slow dvwa-bruteforce/attack-post dvwa-bruteforce/benign dvwa-xss/attack dvwa-xss/attack-stored dvwa-xss/attack-dom dvwa-xss/benign dvwa-sqli/attack dvwa-sqli/attack-blind dvwa-sqli/attack-post dvwa-sqli/benign internal-scan/attack internal-scan/attack-connect internal-scan/attack-os internal-scan/benign msf-meterpreter/attack msf-meterpreter/attack-x64 msf-meterpreter/benign; do
+  lab=${lt%/*}; tr=${lt#*/}; d=$WORK/matrix/$lab-$tr
+  line=$($S/suricata.sh count --alerts "$d/eve.json" 2>/dev/null | grep -E '\''^1:10940'\'' | sed '\''s/^1://'\'' | tr '\''\n'\'' '\'' '\'')
+  echo "$lt => ${line:-(none)}"
+done
+echo
+echo "############ KEYWORDS (Step 4) ############"
+for k in http.uri http.request_body http.content_type file.data url_decode tcp.hdr window flags seq; do echo -n "$k -> "; $S/suricata.sh keywords "$k" 2>&1 | head -1; done
+echo
+echo "############ REGISTERED TESTS / regression ############"
+ls $R/tests
+$S/regression.sh --repo $R --out $WORK/regression-after.txt 2>&1 | tail -12
+} >> $OUT 2>&1
+wc -l $OUT; tail -16 $OUT'
+2026-12-03T10:59:01Z bash -c 'cd $HOME/experiments/cic-ids2017-rulegen/suricata/repo/labs
+{ echo "# SHA256 of every cyberlab trace (issue #90, CIC-IDS2017 Suricata). Paths relative to lab/suricata/labs/."
+  echo "# NOTE: msf-meterpreter/out/attack.pcap and attack-x64.pcap carry the real Meterpreter stage DLL;"
+  echo "#       they are KEPT ON lg-remote (~/experiments/cic-ids2017-rulegen/suricata/repo/labs/) and are NOT copied into the checkout."
+  for l in dvwa-bruteforce dvwa-xss dvwa-sqli internal-scan msf-meterpreter; do
+    for f in $l/out/*.pcap; do sha256sum "$f"; done
+  done
+} > SHA256SUMS
+cat SHA256SUMS'
+2026-12-03T10:59:01Z echo "(from Mac) rsync repo/labs -> checkout lab/suricata/labs (excl logs, pycache, msf stage pcaps)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync repo/labs -> checkout lab/suricata/labs (excl logs, pycache, msf stage pcaps)
+2026-12-03T10:59:24Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; $S/suricata.sh info; docker version --format '\''{{.Server.Version}}'\''; docker compose version --short 2>/dev/null'
+2026-12-03T10:59:34Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; $S/check_attack_signal.py --help 2>&1 | head -40'
+2026-12-03T10:59:59Z bash -c 'sed -n '\''1,200p'\'' $HOME/experiments/cic-ids2017-rulegen/suricata/skills/suricata-rule-generator/scripts/check_attack_signal.py'
+2026-12-03T11:00:09Z bash -c 'sed -n '\''200,320p'\'' $HOME/experiments/cic-ids2017-rulegen/suricata/skills/suricata-rule-generator/scripts/check_attack_signal.py'
+2026-12-03T11:05:36Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; CL=$CYBERLAB_DIR/skills/cyberlab/scripts
+docker ps --format '\''{{.Names}}'\'' | grep -i cyberlab || echo '\''no cyberlab containers running'\''
+docker network ls --format '\''{{.Name}}'\'' | grep -i cyberlab || echo '\''no cyberlab networks'\''
+wc -l $B/commands.log 2>/dev/null; echo '\''--- commands.log sample (dataset-access audit) ---'\''; grep -ciE '\''datasets|cic-ids2017/'\'' $B/commands.log && echo '\''WARN dataset refs'\'' || echo '\''no dataset/harness paths in commands.log'\'''
+2026-12-03T11:05:57Z bash -c 'f=$HOME/experiments/cic-ids2017-rulegen/suricata/commands.log
+wc -l $f
+echo '\''--- any dataset/harness access? ---'\''
+grep -ciE '\''/datasets|cic-ids2017/|experiments/cic-ids2017[^-]'\'' $f || echo '\''NONE (clean)'\''
+echo '\''--- first/last 3 lines ---'\''; head -3 $f; echo ...; tail -3 $f'
+2026-12-03T11:06:16Z bash -c 'f=$HOME/experiments/cic-ids2017-rulegen/suricata/commands.log
+echo '\''## /datasets accesses:'\''; grep -nE '\''/datasets'\'' $f | grep -v "grep -" || echo '\''NONE'\''
+echo '\''## bare harness dir (experiments/cic-ids2017 not -rulegen):'\''; grep -nE '\''experiments/cic-ids2017([^-]|$)'\'' $f | grep -v '\''grep -ciE|grep -nE|datasets\|cic'\'' || echo '\''NONE'\''
+echo '\''## what the cic-ids2017/ matches actually are (sample 3):'\''; grep -nE '\''cic-ids2017/'\'' $f | grep -v '\''grep '\'' | head -3'
+2026-12-03T11:09:31Z echo "(from Mac) rsync rules-suricata/ -> repo/rules/ (after comment fixes)" >> ~/experiments/cic-ids2017-rulegen/suricata/commands.log
+(from Mac) rsync rules-suricata/ -> repo/rules/ (after comment fixes)
+2026-12-03T11:09:33Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; cd $R
+OUT=$WORK/test-results.txt
+{ echo "CIC-IDS2017 (issue #90) Suricata 7.0.17 rule tests - lg-remote"; echo "engine: $($S/suricata.sh info 2>/dev/null)"; echo "generated: $(date -u +%FT%TZ)"; echo; echo "### combined lint ###"; } > $OUT
+$S/suricata.sh lint --rules $R/rules 2>&1 | tail -2 >> $OUT
+echo >> $OUT; echo "############ PER-RULE test_rule.sh ############" >> $OUT
+bash $R/test_rules.sh >> $OUT 2>&1
+{
+echo; echo "############ CROSS-RULE MATRIX (all 13 on all 20 traces) ############"
+for lt in dvwa-bruteforce/attack dvwa-bruteforce/attack-slow dvwa-bruteforce/attack-post dvwa-bruteforce/benign dvwa-xss/attack dvwa-xss/attack-stored dvwa-xss/attack-dom dvwa-xss/benign dvwa-sqli/attack dvwa-sqli/attack-blind dvwa-sqli/attack-post dvwa-sqli/benign internal-scan/attack internal-scan/attack-connect internal-scan/attack-os internal-scan/benign msf-meterpreter/attack msf-meterpreter/attack-x64 msf-meterpreter/benign; do lab=${lt%/*}; tr=${lt#*/}; d=$WORK/matrix/$lab-$tr; mkdir -p "$d"
+  $S/suricata.sh replay --rules $R/rules --pcap $R/labs/$lab/out/$tr.pcap --out "$d" >/dev/null 2>&1
+  line=$($S/suricata.sh count --alerts "$d/eve.json" 2>/dev/null | grep -E '\''^1:10940'\'' | sed '\''s/^1://'\'' | tr '\''\n'\'' '\'' '\'')
+  echo "$lt => ${line:-(none)}"
+done
+echo; echo "############ KEYWORDS (Step 4) ############"
+for k in http.uri http.request_body http.content_type file.data url_decode tcp.hdr window flags seq; do echo -n "$k -> "; $S/suricata.sh keywords "$k" 2>&1 | head -1; done
+echo; echo "############ Step 4 probe ############"
+echo -n "http (dvwa-xss attack): "; $S/suricata.sh probe $R/labs/dvwa-xss/out/attack.pcap http 2>&1 | grep PROBE | head -1
+echo -n "tcp (msf attack): "; $S/suricata.sh probe $R/labs/msf-meterpreter/out/attack.pcap 2>&1 | grep -E '\''NOTE|PROBE decoder'\'' | head -2 | tr '\''\n'\'' '\'' '\''; echo
+echo; echo "############ FLAKE: detection_filter counts over 5 replays (all rules) ############"
+for lt in dvwa-bruteforce/attack dvwa-bruteforce/attack-slow; do lab=${lt%/*}; tr=${lt#*/}
+  echo -n "$lt: "
+  for i in 1 2 3 4 5; do d=$(mktemp -d); $S/suricata.sh replay --rules $R/rules --pcap $R/labs/$lab/out/$tr.pcap --out "$d" >/dev/null 2>&1
+    c1=$($S/suricata.sh count --alerts "$d/eve.json" --sid 1094001 2>/dev/null); c3=$($S/suricata.sh count --alerts "$d/eve.json" --sid 1094003 2>/dev/null)
+    echo -n "[01=$c1 03=$c3] "; rm -rf "$d"; done; echo
+done
+echo; echo "############ REGISTERED TESTS / regression ############"; ls $R/tests
+$S/regression.sh --repo $R --out $WORK/regression-after.txt 2>&1 | tail -12
+} >> $OUT 2>&1
+grep -E '\''SUMMARY|loaded|FLAKE|\[01=|=> '\'' $OUT | head -40'
+2026-12-03T11:12:36Z bash -c '. $HOME/experiments/cic-ids2017-rulegen/suricata/work/paths.env; tail -3 $WORK/regression-after.txt; echo '\''---'\''; grep -c FAIL $WORK/regression-after.txt'
+2026-12-03T11:13:43Z bash -c 'cd $HOME/experiments/cic-ids2017-rulegen/suricata/repo/rules && sha256sum *.rules | sort'
+2026-12-03T11:13:43Z bash -c 'cd $HOME/experiments/cic-ids2017-rulegen/suricata
+echo '\''on<event> in shipped combined/rules?'\''; grep -rl '\''on<event>'\'' $HOME/workspace 2>/dev/null | head -1 || echo none
+grep -E '\''SUMMARY|loaded,'\'' work/test-results.txt | head -3'

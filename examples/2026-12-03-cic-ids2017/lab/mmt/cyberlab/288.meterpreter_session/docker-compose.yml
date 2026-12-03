@@ -1,0 +1,35 @@
+# summary: Metasploit Meterpreter staging and session traffic between a compromised host (stager emulator, generator)
+#   and the attacker's handler (victim service): real msfconsole 6.5.13 multi/handler (Windows x86, Windows x64, Python
+#   reverse_tcp), a Metasploit 4.15 wire-format emulator, a Windows cmd reverse shell, vs benign length-prefixed and HTTP
+#   transfers of real executables and Python source
+# Run: cyberlab run <lab> <mode>   (modes: attack attack-msf4 attack-shell benign)
+# The generator never executes what it receives: it reads the stage and the session requests and answers like the
+# documented client would (attack-msf4) or not at all (attack), so no shell or session ever runs.
+name: cyberlab-288-meterpreter-session
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: metasploitframework/metasploit-framework@sha256:c8fdedcdbfa61fade1ddd82648479d588f0c3315307560b05001ee7552ced3f9
+    networks: [lab]
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./handler.sh:/lab/handler.sh:ro", "./msf4_emu.py:/lab/msf4_emu.py:ro", "./benign_server.py:/lab/benign_server.py:ro"]
+    entrypoint: ["sh", "/lab/handler.sh"]
+    healthcheck: { test: ["CMD", "sh", "-c", "test -f /tmp/ready"], interval: 2s, retries: 150 }
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_healthy }
+      capture: { condition: service_healthy }
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./host_emu.py:/lab/host_emu.py:ro"]
+    command: ["python", "/lab/host_emu.py", "${MODE:-attack}"]

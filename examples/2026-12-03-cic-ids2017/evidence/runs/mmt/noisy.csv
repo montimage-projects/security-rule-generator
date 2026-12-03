@@ -1,0 +1,39 @@
+ruleset,labelset,attribution,rank,sid,msg,alerts,benign_flows_hit,malicious_flows_hit,benign_share
+mmt,orig,strict,1,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,24,33,0.000053
+mmt,orig,strict,2,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,21,17,0.000046
+mmt,orig,strict,3,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,4,0,0.000009
+mmt,orig,strict,4,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,1,0,0.000002
+mmt,orig,strict,5,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,0,13,0.000000
+mmt,orig,pair,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,68183,0,0.149278
+mmt,orig,pair,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,778,652,0.001703
+mmt,orig,pair,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,704,871,0.001541
+mmt,orig,pair,4,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,84,21,0.000184
+mmt,orig,pair,5,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,9,0,0.000020
+mmt,orig,pair,6,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,1,0,0.000002
+mmt,orig,pair,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,0,10,0.000000
+mmt,orig,pair-anytime,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,68767,0,0.150557
+mmt,orig,pair-anytime,2,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,2572,2180,0.005631
+mmt,orig,pair-anytime,3,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,2143,2180,0.004692
+mmt,orig,pair-anytime,4,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,2071,2180,0.004534
+mmt,orig,pair-anytime,5,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,31,0,0.000068
+mmt,orig,pair-anytime,6,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,31,0,0.000068
+mmt,orig,pair-anytime,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,0,36,0.000000
+mmt,cns,strict,1,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,11,18,0.000038
+mmt,cns,strict,2,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,9,10,0.000031
+mmt,cns,strict,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,0,8,0.000000
+mmt,cns,strict,4,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,0,4,0.000000
+mmt,cns,strict,5,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,0,1,0.000000
+mmt,cns,pair,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,1835,71727,0.006324
+mmt,cns,pair,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,697,19,0.002402
+mmt,cns,pair,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,543,37,0.001871
+mmt,cns,pair,4,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,35,12,0.000121
+mmt,cns,pair,5,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,15,8,0.000052
+mmt,cns,pair,6,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,4,4,0.000014
+mmt,cns,pair,7,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,0,1,0.000000
+mmt,cns,pair-anytime,1,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,2288,104,0.007885
+mmt,cns,pair-anytime,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,2072,104,0.007141
+mmt,cns,pair-anytime,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,2035,104,0.007013
+mmt,cns,pair-anytime,4,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,2026,71767,0.006982
+mmt,cns,pair-anytime,5,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,26,4,0.000090
+mmt,cns,pair-anytime,6,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,26,4,0.000090
+mmt,cns,pair-anytime,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,16,32,0.000055

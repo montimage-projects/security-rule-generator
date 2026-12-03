@@ -1,0 +1,73 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && (http.request.uri contains \"%3Cscript\" || http.request.uri contains \"%3CScRiPt\")",
+    "min": 3,
+    "claim": "reflected script tags"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && (http.request.uri contains \"onerror\" || http.request.uri contains \"onload\" || http.request.uri contains \"javascript\")",
+    "min": 4,
+    "claim": "reflected handlers and javascript: URLs"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/xss_s/\" && urlencoded-form.value contains \"<\"",
+    "min": 4,
+    "claim": "stored payloads"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_d/?default=\" && http.request.uri contains \"%3C\"",
+    "min": 3,
+    "claim": "DOM payloads"
+   },
+   {
+    "filter": "http.request.uri contains \"%253Cscript\"",
+    "min": 1,
+    "claim": "double-encoded try"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 15
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_r/?name=\"",
+    "min": 6,
+    "claim": "reflected page used"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/xss_s/\"",
+    "min": 4,
+    "claim": "guestbook used"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/xss_d/?default=\"",
+    "min": 4,
+    "claim": "DOM page used"
+   },
+   {
+    "filter": "http.request.uri contains \"O%27Brien\" || http.request.uri contains \"O'Brien\"",
+    "min": 1,
+    "claim": "quote in a name"
+   },
+   {
+    "filter": "http.request.uri contains \"%3C3\"",
+    "min": 1,
+    "claim": "\"<3\" typed (near miss)"
+   },
+   {
+    "filter": "http.request.uri contains \"%3Cscript\" || http.request.uri contains \"onerror\" || urlencoded-form.value contains \"<script\"",
+    "max": 0,
+    "claim": "no attack marker"
+   }
+  ]
+ }
+}

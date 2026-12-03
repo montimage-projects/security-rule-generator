@@ -1,0 +1,4 @@
+ruleset=et-snort3	name=thursday	pcap=Thursday-WorkingHours.pcap	started=2026-12-03T09:48:41Z
+vars=HOME_NET=192.168.10.0/24,EXTERNAL_NET=!HOME_NET
+filters=filters.lua
+rc=0	analyzed=9322025	seconds=589

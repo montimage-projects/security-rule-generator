@@ -1,0 +1,187 @@
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **Attack.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **Signal.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **Rule logic.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **Look-alikes.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **Evasions.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **Sources.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: **References.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: Sources Attack: URL
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: Sources Detection: URL or 'none found — searched'
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: References ATT&CK: T1110.001
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: References CVE: none found — searched
+PASS bundle-rulegen-snort.md [### Rules 1093001, 1093002, 1093003 and 1093004 - Web Attack - Brute Force against DVWA]: References CAPEC: CAPEC-49, CAPEC-112
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **Attack.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **Signal.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **Rule logic.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **Look-alikes.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **Evasions.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **Sources.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: **References.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: Sources Attack: URL
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: Sources Detection: URL or 'none found — searched'
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: References ATT&CK: T1059.007, T1190
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: References CVE: none found — searched
+PASS bundle-rulegen-snort.md [### Rules 1093010 and 1093011 - Web Attack - XSS against DVWA]: References CAPEC: CAPEC-63, CAPEC-591, CAPEC-592
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **Attack.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **Signal.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **Rule logic.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **Look-alikes.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **Evasions.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **Sources.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: **References.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: Sources Attack: URL
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: Sources Detection: URL or 'none found — searched'
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: References ATT&CK: T1190
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: References CVE: none found — searched
+PASS bundle-rulegen-snort.md [### Rules 1093020 and 1093021 - Web Attack - SQL Injection against DVWA]: References CAPEC: CAPEC-66
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **Attack.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **Signal.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **Rule logic.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **Look-alikes.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **Evasions.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **Sources.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: **References.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: Sources Attack: URL
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: Sources Detection: URL or 'none found — searched'
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: References ATT&CK: T1046, T1018
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: References CVE: none found — searched
+PASS bundle-rulegen-snort.md [### Rules 1093030, 1093031, 1093032, 1093033, 1093034 and 1093035 - Infiltration: internal port scan from the compromised host]: References CAPEC: CAPEC-300
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **Attack.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **Signal.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **Rule logic.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **Look-alikes.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **Evasions.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **Sources.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: **References.** has text
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: Sources Attack: URL
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: Sources Detection: URL or 'none found — searched'
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: References ATT&CK: T1105, T1571, T1204.002
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: References CVE: none found — searched
+PASS bundle-rulegen-snort.md [### Rules 1093040, 1093041, 1093042 and 1093043 - Infiltration: Metasploit Meterpreter stage]: References CAPEC: none found — searched
+PASS 1093001.web_login_brute_force_get.rules: comment Attack: present
+PASS 1093001.web_login_brute_force_get.rules: comment Signal: present
+PASS 1093001.web_login_brute_force_get.rules: comment Sources: present
+PASS 1093001.web_login_brute_force_get.rules: comment References ATT&CK: T1110.001
+PASS 1093001.web_login_brute_force_get.rules: comment References CVE: none found
+PASS 1093001.web_login_brute_force_get.rules: comment References CAPEC: CAPEC-49, CAPEC-112
+PASS 1093001.web_login_brute_force_get.rules: comment References: ids match the report
+PASS 1093002.web_login_brute_force_post.rules: comment Attack: present
+PASS 1093002.web_login_brute_force_post.rules: comment Signal: present
+PASS 1093002.web_login_brute_force_post.rules: comment Sources: present
+PASS 1093002.web_login_brute_force_post.rules: comment References ATT&CK: T1110.001
+PASS 1093002.web_login_brute_force_post.rules: comment References CVE: none found
+PASS 1093002.web_login_brute_force_post.rules: comment References CAPEC: CAPEC-49, CAPEC-112
+PASS 1093002.web_login_brute_force_post.rules: comment References: ids match the report
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment Attack: present
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment Signal: present
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment Sources: present
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment References ATT&CK: T1110.001
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment References CVE: none found
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment References CAPEC: CAPEC-49, CAPEC-112
+PASS 1093003.web_login_failure_storm_password_incorrect.rules: comment References: ids match the report
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment Attack: present
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment Signal: present
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment Sources: present
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment References ATT&CK: T1110.001
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment References CVE: none found
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment References CAPEC: CAPEC-49, CAPEC-112
+PASS 1093004.web_login_failure_storm_login_failed.rules: comment References: ids match the report
+PASS 1093010.xss_in_http_uri.rules: comment Attack: present
+PASS 1093010.xss_in_http_uri.rules: comment Signal: present
+PASS 1093010.xss_in_http_uri.rules: comment Sources: present
+PASS 1093010.xss_in_http_uri.rules: comment References ATT&CK: T1059.007, T1190
+PASS 1093010.xss_in_http_uri.rules: comment References CVE: none found
+PASS 1093010.xss_in_http_uri.rules: comment References CAPEC: CAPEC-63, CAPEC-591
+PASS 1093010.xss_in_http_uri.rules: comment References: ids match the report
+PASS 1093011.xss_in_http_body.rules: comment Attack: present
+PASS 1093011.xss_in_http_body.rules: comment Signal: present
+PASS 1093011.xss_in_http_body.rules: comment Sources: present
+PASS 1093011.xss_in_http_body.rules: comment References ATT&CK: T1059.007, T1190
+PASS 1093011.xss_in_http_body.rules: comment References CVE: none found
+PASS 1093011.xss_in_http_body.rules: comment References CAPEC: CAPEC-63, CAPEC-592
+PASS 1093011.xss_in_http_body.rules: comment References: ids match the report
+PASS 1093020.sqli_in_http_uri.rules: comment Attack: present
+PASS 1093020.sqli_in_http_uri.rules: comment Signal: present
+PASS 1093020.sqli_in_http_uri.rules: comment Sources: present
+PASS 1093020.sqli_in_http_uri.rules: comment References ATT&CK: T1190
+PASS 1093020.sqli_in_http_uri.rules: comment References CVE: none found
+PASS 1093020.sqli_in_http_uri.rules: comment References CAPEC: CAPEC-66
+PASS 1093020.sqli_in_http_uri.rules: comment References: ids match the report
+PASS 1093021.mysql_syntax_error_in_response.rules: comment Attack: present
+PASS 1093021.mysql_syntax_error_in_response.rules: comment Signal: present
+PASS 1093021.mysql_syntax_error_in_response.rules: comment Sources: present
+PASS 1093021.mysql_syntax_error_in_response.rules: comment References ATT&CK: T1190
+PASS 1093021.mysql_syntax_error_in_response.rules: comment References CVE: none found
+PASS 1093021.mysql_syntax_error_in_response.rules: comment References CAPEC: CAPEC-66
+PASS 1093021.mysql_syntax_error_in_response.rules: comment References: ids match the report
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment Attack: present
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment Signal: present
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment Sources: present
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment References ATT&CK: T1046
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment References CVE: none found
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment References CAPEC: CAPEC-300
+PASS 1093030.nmap_syn_probe_window_1024.rules: comment References: ids match the report
+PASS 1093031.closed_port_reset_storm.rules: comment Attack: present
+PASS 1093031.closed_port_reset_storm.rules: comment Signal: present
+PASS 1093031.closed_port_reset_storm.rules: comment Sources: present
+PASS 1093031.closed_port_reset_storm.rules: comment References ATT&CK: T1046
+PASS 1093031.closed_port_reset_storm.rules: comment References CVE: none found
+PASS 1093031.closed_port_reset_storm.rules: comment References CAPEC: CAPEC-300
+PASS 1093031.closed_port_reset_storm.rules: comment References: ids match the report
+PASS 1093032.internal_syn_fanout.rules: comment Attack: present
+PASS 1093032.internal_syn_fanout.rules: comment Signal: present
+PASS 1093032.internal_syn_fanout.rules: comment Sources: present
+PASS 1093032.internal_syn_fanout.rules: comment References ATT&CK: T1046, T1018
+PASS 1093032.internal_syn_fanout.rules: comment References CVE: none found
+PASS 1093032.internal_syn_fanout.rules: comment References CAPEC: CAPEC-300
+PASS 1093032.internal_syn_fanout.rules: comment References: ids match the report
+PASS 1093033.nmap_os_probe_t3.rules: comment Attack: present
+PASS 1093033.nmap_os_probe_t3.rules: comment Signal: present
+PASS 1093033.nmap_os_probe_t3.rules: comment Sources: present
+PASS 1093033.nmap_os_probe_t3.rules: comment References ATT&CK: T1046
+PASS 1093033.nmap_os_probe_t3.rules: comment References CVE: none found
+PASS 1093033.nmap_os_probe_t3.rules: comment References CAPEC: CAPEC-300
+PASS 1093033.nmap_os_probe_t3.rules: comment References: ids match the report
+PASS 1093034.nmap_os_probe_ecn.rules: comment Attack: present
+PASS 1093034.nmap_os_probe_ecn.rules: comment Signal: present
+PASS 1093034.nmap_os_probe_ecn.rules: comment Sources: present
+PASS 1093034.nmap_os_probe_ecn.rules: comment References ATT&CK: T1046
+PASS 1093034.nmap_os_probe_ecn.rules: comment References CVE: none found
+PASS 1093034.nmap_os_probe_ecn.rules: comment References CAPEC: CAPEC-300
+PASS 1093034.nmap_os_probe_ecn.rules: comment References: ids match the report
+PASS 1093035.nmap_nse_http_user_agent.rules: comment Attack: present
+PASS 1093035.nmap_nse_http_user_agent.rules: comment Signal: present
+PASS 1093035.nmap_nse_http_user_agent.rules: comment Sources: present
+PASS 1093035.nmap_nse_http_user_agent.rules: comment References ATT&CK: T1046
+PASS 1093035.nmap_nse_http_user_agent.rules: comment References CVE: none found
+PASS 1093035.nmap_nse_http_user_agent.rules: comment References CAPEC: CAPEC-300
+PASS 1093035.nmap_nse_http_user_agent.rules: comment References: ids match the report
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment Attack: present
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment Signal: present
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment Sources: present
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment References ATT&CK: T1105, T1571, T1204.002
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment References CVE: none found
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment References CAPEC: none found
+PASS 1093040.meterpreter_x86_stage_transfer.rules: comment References: ids match the report
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment Attack: present
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment Signal: present
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment Sources: present
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment References ATT&CK: T1105, T1571, T1204.002
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment References CVE: none found
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment References CAPEC: none found
+PASS 1093041.meterpreter_x64_stage_transfer.rules: comment References: ids match the report
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment Attack: present
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment Signal: present
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment Sources: present
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment References ATT&CK: T1105, T1571, T1204.002
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment References CVE: none found
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment References CAPEC: none found
+PASS 1093042.meterpreter_python_stage_transfer.rules: comment References: ids match the report
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment Attack: present
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment Signal: present
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment Sources: present
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment References ATT&CK: T1105, T1571, T1204.002
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment References CVE: none found
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment References CAPEC: none found
+PASS 1093043.meterpreter_osx_x64_midstager.rules: comment References: ids match the report
+RESULT PASS

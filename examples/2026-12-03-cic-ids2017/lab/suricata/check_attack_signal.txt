@@ -1,0 +1,246 @@
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **Attack.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **Signal.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **Rule logic.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **Look-alikes.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **Evasions.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **Sources.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: **References.** has text
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: Sources Attack: URL
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: References ATT&CK: T1110.001
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: References CVE: none found — searched
+PASS suricata.md [### 1094001 web_login_bruteforce_get — Web Attack Brute Force (GET)]: References CAPEC: CAPEC-49
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **Attack.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **Signal.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **Rule logic.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **Look-alikes.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **Evasions.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **Sources.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: **References.** has text
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: Sources Attack: URL
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: References ATT&CK: T1110.001
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: References CVE: none found — searched
+PASS suricata.md [### 1094002 web_login_bruteforce_post — Web Attack Brute Force (POST)]: References CAPEC: CAPEC-49
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **Attack.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **Signal.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **Rule logic.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **Look-alikes.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **Evasions.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **Sources.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: **References.** has text
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: Sources Attack: URL
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: References ATT&CK: T1110.001
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: References CVE: none found — searched
+PASS suricata.md [### 1094003 web_login_failure_burst — Web Attack Brute Force (failure replies)]: References CAPEC: CAPEC-49
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **Attack.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **Signal.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **Rule logic.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **Look-alikes.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **Evasions.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **Sources.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: **References.** has text
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: Sources Attack: URL
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: References ATT&CK: T1059.007
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: References CVE: none found — searched
+PASS suricata.md [### 1094010 web_xss_in_uri — Web Attack XSS (URI)]: References CAPEC: CAPEC-63, CAPEC-591, CAPEC-588
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **Attack.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **Signal.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **Rule logic.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **Look-alikes.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **Evasions.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **Sources.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: **References.** has text
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: Sources Attack: URL
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: References ATT&CK: T1059.007
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: References CVE: none found — searched
+PASS suricata.md [### 1094011 web_xss_in_body — Web Attack XSS (form body)]: References CAPEC: CAPEC-63, CAPEC-592
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **Attack.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **Signal.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **Rule logic.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **Look-alikes.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **Evasions.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **Sources.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: **References.** has text
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: Sources Attack: URL
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: References ATT&CK: T1190
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: References CVE: none found — searched
+PASS suricata.md [### 1094020 web_sqli_in_uri — Web Attack SQL Injection (URI)]: References CAPEC: CAPEC-66, CAPEC-7
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **Attack.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **Signal.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **Rule logic.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **Look-alikes.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **Evasions.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **Sources.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: **References.** has text
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: Sources Attack: URL
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: References ATT&CK: T1190
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: References CVE: none found — searched
+PASS suricata.md [### 1094021 web_sqli_in_body — Web Attack SQL Injection (form body)]: References CAPEC: CAPEC-66
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **Attack.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **Signal.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **Rule logic.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **Look-alikes.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **Evasions.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **Sources.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: **References.** has text
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: Sources Attack: URL
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: References ATT&CK: T1190
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: References CVE: none found — searched
+PASS suricata.md [### 1094022 web_sqli_error_response — Web Attack SQL Injection (error reply)]: References CAPEC: CAPEC-66
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **Attack.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **Signal.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **Rule logic.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **Look-alikes.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **Evasions.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **Sources.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: **References.** has text
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: Sources Attack: URL
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: References ATT&CK: T1204.002, T1095
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: References CVE: none found — searched
+PASS suricata.md [### 1094030 meterpreter_stage_x86 — Infiltration (Meterpreter x86 session stage)]: References CAPEC: none found — searched
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **Attack.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **Signal.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **Rule logic.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **Look-alikes.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **Evasions.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **Sources.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: **References.** has text
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: Sources Attack: URL
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: References ATT&CK: T1204.002, T1095
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: References CVE: none found — searched
+PASS suricata.md [### 1094031 meterpreter_stage_x64 — Infiltration (Meterpreter x64 session stage)]: References CAPEC: none found — searched
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **Attack.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **Signal.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **Rule logic.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **Look-alikes.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **Evasions.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **Sources.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: **References.** has text
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: Sources Attack: URL
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: References ATT&CK: T1046
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: References CVE: none found — searched
+PASS suricata.md [### 1094040 nmap_syn_scan — Infiltration (nmap raw SYN scan)]: References CAPEC: CAPEC-287, CAPEC-300
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **Attack.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **Signal.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **Rule logic.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **Look-alikes.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **Evasions.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **Sources.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: **References.** has text
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: Sources Attack: URL
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: References ATT&CK: T1046
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: References CVE: none found — searched
+PASS suricata.md [### 1094041 port_scan_rst_burst — Infiltration (closed-port RST burst)]: References CAPEC: CAPEC-300, CAPEC-301
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **Attack.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **Signal.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **Rule logic.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **Look-alikes.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **Evasions.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **Sources.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: **References.** has text
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: Sources Attack: URL
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: Sources Detection: URL or 'none found — searched'
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: References ATT&CK: T1046
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: References CVE: none found — searched
+PASS suricata.md [### 1094042 nmap_os_probe — Infiltration (nmap OS fingerprint probe)]: References CAPEC: CAPEC-312
+PASS 1094001.web_login_bruteforce_get.rules: comment Attack: present
+PASS 1094001.web_login_bruteforce_get.rules: comment Signal: present
+PASS 1094001.web_login_bruteforce_get.rules: comment Sources: present
+PASS 1094001.web_login_bruteforce_get.rules: comment References ATT&CK: T1110.001
+PASS 1094001.web_login_bruteforce_get.rules: comment References CVE: none found
+PASS 1094001.web_login_bruteforce_get.rules: comment References CAPEC: CAPEC-49
+PASS 1094001.web_login_bruteforce_get.rules: comment References: ids match the report
+PASS 1094002.web_login_bruteforce_post.rules: comment Attack: present
+PASS 1094002.web_login_bruteforce_post.rules: comment Signal: present
+PASS 1094002.web_login_bruteforce_post.rules: comment Sources: present
+PASS 1094002.web_login_bruteforce_post.rules: comment References ATT&CK: T1110.001
+PASS 1094002.web_login_bruteforce_post.rules: comment References CVE: none found
+PASS 1094002.web_login_bruteforce_post.rules: comment References CAPEC: CAPEC-49
+PASS 1094002.web_login_bruteforce_post.rules: comment References: ids match the report
+PASS 1094003.web_login_failure_burst.rules: comment Attack: present
+PASS 1094003.web_login_failure_burst.rules: comment Signal: present
+PASS 1094003.web_login_failure_burst.rules: comment Sources: present
+PASS 1094003.web_login_failure_burst.rules: comment References ATT&CK: T1110.001
+PASS 1094003.web_login_failure_burst.rules: comment References CVE: none found
+PASS 1094003.web_login_failure_burst.rules: comment References CAPEC: CAPEC-49
+PASS 1094003.web_login_failure_burst.rules: comment References: ids match the report
+PASS 1094010.web_xss_in_uri.rules: comment Attack: present
+PASS 1094010.web_xss_in_uri.rules: comment Signal: present
+PASS 1094010.web_xss_in_uri.rules: comment Sources: present
+PASS 1094010.web_xss_in_uri.rules: comment References ATT&CK: T1059.007
+PASS 1094010.web_xss_in_uri.rules: comment References CVE: none found
+PASS 1094010.web_xss_in_uri.rules: comment References CAPEC: CAPEC-63, CAPEC-591, CAPEC-588
+PASS 1094010.web_xss_in_uri.rules: comment References: ids match the report
+PASS 1094011.web_xss_in_body.rules: comment Attack: present
+PASS 1094011.web_xss_in_body.rules: comment Signal: present
+PASS 1094011.web_xss_in_body.rules: comment Sources: present
+PASS 1094011.web_xss_in_body.rules: comment References ATT&CK: T1059.007
+PASS 1094011.web_xss_in_body.rules: comment References CVE: none found
+PASS 1094011.web_xss_in_body.rules: comment References CAPEC: CAPEC-63, CAPEC-592
+PASS 1094011.web_xss_in_body.rules: comment References: ids match the report
+PASS 1094020.web_sqli_in_uri.rules: comment Attack: present
+PASS 1094020.web_sqli_in_uri.rules: comment Signal: present
+PASS 1094020.web_sqli_in_uri.rules: comment Sources: present
+PASS 1094020.web_sqli_in_uri.rules: comment References ATT&CK: T1190
+PASS 1094020.web_sqli_in_uri.rules: comment References CVE: none found
+PASS 1094020.web_sqli_in_uri.rules: comment References CAPEC: CAPEC-66, CAPEC-7
+PASS 1094020.web_sqli_in_uri.rules: comment References: ids match the report
+PASS 1094021.web_sqli_in_body.rules: comment Attack: present
+PASS 1094021.web_sqli_in_body.rules: comment Signal: present
+PASS 1094021.web_sqli_in_body.rules: comment Sources: present
+PASS 1094021.web_sqli_in_body.rules: comment References ATT&CK: T1190
+PASS 1094021.web_sqli_in_body.rules: comment References CVE: none found
+PASS 1094021.web_sqli_in_body.rules: comment References CAPEC: CAPEC-66
+PASS 1094021.web_sqli_in_body.rules: comment References: ids match the report
+PASS 1094022.web_sqli_error_response.rules: comment Attack: present
+PASS 1094022.web_sqli_error_response.rules: comment Signal: present
+PASS 1094022.web_sqli_error_response.rules: comment Sources: present
+PASS 1094022.web_sqli_error_response.rules: comment References ATT&CK: T1190
+PASS 1094022.web_sqli_error_response.rules: comment References CVE: none found
+PASS 1094022.web_sqli_error_response.rules: comment References CAPEC: CAPEC-66
+PASS 1094022.web_sqli_error_response.rules: comment References: ids match the report
+PASS 1094030.meterpreter_stage_x86.rules: comment Attack: present
+PASS 1094030.meterpreter_stage_x86.rules: comment Signal: present
+PASS 1094030.meterpreter_stage_x86.rules: comment Sources: present
+PASS 1094030.meterpreter_stage_x86.rules: comment References ATT&CK: T1204.002, T1095
+PASS 1094030.meterpreter_stage_x86.rules: comment References CVE: none found
+PASS 1094030.meterpreter_stage_x86.rules: comment References: ids match the report
+PASS 1094031.meterpreter_stage_x64.rules: comment Attack: present
+PASS 1094031.meterpreter_stage_x64.rules: comment Signal: present
+PASS 1094031.meterpreter_stage_x64.rules: comment Sources: present
+PASS 1094031.meterpreter_stage_x64.rules: comment References ATT&CK: T1204.002, T1095
+PASS 1094031.meterpreter_stage_x64.rules: comment References CVE: none found
+PASS 1094031.meterpreter_stage_x64.rules: comment References: ids match the report
+PASS 1094040.nmap_syn_scan.rules: comment Attack: present
+PASS 1094040.nmap_syn_scan.rules: comment Signal: present
+PASS 1094040.nmap_syn_scan.rules: comment Sources: present
+PASS 1094040.nmap_syn_scan.rules: comment References ATT&CK: T1046
+PASS 1094040.nmap_syn_scan.rules: comment References CVE: none found
+PASS 1094040.nmap_syn_scan.rules: comment References CAPEC: CAPEC-287, CAPEC-300
+PASS 1094040.nmap_syn_scan.rules: comment References: ids match the report
+PASS 1094041.port_scan_rst_burst.rules: comment Attack: present
+PASS 1094041.port_scan_rst_burst.rules: comment Signal: present
+PASS 1094041.port_scan_rst_burst.rules: comment Sources: present
+PASS 1094041.port_scan_rst_burst.rules: comment References ATT&CK: T1046
+PASS 1094041.port_scan_rst_burst.rules: comment References CVE: none found
+PASS 1094041.port_scan_rst_burst.rules: comment References CAPEC: CAPEC-300, CAPEC-301
+PASS 1094041.port_scan_rst_burst.rules: comment References: ids match the report
+PASS 1094042.nmap_os_probe.rules: comment Attack: present
+PASS 1094042.nmap_os_probe.rules: comment Signal: present
+PASS 1094042.nmap_os_probe.rules: comment Sources: present
+PASS 1094042.nmap_os_probe.rules: comment References ATT&CK: T1046
+PASS 1094042.nmap_os_probe.rules: comment References CVE: none found
+PASS 1094042.nmap_os_probe.rules: comment References CAPEC: CAPEC-312
+PASS 1094042.nmap_os_probe.rules: comment References: ids match the report
+RESULT PASS

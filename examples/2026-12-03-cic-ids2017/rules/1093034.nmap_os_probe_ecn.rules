@@ -1,0 +1,7 @@
+# Attack: nmap OS detection (-O) sends an ECN probe to an open port to learn how the stack answers explicit congestion notification.
+# Signal: a TCP SYN with ECE and CWR set, no ACK, and window 3 (osscan2.cc: TH_CWR|TH_ECE|TH_SYN, prbWindowSz[6] = 3, urgent pointer 0xF7F5 without URG); distinctive because ECN-setup SYNs of real stacks carry ordinary windows, and window 3 is nmap's.
+# Sources: https://github.com/nmap/nmap/blob/master/osscan2.cc; https://nmap.org/book/osdetect-methods.html; detection: none found (searched ET Open emerging-all.rules for an ECN-probe window 3 rule)
+# References: ATT&CK T1046; CAPEC CAPEC-300; CVE none found
+# Thresholds: none (one probe per OS detection run per host).
+# Lab: cyberlab lab capture labs/1093030.internal_scan (attack.pcap fires; attack-connect.pcap and benign.pcap silent)
+alert tcp $HOME_NET any -> $HOME_NET any (msg:"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)"; flow:stateless; flags:SCE; window:3; classtype:attempted-recon; reference:url,github.com/nmap/nmap/blob/master/osscan2.cc; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/300.html; sid:1093034; rev:1;)

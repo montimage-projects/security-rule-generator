@@ -1,0 +1,25 @@
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1093043 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-osx.pcap: lab capture, sha256 1f76a36e5272 matches, cyberlab verify 4 check(s) ok, lab 1093040.meterpreter_stage, 106 frames
+PASS provenance benign.pcap: lab capture, sha256 c7442147865c matches, cyberlab verify 7 check(s) ok, lab 1093040.meterpreter_stage, 118 frames
+PASS provenance benign.pcap: lab capture, sha256 635c22bd92fc matches, cyberlab verify 8 check(s) ok, lab 1093030.internal_scan, 919 frames
+PASS provenance benign.pcap: lab capture, sha256 c0343ddbd03e matches, cyberlab verify 10 check(s) ok, lab 1093010.dvwa_xss, 177 frames
+PASS provenance attack.pcap: lab capture, sha256 0bdf46eb73b9 matches, cyberlab verify 6 check(s) ok, lab 1093040.meterpreter_stage, 59 frames
+PASS provenance attack-x64.pcap: lab capture, sha256 ed9a5dec65ec matches, cyberlab verify 5 check(s) ok, lab 1093040.meterpreter_stage, 64 frames
+PASS provenance attack-python.pcap: lab capture, sha256 d28c3f19029c matches, cyberlab verify 4 check(s) ok, lab 1093040.meterpreter_stage, 45 frames
+PASS runtime   attack-osx.pcap: exit 0, 106 packets analyzed
+PASS attack    attack-osx.pcap: 1 alert(s) for sid 1093043 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 118 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1093043
+PASS runtime   benign.pcap: exit 0, 919 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1093043
+PASS runtime   benign.pcap: exit 0, 177 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1093043
+PASS runtime   attack.pcap: exit 0, 59 packets analyzed
+PASS benign    attack.pcap: 0 alerts for sid 1093043
+PASS runtime   attack-x64.pcap: exit 0, 64 packets analyzed
+PASS benign    attack-x64.pcap: 0 alerts for sid 1093043
+PASS runtime   attack-python.pcap: exit 0, 45 packets analyzed
+PASS benign    attack-python.pcap: 0 alerts for sid 1093043
+RESULT PASS

@@ -1,0 +1,7 @@
+# Attack: nmap OS detection (-O, part of -A) sends a fixed set of TCP probes and compares the answers with its fingerprint database; probe T3 goes to an open port with an illegal flag combination.
+# Signal: a TCP segment with exactly SYN+FIN+PSH+URG and window 256 (osscan2.cc: TH_SYN|TH_FIN|TH_URG|TH_PUSH, prbWindowSz[8] = 256); distinctive because no TCP stack sends SYN and FIN together, and the window value is nmap's.
+# Sources: https://github.com/nmap/nmap/blob/master/osscan2.cc; https://nmap.org/book/osdetect-methods.html; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (GPL SCAN nmap fingerprint attempt, flags SFPU)
+# References: ATT&CK T1046; CAPEC CAPEC-300; CVE none found
+# Thresholds: none (one probe per OS detection run per host; nmap repeats it up to 4 times).
+# Lab: cyberlab lab capture labs/1093030.internal_scan (attack.pcap fires; attack-connect.pcap and benign.pcap silent)
+alert tcp $HOME_NET any -> $HOME_NET any (msg:"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)"; flow:stateless; flags:SFPU; window:256; classtype:attempted-recon; reference:url,github.com/nmap/nmap/blob/master/osscan2.cc; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/300.html; sid:1093033; rev:1;)

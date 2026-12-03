@@ -1,0 +1,78 @@
+<beginning>
+<!-- Attack: CIC-IDS2017 "Infiltration": after the Metasploit stage has run on the Windows Vista (or Mac) victim, the handler and Meterpreter talk over the same TCP connection in Meterpreter's TLV protocol: the handler sends requests (core_machine_id, core_loadlib of stdapi, stdapi_sys_config_getuid ...) and the victim answers; every packet is obfuscated with a random 4-byte XOR key sent in front of it.
+     Signal: TCP data segment, either direction, that starts with a Meterpreter packet header once de-XORed with its own first 4 bytes (all non-zero), trying both key byte orders: Metasploit 4.x layout (key, length, packet type) with packet type 0, 1, 10 or 11, a length equal to the rest of the segment or larger (a packet spread over several segments, up to 16 MB), and a first TLV whose length fits and whose type carries exactly one TLV meta type (string, uint, raw, bool, qword, group, complex); or Metasploit 5/6 layout (key, 16-byte session GUID, encryption flags 0-2, length, packet type) with the same type and length checks, and the first TLV check when the packet is not encrypted. Distinctive because these are about 60 bits of fixed structure that random or ordinary application data does not meet; the XOR hides strings, not the structure.
+     Sources: https://github.com/rapid7/metasploit-framework/blob/4.15.0/lib/rex/post/meterpreter/packet.rb (to_r: XOR key packed N, then the TLV packet XORed with the key; PACKET_TYPE_* and TLV_META_TYPE_* values); https://docs.metasploit.com/docs/using-metasploit/advanced/meterpreter/meterpreter-transport-control.html (Meterpreter session over the stager's TCP transport); detection: https://attack.mitre.org/techniques/T1095/ (non-application layer protocol C2: packet structure analysis)
+     References: ATT&CK T1095, T1571; CAPEC none found; CVE none found
+     Thresholds: one alert per connection (source, destination, ports) and 60 s while packets keep matching.
+     Evidence: lab/mmt/cyberlab/288.meterpreter_session attack.pcap (cyberlab lab capture: real msfconsole 6.5.13 handler session requests, Windows x86, x64 and Python) and attack-msf4.pcap (Metasploit 4.15 wire-format emulator: requests and answers); benign.pcap (binary length-prefixed transfers, HTTP, telnet). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="290" type_property="ATTACK"
+    description="Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment">
+    <event value="COMPUTE" event_id="1"
+        description="TCP data segment that starts with a de-XORed Meterpreter packet header and TLV; first match per connection in 60 s"
+        boolean_expression="((tcp.payload_len &gt; 19) &amp;&amp; (#em_met_tlv( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline unsigned int em_fkey( const void *src, const void *dst, double sport, double dport ){
+	return em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u ^ (unsigned int) sport * 97u ^ (unsigned int) dport;
+}
+/* big-endian 32-bit value at off, de-XORed with key k (k[i % 4] applies to byte i of the segment) */
+static inline unsigned int em_bx( const unsigned char *p, size_t off, const unsigned char *k ){
+	unsigned int v = (unsigned int) ( p[off] ^ k[off & 3] ) << 24 | (unsigned int) ( p[off+1] ^ k[(off+1) & 3] ) << 16
+	     | (unsigned int) ( p[off+2] ^ k[(off+2) & 3] ) << 8 | (unsigned int) ( p[off+3] ^ k[(off+3) & 3] );
+	return v;
+}
+static inline int em_ptype( unsigned int t ){ return t == 0 || t == 1 || t == 10 || t == 11; }
+static inline int em_tlv_ok( const unsigned char *p, size_t n, size_t off, unsigned int plen, const unsigned char *k ){
+	unsigned int tl, tt, meta;
+	if( off + 8 > n ) return 1;               /* the TLV is in the next segment: header checks only */
+	tl = em_bx( p, off, k ); tt = em_bx( p, off + 4, k );
+	meta = tt & 0xDFFF0000u;                  /* compressed flag (1 << 29) may accompany any meta type */
+	if( tl < 8 || tl > plen - 8 ) return 0;
+	return meta == ( 1u << 16 ) || meta == ( 1u << 17 ) || meta == ( 1u << 18 ) || meta == ( 1u << 19 )
+	    || meta == ( 1u << 20 ) || meta == ( 1u << 30 ) || meta == ( 1u << 31 );
+}
+static inline int em_len_ok( unsigned int l, size_t rest ){
+	return l == rest || ( l > rest && l <= ( 16u << 20 ) );
+}
+static inline int em_hdr( const unsigned char *p, size_t n, const unsigned char *k ){
+	unsigned int l, t, f;
+	/* Metasploit 4.x: key(4) length(4) type(4) TLVs */
+	l = em_bx( p, 4, k ); t = em_bx( p, 8, k );
+	if( em_ptype( t ) && l >= 16 && em_len_ok( l, n - 4 ) && em_tlv_ok( p, n, 12, l, k ) ) return 1;
+	/* Metasploit 5/6: key(4) session GUID(16) flags(4) length(4) type(4) TLVs */
+	if( n < 32 ) return 0;
+	f = em_bx( p, 20, k ); l = em_bx( p, 24, k ); t = em_bx( p, 28, k );
+	if( f > 2 || ! em_ptype( t ) || l < 8 || ! em_len_ok( l, n - 24 ) ) return 0;
+	if( f == 0 && l >= 16 ) return em_tlv_ok( p, n, 32, l, k );
+	return 1;
+}
+#define MT_SLOTS 4096
+static unsigned int em_mt_key[MT_SLOTS];
+static long em_mt_t[MT_SLOTS];
+static inline int em_met_tlv( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len;
+	unsigned char ka[4], kb[4];
+	unsigned int key, slot, i;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 20 ) return 0;
+	if( p[0] == 0 || p[1] == 0 || p[2] == 0 || p[3] == 0 ) return 0;
+	for( i = 0; i < 4; i++ ){ ka[i] = p[i]; kb[i] = p[3 - i]; }
+	if( ! em_hdr( p, n, ka ) && ! em_hdr( p, n, kb ) ) return 0;
+	key = em_fkey( src, dst, sport, dport ); slot = key % MT_SLOTS;
+	if( em_mt_key[slot] == key && now->tv_sec - em_mt_t[slot] < 60 ) return 0;
+	em_mt_key[slot] = key; em_mt_t[slot] = now->tv_sec;
+	return 1;
+}
+]]></embedded_functions>
+</beginning>

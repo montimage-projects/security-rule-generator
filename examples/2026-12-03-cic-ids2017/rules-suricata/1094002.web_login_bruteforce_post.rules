@@ -1,0 +1,7 @@
+# Attack: T1110.001 Brute Force: Password Guessing - the same password guessing against a login form that posts the credentials (DVWA login.php: POST username=..&password=..&user_token=..).
+# Signal: HTTP POST requests from one source whose decoded body carries a password= field, 10 or more within 120 s. Each guess is one POST; a person posts the login form once or twice.
+# Sources: https://attack.mitre.org/techniques/T1110/001/ (fetched 2026-12-03); detection: none found - searched attack.mitre.org T1110.001, ET Open 7.0.17
+# References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found - password guessing exploits no vulnerability
+# Thresholds: count 10 / 120 s, track by_src. Tuned on lab traces only.
+# Lab: labs/dvwa-bruteforce (cyberlab lab capture, real DVWA 1.10): out/attack-post.pcap (41 POST login guesses, each with its user_token) fires; out/benign.pcap (2 typos then success) and the GET traces stay silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST)"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"password="; nocase; detection_filter:track by_src, count 10, seconds 120; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1094002; rev:1;)

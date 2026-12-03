@@ -1,0 +1,128 @@
+{
+ "trace": "attack.pcap",
+ "origin": "lab capture",
+ "generator": "msf-meterpreter mode attack",
+ "lab": "msf-meterpreter",
+ "created_at": "2026-12-03T10:38:45Z",
+ "frames": 54,
+ "sha256": "c557f9ba2e35d00042a47c9f20abd2e06e771df0c968437bdaba2fe215161536",
+ "project": "cyberlab-msf-meterpreter",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab/tools:local@sha256:028317914509",
+  "metasploitframework/metasploit-framework:@sha256:c8fdedcdbfa6",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.22.0.2",
+   "ipv6": "",
+   "mac": "46:41:68:14:4e:74"
+  },
+  "victim": {
+   "ipv4": "172.22.0.1",
+   "ipv6": "",
+   "mac": "d6:55:f3:a4:87:fc"
+  }
+ },
+ "cyberlab_version": "1.5.0",
+ "command": "cyberlab run <lab> attack",
+ "env": {
+  "MODE": "attack",
+  "PCAP": "attack",
+  "CYBERLAB_TIMEOUT": "400"
+ },
+ "inputs": {
+  "benign_server.py": "d4b3078020f34b6152f48a196745f8088dae9199913ca8f070c03a2a7c176ead",
+  "docker-compose.yml": "276d6b2177d48feae75764abeb270b1e9eca7a5dc9676dc492a18afd516468d9",
+  "emu.py": "d38fddbe18ed6e89a63f4e7d460e64bebfdf198e254081121de513136a868352",
+  "victim.sh": "8b597554d4f94f8c884a95dcbb8cf50656ea9e51986823719d0163be9bbd6270"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack.pcap",
+    "tcp",
+    "port",
+    "4444"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/emu.py",
+    "victim"
+   ]
+  },
+  "victim": {
+   "image": "metasploitframework/metasploit-framework@sha256:c8fdedcdbfa61fade1ddd82648479d588f0c3315307560b05001ee7552ced3f9",
+   "entrypoint": [
+    "sh",
+    "/lab/victim.sh"
+   ],
+   "environment": {
+    "HOME": "/tmp",
+    "MODE": "attack"
+   }
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-11-05T08:00:30.329058258Z"
+  },
+  {
+   "id": "sha256:c8fdedcdbfa61fade1ddd82648479d588f0c3315307560b05001ee7552ced3f9",
+   "tags": [
+    "metasploitframework/metasploit-framework:latest"
+   ],
+   "repo_digests": [
+    "metasploitframework/metasploit-framework@sha256:c8fdedcdbfa61fade1ddd82648479d588f0c3315307560b05001ee7552ced3f9"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-11-26T15:14:21.194957569Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}

@@ -1,0 +1,32 @@
+# summary: Metasploit multi/handler staging a Windows Meterpreter reverse_tcp payload (x86 and x64) to a receive-only stager emulator, vs a benign length-prefixed PE download; for Suricata rules 1094030-1094031
+# Run: cyberlab run msf-meterpreter <mode>   (modes: attack, attack-x64, benign; the victim.sh exits 2 on others)
+# ROLES: the "victim" service is the attacker's Metasploit handler (the TCP listener on 4444); the
+# "generator" is the compromised host that opens the reverse connection. The emulator reads the staged
+# payload and executes nothing: only the bytes a detector sees are on the wire. The network is internal.
+name: cyberlab-msf-meterpreter
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: metasploitframework/metasploit-framework@sha256:c8fdedcdbfa61fade1ddd82648479d588f0c3315307560b05001ee7552ced3f9
+    networks: [lab]
+    environment: { MODE: "${MODE:-attack}", HOME: "/tmp" }
+    entrypoint: ["sh", "/lab/victim.sh"]
+    tmpfs: ["/tmp"]
+    volumes: ["./victim.sh:/lab/victim.sh:ro", "./benign_server.py:/lab/benign_server.py:ro"]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 4444
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: python:3.12-slim
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./emu.py:/lab/emu.py:ro"]
+    command: python /lab/emu.py victim

@@ -1,0 +1,13 @@
+sid	alerts	orig_mal_strict	orig_ben_strict	orig_mal_pair	orig_ben_pair	orig_mal_pair-anytime	orig_ben_pair-anytime	cns_mal_strict	cns_ben_strict	cns_mal_pair	cns_ben_pair	cns_mal_pair-anytime	cns_ben_pair-anytime	orig_off_flow_strict	cns_off_flow_strict	msg
+1093002	1805	208	1	1494	1218	2180	2071	71	35	72	1284	104	2035	0	0	CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s)
+1093004	1810	142	2	1494	1218	2180	2071	72	0	72	1284	104	2035	0	0	CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s)
+1093010	899	33	19	652	766	2180	2131	18	8	19	691	104	2066	0	0	CIC-IDS2017 #90 cross-site scripting markup in request URI
+1093011	1	0	1	0	12	0	12	0	1	0	6	0	6	0	0	CIC-IDS2017 #90 cross-site scripting markup in request body
+1093020	10	17	3	21	3	2180	2071	10	0	12	0	104	2035	0	0	CIC-IDS2017 #90 SQL injection syntax in request URI
+1093021	3	5	1	75	59	2180	2071	3	0	12	28	104	2035	0	0	CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe)
+1093030	127918	0	64390	0	68200	2180	70838	69573	1737	71732	1852	71871	4061	132	252	CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)
+1093031	65940	0	33438	0	39685	2180	42323	38695	1723	43507	1852	43646	4061	66	2	CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s)
+1093032	138009	0	83389	0	100404	2180	178635	68059	14367	71741	20230	71871	74602	132	252	CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s)
+1093033	346	0	178	0	56561	0	57129	38	1	58831	1088	59027	1275	0	0	CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)
+1093034	94	0	39	0	56561	0	57129	39	0	59027	1096	59027	1275	0	0	CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)
+1093035	96	0	292	0	4749	0	5317	96	0	4701	12	4701	191	0	0	CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent

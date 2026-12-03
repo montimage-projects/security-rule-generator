@@ -1,0 +1,108 @@
+{
+ "max_frames": 60000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\" && http.request.uri contains \"password=\" && http.request.uri contains \"Login=Login\"",
+    "min": 81,
+    "claim": "81 guesses by GET"
+   },
+   {
+    "filter": "http.request.uri contains \"password=\"",
+    "window": 60,
+    "min": 11,
+    "claim": ">10 guesses in 60 s (rule 1093001 threshold)"
+   },
+   {
+    "filter": "http.file_data contains \"Username and/or password incorrect.\"",
+    "min": 80,
+    "claim": "80 failures"
+   },
+   {
+    "filter": "http.file_data contains \"Username and/or password incorrect.\"",
+    "window": 60,
+    "min": 6,
+    "claim": ">5 failures in 60 s (rule 1093003 threshold)"
+   },
+   {
+    "filter": "http.file_data contains \"Welcome to the password protected area\"",
+    "min": 1,
+    "claim": "final success"
+   },
+   {
+    "filter": "http.user_agent contains \"Chrome/\"",
+    "min": 81,
+    "claim": "real browser"
+   }
+  ],
+  "attack-login.pcap": [
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri == \"/login.php\" && urlencoded-form.key == \"password\"",
+    "min": 41,
+    "claim": "41 guesses by POST"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri == \"/login.php\" && urlencoded-form.key == \"user_token\"",
+    "min": 41,
+    "claim": "CSRF token sent by the browser"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri == \"/login.php\"",
+    "window": 60,
+    "min": 11,
+    "claim": ">10 POSTs in 60 s (rule 1093002 threshold)"
+   },
+   {
+    "filter": "http.file_data contains \"Login failed\"",
+    "min": 40,
+    "claim": "40 failures"
+   },
+   {
+    "filter": "http.file_data contains \"Login failed\"",
+    "window": 60,
+    "min": 6,
+    "claim": ">5 failures in 60 s (rule 1093004 threshold)"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 15
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=\"",
+    "min": 3,
+    "max": 5,
+    "claim": "brute page used by a person"
+   },
+   {
+    "filter": "http.request.method == \"POST\" && http.request.uri == \"/login.php\" && urlencoded-form.key == \"password\"",
+    "min": 7,
+    "max": 9,
+    "claim": "login form used by people (setup login + 6 tries + logins)"
+   },
+   {
+    "filter": "http.request.uri contains \"password=\" || (http.request.method == \"POST\" && http.request.uri == \"/login.php\")",
+    "window": 60,
+    "max": 10,
+    "claim": "under the 10-in-60 s thresholds"
+   },
+   {
+    "filter": "http.file_data contains \"Username and/or password incorrect.\" || http.file_data contains \"Login failed\"",
+    "min": 3,
+    "claim": "some typos fail (near miss)"
+   },
+   {
+    "filter": "http.file_data contains \"Username and/or password incorrect.\" || http.file_data contains \"Login failed\"",
+    "window": 60,
+    "max": 5,
+    "claim": "under the 5-failures-in-60 s thresholds"
+   }
+  ]
+ }
+}

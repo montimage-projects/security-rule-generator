@@ -1,0 +1,126 @@
+{
+ "attack-dom.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "97 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_d/?default=\"' matches 4 frame(s), expected 4..\u221e [claim: 4 DOM XSS URLs]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_d/?default=\" && lower(http.request.uri) contains \"%3c\"' matches 4 frame(s), expected 4..\u221e [claim: each carries an encoded tag]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 97,
+  "linktype": "ether",
+  "duration": "6.768556 seconds",
+  "sha256": "a6e968607a3b3ee7051d7a6fd349ec8b3532903eb4555297fa692d4788222404"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "157 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 76 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\"' matches 6 frame(s), expected 6..\u221e [claim: 6 ordinary names]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.key == \"mtxMessage\"' matches 3 frame(s), expected 3..\u221e [claim: 3 guestbook messages]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_d/?default=\"' matches 4 frame(s), expected 4..\u221e [claim: 4 language choices]"
+   },
+   {
+    "ok": true,
+    "check": "'lower(http.request.uri) contains \"%3cscript\" || lower(http.request.uri) contains \"onerror\"' matches 0 frame(s), expected 0..0 [claim: no XSS markup]"
+   }
+  ],
+  "frames": 157,
+  "linktype": "ether",
+  "duration": "17.356874 seconds",
+  "sha256": "dc5dc2d619aeab2ac8294c2abe9f5f54927077bdef8988b4fa71b5cc9dd6f79b"
+ },
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "154 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\"' matches 12 frame(s), expected 12..\u221e [claim: 12 reflected payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && (lower(http.request.uri) contains \"script\" || lower(http.request.uri) contains \"onerror\" || lower(http.request.uri) contains \"onload\" || lower(http.request.uri) contains \"javascript\" || lower(http.request.uri) contains \"onmouseover\")' matches 12 frame(s), expected 12..\u221e [claim: each carries script markup]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Hello <script>alert(1)</script>\"' matches 1 frame(s), expected 1..\u221e [claim: DVWA echoes the payload]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 74 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 154,
+  "linktype": "ether",
+  "duration": "16.772292 seconds",
+  "sha256": "d2421de58c81e4745561569e85f19ea65e5ec128413b48759ff594964cc37fac"
+ },
+ "attack-stored.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "131 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.key == \"mtxMessage\"' matches 5 frame(s), expected 5..\u221e [claim: 5 guestbook posts]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && urlencoded-form.value contains \"<\"' matches 5 frame(s), expected 5..\u221e [claim: each message carries markup]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 60 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 131,
+  "linktype": "ether",
+  "duration": "9.088018 seconds",
+  "sha256": "3a801942eea8e1c8b37ff157f840982ef79916d5485f46746d730c0eff665fa2"
+ }
+}

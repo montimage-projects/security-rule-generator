@@ -1,0 +1,7 @@
+# Attack: nmap version detection with scripts (-sV -sC, -A) runs NSE HTTP scripts against every web port it finds; they identify themselves with nmap's default User-Agent unless the operator overrides it.
+# Signal: HTTP request whose User-Agent header contains "Nmap Scripting Engine" (nselib/http.lua: "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)"); distinctive because no browser or library sends it.
+# Sources: https://github.com/nmap/nmap/blob/master/nselib/http.lua; https://nmap.org/book/man-port-scanning-techniques.html; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET SCAN Nmap Scripting Engine User-Agent Detected)
+# References: ATT&CK T1046; CAPEC CAPEC-300; CVE none found
+# Thresholds: none (every NSE request is reported; the lab -sV -sC run on two web ports sent 55).
+# Lab: cyberlab lab capture labs/1093030.internal_scan (attack.pcap fires; attack-connect.pcap and benign.pcap silent)
+alert http any any -> any any (msg:"CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent"; flow:to_server,established; http_header:field user-agent; content:"Nmap Scripting Engine",fast_pattern; classtype:attempted-recon; reference:url,github.com/nmap/nmap/blob/master/nselib/http.lua; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/300.html; sid:1093035; rev:1;)

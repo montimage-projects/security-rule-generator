@@ -1,0 +1,5 @@
+     9322025 messages received
+        1013 alerts generated
+INFO_SEC: update "input.max_message_size" from 3000 to 32824
+INFO_SEC: Analyzing pcap file ~/datasets/cic-ids2017/pcap/Thursday-WorkingHours.pcap
+alerts mmt: alerts=1013 sids=7 tuples=123 bad=0

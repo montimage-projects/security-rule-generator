@@ -1,0 +1,144 @@
+<beginning>
+<!-- Attack: CIC-IDS2017 "Web Attack - SQL Injection": a short burst (about 2 minutes) of SQL injection requests sent by the Selenium framework to DVWA's SQL injection page, where the id parameter is pasted into the server's query, so the query returns other rows or tables (UNION SELECT) or leaks data through errors or delays.
+     Signal: HTTP request, client to server, the request line and body (URL-decoded twice, lower-cased, SQL comments removed) hold SQL structure: UNION [ALL|DISTINCT] SELECT; a quote followed by OR/AND/||; an OR/AND tautology x=x; a quote followed by a SQL comment (double dash or #) or ORDER BY; or a SQL function or schema name used by injection (sleep(, benchmark(, information_schema, @@version, load_file(, into outfile, extractvalue(, updatexml(, group_concat(, a parenthesised (select, concat(0x). Distinctive because parameter values of normal requests carry words, numbers and ids, not SQL grammar; a bare word like select or union, or an apostrophe in a name, does not match.
+     Sources: https://owasp.org/www-community/attacks/SQL_Injection (tautologies, UNION, comments); https://github.com/digininja/DVWA/blob/master/vulnerabilities/sqli/source/low.php (the injectable id parameter); detection: https://github.com/coreruleset/coreruleset/blob/main/rules/REQUEST-942-APPLICATION-ATTACK-SQLI.conf (OWASP CRS SQL injection rules)
+     References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found
+     Thresholds: none (single request, so a 2-minute burst is caught from its first payload); one alert per request segment that matches.
+     Evidence: lab/mmt/cyberlab/285.dvwa_web_attacks attack-sqli.pcap (cyberlab lab capture: real DVWA, Selenium-driven Chromium: 8 payloads on sqli, 3 on sqli_blind in under a minute); benign.pcap (normal DVWA user, names with apostrophes). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="287" type_property="ATTACK"
+    description="SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request (or the body segment that follows a POST) whose decoded request line or body holds SQL injection structure"
+        boolean_expression="((tcp.payload_len &gt; 0) &amp;&amp; (#em_sqli( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+/* 1 when the segment starts with an HTTP/1.x request method and a space. */
+static inline int em_is_http_req( const unsigned char *p, size_t n ){
+	static const char *m[] = { "GET ", "HEAD ", "POST ", "PUT ", "DELETE ", "OPTIONS ", "PATCH ", "TRACE ", "CONNECT " };
+	size_t i, k;
+	for( i = 0; i < sizeof m / sizeof m[0]; i++ ){
+		k = strlen( m[i] );
+		if( n >= k && memcmp( p, m[i], k ) == 0 ) return 1;
+	}
+	return 0;
+}
+#define WN_MAX 4096
+static inline int em_hexv( unsigned char c ){
+	if( c >= '0' && c <= '9' ) return c - '0';
+	if( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
+	if( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+	return -1;
+}
+/* URL-decode in[0..n) into out ('%XX' and '+' as a space); returns the new length. */
+static inline size_t em_url_decode( const char *in, size_t n, char *out ){
+	size_t i, m = 0;
+	for( i = 0; i < n; i++ ){
+		if( in[i] == '%' && i + 2 < n && em_hexv( (unsigned char) in[i+1] ) >= 0 && em_hexv( (unsigned char) in[i+2] ) >= 0 ){
+			out[m++] = (char) ( em_hexv( (unsigned char) in[i+1] ) * 16 + em_hexv( (unsigned char) in[i+2] ) ); i += 2;
+		} else out[m++] = ( in[i] == '+' ) ? ' ' : in[i];
+	}
+	return m;
+}
+/* The request line and the body (after the blank line, in this segment or, for a POST/PUT/PATCH whose segment ends
+ * with the headers, in the next client segment of the same connection) of an HTTP request, URL-decoded twice, lower-cased, with control characters and SQL comments turned into spaces and runs of spaces
+ * collapsed, are written to out (WN_MAX bytes). Headers are skipped. Returns the length, 0 when not a request. */
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define WB_SLOTS 4096
+/* Flows whose last request segment was a POST/PUT/PATCH with no body in it: their next client segment is the body. */
+static unsigned int em_wb_key[WB_SLOTS];
+static unsigned char em_wb_on[WB_SLOTS];
+static inline size_t em_web_norm( const void *payload, double len, const void *src, const void *dst, double sport, double dport, char *out ){
+	const char *p = (const char *) payload;
+	char a[WN_MAX], b[WN_MAX];
+	size_t n = (size_t) len, i, le, body = 0, t = 0, m, o = 0;
+	unsigned int key, slot;
+	if( p == NULL || src == NULL || dst == NULL || n == 0 ) return 0;
+	if( n > WN_MAX - 2 ) n = WN_MAX - 2;
+	key = em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u ^ (unsigned int) sport * 97u ^ (unsigned int) dport;
+	slot = key % WB_SLOTS;
+	if( ! em_is_http_req( (const unsigned char *) p, n ) ){
+		if( em_wb_key[slot] != key || ! em_wb_on[slot] ) return 0;
+		em_wb_on[slot] = 0;
+		memcpy( a, p, n ); t = n;
+	} else {
+		for( le = 0; le < n && p[le] != '\r' && p[le] != '\n'; le++ );
+		for( i = le; i + 3 < n; i++ ) if( p[i] == '\r' && p[i+1] == '\n' && p[i+2] == '\r' && p[i+3] == '\n' ){ body = i + 4; break; }
+		memcpy( a, p, le ); t = le;
+		if( body > 0 && body < n ){ a[t++] = ' '; memcpy( a + t, p + body, n - body ); t += n - body; }
+		em_wb_key[slot] = key;
+		em_wb_on[slot] = ( ( memcmp( p, "POST ", 5 ) == 0 || memcmp( p, "PUT ", 4 ) == 0 || memcmp( p, "PATCH ", 6 ) == 0 ) && ( body == 0 || body >= n ) ) ? 1 : 0;
+	}
+	m = em_url_decode( a, t, b );
+	m = em_url_decode( b, m, a );
+	for( i = 0; i < m; i++ ){
+		unsigned char c = (unsigned char) a[i];
+		if( c == '/' && i + 1 < m && a[i+1] == '*' ){
+			for( i += 2; i + 1 < m && ! ( a[i] == '*' && a[i+1] == '/' ); i++ );
+			i++; c = ' ';
+		}
+		if( c < 0x20 || c == 0x7f ) c = ' ';
+		if( c >= 'A' && c <= 'Z' ) c = (unsigned char) ( c + 32 );
+		if( c == ' ' && o > 0 && out[o-1] == ' ' ) continue;
+		out[o++] = (char) c;
+	}
+	return o;
+}
+/* bounded substring search */
+static inline int em_has( const char *s, size_t n, const char *tok ){
+	size_t i, k = strlen( tok );
+	if( k == 0 || n < k ) return 0;
+	for( i = 0; i + k <= n; i++ ) if( s[i] == tok[0] && memcmp( s + i, tok, k ) == 0 ) return 1;
+	return 0;
+}
+static inline int em_has_any( const char *s, size_t n, const char *const *toks, size_t nt ){
+	size_t i;
+	for( i = 0; i < nt; i++ ) if( em_has( s, n, toks[i] ) ) return 1;
+	return 0;
+}
+static inline int em_alnum( char c ){ return ( c >= 'a' && c <= 'z' ) || ( c >= '0' && c <= '9' ) || c == '_'; }
+/* x = x after " or " / " and ": both operands the same word or number, quotes allowed around them */
+static inline int em_tautology( const char *s, size_t n, size_t i ){
+	size_t a0, a1, b0, b1;
+	while( i < n && ( s[i] == ' ' || s[i] == '(' || s[i] == '\'' || s[i] == '"' ) ) i++;
+	a0 = i; while( i < n && em_alnum( s[i] ) ) i++; a1 = i;
+	if( a1 == a0 ) return 0;
+	while( i < n && ( s[i] == ' ' || s[i] == '\'' || s[i] == '"' || s[i] == ')' ) ) i++;
+	if( i >= n || s[i] != '=' ) return 0;
+	i++;
+	while( i < n && ( s[i] == ' ' || s[i] == '(' || s[i] == '\'' || s[i] == '"' ) ) i++;
+	b0 = i; while( i < n && em_alnum( s[i] ) ) i++; b1 = i;
+	return ( b1 - b0 == a1 - a0 ) && memcmp( s + a0, s + b0, a1 - a0 ) == 0;
+}
+static inline int em_sqli( const void *payload, double len, const void *src, const void *dst, double sport, double dport ){
+	static const char *const toks[] = { "union select", "union all select", "union distinct select", "sleep(", "benchmark(",
+		"pg_sleep(", "waitfor delay", "load_file(", "into outfile", "into dumpfile", "information_schema", "@@version",
+		"extractvalue(", "updatexml(", "group_concat(", "(select ", "concat(0x", "' order by", "'order by", "'--", "' --", "'#", "' #" };
+	char s[WN_MAX];
+	size_t n = em_web_norm( payload, len, src, dst, sport, dport, s ), i, j;
+	if( n == 0 ) return 0;
+	if( em_has_any( s, n, toks, sizeof toks / sizeof toks[0] ) ) return 1;
+	for( i = 0; i < n; i++ ){
+		if( s[i] == '\'' || s[i] == '"' ){
+			j = i + 1;
+			while( j < n && ( s[j] == ')' || s[j] == ' ' ) ) j++;
+			if( ( j + 2 < n && s[j] == 'o' && s[j+1] == 'r' && ( s[j+2] == ' ' || s[j+2] == '\'' || s[j+2] == '"' || s[j+2] == '(' || ( s[j+2] >= '0' && s[j+2] <= '9' ) ) )
+			 || ( j + 3 < n && s[j] == 'a' && s[j+1] == 'n' && s[j+2] == 'd' && ( s[j+3] == ' ' || s[j+3] == '\'' || s[j+3] == '"' || s[j+3] == '(' || ( s[j+3] >= '0' && s[j+3] <= '9' ) ) )
+			 || ( j + 1 < n && s[j] == '|' && s[j+1] == '|' ) ) return 1;
+		}
+		if( i + 4 <= n && memcmp( s + i, " or ", 4 ) == 0 && em_tautology( s, n, i + 4 ) ) return 1;
+		if( i + 5 <= n && memcmp( s + i, " and ", 5 ) == 0 && em_tautology( s, n, i + 5 ) ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

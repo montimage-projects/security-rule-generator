@@ -1,0 +1,96 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "min": 1000,
+    "claim": "nmap raw SYN probes with window 1024"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "window": 2,
+    "min": 21,
+    "claim": ">20 in 2 s (rule 1093030 threshold)"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "window": 3,
+    "min": 31,
+    "claim": ">30 closed-port resets in 3 s (rule 1093031 threshold)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+    "window": 5,
+    "min": 101,
+    "claim": ">100 SYN in 5 s (rule 1093032 threshold)"
+   },
+   {
+    "filter": "tcp.flags == 0x02b && tcp.window_size_value == 256",
+    "min": 1,
+    "claim": "nmap OS probe T3: SYN+FIN+URG+PSH, window 256 (osscan2.cc)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ece == 1 && tcp.flags.cwr == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 3 && tcp.urgent_pointer == 63477",
+    "min": 1,
+    "claim": "nmap OS ECN probe: SYN+ECE+CWR (plus a reserved bit), window 3, urgent pointer 0xF7F5 (osscan2.cc)"
+   },
+   {
+    "filter": "http.user_agent contains \"Nmap Scripting Engine\"",
+    "min": 1,
+    "claim": "NSE http scripts"
+   }
+  ],
+  "attack-connect.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+    "min": 1000,
+    "claim": "one full connect attempt per port 1-1024"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "max": 0,
+    "claim": "kernel SYNs, not nmap raw probes"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+    "window": 5,
+    "min": 101,
+    "claim": ">100 SYN in 5 s (rule 1093032 threshold)"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 70
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+    "window": 5,
+    "max": 100,
+    "claim": "under the 100-SYN-in-5 s threshold"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "min": 3,
+    "claim": "closed-port retries (near miss)"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0",
+    "window": 3,
+    "max": 30,
+    "claim": "under the reset-storm threshold"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+    "max": 0,
+    "claim": "no nmap probe"
+   }
+  ]
+ }
+}

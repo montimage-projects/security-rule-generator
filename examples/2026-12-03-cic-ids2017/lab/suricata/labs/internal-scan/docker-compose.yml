@@ -1,0 +1,28 @@
+# summary: the real nmap running a SYN scan, a connect scan and OS-fingerprint probes against a lab web server, vs a few normal HTTP requests; for Suricata rules 1094040-1094042 (Infiltration internal scan stage)
+# Run: cyberlab run internal-scan <mode>   (modes: attack, attack-connect, attack-os, benign)
+# The capture keeps every TCP packet and ICMP to/from the victim. The network is internal.
+name: cyberlab-internal-scan
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    networks: [lab]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap "tcp or icmp"
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./generator-image
+    networks: [lab]
+    cap_add: [NET_RAW, NET_ADMIN]
+    environment: { MODE: "${MODE:-attack}" }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./scan.sh:/lab/scan.sh:ro"]
+    entrypoint: ["sh", "/lab/scan.sh"]

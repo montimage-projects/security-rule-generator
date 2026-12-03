@@ -1,0 +1,28 @@
+# summary: DVWA reflected, stored and DOM XSS typed by Selenium-driven Chromium vs ordinary names and guestbook messages; for Suricata rules 1094010-1094012
+# Run: cyberlab run dvwa-xss <mode>   (modes: see mission.md; the generator exits 2 on an unknown mode)
+# Victim: the real DVWA 1.10 (Apache 2.4.25, MariaDB, Debian 9). Generator: Selenium driving a real headless Chromium.
+# Payloads are detection strings against a lab-only DVWA; the network is internal and has no route out.
+name: cyberlab-dvwa-xss
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+    networks: [lab]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 80
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./generator-image
+    networks: [lab]
+    tmpfs: ["/tmp"]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./dvwa_driver.py:/lab/dvwa_driver.py:ro"]
+    command: python /lab/dvwa_driver.py xss ${MODE:-attack}

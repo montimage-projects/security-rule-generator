@@ -1,0 +1,113 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.srcport == 443 && tcp.len == 4",
+    "min": 1,
+    "claim": "windows x86 stager reads a 4-byte stage length (Windows payload handle_intermediate_stage)"
+   },
+   {
+    "filter": "tcp.srcport == 443 && tcp.payload[0:2] == 4d:5a",
+    "min": 1,
+    "claim": "x86 stage starts with the patched DOS header MZ"
+   },
+   {
+    "filter": "tcp.srcport == 4444 && tcp.len == 4",
+    "min": 1,
+    "claim": "windows x64 stage length"
+   },
+   {
+    "filter": "tcp.srcport == 4444 && tcp.payload[0:2] == 4d:5a",
+    "min": 1,
+    "claim": "x64 stage starts with MZ"
+   },
+   {
+    "filter": "tcp.srcport == 8001 && tcp.len == 4",
+    "min": 1,
+    "claim": "python stager reads a 4-byte big-endian length"
+   },
+   {
+    "filter": "tcp.srcport == 8001 && tcp.len > 1000",
+    "min": 1,
+    "claim": "python stage bytes"
+   },
+   {
+    "filter": "tcp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-msf4.pcap": [
+   {
+    "filter": "tcp.srcport == 443 && tcp.len == 4",
+    "min": 1,
+    "claim": "4.15 stage length [len].pack('V')"
+   },
+   {
+    "filter": "tcp.srcport == 443 && tcp.payload[0:7] == 4d:5a:e8:00:00:00:00",
+    "min": 1,
+    "claim": "4.15 x86 bootstrap: MZ, call $+5"
+   },
+   {
+    "filter": "tcp.dstport == 443 && tcp.len >= 12",
+    "min": 3,
+    "claim": "client answers session requests"
+   },
+   {
+    "filter": "tcp.srcport == 8001 && tcp.len == 4",
+    "min": 1,
+    "claim": "python stage length [len].pack('N')"
+   },
+   {
+    "filter": "tcp.srcport == 8001 && tcp.payload contains \"meterpreter\"",
+    "min": 1,
+    "claim": "python meterpreter source"
+   },
+   {
+    "filter": "tcp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-shell.pcap": [
+   {
+    "filter": "tcp.dstport == 4445 && tcp.payload contains \"Microsoft Windows [Version\"",
+    "min": 1,
+    "claim": "cmd.exe banner sent by the connecting victim"
+   },
+   {
+    "filter": "tcp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.port == 4444 && tcp.payload[0:2] == 4d:5a",
+    "min": 2,
+    "claim": "real executables (MZ) through the echo service"
+   },
+   {
+    "filter": "http.response.code == 200",
+    "min": 4,
+    "claim": "files fetched over HTTP"
+   },
+   {
+    "filter": "tcp.srcport == 23 && tcp.payload contains \"Microsoft Windows [Version\"",
+    "min": 1,
+    "claim": "telnet server sends the cmd banner"
+   },
+   {
+    "filter": "tcp.payload[0:7] == 4d:5a:e8:00:00:00:00",
+    "max": 0,
+    "claim": "no Meterpreter bootstrap"
+   },
+   {
+    "filter": "tcp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ]
+ }
+}

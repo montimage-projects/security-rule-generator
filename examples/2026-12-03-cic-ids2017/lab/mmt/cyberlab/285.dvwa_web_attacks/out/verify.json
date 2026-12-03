@@ -1,0 +1,186 @@
+{
+ "attack-brute.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "299 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 31 frame(s), expected 31..\u221e [claim: 31 guesses on the brute-force page (GET username/password/Login)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 31 frame(s) with 31 distinct http.request.uri value(s), expected 31..\u221e [claim: every guess a different password]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"' matches 12 frame(s), expected 11..\u221e [claim: 10 wrong passwords and the right one on login.php]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 31 frame(s), at most 31 in any 60 s window, expected 20..\u221e in 60 s [claim: at least 20 guesses inside 60 s (Selenium loop, ~0.3 s think time)]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 174 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 299,
+  "linktype": "ether",
+  "duration": "33.784131 seconds",
+  "sha256": "75854e5f757af98a8b4850bbf50519af590d137cd8eedb8460a6ced0b29d1c24"
+ },
+ "attack-brute-slow.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "359 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 24 frame(s), expected 24..\u221e [claim: 24 guesses on the brute-force page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 24 frame(s) with 24 distinct http.request.uri value(s), expected 24..\u221e [claim: every guess a different password]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 24 frame(s), expected 1..\u221e; spacing 7.628..7.741 s, expected 6..12 s [claim: one guess every ~7.5 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 24 frame(s), at most 8 in any 60 s window, expected 0..9 in 60 s [claim: fewer than 10 guesses in any 60 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 88 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 359,
+  "linktype": "ether",
+  "duration": "197.984878 seconds",
+  "sha256": "11cef68193180fda5b9acb7337cbfccf27602bf899f4cbf14fe0ce7e54d5968c"
+ },
+ "attack-sqli.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "163 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\" && http.request.uri matches \"(?i)(%27|')\"' matches 8 frame(s), expected 8..\u221e [claim: 8 SQL injection payloads on sqli]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\" && http.request.uri matches \"(?i)(%27|')\"' matches 3 frame(s), expected 3..\u221e [claim: 3 blind SQL injection payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"(?i)union\"' matches 4 frame(s), expected 4..\u221e [claim: UNION SELECT payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"(?i)(%3Cscript|<script)\"' matches 0 frame(s), expected 0..0 [claim: no XSS]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 80 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 163,
+  "linktype": "ether",
+  "duration": "21.899281 seconds",
+  "sha256": "6b0be69f9c53f9120ccdd1bef6c5787ad76d9d2f14f0deba3c1fb466b65fdf87"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "204 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 110 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 2 frame(s), expected 0..2 [claim: one wrong and one right password on the brute-force page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"' matches 3 frame(s), expected 2..6 [claim: a typo then the right password, plus the setup login (retried while the database starts)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 3 frame(s), expected 3..\u221e [claim: normal id lookups]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"(?i)(%3C|<)(script|img|svg|iframe|body|a )\"' matches 0 frame(s), expected 0..0 [claim: no XSS markup]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"(?i)union.select\"' matches 0 frame(s), expected 0..0 [claim: no SQL injection]"
+   }
+  ],
+  "frames": 204,
+  "linktype": "ether",
+  "duration": "36.651098 seconds",
+  "sha256": "9b4cef7e99185a1083e7181ac332a15fb7483eca50939e78234ccd18c7c72a75"
+ },
+ "attack-xss.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "214 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && http.request.uri matches \"(?i)(%3C|<)\"' matches 8 frame(s), expected 8..\u221e [claim: 8 reflected XSS payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri contains \"xss_s\" && urlencoded-form.value contains \"<\"' matches 4 frame(s), expected 4..\u221e [claim: 4 stored XSS guestbook posts]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_d/?default=\" && http.request.uri matches \"(?i)(%3C|<)\"' matches 2 frame(s), expected 2..\u221e [claim: 2 DOM XSS URLs]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri matches \"(?i)union\"' matches 0 frame(s), expected 0..0 [claim: no SQL injection]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 112 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 214,
+  "linktype": "ether",
+  "duration": "31.488789 seconds",
+  "sha256": "2e35ba66c904903d6a426a29fe6eed2b1d9f6ff6e221e33ce9e045b8e3d55433"
+ }
+}

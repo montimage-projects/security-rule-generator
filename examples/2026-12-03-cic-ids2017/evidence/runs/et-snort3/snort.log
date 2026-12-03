@@ -1,0 +1,525 @@
+--------------------------------------------------
+o")~   Snort++ 3.7.3.0
+--------------------------------------------------
+Loading /etc/snort/snort.lua:
+Loading snort_defaults.lua:
+Finished snort_defaults.lua:
+	dns
+	event_queue
+	rpc_decode
+	modbus
+	dce_http_server
+	alert_json
+	classifications
+	references
+	wizard
+	event_filter
+	file_policy
+	http2_inspect
+	http_inspect
+	ftp_data
+	ftp_client
+	ftp_server
+	smtp
+	port_scan
+	gtp_inspect
+	dce_http_proxy
+	dce_udp
+	dce_tcp
+	dce_smb
+	s7commplus
+	mms
+	iec104
+	dnp3
+	cip
+	telnet
+	ssl
+	ssh
+	sip
+	pop
+	normalizer
+	netflow
+	imap
+	back_orifice
+	arp_spoof
+	stream_file
+	stream_user
+	stream_udp
+	stream_tcp
+	stream_icmp
+	stream_ip
+	stream
+	host_cache
+	active
+	alerts
+	daq
+	decode
+	host_tracker
+	hosts
+	packets
+	process
+	search_engine
+	so_proxy
+	js_norm
+	appid
+	binder
+	network
+	output
+	ips
+	file_id
+	trace
+Finished /etc/snort/snort.lua:
+Loading file_id.rules_file:
+Loading file_magic.rules:
+Finished file_magic.rules:
+Finished file_id.rules_file:
+Loading rule args:
+Loading /in/rules.rules:
+Finished /in/rules.rules:
+Finished rule args:
+--------------------------------------------------
+pcre counts
+               pcre_rules: 18628
+              pcre_native: 18628
+--------------------------------------------------
+ips policies rule stats
+              id  loaded  shared enabled    file
+               0   53178       0   53178    /etc/snort/snort.lua
+--------------------------------------------------
+rule counts
+       total rules loaded: 53178
+               text rules: 53178
+            option chains: 53178
+            chain headers: 2361
+                 flowbits: 460
+     flowbits not checked: 59
+--------------------------------------------------
+port rule counts
+             tcp     udp    icmp      ip
+     any    6279     504      88      25
+     src    1167     128       0       0
+     dst    8184   14112       0       0
+    both      65      32       0       0
+   total   15695   14776      88      25
+--------------------------------------------------
+service rule counts          to-srv  to-cli
+                   dcerpc:       78    3198
+                  file_id:      219     219
+                 ftp-data:       78    3198
+                     http:    19147    3468
+                    http2:    19147    3468
+                    http3:    19147    3468
+                     imap:       78    3198
+              netbios-ssn:       78    3198
+                     pop3:       78    3198
+                     smtp:       78    3198
+                    total:    58128   29811
+--------------------------------------------------
+fast pattern groups
+                      src: 170
+                      dst: 464
+                      any: 8
+                to_server: 61
+                to_client: 55
+--------------------------------------------------
+search engine (ac_bnfa)
+                instances: 437
+                 patterns: 117337
+            pattern chars: 2285909
+               num states: 1500949
+         num match states: 113138
+             memory scale: MB
+             total memory: 41.2039
+           pattern memory: 6.65565
+        match list memory: 16.9098
+        transition memory: 17.5851
+        fast pattern only: 32518
+appid: MaxRss diff: 344
+appid: patterns loaded: 300
+--------------------------------------------------
+pcap DAQ configured to read-file.
+Commencing packet processing
+++ [0] /in/trace.pcap
+-- [0] /in/trace.pcap
+--------------------------------------------------
+Packet Statistics
+--------------------------------------------------
+daq
+                    pcaps: 1
+                 received: 9322025
+                 analyzed: 9322025
+                    allow: 7257133
+                whitelist: 2064892
+                 rx_bytes: 7992782199
+           expected_flows: 718
+--------------------------------------------------
+codec
+                    total: 9322117     	(100.000%)
+                    other: 99          	(  0.001%)
+                 discards: 16          	(  0.000%)
+                      arp: 45829       	(  0.492%)
+                      eth: 9322117     	(100.000%)
+                   geneve: 4           	(  0.000%)
+                      gtp: 4           	(  0.000%)
+                    icmp4: 1429        	(  0.015%)
+                 icmp4_ip: 437         	(  0.005%)
+                    icmp6: 2342        	(  0.025%)
+                     igmp: 130         	(  0.001%)
+                     ipv4: 9240815     	( 99.128%)
+                     ipv6: 28034       	(  0.301%)
+            ipv6_hop_opts: 1660        	(  0.018%)
+                      llc: 7344        	(  0.079%)
+                      tcp: 8538148     	( 91.590%)
+                      udp: 726608      	(  7.794%)
+                    vxlan: 4           	(  0.000%)
+--------------------------------------------------
+Module Statistics
+--------------------------------------------------
+ac_bnfa
+                 searches: 10962348
+                  matches: 221097556
+                    bytes: 19593836689
+--------------------------------------------------
+ac_full
+                 searches: 933263
+                  matches: 6062456
+                    bytes: 94261771
+--------------------------------------------------
+active
+            holds_allowed: 27
+--------------------------------------------------
+appid
+                  packets: 9268845
+        processed_packets: 9231976
+          ignored_packets: 36869
+           total_sessions: 484007
+       service_cache_adds: 138531
+    service_cache_removes: 132290
+             bytes_in_use: 1048488
+             items_in_use: 6241
+--------------------------------------------------
+arp_spoof
+                  packets: 45829
+--------------------------------------------------
+back_orifice
+                  packets: 725279
+--------------------------------------------------
+binder
+              raw_packets: 90049
+                new_flows: 479377
+          service_changes: 81751
+                 inspects: 569426
+--------------------------------------------------
+dce_smb
+               cache_adds: 462
+             cache_misses: 235
+                cache_max: 9872
+            cache_removes: 210
+                     pdus: 1088
+                    binds: 200
+                bind_acks: 200
+                 requests: 344
+                responses: 344
+                 sessions: 654
+                  packets: 5425
+            ignored_bytes: 76563
+ max_outstanding_requests: 1
+                 v2_setup: 583
+        v2_setup_err_resp: 59
+             v2_tree_cnct: 481
+                   v2_crt: 509
+          v2_crt_err_resp: 10
+       v2_crt_rtrkr_misng: 5
+           v2_crt_req_ipc: 56
+                   v2_wrt: 103
+                  v2_read: 293
+      v2_read_rtrkr_misng: 5
+                   v2_cls: 475
+   v2_cls_req_ftrkr_misng: 98
+            v2_tree_discn: 432
+    v2_tree_discn_ignored: 36
+                v2_logoff: 311
+               v2_hdr_err: 2
+      v2_msgs_uninspected: 1617
+  max_concurrent_sessions: 49
+      total_smb1_sessions: 403
+      total_smb2_sessions: 251
+        total_mc_sessions: 126
+v2_total_session_trackers: 235
+   v2_total_tree_trackers: 244
+   v2_total_file_trackers: 137
+                 v2_ioctl: 1037
+         v2_ioctl_ignored: 66
+--------------------------------------------------
+dce_tcp
+                     pdus: 1507
+                    binds: 213
+                bind_acks: 214
+           alter_contexts: 89
+  alter_context_responses: 89
+                 requests: 451
+                responses: 451
+             tcp_sessions: 186
+    tcp_expected_sessions: 176
+    tcp_expected_realized: 28
+              tcp_packets: 1507
+  max_concurrent_sessions: 25
+--------------------------------------------------
+dce_udp
+             udp_sessions: 1
+              udp_packets: 1
+           other_requests: 1
+  max_concurrent_sessions: 1
+--------------------------------------------------
+detection
+                 analyzed: 9322025
+               hard_evals: 8886585
+             raw_searches: 6795833
+          cooked_searches: 3534722
+             pkt_searches: 10330555
+             pdu_searches: 527487
+            file_searches: 104306
+                   alerts: 29909
+             total_alerts: 29909
+                   logged: 29909
+              event_limit: 1557
+              alert_limit: 14396
+           cont_creations: 8228
+               cont_flows: 6180
+               cont_evals: 572
+          cont_mismatches: 572
+             cont_max_num: 31
+   cont_mismatch_distance: 1682245
+                buf_dumps: 6232
+--------------------------------------------------
+dns
+                  packets: 509832
+                 requests: 327454
+                responses: 182378
+  max_concurrent_sessions: 1
+--------------------------------------------------
+file_id
+              total_files: 50790
+          total_file_data: 31086548
+     max_concurrent_files: 1
+--------------------------------------------------
+ftp_data
+                  packets: 84
+--------------------------------------------------
+ftp_server
+            total_packets: 7526
+              total_bytes: 170455
+  max_concurrent_sessions: 18
+     ssl_search_abandoned: 521
+ pkt_segment_size_changed: 27
+flow_segment_size_changed: 10
+--------------------------------------------------
+http_inspect
+                    flows: 22033
+                    scans: 277889
+              reassembles: 268709
+              inspections: 257432
+                 requests: 56086
+                responses: 45138
+             get_requests: 37575
+            head_requests: 66
+            post_requests: 18244
+         options_requests: 185
+           other_requests: 16
+           request_bodies: 18054
+                  chunked: 1763
+       uri_normalizations: 6589
+                 uri_path: 384
+               uri_coding: 567
+  max_concurrent_sessions: 532
+          pipelined_flows: 1419
+       pipelined_requests: 8394
+              total_bytes: 116401206
+          compressed_gzip: 9738
+       compressed_unknown: 2
+--------------------------------------------------
+ips_actions
+                    alert: 31466
+                  file_id: 5104
+--------------------------------------------------
+normalizer
+        test_tcp_trim_win: 31801
+        test_tcp_trim_mss: 1036490
+     test_tcp_ecn_session: 7
+          test_tcp_ts_nop: 1167
+        test_tcp_ips_data: 2024
+           test_tcp_block: 1050
+--------------------------------------------------
+pcre
+         pcre_match_limit: 1
+--------------------------------------------------
+port_scan
+                  packets: 9268845
+                 trackers: 10064
+--------------------------------------------------
+search_engine
+               max_queued: 8706
+            total_flushed: 52326029
+            total_inserts: 221097556
+             total_unique: 52326029
+     non_qualified_events: 61159197
+         qualified_events: 53417
+--------------------------------------------------
+ssh
+                  packets: 27283
+              total_bytes: 5115288
+  max_concurrent_sessions: 14
+--------------------------------------------------
+ssl
+                  packets: 370128
+                  decoded: 370128
+             client_hello: 57164
+             server_hello: 56382
+              certificate: 33672
+              server_done: 123217
+      client_key_exchange: 43552
+      server_key_exchange: 25754
+            change_cipher: 95321
+       client_application: 82643
+       server_application: 31058
+                    alert: 17653
+     unrecognized_records: 4387
+     handshakes_completed: 28769
+         sessions_ignored: 28770
+       detection_disabled: 73
+  max_concurrent_sessions: 5917
+--------------------------------------------------
+stream
+                    flows: 479377
+             total_prunes: 194831
+idle_prunes_proto_timeout: 194831
+           expected_flows: 945
+        expected_realized: 138
+        ip_timeout_prunes: 21
+       tcp_timeout_prunes: 68115
+       udp_timeout_prunes: 126512
+      icmp_timeout_prunes: 183
+--------------------------------------------------
+stream_icmp
+                 sessions: 187
+                      max: 187
+                  created: 187
+                 released: 187
+--------------------------------------------------
+stream_ip
+                 sessions: 119
+                      max: 119
+                  created: 122
+                 released: 122
+                 timeouts: 3
+              total_bytes: 149924
+              total_frags: 188
+            current_frags: 92
+              reassembled: 92
+                 overlaps: 2
+                anomalies: 2
+                   alerts: 2
+           trackers_added: 94
+           trackers_freed: 94
+         trackers_cleared: 94
+       trackers_completed: 92
+           nodes_inserted: 188
+            nodes_deleted: 188
+        reassembled_bytes: 147830
+         fragmented_bytes: 154964
+--------------------------------------------------
+stream_tcp
+                 sessions: 169901
+                      max: 169901
+                  created: 169901
+                 released: 169889
+                 timeouts: 162
+             instantiated: 169774
+                   setups: 169901
+                 restarts: 81705
+                   resyns: 57
+         discards_skipped: 1050
+          invalid_seq_num: 21604
+              invalid_ack: 197
+                   events: 1150
+             syn_trackers: 168211
+         syn_ack_trackers: 21
+            data_trackers: 1714
+              segs_queued: 2663731
+            segs_released: 2663731
+                segs_used: 2630263
+          rebuilt_packets: 1950899
+          rebuilt_buffers: 27
+            rebuilt_bytes: 4307187573
+                 overlaps: 2049
+                     gaps: 410182
+    payload_fully_trimmed: 1358
+          client_cleanups: 11722
+          server_cleanups: 1044
+             initializing: 57
+              established: 32
+                     syns: 230820
+                 syn_acks: 103468
+                   resets: 62531
+                     fins: 132240
+             packets_held: 10
+      held_packets_passed: 10
+         max_packets_held: 1
+      inspector_fallbacks: 26
+        partial_fallbacks: 21738
+                 max_segs: 479
+                max_bytes: 1103760
+          zero_win_probes: 30
+        keep_alive_probes: 183688
+         full_retransmits: 244
+ flush_on_asymmetric_flow: 1151
+         asymmetric_flows: 1128
+--------------------------------------------------
+stream_udp
+                 sessions: 309170
+                      max: 309170
+                  created: 313557
+                 released: 313557
+                 timeouts: 4387
+              total_bytes: 55279059
+--------------------------------------------------
+wizard
+                tcp_scans: 94248
+                 tcp_hits: 81706
+               tcp_misses: 647
+                udp_scans: 126869
+                 udp_hits: 8
+               udp_misses: 126861
+--------------------------------------------------
+Appid Statistics
+--------------------------------------------------
+detected apps and services
+              Application: Services   Clients    Users      Payloads   Misc       Referred  
+                  unknown: 398906     208074     31         74497      0          0         
+--------------------------------------------------
+File Statistics
+--------------------------------------------------
+file stats
+                     Type TypeDn     TypeUp     BytesDn    BytesUp   
+                MSEXE(21) 4          0          0          0         
+                MSCAB(26) 7          0          0          0         
+                  SWF(52) 6          0          0          0         
+                  GIF(62) 57         0          0          0         
+                  GIF(63) 3749       0          0          0         
+                  PNG(69) 639        0          0          0         
+                 JPEG(70) 451        0          0          0         
+                 M3U(109) 1          0          0          0         
+                 ICO(149) 44         0          0          0         
+                JPEG(157) 55         0          0          0         
+                 REG(307) 20         0          0          0         
+                  VB(310) 71         0          0          0         
+                    Total 5104       0          0          0         
+--------------------------------------------------
+Summary Statistics
+--------------------------------------------------
+timing
+                  runtime: 00:09:41
+                  seconds: 581.430326
+                 pkts/sec: 16033
+                Mbits/sec: 110
+o")~   Snort exiting

@@ -1,0 +1,78 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "5331 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 1' matches 538 frame(s) with 256 distinct arp.dst.proto_ipv4 value(s), expected 200..\u221e [claim: ARP requests to (almost) every address of the /24]"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 1' matches 538 frame(s), at most 535 in any 5 s window, expected 100..\u221e in 5 s [claim: ARP sweep: 100+ requests within 5 s]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x002' matches 2300 frame(s) with 17 distinct ip.dst value(s), expected 15..\u221e [claim: SYN probes to 15+ live hosts]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x002' matches 2300 frame(s) with 227 distinct tcp.dstport value(s), expected 100..\u221e [claim: 100+ distinct destination ports]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1' matches 2198 frame(s) with 18 distinct ip.src value(s), expected 15..\u221e [claim: closed ports answer RST from 15+ hosts]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 4734 frame(s), expected 1..\u221e; 18 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 5331,
+  "linktype": "ether",
+  "duration": "9.785002 seconds",
+  "sha256": "040c6976331794db6fda6a15774a66d988f3b621800ac1adf1f7065b9a361b66"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "311 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 27 frame(s), expected 20..\u221e [claim: page loads from three servers]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 54 frame(s), expected 1..\u221e; 4 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 1' matches 6 frame(s) with 4 distinct arp.dst.proto_ipv4 value(s), expected 0..5 [claim: ARP for the few hosts it talks to]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x002' matches 30 frame(s) with 2 distinct tcp.dstport value(s), expected 0..2 [claim: only ports 80 and 8080]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1' matches 3 frame(s) with 1 distinct ip.src value(s), expected 0..1 [claim: RST from one server only]"
+   }
+  ],
+  "frames": 311,
+  "linktype": "ether",
+  "duration": "23.167005 seconds",
+  "sha256": "bbd38d1d4b3d231302823252f7c369116ecb734dcb1f4fbcfc674e3364646719"
+ }
+}

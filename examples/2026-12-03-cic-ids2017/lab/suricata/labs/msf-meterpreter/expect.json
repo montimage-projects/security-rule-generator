@@ -1,0 +1,61 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "tcp.port == 4444",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "frame contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5",
+        "min": 1,
+        "claim": "the x86 Meterpreter reflective-loader bootstrap is on the wire"
+      },
+      {
+        "filter": "tcp.len > 1000",
+        "min": 1,
+        "claim": "the ~207 KB stage is transferred"
+      }
+    ],
+    "attack-x64.pcap": [
+      {
+        "filter": "tcp.port == 4444",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "frame contains 4d:5a:41:52:55:48:89:e5:48:83:ec:20",
+        "min": 1,
+        "claim": "the x64 Meterpreter reflective-loader bootstrap is on the wire"
+      },
+      {
+        "filter": "tcp.len > 1000",
+        "min": 1,
+        "claim": "the stage is transferred"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "tcp.port == 4444",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "frame contains 4d:5a:90:00",
+        "min": 1,
+        "claim": "an ordinary Windows PE (MZ 90 00) is downloaded"
+      },
+      {
+        "filter": "frame contains 4d:5a:e8:00:00:00:00:5b",
+        "max": 0,
+        "claim": "not the Meterpreter bootstrap"
+      },
+      {
+        "filter": "frame contains 4d:5a:41:52:55:48:89:e5",
+        "max": 0,
+        "claim": "not the x64 Meterpreter bootstrap"
+      }
+    ]
+  }
+}

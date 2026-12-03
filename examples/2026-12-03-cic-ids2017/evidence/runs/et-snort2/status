@@ -1,0 +1,2 @@
+ruleset=et-snort2	name=thursday	pcap=Thursday-WorkingHours.pcap	started=2026-12-03T09:18:18Z
+rc=0	analyzed=9322025	seconds=545

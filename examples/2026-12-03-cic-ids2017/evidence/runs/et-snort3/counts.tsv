@@ -1,0 +1,51 @@
+sid	alerts	orig_mal_strict	orig_ben_strict	orig_mal_pair	orig_ben_pair	orig_mal_pair-anytime	orig_ben_pair-anytime	cns_mal_strict	cns_ben_strict	cns_mal_pair	cns_ben_pair	cns_mal_pair-anytime	cns_ben_pair-anytime	orig_off_flow_strict	cns_off_flow_strict	msg
+2001581	4	0	4	0	8165	0	8165	4	0	8065	0	8065	0	0	0	ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection
+2002910	1	0	1	0	998	0	1008	1	0	955	41	955	54	0	0	ET SCAN Potential VNC Scan 5800-5820
+2010935	1	0	1	0	998	0	1008	1	0	955	41	955	54	0	0	ET SCAN Suspicious inbound to MSSQL port 1433
+2010936	1	0	1	0	998	0	1008	1	0	955	41	955	54	0	0	ET SCAN Suspicious inbound to Oracle SQL port 1521
+2010937	1	0	1	0	998	0	1008	1	0	955	41	955	54	0	0	ET SCAN Suspicious inbound to mySQL port 3306
+2010939	1	0	1	0	998	0	1008	1	0	955	41	955	54	0	0	ET SCAN Suspicious inbound to PostgreSQL port 5432
+2010963	5	8	2	21	3	2180	2071	5	0	12	0	104	2035	0	0	ET WEB_SERVER SELECT USER SQL Injection Attempt in URI
+2012647	6	0	7	0	81	0	130	0	6	0	43	0	75	0	0	ET POLICY Dropbox.com Offsite File Backup in Use
+2013504	339	0	47	0	48	0	48	0	24	0	24	0	24	0	0	ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management
+2013659	1	0	2	0	2	0	2	0	1	0	1	0	1	0	0	ET POLICY Self Signed SSL Certificate (SomeOrganizationalUnit)
+2014169	5	0	3	0	1049	0	69344	0	3	0	1016	0	69254	0	0	ET DNS Query for .su TLD (Soviet Union) Often Malware Related
+2016149	94	0	21	0	21	0	21	0	21	0	21	0	21	0	0	ET INFO Session Traversal Utilities for NAT (STUN Binding Request)
+2016150	4	0	3	0	3	0	3	0	3	0	3	0	3	0	0	ET INFO Session Traversal Utilities for NAT (STUN Binding Response)
+2016672	3	5	1	75	59	2180	2071	3	0	12	28	104	2035	0	0	ET WEB_SERVER SQL Errors in HTTP 200 Response (error in your SQL syntax)
+2017808	3	5	1	21	3	2180	2071	3	0	12	0	104	2035	0	0	ET WEB_SERVER Possible MySQL SQLi Attempt Information Schema Access
+2019401	6	0	6	0	48	0	779	0	6	0	33	0	422	0	0	ET POLICY Vulnerable Java Version 1.8.x Detected
+2019512	2	0	3	0	4	0	4	0	2	0	2	0	2	0	0	ET POLICY Possible IP Check api.ipify.org
+2023205	3	3	0	7	0	36	0	3	0	7	0	32	16	0	0	ET TROJAN Windows dir Microsoft Windows DOS prompt command exit OUTBOUND
+2023207	27023	12	0	15	0	36	0	12	0	13	16	32	16	0	0	ET TROJAN Windows Microsoft Windows DOS prompt command Error not recognized
+2023638	2	0	2	0	18	0	20	0	2	0	10	0	11	0	0	ET WEB_CLIENT Possible Phishing Redirect Dec 13 2016
+2024364	96	0	292	0	4749	0	5317	96	0	4701	12	4701	191	0	0	ET SCAN Possible Nmap User-Agent Observed
+2025275	6	0	6	0	7	0	10	0	6	0	6	0	9	0	0	ET INFO Windows OS Submitting USB Metadata to Microsoft
+2027390	56	0	63	0	64	0	69	0	34	0	34	0	38	0	0	ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent
+2027757	271	0	158	0	13160	0	179596	0	158	0	10855	0	178317	0	0	ET DNS Query for .to TLD
+2027758	151	0	87	0	5711	0	126995	0	87	0	4630	0	126532	0	0	ET DNS Query for .cc TLD
+2027863	144	0	77	0	12553	0	127279	0	77	0	10548	0	126803	0	0	ET INFO Observed DNS Query to .biz TLD
+2032986	3	0	6	0	6	0	6	0	3	0	3	0	3	0	0	ET INFO HTTP Request to a *.asia domain
+2032987	233	0	145	0	267	0	348	0	143	0	160	0	188	0	0	ET INFO HTTP Request to a *.tw domain
+2033077	12	0	6	0	6	0	6	0	6	0	6	0	6	0	0	ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard Low Port)
+2033078	9	0	9	0	9	0	9	0	9	0	9	0	9	0	0	ET INFO Session Traversal Utilities for NAT (STUN Binding Request On Non-Standard High Port)
+2034945	5	6	0	10	0	36	0	5	0	8	15	32	16	0	0	ET TROJAN Win32/Suspected Reverse Shell Connection
+2035593	1	0	2	0	3	0	9	0	1	0	2	0	6	0	0	ET INFO DropBox User Content Domain (dl .dropboxusercontent .com in TLS SNI)
+2036300	1	0	1	0	15	0	17	0	1	0	8	0	9	0	0	ET INFO [TW] Likely Javascript-Obfuscator Usage Observed M1
+2047702	3	0	2	0	718	0	67489	0	2	0	645	0	67346	0	0	ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup
+2047703	2	0	3	0	4	0	4	0	2	0	2	0	2	0	0	ET INFO External IP Address Lookup Domain (ipify .org) in TLS SNI
+2050736	8	0	5	0	750	0	67364	0	5	0	717	0	67301	0	0	ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com)
+2053892	17	0	17	0	5031	0	105773	0	17	0	4091	0	105288	0	0	ET INFO Suspicious Domain (polyfill .io) in DNS Lookup
+2053893	9	0	11	0	19	0	55	0	9	0	11	0	29	0	0	ET INFO Suspicious Domain (polyfill .io) in TLS SNI
+2053894	5	0	3	0	675	0	69597	0	3	0	419	0	69157	0	0	ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net)
+2063117	26	0	16	0	3585	0	85041	0	16	0	3163	0	84815	0	0	ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net)
+2063137	6	0	4	0	618	0	69344	0	4	0	592	0	69254	0	0	ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com)
+2065070	7	0	5	0	302	0	69344	0	5	0	219	0	69254	0	0	ET INFO Observed RMM Domain in DNS Lookup (pubnub .com)
+2065081	1	0	1	0	1	0	2	0	1	0	1	0	1	0	0	ET INFO Observed RMM Domain in TLS SNI (pubnub .com)
+2067085	59	0	159	0	14159	0	92616	6	53	6930	4509	16049	76329	0	0	ET INFO NTLM Session Setup Request - Negotiate
+2067086	59	0	159	0	14159	0	92616	6	53	6930	4509	16049	76329	0	0	ET INFO NTLMv1 Session Setup Response - Challenge
+2067087	59	0	159	0	14159	0	92616	6	53	6916	4509	16049	76329	0	0	ET INFO NTLM Session Setup Request - Auth
+2071571	25	0	14	0	2024	0	97283	0	14	0	1428	0	96896	0	0	ET INFO Observed Telegram Domain in DNS Lookup (telegram .me)
+2072752	1120	0	3317	0	9352	0	11408	36	1076	4701	1365	4701	2130	0	0	ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158)
+2100366	5	0	0	0	2	0	1008	0	2	0	2	955	54	5	0	GPL ICMP_INFO PING *NIX
+2102123	5	6	0	10	0	36	0	5	0	8	15	32	16	0	0	GPL EXPLOIT Microsoft cmd.exe banner

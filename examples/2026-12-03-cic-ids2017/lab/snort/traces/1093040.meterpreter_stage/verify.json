@@ -1,0 +1,146 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "59 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4444 && tcp.payload contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5' matches 1 frame(s), expected 1..\u221e [claim: stage starts with the MZ bootstrap of meterpreter_loader.rb (dec ebp; pop edx; call $+5; pop ebx; push edx; inc ebp; push ebp; mov ebp,esp)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4444 && tcp.len > 0' matches 19 frame(s), expected 2..\u221e [claim: the 4-byte length and the 207 kB x86 metsrv stage flow handler -> stager (large segments: the capture sees offloaded segments)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 4444 && tcp.len > 0' matches 0 frame(s), expected 0..0 [claim: the stager sends no data (it only reads)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4444 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: the 4-byte stage length goes in its own segment before the stage]"
+   }
+  ],
+  "frames": 59,
+  "linktype": "ether",
+  "duration": "24.106049 seconds",
+  "sha256": "0bdf46eb73b92a2639d2310ef23cb9b9f5b941a6e6f750e4287a972b0d643949"
+ },
+ "attack-python.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "45 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4445 && tcp.payload contains \"eNr\"' matches 1 frame(s), expected 1..\u221e [claim: base64 of a zlib stream (best compression, 78 DA) after the big-endian length]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 4445 && tcp.len > 0' matches 0 frame(s), expected 0..0 [claim: the stager sends no data]"
+   }
+  ],
+  "frames": 45,
+  "linktype": "ether",
+  "duration": "23.761059 seconds",
+  "sha256": "d28c3f19029c47f1b06617f40e510c90a322fb2e846bfb8ec28faa7f55fc44c5"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "118 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4444 && tcp.payload contains 4d:5a' matches 9 frame(s), expected 3..\u221e [claim: benign PE sent length-prefixed on 4444 (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4445 && tcp.payload contains \"eJ\"' matches 6 frame(s), expected 3..\u221e [claim: benign base64(zlib default level) job on 4445 (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/w32.exe\"' matches 1 frame(s), expected 1..\u221e [claim: benign PE over HTTP]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 118 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains 4d:5a:e8:00:00:00:00:5b:52:45:55' matches 0 frame(s), expected 0..0 [claim: no meterpreter bootstrap]"
+   }
+  ],
+  "frames": 118,
+  "linktype": "ether",
+  "duration": "6.021795 seconds",
+  "sha256": "c7442147865c1e89218b43693571552c98ef487821b18c0f379015c6c1d8f180"
+ },
+ "attack-x64.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "64 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4447 && tcp.payload contains 4d:5a:41:52:55:48:89:e5:48:83:ec:20' matches 1 frame(s), expected 1..\u221e [claim: x64 stage starts with the MZ bootstrap of meterpreter_loader_x64.rb (pop r10; push r10; push rbp; mov rbp,rsp; sub rsp,32)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4447 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: the 4-byte stage length goes in its own segment]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 4447 && tcp.len > 0' matches 0 frame(s), expected 0..0 [claim: the stager sends no data]"
+   }
+  ],
+  "frames": 64,
+  "linktype": "ether",
+  "duration": "25.941425 seconds",
+  "sha256": "ed9a5dec65ec30387fb85399ebd6d5d9b8e9b8887486e6846d1797181e7490e7"
+ },
+ "attack-osx.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "106 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4446 && tcp.payload contains cf:fa:ed:fe' matches 2 frame(s), expected 1..\u221e [claim: Mach-O 64-bit magic in the stage]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 4446 && tcp.len > 0' matches 0 frame(s), expected 0..0 [claim: the stager sends no data]"
+   }
+  ],
+  "frames": 106,
+  "linktype": "ether",
+  "duration": "29.418320 seconds",
+  "sha256": "1f76a36e5272c2c08108d027d3480d513376770ca53d45286e400a8e853494fa"
+ }
+}

@@ -1,0 +1,2 @@
+PASS runtime   Thursday-WorkingHours.pcap: exit 0, 9322025 packets analyzed
+alerts snort: alerts=29909 sids=50 tuples=2088 bad=0

@@ -1,0 +1,1 @@
+alerts snort2: alerts=30837 sids=50 tuples=2097 bad=0

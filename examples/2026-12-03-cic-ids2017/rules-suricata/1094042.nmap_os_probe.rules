@@ -1,0 +1,7 @@
+# Attack: Infiltration (internal scan stage) / T1046 - nmap -O fingerprints each host with crafted TCP probes and reads how the stack answers. The T3 probe sets an impossible flag combination.
+# Signal: a TCP packet with exactly SYN+FIN+PSH+URG set (nmap OS-detection probe T3). Distinctive because no TCP stack sends SYN and FIN together, so it is a probe, not traffic. Window value left out so other nmap releases still match.
+# Sources: https://attack.mitre.org/techniques/T1046/ (fetched 2026-12-03); https://nmap.org/book/osdetect-methods.html (the T-series probes, fetched 2026-12-03); confirmed on the lab trace (nmap 7.95 -O); detection: none found
+# References: ATT&CK T1046; CAPEC CAPEC-312 (active OS fingerprinting); CVE none found
+# Thresholds: none, one probe is enough (nmap -O sends T3 to each target).
+# Lab: labs/internal-scan (cyberlab lab capture, real nmap 7.95): out/attack-os.pcap (nmap -O) fires; out/benign.pcap and the other scan traces stay silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG)"; flow:stateless; flags:FSPU,CE; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/312.html; metadata:mitre_technique_id T1046; sid:1094042; rev:1;)

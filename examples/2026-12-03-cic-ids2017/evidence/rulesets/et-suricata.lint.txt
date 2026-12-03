@@ -1,0 +1,2 @@
+INFO vars      HOME_NET=[192.168.10.0/24] EXTERNAL_NET=!$HOME_NET
+PASS lint      53125 rule(s) loaded, 0 failed, exit 0

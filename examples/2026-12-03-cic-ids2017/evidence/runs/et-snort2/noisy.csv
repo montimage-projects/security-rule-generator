@@ -1,0 +1,91 @@
+ruleset,labelset,attribution,rank,sid,msg,alerts,benign_flows_hit,malicious_flows_hit,benign_share
+et-snort2,orig,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,3317,0,0.007262
+et-snort2,orig,strict,2,2024364,ET SCAN Possible Nmap User-Agent Observed,96,292,0,0.000639
+et-snort2,orig,strict,3,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,159,0,0.000348
+et-snort2,orig,strict,4,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,159,0,0.000348
+et-snort2,orig,strict,5,2067087,ET INFO NTLM Session Setup Request - Auth,59,159,0,0.000348
+et-snort2,orig,strict,6,2027757,ET DNS Query for .to TLD,271,158,0,0.000346
+et-snort2,orig,strict,7,2032987,ET INFO HTTP Request to a *.tw domain,233,145,0,0.000317
+et-snort2,orig,strict,8,2027758,ET DNS Query for .cc TLD,151,87,0,0.000190
+et-snort2,orig,strict,9,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000169
+et-snort2,orig,strict,10,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,63,0,0.000138
+et-snort2,orig,strict,11,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,47,0,0.000103
+et-snort2,orig,strict,12,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000046
+et-snort2,orig,strict,13,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000037
+et-snort2,orig,strict,14,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000035
+et-snort2,orig,strict,15,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000031
+et-snort2,orig,pair,1,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,14159,0,0.030999
+et-snort2,orig,pair,2,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,14159,0,0.030999
+et-snort2,orig,pair,3,2067087,ET INFO NTLM Session Setup Request - Auth,59,14159,0,0.030999
+et-snort2,orig,pair,4,2027757,ET DNS Query for .to TLD,271,13160,0,0.028812
+et-snort2,orig,pair,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,12553,0,0.027483
+et-snort2,orig,pair,6,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,9352,0,0.020475
+et-snort2,orig,pair,7,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,4,8165,0,0.017876
+et-snort2,orig,pair,8,2027758,ET DNS Query for .cc TLD,151,5711,0,0.012504
+et-snort2,orig,pair,9,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,5031,0,0.011015
+et-snort2,orig,pair,10,2024364,ET SCAN Possible Nmap User-Agent Observed,96,4749,0,0.010397
+et-snort2,orig,pair,11,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3585,0,0.007849
+et-snort2,orig,pair,12,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,2024,0,0.004431
+et-snort2,orig,pair,13,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1049,0,0.002297
+et-snort2,orig,pair,14,2010937,ET SCAN Suspicious inbound to mySQL port 3306,1,998,0,0.002185
+et-snort2,orig,pair,15,2010939,ET SCAN Suspicious inbound to PostgreSQL port 5432,1,998,0,0.002185
+et-snort2,orig,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,179596,0,0.393202
+et-snort2,orig,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,127279,0,0.278661
+et-snort2,orig,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126995,0,0.278039
+et-snort2,orig,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105773,0,0.231576
+et-snort2,orig,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,97283,0,0.212989
+et-snort2,orig,pair-anytime,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,92616,0,0.202771
+et-snort2,orig,pair-anytime,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,92616,0,0.202771
+et-snort2,orig,pair-anytime,8,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,92616,0,0.202771
+et-snort2,orig,pair-anytime,9,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,85041,0,0.186186
+et-snort2,orig,pair-anytime,10,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69597,0,0.152374
+et-snort2,orig,pair-anytime,11,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69344,0,0.151820
+et-snort2,orig,pair-anytime,12,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69344,0,0.151820
+et-snort2,orig,pair-anytime,13,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69344,0,0.151820
+et-snort2,orig,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67489,0,0.147759
+et-snort2,orig,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67364,0,0.147485
+et-snort2,cns,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,1076,36,0.003708
+et-snort2,cns,strict,2,2027757,ET DNS Query for .to TLD,271,158,0,0.000545
+et-snort2,cns,strict,3,2032987,ET INFO HTTP Request to a *.tw domain,233,143,0,0.000493
+et-snort2,cns,strict,4,2027758,ET DNS Query for .cc TLD,151,87,0,0.000300
+et-snort2,cns,strict,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000265
+et-snort2,cns,strict,6,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,53,6,0.000183
+et-snort2,cns,strict,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,53,6,0.000183
+et-snort2,cns,strict,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,53,6,0.000183
+et-snort2,cns,strict,9,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,34,0,0.000117
+et-snort2,cns,strict,10,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,24,0,0.000083
+et-snort2,cns,strict,11,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000072
+et-snort2,cns,strict,12,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000059
+et-snort2,cns,strict,13,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000055
+et-snort2,cns,strict,14,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000048
+et-snort2,cns,strict,15,2053893,ET INFO Suspicious Domain (polyfill .io) in TLS SNI,9,9,0,0.000031
+et-snort2,cns,pair,1,2027757,ET DNS Query for .to TLD,271,10855,0,0.037409
+et-snort2,cns,pair,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,10548,0,0.036351
+et-snort2,cns,pair,3,2027758,ET DNS Query for .cc TLD,151,4630,0,0.015956
+et-snort2,cns,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,4509,6930,0.015539
+et-snort2,cns,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,4509,6930,0.015539
+et-snort2,cns,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,4509,6916,0.015539
+et-snort2,cns,pair,7,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,4091,0,0.014099
+et-snort2,cns,pair,8,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3163,0,0.010901
+et-snort2,cns,pair,9,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,1428,0,0.004921
+et-snort2,cns,pair,10,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,1365,4701,0.004704
+et-snort2,cns,pair,11,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1016,0,0.003501
+et-snort2,cns,pair,12,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,717,0,0.002471
+et-snort2,cns,pair,13,2009714,ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt,891,660,19,0.002275
+et-snort2,cns,pair,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,645,0,0.002223
+et-snort2,cns,pair,15,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,592,0,0.002040
+et-snort2,cns,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,178317,0,0.614528
+et-snort2,cns,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,126803,0,0.436997
+et-snort2,cns,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126532,0,0.436063
+et-snort2,cns,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105288,0,0.362851
+et-snort2,cns,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,96896,0,0.333930
+et-snort2,cns,pair-anytime,6,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,84815,0,0.292295
+et-snort2,cns,pair-anytime,7,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,76329,16049,0.263050
+et-snort2,cns,pair-anytime,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,76329,16049,0.263050
+et-snort2,cns,pair-anytime,9,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,76329,16049,0.263050
+et-snort2,cns,pair-anytime,10,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69254,0,0.238668
+et-snort2,cns,pair-anytime,11,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69254,0,0.238668
+et-snort2,cns,pair-anytime,12,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69254,0,0.238668
+et-snort2,cns,pair-anytime,13,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69157,0,0.238334
+et-snort2,cns,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67346,0,0.232092
+et-snort2,cns,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67301,0,0.231937

@@ -1,0 +1,7 @@
+# Attack: T1190 Exploit Public-Facing Application / Web Attack SQL Injection - SQL injection in a posted form field (DVWA sqli at security medium posts id).
+# Signal: SQL-injection constructs in the decoded form body of a POST (OR/AND tautology, UNION SELECT, ORDER BY, SLEEP(). Gated on an x-www-form-urlencoded body.
+# Sources: https://attack.mitre.org/techniques/T1190/ (fetched 2026-12-03); https://capec.mitre.org/data/definitions/66.html; detection: none found
+# References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found - DVWA is deliberately vulnerable
+# Thresholds: none, one request is enough.
+# Lab: labs/dvwa-sqli (cyberlab lab capture, real DVWA 1.10 + MariaDB): out/attack-post.pcap (5 POST payloads) fires; out/benign.pcap stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP form body"; flow:to_server,established; http.method; content:"POST"; http.content_type; content:"x-www-form-urlencoded"; nocase; http.request_body; url_decode; pcre:"/(?:'|\x22)?\s*(?:or|and)\s+[0-9'\x22]+\s*=|union\s+(?:all\s+)?select|order\s+by\s+[0-9]|sleep\s*\(/i"; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1190/; reference:url,capec.mitre.org/data/definitions/66.html; metadata:mitre_technique_id T1190; sid:1094021; rev:1;)
