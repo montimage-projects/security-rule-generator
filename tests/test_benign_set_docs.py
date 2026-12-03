@@ -12,7 +12,7 @@ SCENARIOS = ["win-keepalive", "tls-retry-reset", "browser-cdn-burst", "dns", "rd
 # scenario -> the rule classes it must never gate (montimage-projects/cyberlab#53, amended plan B1)
 EXCLUDED_FOR = {
     "win-keepalive": ["keep-alive", "slow HTTP", "slowloris"],
-    "tls-retry-reset": ["reset bursts", "RST floods", "connection failures"],
+    "tls-retry-reset": ["reset bursts", "port scans", "T1046", "RST floods", "connection failures"],
     "browser-cdn-burst": ["HTTP floods", "connection rates"],
     "dns": ["DNS"],
     "rdp": ["RDP"],
@@ -66,6 +66,7 @@ def test_attached_scenarios_gate_as_benign_and_the_shared_lab_is_reused() -> Non
         assert "one more `--benign`" in section
         assert "0 alerts" in section
         assert "Never exclude a scenario after seeing it alert" in section
+        assert "HOME_NET `198.51.100.160/28`" in section
 
 
 def accepted_options(skill: str) -> set[str]:

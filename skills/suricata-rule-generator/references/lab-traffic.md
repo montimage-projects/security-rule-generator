@@ -71,14 +71,14 @@ Run a scenario again only when its `out/<scenario>.pcap` is missing or its sha25
 | Scenario (`out/<scenario>.pcap`) | Benign behaviour it shows | Never attached to rules on |
 |---|---|---|
 | `win-keepalive` | idle HTTP connections kept open by Windows-style 1-byte TCP keep-alive probes | HTTP keep-alive, slow HTTP, slowloris |
-| `tls-retry-reset` | HTTPS connects retried and answered by TCP resets | reset bursts, RST floods, connection failures |
+| `tls-retry-reset` | HTTPS connects retried and answered by TCP resets | reset bursts, port scans (T1046), RST floods, connection failures |
 | `browser-cdn-burst` | a browser opening parallel connections to one web/CDN server | HTTP floods, connection rates |
 | `dns` | ordinary DNS lookups | DNS |
 | `rdp` | RDP sessions from outside the home network | RDP |
 | `smb` | SMB negotiate and IPC$ sessions | SMB |
 | `internet-scan` | background internet scanning of the lab's addresses | scans, T1046, port sweeps |
 
-Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign`: 0 alerts, like `benign.pcap`, and its sidecar and `out/verify.json` entry are checked the same way. An excluded scenario may still be passed as `--extra`: `test_rule.sh` prints its alert count as `NOTE extra` and it never gates. Report that count under *Results per trace*.
+Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign`: 0 alerts, like `benign.pcap`, and its sidecar and `out/verify.json` entry are checked the same way. The scenario addresses are pinned (HOME_NET `198.51.100.160/28`, internet sources in `198.51.100.176/28`): when the rule uses `$HOME_NET` or `$EXTERNAL_NET`, replay the scenario traces with `--var HOME_NET=198.51.100.160/28` and record it under *Results per trace*. An excluded scenario may still be passed as `--extra`: `test_rule.sh` prints its alert count as `NOTE extra` and it never gates. Report that count under *Results per trace*.
 
 **Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `register_test.sh` copies only the mission lab's own traces into `tests/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#109.
 
