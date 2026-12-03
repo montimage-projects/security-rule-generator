@@ -1,0 +1,88 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+        "min": 500,
+        "claim": "nmap raw SYN probes, window 1024"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "distinct": "tcp.dstport",
+        "min": 500,
+        "claim": "many distinct destination ports"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "min": 500,
+        "claim": "RST/ACK from closed ports"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024",
+        "window": 5,
+        "min": 10,
+        "claim": "rule 1094040: >=10 nmap SYN probes in 5 s"
+      }
+    ],
+    "attack-connect.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "distinct": "tcp.dstport",
+        "min": 500,
+        "claim": "connect scan of many ports"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "min": 500,
+        "claim": "RST/ACK from closed ports"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "window": 5,
+        "min": 20,
+        "claim": "rule 1094041: >=20 RST/ACK in 5 s"
+      }
+    ],
+    "attack-os.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.fin == 1 && tcp.flags.push == 1 && tcp.flags.urg == 1",
+        "min": 1,
+        "claim": "the nmap T3 OS probe (SYN+FIN+PSH+URG)"
+      },
+      {
+        "filter": "tcp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 5,
+        "claim": "5 HTTP GETs"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "distinct": "tcp.dstport",
+        "max": 1,
+        "claim": "one destination port"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+        "max": 5,
+        "claim": "few or no closed-port resets"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.fin == 1",
+        "max": 0,
+        "claim": "no OS-probe packets"
+      }
+    ]
+  }
+}

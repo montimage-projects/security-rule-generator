@@ -1,0 +1,82 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "186 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 9 frame(s), expected 9..\u221e [claim: 9 payloads on the SQLi page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\"' matches 5 frame(s), expected 5..\u221e [claim: 5 payloads on the blind page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"union+select\" || http.request.uri contains \"UNION+SELECT\"' matches 3 frame(s), expected 3..\u221e [claim: UNION SELECT]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"sleep%282%29\"' matches 1 frame(s), expected 1..\u221e [claim: time-based]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"You have an error in your SQL syntax\"' matches 1 frame(s), expected 1..\u221e [claim: MySQL syntax error reply]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"?id=\"' matches 14 frame(s), at most 14 in any 120 s window, expected 14..\u221e in 120 s [claim: short burst: all payloads within 2 minutes]"
+   }
+  ],
+  "frames": 186,
+  "linktype": "ether",
+  "duration": "29.776445 seconds",
+  "sha256": "891e2a9b2603cbca7a705939a47fd9f041d4a45c230040ba81bb1f04abcb7614"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "184 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 47 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 94 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 5 frame(s), expected 5..\u221e [claim: SQLi page used normally]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"O%27Brien\"' matches 1 frame(s), expected 1..\u221e [claim: quote in a name (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"union+select+menu\"' matches 1 frame(s), expected 1..\u221e [claim: SQL words in free text (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"You have an error in your SQL syntax\"' matches 0 frame(s), expected 0..0 [claim: no SQL error]"
+   }
+  ],
+  "frames": 184,
+  "linktype": "ether",
+  "duration": "39.657714 seconds",
+  "sha256": "d5bc0a33806bb0ab539cbdd54d7422774feb9a12adac7f2c07a9ac2f0ca26313"
+ }
+}

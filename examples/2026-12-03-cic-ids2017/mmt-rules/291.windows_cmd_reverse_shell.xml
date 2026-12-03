@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: CIC-IDS2017 "Infiltration": a compromised Windows host gives the attacker a command shell over a raw TCP connection (Metasploit windows/shell_reverse_tcp, or a netcat-style payload): the victim's cmd.exe starts by writing its version banner into the socket.
+     Signal: TCP data segment sent from a port above 1023 that starts with "Microsoft Windows" and holds "[Version " within its first 48 bytes (the cmd.exe banner, e.g. "Microsoft Windows [Version 6.0.6002]" on Vista or "Microsoft Windows XP [Version 5.1.2600]"). Distinctive because the banner is written only by cmd.exe attached to a socket; the one legitimate service that sends it, a Windows telnet server, sends it from port 23.
+     Sources: https://github.com/rapid7/metasploit-framework/blob/4.15.0/lib/msf/core/payload/windows/reverse_tcp.rb (the reverse_tcp connection the shell runs over); https://attack.mitre.org/techniques/T1059/003/ (Windows command shell); detection: https://attack.mitre.org/techniques/T1059/003/ (command shell activity)
+     References: ATT&CK T1059.003, T1095; CAPEC none found; CVE none found
+     Thresholds: none (one segment); one alert per banner (one per shell).
+     Evidence: lab/mmt/cyberlab/288.meterpreter_session attack-shell.pcap (cyberlab lab capture: real msfconsole 6.5.13 windows/shell_reverse_tcp handler, the victim side emulated by sending the Vista cmd.exe banner and prompt); benign.pcap (a Windows telnet server sending the same banner from port 23). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="291" type_property="ATTACK"
+    description="Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port">
+    <event value="COMPUTE" event_id="1"
+        description="TCP data segment from a port above 1023 that starts with the cmd.exe version banner"
+        boolean_expression="((tcp.src_port &gt; 1023) &amp;&amp; (#em_cmd_banner( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_cmd_banner( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i, m;
+	if( p == NULL || n < 26 || memcmp( p, "Microsoft Windows", 17 ) != 0 ) return 0;
+	m = n < 48 ? n : 48;
+	for( i = 17; i + 9 <= m; i++ ) if( memcmp( p + i, "[Version ", 9 ) == 0 ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,57 @@
+<beginning>
+<!-- Attack: CIC-IDS2017 "Infiltration", last stage: the compromised Windows Vista host runs nmap against all internal clients; on its own LAN nmap discovers hosts with an ARP request to every address of the target range before it scans them.
+     Signal: ARP requests (opcode 1, sender address set and not equal to the target: no probes or announcements) from one sender IP address for 30 distinct target addresses within 5 s. Distinctive because a host ARPs for its gateway and the few local peers it talks to; asking for dozens of addresses in seconds is a sweep of the subnet (nmap -sn / -PR, or any scanner's host discovery on a LAN).
+     Sources: https://nmap.org/book/man-host-discovery.html (ARP ping, the default host discovery on a local Ethernet network); https://capec.mitre.org/data/definitions/292.html (host discovery); detection: https://attack.mitre.org/techniques/T1018/ (remote system discovery)
+     References: ATT&CK T1018, T1046; CAPEC CAPEC-292; CVE none found
+     Thresholds: 30 distinct target addresses per sender in a 5 s tumbling window, one alert per sender and window. nmap sends the 256 requests of a /24 in about a second; a sweep slower than 30 addresses per 5 s is missed.
+     Evidence: lab/mmt/cyberlab/292.internal_scan attack.pcap (cyberlab lab capture: real nmap 7.95 -sn of the /24: 538 ARP requests for 256 addresses); benign.pcap (normal client: ARP for 4 addresses). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="294" type_property="ATTACK"
+    description="ARP sweep (T1018): one host sent ARP requests for 30 distinct addresses within 5 s">
+    <event value="COMPUTE" event_id="1"
+        description="ARP request with a sender address different from the target; 30th distinct target address from this sender in 5 s"
+        boolean_expression="((arp.ar_op == 1) &amp;&amp; (#em_arpsweep( arp.ar_sip, arp.ar_tip, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="sender hardware address"
+        boolean_expression="(arp.ar_sha != arp.ar_tha)"/>
+</property>
+<embedded_functions><![CDATA[
+#define AS_SLOTS 1024
+#define AS_WAYS 4
+#define AS_NEED 30
+#define AS_WIN 5
+struct em_as_slot { unsigned int s; long t0; unsigned int n; unsigned int t[AS_NEED]; int fired; };
+static struct em_as_slot em_as_tab[AS_SLOTS];
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline int em_arpsweep( const void *sip, const void *tip, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, t, i, h, w;
+	struct em_as_slot *e = NULL, *c;
+	if( sip == NULL || tip == NULL || now == NULL ) return 0;
+	s = em_ip4( sip ); t = em_ip4( tip );
+	if( s == 0 || s == t ) return 0;
+	h = ( s * 2654435761u ) % AS_SLOTS;
+	for( w = 0; w < AS_WAYS && e == NULL; w++ ){
+		c = &em_as_tab[ ( h + w ) % AS_SLOTS ];
+		if( c->s == s && c->n > 0 && now->tv_sec - c->t0 < AS_WIN ) e = c;
+	}
+	if( e == NULL ){
+		for( w = 0; w < AS_WAYS && e == NULL; w++ ){
+			c = &em_as_tab[ ( h + w ) % AS_SLOTS ];
+			if( c->n == 0 || now->tv_sec - c->t0 >= AS_WIN ) e = c;
+		}
+		if( e == NULL ) e = &em_as_tab[ h ];
+		e->s = s; e->t0 = now->tv_sec; e->n = 0; e->fired = 0;
+	}
+	for( i = 0; i < e->n; i++ ) if( e->t[i] == t ) return 0;
+	if( e->n < AS_NEED ) e->t[ e->n++ ] = t;
+	if( e->n >= AS_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

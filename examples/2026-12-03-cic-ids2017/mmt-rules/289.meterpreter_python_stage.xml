@@ -1,0 +1,77 @@
+<beginning>
+<!-- Attack: CIC-IDS2017 "Infiltration": a Mac victim opens a malicious file ("Cool disk"); a Metasploit Python payload (python/meterpreter/reverse_tcp, which runs on a stock macOS Python) connects back and the handler sends the Python Meterpreter stage: a 4-byte big-endian length, then the stage, which the stager runs with exec().
+     Signal: TCP, either direction: a data segment of exactly 4 bytes holding a big-endian length between 1 KB and 16 MB, followed on the same connection and direction by a segment (or the same segment after the 4 bytes) that starts either with zlib data in base64 ("eN" or "eJ" and 60 more base64 characters: the Metasploit 5/6 stage) or with Python source ("#!/usr" or "import ") holding a Python Meterpreter marker in its first 1400 bytes (has_windll, urllib_imports, PAYLOAD_UUID, TLV_TYPE_ or meterpreter: the Metasploit 4.x stage, raw meterpreter.py). Distinctive because the length-then-code framing is the stager's own protocol (struct.unpack('>I', s.recv(4)) then exec), and ordinary Python or compressed data does not arrive behind a bare 4-byte length with these markers.
+     Sources: https://github.com/rapid7/metasploit-framework/blob/4.15.0/lib/msf/core/payload/python/reverse_tcp.rb (stager: l=struct.unpack('>I',s.recv(4)); handler: [payload.length].pack(N)); https://github.com/rapid7/metasploit-framework/blob/4.15.0/lib/msf/core/payload/python/meterpreter_loader.rb (the stage is meterpreter.py with values patched in); detection: https://attack.mitre.org/techniques/T1105/ (network signatures for tool transfer)
+     References: ATT&CK T1105, T1204.002, T1059.006; CAPEC none found; CVE none found
+     Thresholds: none (one stage); one alert per stage. A length segment is remembered per connection for 10 s.
+     Evidence: lab/mmt/cyberlab/288.meterpreter_session attack.pcap (cyberlab lab capture: real msfconsole 6.5.13 python/meterpreter/reverse_tcp handler, base64+zlib stage) and attack-msf4.pcap (Metasploit 4.15 wire-format emulator, raw meterpreter.py); benign.pcap (a Python file and executables sent with a 4-byte length prefix, files over HTTP). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="289" type_property="ATTACK"
+    description="Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP data segment that carries the Python Meterpreter stage right after a 4-byte big-endian length on the same connection"
+        boolean_expression="((tcp.payload_len &gt; 3) &amp;&amp; (#em_py_stage( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline unsigned int em_fkey( const void *src, const void *dst, double sport, double dport ){
+	return em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u ^ (unsigned int) sport * 97u ^ (unsigned int) dport;
+}
+static inline int em_has( const unsigned char *s, size_t n, const char *tok ){
+	size_t i, k = strlen( tok );
+	if( n < k ) return 0;
+	for( i = 0; i + k <= n; i++ ) if( s[i] == (unsigned char) tok[0] && memcmp( s + i, tok, k ) == 0 ) return 1;
+	return 0;
+}
+/* 1 when p[0..n) starts like a Python Meterpreter stage */
+static inline int em_py_body( const unsigned char *p, size_t n ){
+	size_t i, m = n < 1400 ? n : 1400;
+	if( n >= 64 && p[0] == 'e' && ( p[1] == 'N' || p[1] == 'J' ) ){
+		for( i = 0; i < 64; i++ ) if( ! isalnum( p[i] ) && p[i] != '+' && p[i] != '/' ) return 0;
+		return 1;
+	}
+	if( ( n >= 6 && memcmp( p, "#!/usr", 6 ) == 0 ) || ( n >= 7 && memcmp( p, "import ", 7 ) == 0 ) )
+		return em_has( p, m, "has_windll" ) || em_has( p, m, "urllib_imports" ) || em_has( p, m, "PAYLOAD_UUID" )
+		    || em_has( p, m, "TLV_TYPE_" ) || em_has( p, m, "meterpreter" );
+	return 0;
+}
+static inline unsigned int em_be32( const unsigned char *p ){
+	unsigned int v = (unsigned int) p[0] << 24 | (unsigned int) p[1] << 16 | (unsigned int) p[2] << 8 | p[3];
+	return v;
+}
+#define PS_SLOTS 4096
+/* connections whose last data segment in this direction was a bare 4-byte big-endian length */
+static unsigned int em_ps_key[PS_SLOTS];
+static long em_ps_t[PS_SLOTS];
+static inline int em_py_stage( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len;
+	unsigned int key, slot, l;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 4 ) return 0;
+	key = em_fkey( src, dst, sport, dport );
+	slot = key % PS_SLOTS;
+	if( n == 4 ){
+		l = em_be32( p );
+		if( l >= 1024u && l <= ( 16u << 20 ) ){ em_ps_key[slot] = key; em_ps_t[slot] = now->tv_sec; }
+		return 0;
+	}
+	if( em_ps_key[slot] == key && em_ps_t[slot] != 0 && now->tv_sec - em_ps_t[slot] <= 10 ){
+		em_ps_t[slot] = 0;
+		return em_py_body( p, n );
+	}
+	l = em_be32( p );
+	if( n > 68 && l >= 1024u && l <= ( 16u << 20 ) && em_py_body( p + 4, n - 4 ) ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

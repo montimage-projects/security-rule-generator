@@ -1,0 +1,8 @@
+sid	alerts	orig_mal_strict	orig_ben_strict	orig_mal_pair	orig_ben_pair	orig_mal_pair-anytime	orig_ben_pair-anytime	cns_mal_strict	cns_ben_strict	cns_mal_pair	cns_ben_pair	cns_mal_pair-anytime	cns_ben_pair-anytime	orig_off_flow_strict	cns_off_flow_strict	msg
+285	8	13	0	871	704	2180	2071	8	0	37	543	104	2035	0	0	Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s
+286	904	33	24	652	778	2180	2143	18	11	19	697	104	2072	0	0	Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body
+287	19	17	21	21	84	2180	2572	10	9	12	35	104	2288	0	0	SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body
+289	1	0	1	0	1	0	31	1	0	1	0	4	26	0	0	Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)
+290	14	0	4	0	9	0	31	4	0	4	4	4	26	0	0	Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment
+291	5	6	0	10	0	36	0	5	0	8	15	32	16	0	0	Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port
+292	62	0	62	0	68183	0	68767	68	0	71727	1835	71767	2026	0	0	Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s

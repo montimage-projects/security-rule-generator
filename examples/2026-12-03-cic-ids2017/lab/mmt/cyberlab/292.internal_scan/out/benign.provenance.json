@@ -1,0 +1,146 @@
+{
+ "trace": "benign.pcap",
+ "origin": "lab capture",
+ "generator": "292.internal_scan mode benign",
+ "lab": "292.internal_scan",
+ "created_at": "2026-12-03T10:07:59Z",
+ "frames": 311,
+ "sha256": "bbd38d1d4b3d231302823252f7c369116ecb734dcb1f4fbcfc674e3364646719",
+ "project": "cyberlab-292-internal-scan",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-292-internal-scan-generator:latest@sha256:8ebdaeb858c6",
+  "cyberlab-292-internal-scan-victim:latest@sha256:828c639d5452",
+  "cyberlab/tools:local@sha256:028317914509"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.22.0.2",
+   "ipv6": "",
+   "mac": "5a:f2:db:8a:8f:e0"
+  },
+  "victim": {
+   "ipv4": "172.22.0.1",
+   "ipv6": "",
+   "mac": "d6:61:f4:31:6b:6f"
+  }
+ },
+ "cyberlab_version": "1.5.0",
+ "command": "cyberlab run <lab> benign",
+ "env": {
+  "MODE": "benign",
+  "PCAP": "benign",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "benign.py": "ba1035ed60ba7a76737841d60b7b963d1d3880ee1c9a9745ff8f19cdbe2e8a55",
+  "clients.sh": "21f152afbc9ee3f502c6d817fba874197413efcfc735d21bfd53c6768425dac0",
+  "docker-compose.yml": "f0a8aea7fe7fabf201f7f30fd5e2e44731dca0306ddd44788a0f652b136d96be",
+  "scan.sh": "b22ddf4d4a5a5a6a98297997c31298750faea97a7f11fe1d98cc8c8551e71ed7",
+  "services.py": "a57f60a5b818de16276eae854c3bac22534a3f8d3bd58029bba1e1103e273057",
+  "lab-image/Dockerfile": "a72978431d825a654c087e04db0fdb331e3da22d022d0736694682c1a6441df7"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/benign.pcap",
+    "arp",
+    "or",
+    "tcp",
+    "or",
+    "udp",
+    "or",
+    "icmp"
+   ],
+   "network_mode": "service:generator"
+  },
+  "generator": {
+   "build": "lab-image",
+   "command": [
+    "sh",
+    "/lab/scan.sh"
+   ],
+   "environment": {
+    "MODE": "benign"
+   }
+  },
+  "victim": {
+   "build": "lab-image",
+   "command": [
+    "sh",
+    "/lab/clients.sh"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:828c639d5452efed3f8af820dde7571c6e01afca29100b37694746237bd68a8c",
+   "tags": [
+    "cyberlab-292-internal-scan-victim:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-292-internal-scan-victim@sha256:828c639d5452efed3f8af820dde7571c6e01afca29100b37694746237bd68a8c"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-03T09:45:21.855945048Z"
+  },
+  {
+   "id": "sha256:8ebdaeb858c63c30ac416ed65479e49179519f97971de719d19ad9abad9297c9",
+   "tags": [
+    "cyberlab-292-internal-scan-generator:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-292-internal-scan-generator@sha256:8ebdaeb858c63c30ac416ed65479e49179519f97971de719d19ad9abad9297c9"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-03T09:45:21.855945048Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.20",
+   "id": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+   "tags": [
+    "alpine:3.20"
+   ],
+   "repo_digests": [
+    "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-04-16T23:53:26.803599608Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}

@@ -1,0 +1,7 @@
+# Attack: Password guessing against a web login form; after each wrong guess the application redirects back to the login page, which shows its failure message (DVWA login.php: "Login failed").
+# Signal: HTTP server to client, the response body (file_data, gzip-decoded) holds "Login failed", more than 5 such replies in 60 s to one client; distinctive because a person sees the failure page once or twice.
+# Sources: https://github.com/digininja/DVWA/blob/master/login.php; https://capec.mitre.org/data/definitions/49.html; detection: none found (searched ET Open emerging-all.rules for failed-login reply rate rules)
+# References: ATT&CK T1110.001; CAPEC CAPEC-49, CAPEC-112; CVE none found
+# Thresholds: 5 per 60 s per destination (the client; detection_filter).
+# Lab: cyberlab lab capture labs/1093001.dvwa_brute_force (attack-login.pcap fires; benign.pcap silent)
+alert http any any -> any any (msg:"CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s)"; flow:to_client,established; file_data; content:"Login failed",nocase,fast_pattern; detection_filter:track by_dst, count 5, seconds 60; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; reference:url,capec.mitre.org/data/definitions/112.html; sid:1093004; rev:1;)

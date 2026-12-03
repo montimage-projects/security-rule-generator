@@ -1,0 +1,86 @@
+{
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "177 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 45 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 90 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\"' matches 6 frame(s), expected 6..\u221e [claim: reflected page used]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/xss_s/\"' matches 4 frame(s), expected 4..\u221e [claim: guestbook used]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_d/?default=\"' matches 4 frame(s), expected 4..\u221e [claim: DOM page used]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"O%27Brien\" || http.request.uri contains \"O'Brien\"' matches 1 frame(s), expected 1..\u221e [claim: quote in a name]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"%3C3\"' matches 1 frame(s), expected 1..\u221e [claim: \"<3\" typed (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"%3Cscript\" || http.request.uri contains \"onerror\" || urlencoded-form.value contains \"<script\"' matches 0 frame(s), expected 0..0 [claim: no attack marker]"
+   }
+  ],
+  "frames": 177,
+  "linktype": "ether",
+  "duration": "40.003272 seconds",
+  "sha256": "c0343ddbd03e478ab684b8f7a58214fd3b1c64e14a0aeaaf9fc4a5a4ac95cf9f"
+ },
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "207 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && (http.request.uri contains \"%3Cscript\" || http.request.uri contains \"%3CScRiPt\")' matches 3 frame(s), expected 3..\u221e [claim: reflected script tags]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_r/?name=\" && (http.request.uri contains \"onerror\" || http.request.uri contains \"onload\" || http.request.uri contains \"javascript\")' matches 5 frame(s), expected 4..\u221e [claim: reflected handlers and javascript: URLs]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/vulnerabilities/xss_s/\" && urlencoded-form.value contains \"<\"' matches 4 frame(s), expected 4..\u221e [claim: stored payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/xss_d/?default=\" && http.request.uri contains \"%3C\"' matches 3 frame(s), expected 3..\u221e [claim: DOM payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"%253Cscript\"' matches 1 frame(s), expected 1..\u221e [claim: double-encoded try]"
+   }
+  ],
+  "frames": 207,
+  "linktype": "ether",
+  "duration": "34.861220 seconds",
+  "sha256": "00fbddaacb98fa1abc1eaa49cb0d8377305b2119cce0bf81603010aef0776060"
+ }
+}

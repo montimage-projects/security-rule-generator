@@ -1,0 +1,29 @@
+# summary: Metasploit multi/handler (one payload per mode) sending real Meterpreter stages (windows x86, python, osx x64) to a non-executing stager emulator vs a benign length-prefixed file service
+# Run: cyberlab run <lab> attack | attack-x64 | attack-python | attack-osx | benign
+name: cyberlab-1093040-meterpreter-stage
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    build: { context: ./victim-image }
+    networks: [lab]
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./handler:/lab:ro"]
+    entrypoint: ["sh", "/lab/start.sh"]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    networks: [lab]
+    environment: { MODE: "${MODE:-attack}" }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./gen:/lab:ro"]
+    command: python /lab/stager_emulator.py

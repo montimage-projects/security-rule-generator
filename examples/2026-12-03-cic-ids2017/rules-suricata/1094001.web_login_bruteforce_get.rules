@@ -1,0 +1,7 @@
+# Attack: T1110.001 Brute Force: Password Guessing - a password-list driver submits one login guess after another to a web login form that takes the credentials in the query string (DVWA Brute Force module: GET ...?username=..&password=..&Login=Login).
+# Signal: HTTP GET requests from one source carrying a password= parameter in the URI, 10 or more within 120 s. A person logs in once or twice; a guesser sends one request per password.
+# Sources: https://attack.mitre.org/techniques/T1110/001/ (fetched 2026-12-03); detection: none found - searched attack.mitre.org T1110.001, ET Open 7.0.17
+# References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found - password guessing exploits no vulnerability
+# Thresholds: count 10 / 120 s, track by_src (the CIC-IDS2017 brute force ran ~40 min; a user logging in a couple of times stays below it). Tuned on lab traces only.
+# Lab: labs/dvwa-bruteforce (cyberlab lab capture, real DVWA 1.10): out/attack.pcap (41 GET guesses) and out/attack-slow.pcap (30 guesses, one per 5 s) fire; out/benign.pcap (one user, 2 typos) and out/attack-post.pcap stay silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (GET)"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"password="; nocase; detection_filter:track by_src, count 10, seconds 120; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1094001; rev:1;)

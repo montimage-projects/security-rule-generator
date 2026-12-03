@@ -1,0 +1,13 @@
+1093001.web_login_brute_force_get/ attack-login.pcap attack-login.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093003.web_login_failure_storm_password_incorrect/ attack-login.pcap attack-login.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093010.xss_in_http_uri/ attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093011.xss_in_http_body/ attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093020.sqli_in_http_uri/ attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093021.mysql_syntax_error_in_response/ attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093030.nmap_syn_probe_window_1024/ attack-connect.pcap attack-connect.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093031.closed_port_reset_storm/ attack-connect.pcap attack-connect.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093032.internal_syn_fanout/ attack-connect.pcap attack-connect.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093033.nmap_os_probe_t3/ attack-connect.pcap attack-connect.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093034.nmap_os_probe_ecn/ attack-connect.pcap attack-connect.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093035.nmap_nse_http_user_agent/ attack-connect.pcap attack-connect.provenance.json attack.pcap attack.provenance.json benign.pcap benign.provenance.json expect.json 
+1093040.meterpreter_x86_stage_transfer/ attack-osx.pcap attack-osx.provenance.json attack.pcap attack.provenance.json attack-python.pcap attack-python.provenance.json attack-x64.pcap attack-x64.provenance.json benign.pcap benign.provenance.json expect.json

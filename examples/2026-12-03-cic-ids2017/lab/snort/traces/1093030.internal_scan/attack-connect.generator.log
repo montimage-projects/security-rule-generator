@@ -1,0 +1,7 @@
+RHOSTS => 172.22.0.1
+PORTS => 1-1024
+THREADS => 10
+[+] 172.22.0.1            - 172.22.0.1:80 - TCP OPEN
+[*] 172.22.0.1            - Scanned 1 of 1 hosts (100% complete)
+[*] Auxiliary module execution completed
+done attack-connect

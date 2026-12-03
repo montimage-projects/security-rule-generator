@@ -1,0 +1,2 @@
+PASS runtime   Thursday-WorkingHours.pcap: exit 0, 9322025 packets read (HOME_NET=[192.168.10.0/24] EXTERNAL_NET=!$HOME_NET)
+alerts suricata: alerts=26454 sids=54 tuples=1047 bad=0

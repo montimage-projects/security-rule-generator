@@ -1,0 +1,114 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "4907 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 2026 frame(s), expected 1000..\u221e [claim: nmap raw SYN probes with window 1024]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 2026 frame(s), at most 2024 in any 2 s window, expected 21..\u221e in 2 s [claim: >20 in 2 s (rule 1093030 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 2023 frame(s), at most 2023 in any 3 s window, expected 31..\u221e in 3 s [claim: >30 closed-port resets in 3 s (rule 1093031 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 2106 frame(s), at most 2040 in any 5 s window, expected 101..\u221e in 5 s [claim: >100 SYN in 5 s (rule 1093032 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags == 0x02b && tcp.window_size_value == 256' matches 4 frame(s), expected 1..\u221e [claim: nmap OS probe T3: SYN+FIN+URG+PSH, window 256 (osscan2.cc)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ece == 1 && tcp.flags.cwr == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 3 && tcp.urgent_pointer == 63477' matches 1 frame(s), expected 1..\u221e [claim: nmap OS ECN probe: SYN+ECE+CWR (plus a reserved bit), window 3, urgent pointer 0xF7F5 (osscan2.cc)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Nmap Scripting Engine\"' matches 55 frame(s), expected 1..\u221e [claim: NSE http scripts]"
+   }
+  ],
+  "frames": 4907,
+  "linktype": "ether",
+  "duration": "9.423061 seconds",
+  "sha256": "b63d9331becd113a1118aa375a51f2f53a563a3f1660af9bd6c74293531836b4"
+ },
+ "attack-connect.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2052 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 1024 frame(s), expected 1000..\u221e [claim: one full connect attempt per port 1-1024]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 0 frame(s), expected 0..0 [claim: kernel SYNs, not nmap raw probes]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 1024 frame(s), at most 1024 in any 5 s window, expected 101..\u221e in 5 s [claim: >100 SYN in 5 s (rule 1093032 threshold)]"
+   }
+  ],
+  "frames": 2052,
+  "linktype": "ether",
+  "duration": "2.049590 seconds",
+  "sha256": "206e38d30062c42252100aeeb62a7aef9b9329e49f5a0bca396ea2624dbc5542"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "919 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 76 frame(s), expected 70..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 152 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 79 frame(s), at most 20 in any 5 s window, expected 0..100 in 5 s [claim: under the 100-SYN-in-5 s threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 3 frame(s), expected 3..\u221e [claim: closed-port retries (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && tcp.seq_raw == 0' matches 3 frame(s), at most 3 in any 3 s window, expected 0..30 in 3 s [claim: under the reset-storm threshold]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.window_size_value == 1024' matches 0 frame(s), expected 0..0 [claim: no nmap probe]"
+   }
+  ],
+  "frames": 919,
+  "linktype": "ether",
+  "duration": "27.870428 seconds",
+  "sha256": "635c22bd92fc35a65a9a823bb82f432c7793efbe48776d2c813496404d940a70"
+ }
+}

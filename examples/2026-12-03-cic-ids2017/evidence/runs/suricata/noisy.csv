@@ -1,0 +1,49 @@
+ruleset,labelset,attribution,rank,sid,msg,alerts,benign_flows_hit,malicious_flows_hit,benign_share
+suricata,orig,strict,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,64625,0,0.141488
+suricata,orig,strict,2,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,33425,0,0.073180
+suricata,orig,strict,3,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,178,0,0.000390
+suricata,orig,strict,4,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,3,33,0.000007
+suricata,orig,strict,5,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,3,17,0.000007
+suricata,orig,strict,6,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,1,185,0.000002
+suricata,orig,strict,7,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,1,5,0.000002
+suricata,orig,strict,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,1,0,0.000002
+suricata,orig,pair,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,68200,0,0.149315
+suricata,orig,pair,2,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,56561,0,0.123833
+suricata,orig,pair,3,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,39748,0,0.087023
+suricata,orig,pair,4,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,1218,1494,0.002667
+suricata,orig,pair,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,706,652,0.001546
+suricata,orig,pair,6,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,59,75,0.000129
+suricata,orig,pair,7,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,12,0,0.000026
+suricata,orig,pair,8,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,3,21,0.000007
+suricata,orig,pair-anytime,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,70838,2180,0.155091
+suricata,orig,pair-anytime,2,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,57129,0,0.125077
+suricata,orig,pair-anytime,3,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,42391,2180,0.092810
+suricata,orig,pair-anytime,4,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,2071,2180,0.004534
+suricata,orig,pair-anytime,5,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,2071,2180,0.004534
+suricata,orig,pair-anytime,6,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,2071,2180,0.004534
+suricata,orig,pair-anytime,7,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,2071,2180,0.004534
+suricata,orig,pair-anytime,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,12,0,0.000026
+suricata,cns,strict,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,1798,38673,0.006196
+suricata,cns,strict,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,1756,69808,0.006052
+suricata,cns,strict,3,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,24,71,0.000083
+suricata,cns,strict,4,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1,38,0.000003
+suricata,cns,strict,5,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,1,0,0.000003
+suricata,cns,strict,6,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,0,18,0.000000
+suricata,cns,strict,7,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,0,10,0.000000
+suricata,cns,strict,8,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,0,3,0.000000
+suricata,cns,pair,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,2021,43514,0.006965
+suricata,cns,pair,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,1852,71732,0.006382
+suricata,cns,pair,3,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,1284,72,0.004425
+suricata,cns,pair,4,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1088,58831,0.003750
+suricata,cns,pair,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,660,19,0.002275
+suricata,cns,pair,6,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,25,12,0.000086
+suricata,cns,pair,7,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,6,0,0.000021
+suricata,cns,pair,8,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,0,12,0.000000
+suricata,cns,pair-anytime,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,4265,43646,0.014698
+suricata,cns,pair-anytime,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,4061,71871,0.013995
+suricata,cns,pair-anytime,3,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,2035,104,0.007013
+suricata,cns,pair-anytime,4,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,2035,104,0.007013
+suricata,cns,pair-anytime,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,2035,104,0.007013
+suricata,cns,pair-anytime,6,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,2035,104,0.007013
+suricata,cns,pair-anytime,7,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1275,59027,0.004394
+suricata,cns,pair-anytime,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,6,0,0.000021

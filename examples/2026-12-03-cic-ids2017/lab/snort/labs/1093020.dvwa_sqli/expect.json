@@ -1,0 +1,69 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/?id=\"",
+    "min": 9,
+    "claim": "9 payloads on the SQLi page"
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\"",
+    "min": 5,
+    "claim": "5 payloads on the blind page"
+   },
+   {
+    "filter": "http.request.uri contains \"union+select\" || http.request.uri contains \"UNION+SELECT\"",
+    "min": 3,
+    "claim": "UNION SELECT"
+   },
+   {
+    "filter": "http.request.uri contains \"sleep%282%29\"",
+    "min": 1,
+    "claim": "time-based"
+   },
+   {
+    "filter": "http.file_data contains \"You have an error in your SQL syntax\"",
+    "min": 1,
+    "claim": "MySQL syntax error reply"
+   },
+   {
+    "filter": "http.request.uri contains \"?id=\"",
+    "window": 120,
+    "min": 14,
+    "claim": "short burst: all payloads within 2 minutes"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 15
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.request.uri contains \"/vulnerabilities/sqli/?id=\"",
+    "min": 5,
+    "claim": "SQLi page used normally"
+   },
+   {
+    "filter": "http.request.uri contains \"O%27Brien\"",
+    "min": 1,
+    "claim": "quote in a name (near miss)"
+   },
+   {
+    "filter": "http.request.uri contains \"union+select+menu\"",
+    "min": 1,
+    "claim": "SQL words in free text (near miss)"
+   },
+   {
+    "filter": "http.file_data contains \"You have an error in your SQL syntax\"",
+    "max": 0,
+    "claim": "no SQL error"
+   }
+  ]
+ }
+}

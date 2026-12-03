@@ -1,0 +1,7 @@
+file,label,rows
+Afternoon-Infilteration,BENIGN,288566
+Afternoon-Infilteration,Infiltration,36
+Morning-WebAttacks,BENIGN,168186
+Morning-WebAttacks,Web Attack - Brute Force,1507
+Morning-WebAttacks,Web Attack - Sql Injection,21
+Morning-WebAttacks,Web Attack - XSS,652

@@ -1,0 +1,9 @@
+sid	alerts	orig_mal_strict	orig_ben_strict	orig_mal_pair	orig_ben_pair	orig_mal_pair-anytime	orig_ben_pair-anytime	cns_mal_strict	cns_ben_strict	cns_mal_pair	cns_ben_pair	cns_mal_pair-anytime	cns_ben_pair-anytime	orig_off_flow_strict	cns_off_flow_strict	msg
+1094002	1625	185	1	1494	1218	2180	2071	71	24	72	1284	104	2035	0	0	CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST)
+1094010	888	33	3	652	706	2180	2071	18	0	19	660	104	2035	0	0	CIC-IDS2017 Web Attack XSS - script markup in HTTP URI
+1094011	1	0	1	0	12	0	12	0	1	0	6	0	6	0	0	CIC-IDS2017 Web Attack XSS - script markup in HTTP form body
+1094020	10	17	3	21	3	2180	2071	10	0	12	0	104	2035	0	0	CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI
+1094022	3	5	1	75	59	2180	2071	3	0	12	25	104	2035	0	0	CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response
+1094040	128319	0	64625	0	68200	2180	70838	69808	1756	71732	1852	71871	4061	132	252	CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)
+1094041	65871	0	33425	0	39748	2180	42391	38673	1798	43514	2021	43646	4265	66	2	CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports
+1094042	346	0	178	0	56561	0	57129	38	1	58831	1088	59027	1275	0	0	CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG)

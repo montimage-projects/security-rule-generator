@@ -1,0 +1,20 @@
+# Mission: DVWA web attacks driven by Selenium (login brute force, XSS, SQL injection) against a real DVWA, and a normal DVWA user, for MMT rules 285-287
+- Scope: web attacks against DVWA (Damn Vulnerable Web Application) on Apache/PHP/MySQL over cleartext HTTP, driven by a Selenium-controlled browser, for mmt-security rules (issue #90, CIC-IDS2017 Thursday web attacks)
+- Consumer: mmt-rule-generator (issue #90 CIC-IDS2017 benchmark, blind writer): test_rule.sh --attack/--benign for rules 285 (password guessing), 286 (XSS), 287 (SQL injection); probe_attrs.sh on tcp.p_payload http.uri
+- Protocol: HTTP/1.1 over TCP 80
+- Standards: T1110.001 Brute Force: Password Guessing, T1190 Exploit Public-Facing Application, T1059.007 Command and Scripting Interpreter: JavaScript (attack.mitre.org, fetched 2026-12-03); CAPEC-49 Password Brute Forcing, CAPEC-112 Brute Force, CAPEC-63 Cross-Site Scripting (XSS), CAPEC-591 Reflected XSS, CAPEC-592 Stored XSS, CAPEC-66 SQL Injection (capec.mitre.org, fetched 2026-12-03); CWE-307, CWE-79, CWE-89 (not checked); no CVE (DVWA is deliberately vulnerable)
+- Method: CAPEC-49 (one password guess after another for one account), CAPEC-591/592 (script in a reflected parameter or a stored guestbook entry), CAPEC-66 (SQL syntax in the id parameter); DVWA source (digininja/DVWA vulnerabilities/brute, xss_r, xss_s, xss_d, sqli, sqli_blind at security low) → a headless Chromium driven by Selenium fills and submits the real DVWA forms. Departure: none for the requests; the guess count is smaller than a 40-minute run (fast and slow pacing traced instead)
+- Tool modes: Selenium-driven browser = brute force on login.php (POST with CSRF token) and vulnerabilities/brute (GET) — DVWA source; reflected, stored and DOM XSS — DVWA source; SQL injection, error-based/UNION and blind — DVWA source
+- Traces: attack-brute.pcap — brute force on login.php and vulnerabilities/brute: 11 POST logins (10 wrong) and 31 GET guesses (30 wrong), every password different, ~0.3 s think time; rule 285: 10 distinct passwords per client/server in 300 s, fires (a 10-in-60 s candidate fires too)
+- Traces: attack-brute-slow.pcap — vulnerabilities/brute: 24 different passwords, one every ~7.5 s (under 10 per minute); rule 285 (10 distinct in 300 s) and a 20-in-300 s candidate fire, a 10-in-60 s candidate stays silent
+- Traces: attack-xss.pcap — 8 reflected (xss_r GET), 4 stored (xss_s POST) and 2 DOM (xss_d GET) XSS payloads: script tags, mixed case, event handlers, javascript: URLs, iframe; rule 286 fires on each
+- Traces: attack-sqli.pcap — 8 SQL injection payloads on sqli (tautologies, UNION SELECT, information_schema, ORDER BY) and 3 on sqli_blind (sleep, boolean); rule 287 fires on each
+- Traces: benign.pcap — a normal DVWA user: one mistyped then the right login, every module browsed, one wrong and one right password on the brute-force page, ids 1-3, names with an apostrophe and ampersand, a guestbook message with "<3" and "1=1"; rules 285-287 stay silent
+- Generator: lab — rate and window rules need real server timing and browser framing; the payload rules need the real DVWA forms' encodings
+- Server/client: vulnerables/web-dvwa@sha256:dae203fe1164 (DVWA 1.10 on Apache 2.4/PHP/MariaDB); generator built from python:3.12-slim + Debian chromium + chromium-driver + selenium 4.27.1
+- Destination: ~/experiments/cic-ids2017-rulegen/mmt/labs/285.dvwa_web_attacks (named by the requester); pcaps copied to lab/mmt/pcap/ of the example bundle
+- Out of scope: HTTPS, DVWA medium/high/impossible levels, command injection, file inclusion, upload, CSRF
+
+## Log
+- 2026-12-03: issue #90 web attacks (brute force, XSS, SQLi) for rules 285-288 → attack-brute.pcap, attack-brute-slow.pcap, attack-xss.pcap, attack-sqli.pcap, benign.pcap
+- 2026-12-03: DVWA gzips its HTML answers to the browser (Content-Encoding: gzip), so a rule on the failure text of the responses was dropped; ids renumbered (286 XSS, 287 SQLi). All five traces regenerated with the final selenium_dvwa.py.

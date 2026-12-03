@@ -1,0 +1,28 @@
+Asad, Adhikari & Gashi, IJIS 23(2):1331-1346 (2024), doi:10.1007/s10207-023-00794-9
+Read 2026-12-03 from the Springer open-access HTML (the City repository PDF refused automated access).
+What the paper says about the scoring method, quoted verbatim:
+
+- Scope (sect. 3.1): "for our experiments, we use only the data collected on July 6 with Brute force attacks,
+  Web Attacks and Infiltration Attacks. [...] The resulting PCAP file is of size 8.5 GB."
+- Ground truth (sect. 3.1): "Table 2 shows the distribution of benign and malicious flows as discerned from the
+  label files of the datasets." (Table 2: 456,752 benign, 2,216 malicious for dataset 1.)
+- Rules (sect. 3.1): "we use Snort's Subscribed and Suricata's Emerging Threats (ET) rules spanning 4 years,
+  2017 to 2020 [...] We also use Snort's BIPs for the same dates as the rules, whereas Suricata has BIPs
+  within the rule files."
+- Engines and logs (sect. 3.2): "Snort was configured to log the alerts in unified2 binary format, which was
+  then converted to json format for further processing, Suricata was configured to log its alerts in json
+  format. [...] Snort version 2.9.7.0, and Suricata version 6.0.8."
+- Metric (sect. 4): TP "the IDS correctly labels malicious traffic", FP "the IDS incorrectly labels benign
+  traffic as malicious", TN, FN; TPR (sensitivity) and TNR (specificity). 1OO2: "a particular flow is labeled
+  as malicious if either Snort OR Suricata generates an alert."
+- Identifiers (sect. 5.1): "when using a 5 tuple ID (Timestamp, Source IP, Destination IP, Source Port,
+  Destination Port), to compare Snort's and Suricata's alerts, we did not see much overlap. [...] considerably
+  fewer overlaps in the timestamp and source port fields". This compares the two engines' alerts with each other.
+
+Not stated anywhere in the paper: how an alert is mapped to a labelled flow (5-tuple, host pair, time window or
+tolerance), the HOME_NET/EXTERNAL_NET values, or which CSV rows form the 458,968 flows.
+Our reproduction: 458,968 = the non-empty rows of the two Thursday GeneratedLabelledFlows CSVs (170,366 morning +
+288,602 afternoon), malicious 2,180 web + 36 infiltration = 2,216. Brute force is 1,507 of the 2,216 malicious flows
+(68%), all 172.16.0.1 -> 192.168.10.50:80 (NAT). Asad's Suricata sensitivity of about 0.86 needs most
+brute-force flows hit. With 5-tuple+time matching no ET Open 2026 rule does that. Their mapping is probably looser,
+so evidence/scores.csv also reports pair-anytime (any alert on the host pair marks every flow of that pair).

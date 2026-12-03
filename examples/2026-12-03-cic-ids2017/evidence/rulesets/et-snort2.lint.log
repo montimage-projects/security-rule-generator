@@ -1,0 +1,25 @@
+    Server Version String Overflow Alert: ENABLED
+    Unrecognized Version Alert: DISABLED
+    Max Server Version String Length: 100  
+53005 Snort rules read
+    53005 detection rules
+MaxRss at the end of detection rules:1341876
+  o"  )~   Version 2.9.20 GRE (Build 82) 
+           Rules Engine: SF_SNORT_DETECTION_ENGINE  Version 3.2  <Build 1>
+           Preprocessor Object: SF_REPUTATION  Version 1.1  <Build 1>
+           Preprocessor Object: SF_DNS  Version 1.1  <Build 4>
+           Preprocessor Object: SF_FTPTELNET  Version 1.2  <Build 13>
+           Preprocessor Object: SF_S7COMMPLUS  Version 1.0  <Build 1>
+           Preprocessor Object: SF_DCERPC2  Version 1.0  <Build 3>
+           Preprocessor Object: SF_SIP  Version 1.1  <Build 1>
+           Preprocessor Object: SF_SDF  Version 1.1  <Build 1>
+           Preprocessor Object: SF_MODBUS  Version 1.1  <Build 1>
+           Preprocessor Object: appid  Version 1.1  <Build 5>
+           Preprocessor Object: SF_DNP3  Version 1.1  <Build 1>
+           Preprocessor Object: SF_GTP  Version 1.1  <Build 1>
+           Preprocessor Object: SF_SMTP  Version 1.1  <Build 9>
+           Preprocessor Object: SF_IMAP  Version 1.0  <Build 1>
+           Preprocessor Object: SF_POP  Version 1.0  <Build 1>
+           Preprocessor Object: SF_SSH  Version 1.1  <Build 3>
+           Preprocessor Object: SF_SSLPP  Version 1.1  <Build 4>
+Snort successfully validated the configuration!

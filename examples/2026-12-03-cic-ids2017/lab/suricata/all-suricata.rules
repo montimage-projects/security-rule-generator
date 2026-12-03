@@ -1,0 +1,104 @@
+# Attack: T1110.001 Brute Force: Password Guessing - a password-list driver submits one login guess after another to a web login form that takes the credentials in the query string (DVWA Brute Force module: GET ...?username=..&password=..&Login=Login).
+# Signal: HTTP GET requests from one source carrying a password= parameter in the URI, 10 or more within 120 s. A person logs in once or twice; a guesser sends one request per password.
+# Sources: https://attack.mitre.org/techniques/T1110/001/ (fetched 2026-12-03); detection: none found - searched attack.mitre.org T1110.001, ET Open 7.0.17
+# References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found - password guessing exploits no vulnerability
+# Thresholds: count 10 / 120 s, track by_src (the CIC-IDS2017 brute force ran ~40 min; a user logging in a couple of times stays below it). Tuned on lab traces only.
+# Lab: labs/dvwa-bruteforce (cyberlab lab capture, real DVWA 1.10): out/attack.pcap (41 GET guesses) and out/attack-slow.pcap (30 guesses, one per 5 s) fire; out/benign.pcap (one user, 2 typos) and out/attack-post.pcap stay silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (GET)"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"password="; nocase; detection_filter:track by_src, count 10, seconds 120; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1094001; rev:1;)
+
+# Attack: T1110.001 Brute Force: Password Guessing - the same password guessing against a login form that posts the credentials (DVWA login.php: POST username=..&password=..&user_token=..).
+# Signal: HTTP POST requests from one source whose decoded body carries a password= field, 10 or more within 120 s. Each guess is one POST; a person posts the login form once or twice.
+# Sources: https://attack.mitre.org/techniques/T1110/001/ (fetched 2026-12-03); detection: none found - searched attack.mitre.org T1110.001, ET Open 7.0.17
+# References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found - password guessing exploits no vulnerability
+# Thresholds: count 10 / 120 s, track by_src. Tuned on lab traces only.
+# Lab: labs/dvwa-bruteforce (cyberlab lab capture, real DVWA 1.10): out/attack-post.pcap (41 POST login guesses, each with its user_token) fires; out/benign.pcap (2 typos then success) and the GET traces stay silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST)"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"password="; nocase; detection_filter:track by_src, count 10, seconds 120; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1094002; rev:1;)
+
+# Attack: T1110.001 Brute Force: Password Guessing - server side. A brute force draws a failure reply for almost every guess; DVWA's Brute Force module answers a wrong guess with the body text "Username and/or password incorrect.".
+# Signal: HTTP responses to one client (by_dst = the guessing client) whose body carries DVWA's Brute Force failure message "Username and/or password incorrect.", 10 or more within 300 s. Keys on the real DVWA replies, whatever the request encoding. The login.php path uses a different message ("Login failed"), covered by rule 1094002.
+# Sources: https://attack.mitre.org/techniques/T1110/001/ (fetched 2026-12-03); DVWA login.php / vulnerabilities/brute/source/low.php failure messages; detection: none found
+# References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: count 10 / 300 s, track by_dst (the destination of the replies is the guessing client). Tuned on lab traces only; DVWA-specific wording.
+# Lab: labs/dvwa-bruteforce (cyberlab lab capture, real DVWA 1.10): out/attack.pcap (40 "incorrect" replies) and out/attack-slow.pcap fire; out/benign.pcap (1 failure reply) stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack Brute Force - burst of web login failure replies"; flow:to_client,established; http.stat_code; content:"200"; file.data; content:"Username and/or password incorrect."; nocase; detection_filter:track by_dst, count 10, seconds 300; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1094003; rev:1;)
+
+# Attack: T1059.007 / Web Attack XSS - reflected or DOM cross-site scripting: the attacker puts HTML/JavaScript in a request parameter the page echoes or uses (DVWA xss_r name=, xss_d default=).
+# Signal: script markup in the request URI - a <script tag, a javascript: URL, or an on-event handler (onerror, onload, onmouseover, onfocus) with a <tag, or <svg/<img/<iframe with a handler. http.uri is %-decoded; Chrome encodes a form space as +, so + is treated as whitespace.
+# Sources: https://attack.mitre.org/techniques/T1059/007/ (fetched 2026-12-03); https://capec.mitre.org/data/definitions/63.html; detection: none found
+# References: ATT&CK T1059.007; CAPEC CAPEC-63, CAPEC-591 (reflected), CAPEC-588 (DOM); CVE none found - DVWA is deliberately vulnerable
+# Thresholds: none, one request is enough (reflected XSS fires per request).
+# Lab: labs/dvwa-xss (cyberlab lab capture, real DVWA 1.10): out/attack.pcap (12 reflected) and out/attack-dom.pcap (4 DOM, payload in the URI) fire; out/benign.pcap (names with < > &, "javascript" as a word) stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack XSS - script markup in HTTP URI"; flow:to_server,established; http.uri; content:"<"; pcre:"/<\s*script|javascript:|<\s*(?:svg|img|iframe|body|object|embed|a|div|input|b|p|marquee)[^>]*?(?:\s|\+|\/)on[a-z]+(?:\s|\+)*=/i"; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1059/007/; reference:url,capec.mitre.org/data/definitions/63.html; reference:url,capec.mitre.org/data/definitions/591.html; metadata:mitre_technique_id T1059.007; sid:1094010; rev:1;)
+
+# Attack: T1059.007 / Web Attack XSS - stored cross-site scripting: the attacker posts HTML/JavaScript in a form field the app stores and later renders (DVWA xss_s guestbook mtxMessage).
+# Signal: script markup in the decoded form body of a POST (a script tag, an on-event handler, an svg or img element with a handler). Gated on an x-www-form-urlencoded body, because JSON/JavaScript request bodies legitimately carry < and function text (precedent false-positive finding).
+# Sources: https://attack.mitre.org/techniques/T1059/007/ (fetched 2026-12-03); https://capec.mitre.org/data/definitions/592.html; detection: none found
+# References: ATT&CK T1059.007; CAPEC CAPEC-63, CAPEC-592 (stored); CVE none found - DVWA is deliberately vulnerable
+# Thresholds: none, one request is enough.
+# Lab: labs/dvwa-xss (cyberlab lab capture, real DVWA 1.10): out/attack-stored.pcap (5 guestbook posts) fires; out/benign.pcap (guestbook text with "javascript"/"onload" as words) stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack XSS - script markup in HTTP form body"; flow:to_server,established; http.method; content:"POST"; http.content_type; content:"x-www-form-urlencoded"; nocase; http.request_body; url_decode; content:"<"; pcre:"/<\s*script|javascript:|<\s*(?:svg|img|iframe|body|object|embed|a|div|b|input|p|marquee)[^>]*?(?:\s|\/)on[a-z]+\s*=/i"; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1059/007/; reference:url,capec.mitre.org/data/definitions/63.html; reference:url,capec.mitre.org/data/definitions/592.html; metadata:mitre_technique_id T1059.007; sid:1094011; rev:1;)
+
+# Attack: T1190 Exploit Public-Facing Application / Web Attack SQL Injection - the attacker puts SQL into a request parameter concatenated into a query (DVWA sqli/sqli_blind id=).
+# Signal: SQL-injection constructs in the request URI - a quote with OR/AND, UNION SELECT, ORDER/GROUP BY, an inline comment (# or -- ), SLEEP(, or information_schema. http.uri is %-decoded; Chrome encodes a form space as +, so + is treated as whitespace.
+# Sources: https://attack.mitre.org/techniques/T1190/ (fetched 2026-12-03); https://capec.mitre.org/data/definitions/66.html; detection: none found
+# References: ATT&CK T1190; CAPEC CAPEC-66, CAPEC-7 (blind); CVE none found - DVWA is deliberately vulnerable
+# Thresholds: none, one request is enough (the CIC-IDS2017 SQLi lasted only ~2 min; a one-shot signature catches the short burst).
+# Lab: labs/dvwa-sqli (cyberlab lab capture, real DVWA 1.10 + MariaDB): out/attack.pcap (15 payloads) and out/attack-blind.pcap (7) fire; out/benign.pcap (ids 1-5, "union station" as words) stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI"; flow:to_server,established; http.uri; pcre:"/(?:%27|')(?:\s|\+)*(?:or|and|union|order(?:\s|\+)+by|group(?:\s|\+)+by|#|--(?:\s|\+|%20))|union(?:\s|\+)+(?:all(?:\s|\+)+)?select|(?:\s|\+)(?:or|and)(?:\s|\+)+[0-9'\x22]+(?:\s|\+)*=|sleep(?:\s|\+)*\(|information_schema/i"; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1190/; reference:url,capec.mitre.org/data/definitions/66.html; reference:url,capec.mitre.org/data/definitions/7.html; metadata:mitre_technique_id T1190; sid:1094020; rev:1;)
+
+# Attack: T1190 Exploit Public-Facing Application / Web Attack SQL Injection - SQL injection in a posted form field (DVWA sqli at security medium posts id).
+# Signal: SQL-injection constructs in the decoded form body of a POST (OR/AND tautology, UNION SELECT, ORDER BY, SLEEP(). Gated on an x-www-form-urlencoded body.
+# Sources: https://attack.mitre.org/techniques/T1190/ (fetched 2026-12-03); https://capec.mitre.org/data/definitions/66.html; detection: none found
+# References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found - DVWA is deliberately vulnerable
+# Thresholds: none, one request is enough.
+# Lab: labs/dvwa-sqli (cyberlab lab capture, real DVWA 1.10 + MariaDB): out/attack-post.pcap (5 POST payloads) fires; out/benign.pcap stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP form body"; flow:to_server,established; http.method; content:"POST"; http.content_type; content:"x-www-form-urlencoded"; nocase; http.request_body; url_decode; pcre:"/(?:'|\x22)?\s*(?:or|and)\s+[0-9'\x22]+\s*=|union\s+(?:all\s+)?select|order\s+by\s+[0-9]|sleep\s*\(/i"; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1190/; reference:url,capec.mitre.org/data/definitions/66.html; metadata:mitre_technique_id T1190; sid:1094021; rev:1;)
+
+# Attack: T1190 Exploit Public-Facing Application / Web Attack SQL Injection - server side. A probe that reaches the database raises a SQL error; DVWA/MariaDB returns "You have an error in your SQL syntax".
+# Signal: the MariaDB/MySQL syntax-error string in an HTTP response body. Catches the injection even when the request is encoded to evade the URI/body signatures, and confirms the database was reached.
+# Sources: https://attack.mitre.org/techniques/T1190/ (fetched 2026-12-03); MariaDB client error text; detection: none found
+# References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found
+# Thresholds: none, one error reply is enough.
+# Lab: labs/dvwa-sqli (cyberlab lab capture, real DVWA 1.10 + MariaDB): out/attack.pcap (syntax-error reply) fires; out/benign.pcap stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response"; flow:to_client,established; file.data; content:"You have an error in your SQL syntax"; nocase; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1190/; reference:url,capec.mitre.org/data/definitions/66.html; metadata:mitre_technique_id T1190; sid:1094022; rev:1;)
+
+# Attack: Infiltration (Meterpreter session stage) - a host compromised with Metasploit opens a reverse_tcp connection to the attacker's multi/handler, which sends a 4-byte length then the staged x86 Meterpreter reflective DLL. T1204.002 (malicious file) / T1095 (non-application-layer C2).
+# Signal: the x86 reflective-loader bootstrap that begins every staged Windows Meterpreter/x86 payload - 4d 5a ('MZ' = dec ebp; pop edx) e8 00 00 00 00 (call $+5) 5b (pop ebx) 52 45 55 89 e5 (push edx; inc ebp; push ebp; mov ebp,esp). No ordinary PE download starts MZ followed by E8 00000000 5B (a normal PE is 4d 5a 90 00).
+# Signal is version-stable: this asm (asm_invoke_metsrv) is byte-identical in Metasploit 4.14.28 and current master, and matches the bytes observed from Metasploit 6.5.13 in the lab.
+# Sources: https://github.com/rapid7/metasploit-framework lib/msf/core/payload/windows/meterpreter_loader.rb (fetched 2026-12-03); https://attack.mitre.org/techniques/T1095/ (fetched 2026-12-03); detection: none found
+# References: ATT&CK T1204.002, T1095; CVE none found - the session stage exploits no single CVE
+# Thresholds: none, one stage transfer is enough. Port-agnostic (reverse_tcp and bind_tcp use arbitrary ports).
+# Lab: labs/msf-meterpreter (cyberlab lab capture, real Metasploit 6.5.13 windows/meterpreter/reverse_tcp): out/attack.pcap fires; out/benign.pcap (ordinary PE download) and out/attack-x64.pcap stay silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - Metasploit Meterpreter x86 staged payload (reflective loader bootstrap)"; flow:established; content:"|4d 5a e8 00 00 00 00 5b 52 45 55 89 e5|"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1095/; reference:url,attack.mitre.org/techniques/T1204/002/; metadata:mitre_technique_id T1095; sid:1094030; rev:1;)
+
+# Attack: Infiltration (Meterpreter session stage) - the 64-bit variant: the handler sends the staged x64 Meterpreter reflective DLL after the reverse_tcp connection. T1204.002 / T1095.
+# Signal: the x64 reflective-loader bootstrap - 4d 5a ('MZ') 41 52 (push r10) 55 (push rbp) 48 89 e5 (mov rbp,rsp) 48 83 ec 20 (sub rsp,32). Stable prologue common to the Metasploit 4.14.28 x64 asm and the bytes observed from 6.5.13 in the lab (6.5.13 inserts a stack-align instruction after it, so the rule keys on the prologue only).
+# Sources: https://github.com/rapid7/metasploit-framework lib/msf/core/payload/windows/x64/meterpreter_loader.rb (4.14.28; the master path returned 404 when fetched 2026-12-03, so the x64 asm is cited from 4.14.28 plus the observed 6.5.13 bytes); https://attack.mitre.org/techniques/T1095/; detection: none found
+# References: ATT&CK T1204.002, T1095; CVE none found
+# Thresholds: none, one stage transfer is enough. Port-agnostic.
+# Lab: labs/msf-meterpreter (cyberlab lab capture, real Metasploit 6.5.13 windows/x64/meterpreter/reverse_tcp): out/attack-x64.pcap fires; out/benign.pcap and out/attack.pcap (x86) stay silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - Metasploit Meterpreter x64 staged payload (reflective loader bootstrap)"; flow:established; content:"|4d 5a 41 52 55 48 89 e5 48 83 ec 20|"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1095/; reference:url,attack.mitre.org/techniques/T1204/002/; metadata:mitre_technique_id T1095; sid:1094031; rev:1;)
+
+# Attack: Infiltration (internal scan stage) / T1046 Network Service Discovery - the compromised host runs nmap. nmap -sS (default as root) sends a raw TCP SYN to each port and reads SYN/ACK (open) or RST (closed).
+# Signal: TCP SYN with window 1024 and a 24-byte TCP header whose only option is MSS 1460 (02 04 05 b4), 10 or more from one source within 5 s. Distinctive because nmap builds these probes itself (nmap.h TCP_SYN_PROBE_OPTIONS = MSS only; tcpip.cc th_win = htons(1024)) while OS stacks send larger windows plus SACK/timestamp/window-scale options.
+# Sources: https://attack.mitre.org/techniques/T1046/ (fetched 2026-12-03); https://raw.githubusercontent.com/nmap/nmap/master/nmap.h (TCP_SYN_PROBE_OPTIONS "\x02\x04\x05\xb4", fetched 2026-12-03); https://raw.githubusercontent.com/nmap/nmap/master/tcpip.cc (th_win = htons(1024)); detection: none found
+# References: ATT&CK T1046; CAPEC CAPEC-287 (SYN scan), CAPEC-300 (port scanning); CVE none found
+# Thresholds: count 10 / 5 s, track by_src (nmap sends ~1000 probes/s at -T4; a lone discovery SYN stays below it). The by_src key catches both a vertical port scan and a horizontal sweep across internal clients. Tuned on lab traces only.
+# Lab: labs/internal-scan (cyberlab lab capture, real nmap 7.95): out/attack.pcap (nmap -sS -p 1-1024) fires; out/attack-connect.pcap (nmap -sT, kernel SYNs), out/benign.pcap and the DVWA browser traces (parallel connections) stay silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)"; flow:stateless; flags:S,CE; window:1024; tcp.hdr; bsize:24; content:"|02 04 05 b4|"; offset:20; depth:4; detection_filter:track by_src, count 10, seconds 5; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/287.html; metadata:mitre_technique_id T1046; sid:1094040; rev:1;)
+
+# Attack: Infiltration (internal scan stage) / T1046 Network Service Discovery - a port scan of a host (nmap -sS or -sT, or any connect scanner) makes every closed port answer the SYN with a TCP RST/ACK. Catches a connect scan from the host's own stack, which rule 1094040 (raw-SYN fingerprint) does not.
+# Signal: TCP segments with exactly RST+ACK set and sequence number 0 (the reply a closed port gives a SYN, RFC 9293 3.10.7.1: <SEQ=0><ACK=SEG.SEQ+SEG.LEN><CTL=RST,ACK>), 20 or more to one host within 5 s. seq 0 keeps out the resets of aborted established connections (non-zero sequence), which a busy server sends in bursts.
+# Sources: https://attack.mitre.org/techniques/T1046/ (fetched 2026-12-03); https://www.rfc-editor.org/rfc/rfc9293.txt section 3.10.7.1 (fetched 2026-12-03); detection: none found
+# References: ATT&CK T1046; CAPEC CAPEC-300 (port scanning), CAPEC-301 (connect scan); CVE none found
+# Thresholds: count 20 / 5 s, track by_dst (the destination of the resets is the scanner). Catches raw-SYN and connect scans of closed ports alike; a scan of a host with no closed port (filtered) is missed. Tuned on lab traces only.
+# Lab: labs/internal-scan (cyberlab lab capture, real nmap 7.95): out/attack.pcap (-sS) and out/attack-connect.pcap (-sT) fire; out/benign.pcap stays silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports"; flow:stateless; flags:RA; seq:0; detection_filter:track by_dst, count 20, seconds 5; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/300.html; metadata:mitre_technique_id T1046; sid:1094041; rev:1;)
+
+# Attack: Infiltration (internal scan stage) / T1046 - nmap -O fingerprints each host with crafted TCP probes and reads how the stack answers. The T3 probe sets an impossible flag combination.
+# Signal: a TCP packet with exactly SYN+FIN+PSH+URG set (nmap OS-detection probe T3). Distinctive because no TCP stack sends SYN and FIN together, so it is a probe, not traffic. Window value left out so other nmap releases still match.
+# Sources: https://attack.mitre.org/techniques/T1046/ (fetched 2026-12-03); https://nmap.org/book/osdetect-methods.html (the T-series probes, fetched 2026-12-03); confirmed on the lab trace (nmap 7.95 -O); detection: none found
+# References: ATT&CK T1046; CAPEC CAPEC-312 (active OS fingerprinting); CVE none found
+# Thresholds: none, one probe is enough (nmap -O sends T3 to each target).
+# Lab: labs/internal-scan (cyberlab lab capture, real nmap 7.95): out/attack-os.pcap (nmap -O) fires; out/benign.pcap and the other scan traces stay silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG)"; flow:stateless; flags:FSPU,CE; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1046/; reference:url,capec.mitre.org/data/definitions/312.html; metadata:mitre_technique_id T1046; sid:1094042; rev:1;)

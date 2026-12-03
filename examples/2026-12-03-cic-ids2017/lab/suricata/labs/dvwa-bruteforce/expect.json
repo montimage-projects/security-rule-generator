@@ -1,0 +1,120 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "min": 41,
+        "claim": "41 password guesses over GET"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "window": 120,
+        "min": 10,
+        "claim": "rule 1094001: at least 10 guesses in 120 s"
+      },
+      {
+        "filter": "http.file_data contains \"Username and/or password incorrect.\"",
+        "min": 40,
+        "claim": "40 failure replies from DVWA"
+      },
+      {
+        "filter": "http.file_data contains \"Username and/or password incorrect.\"",
+        "window": 300,
+        "min": 10,
+        "claim": "rule 1094003: at least 10 failure replies in 300 s"
+      },
+      {
+        "filter": "http.file_data contains \"Welcome to the password protected area\"",
+        "min": 1,
+        "claim": "the last guess succeeds"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "attack-slow.pcap": [
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "min": 30,
+        "claim": "30 wrong guesses"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "gap_min": 4,
+        "gap_max": 12,
+        "claim": "one guess every ~5 s"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "window": 120,
+        "min": 10,
+        "claim": "rule 1094001: at least 10 guesses in 120 s"
+      },
+      {
+        "filter": "http.file_data contains \"Username and/or password incorrect.\"",
+        "min": 30,
+        "claim": "30 failure replies"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "attack-post.pcap": [
+      {
+        "filter": "http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"",
+        "min": 41,
+        "claim": "41 password guesses over POST login.php"
+      },
+      {
+        "filter": "http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"",
+        "window": 120,
+        "min": 10,
+        "claim": "rule 1094002: at least 10 login POSTs in 120 s"
+      },
+      {
+        "filter": "urlencoded-form.key == \"user_token\"",
+        "min": 41,
+        "claim": "each POST carries the CSRF token the browser took from the form"
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/brute/?username=admin&password=\"",
+        "min": 2,
+        "max": 2,
+        "claim": "one wrong and one right try on the Brute Force page"
+      },
+      {
+        "filter": "http.request.method == \"POST\" && http.request.uri contains \"login.php\" && urlencoded-form.key == \"password\"",
+        "min": 3,
+        "max": 3,
+        "claim": "2 typos then the right password"
+      },
+      {
+        "filter": "http.file_data contains \"Username and/or password incorrect.\"",
+        "max": 1,
+        "claim": "one failure reply only"
+      },
+      {
+        "filter": "http.request.uri contains \"/vulnerabilities/csrf/?password_new=\"",
+        "min": 1,
+        "claim": "password change"
+      }
+    ]
+  }
+}

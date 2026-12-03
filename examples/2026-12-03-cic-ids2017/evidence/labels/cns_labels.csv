@@ -1,0 +1,16 @@
+label,attempted_category,rows
+BENIGN,-1,288172
+Infiltration,-1,36
+Infiltration - Attempted,0,42
+Infiltration - Attempted,2,3
+Infiltration - Portscan,-1,71767
+Web Attack - Brute Force,-1,73
+Web Attack - Brute Force - Attempted,0,1214
+Web Attack - Brute Force - Attempted,2,7
+Web Attack - Brute Force - Attempted,4,71
+Web Attack - SQL Injection,-1,13
+Web Attack - SQL Injection - Attempted,0,1
+Web Attack - SQL Injection - Attempted,2,4
+Web Attack - XSS,-1,18
+Web Attack - XSS - Attempted,0,651
+Web Attack - XSS - Attempted,2,4

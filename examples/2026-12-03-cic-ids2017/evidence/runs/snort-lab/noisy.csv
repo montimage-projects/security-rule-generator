@@ -1,0 +1,73 @@
+ruleset,labelset,attribution,rank,sid,msg,alerts,benign_flows_hit,malicious_flows_hit,benign_share
+snort-lab,orig,strict,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,83389,0,0.182570
+snort-lab,orig,strict,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,64390,0,0.140974
+snort-lab,orig,strict,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,33438,0,0.073208
+snort-lab,orig,strict,4,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,292,0,0.000639
+snort-lab,orig,strict,5,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,178,0,0.000390
+snort-lab,orig,strict,6,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,39,0,0.000085
+snort-lab,orig,strict,7,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,19,33,0.000042
+snort-lab,orig,strict,8,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,3,17,0.000007
+snort-lab,orig,strict,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2,142,0.000004
+snort-lab,orig,strict,10,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1,208,0.000002
+snort-lab,orig,strict,11,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,1,5,0.000002
+snort-lab,orig,strict,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,1,0,0.000002
+snort-lab,orig,pair,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,100404,0,0.219822
+snort-lab,orig,pair,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,68200,0,0.149315
+snort-lab,orig,pair,3,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,56561,0,0.123833
+snort-lab,orig,pair,4,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,56561,0,0.123833
+snort-lab,orig,pair,5,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,39685,0,0.086885
+snort-lab,orig,pair,6,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,4749,0,0.010397
+snort-lab,orig,pair,7,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,1218,1494,0.002667
+snort-lab,orig,pair,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1218,1494,0.002667
+snort-lab,orig,pair,9,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,766,652,0.001677
+snort-lab,orig,pair,10,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,59,75,0.000129
+snort-lab,orig,pair,11,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,12,0,0.000026
+snort-lab,orig,pair,12,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,3,21,0.000007
+snort-lab,orig,pair-anytime,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,178635,2180,0.391098
+snort-lab,orig,pair-anytime,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,70838,2180,0.155091
+snort-lab,orig,pair-anytime,3,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,57129,0,0.125077
+snort-lab,orig,pair-anytime,4,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,57129,0,0.125077
+snort-lab,orig,pair-anytime,5,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,42323,2180,0.092661
+snort-lab,orig,pair-anytime,6,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,5317,0,0.011641
+snort-lab,orig,pair-anytime,7,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,2131,2180,0.004666
+snort-lab,orig,pair-anytime,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,2071,2180,0.004534
+snort-lab,orig,pair-anytime,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2071,2180,0.004534
+snort-lab,orig,pair-anytime,10,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,2071,2180,0.004534
+snort-lab,orig,pair-anytime,11,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,2071,2180,0.004534
+snort-lab,orig,pair-anytime,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,12,0,0.000026
+snort-lab,cns,strict,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,14367,68059,0.049513
+snort-lab,cns,strict,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,1737,69573,0.005986
+snort-lab,cns,strict,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,1723,38695,0.005938
+snort-lab,cns,strict,4,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,35,71,0.000121
+snort-lab,cns,strict,5,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,8,18,0.000028
+snort-lab,cns,strict,6,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1,38,0.000003
+snort-lab,cns,strict,7,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,1,0,0.000003
+snort-lab,cns,strict,8,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,0,96,0.000000
+snort-lab,cns,strict,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,0,72,0.000000
+snort-lab,cns,strict,10,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,0,39,0.000000
+snort-lab,cns,strict,11,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,0,10,0.000000
+snort-lab,cns,strict,12,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,0,3,0.000000
+snort-lab,cns,pair,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,20230,71741,0.069718
+snort-lab,cns,pair,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,1852,71732,0.006382
+snort-lab,cns,pair,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,1852,43507,0.006382
+snort-lab,cns,pair,4,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,1284,72,0.004425
+snort-lab,cns,pair,5,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1284,72,0.004425
+snort-lab,cns,pair,6,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,1096,59027,0.003777
+snort-lab,cns,pair,7,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1088,58831,0.003750
+snort-lab,cns,pair,8,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,691,19,0.002381
+snort-lab,cns,pair,9,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,28,12,0.000096
+snort-lab,cns,pair,10,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,12,4701,0.000041
+snort-lab,cns,pair,11,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,6,0,0.000021
+snort-lab,cns,pair,12,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,0,12,0.000000
+snort-lab,cns,pair-anytime,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,74602,71871,0.257098
+snort-lab,cns,pair-anytime,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,4061,71871,0.013995
+snort-lab,cns,pair-anytime,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,4061,43646,0.013995
+snort-lab,cns,pair-anytime,4,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,2066,104,0.007120
+snort-lab,cns,pair-anytime,5,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,2035,104,0.007013
+snort-lab,cns,pair-anytime,6,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,2035,104,0.007013
+snort-lab,cns,pair-anytime,7,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2035,104,0.007013
+snort-lab,cns,pair-anytime,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,2035,104,0.007013
+snort-lab,cns,pair-anytime,9,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,1275,59027,0.004394
+snort-lab,cns,pair-anytime,10,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1275,59027,0.004394
+snort-lab,cns,pair-anytime,11,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,191,4701,0.000658
+snort-lab,cns,pair-anytime,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,6,0,0.000021

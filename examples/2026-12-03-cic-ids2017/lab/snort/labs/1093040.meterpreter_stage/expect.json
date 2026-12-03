@@ -1,0 +1,95 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.srcport == 4444 && tcp.payload contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5",
+    "min": 1,
+    "claim": "stage starts with the MZ bootstrap of meterpreter_loader.rb (dec ebp; pop edx; call $+5; pop ebx; push edx; inc ebp; push ebp; mov ebp,esp)"
+   },
+   {
+    "filter": "tcp.srcport == 4444 && tcp.len > 0",
+    "min": 2,
+    "claim": "the 4-byte length and the 207 kB x86 metsrv stage flow handler -> stager (large segments: the capture sees offloaded segments)"
+   },
+   {
+    "filter": "tcp.dstport == 4444 && tcp.len > 0",
+    "max": 0,
+    "claim": "the stager sends no data (it only reads)"
+   },
+   {
+    "filter": "tcp.srcport == 4444 && tcp.len == 4",
+    "min": 1,
+    "claim": "the 4-byte stage length goes in its own segment before the stage"
+   }
+  ],
+  "attack-python.pcap": [
+   {
+    "filter": "tcp.srcport == 4445 && tcp.payload contains \"eNr\"",
+    "min": 1,
+    "claim": "base64 of a zlib stream (best compression, 78 DA) after the big-endian length"
+   },
+   {
+    "filter": "tcp.dstport == 4445 && tcp.len > 0",
+    "max": 0,
+    "claim": "the stager sends no data"
+   }
+  ],
+  "attack-osx.pcap": [
+   {
+    "filter": "tcp.srcport == 4446 && tcp.payload contains cf:fa:ed:fe",
+    "min": 1,
+    "claim": "Mach-O 64-bit magic in the stage"
+   },
+   {
+    "filter": "tcp.dstport == 4446 && tcp.len > 0",
+    "max": 0,
+    "claim": "the stager sends no data"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.srcport == 4444 && tcp.payload contains 4d:5a",
+    "min": 3,
+    "claim": "benign PE sent length-prefixed on 4444 (near miss)"
+   },
+   {
+    "filter": "tcp.srcport == 4445 && tcp.payload contains \"eJ\"",
+    "min": 3,
+    "claim": "benign base64(zlib default level) job on 4445 (near miss)"
+   },
+   {
+    "filter": "http.request.uri == \"/w32.exe\"",
+    "min": 1,
+    "claim": "benign PE over HTTP"
+   },
+   {
+    "filter": "tcp",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "tcp.payload contains 4d:5a:e8:00:00:00:00:5b:52:45:55",
+    "max": 0,
+    "claim": "no meterpreter bootstrap"
+   }
+  ],
+  "attack-x64.pcap": [
+   {
+    "filter": "tcp.srcport == 4447 && tcp.payload contains 4d:5a:41:52:55:48:89:e5:48:83:ec:20",
+    "min": 1,
+    "claim": "x64 stage starts with the MZ bootstrap of meterpreter_loader_x64.rb (pop r10; push r10; push rbp; mov rbp,rsp; sub rsp,32)"
+   },
+   {
+    "filter": "tcp.srcport == 4447 && tcp.len == 4",
+    "min": 1,
+    "claim": "the 4-byte stage length goes in its own segment"
+   },
+   {
+    "filter": "tcp.dstport == 4447 && tcp.len > 0",
+    "max": 0,
+    "claim": "the stager sends no data"
+   }
+  ]
+ }
+}

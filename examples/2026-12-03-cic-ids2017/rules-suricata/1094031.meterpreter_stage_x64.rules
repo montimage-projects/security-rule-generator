@@ -1,0 +1,7 @@
+# Attack: Infiltration (Meterpreter session stage) - the 64-bit variant: the handler sends the staged x64 Meterpreter reflective DLL after the reverse_tcp connection. T1204.002 / T1095.
+# Signal: the x64 reflective-loader bootstrap - 4d 5a ('MZ') 41 52 (push r10) 55 (push rbp) 48 89 e5 (mov rbp,rsp) 48 83 ec 20 (sub rsp,32). Stable prologue common to the Metasploit 4.14.28 x64 asm and the bytes observed from 6.5.13 in the lab (6.5.13 inserts a stack-align instruction after it, so the rule keys on the prologue only).
+# Sources: https://github.com/rapid7/metasploit-framework lib/msf/core/payload/windows/x64/meterpreter_loader.rb (4.14.28; the master path returned 404 when fetched 2026-12-03, so the x64 asm is cited from 4.14.28 plus the observed 6.5.13 bytes); https://attack.mitre.org/techniques/T1095/; detection: none found
+# References: ATT&CK T1204.002, T1095; CVE none found
+# Thresholds: none, one stage transfer is enough. Port-agnostic.
+# Lab: labs/msf-meterpreter (cyberlab lab capture, real Metasploit 6.5.13 windows/x64/meterpreter/reverse_tcp): out/attack-x64.pcap fires; out/benign.pcap and out/attack.pcap (x86) stay silent
+alert tcp any any -> any any (msg:"CIC-IDS2017 Infiltration - Metasploit Meterpreter x64 staged payload (reflective loader bootstrap)"; flow:established; content:"|4d 5a 41 52 55 48 89 e5 48 83 ec 20|"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1095/; reference:url,attack.mitre.org/techniques/T1204/002/; metadata:mitre_technique_id T1095; sid:1094031; rev:1;)

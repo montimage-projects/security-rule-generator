@@ -1,0 +1,253 @@
+CIC-IDS2017 (issue #90) Suricata 7.0.17 rule tests - lg-remote
+engine: INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 6f915ca62512 7.0.17
+generated: 2026-12-03T11:09:33Z
+
+### combined lint ###
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      13 rule(s) loaded, 0 failed, exit 0
+
+############ PER-RULE test_rule.sh ############
+=== 1094001 web_login_bruteforce_get ===
+  PASS rule      1 detection rule sid:1094001 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 9c226872bcb8 matches, cyberlab verify 8 check(s) ok, lab dvwa-bruteforce, 338 frames
+  PASS provenance attack-slow.pcap: lab capture, sha256 269317344776 matches, cyberlab verify 7 check(s) ok, lab dvwa-bruteforce, 414 frames
+  PASS provenance benign.pcap: lab capture, sha256 f44c299bd2e7 matches, cyberlab verify 7 check(s) ok, lab dvwa-bruteforce, 137 frames
+  PASS provenance attack-post.pcap: lab capture, sha256 171949b71c6d matches, cyberlab verify 6 check(s) ok, lab dvwa-bruteforce, 673 frames
+  PASS runtime   attack.pcap: exit 0, 338 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 31 alert(s) for sid 1094001 (need >= 1)
+  PASS runtime   attack-slow.pcap: exit 0, 414 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-slow.pcap: 10 alert(s) for sid 1094001 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 137 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094001
+  PASS runtime   attack-post.pcap: exit 0, 673 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack-post.pcap: 0 alerts for sid 1094001
+  RESULT PASS
+=== 1094002 web_login_bruteforce_post ===
+  PASS rule      1 detection rule sid:1094002 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack-post.pcap: lab capture, sha256 171949b71c6d matches, cyberlab verify 6 check(s) ok, lab dvwa-bruteforce, 673 frames
+  PASS provenance benign.pcap: lab capture, sha256 f44c299bd2e7 matches, cyberlab verify 7 check(s) ok, lab dvwa-bruteforce, 137 frames
+  PASS provenance attack.pcap: lab capture, sha256 9c226872bcb8 matches, cyberlab verify 8 check(s) ok, lab dvwa-bruteforce, 338 frames
+  PASS runtime   attack-post.pcap: exit 0, 673 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-post.pcap: 31 alert(s) for sid 1094002 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 137 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094002
+  PASS runtime   attack.pcap: exit 0, 338 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack.pcap: 0 alerts for sid 1094002
+  RESULT PASS
+=== 1094003 web_login_failure_burst ===
+  PASS rule      1 detection rule sid:1094003 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 9c226872bcb8 matches, cyberlab verify 8 check(s) ok, lab dvwa-bruteforce, 338 frames
+  PASS provenance attack-slow.pcap: lab capture, sha256 269317344776 matches, cyberlab verify 7 check(s) ok, lab dvwa-bruteforce, 414 frames
+  PASS provenance benign.pcap: lab capture, sha256 f44c299bd2e7 matches, cyberlab verify 7 check(s) ok, lab dvwa-bruteforce, 137 frames
+  PASS runtime   attack.pcap: exit 0, 338 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 30 alert(s) for sid 1094003 (need >= 1)
+  PASS runtime   attack-slow.pcap: exit 0, 414 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-slow.pcap: 20 alert(s) for sid 1094003 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 137 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094003
+  RESULT PASS
+=== 1094010 web_xss_in_uri ===
+  PASS rule      1 detection rule sid:1094010 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 d2421de58c81 matches, cyberlab verify 6 check(s) ok, lab dvwa-xss, 154 frames
+  PASS provenance attack-dom.pcap: lab capture, sha256 a6e968607a3b matches, cyberlab verify 5 check(s) ok, lab dvwa-xss, 97 frames
+  PASS provenance benign.pcap: lab capture, sha256 dc5dc2d619ae matches, cyberlab verify 7 check(s) ok, lab dvwa-xss, 157 frames
+  PASS provenance benign.pcap: lab capture, sha256 b1d2684d2895 matches, cyberlab verify 7 check(s) ok, lab dvwa-sqli, 175 frames
+  PASS provenance benign.pcap: lab capture, sha256 f44c299bd2e7 matches, cyberlab verify 7 check(s) ok, lab dvwa-bruteforce, 137 frames
+  PASS runtime   attack.pcap: exit 0, 154 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 12 alert(s) for sid 1094010 (need >= 1)
+  PASS runtime   attack-dom.pcap: exit 0, 97 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-dom.pcap: 4 alert(s) for sid 1094010 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 157 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094010
+  PASS runtime   benign.pcap: exit 0, 175 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094010
+  PASS runtime   benign.pcap: exit 0, 137 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094010
+  RESULT PASS
+=== 1094011 web_xss_in_body ===
+  PASS rule      1 detection rule sid:1094011 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack-stored.pcap: lab capture, sha256 3a801942eea8 matches, cyberlab verify 5 check(s) ok, lab dvwa-xss, 131 frames
+  PASS provenance benign.pcap: lab capture, sha256 dc5dc2d619ae matches, cyberlab verify 7 check(s) ok, lab dvwa-xss, 157 frames
+  PASS provenance attack.pcap: lab capture, sha256 d2421de58c81 matches, cyberlab verify 6 check(s) ok, lab dvwa-xss, 154 frames
+  PASS runtime   attack-stored.pcap: exit 0, 131 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-stored.pcap: 5 alert(s) for sid 1094011 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 157 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094011
+  PASS runtime   attack.pcap: exit 0, 154 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack.pcap: 0 alerts for sid 1094011
+  RESULT PASS
+=== 1094020 web_sqli_in_uri ===
+  PASS rule      1 detection rule sid:1094020 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 29e3d16af985 matches, cyberlab verify 8 check(s) ok, lab dvwa-sqli, 181 frames
+  PASS provenance attack-blind.pcap: lab capture, sha256 a4be910cd42b matches, cyberlab verify 5 check(s) ok, lab dvwa-sqli, 135 frames
+  PASS provenance benign.pcap: lab capture, sha256 b1d2684d2895 matches, cyberlab verify 7 check(s) ok, lab dvwa-sqli, 175 frames
+  PASS provenance benign.pcap: lab capture, sha256 dc5dc2d619ae matches, cyberlab verify 7 check(s) ok, lab dvwa-xss, 157 frames
+  PASS runtime   attack.pcap: exit 0, 181 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 14 alert(s) for sid 1094020 (need >= 1)
+  PASS runtime   attack-blind.pcap: exit 0, 135 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-blind.pcap: 7 alert(s) for sid 1094020 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 175 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094020
+  PASS runtime   benign.pcap: exit 0, 157 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094020
+  RESULT PASS
+=== 1094021 web_sqli_in_body ===
+  PASS rule      1 detection rule sid:1094021 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack-post.pcap: lab capture, sha256 613c318520ac matches, cyberlab verify 6 check(s) ok, lab dvwa-sqli, 122 frames
+  PASS provenance benign.pcap: lab capture, sha256 b1d2684d2895 matches, cyberlab verify 7 check(s) ok, lab dvwa-sqli, 175 frames
+  PASS provenance attack.pcap: lab capture, sha256 29e3d16af985 matches, cyberlab verify 8 check(s) ok, lab dvwa-sqli, 181 frames
+  PASS runtime   attack-post.pcap: exit 0, 122 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-post.pcap: 5 alert(s) for sid 1094021 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 175 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094021
+  PASS runtime   attack.pcap: exit 0, 181 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack.pcap: 0 alerts for sid 1094021
+  RESULT PASS
+=== 1094022 web_sqli_error_response ===
+  PASS rule      1 detection rule sid:1094022 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 29e3d16af985 matches, cyberlab verify 8 check(s) ok, lab dvwa-sqli, 181 frames
+  PASS provenance benign.pcap: lab capture, sha256 b1d2684d2895 matches, cyberlab verify 7 check(s) ok, lab dvwa-sqli, 175 frames
+  PASS provenance attack-blind.pcap: lab capture, sha256 a4be910cd42b matches, cyberlab verify 5 check(s) ok, lab dvwa-sqli, 135 frames
+  PASS runtime   attack.pcap: exit 0, 181 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 1 alert(s) for sid 1094022 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 175 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094022
+  PASS runtime   attack-blind.pcap: exit 0, 135 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack-blind.pcap: 0 alerts for sid 1094022
+  RESULT PASS
+=== 1094030 meterpreter_stage_x86 ===
+  PASS rule      1 detection rule sid:1094030 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 c557f9ba2e35 matches, cyberlab verify 5 check(s) ok, lab msf-meterpreter, 54 frames
+  PASS provenance benign.pcap: lab capture, sha256 79733e103417 matches, cyberlab verify 6 check(s) ok, lab msf-meterpreter, 8 frames
+  PASS provenance attack-x64.pcap: lab capture, sha256 d4a3b60a6aae matches, cyberlab verify 5 check(s) ok, lab msf-meterpreter, 59 frames
+  PASS runtime   attack.pcap: exit 0, 54 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 1 alert(s) for sid 1094030 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 8 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094030
+  PASS runtime   attack-x64.pcap: exit 0, 59 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack-x64.pcap: 0 alerts for sid 1094030
+  RESULT PASS
+=== 1094031 meterpreter_stage_x64 ===
+  PASS rule      1 detection rule sid:1094031 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack-x64.pcap: lab capture, sha256 d4a3b60a6aae matches, cyberlab verify 5 check(s) ok, lab msf-meterpreter, 59 frames
+  PASS provenance benign.pcap: lab capture, sha256 79733e103417 matches, cyberlab verify 6 check(s) ok, lab msf-meterpreter, 8 frames
+  PASS provenance attack.pcap: lab capture, sha256 c557f9ba2e35 matches, cyberlab verify 5 check(s) ok, lab msf-meterpreter, 54 frames
+  PASS runtime   attack-x64.pcap: exit 0, 59 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-x64.pcap: 1 alert(s) for sid 1094031 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 8 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094031
+  PASS runtime   attack.pcap: exit 0, 54 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack.pcap: 0 alerts for sid 1094031
+  RESULT PASS
+=== 1094040 nmap_syn_scan ===
+  PASS rule      1 detection rule sid:1094040 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 f6a96376a419 matches, cyberlab verify 6 check(s) ok, lab internal-scan, 2049 frames
+  PASS provenance benign.pcap: lab capture, sha256 18a4dab98040 matches, cyberlab verify 7 check(s) ok, lab internal-scan, 60 frames
+  PASS provenance attack-connect.pcap: lab capture, sha256 67c0d26e98c0 matches, cyberlab verify 5 check(s) ok, lab internal-scan, 2050 frames
+  PASS provenance attack.pcap: lab capture, sha256 9c226872bcb8 matches, cyberlab verify 8 check(s) ok, lab dvwa-bruteforce, 338 frames
+  PASS runtime   attack.pcap: exit 0, 2049 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 1014 alert(s) for sid 1094040 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094040
+  PASS runtime   attack-connect.pcap: exit 0, 2050 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack-connect.pcap: 0 alerts for sid 1094040
+  PASS runtime   attack.pcap: exit 0, 338 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack.pcap: 0 alerts for sid 1094040
+  RESULT PASS
+=== 1094041 port_scan_rst_burst ===
+  PASS rule      1 detection rule sid:1094041 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack.pcap: lab capture, sha256 f6a96376a419 matches, cyberlab verify 6 check(s) ok, lab internal-scan, 2049 frames
+  PASS provenance attack-connect.pcap: lab capture, sha256 67c0d26e98c0 matches, cyberlab verify 5 check(s) ok, lab internal-scan, 2050 frames
+  PASS provenance benign.pcap: lab capture, sha256 18a4dab98040 matches, cyberlab verify 7 check(s) ok, lab internal-scan, 60 frames
+  PASS runtime   attack.pcap: exit 0, 2049 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack.pcap: 1003 alert(s) for sid 1094041 (need >= 1)
+  PASS runtime   attack-connect.pcap: exit 0, 2050 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-connect.pcap: 1003 alert(s) for sid 1094041 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094041
+  RESULT PASS
+=== 1094042 nmap_os_probe ===
+  PASS rule      1 detection rule sid:1094042 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS provenance attack-os.pcap: lab capture, sha256 2a616fff3058 matches, cyberlab verify 4 check(s) ok, lab internal-scan, 51 frames
+  PASS provenance benign.pcap: lab capture, sha256 18a4dab98040 matches, cyberlab verify 7 check(s) ok, lab internal-scan, 60 frames
+  PASS provenance attack.pcap: lab capture, sha256 f6a96376a419 matches, cyberlab verify 6 check(s) ok, lab internal-scan, 2049 frames
+  PASS runtime   attack-os.pcap: exit 0, 51 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS attack    attack-os.pcap: 4 alert(s) for sid 1094042 (need >= 1)
+  PASS runtime   benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    benign.pcap: 0 alerts for sid 1094042
+  PASS runtime   attack.pcap: exit 0, 2049 packets read (HOME_NET=any EXTERNAL_NET=any)
+  PASS benign    attack.pcap: 0 alerts for sid 1094042
+  RESULT PASS
+SUMMARY pass=13 fail=0 of 13
+
+############ CROSS-RULE MATRIX (all 13 on all 20 traces) ############
+dvwa-bruteforce/attack => 1094001 31 1094003 30 
+dvwa-bruteforce/attack-slow => 1094001 10 1094003 20 
+dvwa-bruteforce/attack-post => 1094002 31 
+dvwa-bruteforce/benign => (none)
+dvwa-xss/attack => 1094010 12 
+dvwa-xss/attack-stored => 1094011 5 
+dvwa-xss/attack-dom => 1094010 4 
+dvwa-xss/benign => (none)
+dvwa-sqli/attack => 1094020 14 1094022 1 
+dvwa-sqli/attack-blind => 1094020 7 
+dvwa-sqli/attack-post => 1094021 5 
+dvwa-sqli/benign => (none)
+internal-scan/attack => 1094040 1014 1094041 1003 
+internal-scan/attack-connect => 1094041 1003 
+internal-scan/attack-os => 1094042 4 
+internal-scan/benign => (none)
+msf-meterpreter/attack => 1094030 1 
+msf-meterpreter/attack-x64 => 1094031 1 
+msf-meterpreter/benign => (none)
+
+############ KEYWORDS (Step 4) ############
+http.uri -> http_uri
+http.request_body -> http.request_body
+http.content_type -> http.content_type
+file.data -> file.data
+url_decode -> url_decode
+tcp.hdr -> tcp.hdr
+window -> tcp.window
+flags -> tcp.flags
+seq -> tcp.seq
+
+############ Step 4 probe ############
+http (dvwa-xss attack): PROBE http flows=5 tx=37
+tcp (msf attack): NOTE probe     no app-layer protocol seen (flows only TCP/UDP payload); gap signal, see references/feasibility.md PROBE decoder pkts=54 tcp=54 udp=0 
+
+############ FLAKE: detection_filter counts over 5 replays (all rules) ############
+dvwa-bruteforce/attack: [01=31 03=30] [01=31 03=30] [01=31 03=30] [01=31 03=30] [01=31 03=30] 
+dvwa-bruteforce/attack-slow: [01=10 03=20] [01=10 03=20] [01=10 03=20] [01=10 03=20] [01=10 03=20] 
+
+############ REGISTERED TESTS / regression ############
+1094001.web_login_bruteforce_get
+1094003.web_login_failure_burst
+1094010.web_xss_in_uri
+1094020.web_sqli_in_uri
+1094022.web_sqli_error_response
+1094030.meterpreter_stage_x86
+1094040.nmap_syn_scan
+1094041.port_scan_rst_burst
+FAIL 1094001.web_login_bruteforce_get (differs: 1:1094001)
+OK   1094003.web_login_failure_burst
+OK   1094010.web_xss_in_uri
+OK   1094020.web_sqli_in_uri
+OK   1094022.web_sqli_error_response
+OK   1094030.meterpreter_stage_x86
+OK   1094040.nmap_syn_scan
+OK   1094041.port_scan_rst_burst
+-- 1 failing of 8

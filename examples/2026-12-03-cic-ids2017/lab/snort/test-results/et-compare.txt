@@ -1,0 +1,15 @@
+1093001.dvwa_brute_force/attack-login.pcap: 1:2009004 42 
+1093001.dvwa_brute_force/attack.pcap: 1:2009001 81 1:2009004 1 
+1093001.dvwa_brute_force/benign.pcap: 1:2009001 4 1:2009004 7 
+1093010.dvwa_xss/attack.pcap: 1:2009004 1 
+1093010.dvwa_xss/benign.pcap: 1:2009004 1 
+1093020.dvwa_sqli/attack.pcap: 1:2009004 1 1:2016672 1 
+1093020.dvwa_sqli/benign.pcap: 1:2009004 1 
+1093030.internal_scan/attack-connect.pcap: 
+1093030.internal_scan/attack.pcap: 1:2009358 57 1:2009582 2026 1:2024364 57 
+1093030.internal_scan/benign.pcap: 
+1093040.meterpreter_stage/attack-osx.pcap: 
+1093040.meterpreter_stage/attack.pcap: 
+1093040.meterpreter_stage/attack-python.pcap: 
+1093040.meterpreter_stage/attack-x64.pcap: 
+1093040.meterpreter_stage/benign.pcap: 

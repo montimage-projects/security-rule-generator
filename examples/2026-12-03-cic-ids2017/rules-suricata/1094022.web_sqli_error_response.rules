@@ -1,0 +1,7 @@
+# Attack: T1190 Exploit Public-Facing Application / Web Attack SQL Injection - server side. A probe that reaches the database raises a SQL error; DVWA/MariaDB returns "You have an error in your SQL syntax".
+# Signal: the MariaDB/MySQL syntax-error string in an HTTP response body. Catches the injection even when the request is encoded to evade the URI/body signatures, and confirms the database was reached.
+# Sources: https://attack.mitre.org/techniques/T1190/ (fetched 2026-12-03); MariaDB client error text; detection: none found
+# References: ATT&CK T1190; CAPEC CAPEC-66; CVE none found
+# Thresholds: none, one error reply is enough.
+# Lab: labs/dvwa-sqli (cyberlab lab capture, real DVWA 1.10 + MariaDB): out/attack.pcap (syntax-error reply) fires; out/benign.pcap stays silent
+alert http any any -> any any (msg:"CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response"; flow:to_client,established; file.data; content:"You have an error in your SQL syntax"; nocase; classtype:web-application-attack; reference:url,attack.mitre.org/techniques/T1190/; reference:url,capec.mitre.org/data/definitions/66.html; metadata:mitre_technique_id T1190; sid:1094022; rev:1;)

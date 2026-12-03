@@ -1,0 +1,8 @@
+# Traces kept on lg-remote only (they carry Metasploit Meterpreter stage binaries; not copied into the repo).
+# Location: lg-remote:~/experiments/cic-ids2017-rulegen/snort/repo/labs/1093040.meterpreter_stage/out/
+# Their provenance sidecars and trace documents are in traces/1093040.meterpreter_stage/.
+0bdf46eb73b92a2639d2310ef23cb9b9f5b941a6e6f750e4287a972b0d643949  attack.pcap (214147 bytes, 59 frames, windows/meterpreter/reverse_tcp)
+ed9a5dec65ec30387fb85399ebd6d5d9b8e9b8887486e6846d1797181e7490e7  attack-x64.pcap (269764 bytes, 64 frames, windows/x64/meterpreter/reverse_tcp)
+d28c3f19029c47f1b06617f40e510c90a322fb2e846bfb8ec28faa7f55fc44c5  attack-python.pcap (40424 bytes, 45 frames, python/meterpreter/reverse_tcp)
+1f76a36e5272c2c08108d027d3480d513376770ca53d45286e400a8e853494fa  attack-osx.pcap (913885 bytes, 106 frames, osx/x64/meterpreter/reverse_tcp)
+c7442147865c1e89218b43693571552c98ef487821b18c0f379015c6c1d8f180  benign.pcap (424310 bytes; benign look-alike transfers of real Windows executables, kept remote for the same reason)

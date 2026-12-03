@@ -1,0 +1,25 @@
+labelset,item,value
+orig,Morning-WebAttacks: csv data lines,458968
+orig,Morning-WebAttacks: all-empty rows dropped,288602
+orig,Morning-WebAttacks: flow rows,170366
+orig,Afternoon-Infilteration: csv data lines,288602
+orig,Afternoon-Infilteration: all-empty rows dropped,0
+orig,Afternoon-Infilteration: flow rows,288602
+orig,flow rows (both files),458968
+orig,benign rows,456752
+orig,malicious rows,2216
+orig,Asad Table 2 benign,456752
+orig,Asad Table 2 malicious,2216
+orig,match Asad,1
+orig,exact duplicate rows (kept),143
+orig,rows sharing a Flow ID with another row,313443
+orig,distinct Flow IDs,258788
+orig,timestamps with seconds,0
+orig,negative Flow Duration (set to 0),15
+cns,flow rows,362076
+cns,benign rows,288172
+cns,attack rows incl. attempted,73904
+cns,attempted rows (Attempted Category != -1),1997
+cns,"malicious rows, attempted -> benign (primary)",71907
+cns,"benign rows, attempted -> benign (primary)",290169
+cns,distinct Flow IDs,258516

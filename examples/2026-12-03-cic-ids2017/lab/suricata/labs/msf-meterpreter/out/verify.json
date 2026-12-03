@@ -1,0 +1,90 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "54 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 4444' matches 54 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains 4d:5a:e8:00:00:00:00:5b:52:45:55:89:e5' matches 1 frame(s), expected 1..\u221e [claim: the x86 Meterpreter reflective-loader bootstrap is on the wire]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 1000' matches 12 frame(s), expected 1..\u221e [claim: the ~207 KB stage is transferred]"
+   }
+  ],
+  "frames": 54,
+  "linktype": "ether",
+  "duration": "50.168352 seconds",
+  "sha256": "c557f9ba2e35d00042a47c9f20abd2e06e771df0c968437bdaba2fe215161536"
+ },
+ "attack-x64.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "59 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 4444' matches 59 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains 4d:5a:41:52:55:48:89:e5:48:83:ec:20' matches 1 frame(s), expected 1..\u221e [claim: the x64 Meterpreter reflective-loader bootstrap is on the wire]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 1000' matches 12 frame(s), expected 1..\u221e [claim: the stage is transferred]"
+   }
+  ],
+  "frames": 59,
+  "linktype": "ether",
+  "duration": "50.306122 seconds",
+  "sha256": "d4a3b60a6aae35ef62bda910f3268d03a32b5df3f5db1e7d0b3155d7dd60bc22"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "8 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 4444' matches 8 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains 4d:5a:90:00' matches 1 frame(s), expected 1..\u221e [claim: an ordinary Windows PE (MZ 90 00) is downloaded]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains 4d:5a:e8:00:00:00:00:5b' matches 0 frame(s), expected 0..0 [claim: not the Meterpreter bootstrap]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains 4d:5a:41:52:55:48:89:e5' matches 0 frame(s), expected 0..0 [claim: not the x64 Meterpreter bootstrap]"
+   }
+  ],
+  "frames": 8,
+  "linktype": "ether",
+  "duration": "0.000284 seconds",
+  "sha256": "79733e103417489fdd14c1df2fd6acc9af667462ea118c4fe5acb0e29d6dd98b"
+ }
+}

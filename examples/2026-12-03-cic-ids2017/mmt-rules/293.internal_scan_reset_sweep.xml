@@ -1,0 +1,63 @@
+<beginning>
+<!-- Attack: CIC-IDS2017 "Infiltration", last stage: the compromised Windows Vista host scans all internal clients (nmap SYN and connect scans of many ports on every live host); most probed ports are closed, so every scanned host answers the scanner with TCP resets.
+     Signal: TCP RST or RST+ACK segments sent to one internal host by 10 distinct internal hosts within 10 s (both addresses RFC 1918). The alert names one refusing host as source and the scanning host as destination. Distinctive because a normal client is refused by one or two hosts (a service that is down), while a scan of many hosts collects refusals from all of them, whatever ports, probe types or order the scanner uses.
+     Sources: https://nmap.org/book/man-port-scanning-techniques.html (closed ports answer a SYN with RST); https://capec.mitre.org/data/definitions/292.html (host discovery); detection: https://attack.mitre.org/techniques/T1018/ (remote system discovery: many hosts contacted in a short time)
+     References: ATT&CK T1046, T1018; CAPEC CAPEC-292, CAPEC-300; CVE none found
+     Thresholds: 10 distinct refusing hosts per receiving host in a 10 s tumbling window, one alert per receiver and window. A scan of fewer than 10 hosts, or of open ports only, or through a firewall that drops instead of resetting, is missed.
+     Evidence: lab/mmt/cyberlab/292.internal_scan attack.pcap (cyberlab lab capture: real nmap 7.95 against 17 live internal addresses); benign.pcap (a normal client refused by one server). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="293" type_property="ATTACK"
+    description="Internal network scan (T1046/T1018): 10 distinct internal hosts sent TCP resets to one internal host (the destination, the scanner) within 10 s">
+    <event value="COMPUTE" event_id="1"
+        description="RST or RST+ACK between RFC 1918 addresses; 10th distinct refusing host for this receiver in 10 s"
+        boolean_expression="(((tcp.flags == 4) || (tcp.flags == 20)) &amp;&amp; (#em_rsweep( ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define RS_SLOTS 4096
+#define RS_WAYS 4
+#define RS_NEED 10
+#define RS_WIN 10
+/* One slot per receiving host, hashed, 4-way; the distinct refusing hosts seen in the window. */
+struct em_rs_slot { unsigned int r; long t0; unsigned int n; unsigned int h[RS_NEED]; int fired; };
+static struct em_rs_slot em_rs_tab[RS_SLOTS];
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+/* RFC 1918 address (10/8, 172.16/12, 192.168/16): the generic "internal network" when no HOME_NET is configured */
+static inline int em_private( unsigned int a ){
+	int r = ( a >> 24 ) == 10 || ( a >> 20 ) == 0xAC1 || ( a >> 16 ) == 0xC0A8;
+	return r;
+}
+static inline int em_rsweep( const void *src, const void *dst, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, r, i, h, w;
+	struct em_rs_slot *e = NULL, *c;
+	if( src == NULL || dst == NULL || now == NULL ) return 0;
+	s = em_ip4( src ); r = em_ip4( dst );
+	if( ! em_private( s ) || ! em_private( r ) || s == r ) return 0;
+	h = ( r * 2654435761u ) % RS_SLOTS;
+	for( w = 0; w < RS_WAYS && e == NULL; w++ ){
+		c = &em_rs_tab[ ( h + w ) % RS_SLOTS ];
+		if( c->r == r && c->n > 0 && now->tv_sec - c->t0 < RS_WIN ) e = c;
+	}
+	if( e == NULL ){
+		for( w = 0; w < RS_WAYS && e == NULL; w++ ){
+			c = &em_rs_tab[ ( h + w ) % RS_SLOTS ];
+			if( c->n == 0 || now->tv_sec - c->t0 >= RS_WIN ) e = c;
+		}
+		if( e == NULL ) e = &em_rs_tab[ h ];
+		e->r = r; e->t0 = now->tv_sec; e->n = 0; e->fired = 0;
+	}
+	for( i = 0; i < e->n; i++ ) if( e->h[i] == s ) return 0;
+	if( e->n < RS_NEED ) e->h[ e->n++ ] = s;
+	if( e->n >= RS_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

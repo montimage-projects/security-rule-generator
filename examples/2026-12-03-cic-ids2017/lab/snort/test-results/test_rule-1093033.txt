@@ -1,0 +1,22 @@
+INFO image snort-rule-generator/snort:3.7.3.0 d3fd490660a5 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1093033 + 0 flowbits:noalert helper(s)
+     WARNING: port rule 1:1093033:1 has no fast pattern
+NOTE lint-perf rule 1:1093033:1 has no fast pattern
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 b63d9331becd matches, cyberlab verify 9 check(s) ok, lab 1093030.internal_scan, 4907 frames
+PASS provenance benign.pcap: lab capture, sha256 635c22bd92fc matches, cyberlab verify 8 check(s) ok, lab 1093030.internal_scan, 919 frames
+PASS provenance attack-connect.pcap: lab capture, sha256 206e38d30062 matches, cyberlab verify 5 check(s) ok, lab 1093030.internal_scan, 2052 frames
+PASS provenance benign.pcap: lab capture, sha256 c0343ddbd03e matches, cyberlab verify 10 check(s) ok, lab 1093010.dvwa_xss, 177 frames
+PASS provenance benign.pcap: lab capture, sha256 9497ea944a42 matches, cyberlab verify 9 check(s) ok, lab 1093001.dvwa_brute_force, 293 frames
+PASS runtime   attack.pcap: exit 0, 4907 packets analyzed
+PASS attack    attack.pcap: 4 alert(s) for sid 1093033 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 919 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1093033
+PASS runtime   attack-connect.pcap: exit 0, 2052 packets analyzed
+PASS benign    attack-connect.pcap: 0 alerts for sid 1093033
+PASS runtime   benign.pcap: exit 0, 177 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1093033
+PASS runtime   benign.pcap: exit 0, 293 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1093033
+RESULT PASS

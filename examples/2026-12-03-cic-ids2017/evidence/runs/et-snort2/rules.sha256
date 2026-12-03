@@ -1,0 +1,3 @@
+1feaae1192c005002d2904fa6130622b3d44335d062613f4e4f763bf3ffb5919  et-snort2.rules
+02bb6a12d01ce31b72239de1c43cd701fa771c956cc37644f218cead2ae1dbd1  snort.conf.et-snort2
+# written after the replay; files unchanged since et_prep.sh

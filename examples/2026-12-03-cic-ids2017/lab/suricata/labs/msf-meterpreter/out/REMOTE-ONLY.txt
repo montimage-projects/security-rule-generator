@@ -1,0 +1,5 @@
+# Kept on lg-remote only: lg-remote:~/experiments/cic-ids2017-rulegen/suricata/repo/labs/msf-meterpreter/out/
+# attack.pcap / attack-x64.pcap carry real Meterpreter stages; benign.pcap carries a Windows executable (benign look-alike).
+c557f9ba2e35d00042a47c9f20abd2e06e771df0c968437bdaba2fe215161536  attack.pcap
+d4a3b60a6aae35ef62bda910f3268d03a32b5df3f5db1e7d0b3155d7dd60bc22  attack-x64.pcap
+79733e103417489fdd14c1df2fd6acc9af667462ea118c4fe5acb0e29d6dd98b  benign.pcap

@@ -1,0 +1,7 @@
+These lab traces are kept on the replay host only (lg-remote:~/experiments/cic-ids2017-rulegen/mmt/pcap/):
+the two attack traces carry real Metasploit Meterpreter stage binaries, and the benign trace carries a real Windows executable.
+SHA256SUMS in this directory still lists them.
+
+a34bc8668df24aeaab6c67f0f65df269ae73560f050b85c05df19c0880b1fdce  288.meterpreter_session.attack.pcap
+e13c2eb148a99d539c1432e2bcf9e71608cdaab5b23ac88f652d45b012fcd16e  288.meterpreter_session.attack-msf4.pcap
+8863fb4bc960ba3020d6272fdb1ee46d486b649e4e1936d44a7ffd41876d63fb  288.meterpreter_session.benign.pcap

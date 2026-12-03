@@ -1,0 +1,36 @@
+### probe_attrs.sh
+   175 packets  tcp.p_payload                       sample=["tcp.p_payload","GET /setup.php HTTP/1.1..Host: victim..Connection: keep-alive..Upgrade-Insecure-Requests: 1..User-Agent: Mozilla/5.0 (X11; Linux x86_64) Apple
+   299 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+    87 packets  http.uri                            sample=["http.uri","/setup.php"]
+   299 packets  meta.utime                          sample=["meta.utime",1796291789.621096]
+   113 packets  tcp.p_payload                       sample=["tcp.p_payload","GET /setup.php HTTP/1.1..Host: victim..Connection: keep-alive..Upgrade-Insecure-Requests: 1..User-Agent: Mozilla/5.0 (X11; Linux x86_64) Apple
+    56 packets  http.uri                            sample=["http.uri","/setup.php"]
+    81 packets  tcp.p_payload                       sample=["tcp.p_payload","GET /setup.php HTTP/1.1..Host: victim..Connection: keep-alive..Upgrade-Insecure-Requests: 1..User-Agent: Mozilla/5.0 (X11; Linux x86_64) Apple
+    40 packets  http.uri                            sample=["http.uri","/setup.php"]
+    42 packets  tcp.p_payload                       sample=["tcp.p_payload",".(."]
+    97 packets  tcp.payload_len                     sample=["tcp.payload_len",0]
+    97 packets  tcp.src_port                        sample=["tcp.src_port",48842]
+    97 packets  tcp.dest_port                       sample=["tcp.dest_port",443]
+     3 packets  tcp.p_payload                       sample=["tcp.p_payload","Microsoft Windows [Version 6.0.6002]
+    10 packets  tcp.src_port                        sample=["tcp.src_port",58426]
+  4734 packets  tcp.flags                           sample=["tcp.flags",2]
+  4734 packets  tcp.dest_port                       sample=["tcp.dest_port",587]
+  4734 packets  ip.src                              sample=["ip.src","172.22.0.2"]
+  4734 packets  ip.dst                              sample=["ip.dst","172.22.0.100"]
+   597 packets  arp.ar_op                           sample=["arp.ar_op",1]
+   597 packets  arp.ar_sip                          sample=["arp.ar_sip","172.22.0.1"]
+   597 packets  arp.ar_tip                          sample=["arp.ar_tip","172.22.0.1"]
+   597 packets  arp.ar_sha                          sample=["arp.ar_sha","3e:af:9c:8d:98:fd"]
+   597 packets  arp.ar_tha                          sample=["arp.ar_tha","00:00:00:00:00:00"]
+### existing rules (stock rules/*.so of the checkout) on every pcap: cd $MMT_SEC_REPO && ./mmt_sec_standalone -t <pcap> -f out/stock.<name>/
+285.dvwa_web_attacks.attack-brute            56:2 69:66 
+285.dvwa_web_attacks.attack-brute-slow       56:2 69:35 238:2 
+285.dvwa_web_attacks.attack-sqli             56:2 69:29 238:2 
+285.dvwa_web_attacks.attack-xss              56:2 69:39 
+285.dvwa_web_attacks.benign                  56:2 69:42 
+288.meterpreter_session.attack-msf4          
+288.meterpreter_session.attack               
+288.meterpreter_session.attack-shell         
+288.meterpreter_session.benign               238:4 
+292.internal_scan.attack                     40:2237 44:4 47:102 56:76 233:1 235:2249 
+292.internal_scan.benign                     56:9 238:18 

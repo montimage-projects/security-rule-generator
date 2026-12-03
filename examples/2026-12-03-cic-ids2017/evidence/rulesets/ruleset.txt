@@ -1,0 +1,26 @@
+Baseline rulesets for the CIC-IDS2017 Thursday re-run (issue #90). Replay host: lg-montimage, Linux x86_64
+Vars (all baselines): HOME_NET=[192.168.10.0/24] EXTERNAL_NET=!$HOME_NET, every *_SERVERS = HOME_NET.
+  172.16.0.1 (firewall inside address; NATed attacker traffic to 192.168.10.50) is therefore EXTERNAL.
+
+et-suricata: ET Open for Suricata 7.0.17 (Suricata 7.0.17, jasonish/suricata pinned digest)
+  URL https://rules.emergingthreats.net/open/suricata-7.0.17/emerging.rules.tar.gz
+  downloaded 2026-12-03T09:16:03Z   sha256 d48bc8367258ec04fc807de13751b5ed64cdadc4529b7250d40f8586de04e48e
+  version.txt 11347   Last-Modified Wed, 02 Dec 2026 22:02:15 GMT
+  enabled rules: 53125   load: 53125 rules successfully loaded, 0 rules failed
+
+et-snort3: ET Open for Snort 2.9.0, enabled rules, converted with snort2lua (Snort 3.7.3.0 image)
+  URL https://rules.emergingthreats.net/open/snort-2.9.0/emerging.rules.tar.gz
+  downloaded 2026-12-03T09:16:04Z   sha256 dcbc490ba1772eb09e67bf05a389e9fa8d72aec79c451b6b8b50eec797081806
+  version.txt 11347   Last-Modified Wed, 02 Dec 2026 22:02:07 GMT
+  enabled 2.9 rules: 53005   after snort2lua and the Snort 3 load test: 52959 loaded (2 disabled by the load test, et-snort3.disabled.tsv)
+  snort2lua output: ERROR: 39 errors occurred while converting ERROR: see /w/snort2lua.err for details 
+  thresholds: snort2lua moved 2858 "threshold:" options into 2858 event_filter entries; run_one.sh loads them (filters.lua)
+
+community-snort3: Snort 3 community ruleset (Snort 3.7.3.0)
+  URL https://www.snort.org/downloads/community/snort3-community-rules.tar.gz
+  downloaded 2026-12-03T09:16:05Z   sha256 1f5f29b0292454bcbf320e81b840f0723b70c03be4e1ae4c1e1dbf3c17772034
+  rule lines in file: 4041   enabled as shipped and loaded: 4041   disabled by load test: 0
+
+et-snort2 (supplementary): the same ET Open 2.9.0 enabled rules on Snort 2.9.20 (attack-us26/snort2:2.9), stock Debian snort.conf
+  (stream5 max_tcp 1048576, frag3, http_inspect, ...; checksum_mode none; no SO rules), -k none -y -U
+  loaded rules: 53005   disabled as unloadable: 0

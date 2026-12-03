@@ -1,0 +1,122 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "615 frames (1..60000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\" && http.request.uri contains \"password=\" && http.request.uri contains \"Login=Login\"' matches 81 frame(s), expected 81..\u221e [claim: 81 guesses by GET]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\"' matches 81 frame(s), at most 36 in any 60 s window, expected 11..\u221e in 60 s [claim: >10 guesses in 60 s (rule 1093001 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Username and/or password incorrect.\"' matches 80 frame(s), expected 80..\u221e [claim: 80 failures]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Username and/or password incorrect.\"' matches 80 frame(s), at most 36 in any 60 s window, expected 6..\u221e in 60 s [claim: >5 failures in 60 s (rule 1093003 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Welcome to the password protected area\"' matches 1 frame(s), expected 1..\u221e [claim: final success]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Chrome/\"' matches 182 frame(s), expected 81..\u221e [claim: real browser]"
+   }
+  ],
+  "frames": 615,
+  "linktype": "ether",
+  "duration": "143.131355 seconds",
+  "sha256": "778bbb5ece116939f682bc16cad038f5c25013c5c873f1b78056a0cbdf77dacd"
+ },
+ "attack-login.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "482 frames (1..60000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/login.php\" && urlencoded-form.key == \"password\"' matches 42 frame(s), expected 41..\u221e [claim: 41 guesses by POST]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/login.php\" && urlencoded-form.key == \"user_token\"' matches 42 frame(s), expected 41..\u221e [claim: CSRF token sent by the browser]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/login.php\"' matches 42 frame(s), at most 36 in any 60 s window, expected 11..\u221e in 60 s [claim: >10 POSTs in 60 s (rule 1093002 threshold)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Login failed\"' matches 40 frame(s), expected 40..\u221e [claim: 40 failures]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Login failed\"' matches 40 frame(s), at most 36 in any 60 s window, expected 6..\u221e in 60 s [claim: >5 failures in 60 s (rule 1093004 threshold)]"
+   }
+  ],
+  "frames": 482,
+  "linktype": "ether",
+  "duration": "75.238284 seconds",
+  "sha256": "85360c85267b8f24556528e0cf75e10b6c02ec47c5214a2869d2d729bb2800fb"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "293 frames (1..60000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 54 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 108 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/brute/?username=\"' matches 4 frame(s), expected 3..5 [claim: brute page used by a person]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/login.php\" && urlencoded-form.key == \"password\"' matches 7 frame(s), expected 7..9 [claim: login form used by people (setup login + 6 tries + logins)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"password=\" || (http.request.method == \"POST\" && http.request.uri == \"/login.php\")' matches 11 frame(s), at most 7 in any 60 s window, expected 0..10 in 60 s [claim: under the 10-in-60 s thresholds]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Username and/or password incorrect.\" || http.file_data contains \"Login failed\"' matches 6 frame(s), expected 3..\u221e [claim: some typos fail (near miss)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"Username and/or password incorrect.\" || http.file_data contains \"Login failed\"' matches 6 frame(s), at most 4 in any 60 s window, expected 0..5 in 60 s [claim: under the 5-failures-in-60 s thresholds]"
+   }
+  ],
+  "frames": 293,
+  "linktype": "ether",
+  "duration": "95.378470 seconds",
+  "sha256": "9497ea944a426e6c5c9f2ccbfc63521d96429c874ff4d015f778d4a65c53e7ba"
+ }
+}

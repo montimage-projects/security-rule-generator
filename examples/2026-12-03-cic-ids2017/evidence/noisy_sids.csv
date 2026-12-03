@@ -1,0 +1,819 @@
+ruleset,labelset,attribution,rank,sid,msg,alerts,benign_flows_hit,malicious_flows_hit,benign_share
+community-snort3,orig,strict,1,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,11,0,0.000024
+community-snort3,orig,strict,2,648,INDICATOR-SHELLCODE x86 NOOP,8,5,0,0.000011
+community-snort3,orig,strict,3,1675,SERVER-ORACLE misparsed login response,2,4,0,0.000009
+community-snort3,orig,strict,4,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,3,0,0.000007
+community-snort3,orig,strict,5,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,2,0,0.000004
+community-snort3,orig,strict,6,650,INDICATOR-SHELLCODE x86 setuid 0,2,2,0,0.000004
+community-snort3,orig,strict,7,649,INDICATOR-SHELLCODE x86 setgid 0,2,1,0,0.000002
+community-snort3,orig,strict,8,1418,PROTOCOL-SNMP request tcp,1,1,0,0.000002
+community-snort3,orig,strict,9,1421,PROTOCOL-SNMP AgentX/tcp request,1,1,0,0.000002
+community-snort3,orig,strict,10,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,0,6,0.000000
+community-snort3,orig,strict,11,1292,INDICATOR-COMPROMISE directory listing,3,0,3,0.000000
+community-snort3,orig,pair,1,1418,PROTOCOL-SNMP request tcp,1,998,0,0.002185
+community-snort3,orig,pair,2,1421,PROTOCOL-SNMP AgentX/tcp request,1,998,0,0.002185
+community-snort3,orig,pair,3,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,325,0,0.000712
+community-snort3,orig,pair,4,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,44,0,0.000096
+community-snort3,orig,pair,5,1675,SERVER-ORACLE misparsed login response,2,22,0,0.000048
+community-snort3,orig,pair,6,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,19,0,0.000042
+community-snort3,orig,pair,7,650,INDICATOR-SHELLCODE x86 setuid 0,2,15,0,0.000033
+community-snort3,orig,pair,8,382,PROTOCOL-ICMP PING Windows,33,10,0,0.000022
+community-snort3,orig,pair,9,384,PROTOCOL-ICMP PING,38,10,0,0.000022
+community-snort3,orig,pair,10,648,INDICATOR-SHELLCODE x86 NOOP,8,5,0,0.000011
+community-snort3,orig,pair,11,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000009
+community-snort3,orig,pair,12,649,INDICATOR-SHELLCODE x86 setgid 0,2,3,0,0.000007
+community-snort3,orig,pair,13,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,2,0,0.000004
+community-snort3,orig,pair,14,366,PROTOCOL-ICMP PING Unix,5,2,0,0.000004
+community-snort3,orig,pair,15,401,PROTOCOL-ICMP Destination Unreachable Network Unreachable,3,1,0,0.000002
+community-snort3,orig,pair-anytime,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,1186,0,0.002597
+community-snort3,orig,pair-anytime,2,1421,PROTOCOL-SNMP AgentX/tcp request,1,1008,0,0.002207
+community-snort3,orig,pair-anytime,3,384,PROTOCOL-ICMP PING,38,1008,0,0.002207
+community-snort3,orig,pair-anytime,4,1418,PROTOCOL-SNMP request tcp,1,1008,0,0.002207
+community-snort3,orig,pair-anytime,5,382,PROTOCOL-ICMP PING Windows,33,1008,0,0.002207
+community-snort3,orig,pair-anytime,6,366,PROTOCOL-ICMP PING Unix,5,1008,0,0.002207
+community-snort3,orig,pair-anytime,7,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,61,0,0.000134
+community-snort3,orig,pair-anytime,8,1675,SERVER-ORACLE misparsed login response,2,24,0,0.000053
+community-snort3,orig,pair-anytime,9,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,19,0,0.000042
+community-snort3,orig,pair-anytime,10,650,INDICATOR-SHELLCODE x86 setuid 0,2,18,0,0.000039
+community-snort3,orig,pair-anytime,11,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,13,0,0.000028
+community-snort3,orig,pair-anytime,12,649,INDICATOR-SHELLCODE x86 setgid 0,2,13,0,0.000028
+community-snort3,orig,pair-anytime,13,648,INDICATOR-SHELLCODE x86 NOOP,8,13,0,0.000028
+community-snort3,orig,pair-anytime,14,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000009
+community-snort3,orig,pair-anytime,15,401,PROTOCOL-ICMP Destination Unreachable Network Unreachable,3,1,0,0.000002
+community-snort3,cns,strict,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,12,0,0.000041
+community-snort3,cns,strict,2,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,8,0,0.000028
+community-snort3,cns,strict,3,382,PROTOCOL-ICMP PING Windows,33,8,0,0.000028
+community-snort3,cns,strict,4,384,PROTOCOL-ICMP PING,38,8,0,0.000028
+community-snort3,cns,strict,5,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000014
+community-snort3,cns,strict,6,648,INDICATOR-SHELLCODE x86 NOOP,8,3,0,0.000010
+community-snort3,cns,strict,7,650,INDICATOR-SHELLCODE x86 setuid 0,2,2,0,0.000007
+community-snort3,cns,strict,8,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,2,0,0.000007
+community-snort3,cns,strict,9,1675,SERVER-ORACLE misparsed login response,2,2,0,0.000007
+community-snort3,cns,strict,10,366,PROTOCOL-ICMP PING Unix,5,2,0,0.000007
+community-snort3,cns,strict,11,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,1,0,0.000003
+community-snort3,cns,strict,12,649,INDICATOR-SHELLCODE x86 setgid 0,2,1,0,0.000003
+community-snort3,cns,strict,13,401,PROTOCOL-ICMP Destination Unreachable Network Unreachable,3,1,0,0.000003
+community-snort3,cns,strict,14,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,0,5,0.000000
+community-snort3,cns,strict,15,1292,INDICATOR-COMPROMISE directory listing,3,0,3,0.000000
+community-snort3,cns,pair,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,150,0,0.000517
+community-snort3,cns,pair,2,1418,PROTOCOL-SNMP request tcp,1,41,955,0.000141
+community-snort3,cns,pair,3,1421,PROTOCOL-SNMP AgentX/tcp request,1,41,955,0.000141
+community-snort3,cns,pair,4,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,24,0,0.000083
+community-snort3,cns,pair,5,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,15,8,0.000052
+community-snort3,cns,pair,6,382,PROTOCOL-ICMP PING Windows,33,13,0,0.000045
+community-snort3,cns,pair,7,384,PROTOCOL-ICMP PING,38,13,0,0.000045
+community-snort3,cns,pair,8,1675,SERVER-ORACLE misparsed login response,2,11,0,0.000038
+community-snort3,cns,pair,9,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,10,0,0.000034
+community-snort3,cns,pair,10,650,INDICATOR-SHELLCODE x86 setuid 0,2,9,0,0.000031
+community-snort3,cns,pair,11,648,INDICATOR-SHELLCODE x86 NOOP,8,5,0,0.000017
+community-snort3,cns,pair,12,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000014
+community-snort3,cns,pair,13,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,2,0,0.000007
+community-snort3,cns,pair,14,649,INDICATOR-SHELLCODE x86 setgid 0,2,2,0,0.000007
+community-snort3,cns,pair,15,366,PROTOCOL-ICMP PING Unix,5,2,0,0.000007
+community-snort3,cns,pair-anytime,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,644,0,0.002219
+community-snort3,cns,pair-anytime,2,382,PROTOCOL-ICMP PING Windows,33,54,955,0.000186
+community-snort3,cns,pair-anytime,3,1418,PROTOCOL-SNMP request tcp,1,54,955,0.000186
+community-snort3,cns,pair-anytime,4,384,PROTOCOL-ICMP PING,38,54,955,0.000186
+community-snort3,cns,pair-anytime,5,366,PROTOCOL-ICMP PING Unix,5,54,955,0.000186
+community-snort3,cns,pair-anytime,6,1421,PROTOCOL-SNMP AgentX/tcp request,1,54,955,0.000186
+community-snort3,cns,pair-anytime,7,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,35,0,0.000121
+community-snort3,cns,pair-anytime,8,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,16,32,0.000055
+community-snort3,cns,pair-anytime,9,1292,INDICATOR-COMPROMISE directory listing,3,16,32,0.000055
+community-snort3,cns,pair-anytime,10,1675,SERVER-ORACLE misparsed login response,2,12,0,0.000041
+community-snort3,cns,pair-anytime,11,649,INDICATOR-SHELLCODE x86 setgid 0,2,11,0,0.000038
+community-snort3,cns,pair-anytime,12,650,INDICATOR-SHELLCODE x86 setuid 0,2,11,0,0.000038
+community-snort3,cns,pair-anytime,13,648,INDICATOR-SHELLCODE x86 NOOP,8,11,0,0.000038
+community-snort3,cns,pair-anytime,14,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,11,0,0.000038
+community-snort3,cns,pair-anytime,15,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,10,0,0.000034
+et-snort2,orig,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,3317,0,0.007262
+et-snort2,orig,strict,2,2024364,ET SCAN Possible Nmap User-Agent Observed,96,292,0,0.000639
+et-snort2,orig,strict,3,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,159,0,0.000348
+et-snort2,orig,strict,4,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,159,0,0.000348
+et-snort2,orig,strict,5,2067087,ET INFO NTLM Session Setup Request - Auth,59,159,0,0.000348
+et-snort2,orig,strict,6,2027757,ET DNS Query for .to TLD,271,158,0,0.000346
+et-snort2,orig,strict,7,2032987,ET INFO HTTP Request to a *.tw domain,233,145,0,0.000317
+et-snort2,orig,strict,8,2027758,ET DNS Query for .cc TLD,151,87,0,0.000190
+et-snort2,orig,strict,9,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000169
+et-snort2,orig,strict,10,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,63,0,0.000138
+et-snort2,orig,strict,11,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,47,0,0.000103
+et-snort2,orig,strict,12,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000046
+et-snort2,orig,strict,13,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000037
+et-snort2,orig,strict,14,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000035
+et-snort2,orig,strict,15,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000031
+et-snort2,orig,pair,1,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,14159,0,0.030999
+et-snort2,orig,pair,2,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,14159,0,0.030999
+et-snort2,orig,pair,3,2067087,ET INFO NTLM Session Setup Request - Auth,59,14159,0,0.030999
+et-snort2,orig,pair,4,2027757,ET DNS Query for .to TLD,271,13160,0,0.028812
+et-snort2,orig,pair,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,12553,0,0.027483
+et-snort2,orig,pair,6,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,9352,0,0.020475
+et-snort2,orig,pair,7,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,4,8165,0,0.017876
+et-snort2,orig,pair,8,2027758,ET DNS Query for .cc TLD,151,5711,0,0.012504
+et-snort2,orig,pair,9,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,5031,0,0.011015
+et-snort2,orig,pair,10,2024364,ET SCAN Possible Nmap User-Agent Observed,96,4749,0,0.010397
+et-snort2,orig,pair,11,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3585,0,0.007849
+et-snort2,orig,pair,12,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,2024,0,0.004431
+et-snort2,orig,pair,13,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1049,0,0.002297
+et-snort2,orig,pair,14,2010937,ET SCAN Suspicious inbound to mySQL port 3306,1,998,0,0.002185
+et-snort2,orig,pair,15,2010939,ET SCAN Suspicious inbound to PostgreSQL port 5432,1,998,0,0.002185
+et-snort2,orig,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,179596,0,0.393202
+et-snort2,orig,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,127279,0,0.278661
+et-snort2,orig,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126995,0,0.278039
+et-snort2,orig,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105773,0,0.231576
+et-snort2,orig,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,97283,0,0.212989
+et-snort2,orig,pair-anytime,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,92616,0,0.202771
+et-snort2,orig,pair-anytime,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,92616,0,0.202771
+et-snort2,orig,pair-anytime,8,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,92616,0,0.202771
+et-snort2,orig,pair-anytime,9,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,85041,0,0.186186
+et-snort2,orig,pair-anytime,10,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69597,0,0.152374
+et-snort2,orig,pair-anytime,11,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69344,0,0.151820
+et-snort2,orig,pair-anytime,12,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69344,0,0.151820
+et-snort2,orig,pair-anytime,13,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69344,0,0.151820
+et-snort2,orig,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67489,0,0.147759
+et-snort2,orig,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67364,0,0.147485
+et-snort2,cns,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,1076,36,0.003708
+et-snort2,cns,strict,2,2027757,ET DNS Query for .to TLD,271,158,0,0.000545
+et-snort2,cns,strict,3,2032987,ET INFO HTTP Request to a *.tw domain,233,143,0,0.000493
+et-snort2,cns,strict,4,2027758,ET DNS Query for .cc TLD,151,87,0,0.000300
+et-snort2,cns,strict,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000265
+et-snort2,cns,strict,6,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,53,6,0.000183
+et-snort2,cns,strict,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,53,6,0.000183
+et-snort2,cns,strict,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,53,6,0.000183
+et-snort2,cns,strict,9,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,34,0,0.000117
+et-snort2,cns,strict,10,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,24,0,0.000083
+et-snort2,cns,strict,11,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000072
+et-snort2,cns,strict,12,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000059
+et-snort2,cns,strict,13,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000055
+et-snort2,cns,strict,14,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000048
+et-snort2,cns,strict,15,2053893,ET INFO Suspicious Domain (polyfill .io) in TLS SNI,9,9,0,0.000031
+et-snort2,cns,pair,1,2027757,ET DNS Query for .to TLD,271,10855,0,0.037409
+et-snort2,cns,pair,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,10548,0,0.036351
+et-snort2,cns,pair,3,2027758,ET DNS Query for .cc TLD,151,4630,0,0.015956
+et-snort2,cns,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,4509,6930,0.015539
+et-snort2,cns,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,4509,6930,0.015539
+et-snort2,cns,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,4509,6916,0.015539
+et-snort2,cns,pair,7,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,4091,0,0.014099
+et-snort2,cns,pair,8,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3163,0,0.010901
+et-snort2,cns,pair,9,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,1428,0,0.004921
+et-snort2,cns,pair,10,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1166,1365,4701,0.004704
+et-snort2,cns,pair,11,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1016,0,0.003501
+et-snort2,cns,pair,12,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,717,0,0.002471
+et-snort2,cns,pair,13,2009714,ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt,891,660,19,0.002275
+et-snort2,cns,pair,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,645,0,0.002223
+et-snort2,cns,pair,15,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,592,0,0.002040
+et-snort2,cns,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,178317,0,0.614528
+et-snort2,cns,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,126803,0,0.436997
+et-snort2,cns,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126532,0,0.436063
+et-snort2,cns,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105288,0,0.362851
+et-snort2,cns,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,96896,0,0.333930
+et-snort2,cns,pair-anytime,6,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,84815,0,0.292295
+et-snort2,cns,pair-anytime,7,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,76329,16049,0.263050
+et-snort2,cns,pair-anytime,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,76329,16049,0.263050
+et-snort2,cns,pair-anytime,9,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,76329,16049,0.263050
+et-snort2,cns,pair-anytime,10,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69254,0,0.238668
+et-snort2,cns,pair-anytime,11,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69254,0,0.238668
+et-snort2,cns,pair-anytime,12,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69254,0,0.238668
+et-snort2,cns,pair-anytime,13,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69157,0,0.238334
+et-snort2,cns,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67346,0,0.232092
+et-snort2,cns,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67301,0,0.231937
+et-snort3-nofilters,orig,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,3317,0,0.007262
+et-snort3-nofilters,orig,strict,2,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,806,583,0,0.001276
+et-snort3-nofilters,orig,strict,3,2067085,ET INFO NTLM Session Setup Request - Negotiate,198,490,0,0.001073
+et-snort3-nofilters,orig,strict,4,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,198,490,0,0.001073
+et-snort3-nofilters,orig,strict,5,2067087,ET INFO NTLM Session Setup Request - Auth,198,490,0,0.001073
+et-snort3-nofilters,orig,strict,6,2024364,ET SCAN Possible Nmap User-Agent Observed,96,292,0,0.000639
+et-snort3-nofilters,orig,strict,7,2027757,ET DNS Query for .to TLD,271,158,0,0.000346
+et-snort3-nofilters,orig,strict,8,2032987,ET INFO HTTP Request to a *.tw domain,233,145,0,0.000317
+et-snort3-nofilters,orig,strict,9,2027758,ET DNS Query for .cc TLD,151,87,0,0.000190
+et-snort3-nofilters,orig,strict,10,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000169
+et-snort3-nofilters,orig,strict,11,2001583,ET SCAN Behavioral Unusual Port 1433 traffic Potential Scan or Infection,128,64,0,0.000140
+et-snort3-nofilters,orig,strict,12,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,63,0,0.000138
+et-snort3-nofilters,orig,strict,13,2001582,ET SCAN Behavioral Unusual Port 1434 traffic Potential Scan or Infection,126,63,0,0.000138
+et-snort3-nofilters,orig,strict,14,2012647,ET POLICY Dropbox.com Offsite File Backup in Use,30,49,0,0.000107
+et-snort3-nofilters,orig,strict,15,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,47,0,0.000103
+et-snort3-nofilters,orig,pair,1,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,806,75535,0,0.165374
+et-snort3-nofilters,orig,pair,2,2001583,ET SCAN Behavioral Unusual Port 1433 traffic Potential Scan or Infection,128,67185,0,0.147093
+et-snort3-nofilters,orig,pair,3,2001582,ET SCAN Behavioral Unusual Port 1434 traffic Potential Scan or Infection,126,67185,0,0.147093
+et-snort3-nofilters,orig,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,198,35688,0,0.078134
+et-snort3-nofilters,orig,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,198,35688,0,0.078134
+et-snort3-nofilters,orig,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,198,35688,0,0.078134
+et-snort3-nofilters,orig,pair,7,2027757,ET DNS Query for .to TLD,271,13160,0,0.028812
+et-snort3-nofilters,orig,pair,8,2027863,ET INFO Observed DNS Query to .biz TLD,144,12553,0,0.027483
+et-snort3-nofilters,orig,pair,9,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,9352,0,0.020475
+et-snort3-nofilters,orig,pair,10,2027758,ET DNS Query for .cc TLD,151,5711,0,0.012504
+et-snort3-nofilters,orig,pair,11,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,37,5031,0,0.011015
+et-snort3-nofilters,orig,pair,12,2024364,ET SCAN Possible Nmap User-Agent Observed,96,4749,0,0.010397
+et-snort3-nofilters,orig,pair,13,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3585,0,0.007849
+et-snort3-nofilters,orig,pair,14,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,2024,0,0.004431
+et-snort3-nofilters,orig,pair,15,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1049,0,0.002297
+et-snort3-nofilters,orig,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,179596,0,0.393202
+et-snort3-nofilters,orig,pair-anytime,2,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,806,139410,0,0.305220
+et-snort3-nofilters,orig,pair-anytime,3,2027863,ET INFO Observed DNS Query to .biz TLD,144,127279,0,0.278661
+et-snort3-nofilters,orig,pair-anytime,4,2027758,ET DNS Query for .cc TLD,151,126995,0,0.278039
+et-snort3-nofilters,orig,pair-anytime,5,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,37,105773,0,0.231576
+et-snort3-nofilters,orig,pair-anytime,6,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,198,105323,0,0.230591
+et-snort3-nofilters,orig,pair-anytime,7,2067085,ET INFO NTLM Session Setup Request - Negotiate,198,105323,0,0.230591
+et-snort3-nofilters,orig,pair-anytime,8,2067087,ET INFO NTLM Session Setup Request - Auth,198,105323,0,0.230591
+et-snort3-nofilters,orig,pair-anytime,9,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,97283,0,0.212989
+et-snort3-nofilters,orig,pair-anytime,10,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,85041,0,0.186186
+et-snort3-nofilters,orig,pair-anytime,11,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69597,0,0.152374
+et-snort3-nofilters,orig,pair-anytime,12,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69344,0,0.151820
+et-snort3-nofilters,orig,pair-anytime,13,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69344,0,0.151820
+et-snort3-nofilters,orig,pair-anytime,14,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69344,0,0.151820
+et-snort3-nofilters,orig,pair-anytime,15,2001582,ET SCAN Behavioral Unusual Port 1434 traffic Potential Scan or Infection,126,67759,0,0.148350
+et-snort3-nofilters,cns,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,1076,36,0.003708
+et-snort3-nofilters,cns,strict,2,2027757,ET DNS Query for .to TLD,271,158,0,0.000545
+et-snort3-nofilters,cns,strict,3,2032987,ET INFO HTTP Request to a *.tw domain,233,143,0,0.000493
+et-snort3-nofilters,cns,strict,4,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,806,97,253,0.000334
+et-snort3-nofilters,cns,strict,5,2027758,ET DNS Query for .cc TLD,151,87,0,0.000300
+et-snort3-nofilters,cns,strict,6,2067085,ET INFO NTLM Session Setup Request - Negotiate,198,79,99,0.000272
+et-snort3-nofilters,cns,strict,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,198,79,99,0.000272
+et-snort3-nofilters,cns,strict,8,2067087,ET INFO NTLM Session Setup Request - Auth,198,79,99,0.000272
+et-snort3-nofilters,cns,strict,9,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000265
+et-snort3-nofilters,cns,strict,10,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,34,0,0.000117
+et-snort3-nofilters,cns,strict,11,2012647,ET POLICY Dropbox.com Offsite File Backup in Use,30,30,0,0.000103
+et-snort3-nofilters,cns,strict,12,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,24,0,0.000083
+et-snort3-nofilters,cns,strict,13,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,37,23,0,0.000079
+et-snort3-nofilters,cns,strict,14,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000072
+et-snort3-nofilters,cns,strict,15,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000055
+et-snort3-nofilters,cns,pair,1,2027757,ET DNS Query for .to TLD,271,10855,0,0.037409
+et-snort3-nofilters,cns,pair,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,10548,0,0.036351
+et-snort3-nofilters,cns,pair,3,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,806,7776,70812,0.026798
+et-snort3-nofilters,cns,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,198,5928,30216,0.020429
+et-snort3-nofilters,cns,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,198,5928,30216,0.020429
+et-snort3-nofilters,cns,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,198,5924,30095,0.020416
+et-snort3-nofilters,cns,pair,7,2027758,ET DNS Query for .cc TLD,151,4630,0,0.015956
+et-snort3-nofilters,cns,pair,8,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,37,4091,0,0.014099
+et-snort3-nofilters,cns,pair,9,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3163,0,0.010901
+et-snort3-nofilters,cns,pair,10,2001583,ET SCAN Behavioral Unusual Port 1433 traffic Potential Scan or Infection,128,1795,70774,0.006186
+et-snort3-nofilters,cns,pair,11,2001582,ET SCAN Behavioral Unusual Port 1434 traffic Potential Scan or Infection,126,1794,70774,0.006183
+et-snort3-nofilters,cns,pair,12,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,1428,0,0.004921
+et-snort3-nofilters,cns,pair,13,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,1365,4701,0.004704
+et-snort3-nofilters,cns,pair,14,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1016,0,0.003501
+et-snort3-nofilters,cns,pair,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,717,0,0.002471
+et-snort3-nofilters,cns,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,178317,0,0.614528
+et-snort3-nofilters,cns,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,126803,0,0.436997
+et-snort3-nofilters,cns,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126532,0,0.436063
+et-snort3-nofilters,cns,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,37,105288,0,0.362851
+et-snort3-nofilters,cns,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,96896,0,0.333930
+et-snort3-nofilters,cns,pair-anytime,6,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,84815,0,0.292295
+et-snort3-nofilters,cns,pair-anytime,7,2067085,ET INFO NTLM Session Setup Request - Negotiate,198,77014,30802,0.265411
+et-snort3-nofilters,cns,pair-anytime,8,2067087,ET INFO NTLM Session Setup Request - Auth,198,77014,30802,0.265411
+et-snort3-nofilters,cns,pair-anytime,9,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,198,77014,30802,0.265411
+et-snort3-nofilters,cns,pair-anytime,10,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,806,72694,70812,0.250523
+et-snort3-nofilters,cns,pair-anytime,11,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69254,0,0.238668
+et-snort3-nofilters,cns,pair-anytime,12,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69254,0,0.238668
+et-snort3-nofilters,cns,pair-anytime,13,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69254,0,0.238668
+et-snort3-nofilters,cns,pair-anytime,14,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69157,0,0.238334
+et-snort3-nofilters,cns,pair-anytime,15,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67346,0,0.232092
+et-snort3,orig,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,3317,0,0.007262
+et-snort3,orig,strict,2,2024364,ET SCAN Possible Nmap User-Agent Observed,96,292,0,0.000639
+et-snort3,orig,strict,3,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,159,0,0.000348
+et-snort3,orig,strict,4,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,159,0,0.000348
+et-snort3,orig,strict,5,2067087,ET INFO NTLM Session Setup Request - Auth,59,159,0,0.000348
+et-snort3,orig,strict,6,2027757,ET DNS Query for .to TLD,271,158,0,0.000346
+et-snort3,orig,strict,7,2032987,ET INFO HTTP Request to a *.tw domain,233,145,0,0.000317
+et-snort3,orig,strict,8,2027758,ET DNS Query for .cc TLD,151,87,0,0.000190
+et-snort3,orig,strict,9,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000169
+et-snort3,orig,strict,10,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,63,0,0.000138
+et-snort3,orig,strict,11,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,47,0,0.000103
+et-snort3,orig,strict,12,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000046
+et-snort3,orig,strict,13,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000037
+et-snort3,orig,strict,14,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000035
+et-snort3,orig,strict,15,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000031
+et-snort3,orig,pair,1,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,14159,0,0.030999
+et-snort3,orig,pair,2,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,14159,0,0.030999
+et-snort3,orig,pair,3,2067087,ET INFO NTLM Session Setup Request - Auth,59,14159,0,0.030999
+et-snort3,orig,pair,4,2027757,ET DNS Query for .to TLD,271,13160,0,0.028812
+et-snort3,orig,pair,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,12553,0,0.027483
+et-snort3,orig,pair,6,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,9352,0,0.020475
+et-snort3,orig,pair,7,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,4,8165,0,0.017876
+et-snort3,orig,pair,8,2027758,ET DNS Query for .cc TLD,151,5711,0,0.012504
+et-snort3,orig,pair,9,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,5031,0,0.011015
+et-snort3,orig,pair,10,2024364,ET SCAN Possible Nmap User-Agent Observed,96,4749,0,0.010397
+et-snort3,orig,pair,11,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3585,0,0.007849
+et-snort3,orig,pair,12,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,2024,0,0.004431
+et-snort3,orig,pair,13,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1049,0,0.002297
+et-snort3,orig,pair,14,2010937,ET SCAN Suspicious inbound to mySQL port 3306,1,998,0,0.002185
+et-snort3,orig,pair,15,2010939,ET SCAN Suspicious inbound to PostgreSQL port 5432,1,998,0,0.002185
+et-snort3,orig,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,179596,0,0.393202
+et-snort3,orig,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,127279,0,0.278661
+et-snort3,orig,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126995,0,0.278039
+et-snort3,orig,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105773,0,0.231576
+et-snort3,orig,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,97283,0,0.212989
+et-snort3,orig,pair-anytime,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,92616,0,0.202771
+et-snort3,orig,pair-anytime,7,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,92616,0,0.202771
+et-snort3,orig,pair-anytime,8,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,92616,0,0.202771
+et-snort3,orig,pair-anytime,9,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,85041,0,0.186186
+et-snort3,orig,pair-anytime,10,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69597,0,0.152374
+et-snort3,orig,pair-anytime,11,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69344,0,0.151820
+et-snort3,orig,pair-anytime,12,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69344,0,0.151820
+et-snort3,orig,pair-anytime,13,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69344,0,0.151820
+et-snort3,orig,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67489,0,0.147759
+et-snort3,orig,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67364,0,0.147485
+et-snort3,cns,strict,1,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,1076,36,0.003708
+et-snort3,cns,strict,2,2027757,ET DNS Query for .to TLD,271,158,0,0.000545
+et-snort3,cns,strict,3,2032987,ET INFO HTTP Request to a *.tw domain,233,143,0,0.000493
+et-snort3,cns,strict,4,2027758,ET DNS Query for .cc TLD,151,87,0,0.000300
+et-snort3,cns,strict,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000265
+et-snort3,cns,strict,6,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,53,6,0.000183
+et-snort3,cns,strict,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,53,6,0.000183
+et-snort3,cns,strict,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,53,6,0.000183
+et-snort3,cns,strict,9,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,34,0,0.000117
+et-snort3,cns,strict,10,2013504,ET POLICY GNU/Linux APT User-Agent Outbound likely related to package management,339,24,0,0.000083
+et-snort3,cns,strict,11,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000072
+et-snort3,cns,strict,12,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000059
+et-snort3,cns,strict,13,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,16,0,0.000055
+et-snort3,cns,strict,14,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000048
+et-snort3,cns,strict,15,2053893,ET INFO Suspicious Domain (polyfill .io) in TLS SNI,9,9,0,0.000031
+et-snort3,cns,pair,1,2027757,ET DNS Query for .to TLD,271,10855,0,0.037409
+et-snort3,cns,pair,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,10548,0,0.036351
+et-snort3,cns,pair,3,2027758,ET DNS Query for .cc TLD,151,4630,0,0.015956
+et-snort3,cns,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,4509,6930,0.015539
+et-snort3,cns,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,4509,6930,0.015539
+et-snort3,cns,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,4509,6916,0.015539
+et-snort3,cns,pair,7,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,4091,0,0.014099
+et-snort3,cns,pair,8,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,3163,0,0.010901
+et-snort3,cns,pair,9,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,1428,0,0.004921
+et-snort3,cns,pair,10,2072752,ET POLICY OpenSSH Vulnerable Version Banner Observed (CVE-2026-123158),1120,1365,4701,0.004704
+et-snort3,cns,pair,11,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1016,0,0.003501
+et-snort3,cns,pair,12,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,717,0,0.002471
+et-snort3,cns,pair,13,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,645,0,0.002223
+et-snort3,cns,pair,14,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,592,0,0.002040
+et-snort3,cns,pair,15,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,419,0,0.001444
+et-snort3,cns,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,178317,0,0.614528
+et-snort3,cns,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,126803,0,0.436997
+et-snort3,cns,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126532,0,0.436063
+et-snort3,cns,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105288,0,0.362851
+et-snort3,cns,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,96896,0,0.333930
+et-snort3,cns,pair-anytime,6,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),26,84815,0,0.292295
+et-snort3,cns,pair-anytime,7,2067087,ET INFO NTLM Session Setup Request - Auth,59,76329,16049,0.263050
+et-snort3,cns,pair-anytime,8,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,76329,16049,0.263050
+et-snort3,cns,pair-anytime,9,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,76329,16049,0.263050
+et-snort3,cns,pair-anytime,10,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69254,0,0.238668
+et-snort3,cns,pair-anytime,11,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69254,0,0.238668
+et-snort3,cns,pair-anytime,12,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69254,0,0.238668
+et-snort3,cns,pair-anytime,13,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69157,0,0.238334
+et-snort3,cns,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67346,0,0.232092
+et-snort3,cns,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67301,0,0.231937
+et-suricata-extany,orig,strict,1,2100538,GPL NETBIOS SMB IPC$ unicode share access,268,402,0,0.000880
+et-suricata-extany,orig,strict,2,2009358,ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine),96,292,0,0.000639
+et-suricata-extany,orig,strict,3,2024364,ET SCAN Possible Nmap User-Agent Observed,96,292,0,0.000639
+et-suricata-extany,orig,strict,4,2102465,GPL NETBIOS SMB-DS IPC$ share access,150,210,0,0.000460
+et-suricata-extany,orig,strict,5,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,161,0,0.000352
+et-suricata-extany,orig,strict,6,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,161,0,0.000352
+et-suricata-extany,orig,strict,7,2067087,ET INFO NTLM Session Setup Request - Auth,59,161,0,0.000352
+et-suricata-extany,orig,strict,8,2027757,ET DNS Query for .to TLD,271,158,0,0.000346
+et-suricata-extany,orig,strict,9,2032987,ET INFO HTTP Request to a *.tw domain,233,145,0,0.000317
+et-suricata-extany,orig,strict,10,2029340,ET INFO TLS Handshake Failure,51,103,0,0.000226
+et-suricata-extany,orig,strict,11,2027758,ET DNS Query for .cc TLD,151,87,0,0.000190
+et-suricata-extany,orig,strict,12,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000169
+et-suricata-extany,orig,strict,13,2003068,ET SCAN Potential SSH Scan OUTBOUND,36,72,0,0.000158
+et-suricata-extany,orig,strict,14,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,63,0,0.000138
+et-suricata-extany,orig,strict,15,2010936,ET SCAN Suspicious inbound to Oracle SQL port 1521,110,62,0,0.000136
+et-suricata-extany,orig,pair,1,2010937,ET SCAN Suspicious inbound to mySQL port 3306,111,68183,0,0.149278
+et-suricata-extany,orig,pair,2,2018489,ET SCAN NMAP OS Detection Probe,254,67191,0,0.147106
+et-suricata-extany,orig,pair,3,2010935,ET SCAN Suspicious inbound to MSSQL port 1433,110,65936,0,0.144358
+et-suricata-extany,orig,pair,4,2010936,ET SCAN Suspicious inbound to Oracle SQL port 1521,110,64921,0,0.142136
+et-suricata-extany,orig,pair,5,2010939,ET SCAN Suspicious inbound to PostgreSQL port 5432,110,64754,0,0.141771
+et-suricata-extany,orig,pair,6,2002910,ET SCAN Potential VNC Scan 5800-5820,28,38674,0,0.084672
+et-suricata-extany,orig,pair,7,2003068,ET SCAN Potential SSH Scan OUTBOUND,36,33268,0,0.072836
+et-suricata-extany,orig,pair,8,2102465,GPL NETBIOS SMB-DS IPC$ share access,150,28053,0,0.061418
+et-suricata-extany,orig,pair,9,2001219,ET SCAN Potential SSH Scan,16,21936,0,0.048026
+et-suricata-extany,orig,pair,10,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,14166,0,0.031015
+et-suricata-extany,orig,pair,11,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,14166,0,0.031015
+et-suricata-extany,orig,pair,12,2067087,ET INFO NTLM Session Setup Request - Auth,59,14166,0,0.031015
+et-suricata-extany,orig,pair,13,2027757,ET DNS Query for .to TLD,271,13160,0,0.028812
+et-suricata-extany,orig,pair,14,2027863,ET INFO Observed DNS Query to .biz TLD,144,12553,0,0.027483
+et-suricata-extany,orig,pair,15,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,4,7183,0,0.015726
+et-suricata-extany,orig,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,179596,0,0.393202
+et-suricata-extany,orig,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,127279,0,0.278661
+et-suricata-extany,orig,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126995,0,0.278039
+et-suricata-extany,orig,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105773,0,0.231576
+et-suricata-extany,orig,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,97283,0,0.212989
+et-suricata-extany,orig,pair-anytime,6,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,92616,0,0.202771
+et-suricata-extany,orig,pair-anytime,7,2067087,ET INFO NTLM Session Setup Request - Auth,59,92616,0,0.202771
+et-suricata-extany,orig,pair-anytime,8,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,92616,0,0.202771
+et-suricata-extany,orig,pair-anytime,9,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,85041,0,0.186186
+et-suricata-extany,orig,pair-anytime,10,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69597,0,0.152374
+et-suricata-extany,orig,pair-anytime,11,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69344,0,0.151820
+et-suricata-extany,orig,pair-anytime,12,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69344,0,0.151820
+et-suricata-extany,orig,pair-anytime,13,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69344,0,0.151820
+et-suricata-extany,orig,pair-anytime,14,2010937,ET SCAN Suspicious inbound to mySQL port 3306,111,68767,0,0.150557
+et-suricata-extany,orig,pair-anytime,15,2010935,ET SCAN Suspicious inbound to MSSQL port 1433,110,68767,0,0.150557
+et-suricata-extany,cns,strict,1,2027757,ET DNS Query for .to TLD,271,158,0,0.000545
+et-suricata-extany,cns,strict,2,2032987,ET INFO HTTP Request to a *.tw domain,233,143,0,0.000493
+et-suricata-extany,cns,strict,3,2100538,GPL NETBIOS SMB IPC$ unicode share access,268,134,0,0.000462
+et-suricata-extany,cns,strict,4,2027758,ET DNS Query for .cc TLD,151,87,0,0.000300
+et-suricata-extany,cns,strict,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000265
+et-suricata-extany,cns,strict,6,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,53,6,0.000183
+et-suricata-extany,cns,strict,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,53,6,0.000183
+et-suricata-extany,cns,strict,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,53,6,0.000183
+et-suricata-extany,cns,strict,9,2029340,ET INFO TLS Handshake Failure,51,51,0,0.000176
+et-suricata-extany,cns,strict,10,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,34,0,0.000117
+et-suricata-extany,cns,strict,11,2013504,ET INFO GNU/Linux APT User-Agent Outbound likely related to package management,339,24,0,0.000083
+et-suricata-extany,cns,strict,12,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000072
+et-suricata-extany,cns,strict,13,2102466,GPL NETBIOS SMB-DS IPC$ unicode share access,40,20,0,0.000069
+et-suricata-extany,cns,strict,14,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000059
+et-suricata-extany,cns,strict,15,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,15,0,0.000052
+et-suricata-extany,cns,pair,1,2027757,ET DNS Query for .to TLD,271,10855,0,0.037409
+et-suricata-extany,cns,pair,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,10548,0,0.036351
+et-suricata-extany,cns,pair,3,2027758,ET DNS Query for .cc TLD,151,4630,0,0.015956
+et-suricata-extany,cns,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,4509,6306,0.015539
+et-suricata-extany,cns,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,4509,6306,0.015539
+et-suricata-extany,cns,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,4509,6292,0.015539
+et-suricata-extany,cns,pair,7,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,4091,0,0.014099
+et-suricata-extany,cns,pair,8,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,3163,0,0.010901
+et-suricata-extany,cns,pair,9,2010937,ET SCAN Suspicious inbound to mySQL port 3306,111,1835,71701,0.006324
+et-suricata-extany,cns,pair,10,2018489,ET SCAN NMAP OS Detection Probe,254,1793,70812,0.006179
+et-suricata-extany,cns,pair,11,2010935,ET SCAN Suspicious inbound to MSSQL port 1433,110,1766,69217,0.006086
+et-suricata-extany,cns,pair,12,2010939,ET SCAN Suspicious inbound to PostgreSQL port 5432,110,1763,68092,0.006076
+et-suricata-extany,cns,pair,13,2010936,ET SCAN Suspicious inbound to Oracle SQL port 1521,110,1720,67991,0.005928
+et-suricata-extany,cns,pair,14,2102466,GPL NETBIOS SMB-DS IPC$ unicode share access,40,1671,0,0.005759
+et-suricata-extany,cns,pair,15,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,1428,0,0.004921
+et-suricata-extany,cns,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,178317,0,0.614528
+et-suricata-extany,cns,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,126803,0,0.436997
+et-suricata-extany,cns,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126532,0,0.436063
+et-suricata-extany,cns,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105288,0,0.362851
+et-suricata-extany,cns,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,96896,0,0.333930
+et-suricata-extany,cns,pair-anytime,6,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,84815,0,0.292295
+et-suricata-extany,cns,pair-anytime,7,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,76329,16049,0.263050
+et-suricata-extany,cns,pair-anytime,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,76329,16049,0.263050
+et-suricata-extany,cns,pair-anytime,9,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,76329,16049,0.263050
+et-suricata-extany,cns,pair-anytime,10,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69254,0,0.238668
+et-suricata-extany,cns,pair-anytime,11,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69254,0,0.238668
+et-suricata-extany,cns,pair-anytime,12,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69254,0,0.238668
+et-suricata-extany,cns,pair-anytime,13,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69157,0,0.238334
+et-suricata-extany,cns,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67346,0,0.232092
+et-suricata-extany,cns,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67301,0,0.231937
+et-suricata,orig,strict,1,2024364,ET SCAN Possible Nmap User-Agent Observed,96,292,0,0.000639
+et-suricata,orig,strict,2,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,159,0,0.000348
+et-suricata,orig,strict,3,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,159,0,0.000348
+et-suricata,orig,strict,4,2027757,ET DNS Query for .to TLD,271,158,0,0.000346
+et-suricata,orig,strict,5,2067087,ET INFO NTLM Session Setup Request - Auth,59,157,0,0.000344
+et-suricata,orig,strict,6,2032987,ET INFO HTTP Request to a *.tw domain,233,145,0,0.000317
+et-suricata,orig,strict,7,2029340,ET INFO TLS Handshake Failure,51,103,0,0.000226
+et-suricata,orig,strict,8,2027758,ET DNS Query for .cc TLD,151,87,0,0.000190
+et-suricata,orig,strict,9,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000169
+et-suricata,orig,strict,10,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,63,0,0.000138
+et-suricata,orig,strict,11,2013504,ET INFO GNU/Linux APT User-Agent Outbound likely related to package management,339,47,0,0.000103
+et-suricata,orig,strict,12,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000046
+et-suricata,orig,strict,13,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000037
+et-suricata,orig,strict,14,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,15,0,0.000033
+et-suricata,orig,strict,15,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000031
+et-suricata,orig,pair,1,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,14159,0,0.030999
+et-suricata,orig,pair,2,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,14159,0,0.030999
+et-suricata,orig,pair,3,2067087,ET INFO NTLM Session Setup Request - Auth,59,14159,0,0.030999
+et-suricata,orig,pair,4,2027757,ET DNS Query for .to TLD,271,13160,0,0.028812
+et-suricata,orig,pair,5,2027863,ET INFO Observed DNS Query to .biz TLD,144,12553,0,0.027483
+et-suricata,orig,pair,6,2001581,ET SCAN Behavioral Unusual Port 135 traffic Potential Scan or Infection,4,7182,0,0.015724
+et-suricata,orig,pair,7,2027758,ET DNS Query for .cc TLD,151,5711,0,0.012504
+et-suricata,orig,pair,8,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,5031,0,0.011015
+et-suricata,orig,pair,9,2024364,ET SCAN Possible Nmap User-Agent Observed,96,4749,0,0.010397
+et-suricata,orig,pair,10,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,3585,0,0.007849
+et-suricata,orig,pair,11,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,2024,0,0.004431
+et-suricata,orig,pair,12,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1049,0,0.002297
+et-suricata,orig,pair,13,2010937,ET SCAN Suspicious inbound to mySQL port 3306,1,998,0,0.002185
+et-suricata,orig,pair,14,2010936,ET SCAN Suspicious inbound to Oracle SQL port 1521,1,998,0,0.002185
+et-suricata,orig,pair,15,2010939,ET SCAN Suspicious inbound to PostgreSQL port 5432,1,998,0,0.002185
+et-suricata,orig,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,179596,0,0.393202
+et-suricata,orig,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,127279,0,0.278661
+et-suricata,orig,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126995,0,0.278039
+et-suricata,orig,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105773,0,0.231576
+et-suricata,orig,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,97283,0,0.212989
+et-suricata,orig,pair-anytime,6,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,92616,0,0.202771
+et-suricata,orig,pair-anytime,7,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,92616,0,0.202771
+et-suricata,orig,pair-anytime,8,2067087,ET INFO NTLM Session Setup Request - Auth,59,92616,0,0.202771
+et-suricata,orig,pair-anytime,9,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,85041,0,0.186186
+et-suricata,orig,pair-anytime,10,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69597,0,0.152374
+et-suricata,orig,pair-anytime,11,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69344,0,0.151820
+et-suricata,orig,pair-anytime,12,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69344,0,0.151820
+et-suricata,orig,pair-anytime,13,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69344,0,0.151820
+et-suricata,orig,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67489,0,0.147759
+et-suricata,orig,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67364,0,0.147485
+et-suricata,cns,strict,1,2027757,ET DNS Query for .to TLD,271,158,0,0.000545
+et-suricata,cns,strict,2,2032987,ET INFO HTTP Request to a *.tw domain,233,143,0,0.000493
+et-suricata,cns,strict,3,2027758,ET DNS Query for .cc TLD,151,87,0,0.000300
+et-suricata,cns,strict,4,2027863,ET INFO Observed DNS Query to .biz TLD,144,77,0,0.000265
+et-suricata,cns,strict,5,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,53,6,0.000183
+et-suricata,cns,strict,6,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,53,6,0.000183
+et-suricata,cns,strict,7,2067087,ET INFO NTLM Session Setup Request - Auth,59,53,6,0.000183
+et-suricata,cns,strict,8,2029340,ET INFO TLS Handshake Failure,51,51,0,0.000176
+et-suricata,cns,strict,9,2027390,ET USER_AGENTS Microsoft Device Metadata Retrieval Client User-Agent,56,34,0,0.000117
+et-suricata,cns,strict,10,2013504,ET INFO GNU/Linux APT User-Agent Outbound likely related to package management,339,24,0,0.000083
+et-suricata,cns,strict,11,2016149,ET INFO Session Traversal Utilities for NAT (STUN Binding Request),94,21,0,0.000072
+et-suricata,cns,strict,12,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,17,0,0.000059
+et-suricata,cns,strict,13,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,15,0,0.000052
+et-suricata,cns,strict,14,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,14,0,0.000048
+et-suricata,cns,strict,15,2053893,ET INFO Suspicious Domain (polyfill .io) in TLS SNI,9,9,0,0.000031
+et-suricata,cns,pair,1,2027757,ET DNS Query for .to TLD,271,10859,0,0.037423
+et-suricata,cns,pair,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,10548,0,0.036351
+et-suricata,cns,pair,3,2027758,ET DNS Query for .cc TLD,151,4629,0,0.015953
+et-suricata,cns,pair,4,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,4509,6930,0.015539
+et-suricata,cns,pair,5,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,4509,6930,0.015539
+et-suricata,cns,pair,6,2067087,ET INFO NTLM Session Setup Request - Auth,59,4509,6916,0.015539
+et-suricata,cns,pair,7,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,4091,0,0.014099
+et-suricata,cns,pair,8,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,3163,0,0.010901
+et-suricata,cns,pair,9,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,1428,0,0.004921
+et-suricata,cns,pair,10,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,1016,0,0.003501
+et-suricata,cns,pair,11,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,717,0,0.002471
+et-suricata,cns,pair,12,2009714,ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt,891,660,19,0.002275
+et-suricata,cns,pair,13,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,645,0,0.002223
+et-suricata,cns,pair,14,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,592,0,0.002040
+et-suricata,cns,pair,15,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,419,0,0.001444
+et-suricata,cns,pair-anytime,1,2027757,ET DNS Query for .to TLD,271,178317,0,0.614528
+et-suricata,cns,pair-anytime,2,2027863,ET INFO Observed DNS Query to .biz TLD,144,126803,0,0.436997
+et-suricata,cns,pair-anytime,3,2027758,ET DNS Query for .cc TLD,151,126532,0,0.436063
+et-suricata,cns,pair-anytime,4,2053892,ET INFO Suspicious Domain (polyfill .io) in DNS Lookup,17,105288,0,0.362851
+et-suricata,cns,pair-anytime,5,2071571,ET INFO Observed Telegram Domain in DNS Lookup (telegram .me),25,96896,0,0.333930
+et-suricata,cns,pair-anytime,6,2063117,ET INFO Abused Hosting Domain in DNS Lookup (azurewebsites .net),24,84815,0,0.292295
+et-suricata,cns,pair-anytime,7,2067087,ET INFO NTLM Session Setup Request - Auth,59,76329,16049,0.263050
+et-suricata,cns,pair-anytime,8,2067085,ET INFO NTLM Session Setup Request - Negotiate,59,76329,16049,0.263050
+et-suricata,cns,pair-anytime,9,2067086,ET INFO NTLMv1 Session Setup Response - Challenge,59,76329,16049,0.263050
+et-suricata,cns,pair-anytime,10,2014169,ET DNS Query for .su TLD (Soviet Union) Often Malware Related,5,69254,0,0.238668
+et-suricata,cns,pair-anytime,11,2063137,ET INFO Anonymous File Sharing Service Domain in DNS Lookup (filemail .com),6,69254,0,0.238668
+et-suricata,cns,pair-anytime,12,2065070,ET INFO Observed RMM Domain in DNS Lookup (pubnub .com),7,69254,0,0.238668
+et-suricata,cns,pair-anytime,13,2053894,ET INFO Pastebin-like Service Domain in DNS Lookup (jsfiddle .net),5,69157,0,0.238334
+et-suricata,cns,pair-anytime,14,2047702,ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup,3,67346,0,0.232092
+et-suricata,cns,pair-anytime,15,2050736,ET INFO Tencent Cloud Storage Domain in DNS Lookup (myqcloud .com),8,67301,0,0.231937
+mmt,orig,strict,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,62,0,0.000136
+mmt,orig,strict,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,24,33,0.000053
+mmt,orig,strict,3,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,21,17,0.000046
+mmt,orig,strict,4,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,4,0,0.000009
+mmt,orig,strict,5,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,1,0,0.000002
+mmt,orig,strict,6,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,0,13,0.000000
+mmt,orig,strict,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,0,6,0.000000
+mmt,orig,pair,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,68183,0,0.149278
+mmt,orig,pair,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,778,652,0.001703
+mmt,orig,pair,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,704,871,0.001541
+mmt,orig,pair,4,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,84,21,0.000184
+mmt,orig,pair,5,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,9,0,0.000020
+mmt,orig,pair,6,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,1,0,0.000002
+mmt,orig,pair,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,0,10,0.000000
+mmt,orig,pair-anytime,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,68767,0,0.150557
+mmt,orig,pair-anytime,2,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,2572,2180,0.005631
+mmt,orig,pair-anytime,3,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,2143,2180,0.004692
+mmt,orig,pair-anytime,4,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,2071,2180,0.004534
+mmt,orig,pair-anytime,5,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,31,0,0.000068
+mmt,orig,pair-anytime,6,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,31,0,0.000068
+mmt,orig,pair-anytime,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,0,36,0.000000
+mmt,cns,strict,1,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,11,18,0.000038
+mmt,cns,strict,2,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,9,10,0.000031
+mmt,cns,strict,3,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,0,68,0.000000
+mmt,cns,strict,4,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,0,8,0.000000
+mmt,cns,strict,5,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,0,5,0.000000
+mmt,cns,strict,6,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,0,4,0.000000
+mmt,cns,strict,7,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,0,1,0.000000
+mmt,cns,pair,1,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,1835,71727,0.006324
+mmt,cns,pair,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,697,19,0.002402
+mmt,cns,pair,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,543,37,0.001871
+mmt,cns,pair,4,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,35,12,0.000121
+mmt,cns,pair,5,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,15,8,0.000052
+mmt,cns,pair,6,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,4,4,0.000014
+mmt,cns,pair,7,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,0,1,0.000000
+mmt,cns,pair-anytime,1,287,"SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AND, tautology, quote+comment, injection functions) in an HTTP request line or body",19,2288,104,0.007885
+mmt,cns,pair-anytime,2,286,"Cross-site scripting (T1059.007): script markup (script tag, event handler, javascript: URL) in an HTTP request line or body",904,2072,104,0.007141
+mmt,cns,pair-anytime,3,285,Login brute force (T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 300 s,8,2035,104,0.007013
+mmt,cns,pair-anytime,4,292,Internal port scan (T1046): one internal source probed 20 distinct TCP ports of one internal host within 5 s,62,2026,71767,0.006982
+mmt,cns,pair-anytime,5,290,Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV packet header (Metasploit 4.x or 5/6 layout) at the start of a TCP segment,14,26,4,0.000090
+mmt,cns,pair-anytime,6,289,"Python Meterpreter stage transfer (T1105): a 4-byte big-endian length followed by the Python Meterpreter stage (base64 zlib, or meterpreter.py source)",1,26,4,0.000090
+mmt,cns,pair-anytime,7,291,Windows command shell over TCP (T1059.003): cmd.exe banner Microsoft Windows [Version ...] sent from a non-service port,5,16,32,0.000055
+snort-lab,orig,strict,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,83389,0,0.182570
+snort-lab,orig,strict,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,64390,0,0.140974
+snort-lab,orig,strict,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,33438,0,0.073208
+snort-lab,orig,strict,4,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,292,0,0.000639
+snort-lab,orig,strict,5,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,178,0,0.000390
+snort-lab,orig,strict,6,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,39,0,0.000085
+snort-lab,orig,strict,7,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,19,33,0.000042
+snort-lab,orig,strict,8,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,3,17,0.000007
+snort-lab,orig,strict,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2,142,0.000004
+snort-lab,orig,strict,10,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1,208,0.000002
+snort-lab,orig,strict,11,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,1,5,0.000002
+snort-lab,orig,strict,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,1,0,0.000002
+snort-lab,orig,pair,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,100404,0,0.219822
+snort-lab,orig,pair,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,68200,0,0.149315
+snort-lab,orig,pair,3,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,56561,0,0.123833
+snort-lab,orig,pair,4,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,56561,0,0.123833
+snort-lab,orig,pair,5,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,39685,0,0.086885
+snort-lab,orig,pair,6,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,4749,0,0.010397
+snort-lab,orig,pair,7,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,1218,1494,0.002667
+snort-lab,orig,pair,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1218,1494,0.002667
+snort-lab,orig,pair,9,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,766,652,0.001677
+snort-lab,orig,pair,10,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,59,75,0.000129
+snort-lab,orig,pair,11,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,12,0,0.000026
+snort-lab,orig,pair,12,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,3,21,0.000007
+snort-lab,orig,pair-anytime,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,178635,2180,0.391098
+snort-lab,orig,pair-anytime,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,70838,2180,0.155091
+snort-lab,orig,pair-anytime,3,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,57129,0,0.125077
+snort-lab,orig,pair-anytime,4,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,57129,0,0.125077
+snort-lab,orig,pair-anytime,5,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,42323,2180,0.092661
+snort-lab,orig,pair-anytime,6,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,5317,0,0.011641
+snort-lab,orig,pair-anytime,7,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,2131,2180,0.004666
+snort-lab,orig,pair-anytime,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,2071,2180,0.004534
+snort-lab,orig,pair-anytime,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2071,2180,0.004534
+snort-lab,orig,pair-anytime,10,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,2071,2180,0.004534
+snort-lab,orig,pair-anytime,11,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,2071,2180,0.004534
+snort-lab,orig,pair-anytime,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,12,0,0.000026
+snort-lab,cns,strict,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,14367,68059,0.049513
+snort-lab,cns,strict,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,1737,69573,0.005986
+snort-lab,cns,strict,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,1723,38695,0.005938
+snort-lab,cns,strict,4,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,35,71,0.000121
+snort-lab,cns,strict,5,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,8,18,0.000028
+snort-lab,cns,strict,6,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1,38,0.000003
+snort-lab,cns,strict,7,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,1,0,0.000003
+snort-lab,cns,strict,8,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,0,96,0.000000
+snort-lab,cns,strict,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,0,72,0.000000
+snort-lab,cns,strict,10,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,0,39,0.000000
+snort-lab,cns,strict,11,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,0,10,0.000000
+snort-lab,cns,strict,12,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,0,3,0.000000
+snort-lab,cns,pair,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,20230,71741,0.069718
+snort-lab,cns,pair,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,1852,71732,0.006382
+snort-lab,cns,pair,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,1852,43507,0.006382
+snort-lab,cns,pair,4,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,1284,72,0.004425
+snort-lab,cns,pair,5,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1284,72,0.004425
+snort-lab,cns,pair,6,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,1096,59027,0.003777
+snort-lab,cns,pair,7,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1088,58831,0.003750
+snort-lab,cns,pair,8,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,691,19,0.002381
+snort-lab,cns,pair,9,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,28,12,0.000096
+snort-lab,cns,pair,10,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,12,4701,0.000041
+snort-lab,cns,pair,11,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,6,0,0.000021
+snort-lab,cns,pair,12,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,0,12,0.000000
+snort-lab,cns,pair-anytime,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),138009,74602,71871,0.257098
+snort-lab,cns,pair-anytime,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",127918,4061,71871,0.013995
+snort-lab,cns,pair-anytime,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),65940,4061,43646,0.013995
+snort-lab,cns,pair-anytime,4,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,2066,104,0.007120
+snort-lab,cns,pair-anytime,5,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,2035,104,0.007013
+snort-lab,cns,pair-anytime,6,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,2035,104,0.007013
+snort-lab,cns,pair-anytime,7,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2035,104,0.007013
+snort-lab,cns,pair-anytime,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,2035,104,0.007013
+snort-lab,cns,pair-anytime,9,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,1275,59027,0.004394
+snort-lab,cns,pair-anytime,10,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1275,59027,0.004394
+snort-lab,cns,pair-anytime,11,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,191,4701,0.000658
+snort-lab,cns,pair-anytime,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,6,0,0.000021
+snort,orig,strict,1,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",126924,63396,0,0.138797
+snort,orig,strict,2,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),124280,62335,0,0.136474
+snort,orig,strict,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),64958,32456,0,0.071058
+snort,orig,strict,4,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,292,0,0.000639
+snort,orig,strict,5,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,178,0,0.000390
+snort,orig,strict,6,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,39,0,0.000085
+snort,orig,strict,7,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,19,33,0.000042
+snort,orig,strict,8,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,3,17,0.000007
+snort,orig,strict,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2,142,0.000004
+snort,orig,strict,10,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1,208,0.000002
+snort,orig,strict,11,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,1,5,0.000002
+snort,orig,strict,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,1,0,0.000002
+snort,orig,pair,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),124280,67192,0,0.147108
+snort,orig,pair,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",126924,67185,0,0.147093
+snort,orig,pair,3,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,56561,0,0.123833
+snort,orig,pair,4,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,56561,0,0.123833
+snort,orig,pair,5,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),64958,38670,0,0.084663
+snort,orig,pair,6,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,4749,0,0.010397
+snort,orig,pair,7,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,1218,1494,0.002667
+snort,orig,pair,8,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1218,1494,0.002667
+snort,orig,pair,9,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,766,652,0.001677
+snort,orig,pair,10,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,59,75,0.000129
+snort,orig,pair,11,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,12,0,0.000026
+snort,orig,pair,12,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,3,21,0.000007
+snort,orig,pair-anytime,1,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",126924,67759,0,0.148350
+snort,orig,pair-anytime,2,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),124280,67759,0,0.148350
+snort,orig,pair-anytime,3,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,57129,0,0.125077
+snort,orig,pair-anytime,4,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,57129,0,0.125077
+snort,orig,pair-anytime,5,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),64958,39244,0,0.085920
+snort,orig,pair-anytime,6,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,5317,0,0.011641
+snort,orig,pair-anytime,7,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,2131,2180,0.004666
+snort,orig,pair-anytime,8,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,2071,2180,0.004534
+snort,orig,pair-anytime,9,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,2071,2180,0.004534
+snort,orig,pair-anytime,10,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,2071,2180,0.004534
+snort,orig,pair-anytime,11,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2071,2180,0.004534
+snort,orig,pair-anytime,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,12,0,0.000026
+snort,cns,strict,1,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",126924,1683,68635,0.005800
+snort,cns,strict,2,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),64958,1669,37769,0.005752
+snort,cns,strict,3,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),124280,1611,67164,0.005552
+snort,cns,strict,4,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,35,71,0.000121
+snort,cns,strict,5,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,8,18,0.000028
+snort,cns,strict,6,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1,38,0.000003
+snort,cns,strict,7,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,1,0,0.000003
+snort,cns,strict,8,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,0,96,0.000000
+snort,cns,strict,9,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,0,72,0.000000
+snort,cns,strict,10,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,0,39,0.000000
+snort,cns,strict,11,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,0,10,0.000000
+snort,cns,strict,12,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,0,3,0.000000
+snort,cns,pair,1,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),124280,1795,70779,0.006186
+snort,cns,pair,2,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",126924,1794,70777,0.006183
+snort,cns,pair,3,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),64958,1794,42552,0.006183
+snort,cns,pair,4,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,1284,72,0.004425
+snort,cns,pair,5,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,1284,72,0.004425
+snort,cns,pair,6,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,1096,59027,0.003777
+snort,cns,pair,7,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1088,58831,0.003750
+snort,cns,pair,8,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,691,19,0.002381
+snort,cns,pair,9,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,28,12,0.000096
+snort,cns,pair,10,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,12,4701,0.000041
+snort,cns,pair,11,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,6,0,0.000021
+snort,cns,pair,12,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,0,12,0.000000
+snort,cns,pair-anytime,1,1093010,CIC-IDS2017 #90 cross-site scripting markup in request URI,899,2066,104,0.007120
+snort,cns,pair-anytime,2,1093002,CIC-IDS2017 #90 web login brute force: password guesses in POST body (over 10 in 60 s),1805,2035,104,0.007013
+snort,cns,pair-anytime,3,1093004,CIC-IDS2017 #90 web login brute force: repeated 'Login failed' pages to one client (over 5 in 60 s),1810,2035,104,0.007013
+snort,cns,pair-anytime,4,1093021,CIC-IDS2017 #90 MySQL syntax error in HTTP response (SQL injection probe),3,2035,104,0.007013
+snort,cns,pair-anytime,5,1093020,CIC-IDS2017 #90 SQL injection syntax in request URI,10,2035,104,0.007013
+snort,cns,pair-anytime,6,1093030,"CIC-IDS2017 #90 internal nmap SYN scan probes (window 1024, over 20 in 2 s)",126924,1972,70812,0.006796
+snort,cns,pair-anytime,7,1093032,CIC-IDS2017 #90 internal port scan: SYN fan-out from one host (over 100 in 5 s),124280,1972,70812,0.006796
+snort,cns,pair-anytime,8,1093031,CIC-IDS2017 #90 internal port scan: burst of closed-port resets to one host (over 30 in 3 s),64958,1972,42587,0.006796
+snort,cns,pair-anytime,9,1093034,"CIC-IDS2017 #90 internal nmap OS detection ECN probe (SYN ECE CWR, window 3)",94,1275,59027,0.004394
+snort,cns,pair-anytime,10,1093033,"CIC-IDS2017 #90 internal nmap OS detection probe T3 (SYN FIN PSH URG, window 256)",346,1275,59027,0.004394
+snort,cns,pair-anytime,11,1093035,CIC-IDS2017 #90 nmap Scripting Engine HTTP User-Agent,96,191,4701,0.000658
+snort,cns,pair-anytime,12,1093011,CIC-IDS2017 #90 cross-site scripting markup in request body,1,6,0,0.000021
+suricata-lab,orig,strict,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,64627,0,0.141493
+suricata-lab,orig,strict,2,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65944,33452,0,0.073239
+suricata-lab,orig,strict,3,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,178,0,0.000390
+suricata-lab,orig,strict,4,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,3,33,0.000007
+suricata-lab,orig,strict,5,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,3,17,0.000007
+suricata-lab,orig,strict,6,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1632,1,176,0.000002
+suricata-lab,orig,strict,7,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,1,5,0.000002
+suricata-lab,orig,strict,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,1,0,0.000002
+suricata-lab,orig,pair,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,68200,0,0.149315
+suricata-lab,orig,pair,2,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,56561,0,0.123833
+suricata-lab,orig,pair,3,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65944,39776,0,0.087084
+suricata-lab,orig,pair,4,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1632,1218,1494,0.002667
+suricata-lab,orig,pair,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,706,652,0.001546
+suricata-lab,orig,pair,6,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,59,75,0.000129
+suricata-lab,orig,pair,7,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,12,0,0.000026
+suricata-lab,orig,pair,8,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,3,21,0.000007
+suricata-lab,orig,pair-anytime,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,70838,2180,0.155091
+suricata-lab,orig,pair-anytime,2,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,57129,0,0.125077
+suricata-lab,orig,pair-anytime,3,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65944,42415,2180,0.092862
+suricata-lab,orig,pair-anytime,4,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1632,2071,2180,0.004534
+suricata-lab,orig,pair-anytime,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,2071,2180,0.004534
+suricata-lab,orig,pair-anytime,6,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,2071,2180,0.004534
+suricata-lab,orig,pair-anytime,7,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,2071,2180,0.004534
+suricata-lab,orig,pair-anytime,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,12,0,0.000026
+suricata-lab,cns,strict,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65944,1833,38679,0.006317
+suricata-lab,cns,strict,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,1757,69804,0.006055
+suricata-lab,cns,strict,3,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1632,19,71,0.000065
+suricata-lab,cns,strict,4,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1,38,0.000003
+suricata-lab,cns,strict,5,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,1,0,0.000003
+suricata-lab,cns,strict,6,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,0,18,0.000000
+suricata-lab,cns,strict,7,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,0,10,0.000000
+suricata-lab,cns,strict,8,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,0,3,0.000000
+suricata-lab,cns,pair,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65944,2105,43521,0.007254
+suricata-lab,cns,pair,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,1852,71733,0.006382
+suricata-lab,cns,pair,3,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1632,1284,72,0.004425
+suricata-lab,cns,pair,4,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1088,58831,0.003750
+suricata-lab,cns,pair,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,660,19,0.002275
+suricata-lab,cns,pair,6,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,25,12,0.000086
+suricata-lab,cns,pair,7,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,6,0,0.000021
+suricata-lab,cns,pair,8,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,0,12,0.000000
+suricata-lab,cns,pair-anytime,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65944,4327,43646,0.014912
+suricata-lab,cns,pair-anytime,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,4061,71871,0.013995
+suricata-lab,cns,pair-anytime,3,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,2035,104,0.007013
+suricata-lab,cns,pair-anytime,4,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,2035,104,0.007013
+suricata-lab,cns,pair-anytime,5,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1632,2035,104,0.007013
+suricata-lab,cns,pair-anytime,6,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,2035,104,0.007013
+suricata-lab,cns,pair-anytime,7,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1275,59027,0.004394
+suricata-lab,cns,pair-anytime,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,6,0,0.000021
+suricata,orig,strict,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,64625,0,0.141488
+suricata,orig,strict,2,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,33425,0,0.073180
+suricata,orig,strict,3,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,178,0,0.000390
+suricata,orig,strict,4,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,3,33,0.000007
+suricata,orig,strict,5,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,3,17,0.000007
+suricata,orig,strict,6,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,1,185,0.000002
+suricata,orig,strict,7,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,1,5,0.000002
+suricata,orig,strict,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,1,0,0.000002
+suricata,orig,pair,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,68200,0,0.149315
+suricata,orig,pair,2,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,56561,0,0.123833
+suricata,orig,pair,3,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,39748,0,0.087023
+suricata,orig,pair,4,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,1218,1494,0.002667
+suricata,orig,pair,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,706,652,0.001546
+suricata,orig,pair,6,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,59,75,0.000129
+suricata,orig,pair,7,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,12,0,0.000026
+suricata,orig,pair,8,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,3,21,0.000007
+suricata,orig,pair-anytime,1,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,70838,2180,0.155091
+suricata,orig,pair-anytime,2,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,57129,0,0.125077
+suricata,orig,pair-anytime,3,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,42391,2180,0.092810
+suricata,orig,pair-anytime,4,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,2071,2180,0.004534
+suricata,orig,pair-anytime,5,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,2071,2180,0.004534
+suricata,orig,pair-anytime,6,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,2071,2180,0.004534
+suricata,orig,pair-anytime,7,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,2071,2180,0.004534
+suricata,orig,pair-anytime,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,12,0,0.000026
+suricata,cns,strict,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,1798,38673,0.006196
+suricata,cns,strict,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,1756,69808,0.006052
+suricata,cns,strict,3,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,24,71,0.000083
+suricata,cns,strict,4,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1,38,0.000003
+suricata,cns,strict,5,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,1,0,0.000003
+suricata,cns,strict,6,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,0,18,0.000000
+suricata,cns,strict,7,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,0,10,0.000000
+suricata,cns,strict,8,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,0,3,0.000000
+suricata,cns,pair,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,2021,43514,0.006965
+suricata,cns,pair,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,1852,71732,0.006382
+suricata,cns,pair,3,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,1284,72,0.004425
+suricata,cns,pair,4,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1088,58831,0.003750
+suricata,cns,pair,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,660,19,0.002275
+suricata,cns,pair,6,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,25,12,0.000086
+suricata,cns,pair,7,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,6,0,0.000021
+suricata,cns,pair,8,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,0,12,0.000000
+suricata,cns,pair-anytime,1,1094041,"CIC-IDS2017 Infiltration - port scan, burst of RST/ACK from closed ports",65871,4265,43646,0.014698
+suricata,cns,pair-anytime,2,1094040,"CIC-IDS2017 Infiltration - nmap raw SYN scan probe (window 1024, MSS-only option)",128319,4061,71871,0.013995
+suricata,cns,pair-anytime,3,1094020,CIC-IDS2017 Web Attack SQL Injection - SQL in HTTP URI,10,2035,104,0.007013
+suricata,cns,pair-anytime,4,1094022,CIC-IDS2017 Web Attack SQL Injection - MariaDB SQL syntax error in response,3,2035,104,0.007013
+suricata,cns,pair-anytime,5,1094010,CIC-IDS2017 Web Attack XSS - script markup in HTTP URI,888,2035,104,0.007013
+suricata,cns,pair-anytime,6,1094002,CIC-IDS2017 Web Attack Brute Force - repeated web login password guesses (POST),1625,2035,104,0.007013
+suricata,cns,pair-anytime,7,1094042,CIC-IDS2017 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG),346,1275,59027,0.004394
+suricata,cns,pair-anytime,8,1094011,CIC-IDS2017 Web Attack XSS - script markup in HTTP form body,1,6,0,0.000021

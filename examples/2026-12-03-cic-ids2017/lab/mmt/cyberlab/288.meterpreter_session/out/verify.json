@@ -1,0 +1,146 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "97 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 443 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: windows x86 stager reads a 4-byte stage length (Windows payload handle_intermediate_stage)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 443 && tcp.payload[0:2] == 4d:5a' matches 1 frame(s), expected 1..\u221e [claim: x86 stage starts with the patched DOS header MZ]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4444 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: windows x64 stage length]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 4444 && tcp.payload[0:2] == 4d:5a' matches 1 frame(s), expected 1..\u221e [claim: x64 stage starts with MZ]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 8001 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: python stager reads a 4-byte big-endian length]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 8001 && tcp.len > 1000' matches 5 frame(s), expected 1..\u221e [claim: python stage bytes]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 97 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 97,
+  "linktype": "ether",
+  "duration": "32.332567 seconds",
+  "sha256": "a34bc8668df24aeaab6c67f0f65df269ae73560f050b85c05df19c0880b1fdce"
+ },
+ "attack-msf4.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "120 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 443 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: 4.15 stage length [len].pack('V')]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 443 && tcp.payload[0:7] == 4d:5a:e8:00:00:00:00' matches 1 frame(s), expected 1..\u221e [claim: 4.15 x86 bootstrap: MZ, call $+5]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 443 && tcp.len >= 12' matches 6 frame(s), expected 3..\u221e [claim: client answers session requests]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 8001 && tcp.len == 4' matches 1 frame(s), expected 1..\u221e [claim: python stage length [len].pack('N')]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 8001 && tcp.payload contains \"meterpreter\"' matches 1 frame(s), expected 1..\u221e [claim: python meterpreter source]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 120 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 120,
+  "linktype": "ether",
+  "duration": "6.687415 seconds",
+  "sha256": "e13c2eb148a99d539c1432e2bcf9e71608cdaab5b23ac88f652d45b012fcd16e"
+ },
+ "attack-shell.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "10 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 4445 && tcp.payload contains \"Microsoft Windows [Version\"' matches 1 frame(s), expected 1..\u221e [claim: cmd.exe banner sent by the connecting victim]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 10,
+  "linktype": "ether",
+  "duration": "5.000479 seconds",
+  "sha256": "5ac13d008f5e9eed293f2fcf60e3841412de1ae5bd1b2ba8baed587cc6c56513"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "202 frames (1..30000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 4444 && tcp.payload[0:2] == 4d:5a' matches 2 frame(s), expected 2..\u221e [claim: real executables (MZ) through the echo service]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 4 frame(s), expected 4..\u221e [claim: files fetched over HTTP]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 23 && tcp.payload contains \"Microsoft Windows [Version\"' matches 1 frame(s), expected 1..\u221e [claim: telnet server sends the cmd banner]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload[0:7] == 4d:5a:e8:00:00:00:00' matches 0 frame(s), expected 0..0 [claim: no Meterpreter bootstrap]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 202 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 202,
+  "linktype": "ether",
+  "duration": "6.026325 seconds",
+  "sha256": "8863fb4bc960ba3020d6272fdb1ee46d486b649e4e1936d44a7ffd41876d63fb"
+ }
+}

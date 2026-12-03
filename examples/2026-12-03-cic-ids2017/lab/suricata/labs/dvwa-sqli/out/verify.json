@@ -1,0 +1,138 @@
+{
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "175 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 88 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 6 frame(s), expected 6..\u221e [claim: ordinary ids]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\"' matches 3 frame(s), expected 3..\u221e [claim: ordinary ids on the blind page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli\" && (http.request.uri contains \"%27\" || lower(http.request.uri) contains \"union\")' matches 0 frame(s), expected 0..0 [claim: no injection in the id field]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"error in your SQL syntax\"' matches 0 frame(s), expected 0..0 [claim: no SQL error]"
+   }
+  ],
+  "frames": 175,
+  "linktype": "ether",
+  "duration": "18.009073 seconds",
+  "sha256": "b1d2684d289578769e17f3c53ca9c0b26880e2905337c81c07bb33c036a6f1d5"
+ },
+ "attack-blind.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "135 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\"' matches 7 frame(s), expected 7..\u221e [claim: 7 blind payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli_blind/?id=\" && lower(http.request.uri) contains \"sleep\"' matches 1 frame(s), expected 1..\u221e [claim: a time-based payload]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 60 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 135,
+  "linktype": "ether",
+  "duration": "12.751119 seconds",
+  "sha256": "a4be910cd42becf0618990b23cb639476e9254bc74f3b6fba433ca4019ce1d3d"
+ },
+ "attack-post.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "122 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri contains \"/vulnerabilities/sqli/\" && urlencoded-form.key == \"id\"' matches 5 frame(s), expected 5..\u221e [claim: 5 POST payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && lower(urlencoded-form.value) contains \"union\"' matches 2 frame(s), expected 2..\u221e [claim: UNION SELECT in the body]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"5f4dcc3b5aa765d61d8327deb882cf99\"' matches 1 frame(s), expected 1..\u221e [claim: the users table is dumped]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 52 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 122,
+  "linktype": "ether",
+  "duration": "9.459819 seconds",
+  "sha256": "613c318520ac1439a2679f03ea6392a779b12bfde310b35e669901f6670d9974"
+ },
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "181 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 15 frame(s), expected 15..\u221e [claim: 15 payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\" && lower(http.request.uri) contains \"union\"' matches 7 frame(s), expected 7..\u221e [claim: UNION SELECT extraction]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/vulnerabilities/sqli/?id=\"' matches 15 frame(s), at most 15 in any 120 s window, expected 15..\u221e in 120 s [claim: a short burst: all 15 within 120 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"You have an error in your SQL syntax\"' matches 1 frame(s), expected 1..\u221e [claim: MariaDB syntax error reply]"
+   },
+   {
+    "ok": true,
+    "check": "'http.file_data contains \"5f4dcc3b5aa765d61d8327deb882cf99\"' matches 2 frame(s), expected 1..\u221e [claim: the users table is dumped]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 92 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 181,
+  "linktype": "ether",
+  "duration": "19.983372 seconds",
+  "sha256": "29e3d16af985838b65abf15d1b6d64ce2faa7d3ea8745ab5a664bfcc8c097b4e"
+ }
+}

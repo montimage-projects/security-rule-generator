@@ -1,0 +1,72 @@
+{
+ "max_frames": 30000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "arp.opcode == 1",
+    "distinct": "arp.dst.proto_ipv4",
+    "min": 200,
+    "claim": "ARP requests to (almost) every address of the /24"
+   },
+   {
+    "filter": "arp.opcode == 1",
+    "window": 5,
+    "min": 100,
+    "claim": "ARP sweep: 100+ requests within 5 s"
+   },
+   {
+    "filter": "tcp.flags == 0x002",
+    "distinct": "ip.dst",
+    "min": 15,
+    "claim": "SYN probes to 15+ live hosts"
+   },
+   {
+    "filter": "tcp.flags == 0x002",
+    "distinct": "tcp.dstport",
+    "min": 100,
+    "claim": "100+ distinct destination ports"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+    "distinct": "ip.src",
+    "min": 15,
+    "claim": "closed ports answer RST from 15+ hosts"
+   },
+   {
+    "filter": "tcp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 20,
+    "claim": "page loads from three servers"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "arp.opcode == 1",
+    "distinct": "arp.dst.proto_ipv4",
+    "max": 5,
+    "claim": "ARP for the few hosts it talks to"
+   },
+   {
+    "filter": "tcp.flags == 0x002",
+    "distinct": "tcp.dstport",
+    "max": 2,
+    "claim": "only ports 80 and 8080"
+   },
+   {
+    "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1",
+    "distinct": "ip.src",
+    "max": 1,
+    "claim": "RST from one server only"
+   }
+  ]
+ }
+}

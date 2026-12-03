@@ -1,0 +1,87 @@
+ruleset,labelset,attribution,rank,sid,msg,alerts,benign_flows_hit,malicious_flows_hit,benign_share
+community-snort3,orig,strict,1,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,11,0,0.000024
+community-snort3,orig,strict,2,648,INDICATOR-SHELLCODE x86 NOOP,8,5,0,0.000011
+community-snort3,orig,strict,3,1675,SERVER-ORACLE misparsed login response,2,4,0,0.000009
+community-snort3,orig,strict,4,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,3,0,0.000007
+community-snort3,orig,strict,5,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,2,0,0.000004
+community-snort3,orig,strict,6,650,INDICATOR-SHELLCODE x86 setuid 0,2,2,0,0.000004
+community-snort3,orig,strict,7,649,INDICATOR-SHELLCODE x86 setgid 0,2,1,0,0.000002
+community-snort3,orig,strict,8,1418,PROTOCOL-SNMP request tcp,1,1,0,0.000002
+community-snort3,orig,strict,9,1421,PROTOCOL-SNMP AgentX/tcp request,1,1,0,0.000002
+community-snort3,orig,strict,10,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,0,6,0.000000
+community-snort3,orig,strict,11,1292,INDICATOR-COMPROMISE directory listing,3,0,3,0.000000
+community-snort3,orig,pair,1,1418,PROTOCOL-SNMP request tcp,1,998,0,0.002185
+community-snort3,orig,pair,2,1421,PROTOCOL-SNMP AgentX/tcp request,1,998,0,0.002185
+community-snort3,orig,pair,3,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,325,0,0.000712
+community-snort3,orig,pair,4,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,44,0,0.000096
+community-snort3,orig,pair,5,1675,SERVER-ORACLE misparsed login response,2,22,0,0.000048
+community-snort3,orig,pair,6,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,19,0,0.000042
+community-snort3,orig,pair,7,650,INDICATOR-SHELLCODE x86 setuid 0,2,15,0,0.000033
+community-snort3,orig,pair,8,382,PROTOCOL-ICMP PING Windows,33,10,0,0.000022
+community-snort3,orig,pair,9,384,PROTOCOL-ICMP PING,38,10,0,0.000022
+community-snort3,orig,pair,10,648,INDICATOR-SHELLCODE x86 NOOP,8,5,0,0.000011
+community-snort3,orig,pair,11,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000009
+community-snort3,orig,pair,12,649,INDICATOR-SHELLCODE x86 setgid 0,2,3,0,0.000007
+community-snort3,orig,pair,13,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,2,0,0.000004
+community-snort3,orig,pair,14,366,PROTOCOL-ICMP PING Unix,5,2,0,0.000004
+community-snort3,orig,pair,15,401,PROTOCOL-ICMP Destination Unreachable Network Unreachable,3,1,0,0.000002
+community-snort3,orig,pair-anytime,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,1186,0,0.002597
+community-snort3,orig,pair-anytime,2,1421,PROTOCOL-SNMP AgentX/tcp request,1,1008,0,0.002207
+community-snort3,orig,pair-anytime,3,384,PROTOCOL-ICMP PING,38,1008,0,0.002207
+community-snort3,orig,pair-anytime,4,1418,PROTOCOL-SNMP request tcp,1,1008,0,0.002207
+community-snort3,orig,pair-anytime,5,382,PROTOCOL-ICMP PING Windows,33,1008,0,0.002207
+community-snort3,orig,pair-anytime,6,366,PROTOCOL-ICMP PING Unix,5,1008,0,0.002207
+community-snort3,orig,pair-anytime,7,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,61,0,0.000134
+community-snort3,orig,pair-anytime,8,1675,SERVER-ORACLE misparsed login response,2,24,0,0.000053
+community-snort3,orig,pair-anytime,9,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,19,0,0.000042
+community-snort3,orig,pair-anytime,10,650,INDICATOR-SHELLCODE x86 setuid 0,2,18,0,0.000039
+community-snort3,orig,pair-anytime,11,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,13,0,0.000028
+community-snort3,orig,pair-anytime,12,649,INDICATOR-SHELLCODE x86 setgid 0,2,13,0,0.000028
+community-snort3,orig,pair-anytime,13,648,INDICATOR-SHELLCODE x86 NOOP,8,13,0,0.000028
+community-snort3,orig,pair-anytime,14,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000009
+community-snort3,orig,pair-anytime,15,401,PROTOCOL-ICMP Destination Unreachable Network Unreachable,3,1,0,0.000002
+community-snort3,cns,strict,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,12,0,0.000041
+community-snort3,cns,strict,2,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,8,0,0.000028
+community-snort3,cns,strict,3,382,PROTOCOL-ICMP PING Windows,33,8,0,0.000028
+community-snort3,cns,strict,4,384,PROTOCOL-ICMP PING,38,8,0,0.000028
+community-snort3,cns,strict,5,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000014
+community-snort3,cns,strict,6,648,INDICATOR-SHELLCODE x86 NOOP,8,3,0,0.000010
+community-snort3,cns,strict,7,650,INDICATOR-SHELLCODE x86 setuid 0,2,2,0,0.000007
+community-snort3,cns,strict,8,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,2,0,0.000007
+community-snort3,cns,strict,9,1675,SERVER-ORACLE misparsed login response,2,2,0,0.000007
+community-snort3,cns,strict,10,366,PROTOCOL-ICMP PING Unix,5,2,0,0.000007
+community-snort3,cns,strict,11,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,1,0,0.000003
+community-snort3,cns,strict,12,649,INDICATOR-SHELLCODE x86 setgid 0,2,1,0,0.000003
+community-snort3,cns,strict,13,401,PROTOCOL-ICMP Destination Unreachable Network Unreachable,3,1,0,0.000003
+community-snort3,cns,strict,14,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,0,5,0.000000
+community-snort3,cns,strict,15,1292,INDICATOR-COMPROMISE directory listing,3,0,3,0.000000
+community-snort3,cns,pair,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,150,0,0.000517
+community-snort3,cns,pair,2,1418,PROTOCOL-SNMP request tcp,1,41,955,0.000141
+community-snort3,cns,pair,3,1421,PROTOCOL-SNMP AgentX/tcp request,1,41,955,0.000141
+community-snort3,cns,pair,4,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,24,0,0.000083
+community-snort3,cns,pair,5,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,15,8,0.000052
+community-snort3,cns,pair,6,382,PROTOCOL-ICMP PING Windows,33,13,0,0.000045
+community-snort3,cns,pair,7,384,PROTOCOL-ICMP PING,38,13,0,0.000045
+community-snort3,cns,pair,8,1675,SERVER-ORACLE misparsed login response,2,11,0,0.000038
+community-snort3,cns,pair,9,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,10,0,0.000034
+community-snort3,cns,pair,10,650,INDICATOR-SHELLCODE x86 setuid 0,2,9,0,0.000031
+community-snort3,cns,pair,11,648,INDICATOR-SHELLCODE x86 NOOP,8,5,0,0.000017
+community-snort3,cns,pair,12,399,PROTOCOL-ICMP Destination Unreachable Host Unreachable,15,4,0,0.000014
+community-snort3,cns,pair,13,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,2,0,0.000007
+community-snort3,cns,pair,14,649,INDICATOR-SHELLCODE x86 setgid 0,2,2,0,0.000007
+community-snort3,cns,pair,15,366,PROTOCOL-ICMP PING Unix,5,2,0,0.000007
+community-snort3,cns,pair-anytime,1,402,PROTOCOL-ICMP destination unreachable port unreachable packet detected,38,644,0,0.002219
+community-snort3,cns,pair-anytime,2,382,PROTOCOL-ICMP PING Windows,33,54,955,0.000186
+community-snort3,cns,pair-anytime,3,1418,PROTOCOL-SNMP request tcp,1,54,955,0.000186
+community-snort3,cns,pair-anytime,4,384,PROTOCOL-ICMP PING,38,54,955,0.000186
+community-snort3,cns,pair-anytime,5,366,PROTOCOL-ICMP PING Unix,5,54,955,0.000186
+community-snort3,cns,pair-anytime,6,1421,PROTOCOL-SNMP AgentX/tcp request,1,54,955,0.000186
+community-snort3,cns,pair-anytime,7,1394,INDICATOR-SHELLCODE x86 inc ecx NOOP,9,35,0,0.000121
+community-snort3,cns,pair-anytime,8,46983,INDICATOR-COMPROMISE Microsoft cmd.exe banner,5,16,32,0.000055
+community-snort3,cns,pair-anytime,9,1292,INDICATOR-COMPROMISE directory listing,3,16,32,0.000055
+community-snort3,cns,pair-anytime,10,1675,SERVER-ORACLE misparsed login response,2,12,0,0.000041
+community-snort3,cns,pair-anytime,11,649,INDICATOR-SHELLCODE x86 setgid 0,2,11,0,0.000038
+community-snort3,cns,pair-anytime,12,650,INDICATOR-SHELLCODE x86 setuid 0,2,11,0,0.000038
+community-snort3,cns,pair-anytime,13,648,INDICATOR-SHELLCODE x86 NOOP,8,11,0,0.000038
+community-snort3,cns,pair-anytime,14,1390,INDICATOR-SHELLCODE x86 inc ebx NOOP,1,11,0,0.000038
+community-snort3,cns,pair-anytime,15,23621,INDICATOR-OBFUSCATION known packer routine with secondary obfuscation,2,10,0,0.000034

@@ -1,0 +1,205 @@
+XMLLINT OK 285.http_login_bruteforce.xml
+XMLLINT OK 286.http_xss.xml
+XMLLINT OK 287.http_sqli.xml
+XMLLINT OK 288.meterpreter_reflective_stage.xml
+XMLLINT OK 289.meterpreter_python_stage.xml
+XMLLINT OK 290.meterpreter_tlv_session.xml
+XMLLINT OK 291.windows_cmd_reverse_shell.xml
+XMLLINT OK 292.internal_tcp_port_scan.xml
+XMLLINT OK 293.internal_scan_reset_sweep.xml
+XMLLINT OK 294.arp_sweep.xml
+COMPILE OK 285
+COMPILE OK 286
+COMPILE OK 287
+COMPILE OK 288
+COMPILE OK 289
+COMPILE OK 290
+COMPILE OK 291
+COMPILE OK 292
+COMPILE OK 293
+COMPILE OK 294
+### rule 285: test_rule.sh --rule xml/285.http_login_bruteforce.xml --id 285 --attack pcap/285.dvwa_web_attacks.attack-brute.pcap --attack pcap/285.dvwa_web_attacks.attack-brute-slow.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   285.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   285.dvwa_web_attacks.attack-brute.pcap exit=0
+PASS attack    285.dvwa_web_attacks.attack-brute.pcap: 1 alert(s) for rule 285 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.attack-brute-slow.pcap exit=0
+PASS attack    285.dvwa_web_attacks.attack-brute-slow.pcap: 1 alert(s) for rule 285 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 286: test_rule.sh --rule xml/286.http_xss.xml --id 286 --attack pcap/285.dvwa_web_attacks.attack-xss.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   286.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   285.dvwa_web_attacks.attack-xss.pcap exit=0
+PASS attack    285.dvwa_web_attacks.attack-xss.pcap: 14 alert(s) for rule 286 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 287: test_rule.sh --rule xml/287.http_sqli.xml --id 287 --attack pcap/285.dvwa_web_attacks.attack-sqli.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   287.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   285.dvwa_web_attacks.attack-sqli.pcap exit=0
+PASS attack    285.dvwa_web_attacks.attack-sqli.pcap: 11 alert(s) for rule 287 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 288: test_rule.sh --rule xml/288.meterpreter_reflective_stage.xml --id 288 --attack pcap/288.meterpreter_session.attack.pcap --attack pcap/288.meterpreter_session.attack-msf4.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   288.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   288.meterpreter_session.attack.pcap exit=0
+PASS attack    288.meterpreter_session.attack.pcap: 2 alert(s) for rule 288 (need >= 1)
+PASS runtime   288.meterpreter_session.attack-msf4.pcap exit=0
+PASS attack    288.meterpreter_session.attack-msf4.pcap: 1 alert(s) for rule 288 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 289: test_rule.sh --rule xml/289.meterpreter_python_stage.xml --id 289 --attack pcap/288.meterpreter_session.attack.pcap --attack pcap/288.meterpreter_session.attack-msf4.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   289.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   288.meterpreter_session.attack.pcap exit=0
+PASS attack    288.meterpreter_session.attack.pcap: 1 alert(s) for rule 289 (need >= 1)
+PASS runtime   288.meterpreter_session.attack-msf4.pcap exit=0
+PASS attack    288.meterpreter_session.attack-msf4.pcap: 1 alert(s) for rule 289 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 290: test_rule.sh --rule xml/290.meterpreter_tlv_session.xml --id 290 --attack pcap/288.meterpreter_session.attack.pcap --attack pcap/288.meterpreter_session.attack-msf4.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   290.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   288.meterpreter_session.attack.pcap exit=0
+PASS attack    288.meterpreter_session.attack.pcap: 3 alert(s) for rule 290 (need >= 1)
+PASS runtime   288.meterpreter_session.attack-msf4.pcap exit=0
+PASS attack    288.meterpreter_session.attack-msf4.pcap: 4 alert(s) for rule 290 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 291: test_rule.sh --rule xml/291.windows_cmd_reverse_shell.xml --id 291 --attack pcap/288.meterpreter_session.attack-shell.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   291.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   288.meterpreter_session.attack-shell.pcap exit=0
+PASS attack    288.meterpreter_session.attack-shell.pcap: 1 alert(s) for rule 291 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 292: test_rule.sh --rule xml/292.internal_tcp_port_scan.xml --id 292 --attack pcap/292.internal_scan.attack.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   292.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   292.internal_scan.attack.pcap exit=0
+PASS attack    292.internal_scan.attack.pcap: 17 alert(s) for rule 292 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 293: test_rule.sh --rule xml/293.internal_scan_reset_sweep.xml --id 293 --attack pcap/292.internal_scan.attack.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   293.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.flags (354.6)
+PASS runtime   292.internal_scan.attack.pcap exit=0
+PASS attack    292.internal_scan.attack.pcap: 1 alert(s) for rule 293 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### rule 294: test_rule.sh --rule xml/294.arp_sweep.xml --id 294 --attack pcap/292.internal_scan.attack.pcap --benign pcap/285.dvwa_web_attacks.benign.pcap --benign pcap/288.meterpreter_session.benign.pcap --benign pcap/292.internal_scan.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   294.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : arp.ar_op (30.5), arp.ar_sha (30.6), arp.ar_sip (30.7), arp.ar_tha (30.8), arp.ar_tip (30.9), meta.utime (1.3)
+PASS runtime   292.internal_scan.attack.pcap exit=0
+PASS attack    292.internal_scan.attack.pcap: 1 alert(s) for rule 294 (need >= 1)
+PASS runtime   285.dvwa_web_attacks.benign.pcap exit=0
+PASS benign    285.dvwa_web_attacks.benign.pcap: 0 alerts
+PASS runtime   288.meterpreter_session.benign.pcap exit=0
+PASS benign    288.meterpreter_session.benign.pcap: 0 alerts
+PASS runtime   292.internal_scan.benign.pcap exit=0
+PASS benign    292.internal_scan.benign.pcap: 0 alerts
+RESULT PASS
+### matrix (all new rules): cd ~/experiments/cic-ids2017-rulegen/mmt && ~/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t <pcap> -f out/<name>/
+pcap                                                   285   286   287   288   289   290   291   292   293   294
+285.dvwa_web_attacks.attack-brute                        1     0     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-brute-slow                   1     0     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-sqli                         0     0    11     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-xss                          0    14     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.benign                              0     0     0     0     0     0     0     0     0     0
+288.meterpreter_session.attack-msf4                      0     0     0     1     1     4     0     0     0     0
+288.meterpreter_session.attack                           0     0     0     2     1     3     0     0     0     0
+288.meterpreter_session.attack-shell                     0     0     0     0     0     0     1     0     0     0
+288.meterpreter_session.benign                           0     0     0     0     0     0     0     0     0     0
+292.internal_scan.attack                                 0     0     0     0     0     0     0    17     1     1
+292.internal_scan.benign                                 0     0     0     0     0     0     0     0     0     0
+### matrix on the traces re-segmented to a 1500-byte MTU (python3 reseg.py pcap/<p> mtu/<p>)
+pcap                                                   285   286   287   288   289   290   291   292   293   294
+285.dvwa_web_attacks.attack-brute                        1     0     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-brute-slow                   1     0     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-sqli                         0     0    11     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-xss                          0    14     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.benign                              0     0     0     0     0     0     0     0     0     0
+288.meterpreter_session.attack-msf4                      0     0     0     1     1     4     0     0     0     0
+288.meterpreter_session.attack                           0     0     0     2     1     3     0     0     0     0
+288.meterpreter_session.attack-shell                     0     0     0     0     0     0     1     0     0     0
+288.meterpreter_session.benign                           0     0     0     0     0     0     0     0     0     0
+292.internal_scan.attack                                 0     0     0     0     0     0     0    17     1     1
+292.internal_scan.benign                                 0     0     0     0     0     0     0     0     0     0
+### matrix on pcapng copies of the attack traces (editcap -F pcapng)
+pcap                                                   285   286   287   288   289   290   291   292   293   294
+285.dvwa_web_attacks.attack-brute                        1     0     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-brute-slow                   1     0     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-sqli                         0     0    11     0     0     0     0     0     0     0
+285.dvwa_web_attacks.attack-xss                          0    14     0     0     0     0     0     0     0     0
+285.dvwa_web_attacks.benign                              0     0     0     0     0     0     0     0     0     0
+288.meterpreter_session.attack-msf4                      0     0     0     1     1     4     0     0     0     0
+288.meterpreter_session.attack                           0     0     0     2     1     3     0     0     0     0
+288.meterpreter_session.attack-shell                     0     0     0     0     0     0     1     0     0     0
+292.internal_scan.attack                                 0     0     0     0     0     0     0    17     1     1
