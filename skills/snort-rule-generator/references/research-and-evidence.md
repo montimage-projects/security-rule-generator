@@ -35,7 +35,9 @@ Public or repo pcaps are **external traces**: search for them anyway and record 
 
 ## Benign traffic (false-positive check)
 
-The benign trace is the cyberlab `benign.pcap` of the **same protocol and server** as the attack, without the attack (e.g. one successful FTP login, a normal HTTP request set). A benign trace of another protocol proves nothing about false positives — say so if that is all you have.
+The benign trace is the cyberlab `benign.pcap` of the **same protocol and server** as the attack, without the attack (e.g. one successful FTP login, a normal HTTP request set). A benign trace of another protocol is no substitute for it — say so if that is all you have.
+
+**Default benign set, required too.** Every attack mission also runs the rule on cyberlab's default benign set (`references/lab-traffic.md` → *Default benign set*): the scenario traces of the shared `benign-noise` lab (Windows-style keep-alives, TLS retries and resets, browser/CDN bursts, DNS, RDP, SMB, internet scanning), filtered by the rule's class with that section's table. They are cross-protocol on purpose: they hold the noise of real networks that a tidy same-protocol trace lacks (montimage-projects/cyberlab#53). Each attached scenario is required false-positive evidence (0 alerts); record the attached and excluded ones under `## Benign scenarios` in `research.md`. They are lab traffic: never tune a rule on the US26 or CIC-IDS2018 evaluation captures.
 
 ## Safety
 

@@ -2,7 +2,7 @@
 
 Read this in Step 6 to get the generated traces for every variant (external traces found in Step 2 are tested in addition, and replace a lab trace only when cyberlab is unavailable or BLOCKED), or in Step 4 when a DPI request needs one. The `cyberlab` skill owns the lab: it picks the generator, builds an isolated Docker lab, captures, verifies the traces against expectations, and tears the lab down. This skill writes the request, then consumes the traces and their provenance. Never build a Docker lab by hand.
 
-Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Provenance](#provenance-in-the-report) · [Without cyberlab](#without-cyberlab)
+Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Default benign set](#default-benign-set) · [Provenance](#provenance-in-the-report) · [Without cyberlab](#without-cyberlab)
 
 ## What the rule needs
 
@@ -19,7 +19,7 @@ State this dependency in the request: cyberlab picks lab or crafted from it. A r
 Acquire cyberlab first (SKILL.md, Dependency Preflight — an `asm deps` lease, or a local checkout via `CYBERLAB_DIR`/sibling `cyberlab/` when `asm deps` is unavailable), read its `SKILL.md`, and follow it as a **calling skill**: derive every line of the brief from `$WORK/brief.md` and `$WORK/research.md`, never ask the user. `$CL` is cyberlab's `scripts/` directory (this skill's own scripts stay `$S`).
 
 - **Lab directory:** `check/lab/<id>.<short_name>/` (unique per rule, so labs never collide). On macOS put it in the pinned checkout itself (the one mounted into the MMT container as `MMT_SEC_REPO`, never a copy or clone): cyberlab runs on the host (it needs only Docker), the `$S` scripts run in the MMT container and must see the pcaps.
-- **One mission = one goal = at most two traces:** `attack.pcap` and `benign.pcap` of one variant against the same server. Several variants that one generator can emit go in one mission with cyberlab's *variant set* shape (`attack.pcap` holds every variant, one expectation per variant marker). Variants that need another server or tool get their own mission in `check/lab/<id>.<short_name>-<variant>/`.
+- **One mission = one goal = at most two traces:** `attack.pcap` and `benign.pcap` of one variant against the same server (the shared default benign set is a separate mission: [Default benign set](#default-benign-set)). Several variants that one generator can emit go in one mission with cyberlab's *variant set* shape (`attack.pcap` holds every variant, one expectation per variant marker). Variants that need another server or tool get their own mission in `check/lab/<id>.<short_name>-<variant>/`.
 
 Write `<lab>/mission.md` and `<lab>/expect.json` before cyberlab builds anything; cyberlab's `references/mission.md` gives the format. What this skill puts in them:
 
@@ -54,6 +54,39 @@ Then this skill's own checks, before writing or testing the rule:
 
 Commit with the rule: the lab directory's `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.pcap` (they are in `check/pcap/`) or `out/*.log`. Tear down with `$CL/cyberlab down <lab>` only; `cyberlab nuke` removes other missions' labs.
 
+## Default benign set
+
+Every attack mission also takes cyberlab's **default benign set**: the traces of the shared `benign-noise` lab, one per scenario, each a benign behaviour that real networks carry and tidy benign traces miss (montimage-projects/cyberlab#53). A rule that is silent on its own `benign.pcap` can still alert on them. They are extra false-positive evidence and never replace the mission's own `benign.pcap` (`research-and-evidence.md`).
+
+**One shared lab, built once.** `benign-noise` is its own cyberlab mission (cyberlab's *Benign scenario library (shared)* shape), not part of the rule's mission, and every rule reuses it: `check/lab/benign-noise/`, in the pinned checkout next to the rule labs (the `$S` scripts run in the MMT container and must see the pcaps). Its traces stay there: never copy them to `check/pcap/`.
+
+```bash
+$CL/cyberlab new "check/lab/benign-noise" --from benign-noise   # only when the lab does not exist yet (new refuses an existing lab)
+$CL/cyberlab run "check/lab/benign-noise" <scenario>             # once per scenario below -> out/<scenario>.pcap
+```
+
+Run a scenario again only when its `out/<scenario>.pcap` is missing or its sha256 no longer matches its `out/verify.json` entry (the pcaps are never committed). Commit the lab once like any other: `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`.
+
+**Which scenarios gate.** Decide from the rule's class (its ATT&CK technique and the signal in `$WORK/attack-signal.md`) **before** the first test run, and record each scenario as attached or excluded, with the row that excludes it, under `## Benign scenarios` in `research.md`. Never exclude a scenario after seeing it alert: an alert on an attached scenario is a false positive to fix in the rule, like one on `benign.pcap`.
+
+| Scenario (`out/<scenario>.pcap`) | Benign behaviour it shows | Never attached to rules on |
+|---|---|---|
+| `win-keepalive` | idle HTTP connections kept open by Windows-style 1-byte TCP keep-alive probes | HTTP keep-alive, slow HTTP, slowloris |
+| `tls-retry-reset` | HTTPS connects retried and answered by TCP resets | reset bursts, RST floods, connection failures |
+| `browser-cdn-burst` | a browser opening parallel connections to one web/CDN server | HTTP floods, connection rates |
+| `dns` | ordinary DNS lookups | DNS |
+| `rdp` | RDP sessions from outside the home network | RDP |
+| `smb` | SMB negotiate and IPC$ sessions | SMB |
+| `internet-scan` | background internet scanning of the lab's addresses | scans, T1046, port sweeps |
+
+Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign` in the main run: 0 alerts, like `benign.pcap`. This skill's `test_rule.sh` has no `--extra`, so excluded scenarios stay out of the gated run. To report one, run `$S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --benign check/lab/benign-noise/out/<scenario>.pcap` separately and record its alert count under *Results per trace* as informational, never as a Checks row: it is outside the gate and never blocks COMPLETE.
+
+**Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `add_check.sh` registers only the traces copied to `check/pcap/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#109.
+
+**Lab traffic only.** The scenario traces are lab captures. Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures; a re-run against them is reported as post-hoc.
+
+In the report, under *Results per trace* (never as a Checks row), each scenario trace gets its own provenance row (`lab capture`, `check/lab/benign-noise/`, sha256, frames, its `RESULT PASS` line) and its alert count, marked attached or excluded.
+
 ## Provenance in the report
 
 For every pcap the report names its origin: `repo` (path), `public` (URL + SHA-256), `lab capture`, or `crafted`. Map cyberlab's `out/<trace>.provenance.json` `origin`:
@@ -71,6 +104,8 @@ When the Dependency Preflight probe reports `unavailable` (no usable `asm deps` 
 
 - Field-level rules: write an offline crafted pcap (below), provenance `crafted`.
 - Window, rate, order or framing rules: the same crafted pcap only proves the fields; detection timing is UNTESTED and the status is at most PARTIAL.
+
+When cyberlab runs but has no `benign-noise` template (`$CL/cyberlab templates` does not list it) or a scenario run is BLOCKED, write `benign scenarios unavailable: <reason>` in Uncertainty: the [default benign set](#default-benign-set) check is UNTESTED for those scenarios and the status is at most PARTIAL.
 
 Offline Scapy pcap (install Scapy in a throwaway venv when missing: `python3 -m venv "$WORK/scapy-venv" && "$WORK/scapy-venv/bin/pip" install -q scapy`). Always an `Ether()` layer (raw-IP pcaps give MMT-DPI nothing) and a full TCP handshake on the protocol's standard port before the payload:
 

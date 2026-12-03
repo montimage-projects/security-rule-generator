@@ -2,7 +2,7 @@
 
 Read this in Step 4 (first trace) and Step 6 (more variants). Every test trace of this skill comes from the `cyberlab` skill: it picks the generator, builds an isolated Docker lab, captures, verifies the traces against expectations, writes their provenance, and tears the lab down. This skill writes the request, then consumes the traces. Never build a Docker lab by hand and never write a pcap by hand (no Scapy fallback): a trace without a cyberlab sidecar fails `test_rule.sh`.
 
-Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Provenance](#provenance-in-the-report) · [Degraded cases](#degraded-cases)
+Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Default benign set](#default-benign-set) · [Provenance](#provenance-in-the-report) · [Degraded cases](#degraded-cases)
 
 ## What the rule needs
 
@@ -53,6 +53,39 @@ Then this skill's own checks, before writing or testing the rule:
 
 Commit with the rule: the lab directory's `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.pcap` (`register_test.sh` copies them to `tests/`) or `out/*.log`. Tear down with `$CL/cyberlab down <lab>` only; `cyberlab nuke` removes other missions' labs.
 
+## Default benign set
+
+Every attack mission also takes cyberlab's **default benign set**: the traces of the shared `benign-noise` lab, one per scenario, each a benign behaviour that real networks carry and tidy benign traces miss (montimage-projects/cyberlab#53). A rule that is silent on its own `benign.pcap` can still alert on them. They are extra false-positive evidence and never replace the mission's own `benign.pcap` (`research-and-evidence.md`).
+
+**One shared lab, built once.** `benign-noise` is its own cyberlab mission (cyberlab's *Benign scenario library (shared)* shape), not part of the rule's mission, and every rule reuses it: `labs/benign-noise/` in the rules repo. Reference each trace in place, never copy it into the rule's lab: `test_rule.sh` checks it against its own sidecar and `out/verify.json`.
+
+```bash
+$CL/cyberlab new "$R/labs/benign-noise" --from benign-noise   # only when the lab does not exist yet (new refuses an existing lab)
+$CL/cyberlab run "$R/labs/benign-noise" <scenario>             # once per scenario below -> out/<scenario>.pcap
+```
+
+Run a scenario again only when its `out/<scenario>.pcap` is missing or its sha256 no longer matches its `out/verify.json` entry (the pcaps are never committed). Commit the lab once like any other: `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`.
+
+**Which scenarios gate.** Decide from the rule's class (its ATT&CK technique and the signal in `$WORK/attack-signal.md`) **before** the first test run, and record each scenario as attached or excluded, with the row that excludes it, under `## Benign scenarios` in `research.md`. Never exclude a scenario after seeing it alert: an alert on an attached scenario is a false positive to fix in the rule, like one on `benign.pcap`.
+
+| Scenario (`out/<scenario>.pcap`) | Benign behaviour it shows | Never attached to rules on |
+|---|---|---|
+| `win-keepalive` | idle HTTP connections kept open by Windows-style 1-byte TCP keep-alive probes | HTTP keep-alive, slow HTTP, slowloris |
+| `tls-retry-reset` | HTTPS connects retried and answered by TCP resets | reset bursts, RST floods, connection failures |
+| `browser-cdn-burst` | a browser opening parallel connections to one web/CDN server | HTTP floods, connection rates |
+| `dns` | ordinary DNS lookups | DNS |
+| `rdp` | RDP sessions from outside the home network | RDP |
+| `smb` | SMB negotiate and IPC$ sessions | SMB |
+| `internet-scan` | background internet scanning of the lab's addresses | scans, T1046, port sweeps |
+
+Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign`: 0 alerts, like `benign.pcap`, and its sidecar and `out/verify.json` entry are checked the same way. An excluded scenario may still be passed as `--extra`: `test_rule.sh` prints its alert count as `NOTE extra` and it never gates. Report that count under *Results per trace*.
+
+**Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `register_test.sh` copies only the mission lab's own traces into `tests/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#109.
+
+**Lab traffic only.** The scenario traces are lab captures. Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures; a re-run against them is reported as post-hoc.
+
+In the report, under *Results per trace* (never as a Checks row), each scenario trace gets its own provenance row (`lab capture`, `labs/benign-noise/`, sha256, frames, its `RESULT PASS` line) and its alert count, marked attached or excluded.
+
 ## Provenance in the report
 
 `test_rule.sh` reads `<trace>.provenance.json` next to each trace (`out/attack.pcap` → `out/attack.provenance.json`) and requires `trace` = the file name, `sha256` = the file's, `origin` in the table below. cyberlab writes the sidecar before it verifies the trace and keeps a trace that failed verify, so `test_rule.sh` also requires the trace's entry in `out/verify.json` to carry the file's `sha256` and every check `ok` (`FAIL provenance <trace>: cyberlab verify ...` names the failed check). A `tests/` copy has no `verify.json`: `register_test.sh` records `"cyberlab_verify": "pass"` in its sidecar instead, and refuses to copy a trace that failed verify.
@@ -71,6 +104,7 @@ Calling a crafted trace a lab capture is a false claim.
 | Docker missing, or `suricata.sh image` fails | nothing can run; report the error | BLOCKED |
 | Docker OK, `asm` missing or the cyberlab acquire fails | `test_rule.sh` without `--attack`/`--benign` (no-lab mode: rule + lint, runtime on any `--extra` public pcap) → `RESULT PARTIAL`; detection and false positives UNTESTED; Step 7 skipped | PARTIAL |
 | cyberlab available, lab BLOCKED for a variant | `$CL/cyberlab craft <lab> <trace.pcap> -- <craft_pcap.py args>` for a field-level rule only, labelled crafted; window/rate/order/framing UNTESTED | PARTIAL |
+| cyberlab available, but no `benign-noise` template (`$CL/cyberlab templates` does not list it) or a scenario run BLOCKED | Uncertainty: `benign scenarios unavailable: <reason>`; the [default benign set](#default-benign-set) check is UNTESTED for those scenarios | PARTIAL |
 | The user supplied a pcap | tell the user up front that it alone cannot make the run COMPLETE; pass it to `test_rule.sh` as `--extra` and report its alert count as user evidence (`NOTE extra`, never a PASS); derive the cyberlab mission's indicators and expectations from what the pcap shows | per the cyberlab traces |
 | All checks pass on cyberlab lab captures | — | COMPLETE |
 

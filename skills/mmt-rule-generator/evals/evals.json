@@ -151,7 +151,8 @@
         "The rule uses ftp attributes (e.g. ftp.packet_response_code) and back-references to the same client/server",
         "test_rule.sh ends RESULT PASS with --attack and --benign lab pcaps",
         "No lab containers or networks remain after the run (cyberlab status)",
-        "Report states status, cites the lab pcaps with their cyberlab provenance and alert counts"
+        "Report states status, cites the lab pcaps with their cyberlab provenance and alert counts",
+        "Process: test_rule.sh also ran with every scenario trace of the shared check/lab/benign-noise/ lab as an extra --benign (all seven attached for an FTP brute-force rule, recorded under ## Benign scenarios in research.md), 0 alerts each, and the report gives each scenario trace its own provenance row"
       ]
     }
   ]

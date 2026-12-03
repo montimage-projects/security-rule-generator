@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.4.0
+  version: 1.5.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -94,9 +94,9 @@ Read `references/research-and-evidence.md`; delegate this step to a subagent if 
 2. Find the attack's MITRE ATT&CK technique and CVE ids, for every input and not only an id input (`references/attack-signal.md` → *Finding the references*): ids the input names, ids in the sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, then a lookup on attack.mitre.org and cve.org or NVD (`$S/fetch_intel.py <id>` confirms a candidate). Under `## References` in `research.md`, record each id with the page that confirms it, or `none found — searched: <where>`. Never an id from memory. Optionally, add the attack's CAPEC attack-pattern ids: `$S/fetch_intel.py <T-id> --capec` lists the patterns mapped to a technique and `$S/fetch_intel.py <CVE-id> --capec` those linked to the CVE's CWE ids; keep a candidate only when its page (`$S/fetch_intel.py CAPEC-<n>`) describes this attack, else record `CAPEC: none found — searched: <where>`. CAPEC never blocks the run.
 3. Search existing rules and external traces (`references/existing-work.md` part 1).
 4. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**.
-5. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission.
+5. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission. Add the default benign set from the shared `$R/labs/benign-noise/` lab, attached or excluded per the rule's class (`references/lab-traffic.md` → *Default benign set*), under `## Benign scenarios`.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces` and a lab plan.
+Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios` and a lab plan.
 
 ## Step 3 — Explain and design
 
@@ -125,12 +125,13 @@ Read `references/feasibility.md` and `references/lab-traffic.md`.
 ```bash
 $S/test_rule.sh --rule "$R/rules/<Name>.rules" --sid <sid> \
   --attack "$R/labs/<Name>/out/attack.pcap" --benign "$R/labs/<Name>/out/benign.pcap" [--extra <external trace>]... \
+  --benign "$R/labs/benign-noise/out/<attached scenario>.pcap"... [--extra "$R/labs/benign-noise/out/<excluded scenario>.pcap"]... \
   --min-alerts <N> [--var NAME=VALUE]... --evidence "$WORK/evidence/iter-<n>"
 ```
 
 Repeat `--attack`/`--benign`/`--extra` once per trace. Expected output: `INFO image`, a `PASS`/`FAIL`/`NOTE` line per check, `RESULT PASS`.
 
-1. Each Step 2 variant needs cyberlab traces; window/rate/order rules need a `lab capture`.
+1. Each Step 2 variant needs cyberlab traces; window/rate/order rules need a `lab capture`. Every attached scenario of the default benign set is one more `--benign` (0 alerts); an excluded one goes as `--extra`, reported and never gating.
 2. Exit 2: fix each `FAIL` per `references/rule-syntax.md` troubleshooting; re-run. After 5 failing runs: Step 8, BLOCKED.
 3. Exit 1 is an environment error, not an iteration; a Docker or image failure is BLOCKED.
 4. Exit 3 (no-lab `RESULT PARTIAL`): skip Step 7 (say why). `NOTE ... UNTESTED` is never PASS.

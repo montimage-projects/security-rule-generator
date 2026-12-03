@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.12.0
+  version: 1.13.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -96,9 +96,9 @@ Read `references/research-and-evidence.md`. With a subagent tool, delegate this 
 2. Find the attack's MITRE ATT&CK technique and CVE ids, for every input and not only an id input (`references/attack-signal.md` → *Finding the references*): ids the input names, ids in the sources fetched so far, the repository's `landing-page/data/attack-references.json` when it exists, then a lookup on attack.mitre.org and cve.org or NVD (`$S/fetch_intel.py <id>` confirms a candidate). Under `## References` in `research.md`, record each id with the page that confirms it, or `none found — searched: <where>`. Never an id from memory. Optionally, add the attack's CAPEC attack-pattern ids: `$S/fetch_intel.py <T-id> --capec` lists the patterns mapped to a technique and `$S/fetch_intel.py <CVE-id> --capec` those linked to the CVE's CWE ids; keep a candidate only when its page (`$S/fetch_intel.py CAPEC-<n>`) describes this attack, else record `CAPEC: none found — searched: <where>`. CAPEC never blocks the run.
 3. Search existing rules and external traces (`references/existing-work.md` part 1); record every match or `None found — searched: …`.
 4. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
-5. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, and a benign pcap. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
+5. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, a benign pcap, and the default benign set from the shared `check/lab/benign-noise/` lab, attached or excluded per the rule's class (`references/lab-traffic.md` → *Default benign set*), under `## Benign scenarios`. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, and a pcap or lab plan (or the user accepted "none").
+Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios`, and a pcap or lab plan (or the user accepted "none").
 
 ## Step 3 — Explain and design
 
@@ -133,14 +133,15 @@ Ask about open design choices.
 ## Step 6 — Test and improve (max 5 iterations)
 
 ```bash
-$S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --attack <evidence pcap> --benign <benign pcap> [--valgrind]
+$S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --attack <evidence pcap> --benign <benign pcap> \
+  --benign check/lab/benign-noise/out/<attached scenario>.pcap... [--valgrind]
 ```
 
 Expected output: a `PASS`/`FAIL` line per check, then `RESULT PASS` (exit 0).
 
 Exit 1 is an environment error, not an iteration: the script stops before testing the rule when the engine itself crashes on baseline traffic (stale or ABI-mismatched `mmt_sec_standalone`) — rebuild `compile_rule`/`rule_info`/`standalone` in the container as the message says, do not "fix" the rule.
 
-1. Each Step 2 variant needs an attack pcap and the rule a benign one. Get generated traces from cyberlab for every variant per `references/lab-traffic.md`, even when an external trace already covers it (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. When cyberlab returns BLOCKED or is unavailable (say why), an external trace of that variant is its evidence in the main run (`--attack`/`--benign`); mark a variant UNTESTED only when it has neither.
+1. Each Step 2 variant needs an attack pcap and the rule a benign one. Get generated traces from cyberlab for every variant per `references/lab-traffic.md`, even when an external trace already covers it (mission in `check/lab/<id>.<short_name>/`, traces `out/attack.pcap` + `out/benign.pcap`, `RESULT PASS` each). Window/rate/threshold rules need its `lab capture`, not a crafted one. When cyberlab returns BLOCKED or is unavailable (say why), an external trace of that variant is its evidence in the main run (`--attack`/`--benign`); mark a variant UNTESTED only when it has neither. Every attached scenario of the default benign set is one more `--benign` (0 alerts); an excluded one stays out of this run and is reported from a separate informational run.
 2. For each `FAIL`, apply the fix from the troubleshooting table in `references/rule-syntax.md`, then re-run.
 3. After 5 failing runs, go to Step 8 and report BLOCKED.
 4. Run the last iteration with `--valgrind`.
