@@ -13,8 +13,9 @@ baseline next to Asad's 2017–2020 numbers.
 **0.9940**, our Suricata rules **0.9743 / 0.9936**, against **0.0021 / 0.9973** for ET Open on Suricata and **0.0024 /
 0.9938** for ET Open on Snort 3. On CNS2022 the internal portscan is 71,767 of the 71,907 malicious flows, so these
 figures mostly measure the scan rules. **Without the portscan**, strict sensitivity is 0.7357 (our Snort 3), 0.7286
-(our Suricata) and 0.2857 (our MMT), against 0.3000 (ET Suricata) and 0.1857 (ET Snort 3). MMT reports one alert per
-incident, and its scan (292) and shell (291) alerts carry only one port each, so strict scoring under-counts it: with host-pair attribution MMT scores
+(our Suricata) and 0.3214 (our MMT), against 0.3000 (ET Suricata) and 0.1857 (ET Snort 3). MMT reports one alert per
+incident (rule 292 raises one alert per host pair and 5 s, while Snort and Suricata alert per packet), so strict
+scoring under-counts it even with every alert matched to its exact pcap frame (section 2.2): with host-pair attribution MMT scores
 0.9986 / 0.9892 on CNS2022. On the **original labels**, the comparison with Asad's numbers, the picture flips. The
 original labels call the internal portscan benign, so our scan rules' 64k scan flows count as false positives: our
 Snort 3 scores 0.1191 / 0.8589 strict and 0.9779 / 0.8485 with pair attribution. ET Suricata scores 0.0289 / 0.9971
@@ -262,6 +263,13 @@ of [minute, minute + 60 s + duration].
 - **pair**: every flow on the same unordered host pair whose window overlaps the alert time ±60 s.
 - **pair-anytime**: every flow on the same host pair at any time (TII-SSRC-23's "pair"). Asad et al. do not state their
   mapping (labels/asad_method_notes.txt), so this loosest reading brackets it from above.
+- **MMT tuples from the pcap** (issue #120). mmt-security prints only the attributes a rule reads, so some alerts lack
+  ports (rules 291, 292). Every event of an MMT alert also carries `counter`, the packet number (mmt-security
+  `main_sec_standalone.c`: `msg->counter = pkt->packet_id`). evidence/scripts/mmt_frames.py reads those frames from the
+  pcap and takes the alert's tuple from the frame of its latest event. Guard: each event's timestamp must equal its frame's
+  timestamp to the microsecond, or the lane fails. On Thursday all 2,026 events of the 1,013 alerts matched (runs/mmt/run.log).
+  Before this, 67 alerts had no port: strict TPR was 0.0284 (orig) and 0.0006 (CNS2022), now 0.0311 and 0.0016; pair
+  and pair-anytime are unchanged.
 - Only gid-1 alerts are scored. Every replay had to read 9,322,025 packets (packets_ok); MMT counts messages, so its row
   says n/a.
 - **Scorer ceilings** (labels/scorer_validation.csv). A perfect alert set built from the original labels reaches TPR 1
@@ -342,7 +350,7 @@ Ubuntu x86_64, 16 cores, 31 GB) and exited 0 with 9,322,025 packets; nothing was
 
 | Ruleset | alerts | strict TPR | strict TNR | pair TPR | pair TNR | pair-anytime TPR | pair-anytime TNR |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| MMT (ours, 10 rules) | 1,013 | 0.0284 | 0.9999 | 0.7013 | 0.8473 | 1.0000 | 0.8436 |
+| MMT (ours, 10 rules) | 1,013 | 0.0311 | 0.9998 | 0.7013 | 0.8473 | 1.0000 | 0.8436 |
 | Snort 3 (ours, 18 rules) | 321,226 | 0.1191 | 0.8589 | 0.9779 | 0.8485 | 0.9838 | 0.8470 |
 | Suricata 7 (ours, 13 rules) | 197,063 | 0.1083 | 0.8579 | 0.9779 | 0.8463 | 0.9838 | 0.8447 |
 | ET Open, Suricata 7.0.17 (53,125 rules) | 26,454 | 0.0289 | 0.9971 | 0.3118 | 0.8618 | 1.0000 | 0.5421 |
@@ -354,7 +362,7 @@ Ubuntu x86_64, 16 cores, 31 GB) and exited 0 with 9,322,025 packets; nothing was
 
 | Ruleset | alerts | strict TPR | strict TNR | pair TPR | pair TNR | pair-anytime TPR | pair-anytime TNR |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| MMT (ours, 10 rules) | 1,013 | 0.0006 | 0.9999 | 0.9986 | 0.9892 | 1.0000 | 0.9849 |
+| MMT (ours, 10 rules) | 1,013 | 0.0016 | 0.9999 | 0.9986 | 0.9892 | 1.0000 | 0.9849 |
 | Snort 3 (ours, 18 rules) | 321,226 | 0.9616 | 0.9940 | 0.9862 | 0.9870 | 0.9862 | 0.9861 |
 | Suricata 7 (ours, 13 rules) | 197,063 | 0.9743 | 0.9936 | 0.9995 | 0.9863 | 0.9995 | 0.9853 |
 | ET Open, Suricata 7.0.17 (53,125 rules) | 26,454 | 0.0021 | 0.9973 | 0.2266 | 0.8705 | 0.3505 | 0.3707 |
@@ -366,7 +374,7 @@ Ubuntu x86_64, 16 cores, 31 GB) and exited 0 with 9,322,025 packets; nothing was
 
 | Ruleset | alerts | strict TPR | strict TNR | pair TPR | pair TNR | pair-anytime TPR | pair-anytime TNR |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| MMT (ours, 10 rules) | 1,013 | 0.2857 | 0.9999 | 0.5714 | 0.9892 | 1.0000 | 0.9849 |
+| MMT (ours, 10 rules) | 1,013 | 0.3214 | 0.9999 | 0.5714 | 0.9892 | 1.0000 | 0.9849 |
 | Snort 3 (ours, 18 rules) | 321,226 | 0.7357 | 0.9940 | 0.7357 | 0.9870 | 0.7429 | 0.9861 |
 | Suricata 7 (ours, 13 rules) | 197,063 | 0.7286 | 0.9936 | 0.7357 | 0.9863 | 0.7429 | 0.9853 |
 | ET Open, Suricata 7.0.17 (53,125 rules) | 26,454 | 0.3000 | 0.9973 | 0.3286 | 0.8705 | 0.9714 | 0.3707 |
@@ -378,7 +386,7 @@ Ubuntu x86_64, 16 cores, 31 GB) and exited 0 with 9,322,025 packets; nothing was
 
 | Ruleset | alerts | strict TPR | strict TNR | pair TPR | pair TNR |
 |---|---:|---:|---:|---:|---:|
-| MMT (ours, 10 rules) | 1,013 | 0.0005 | 0.9999 | 0.9881 | 0.9934 |
+| MMT (ours, 10 rules) | 1,013 | 0.0015 | 0.9999 | 0.9881 | 0.9934 |
 | Snort 3 (ours, 18 rules) | 321,226 | 0.9361 | 0.9941 | 0.9858 | 0.9936 |
 | Suricata 7 (ours, 13 rules) | 197,063 | 0.9483 | 0.9937 | 0.9988 | 0.9930 |
 | ET Open, Suricata 7.0.17 (53,125 rules) | 26,454 | 0.0021 | 0.9973 | 0.2296 | 0.8719 |
@@ -402,9 +410,11 @@ Ubuntu x86_64, 16 cores, 31 GB) and exited 0 with 9,322,025 packets; nothing was
 How to read these tables:
 
 - **The same attribution applies to every engine in a column.** Snort and Suricata alert per packet; MMT alerts once per
-  incident or window (285 once per client/server pair and 300 s, 292 once per host pair and 5 s). Rules 291 and 292 emit
-  only one port each (292 the destination port, 291 the source port): 67 of MMT's 1,013 alerts lack a port (scores.csv alerts_portless) and can never match strictly. So
-  **strict under-counts MMT**, and pair is the fairer column for it.
+  incident or window (285 once per client/server pair and 300 s, 292 once per host pair and 5 s). Rules 291 and 292 print
+  only one port each, so the harness takes every MMT alert's tuple from the pcap frame its event counter names
+  (mmt_frames.py, section 2.2): all 1,013 alerts now carry a full tuple (scores.csv alerts_portless = 0). Strict still
+  credits only the flow an alert fired on, and one MMT incident stands for many flows, so **strict under-counts MMT**,
+  and pair is the fairer column for it.
 - **The original labels call the internal portscan benign.** Snort's and Suricata's scan rules hit about 64k flows the
   original labels mark benign (section 5.3), which explains orig-strict TNR 0.8589 / 0.8579. Their CNS2022-strict FP
   count drops to 1,731 / 1,850. The CNS-oracle check of section 2.2 (TNR 0.8549 on the original labels) shows that
@@ -428,9 +438,9 @@ is 1,696 here and 1,731 there.
 | web-bruteforce (1,507) | 13 (0.009) | 209 (0.139) | 185 (0.123) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
 | web-xss (652) | 33 (0.051) | 34 (0.052) | 34 (0.052) | 34 (0.052) | 1 (0.002) | 0 (0.000) | 34 (0.052) |
 | web-sqli (21) | 17 (0.810) | 21 (1.000) | 21 (1.000) | 14 (0.667) | 17 (0.810) | 0 (0.000) | 17 (0.810) |
-| infil-vista-metasploit (18) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 15 (0.833) | 15 (0.833) | 5 (0.278) | 13 (0.722) |
-| infil-dropbox-portscan (18) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 1 (0.056) | 1 (0.056) | 1 (0.056) | 1 (0.056) |
-| benign (456,752) | 49 | 64,432 | 64,922 | 1,312 | 4,504 | 24 | 4,508 |
+| infil-vista-metasploit (18) | 5 (0.278) | 0 (0.000) | 0 (0.000) | 15 (0.833) | 15 (0.833) | 5 (0.278) | 13 (0.722) |
+| infil-dropbox-portscan (18) | 1 (0.056) | 0 (0.000) | 0 (0.000) | 1 (0.056) | 1 (0.056) | 1 (0.056) | 1 (0.056) |
+| benign (456,752) | 111 | 64,432 | 64,922 | 1,312 | 4,504 | 24 | 4,508 |
 
 **Original labels, pair**
 
@@ -453,13 +463,13 @@ is 1,696 here and 1,731 there.
 | web-xss-attempted (655) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
 | web-sqli (13) | 10 (0.769) | 13 (1.000) | 13 (1.000) | 9 (0.692) | 11 (0.846) | 0 (0.000) | 11 (0.846) |
 | web-sqli-attempted (5) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
-| infil-vista-metasploit (15) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 14 (0.933) | 14 (0.933) | 4 (0.267) | 13 (0.867) |
+| infil-vista-metasploit (15) | 4 (0.267) | 0 (0.000) | 0 (0.000) | 14 (0.933) | 14 (0.933) | 4 (0.267) | 13 (0.867) |
 | infil-vista-metasploit-attempted (16) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
 | infil-other-attempted (3) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
 | infil-mac-cooldisk (4) | 4 (1.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
 | infil-mac-cooldisk-attempted (26) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 0 (0.000) |
-| infil-dropbox-portscan (17) | 0 (0.000) | 0 (0.000) | 0 (0.000) | 1 (0.059) | 1 (0.059) | 1 (0.059) | 1 (0.059) |
-| infil-portscan (71,767) | 0 (0.000) | 69045 (0.962) | 69960 (0.975) | 112 (0.002) | 147 (0.002) | 2 (0.000) | 147 (0.002) |
+| infil-dropbox-portscan (17) | 1 (0.059) | 0 (0.000) | 0 (0.000) | 1 (0.059) | 1 (0.059) | 1 (0.059) | 1 (0.059) |
+| infil-portscan (71,767) | 68 (0.001) | 69045 (0.962) | 69960 (0.975) | 112 (0.002) | 147 (0.002) | 2 (0.000) | 147 (0.002) |
 | benign (288,172) | 20 | 1,696 | 1,826 | 773 | 1,791 | 40 | 1,792 |
 
 **CNS2022, pair**
@@ -499,8 +509,8 @@ What fired (evidence/runs/<rs>/counts.tsv):
 - **SQL injection.** Our Snort and Suricata hit 21/21 (orig) and 13/13 (CNS) strictly, with the URI rules (10 alerts
   each) and the MySQL-error rules (3). MMT 287 hits 17 and 10; ET 14–17 and 9–11.
 - **Vista infiltration (Metasploit).** Our Snort and Suricata hit 0 flows under every attribution: no stage rule
-  (1093040–1093043, 1094030, 1094031) fired. MMT 288 did not fire either. MMT 291 (cmd.exe banner) fired 5 times, but
-  without ports, so it scores 0 strict and 9 of 18 pair. ET catches 15 of 18 (orig) strictly with 2023207 "Windows DOS
+  (1093040–1093043, 1094030, 1094031) fired. MMT 288 did not fire either. MMT 291 (cmd.exe banner) fired 5 times; with its
+  tuple taken from the pcap frame it hits 5 of 18 Vista flows strictly (4 of 15 on CNS2022) and 9 of 18 pair. ET catches 15 of 18 (orig) strictly with 2023207 "Windows DOS
   prompt command Error not recognized" (23,745 alerts on Suricata) and 2023205; the community ruleset with 46983
   "Microsoft cmd.exe banner" and 1292. Every signature that fires on these flows matches a plaintext cmd.exe shell on
   port 444. That suggests the session carried a plain command shell rather than a Meterpreter stage our rules
@@ -510,13 +520,13 @@ What fired (evidence/runs/<rs>/counts.tsv):
   (Python Meterpreter stage, 1 alert, 1 flow). No other engine does. Snort and Suricata have no session rule. The Snort
   Python stage rule 1093042 matches only the current base64-zlib form, while MMT 289 also matches the 2017 plain-source
   form; that may be one factor, but it was not examined. The original labels call these flows benign, so the same alerts
-  count as 4 of MMT's 49 original-label FP flows (290 hits 4 benign flows and 289 hits 1, which overlaps them).
+  count as 4 of MMT's 111 original-label FP flows (290 hits 4 benign flows and 289 hits 1, which overlaps them).
 - **Dropbox step.** The original labels' 18 "infil-dropbox-portscan" flows are Vista -> 205.174.165.73:444 sessions
-  between 15:04 and 15:45 ADT, not the scan. Every ET and community lane hits 1 of them; ours hit 0 strict. The Dropbox
+  between 15:04 and 15:45 ADT, not the scan. Every ET and community lane hits 1 of them; MMT 291 hits 1 strictly, our Snort and Suricata 0. The Dropbox
   download itself is labelled benign in both sets. ET 2012647 "Dropbox.com Offsite File Backup in Use" hit 6–9 benign
   flows.
-- **Internal portscan (CNS2022 only, 71,767 flows).** Snort 0.962 and Suricata 0.975 strict, MMT 0.000 strict (its 62
-  rule-292 alerts are portless) and 0.999 pair. ET hits 0.002 strict and 0.226–0.254 pair. MMT 293 and 294 never fired.
+- **Internal portscan (CNS2022 only, 71,767 flows).** Snort 0.962 and Suricata 0.975 strict, MMT 0.001 strict (68 flows: its 62
+  rule-292 alerts are one per host pair and 5 s, each credited to the one flow it fired on) and 0.999 pair. ET hits 0.002 strict and 0.226–0.254 pair. MMT 293 and 294 never fired.
   On CNS2022 the portscan starts at 14:00:31 ADT (cns_classes.csv), earlier than the 15:04 of the CIC schedule.
 
 ### 5.3 Noisiest SIDs (evidence/noisy_sids.csv)
@@ -525,7 +535,7 @@ Top three sids by benign flows hit, strict attribution:
 
 | Ruleset | orig strict: top FP sids (benign flows hit) | CNS strict: top FP sids (benign flows hit) |
 |---|---|---|
-| mmt | 286 Cross-site scripting (T1059.007): script markup (script tag, (24); 287 SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AN (21); 290 Meterpreter session (T1095): XOR-obfuscated Meterpreter TLV  (4) | 286 Cross-site scripting (T1059.007): script markup (script tag, (11); 287 SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AN (9) |
+| mmt | 292 Internal port scan (T1046): one internal source probed 20 di (62); 286 Cross-site scripting (T1059.007): script markup (script tag, (24); 287 SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AN (21) | 286 Cross-site scripting (T1059.007): script markup (script tag, (11); 287 SQL injection (T1190): SQL syntax (UNION SELECT, quote+OR/AN (9) |
 | snort | 1093030 internal nmap SYN scan probes (window 1024, over 20 in 2 s) (63,396); 1093032 internal port scan: SYN fan-out from one host (over 100 in 5 (62,335); 1093031 internal port scan: burst of closed-port resets to one host  (32,456) | 1093030 internal nmap SYN scan probes (window 1024, over 20 in 2 s) (1,683); 1093031 internal port scan: burst of closed-port resets to one host  (1,669); 1093032 internal port scan: SYN fan-out from one host (over 100 in 5 (1,611) |
 | suricata | 1094040 Infiltration - nmap raw SYN scan probe (window 1024, MSS-onl (64,625); 1094041 Infiltration - port scan, burst of RST/ACK from closed ports (33,425); 1094042 Infiltration - nmap OS detection probe T3 (SYN+FIN+PSH+URG) (178) | 1094041 Infiltration - port scan, burst of RST/ACK from closed ports (1,798); 1094040 Infiltration - nmap raw SYN scan probe (window 1024, MSS-onl (1,756); 1094002 Web Attack Brute Force - repeated web login password guesses (24) |
 | et-suricata | 2024364 ET SCAN Possible Nmap User-Agent Observed (292); 2067085 ET INFO NTLM Session Setup Request - Negotiate (159); 2067086 ET INFO NTLMv1 Session Setup Response - Challenge (159) | 2027757 ET DNS Query for .to TLD (158); 2032987 ET INFO HTTP Request to a *.tw domain (143); 2027758 ET DNS Query for .cc TLD (87) |
@@ -537,7 +547,7 @@ FP flows per lane (scores.csv):
 
 | Ruleset | orig strict FP | orig pair FP | CNS strict FP | CNS pair FP |
 |---|---:|---:|---:|---:|
-| mmt | 49 | 69,758 | 20 | 3,129 |
+| mmt | 111 | 69,758 | 20 | 3,129 |
 | snort | 64,432 | 69,197 | 1,731 | 3,776 |
 | suricata | 64,922 | 70,208 | 1,850 | 3,971 |
 | et-suricata | 1,312 | 63,121 | 773 | 37,587 |
@@ -551,7 +561,8 @@ FP flows per lane (scores.csv):
 
 On the original labels nearly all of our Snort/Suricata false positives are the scan rules on the Vista's scan flows,
 which the original labels call benign. On CNS2022-strict our Snort's scan rules still hit 1,611–1,683 benign flows,
-whose cause was not examined. MMT's 20 CNS-strict FPs are 286 (11) and 287 (9) on web requests CNS2022 labels benign.
+whose cause was not examined. MMT's 20 CNS-strict FPs are 286 (11) and 287 (9) on web requests CNS2022 labels benign; its orig-strict FPs rose
+from 49 to 111 once alerts were matched to their frames, mostly rule 292 (62 flows) on the scan the original labels call benign.
 ET's largest FP sources are information and policy rules: NTLM session setup (2067085–2067087, 14,159 flows each under
 pair), DNS queries for .to/.biz/.cc TLDs (2027757, 2027863, 2027758), and on Snort the OpenSSH vulnerable-banner policy
 rule 2072752 (3,317 orig-strict benign flows).
@@ -606,8 +617,8 @@ Windows Meterpreter stage rule stayed silent (section 5.2).
   see one NATed source. Pair attribution groups every web flow of the day on one host pair.
 - **Time zone.** Original timestamps are ADT (UTC−3) truncated to the minute, so their windows are 60 s wide and 1,661
   benign rows share a 5-tuple and window with malicious rows (oracle TNR ceiling 0.9964).
-- **Incident vs packet alerts.** MMT reports incidents and some MMT alerts have no ports. Strict attribution under-counts
-  MMT, and pair attribution credits neighbours. No single attribution is fair to all engines, so all three are shown.
+- **Incident vs packet alerts.** MMT reports incidents, and some MMT alerts print no ports (the harness rebuilds the
+  tuple from the pcap frame, section 2.2). Strict attribution still under-counts MMT, and pair attribution credits neighbours. No single attribution is fair to all engines, so all three are shown.
 - **Asad's numbers are not reproduced** by any attribution here (section 5.4). His alert-to-flow mapping, HOME_NET and
   rule snapshots are unknown or were not available.
 - **Baselines.** ET Open on Snort 3 is a snort2lua conversion: 46 rules lost, thresholds moved to event_filter, and the

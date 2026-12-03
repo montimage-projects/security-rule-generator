@@ -71,6 +71,12 @@ case "$base" in
     rm -f "$od"/mmt-security-*.csv
     ( cd "$CIC_EXP/mmt-run" && LD_LIBRARY_PATH="$MMT_DPI_LIB" timeout 21600 "$MMT_SEC/mmt_sec_standalone" -t "$p" -f "$od/" ) > "$od/run.log" 2>&1; rc=$?
     cat "$od"/mmt-security-*.csv > "$od/mmt.csv" 2>/dev/null || : > "$od/mmt.csv"
+    # #120: rebuild each alert's tuple from the pcap frame its event counter names; a timestamp mismatch fails the lane
+    if [ "${MMT_FRAMES:-1}" = 1 ]; then
+      python3 -I "$BIN/mmt_frames.py" "$p" "$od/mmt.csv" "$od/mmt.frames.csv" >> "$od/run.log" 2>&1 || rc=97
+      mv "$od/mmt.frames.csv" "$od/mmt.csv" 2>/dev/null
+      echo -e "tuple_source=pcap_frame" >> "$st"
+    fi
     python3 -I "$BIN/alerts.py" mmt "$od/mmt.csv" "$od" >> "$od/run.log" 2>&1
     analyzed=$(awk '/messages received/{print $1; exit}' "$od/run.log")   # MMT counts messages, not packets
     echo -e "count_unit=messages" >> "$st"

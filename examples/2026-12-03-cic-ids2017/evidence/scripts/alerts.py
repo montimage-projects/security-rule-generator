@@ -20,7 +20,8 @@ Input formats:
   snort2   Snort 2.9 alert_csv "timestamp,sig_generator,sig_id,proto,src,srcport,dst,dstport"
            (-y -U: "mm/dd/yy-HH:MM:SS.us" UTC)
   suricata eve.json alert events (ISO-8601 timestamps with offset)
-  mmt      mmt_sec_standalone CSV (epoch timestamps in the JSON event payload)
+  mmt      mmt_sec_standalone CSV (epoch timestamps in the JSON event payload); when mmt_frames.py has
+           added "_frame", the tuple comes from the pcap frame the alert fired on (#120)
 """
 import gzip, json, os, re, sys
 from collections import Counter
@@ -88,6 +89,7 @@ def mmt(line):
     if not m:
         return None
     j = json.loads(line[line.find("{"):])
+    fr = j.pop("_frame", None)         # mmt_frames.py: tuple of the frame the alert fired on (#120)
     attrs, ts = {}, 0.0
     for v in j.values():
         ts = max(ts, float(v.get("timestamp", 0) or 0))
@@ -103,6 +105,8 @@ def mmt(line):
     elif any(k.startswith("udp.") for k in attrs): pr = 17
     elif any(k.startswith("icmp.") for k in attrs): pr = 1
     else: pr = pick("ip.proto") or 0
+    if fr and fr.get("src"):
+        return (f"{ts:.6f}", m.group(1), fr.get("proto") or pr, fr["src"], fr.get("sport", ""), fr["dst"], fr.get("dport", ""))
     return (f"{ts:.6f}", m.group(1), pr, pick("ip.src"), pick("tcp.src_port", "udp.src_port"),
             pick("ip.dst"), pick("tcp.dest_port", "udp.dest_port"))
 

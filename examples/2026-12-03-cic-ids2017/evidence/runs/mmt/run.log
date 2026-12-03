@@ -2,4 +2,5 @@
         1013 alerts generated
 INFO_SEC: update "input.max_message_size" from 3000 to 32824
 INFO_SEC: Analyzing pcap file ~/datasets/cic-ids2017/pcap/Thursday-WorkingHours.pcap
-alerts mmt: alerts=1013 sids=7 tuples=123 bad=0
+mmt_frames: alerts=1013 events_ok=2026 events_ts_mismatch=0 events_frame_missing=0 frames_read=8446155 layers={'l4': 1013}
+alerts mmt: alerts=1013 sids=7 tuples=126 bad=0
