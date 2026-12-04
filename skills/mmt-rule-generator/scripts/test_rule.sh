@@ -18,7 +18,7 @@
 # Capture profiles (--profiles rule-test, cyberlab skills/cyberlab/references/capture-profiles.md):
 #   needs --attack and --benign traces in a cyberlab <lab>/out/ dir. With --cyberlab DIR (the cyberlab
 #   scripts dir, $CL from cyberlab_deps.sh acquire) it first runs 'DIR/cyberlab profile <lab> --set
-#   rule-test' once per lab (exit 2 there: some traces not profiled, reported below; any other failure
+#   rule-test <trace>...' once per lab, naming the traces given from that lab (exit 2 there: some traces not profiled, reported below; any other failure
 #   is exit 1); without it the profiled traces must already exist. Then, for checksum-bad and pcapng:
 #   profile-provenance  out/profiles/<profile>/<trace>.pcap or .pcapng (the record's "output") and
 #             <trace>.profile.json: profile name, source trace and sha256 = the original's, sha256 = the
@@ -199,11 +199,16 @@ if [ -n "$PROFILES" ]; then
   if [ -n "$CLDIR" ]; then
     CLLOG="$WORK/cyberlab-profile.log"; : > "$CLLOG"
     for l in "${LABS[@]}"; do
-      "$CLDIR/cyberlab" profile "$l" --set rule-test >> "$CLLOG" 2>&1; rc=$?
+      names=()
+      for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"}; do
+        [ "$(cd "$(dirname "$p")/.." && pwd)" = "$l" ] || continue
+        case " ${names[*]-} " in *" $(basename "$p") "*) ;; *) names+=("$(basename "$p")");; esac
+      done
+      "$CLDIR/cyberlab" profile "$l" --set rule-test "${names[@]}" >> "$CLLOG" 2>&1; rc=$?
       case "$rc" in
-        0) pass profile "cyberlab profile $l --set rule-test: RESULT PASS";;
-        2) printf 'NOTE %-9s %s\n' profile "cyberlab profile $l --set rule-test: exit 2, some traces not profiled (lines below)";;
-        *) tail -n 5 "$CLLOG" >&2; die "cyberlab profile $l --set rule-test failed (exit $rc); fix the cyberlab environment and re-run.";;
+        0) pass profile "cyberlab profile $l --set rule-test ${names[*]}: RESULT PASS";;
+        2) printf 'NOTE %-9s %s\n' profile "cyberlab profile $l --set rule-test ${names[*]}: exit 2, some traces not profiled (lines below)";;
+        *) tail -n 5 "$CLLOG" >&2; die "cyberlab profile $l --set rule-test ${names[*]} failed (exit $rc); fix the cyberlab environment and re-run.";;
       esac
     done
   fi

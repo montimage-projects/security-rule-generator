@@ -54,7 +54,7 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 | Regression | `regression.sh` vs baseline (per-test tokens) | 0 unexplained new tokens; also-detects: <tests>; pre-existing: <test tokens> | PASS |
 | `tests/` registration | `register_test.sh` | `PASS tests/<sid>.<name>/expect.json` | PASS |
 | Existing-rule search | Step 2 search + post-generation re-check | <n> found, <n> compared / none found | — |
-| Profiles | `test_rule.sh --profiles rule-test --cyberlab "$CL"` | per profile (`checksum-bad`, `pcapng`) and trace: record checked, verdict in default mode / `-k none` vs the original; flag the evaluation needs (`-k none` when `checksum-checks: auto` misses) | PASS / FAIL / NOTE / UNTESTED |
+| Profiles | `test_rule.sh --profiles rule-test --cyberlab "$CL"` | per profile (`checksum-bad`, `pcapng`) and trace: record checked, verdict in default mode / `-k none` vs the original; flag the evaluation needs (`-k none` when `checksum-checks: auto` misses) | PASS / FAIL / NOTE / — (cyberlab unavailable) |
 | External traces | `test_rule.sh --extra` | <n> traces; misses/false alerts: <list or none> | NOTE (misses: <list>) / — (none found) |
 
 ## Results per trace

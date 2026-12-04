@@ -261,7 +261,7 @@ def test_a_missing_record_says_how_to_make_it(tmp_path: Path) -> None:
     (line,) = check("pcapng", lab / "out" / "attack.pcap")
 
     assert line.startswith("FAIL profile   pcapng attack.pcap: no out/profiles/pcapng/attack.profile.json")
-    assert f"run 'cyberlab profile {lab.resolve()} --set rule-test'" in line
+    assert f"run 'cyberlab profile {lab.resolve()} --set rule-test attack.pcap'" in line
 
 
 def test_cyberlab_reasons_from_its_log(tmp_path: Path) -> None:
@@ -637,9 +637,35 @@ def test_cyberlab_profiles_each_lab_once(tmp_path: Path, fake_env: dict[str, str
     done = run_test_rule(skill, tmp_path, fake_env, lab, "--profiles", "rule-test", "--cyberlab", str(tmp_path / "bin"))
 
     assert done.returncode == 0, done.stdout + done.stderr
-    assert Path(fake_env["FAKE_CYBERLAB_LOG"]).read_text().splitlines() == [f"profile {lab.resolve()} --set rule-test"]
-    assert f"PASS profile   cyberlab profile {lab.resolve()} --set rule-test: RESULT PASS" in done.stdout
+    assert Path(fake_env["FAKE_CYBERLAB_LOG"]).read_text().splitlines() == [f"profile {lab.resolve()} --set rule-test attack.pcap benign.pcap"]
+    assert f"PASS profile   cyberlab profile {lab.resolve()} --set rule-test attack.pcap benign.pcap: RESULT PASS" in done.stdout
     assert len(lines_of(done, "PASS profile-provenance")) == 4
+
+
+@pytest.mark.parametrize("skill", GENERATORS)
+def test_cyberlab_profiles_only_the_given_traces_of_each_lab(tmp_path: Path, fake_env: dict[str, str], skill: str) -> None:
+    lab = make_lab(tmp_path / "lab")
+    noise = make_lab(tmp_path / "benign-noise")
+    (noise / "out" / "benign.pcap").rename(noise / "out" / "dns.pcap")
+    (noise / "out" / "benign.provenance.json").unlink()
+    (noise / "out" / "dns.provenance.json").write_text(
+        json.dumps({"trace": "dns.pcap", "sha256": sha(noise / "out" / "dns.pcap"), "origin": "lab capture", "frames": 10})
+    )
+    verify = json.loads((noise / "out" / "verify.json").read_text())
+    verify["dns.pcap"] = verify.pop("benign.pcap")
+    (noise / "out" / "verify.json").write_text(json.dumps(verify))
+    all_profiles(lab, where="staged")
+    for prof in ("checksum-bad", "pcapng"):
+        profile_record(noise, prof, "dns.pcap", SAME_BENIGN, where="staged")
+
+    done = run_test_rule(skill, tmp_path, fake_env, lab, "--benign", str(noise / "out" / "dns.pcap"), "--profiles", "rule-test", "--cyberlab", str(tmp_path / "bin"))
+
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert Path(fake_env["FAKE_CYBERLAB_LOG"]).read_text().splitlines() == [
+        f"profile {lab.resolve()} --set rule-test attack.pcap benign.pcap",
+        f"profile {noise.resolve()} --set rule-test dns.pcap",
+    ]
+    assert len(lines_of(done, "PASS profile-provenance")) == 6
 
 
 @pytest.mark.parametrize("skill", GENERATORS)

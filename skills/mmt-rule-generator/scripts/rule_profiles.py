@@ -62,7 +62,7 @@ def check(profile, pcap, log):
         if why:
             return [f"FAIL profile   {tag}: no {rel}; cyberlab profile said: {why}"]
         lab = os.path.dirname(lab_out)
-        return [f"FAIL profile   {tag}: no {rel}; run 'cyberlab profile {lab} --set rule-test' (or pass --cyberlab DIR)"]
+        return [f"FAIL profile   {tag}: no {rel}; run 'cyberlab profile {lab} --set rule-test {trace}' (or pass --cyberlab DIR)"]
     bad = lambda why: [f"FAIL profile-provenance {tag}: {why}"]
     try:
         with open(side, encoding="utf-8") as f:
