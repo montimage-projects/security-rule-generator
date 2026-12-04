@@ -21,6 +21,8 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 
 <One sentence: what the rule detects and the headline evidence, e.g. "Detects FTP password brute force (5+ `530` replies to one client in 60 s); 3 alerts on the cyberlab attack trace, 0 on the benign login.">
 
+Dataset labelling: <attack packets | whole session | host period | relayed traffic | unknown> — <paper or documentation URL/path> → <rule shape> (or: Dataset labelling: not a labelled dataset; `references/research-and-evidence.md` → *Dataset labelling*)
+
 ## How the attack works and how the rule detects it
 **Attack.** <how the attack works, from `$WORK/attack-signal.md`>
 

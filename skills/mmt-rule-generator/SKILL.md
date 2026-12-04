@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.16.0
+  version: 1.17.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -97,8 +97,9 @@ Read `references/research-and-evidence.md`. With a subagent tool, delegate this 
 3. Search existing rules and external traces (`references/existing-work.md` part 1); record every match or `None found — searched: …`.
 4. List each network-observable indicator (protocol, message, field, value/pattern, order, window, direction) with a source, and each attack **variant** (encodings, obfuscations, alternate fields).
 5. Pick the evidence plan: a cyberlab mission per variant (the generated traces) plus every external trace found, a benign pcap, and the default benign set from the shared `check/lab/benign-noise/` lab, attached or excluded per the rule's class (`references/lab-traffic.md` → *Default benign set*), under `## Benign scenarios`. Without cyberlab, the external traces (or a crafted pcap) are the evidence.
+6. When the target is a labelled dataset (the rule must score on its labels), classify how the dataset labels traffic — attack packets, whole session, host period, relayed traffic or unknown — from its paper and documentation only, never from its label files or captures, and take the rule shape that class picks (`references/research-and-evidence.md` → *Dataset labelling*). Record the class, its source and the shape under `## Dataset labelling` in `research.md` and as a `Dataset labelling:` line in `$WORK/brief.md`; any other target gets `Dataset labelling: not a labelled dataset`. Step 3 designs that shape.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios`, and a pcap or lab plan (or the user accepted "none").
+Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input (cite only fetched records), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios`, `## Dataset labelling` for a labelled-dataset target, and a pcap or lab plan (or the user accepted "none"); the brief holds its `Dataset labelling:` line.
 
 ## Step 3 — Explain and design
 

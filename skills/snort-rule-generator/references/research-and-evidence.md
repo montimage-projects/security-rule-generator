@@ -33,6 +33,26 @@ Every `--attack` and `--benign` trace given to `test_rule.sh` comes from a cyber
 
 Public or repo pcaps are **external traces**: search for them anyway and record each one under `## External traces` in `research.md` (`references/existing-work.md`). Sources: (Wireshark SampleCaptures https://wiki.wireshark.org/SampleCaptures, NETRESEC https://www.netresec.com/?page=PcapFiles, Malware-Traffic-Analysis.net — pcaps only, never extract or run binaries): pass them as `--extra` for additional evidence. They are reported per trace with URL and SHA-256, never counted as detection proof, and never committed to `tests/`.
 
+## Dataset labelling — check it before choosing the rule shape
+
+Use this when the target is a labelled dataset: the rule must score on the dataset's labels (Kitsune, CIC-IDS2017, UNSW-NB15, …), not only detect the attack on a lab trace. A rule scores only on the packets it can see, and a dataset may label other packets. In the Kitsune benchmark (`examples/2026-12-02-kitsune/report.md` §5–§6), no ARP packet of the ARP MitM capture is labelled: the labels mark the relayed camera traffic. 86% of the Mirai labels are ARP broadcasts from the infected device, Video Injection and Active Wiretap label every relayed packet, and the SYN DoS labels mark one HTTPS session.
+
+**Classify from the paper and the documentation only.** Read the dataset's paper and its documentation (README, data card, labelling section) and decide what a label marks. Never open the dataset's label files (CSV, label column) or its evaluation captures to infer the labelling: reading them to pick a shape tunes the rule on the evaluation data. When the paper and documentation do not say, the class is `unknown`.
+
+| Class | A label marks | Kitsune example (report §5) | Rule shape |
+|---|---|---|---|
+| `attack packets` | the packets that carry the attack | OS Scan, SSDP Flood | a packet signature |
+| `whole session` | every packet of a session that holds the attack | SYN DoS (one HTTPS session) | a packet signature on the attack packet, scored per flow, not per packet; record that it marks fewer packets than the label |
+| `host period` | everything a host sends or receives during a period, e.g. after infection | Mirai | an incident rule (one alert for the attack act) plus host tagging, below |
+| `relayed traffic` | the traffic a man in the middle forwards | ARP MitM, Video Injection, Active Wiretap | an incident rule plus host tagging, below |
+| `unknown` | the paper and documentation do not say | — | a packet signature; record the sources searched |
+
+The Kitsune column only shows what each class looks like. It was measured afterwards from Kitsune's labels and captures (report §5), and Kitsune's documentation does not state its labelling. Never take a class from this column: on a real Kitsune run the class comes from the paper and documentation like any other dataset's, which makes it `unknown` when they say nothing.
+
+**Host tagging in Snort** is not expressible (`references/feasibility.md`, *Known limits*): GAP for the tagging part of `host period` and `relayed traffic`. Ship the incident rule, say in the report that the labelled traffic after the attack act stays unmatched, and point the user to `/mmt-rule-generator` (`references/host-tagging.md`) or to Suricata's `xbits` (IP hosts only).
+
+**Record it.** Under `## Dataset labelling` in `research.md`: the class, the sentence of the paper or documentation that decides it, with its URL or path, and the rule shape. In `$WORK/brief.md`, one line: `Dataset labelling: <class> — <source> → <rule shape>`, or `Dataset labelling: not a labelled dataset` when the target is no labelled dataset. The report repeats that line (`references/final-report.md`).
+
 ## Benign traffic (false-positive check)
 
 The benign trace is the cyberlab `benign.pcap` of the **same protocol and server** as the attack, without the attack (e.g. one successful FTP login, a normal HTTP request set). A benign trace of another protocol is no substitute for it — say so if that is all you have.
