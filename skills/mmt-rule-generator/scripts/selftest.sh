@@ -64,6 +64,9 @@
 #                   in examples/2026-12-04-learn-then-detect/mmt-rules/ (check_doc_snippets.py, skipped with a
 #                   NOTE in an installed copy that has no examples/), a one-byte drift fails, and no rule
 #                   file (.xml) lives under references/
+#   ht-*            references/host-tagging.md (#96): the same check on its excerpts of the rules in
+#                   examples/2026-12-04-host-tagging/mmt-rules/ (skipped with the ltd-* cases), and a
+#                   one-byte drift fails
 #   fm-*            flow_metrics.py (#71): TP/FP/FN, precision/recall/F1, unmapped alerts counted
 #                   separately (incl. unparseable lines); --rule filters; ambiguous day/month CSV
 #                   cells warn, slashed cells that parse with hour <= 8 warn (CIC-IDS2017's 12-hour clock);
@@ -525,8 +528,13 @@ if [ -f "$LTD" ]; then
   run_case ltd-snippets 0 '^RESULT PASS$' -- python3 "$LTD"
   sed '1,/LTD_SLOTS 4096/s/LTD_SLOTS 4096/LTD_SLOTS 4097/' "$S/../references/learn-then-detect.md" > "$T/ltd-drift.md"
   run_case ltd-drift 2 'FAIL line [0-9]+: block is not a verbatim excerpt' '^RESULT FAIL' -- python3 "$LTD" --doc "$T/ltd-drift.md"
+  # host-tagging reference (#96): the same checker on the second doc whose excerpts come from a tested bundle
+  HT_DOC="$S/../references/host-tagging.md"
+  run_case ht-snippets 0 '^RESULT PASS$' -- python3 "$LTD" --doc "$HT_DOC"
+  sed '1,/TAG_SLOTS 1024/s/TAG_SLOTS 1024/TAG_SLOTS 1025/' "$HT_DOC" > "$T/ht-drift.md"
+  run_case ht-drift 2 'FAIL line [0-9]+: block is not a verbatim excerpt of examples/2026-12-04-host-tagging/' '^RESULT FAIL' -- python3 "$LTD" --doc "$T/ht-drift.md"
 else
-  echo "NOTE case ltd-snippets         examples/2026-12-04-learn-then-detect not found (installed copy): excerpt check skipped"
+  echo "NOTE case ltd-snippets         examples/2026-12-04-learn-then-detect not found (installed copy): excerpt checks (ltd-*, ht-*) skipped"
 fi
 LTD_XML="$(find "$S/../references" -name '*.xml' | head -1)"
 if [ -z "$LTD_XML" ]; then
