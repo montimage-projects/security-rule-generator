@@ -5,7 +5,8 @@
 #                           | et-snort2 (Snort 2.9.20, supplementary)
 #   ours (the bundle):      snort (Snort 3, rules/*.rules) | suricata (Suricata 7, rules-suricata/*.rules)
 #                           | mmt (mmt_sec_standalone with mmt-rules/*.xml compiled by build_mmt.sh)
-# Vars: baselines and ours use HOME_NET=$CIC_HOME_NET, EXTERNAL_NET=!$HOME_NET.
+# Vars (Snort and Suricata lanes only): baselines and ours use HOME_NET=$CIC_HOME_NET, EXTERNAL_NET=!$HOME_NET.
+#   The mmt lane takes no HOME_NET (mmt_sec_standalone gets no variables): its status says vars=none.
 #   Variants (own out dir each): <rs>-extany  same rules with EXTERNAL_NET=any (the internal portscan
 #   192.168.10.8 -> 192.168.10.x is HOME->HOME and invisible to $EXTERNAL_NET rules otherwise);
 #   snort-lab / suricata-lab  our rules with the skills' lab defaults HOME_NET=any EXTERNAL_NET=any.
@@ -28,6 +29,7 @@ case "$rs" in
             SNORT_VARS_LUA="${SNORT_VARS_LUA/EXTERNAL_NET=\'!$CIC_HOME_NET\'/EXTERNAL_NET=\'any\'}"
             echo -e "vars=HOME_NET=$CIC_HOME_NET,EXTERNAL_NET=any" >> "$st" ;;
   snort-lab|suricata-lab) base="${rs%-lab}"; SUR_VARS=(); SNORT_VARS_LUA=""; echo -e "vars=lab(any,any)" >> "$st" ;;
+  mmt) echo -e "vars=none (MMT takes no HOME_NET)" >> "$st" ;;
   *) echo -e "vars=HOME_NET=$CIC_HOME_NET,EXTERNAL_NET=!HOME_NET" >> "$st" ;;
 esac
 
