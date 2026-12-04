@@ -35,13 +35,31 @@ Search sources 1 and 2 in full and record **every** pcap that holds the attack, 
    - `github.com/search?q=<CVE-id>+pcap&type=code` and repositories such as `nhnghia/log4shell-pcaps`, `chrissanders/packets`, `automayt/ICS-pcap`, `markofu/pcaps`
    - Datasets with labelled attacks: CIC-IDS2017/2018, CIC-DDoS2019, TII-SSRC-23, UNSW-NB15, CTU-13 (large: download one day/one scenario, then trim)
 
-   Labelled-dataset pitfalls — check before trusting a label:
+   Labelled-dataset pitfalls — check before trusting a label (what a label marks, and so the rule shape, is *Dataset labelling* below):
    - CIC-IDS2017 has labelling errors: a victim response before the attacker's packet, empty payloads, start-up/teardown and time-window contamination; some scan windows are missing from both the PCAP and the CSV. A corrected release exists — search for it before using the original labels. Its CSV timestamps are local capture time (Fredericton, NB — Atlantic Daylight, UTC-3 in July 2017) and day-first: pass `--ts-offset 3` to `flow_metrics.py` and mind the ambiguous d/m cells it warns about. The times are also 12-hour with no AM/PM marker — an afternoon flow carries hour 1-7 (Matejek et al., TMLR 03/2025, app. A.3 adds 12 when hour < 8), so a cell `7/5/2017 3:30` for 15:30 parses as 03:30, 12 h off: `flow_metrics.py` warns on slashed cells that parse with hour ≤ 8 but never rewrites them — pre-correct the CSV (add 12 to those hours) before scoring.
    - TII-SSRC-23 scan labels need manual refinement, and its UDP-scan datagrams can carry destination port 0 — an `udp.dest_port != 0` guard keeps a port-equality condition honest.
    - CIC-DDoS2019 keeps the attacker and victim IPs fixed while ports vary: a rule that matches one fixed IP pair measures itself, not the attack.
    - Over-aggressive trimming can cut packets the attack needs — keep the handshake and the full scan/flood window.
 3. **Lab generation through cyberlab** (`references/lab-traffic.md`), for every variant, even one an external trace already covers: plan the mission (variant, protocol, what each trace must show); cyberlab builds the lab, e.g. a vulnerable server image from Vulhub (`github.com/vulhub/vulhub/tree/master/<product>/<CVE-id>`) with the published PoC stripped to the bytes a detector needs, or a tool-based generator for protocol-level attacks (scans, floods, malformed fields).
 4. **None available** (no external trace and no lab): continue only if the user accepts that detection stays UNTESTED. The final report then says so in its first line.
+
+## Dataset labelling — check it before choosing the rule shape
+
+Use this when the target is a labelled dataset: the rule must score on the dataset's labels (Kitsune, CIC-IDS2017, UNSW-NB15, …), not only detect the attack on a lab trace. A rule scores only on the packets it can see, and a dataset may label other packets. In the Kitsune benchmark (`examples/2026-12-02-kitsune/report.md` §5–§6), no ARP packet of the ARP MitM capture is labelled: the labels mark the relayed camera traffic. 86% of the Mirai labels are ARP broadcasts from the infected device, Video Injection and Active Wiretap label every relayed packet, and the SYN DoS labels mark one HTTPS session.
+
+**Classify from the paper and the documentation only.** Read the dataset's paper and its documentation (README, data card, labelling section) and decide what a label marks. Never open the dataset's label files (CSV, label column) or its evaluation captures to infer the labelling: reading them to pick a shape tunes the rule on the evaluation data. When the paper and documentation do not say, the class is `unknown`.
+
+| Class | A label marks | Kitsune example (report §5) | Rule shape |
+|---|---|---|---|
+| `attack packets` | the packets that carry the attack | OS Scan, SSDP Flood | a packet signature |
+| `whole session` | every packet of a session that holds the attack | SYN DoS (one HTTPS session) | a packet signature on the attack packet, scored per flow, not per packet; record that it marks fewer packets than the label |
+| `host period` | everything a host sends or receives during a period, e.g. after infection | Mirai | an incident rule (one alert for the attack act) plus host tagging, below |
+| `relayed traffic` | the traffic a man in the middle forwards | ARP MitM, Video Injection, Active Wiretap | an incident rule plus host tagging, below |
+| `unknown` | the paper and documentation do not say | — | a packet signature; record the sources searched |
+
+**Host tagging in MMT** (`references/host-tagging.md`): the detecting property tags the host it caught and a second property alerts on that host's later packets until the tag expires. Tag by MAC for `relayed traffic`: the relayed frames keep the victims' IP addresses, and only the Ethernet source is the attacker's. Tag by IPv4 address for `host period`.
+
+**Record it.** Under `## Dataset labelling` in `research.md`: the class, the sentence of the paper or documentation that decides it, with its URL or path, and the rule shape. In `$WORK/brief.md`, one line: `Dataset labelling: <class> — <source> → <rule shape>`, or `Dataset labelling: not a labelled dataset` when the target is no labelled dataset. The report repeats that line (`references/final-report.md`).
 
 ## Benign traffic (false-positive check)
 
