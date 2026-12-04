@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.13.0
+  version: 1.14.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -104,6 +104,8 @@ Done when `$WORK/research.md` holds the `fetch_intel.py` output for an id input 
 
 Explain the attack in 3–5 plain sentences; show a design table (event, packet, condition, back-references, window), rule type, false positives. Ask open decisions with defaults; done when approved.
 
+When the attack shows only against what this network did before — an IP answered from a new MAC, a first contact between two hosts or to a service port, a host far busier than it was — and no payload, field value or fixed threshold catches it, design a learn-then-detect rule (`references/learn-then-detect.md` → *When to use one*): a delay-0 rule whose `em_` function learns during a window at the start of the trace and flags deviations after it. Do not pick one when a static signature exists, when the evidence trace has no benign lead-in as long as the window, or when the deployment cannot accept a baseline frozen for the life of the process.
+
 Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references (the ATT&CK, CAPEC and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Check MMT-DPI feasibility
@@ -118,7 +120,7 @@ Read `references/dpi-gap.md`.
 
 ## Step 5 — Write the rule
 
-Copy a `references/rule-syntax.md` pattern.
+Copy a `references/rule-syntax.md` pattern, or for a learn-then-detect design a `references/learn-then-detect.md` pattern.
 
 1. Use the `ID:` from the brief.
 2. Write `rules/<id>.<short_name>.xml`; its header comment names source and evidence pcap.
@@ -148,6 +150,8 @@ Exit 1 is an environment error, not an iteration: the script stops before testin
 5. Existing work (`references/existing-work.md` parts 2–3): re-check for existing rules with the new rule's attributes, then run the new rule on the external traces and the closest existing rule on all traces. Not an iteration; fix or explain each external-trace miss or false alert.
 6. Step-5 candidates: test each with `test_rule.sh` on the same attack and benign traces; keep the best — attack recall first, then benign false alerts — and list the others with their results in the report.
 7. Optional, when the evidence is a labelled dataset (a pcap plus a CICFlowMeter-style CSV): `$S/flow_metrics.py <alerts.csv> <flows.csv>` scores the run's alerts at flow level (TP/FP/FN, precision, recall, F1, alerts that map to no flow counted separately). Naive CSV timestamps are read as UTC; for a dataset recorded in local time pass `--ts-offset <hours>` (CIC-IDS2017: `--ts-offset 3`, and its 12-hour/no-AM-PM cells warn on hour ≤ 8 — pre-correct them first). Report the numbers.
+
+A learn-then-detect rule needs a lab capture whose benign lead-in covers the learning window. A default-benign-set scenario shorter than the window never leaves learning, so its 0 alerts is no evidence: say so per scenario and add the informational learn-on-first-half run (`references/learn-then-detect.md` → *Testing*).
 
 A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
 

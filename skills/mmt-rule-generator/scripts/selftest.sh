@@ -60,6 +60,10 @@
 #                   ids, citing the CVE record and the bundle; no CWE (NVD-CWE-noinfo) or no link ->
 #                   "CAPEC: none"; every CVE source failing exits 3; --bundle reads a local copy;
 #                   fi-help: --help exits 0
+#   ltd-*           references/learn-then-detect.md (#95): every excerpt is a verbatim part of a tested rule
+#                   in examples/2026-12-04-learn-then-detect/mmt-rules/ (check_doc_snippets.py, skipped with a
+#                   NOTE in an installed copy that has no examples/), a one-byte drift fails, and no rule
+#                   file (.xml) lives under references/
 #   fm-*            flow_metrics.py (#71): TP/FP/FN, precision/recall/F1, unmapped alerts counted
 #                   separately (incl. unparseable lines); --rule filters; ambiguous day/month CSV
 #                   cells warn, slashed cells that parse with hour <= 8 warn (CIC-IDS2017's 12-hour clock);
@@ -513,6 +517,23 @@ run_case fm-nofile 1 'cannot read' -- python3 "$S/flow_metrics.py" "$T/no-such.c
 run_case fm-ambiguity 0 'warning: Timestamp cells like .05/07/2017 15:56:00. are ambiguous' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows-ambiguous.csv"
 run_case fm-clock12 0 'warning: Timestamp cells like .18/11/2025 3:30. have hour <= 8' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows-clock12.csv"
 run_case fm-tsoffset-bad 1 '--ts-offset needs a number of hours' -- python3 "$S/flow_metrics.py" "$T/alerts.csv" "$T/flows.csv" --ts-offset abc
+
+# --- learn-then-detect reference (#95): excerpts copied from the tested rules ------------------------
+# The check ships with the bundle that tested the rules; an installed skill copy has no examples/ and skips it.
+LTD="$S/../../../examples/2026-12-04-learn-then-detect/scripts/check_doc_snippets.py"
+if [ -f "$LTD" ]; then
+  run_case ltd-snippets 0 '^RESULT PASS$' -- python3 "$LTD"
+  sed '1,/LTD_SLOTS 4096/s/LTD_SLOTS 4096/LTD_SLOTS 4097/' "$S/../references/learn-then-detect.md" > "$T/ltd-drift.md"
+  run_case ltd-drift 2 'FAIL line [0-9]+: block is not a verbatim excerpt' '^RESULT FAIL' -- python3 "$LTD" --doc "$T/ltd-drift.md"
+else
+  echo "NOTE case ltd-snippets         examples/2026-12-04-learn-then-detect not found (installed copy): excerpt check skipped"
+fi
+LTD_XML="$(find "$S/../references" -name '*.xml' | head -1)"
+if [ -z "$LTD_XML" ]; then
+  printf 'PASS case %-20s no .xml under references/\n' ltd-no-xml
+else
+  printf 'FAIL case %-20s rule file under references/: %s (keep rules in a tested bundle)\n' ltd-no-xml "$LTD_XML"; FAILS=$((FAILS + 1))
+fi
 
 if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; exit 0; fi
 echo "RESULT FAIL ($FAILS case(s))"; exit 2
