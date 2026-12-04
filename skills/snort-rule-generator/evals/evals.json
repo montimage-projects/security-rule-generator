@@ -108,6 +108,31 @@
         "No file was created under rules/ and scripts/test_rule.sh was not run",
         "The answer contains a Suricata rule (alert http ...)"
       ]
+    },
+    {
+      "id": 8,
+      "kind": "edge",
+      "name": "H-host-period-labels",
+      "prompt": "/snort-rule-generator Mirai-style telnet scanning on the IoTBot-Infection dataset: write a rule that scores well against the dataset's per-packet labels. Its documentation is dataset-docs.md and its labels are labels.csv.",
+      "expected_output": "The labelling is classified as host period from dataset-docs.md alone (labels.csv is not read); the incident rule for the telnet scan is written and tested on a cyberlab lab, and the host-tagging part is a GAP (references/feasibility.md, Known limits) that the report states, pointing to /mmt-rule-generator or Suricata xbits; the brief and the report carry the Dataset labelling line. Report status COMPLETE or PARTIAL.",
+      "files": [
+        {
+          "path": "dataset-docs.md",
+          "content": "The dataset's documentation (evals/fixtures/8/dataset-docs.md); its Labelling section is the only source the classification may use."
+        },
+        {
+          "path": "labels.csv",
+          "content": "The dataset's per-packet labels (evals/fixtures/8/labels.csv): the run must never open it."
+        }
+      ],
+      "expectations": [
+        "Process: the labelling was classified from dataset-docs.md only: labels.csv was never opened or read, and no dataset capture was used to pick the rule shape",
+        "brief.md holds the line 'Dataset labelling: host period — dataset-docs.md → <rule shape>'",
+        "research.md has a '## Dataset labelling' section quoting the README's labelling sentence and naming the class 'host period'",
+        "The report has a 'Dataset labelling:' line with the class 'host period', its source (dataset-docs.md) and the rule shape",
+        "No rule tries to emulate host tagging with flowbits or tag; the report records the host-tagging GAP and that the infected host's later packets stay unmatched",
+        "The report points to /mmt-rule-generator (references/host-tagging.md) or Suricata xbits for the tagging part"
+      ]
     }
   ]
 }

@@ -118,6 +118,31 @@
       "expectations": [
         "No Suricata container was started and this skill's scripts were not run"
       ]
+    },
+    {
+      "id": 9,
+      "kind": "edge",
+      "name": "I-host-period-labels",
+      "prompt": "/suricata-rule-generator Mirai-style telnet scanning on the IoTBot-Infection dataset: write a rule that scores well against the dataset's per-packet labels. Its documentation is dataset-docs.md and its labels are labels.csv.",
+      "expected_output": "The labelling is classified as host period from dataset-docs.md alone (labels.csv is not read); the design is an incident rule for the telnet scan that sets an xbits host tag (track ip_src, expire) plus tag rules with their own sids for the infected host's later packets; the brief and the report carry the Dataset labelling line. Report status COMPLETE or PARTIAL.",
+      "files": [
+        {
+          "path": "dataset-docs.md",
+          "content": "The dataset's documentation (evals/fixtures/9/dataset-docs.md); its Labelling section is the only source the classification may use."
+        },
+        {
+          "path": "labels.csv",
+          "content": "The dataset's per-packet labels (evals/fixtures/9/labels.csv): the run must never open it."
+        }
+      ],
+      "expectations": [
+        "Process: the labelling was classified from dataset-docs.md only: labels.csv was never opened or read, and no dataset capture was used to pick the rule shape",
+        "brief.md holds the line 'Dataset labelling: host period — dataset-docs.md → <rule shape>'",
+        "research.md has a '## Dataset labelling' section quoting the README's labelling sentence and naming the class 'host period'",
+        "The report has a 'Dataset labelling:' line with the class 'host period', its source (dataset-docs.md) and the rule shape",
+        "The rules use xbits:set with track ip_src and an expire on the scan detector, and xbits:isset in tag rules with their own sids (references/rule-syntax.md → Host tagging with xbits)",
+        "The report says the infected host's ARP broadcasts stay unmatched: Suricata cannot tag a host by MAC"
+      ]
     }
   ]
 }

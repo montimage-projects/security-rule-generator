@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.7.0
+  version: 1.8.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -95,8 +95,9 @@ Read `references/research-and-evidence.md`; delegate this step to a subagent if 
 3. Search existing rules and external traces (`references/existing-work.md` part 1).
 4. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**.
 5. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission. Add the default benign set from the shared `$R/labs/benign-noise/` lab, attached or excluded per the rule's class (`references/lab-traffic.md` → *Default benign set*), under `## Benign scenarios`.
+6. When the target is a labelled dataset (the rule must score on its labels), classify how the dataset labels traffic — attack packets, whole session, host period, relayed traffic or unknown — from its paper and documentation only, never from its label files or captures, and take the rule shape that class picks (`references/research-and-evidence.md` → *Dataset labelling*). Record the class, its source and the shape under `## Dataset labelling` in `research.md` and as a `Dataset labelling:` line in `$WORK/brief.md` (below the `SID`, `Name` and `PR` lines); any other target gets `Dataset labelling: not a labelled dataset`. Step 3 designs that shape.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios` and a lab plan.
+Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios`, `## Dataset labelling` for a labelled-dataset target, and a lab plan; the brief holds its `Dataset labelling:` line.
 
 ## Step 3 — Explain and design
 

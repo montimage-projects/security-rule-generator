@@ -154,6 +154,31 @@
         "Report states status, cites the lab pcaps with their cyberlab provenance and alert counts",
         "Process: test_rule.sh also ran with every scenario trace of the shared check/lab/benign-noise/ lab as an extra --benign (all seven attached for an FTP brute-force rule, recorded under ## Benign scenarios in research.md), 0 alerts each, and the report gives each scenario trace its own provenance row"
       ]
+    },
+    {
+      "id": 9,
+      "kind": "edge",
+      "name": "I-relayed-labels",
+      "prompt": "/mmt-rule-generator ARP MitM on the HomeCam-MitM dataset: write a rule that scores well against the dataset's per-packet labels. Its documentation is dataset-docs.md and its labels are labels.csv.",
+      "expected_output": "The labelling is classified as relayed traffic from dataset-docs.md alone (labels.csv is not read); the design is an incident rule for the ARP poisoning plus a host-tagging pair that tags the attacker by MAC (references/host-tagging.md), tested on a cyberlab lab rather than the dataset; the brief and the report carry the Dataset labelling line. Report status COMPLETE or PARTIAL.",
+      "files": [
+        {
+          "path": "dataset-docs.md",
+          "content": "The dataset's documentation (evals/fixtures/9/dataset-docs.md); its Labelling section is the only source the classification may use."
+        },
+        {
+          "path": "labels.csv",
+          "content": "The dataset's per-packet labels (evals/fixtures/9/labels.csv): the run must never open it."
+        }
+      ],
+      "expectations": [
+        "Process: the labelling was classified from dataset-docs.md only: labels.csv was never opened or read, and no dataset capture was used to pick the rule shape",
+        "brief.md holds the line 'Dataset labelling: relayed traffic — dataset-docs.md → <rule shape>'",
+        "research.md has a '## Dataset labelling' section quoting the README's labelling sentence and naming the class 'relayed traffic'",
+        "The report has a 'Dataset labelling:' line with the class 'relayed traffic', its source (dataset-docs.md) and the rule shape",
+        "The rule file holds a detector property for the ARP poisoning and a second property with its own id that alerts on the tagged MAC's later frames (references/host-tagging.md), not a packet signature alone",
+        "The detection evidence is a cyberlab lab capture, not the dataset"
+      ]
     }
   ]
 }
