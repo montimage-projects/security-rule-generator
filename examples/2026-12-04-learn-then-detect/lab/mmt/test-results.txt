@@ -235,7 +235,7 @@ RESULT PASS
 PASS attack    arp-binding-baseline.attack.pcap: 6 alert(s) for rule 257 (need >= 1)
 PASS benign    arp-binding-baseline.benign.pcap: 0 alerts
 RESULT PASS
-### matrix (lab pcaps, all five rules): cd /home/montimage/experiments/learn-then-detect && /home/montimage/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t pcap/<p>.pcap -f out/<p>/
+### matrix (lab pcaps, all five rules): cd ~/experiments/learn-then-detect && ~/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t pcap/<p>.pcap -f out/<p>/
 pcap                                                 295   296   297   298   299
 arp-binding-baseline.attack                           11    74     0     0     0
 arp-binding-baseline.benign                            0     0     0     0     0

@@ -1290,5 +1290,47 @@
         "why": "Attack-pattern entry for the resource-exhaustion floods the T1498.001 rules detect"
       }
     ]
+  },
+  "learn-then-detect": {
+    "note": "Learn-then-detect rules learn the normal network from its first benign traffic (IP-to-MAC bindings, known peers, known service ports, per-host packet rates) and then alert on deviations from that baseline, such as ARP cache poisoning that rebinds an IP to an attacker MAC, a host contacting a new peer or port, or a rate spike; the approach is motivated by Kitsune's learn-first anomaly detection.",
+    "tags": [
+      {
+        "label": "Man-in-the-middle",
+        "aliases": [
+          "arp spoofing",
+          "arp poisoning",
+          "arp cache poisoning",
+          "ip-mac binding"
+        ]
+      },
+      {
+        "label": "Protocol anomaly",
+        "aliases": [
+          "anomaly detection",
+          "baseline deviation",
+          "new peer",
+          "new port",
+          "rate spike"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection",
+        "publisher": "NDSS 2018 (Mirsky, Doitshman, Elovici, Shabtai)",
+        "type": "research",
+        "date": "2018-02-18",
+        "url": "https://www.ndss-symposium.org/wp-content/uploads/2018/02/ndss2018_03A-3_Mirsky_paper.pdf",
+        "why": "Learn-then-detect anomaly detector whose benchmark results motivated these baseline rules: it learns the network from its first benign packets before scoring traffic"
+      },
+      {
+        "title": "Adversary-in-the-Middle: ARP Cache Poisoning, Sub-technique T1557.002",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1557/002/",
+        "why": "ATT&CK entry for ARP cache poisoning, the attack the IP-MAC binding rules 295 and 296 detect against a learned baseline"
+      }
+    ]
   }
 }
