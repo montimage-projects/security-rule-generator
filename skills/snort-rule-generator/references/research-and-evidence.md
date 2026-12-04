@@ -47,6 +47,8 @@ Use this when the target is a labelled dataset: the rule must score on the datas
 | `relayed traffic` | the traffic a man in the middle forwards | ARP MitM, Video Injection, Active Wiretap | an incident rule plus host tagging, below |
 | `unknown` | the paper and documentation do not say | — | a packet signature; record the sources searched |
 
+The Kitsune column only shows what each class looks like. It was measured afterwards from Kitsune's labels and captures (report §5), and Kitsune's documentation does not state its labelling. Never take a class from this column: on a real Kitsune run the class comes from the paper and documentation like any other dataset's, which makes it `unknown` when they say nothing.
+
 **Host tagging in Snort** is not expressible (`references/feasibility.md`, *Known limits*): GAP for the tagging part of `host period` and `relayed traffic`. Ship the incident rule, say in the report that the labelled traffic after the attack act stays unmatched, and point the user to `/mmt-rule-generator` (`references/host-tagging.md`) or to Suricata's `xbits` (IP hosts only).
 
 **Record it.** Under `## Dataset labelling` in `research.md`: the class, the sentence of the paper or documentation that decides it, with its URL or path, and the rule shape. In `$WORK/brief.md`, one line: `Dataset labelling: <class> — <source> → <rule shape>`, or `Dataset labelling: not a labelled dataset` when the target is no labelled dataset. The report repeats that line (`references/final-report.md`).

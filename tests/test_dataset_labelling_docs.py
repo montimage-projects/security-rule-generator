@@ -56,6 +56,8 @@ def test_the_check_uses_documentation_only_never_labels_or_captures(skill: str) 
     body = section(read(skill, "references/research-and-evidence.md"), "## Dataset labelling")
     assert "**Classify from the paper and the documentation only.**" in body
     assert "Never open the dataset's label files (CSV, label column) or its evaluation captures" in body
+    # The Kitsune example column was measured from the labels; it is never a source for the class.
+    assert "Never take a class from this column" in body
     step2 = section(read(skill, "SKILL.md"), "## Step 2")
     assert "from its paper and documentation only, never from its label files or captures" in step2
 
@@ -63,8 +65,12 @@ def test_the_check_uses_documentation_only_never_labels_or_captures(skill: str) 
 def test_host_tagging_follows_what_each_engine_can_express() -> None:
     mmt = section(read("mmt-rule-generator", "references/research-and-evidence.md"), "## Dataset labelling")
     assert "`references/host-tagging.md`" in mmt and "Tag by MAC for `relayed traffic`" in mmt
+    # host period: MAC when the labels include ARP, which an IP tag never sees.
+    assert "For `host period`, tag by MAC when" in mmt and "an IP tag never sees ARP" in mmt
+    assert "non-IP frames stay unmatched" in mmt
     suricata = section(read("suricata-rule-generator", "references/research-and-evidence.md"), "## Dataset labelling")
     assert "xbits" in suricata and "GAP for the tagging part" in suricata and "/mmt-rule-generator" in suricata
+    assert "`host period` for IP traffic only" in suricata and "ARP frames" in suricata
     snort = section(read("snort-rule-generator", "references/research-and-evidence.md"), "## Dataset labelling")
     assert "not expressible" in snort and "GAP for the tagging part" in snort
     # The limits it points to exist.
