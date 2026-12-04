@@ -45,7 +45,9 @@ Search sources 1 and 2 in full and record **every** pcap that holds the attack, 
 
 ## Benign traffic (false-positive check)
 
-Always test against at least one benign pcap that contains the **same protocol** without the attack: pick from `check/pcap` (`http_1flow_p30.pcap` for HTTP, `2.ssh.pcap` for SSH, ...) or the `benign.pcap` cyberlab captures from the same lab server. A benign pcap of another protocol proves nothing about false positives — say so if that is all you have.
+Always test against at least one benign pcap that contains the **same protocol** without the attack: pick from `check/pcap` (`http_1flow_p30.pcap` for HTTP, `2.ssh.pcap` for SSH, ...) or the `benign.pcap` cyberlab captures from the same lab server. A benign pcap of another protocol is no substitute for it — say so if that is all you have.
+
+**Default benign set, required too.** Every attack mission also runs the rule on cyberlab's default benign set (`references/lab-traffic.md` → *Default benign set*): the scenario traces of the shared `benign-noise` lab (Windows-style keep-alives, TLS retries and resets, browser/CDN bursts, DNS, RDP, SMB, internet scanning), filtered by the rule's class with that section's table. They are cross-protocol on purpose: they hold the noise of real networks that a tidy same-protocol trace lacks (montimage-projects/cyberlab#53). Each attached scenario is required false-positive evidence (0 alerts); record the attached and excluded ones under `## Benign scenarios` in `research.md`. They are lab traffic: never tune a rule on the US26 or CIC-IDS2018 evaluation captures.
 
 ## Trimming a pcap for `check/pcap`
 

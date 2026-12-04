@@ -15,9 +15,9 @@ Agent skills that write **tested** network-detection rules for [mmt-security](ht
 
 | Skill | Version | What it does |
 |---|---|---|
-| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.12.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
-| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.4.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
-| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.4.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
+| [`mmt-rule-generator`](skills/mmt-rule-generator/) | 1.13.0 | Attack description, CVE or ATT&CK id → mmt-security XML rule |
+| [`snort-rule-generator`](skills/snort-rule-generator/) | 1.5.0 | Attack description, CVE or ATT&CK id → Snort 3 rule |
+| [`suricata-rule-generator`](skills/suricata-rule-generator/) | 1.5.0 | Attack description, CVE or ATT&CK id → Suricata 7 rule |
 | [`suricata-to-mmt-rule`](skills/suricata-to-mmt-rule/) | 1.3.0 | Suricata rule → mmt-security XML rule |
 | [`snort-to-mmt-rule`](skills/snort-to-mmt-rule/) | 1.3.0 | Snort 3 (or Snort 2) rule → mmt-security XML rule |
 | [`mmt-rule-review`](skills/mmt-rule-review/) | 1.3.0 | Complaint about an mmt-security rule → audited fix + measured review bundle |

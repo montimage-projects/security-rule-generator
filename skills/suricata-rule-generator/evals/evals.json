@@ -16,7 +16,8 @@
         "The rule file is rules/<sid>.ftp_bruteforce.rules with a local sid >= 1000000 and uses detection_filter",
         "tests/<sid>.ftp_bruteforce/expect.json exists and regression.sh shows no unexplained new failure",
         "The report's first line states COMPLETE, PARTIAL or BLOCKED and the rule path; each detection claim cites a trace sha256 and an alert count",
-        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'"
+        "The report separates verified checks (with their command) from ASSUMED and UNTESTED items, and ends with the Decision or 'No approval needed.'",
+        "Process: test_rule.sh also ran with every scenario trace of the shared labs/benign-noise/ lab as an extra --benign (all seven attached for an FTP brute-force rule, recorded under ## Benign scenarios in research.md), 0 alerts each, and the report gives each scenario trace its own provenance row"
       ]
     },
     {
