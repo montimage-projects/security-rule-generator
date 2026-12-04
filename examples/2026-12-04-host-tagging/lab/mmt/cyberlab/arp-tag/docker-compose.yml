@@ -10,7 +10,7 @@ networks:
     ipam: { config: [ { subnet: 192.0.2.0/25 } ] }   # RFC 5737 TEST-NET stand-in range
 services:
   victim:
-    image: python:3.12-slim
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
     cap_add: [NET_ADMIN]
     networks: { lab: { ipv4_address: 192.0.2.10 } }
     environment:
@@ -62,7 +62,7 @@ services:
       - ")"
     healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
   peer:
-    image: python:3.12-slim
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
     cap_add: [NET_ADMIN]
     networks: { lab: { ipv4_address: 192.0.2.20 } }
     depends_on:
@@ -75,7 +75,7 @@ services:
     volumes: ["./udp_echo.py:/lab/udp_echo.py:ro"]
     command: python /lab/udp_echo.py peer
   bystander:   # a second benign host: streams to the victim with its own fixed MAC for the whole run
-    image: python:3.12-slim
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
     cap_add: [NET_ADMIN]
     networks: { lab: { ipv4_address: 192.0.2.40 } }
     depends_on:
