@@ -71,6 +71,24 @@ alert tcp any 21 -> any any (msg:"FTP 530 after USER"; flow:to_client,establishe
 
 The setter carries `flowbits:noalert` (or `noalert;`) and its own local sid; only the checker (the brief's sid) alerts. A flowbit checked but never set (or set but never checked) is a lint FAIL.
 
+## Host tagging with xbits
+
+To flag what a detected host does next (the frames after a MitM starts, an infected device's later traffic), the detecting rule tags the host and a tag rule with its own sid alerts on the host's later packets. Flowbits cannot do it: they live in one flow. `xbits` with `track ip_src` or `track ip_dst` live in the **host table**, across flows. Tested in `examples/2026-12-04-host-tagging/` (sids 1095001–1095003, Suricata 7.0.17):
+
+```
+alert tcp any any -> any [23,2323] (msg:"... scan SYN, source host tagged"; ...; xbits:set,mirai_infected,track ip_src,expire 300; sid:1095001; rev:1;)
+alert ip any any -> any any (msg:"HOST-TAG traffic from a host tagged as Mirai-infected (sid 1095001)"; ttl:>0; xbits:isset,mirai_infected,track ip_src; sid:1095002; rev:1;)
+alert ip any any -> any any (msg:"HOST-TAG traffic to a host tagged as Mirai-infected (sid 1095001)"; ttl:>0; xbits:isset,mirai_infected,track ip_dst; sid:1095003; rev:1;)
+```
+
+- **Expiry.** `expire <s>` on the set; every further set refreshes it. Suricata keeps the expiry in whole seconds: a tag set at time t lives until the second floor(t) + s starts, so up to one second less than s. Always give `expire`: without it the tag did not expire within the trace (measured with an `expire 3` tag rule helper beside a detecting rule without `expire`).
+- **Bounded state.** Tags are host-table entries: `host.hash-size`, `host.prealloc` and `host.memcap` in `suricata.yaml` bound them (an `ip_pair` track uses the `ippair` table instead).
+- **One alert per packet.** `ttl:>0` matches every IPv4 packet and makes the tag rule a packet rule. Without it Suricata 7.0.17 runs the xbits-only rule once per flow and direction: 30 alerts against 138 on the same trace.
+- **Counts.** The tag rule can also fire on the detecting packet, and a tagged packet can miss its alert: the replay runs several worker threads that share the host table, and the misses vary between runs of the same trace. Count incidents by the detecting sid.
+- **Testing.** `test_rule.sh` takes one alerting rule per file, so each tag rule's file carries a `noalert;` copy of the detecting rule (its own local sid) that sets the same xbit; the detecting rule is tested alone. Then replay the three files together to show one detection followed by tagged traffic under distinct sids.
+- **Lint.** An `xbits:isset` whose name no rule sets passes `suricata.sh lint` (only flowbits are checked): a misspelt name shows only as 0 alerts on the attack trace.
+- **MAC.** xbits track IP addresses only: a host seen only in ARP (no IP) cannot be tagged (`references/feasibility.md` → *Known limits*).
+
 ## Lint (what `test_rule.sh` runs)
 
 `suricata.sh lint` runs `suricata -T -v -S <file> --init-errors-fatal` in the pinned image, with the variables of `suricata.sh`:
@@ -87,6 +105,7 @@ The setter carries `flowbits:noalert` (or `noalert;`) and its own local sid; onl
 | One packet carries a signature (URI, header, payload bytes) | app-layer header + sticky buffer + `content` (+ `pcre`), e.g. `alert http any any -> any any (msg:"..."; flow:to_server,established; http.uri; content:"${jndi:"; nocase; sid:...; rev:1;)` |
 | Field out of spec | `bsize`/`byte_test`/`dsize` with `flow` |
 | Request then malicious/abnormal reply | flowbits setter on the request (`noalert`) + checker on the reply |
+| Flag a detected host's later traffic (host tagging) | `xbits:set,<name>,track ip_src,expire <s>` on the detecting rule + a tag rule `ttl:>0; xbits:isset,<name>,track ip_src` (or `ip_dst`) with its own sid (*Host tagging with xbits*) |
 | Repetition / brute force (N failures in T) | match the failure reply + `detection_filter:track by_dst, count N, seconds T` (track the client side of a server reply) |
 | Scan / flood (N packets in T) | `flags:S` / `itype` + `detection_filter:track by_src, ...` |
 | Encoded variants | one `content` per encoding, or `pcre` with `/i`; test each variant trace |
