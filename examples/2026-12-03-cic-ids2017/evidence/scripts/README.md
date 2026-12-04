@@ -19,7 +19,8 @@ attribution, stream-aggregate-then-delete). Those bundles were not edited.
 | `run_one.sh <rs>` | One ruleset on the Thursday pcap. Streams the raw alerts into `alerts.tsv.gz` with `alerts.py`, then deletes the raw alert log. Writes `rules.sha256`. Variants: `<rs>-extany` (EXTERNAL_NET=any), `snort-lab` / `suricata-lab` (our rules with HOME_NET=any EXTERNAL_NET=any). |
 | `run_all.sh [rs...]` | One parallel lane per ruleset (default: the four baselines). |
 | `build_mmt.sh` | Compiles `mmt-rules/*.xml` into `$CIC_EXP/mmt-run/rules/*.so`. |
-| `alerts.py` | Converts raw alerts (Snort 3 json, Snort 2 csv, eve.json, MMT csv) into a per-alert table with UTC epoch times, plus per-sid counts, msgs and a 50-line sample. |
+| `alerts.py` | Converts raw alerts (Snort 3 json, Snort 2 csv, eve.json, MMT csv) into a per-alert table with UTC epoch times, plus per-sid counts, msgs and a 50-line sample. For MMT it also writes `mmt_events.tsv.gz`: one row per event of every alert (alert row, sid, event key, counter, timestamp as printed, and `tuple_frame`=1 for the event the tuple was read from). |
+| `mmt_frames.py [--status FILE] <pcap> <in.csv> <out.csv>` | MMT lane only (#120), run by run_one.sh before alerts.py. Adds to each alert a `_frame` tuple read from the pcap frame its latest event's `counter` names. Guard: every event's timestamp must equal its frame's to the microsecond. `--status` appends one tab-separated line to the run status: `frames_alerts`, `frames_events_ok`, `frames_events_ts_mismatch`, `frames_events_frame_missing`, `frames_read`, `frames_layers` (`l4:1013,l3:2`) and `tuple_source=pcap_frame` (or `guard_failed`). Exit 0: all events matched; 1: a mismatch or a missing frame (run_one.sh sets rc=97, score.py writes an ERROR row); 2: usage or input error (no status line; run_one.sh writes `tuple_source=guard_failed`). One pcap only: a multi-file run is rejected (merge with mergecap or run each file separately), and so is a pcapng with more than one section. `MMT_FRAMES=0` skips it and the status reads `tuple_source=printed_attributes`. |
 | `score.py <rs>`, `score_all.sh` | Flow-level TPR/TNR per label set × attribution, per-attack recall, noisiest SIDs and per-sid counts. See the score.py docstring. |
 | `collect.sh` | Copies the aggregates into `evidence/` (runs/<rs>/{counts.tsv,sample.tsv,scores.csv,per_attack.csv,noisy.csv,status,rules.sha256,engine stats}). Fails if a file exceeds 5 MB. |
 | `versions.sh` | Writes `evidence/versions.md`: engines, rulesets, dataset checksums, replays. |
@@ -81,5 +82,5 @@ bash examples/2026-12-03-cic-ids2017/evidence/scripts/mac_run_ours.sh
 
 ## Not committed
 
-The pcap, the label CSVs, the normalised label tables, `alerts.tsv.gz`, `tuples.tsv` and the engines' raw alert logs
+The pcap, the label CSVs, the normalised label tables, `alerts.tsv.gz`, `mmt_events.tsv.gz`, `tuples.tsv` and the engines' raw alert logs
 stay on the replay host under `~/experiments/cic-ids2017/`. The 50-line `sample.tsv` per run is committed.
