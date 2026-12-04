@@ -14,6 +14,7 @@ import stat
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -102,7 +103,7 @@ FAKE_MMT = {
     "mmt_sec_standalone": r'''#!/bin/sh
 [ "$1" = -l ] && exit 0
 pcap="$2"; out="$4"
-n=$(tr ' ' '\n' < "$pcap" | sed -n 's/^default=//p' | head -1)
+n=$(LC_ALL=C tr ' ' '\n' < "$pcap" | LC_ALL=C sed -n 's/^default=//p' | head -1)
 [ -n "$n" ] || n=0
 i=0; csv="$out"mmt-security-1.csv; : > "$csv"
 while [ "$i" -lt "$n" ]; do echo "10,0,x,1,%d,detected" >> "$csv"; i=$((i+1)); done
@@ -332,6 +333,100 @@ def test_records_written_by_cyberlab_itself_pass(tmp_path: Path) -> None:
     assert bad_status.startswith("PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 1 frames, 1 tcp"), bad_status
     assert ng_status.startswith("PASS profile-provenance pcapng attack.pcap: attack.pcapng"), ng_status
     assert ng_path.endswith("attack.pcapng")
+
+
+def classic_pcap(path: Path, frames: list[bytes], linktype: int = 1, cut: int | None = None) -> None:
+    out = [struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, linktype)]
+    for frame in frames:
+        data = frame[:cut] if cut else frame
+        out.append(struct.pack("<IIII", 1, 0, len(data), len(frame)) + data)
+    path.write_bytes(b"".join(out))
+
+
+def pcapng(path: Path, frames: list[bytes], linktype: int = 1) -> None:
+    def block(btype: int, body: bytes) -> bytes:
+        body += b"\0" * (-len(body) % 4)
+        return struct.pack("<II", btype, 12 + len(body)) + body + struct.pack("<I", 12 + len(body))
+
+    out = [block(0x0A0D0D0A, struct.pack("<IHHq", 0x1A2B3C4D, 1, 0, -1)), block(1, struct.pack("<HHI", linktype, 0, 65535))]
+    out += [block(6, struct.pack("<IIIII", 0, 0, 0, len(f), len(f)) + f) for f in frames]
+    path.write_bytes(b"".join(out))
+
+
+ARP = b"\xff" * 6 + b"\x02\0\0\0\0\x01\x08\x06" + struct.pack("!HHBBH", 1, 0x0800, 6, 4, 1) + b"\x02\0\0\0\0\x01" + bytes([10, 0, 0, 1]) + b"\0" * 6 + bytes([10, 0, 0, 2])
+
+
+def tcp_frame(tmp_path: Path) -> bytes:
+    p = tmp_path / "one-tcp.pcap"
+    tcp_pcap(p)
+    return p.read_bytes()[40:]
+
+
+def lab_with_trace(tmp_path: Path, write: Callable[[Path], None]) -> Path:
+    lab = make_lab(tmp_path / "lab")
+    write(lab / "out" / "attack.pcap")
+    return lab
+
+
+@pytest.mark.parametrize("fmt", ["pcap", "pcapng"])
+def test_without_a_log_an_arp_only_trace_is_a_note(tmp_path: Path, fmt: str) -> None:
+    lab = lab_with_trace(tmp_path, lambda p: (classic_pcap if fmt == "pcap" else pcapng)(p, [ARP, ARP]))
+
+    (line,) = check("checksum-bad", lab / "out" / "attack.pcap")
+    (ng,) = check("pcapng", lab / "out" / "attack.pcap")
+
+    assert line.startswith("NOTE profile   checksum-bad attack.pcap: not applicable, the trace has no whole")
+    assert ng.startswith("FAIL profile   pcapng attack.pcap: no out/profiles/pcapng/attack.profile.json")  # pcapng always applies
+
+
+def test_without_a_log_fragments_and_cut_frames_are_not_rewritable(tmp_path: Path) -> None:
+    frame = tcp_frame(tmp_path)
+    fragment = frame[:20] + struct.pack("!H", 0x2000) + frame[22:]  # IPv4 more-fragments flag
+    lab = lab_with_trace(tmp_path, lambda p: classic_pcap(p, [fragment]))
+    (frag,) = check("checksum-bad", lab / "out" / "attack.pcap")
+    classic_pcap(lab / "out" / "attack.pcap", [frame], cut=40)
+    (cut,) = check("checksum-bad", lab / "out" / "attack.pcap")
+
+    assert frag.startswith("NOTE profile   checksum-bad attack.pcap: not applicable")
+    assert cut.startswith("NOTE profile   checksum-bad attack.pcap: not applicable")
+
+
+@pytest.mark.parametrize("fmt", ["pcap", "pcapng", "raw-ip"])
+def test_without_a_log_a_tcp_trace_with_no_record_fails(tmp_path: Path, fmt: str) -> None:
+    frame = tcp_frame(tmp_path)
+    writers = {
+        "pcap": lambda p: classic_pcap(p, [ARP, frame]),
+        "pcapng": lambda p: pcapng(p, [ARP, frame]),
+        "raw-ip": lambda p: classic_pcap(p, [frame[14:]], linktype=101),
+    }
+    lab = lab_with_trace(tmp_path, writers[fmt])
+
+    (line,) = check("checksum-bad", lab / "out" / "attack.pcap")
+
+    assert line.startswith("FAIL profile   checksum-bad attack.pcap: no out/profiles/checksum-bad/attack.profile.json")
+    assert "--set rule-test attack.pcap" in line
+
+
+def test_mmt_arp_only_trace_profiled_ahead_gets_a_note_not_a_fail(tmp_path: Path, fake_env: dict[str, str]) -> None:
+    """The documented mmt flow: cyberlab profile on the host, then test_rule.sh --profiles without --cyberlab."""
+    lab = make_lab(tmp_path / "lab")
+    for name, count in (("attack.pcap", 3), ("benign.pcap", 0)):
+        pcap = lab / "out" / name
+        classic_pcap(pcap, [ARP, ARP])
+        with pcap.open("ab") as f:  # the fake engine reads its alert count from the file's text
+            f.write(f" default={count} ".encode())
+        prov = json.loads((lab / "out" / (name[:-5] + ".provenance.json")).read_text())
+        prov["sha256"] = sha(pcap)
+        (lab / "out" / (name[:-5] + ".provenance.json")).write_text(json.dumps(prov))
+    for name in ("attack.pcap", "benign.pcap"):
+        profile_record(lab, "pcapng", name, "default=3" if name == "attack.pcap" else "default=0")
+
+    done = run_test_rule("mmt-rule-generator", tmp_path, fake_env, lab, "--profiles", "rule-test")
+
+    assert done.returncode == 0, done.stdout + done.stderr
+    notes = [line for line in lines_of(done, "NOTE profile") if "not applicable" in line]
+    assert len(notes) == 2
+    assert not lines_of(done, "FAIL")
 
 
 # --------------------------------------------------------------------------- snort.sh / suricata.sh --checksum

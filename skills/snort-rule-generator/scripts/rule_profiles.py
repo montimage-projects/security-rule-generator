@@ -14,8 +14,9 @@ record checks out:
   FAIL profile-provenance  one of those does not hold
   FAIL profile             no record (run 'cyberlab profile <lab> --set rule-test'); with --log
                            (that command's output), cyberlab's own reason for the trace
-  NOTE profile             cyberlab found no whole TCP or UDP segment to rewrite: checksum-bad
-                           does not apply to this trace
+  NOTE profile             no record, and the original has no whole, unfragmented TCP or UDP
+                           segment (read from the pcap/pcapng itself, or cyberlab's --log says
+                           so): checksum-bad does not apply to this trace
 The same file ships in each generator skill (snort, suricata, mmt); keep the copies identical.
 Exit: 0 a line was printed, 1 usage error.
 """
@@ -23,6 +24,7 @@ import argparse
 import hashlib
 import json
 import os
+import struct
 import sys
 
 
@@ -32,6 +34,93 @@ def sha256(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+LINKTYPE_ETHERNET, LINKTYPE_LINUX_SLL, LINKTYPE_RAW, LINKTYPE_IPV4, LINKTYPE_IPV6 = 1, 113, 101, 228, 229
+
+
+def read_frames(path):
+    """[(linktype, data, orig_len)] of a classic pcap or pcapng file, or None when it is neither."""
+    with open(path, "rb") as f:
+        raw = f.read()
+    if len(raw) < 24:
+        return None
+    if raw[:4] == b"\x0a\x0d\x0d\x0a":
+        frames, links, off, e = [], [], 0, "<"
+        while off + 12 <= len(raw):
+            btype = struct.unpack(e + "I", raw[off:off + 4])[0]
+            if btype == 0x0A0D0D0A:
+                e = "<" if raw[off + 8:off + 12] == b"\x4d\x3c\x2b\x1a" else ">"
+                links = []
+            n = struct.unpack(e + "I", raw[off + 4:off + 8])[0]
+            if n < 12 or off + n > len(raw):
+                return None
+            body = raw[off + 8:off + n - 4]
+            if btype == 1 and len(body) >= 8:
+                links.append(struct.unpack(e + "H", body[:2])[0])
+            elif btype == 6 and len(body) >= 20:
+                iface, _, _, incl, orig = struct.unpack(e + "IIIII", body[:20])
+                if iface < len(links):
+                    frames.append((links[iface], body[20:20 + incl], max(orig, incl)))
+            elif btype == 3 and len(body) >= 4 and links:
+                orig = struct.unpack(e + "I", body[:4])[0]
+                frames.append((links[0], body[4:4 + orig], orig))
+            off += n
+        return frames
+    for e in ("<", ">"):
+        if struct.unpack(e + "I", raw[:4])[0] in (0xA1B2C3D4, 0xA1B23C4D):
+            break
+    else:
+        return None
+    linktype = struct.unpack(e + "I", raw[20:24])[0] & 0x0FFFFFFF
+    frames, off = [], 24
+    while off + 16 <= len(raw):
+        incl, orig = struct.unpack(e + "II", raw[off + 8:off + 16])
+        frames.append((linktype, raw[off + 16:off + 16 + incl], max(orig, incl)))
+        off += 16 + incl
+    return frames
+
+
+def whole_l4(linktype, frame, orig_len):
+    """True when the frame holds a whole, unfragmented TCP or UDP segment over IPv4/IPv6: what
+    cyberlab's checksum-bad profile rewrites (same rules as its capture_profile.py)."""
+    if len(frame) < orig_len:
+        return False
+    if linktype == LINKTYPE_ETHERNET:
+        off, etype = 14, (struct.unpack("!H", frame[12:14])[0] if len(frame) >= 14 else 0)
+        while etype in (0x8100, 0x88A8) and len(frame) >= off + 4:
+            etype = struct.unpack("!H", frame[off + 2:off + 4])[0]
+            off += 4
+    elif linktype == LINKTYPE_LINUX_SLL:
+        off, etype = 16, (struct.unpack("!H", frame[14:16])[0] if len(frame) >= 16 else 0)
+    elif linktype in (LINKTYPE_RAW, LINKTYPE_IPV4, LINKTYPE_IPV6):
+        off, etype = 0, {4: 0x0800, 6: 0x86DD}.get(frame[0] >> 4 if frame else 0, 0)
+    else:
+        return False
+    if etype == 0x0800 and len(frame) >= off + 20:
+        ihl = (frame[off] & 0x0F) * 4
+        total = struct.unpack("!H", frame[off + 2:off + 4])[0]
+        if ihl < 20 or struct.unpack("!H", frame[off + 6:off + 8])[0] & 0x3FFF or off + total > len(frame) or total < ihl:
+            return False
+        proto, seg = frame[off + 9], total - ihl
+    elif etype == 0x86DD and len(frame) >= off + 40:
+        plen = struct.unpack("!H", frame[off + 4:off + 6])[0]
+        if off + 40 + plen > len(frame):
+            return False
+        proto, seg = frame[off + 6], plen
+    else:
+        return False
+    return (proto == 6 and seg >= 20) or (proto == 17 and seg >= 8)
+
+
+def has_whole_l4(path):
+    """True/False whether any frame has a segment checksum-bad can rewrite; None when unreadable."""
+    try:
+        frames = read_frames(path)
+    except (OSError, struct.error):
+        return None
+    if frames is None:
+        return None
+    return any(whole_l4(lt, data, orig) for lt, data, orig in frames)
 
 
 def cyberlab_reason(log, profile, trace):
@@ -57,6 +146,8 @@ def check(profile, pcap, log):
     tag = f"{profile} {trace}"
     if not os.path.isfile(side):
         why = cyberlab_reason(log, profile, trace)
+        if "checksum-bad" in profile.split("+") and has_whole_l4(pcap) is False:
+            return [f"NOTE profile   {tag}: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite"]
         if "no whole TCP or UDP segment" in why:
             return [f"NOTE profile   {tag}: not applicable, cyberlab found no whole TCP or UDP segment to rewrite"]
         if why:
