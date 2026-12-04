@@ -34,6 +34,8 @@ Write `<lab>/mission.md` and `<lab>/expect.json` before cyberlab builds anything
 
 Example (validated, 2026-11-18): FTP brute force, rule `1000001.ftp_bruteforce` → cyberlab template `ftp-bruteforce` (ProFTPD), `attack.pcap` with `ftp.response.code == 530` `min: 5` and `ftp` `endpoints: 2`; `benign.pcap` with `ftp.response.code == 230` `min: 1`, `530` `max: 0`. Result: 110 frames with 8 real `530` replies; benign 24 frames, one `230` login; both `RESULT PASS`.
 
+**Real-tool labs available.** cyberlab ships pinned, reviewed real-tool missions for several named attack tools, discoverable with `$CL/cyberlab templates` and catalogued in cyberlab's `references/mission.md` (*Real-tool labs*) and `references/lab-authoring.md` (Templates): `sfuzz` (Simple-Fuzzer `-T` TCP / `-U` UDP network fuzzing — modes `attack-tcp`, `attack-udp`, `benign`), `saddam-ssdp` (Saddam SSDP reflection/amplification — `attack`, `benign`), `thc-ssl-dos` (THC-SSL-DOS TLS-renegotiation flood against a TLS 1.2 server — `attack`, `benign`) and `mirai-telnet` (Mirai's documented scanner and telnet brute-force wire behaviour, a clean-room reimplementation, not the bot — `scan`, `bruteforce`, `benign`). Request one exactly as above: name the template in `mission.md` and pick the mode your rule's indicator needs. The THC-SSL-DOS lab exposes only cleartext TLS record-header and handshake markers (Suricata cannot read inside TLS); the SSDP lab carries UDP/1900 reflection markers, and the Mirai lab TCP/telnet (23, 2323) and ARP, never TLS payload.
+
 Then run cyberlab's Steps 0–6 (`$CL/cyberlab run <lab> attack`, `... benign`). Harmful PoC parts are stripped by cyberlab's safety rules; target lab hosts only.
 
 ## Consume the result
