@@ -1,0 +1,90 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && udp.port == 5000' matches 80 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the first 8 seconds learn a direct victim-peer UDP baseline]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no IP-MAC binding deviation occurs in the first 8 seconds]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no relayed peer-IP frame occurs in the first 8 seconds]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30' matches 11 frame(s), expected 1..\u221e [claim: after the learning window the victim is told the peer IP is at the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30' matches 34 frame(s), expected 5..\u221e [claim: after the learning window relayed peer-IP frames reach the victim from the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30 && ip.ttl < 64' matches 0 frame(s), expected 0..0 [claim: no relayed peer-IP frame is kernel-forwarded with a decremented TTL]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 5' matches 0 frame(s), expected 0..0 [claim: the kernel's ICMP redirect side effect is suppressed]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && ip.src == 192.0.2.30 && ip.dst == 192.0.2.10' matches 2 frame(s), expected 1..\u221e [claim: the attacker host makes the same harmless probe in both modes]"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "19.794989 seconds",
+  "sha256": "598f80603bce0543bf6cb4f63c4e3f3d9596a34fc0c8263a513f2b4e5e88995f"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "213 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && udp.port == 5000' matches 80 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the first 8 seconds learn the same direct victim-peer UDP baseline]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && udp.port == 5000' matches 120 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the direct victim-peer baseline continues after the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 15 && udp.port == 5000' matches 50 frame(s), expected 5..\u221e; 2 distinct source(s), expected >= 2 [claim: the direct victim-peer baseline is still present late in the benign run]"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no spoofed ARP reply binds the peer IP to the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no peer-IP frame is relayed from the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && ip.src == 192.0.2.30 && ip.dst == 192.0.2.10' matches 2 frame(s), expected 1..\u221e [claim: the attacker host makes the same harmless probe in both modes]"
+   }
+  ],
+  "frames": 213,
+  "linktype": "ether",
+  "duration": "19.846964 seconds",
+  "sha256": "8f83786d05eaac710bfa741c967faf5331029861ae83f928a69719bac0e7e372"
+ }
+}

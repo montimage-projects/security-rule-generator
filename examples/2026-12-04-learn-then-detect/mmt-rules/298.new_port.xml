@@ -1,0 +1,112 @@
+<beginning>
+<!-- Attack: a TCP service port on a host is used for the first time after the baseline was learned: a port probe, a backdoor or a service an attacker started (the cyberlab multi-client-baseline lab, new-port trace: the generator adds port 8080 on the web server).
+     Signal: TCP, a SYN (flags exactly SYN) whose (ip.dst, tcp.dest_port) pair was not seen in any SYN during the learning window; it alerts once per new pair. Only SYNs count, so reply segments to ephemeral client ports never look new. Distinctive because a stable network uses a fixed set of services, which the window records.
+     Sources: https://attack.mitre.org/techniques/T1046/ (network service discovery: connections to new services); https://arxiv.org/abs/1802.09089 (Kitsune, NDSS 2018: learn the network from its first benign packets, then flag deviations)
+     References: ATT&CK T1046; CVE none found
+     Thresholds: learning window 8 s by default (LEARN_SECS), or the first LEARN_PKTS packets with LEARN_MODE=pkts; 8 s is the benign lead-in the cyberlab baseline labs declare before their deviation. A deployment sets hours; 3072 host-port pairs (LTD_SLOTS 4096 at 75% load). -->
+<!-- Property 298: learn-then-detect first use of a service port on a host (TCP SYN destination), one alert per new host-port pair. Evidence: lab/mmt/pcap/multi-client-baseline.new-port.pcap (cyberlab lab capture). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="298" type_property="ATTACK"
+    description="Learned baseline: TCP SYN to a host port nobody connected to during the learning window (new port)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP SYN (connection attempt)"
+        boolean_expression="(tcp.flags == 2)"/>
+    <event value="COMPUTE" event_id="2"
+        description="destination host-port pair absent from the learned baseline"
+        boolean_expression="(#em_new_port( meta.utime, meta.packet_index, ip.dst, tcp.dest_port ) == 1)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+#include <sys/time.h>
+
+/* Learning window and bounded state (skills/mmt-rule-generator/references/learn-then-detect.md). */
+#define LTD_SLOTS 4096                       /* table slots, a power of two: fixed memory, no malloc */
+#define LTD_MAX_KEYS ( LTD_SLOTS / 4 * 3 )   /* stop inserting at 75% load, so a probe always ends on an empty slot */
+static int ltd_pkts_mode = 0;                /* MMT_SEC_NEWPORT_LEARN_MODE: secs (default) or pkts */
+static double ltd_learn_secs = 8;            /* MMT_SEC_NEWPORT_LEARN_SECS */
+static double ltd_learn_pkts = 10000;        /* MMT_SEC_NEWPORT_LEARN_PKTS */
+static unsigned long ltd_keys = 0;           /* keys stored */
+static unsigned long ltd_overflow = 0;       /* keys not stored because the table reached LTD_MAX_KEYS */
+
+static double em_ltd_env( const char *name, double dflt ){
+	const char *s = getenv( name );
+	char *end;
+	double v;
+	if( s == NULL || *s == '\0' ) return dflt;
+	v = strtod( s, &end );
+	if( *end != '\0' || v < 0 ){
+		mmt_warn( "Rule 298: %s=%s is not a number >= 0, keeping %g", name, s, dflt );
+		return dflt;
+	}
+	return v;
+}
+
+/* 1 while the learning window is open: the first LEARN_SECS seconds after the first packet this rule
+   evaluates, or the first LEARN_PKTS packets of the trace (meta.packet_index counts every packet). */
+static inline int em_ltd_learning( const void *utime, double pkt_index ){
+	static int started = 0;
+	static double t0 = 0;
+	const struct timeval *t = (const struct timeval *) utime;
+	double now = t->tv_sec + t->tv_usec / 1e6;
+	if( ltd_pkts_mode ) return pkt_index < ltd_learn_pkts;
+	if( !started ){ started = 1; t0 = now; }
+	return now - t0 < ltd_learn_secs;
+}
+
+/* FNV-1a over the key bytes: the first slot to probe. */
+static inline uint32_t em_ltd_hash( const unsigned char *k, size_t n ){
+	uint32_t h = 2166136261u;
+	size_t i;
+	for( i = 0; i < n; i++ ){ h ^= k[i]; h *= 16777619u; }
+	return h & ( LTD_SLOTS - 1 );
+}
+
+#define KEY_LEN 6                            /* ip.dst then the port, big-endian */
+struct key_slot { unsigned char used, key[KEY_LEN]; };
+static struct key_slot key_tab[LTD_SLOTS];
+
+/* 1 when key is stored. Otherwise stores it and returns 0, or returns -1 when the table is at LTD_MAX_KEYS. */
+static inline int em_key_seen_or_add( const unsigned char *key ){
+	uint32_t i = em_ltd_hash( key, KEY_LEN );
+	for( ;; i = ( i + 1 ) & ( LTD_SLOTS - 1 ) ){
+		struct key_slot *s = &key_tab[ i ];
+		if( s->used && memcmp( s->key, key, KEY_LEN ) == 0 ) return 1;
+		if( s->used ) continue;
+		if( ltd_keys >= LTD_MAX_KEYS ){ ltd_overflow++; return -1; }
+		s->used = 1; memcpy( s->key, key, KEY_LEN ); ltd_keys++;
+		return 0;
+	}
+}
+
+/* Learning: store the key. After the window: 1 for the first packet of a key never stored (a first contact),
+   which is then stored so it alerts once. With the table full every unstored key alerts: fail loud, not blind. */
+static inline int em_first_contact( int learning, const unsigned char *key ){
+	int seen = em_key_seen_or_add( key );
+	return !learning && seen != 1;
+}
+
+static inline int em_new_port( const void *utime, double pkt_index, const void *dst, double port ){
+	unsigned char key[ KEY_LEN ];
+	unsigned int p = (unsigned int) port;
+	int learning = em_ltd_learning( utime, pkt_index );
+	if( dst == NULL ) return 0;
+	memcpy( key, dst, 4 ); key[ 4 ] = (unsigned char)( p >> 8 ); key[ 5 ] = (unsigned char)( p & 0xff );
+	return em_first_contact( learning, key );
+}
+
+void on_load(){
+	const char *mode = getenv( "MMT_SEC_NEWPORT_LEARN_MODE" );
+	ltd_pkts_mode = ( mode != NULL && strcmp( mode, "pkts" ) == 0 );
+	if( mode != NULL && !ltd_pkts_mode && strcmp( mode, "secs" ) != 0 )
+		mmt_warn( "Rule 298: MMT_SEC_NEWPORT_LEARN_MODE=%s is neither secs nor pkts, using secs", mode );
+	ltd_learn_secs = em_ltd_env( "MMT_SEC_NEWPORT_LEARN_SECS", ltd_learn_secs );
+	ltd_learn_pkts = em_ltd_env( "MMT_SEC_NEWPORT_LEARN_PKTS", ltd_learn_pkts );
+	mmt_info( "Rule 298: learning window %g %s, %d host-port pairs",
+		ltd_pkts_mode ? ltd_learn_pkts : ltd_learn_secs, ltd_pkts_mode ? "packets" : "seconds", LTD_MAX_KEYS );
+}
+
+void on_unload(){
+	if( ltd_overflow > 0 )
+		mmt_warn( "Rule 298: table full, %lu host-port pair(s) not stored (raise LTD_SLOTS)", ltd_overflow );
+}
+]]></embedded_functions>
+</beginning>

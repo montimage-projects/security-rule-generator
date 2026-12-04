@@ -1,0 +1,8 @@
+# lg-remote, mmt-security-tii a78a4fd; each probe compiled with compile_rule -Werror into its own ./rules,
+# run on lab/mmt/pcap/arp-binding-baseline.attack.pcap; the counts are printed by on_unload().
+$ cd run901 && mmt_sec_standalone -t arp-binding-baseline/out/attack.pcap
+PROBE delay_max=0 event1_calls=91 event2_calls=91
+$ cd run902 && mmt_sec_standalone -t arp-binding-baseline/out/attack.pcap
+PROBE delay_max=1 event1_calls=91 event2_calls=346
+$ tshark -r attack.pcap -Y udp.dstport==5000 | wc -l
+91
