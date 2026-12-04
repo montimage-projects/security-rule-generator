@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.15.0
+  version: 1.16.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -151,7 +151,8 @@ Exit 1 is an environment error, not an iteration: the script stops before testin
 4. Run the last iteration with `--valgrind`.
 5. Existing work (`references/existing-work.md` parts 2–3): re-check for existing rules with the new rule's attributes, then run the new rule on the external traces and the closest existing rule on all traces. Not an iteration; fix or explain each external-trace miss or false alert.
 6. Step-5 candidates: test each with `test_rule.sh` on the same attack and benign traces; keep the best — attack recall first, then benign false alerts — and list the others with their results in the report.
-7. Optional, when the evidence is a labelled dataset (a pcap plus a CICFlowMeter-style CSV): `$S/flow_metrics.py <alerts.csv> <flows.csv>` scores the run's alerts at flow level (TP/FP/FN, precision, recall, F1, alerts that map to no flow counted separately). Naive CSV timestamps are read as UTC; for a dataset recorded in local time pass `--ts-offset <hours>` (CIC-IDS2017: `--ts-offset 3`, and its 12-hour/no-AM-PM cells warn on hour ≤ 8 — pre-correct them first). Report the numbers.
+7. Capture profiles, when the mission traces come from a cyberlab `<lab>/out/`: run `$CL/cyberlab profile <lab> --set rule-test` on the host first, then run the passing iteration again with `--profiles rule-test`. Inside a container that can reach cyberlab, pass `--cyberlab "$CL"` instead. The script checks each `.profile.json` and runs each `checksum-bad`/`pcapng` copy once, since MMT has no checksum switch. A `pcapng` verdict change is a FAIL (the reader). A `checksum-bad` change is a NOTE: compare it before relying on either verdict. Report the profile lines in the *Profiles* row. Without cyberlab, say `profiles UNTESTED`.
+8. Optional, when the evidence is a labelled dataset (a pcap plus a CICFlowMeter-style CSV): `$S/flow_metrics.py <alerts.csv> <flows.csv>` scores the run's alerts at flow level (TP/FP/FN, precision, recall, F1, alerts that map to no flow counted separately). Naive CSV timestamps are read as UTC; for a dataset recorded in local time pass `--ts-offset <hours>` (CIC-IDS2017: `--ts-offset 3`, and its 12-hour/no-AM-PM cells warn on hour ≤ 8 — pre-correct them first). Report the numbers.
 
 A learn-then-detect rule needs a lab capture whose benign lead-in covers the learning window. A default-benign-set scenario shorter than the window never leaves learning, so its 0 alerts is no evidence: say so per scenario and add the informational learn-on-first-half run (`references/learn-then-detect.md` → *Testing*).
 
