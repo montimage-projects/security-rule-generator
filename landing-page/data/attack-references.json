@@ -1332,5 +1332,63 @@
         "why": "ATT&CK entry for ARP cache poisoning, the attack the IP-MAC binding rules 295 and 296 detect against a learned baseline"
       }
     ]
+  },
+  "host-tagging": {
+    "note": "Host-tagging rules let one alert mark a host: the detecting rule catches the attack act (an ARP MitM's forged IP-to-MAC binding, a Mirai scanner SYN) and tags the attacker or infected host, and a second rule with its own id alerts on that host's later packets until the tag expires, the way Kitsune labels an attack's consequences and a deployed IDS follows a compromised host.",
+    "tags": [
+      {
+        "label": "Man-in-the-middle",
+        "aliases": [
+          "arp spoofing",
+          "arp poisoning",
+          "arp cache poisoning",
+          "host tagging",
+          "tag on alert"
+        ]
+      },
+      {
+        "label": "Botnet",
+        "aliases": [
+          "mirai",
+          "infected host",
+          "xbits",
+          "host tag"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Kitsune: An Ensemble of Autoencoders for Online Network Intrusion Detection",
+        "publisher": "NDSS 2018 (Mirsky, Doitshman, Elovici, Shabtai)",
+        "type": "research",
+        "date": "2018-02-18",
+        "url": "https://www.ndss-symposium.org/wp-content/uploads/2018/02/ndss2018_03A-3_Mirsky_paper.pdf",
+        "why": "Benchmark whose labels mark an attack's consequences (every relayed MitM packet, everything after Mirai infects a device), which these tag rules follow after the first alert"
+      },
+      {
+        "title": "Xbits",
+        "publisher": "Suricata 7.0 documentation (OISF)",
+        "type": "rule-doc",
+        "date": null,
+        "url": "https://docs.suricata.io/en/suricata-7.0.0/rules/xbits.html",
+        "why": "Host-scoped bits with track ip_src/ip_dst and expire, the Suricata form of the tag (sids 1095001-1095003)"
+      },
+      {
+        "title": "Adversary-in-the-Middle: ARP Cache Poisoning, Sub-technique T1557.002",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1557/002/",
+        "why": "ATT&CK entry for ARP cache poisoning, the attack whose detection by rule 300 tags the attacker's MAC"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK entry for service scanning, the Mirai scan whose detection by rule 302 tags the infected host"
+      }
+    ]
   }
 }

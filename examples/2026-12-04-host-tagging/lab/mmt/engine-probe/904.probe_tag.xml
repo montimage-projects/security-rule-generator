@@ -1,0 +1,42 @@
+<beginning>
+<!-- Engine probe #96 (not a detection rule): do properties in one file share statics, which runs first on one packet, and does an event naming ip.* run on ARP frames? -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="904" type_property="ATTACK"
+    description="probe: set tag on ARP reply source MAC">
+    <event value="COMPUTE" event_id="1" description="ARP reply" boolean_expression="(arp.ar_op == 2)"/>
+    <event value="COMPUTE" event_id="2" description="set tag" boolean_expression="(#em_set( meta.packet_index, ethernet.src ) == 1)"/>
+</property>
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="905" type_property="ATTACK"
+    description="probe: check tag on ethernet.src only">
+    <event value="COMPUTE" event_id="1" description="any frame" boolean_expression="(meta.packet_index > 0)"/>
+    <event value="COMPUTE" event_id="2" description="check mac" boolean_expression="(#em_chk_mac( meta.packet_index, ethernet.src ) == 1)"/>
+</property>
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="906" type_property="ATTACK"
+    description="probe: check with ip.src and ethernet.src in one call">
+    <event value="COMPUTE" event_id="1" description="any frame" boolean_expression="(meta.packet_index > 0)"/>
+    <event value="COMPUTE" event_id="2" description="check ip+mac" boolean_expression="(#em_chk_both( meta.packet_index, ethernet.src, ip.src ) == 1)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <string.h>
+static unsigned char tag_mac[6]; static int tagged = 0; static double tag_idx = -1;
+static unsigned long n_set = 0, n_mac = 0, n_both = 0, n_both_noip = 0, n_mac_hit = 0, n_same_pkt_after_set = 0, n_same_pkt_before_set = 0;
+static double last_chk_idx = -1;
+static inline int em_set( double idx, const void *mac ){
+	n_set++;
+	if( mac == NULL ) return 0;
+	if( last_chk_idx == idx ) n_same_pkt_before_set++;   /* check ran before set on this packet */
+	memcpy( tag_mac, mac, 6 ); tagged = 1; tag_idx = idx; return 1;
+}
+static inline int em_chk_mac( double idx, const void *mac ){
+	n_mac++; last_chk_idx = idx;
+	if( !tagged || mac == NULL ) return 0;
+	if( idx == tag_idx ) n_same_pkt_after_set++;          /* set ran before check on this packet */
+	if( memcmp( mac, tag_mac, 6 ) == 0 ){ n_mac_hit++; return 1; }
+	return 0;
+}
+static inline int em_chk_both( double idx, const void *mac, const void *ip ){
+	(void) idx; (void) mac; n_both++; if( ip == NULL ) n_both_noip++; return 0;
+}
+void on_unload(){ fprintf( stderr, "PROBE904 set_calls=%lu chk_mac_calls=%lu chk_mac_hits=%lu chk_both_calls=%lu chk_both_ip_null=%lu same_pkt_set_then_chk=%lu same_pkt_chk_then_set=%lu\n",
+	n_set, n_mac, n_mac_hit, n_both, n_both_noip, n_same_pkt_after_set, n_same_pkt_before_set ); }
+]]></embedded_functions>
+</beginning>

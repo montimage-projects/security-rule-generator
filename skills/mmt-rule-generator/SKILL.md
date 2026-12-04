@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.14.0
+  version: 1.15.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -106,6 +106,8 @@ Explain the attack in 3–5 plain sentences; show a design table (event, packet,
 
 When the attack shows only against what this network did before — an IP answered from a new MAC, a first contact between two hosts or to a service port, a host far busier than it was — and no payload, field value or fixed threshold catches it, design a learn-then-detect rule (`references/learn-then-detect.md` → *When to use one*): a delay-0 rule whose `em_` function learns during a window at the start of the trace and flags deviations after it. Do not pick one when a static signature exists, when the evidence trace has no benign lead-in as long as the window, or when the deployment cannot accept a baseline frozen for the life of the process.
 
+When the attack act is detectable but what follows it is not — the frames an ARP MitM relays, everything an infected device sends after its scan — and that follow-up traffic should still be flagged, add host tagging (`references/host-tagging.md` → *When to use one*): the detecting property tags the host it caught (its MAC, which also covers ARP, or its IPv4 address), and a second property with its own id in the same file alerts on that host's later packets until the tag expires. Do not add it when the detector has false positives, or when the host's address or MAC does not stay its own for the tag's lifetime (NAT, a router's MAC).
+
 Write `$WORK/attack-signal.md` per `references/attack-signal.md`: how the attack works, the signal the rule will use and why it is distinctive, the rule logic, benign look-alikes, evasions, and sources (an attack source and a detection source, or `none found — searched: …`; only pages fetched in this run), and references (the ATT&CK, CAPEC and CVE ids from `## References` in `research.md`, or `none found — searched: …`). Show it with the design. `$S/check_attack_signal.py --explanation "$WORK/attack-signal.md"` must print `RESULT PASS` before Step 4.
 
 ## Step 4 — Check MMT-DPI feasibility
@@ -120,7 +122,7 @@ Read `references/dpi-gap.md`.
 
 ## Step 5 — Write the rule
 
-Copy a `references/rule-syntax.md` pattern, or for a learn-then-detect design a `references/learn-then-detect.md` pattern.
+Copy a `references/rule-syntax.md` pattern, or for a learn-then-detect design a `references/learn-then-detect.md` pattern, or for host tagging a `references/host-tagging.md` pair.
 
 1. Use the `ID:` from the brief.
 2. Write `rules/<id>.<short_name>.xml`; its header comment names source and evidence pcap.
@@ -152,6 +154,8 @@ Exit 1 is an environment error, not an iteration: the script stops before testin
 7. Optional, when the evidence is a labelled dataset (a pcap plus a CICFlowMeter-style CSV): `$S/flow_metrics.py <alerts.csv> <flows.csv>` scores the run's alerts at flow level (TP/FP/FN, precision, recall, F1, alerts that map to no flow counted separately). Naive CSV timestamps are read as UTC; for a dataset recorded in local time pass `--ts-offset <hours>` (CIC-IDS2017: `--ts-offset 3`, and its 12-hour/no-AM-PM cells warn on hour ≤ 8 — pre-correct them first). Report the numbers.
 
 A learn-then-detect rule needs a lab capture whose benign lead-in covers the learning window. A default-benign-set scenario shorter than the window never leaves learning, so its 0 alerts is no evidence: say so per scenario and add the informational learn-on-first-half run (`references/learn-then-detect.md` → *Testing*).
+
+A host-tagging pair is tested per property id (`--id` of the detector, then of the tag property) on a lab capture where the detected host keeps sending, beside a bystander that must stay untagged, with a quiet gap before the host's last frames; run the bundle's `check_tags.py` with the default TTL and a short `MMT_SEC_<TOPIC>_TAG_SECS` (`references/host-tagging.md` → *Testing*).
 
 A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
 

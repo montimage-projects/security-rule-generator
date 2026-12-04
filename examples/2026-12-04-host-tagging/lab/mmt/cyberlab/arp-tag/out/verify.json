@@ -1,0 +1,106 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "539 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && udp.port == 5000 && ip.addr == 192.0.2.20' matches 80 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the first 8 seconds learn a direct victim-peer UDP baseline]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && udp.port == 5000 && eth.src == 02:00:00:00:00:40' matches 39 frame(s), expected 10..\u221e [claim: the bystander streams to the victim inside the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no IP-MAC binding deviation occurs in the first 8 seconds]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no relayed peer-IP frame occurs in the first 8 seconds]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30' matches 12 frame(s), expected 5..\u221e [claim: after the learning window the attacker keeps telling the victim the peer IP is at the attacker MAC (repeated poisoning)]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30' matches 36 frame(s), expected 5..\u221e [claim: after the learning window relayed peer-IP frames reach the victim from the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.port == 5000 && eth.addr == 02:00:00:00:00:40' matches 226 frame(s), expected 10..\u221e; counted only after a frame matching 'ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30'; 2 distinct source(s), expected >= 2 [claim: the bystander keeps its direct exchange with the victim while the relay runs]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.addr == 192.0.2.40 && eth.addr == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no bystander frame passes through the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'eth.src == 02:00:00:00:00:30 && (icmp.type == 8 || (arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.30))' matches 5 frame(s), expected 2..\u221e; counted only after the last frame matching 'udp.port == 5000 && eth.addr == 02:00:00:00:00:30', 5.0..\u221e s later [claim: after the last poisoned stream frame and a quiet gap of at least 5 s the attacker announces its own binding and probes the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30 && ip.ttl < 64' matches 0 frame(s), expected 0..0 [claim: no relayed peer-IP frame is kernel-forwarded with a decremented TTL]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 5' matches 0 frame(s), expected 0..0 [claim: the kernel's ICMP redirect side effect is suppressed]"
+   }
+  ],
+  "frames": 539,
+  "linktype": "ether",
+  "duration": "32.659057 seconds",
+  "sha256": "30a81ca5a64fcbb6730516963590da161da3d5f2d3c0e65eff954108ef3fc5fe"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "543 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && udp.port == 5000 && ip.addr == 192.0.2.20' matches 80 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the first 8 seconds learn the same direct victim-peer UDP baseline]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && udp.port == 5000 && eth.src == 02:00:00:00:00:40' matches 40 frame(s), expected 10..\u221e [claim: the bystander streams to the victim inside the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && udp.port == 5000 && ip.addr == 192.0.2.20' matches 120 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the direct victim-peer baseline continues after the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && udp.port == 5000 && eth.addr == 02:00:00:00:00:40' matches 238 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2 [claim: the bystander exchange continues after the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.src.hw_mac == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no spoofed ARP reply binds the peer IP to the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30' matches 0 frame(s), expected 0..0 [claim: no peer-IP frame is relayed from the attacker MAC]"
+   },
+   {
+    "ok": true,
+    "check": "'eth.src == 02:00:00:00:00:30 && (icmp.type == 8 || (arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.30))' matches 11 frame(s), expected 2..\u221e [claim: the attacker host makes the same truthful announcement and probe as in the attack trace]"
+   }
+  ],
+  "frames": 543,
+  "linktype": "ether",
+  "duration": "31.867096 seconds",
+  "sha256": "adc2fcf8bd9f5c46874982de0cf398ae80b822f3eacfeb8b40c48adb7ef07b08"
+ }
+}

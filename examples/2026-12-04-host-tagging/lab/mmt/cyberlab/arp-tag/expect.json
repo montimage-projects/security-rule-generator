@@ -1,0 +1,106 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "frame.time_relative < 8 && udp.port == 5000 && ip.addr == 192.0.2.20",
+        "min": 10,
+        "endpoints": 2,
+        "claim": "the first 8 seconds learn a direct victim-peer UDP baseline"
+      },
+      {
+        "filter": "frame.time_relative < 8 && udp.port == 5000 && eth.src == 02:00:00:00:00:40",
+        "min": 10,
+        "claim": "the bystander streams to the victim inside the learning window"
+      },
+      {
+        "filter": "frame.time_relative < 8 && arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30",
+        "max": 0,
+        "claim": "no IP-MAC binding deviation occurs in the first 8 seconds"
+      },
+      {
+        "filter": "frame.time_relative < 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30",
+        "max": 0,
+        "claim": "no relayed peer-IP frame occurs in the first 8 seconds"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.dst.proto_ipv4 == 192.0.2.10 && arp.src.hw_mac == 02:00:00:00:00:30",
+        "min": 5,
+        "claim": "after the learning window the attacker keeps telling the victim the peer IP is at the attacker MAC (repeated poisoning)"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30",
+        "min": 5,
+        "claim": "after the learning window relayed peer-IP frames reach the victim from the attacker MAC"
+      },
+      {
+        "filter": "udp.port == 5000 && eth.addr == 02:00:00:00:00:40",
+        "after": "ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30",
+        "min": 10,
+        "endpoints": 2,
+        "claim": "the bystander keeps its direct exchange with the victim while the relay runs"
+      },
+      {
+        "filter": "ip.addr == 192.0.2.40 && eth.addr == 02:00:00:00:00:30",
+        "max": 0,
+        "claim": "no bystander frame passes through the attacker MAC"
+      },
+      {
+        "filter": "eth.src == 02:00:00:00:00:30 && (icmp.type == 8 || (arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.30))",
+        "after_filter": "udp.port == 5000 && eth.addr == 02:00:00:00:00:30",
+        "after_min": 5,
+        "min": 2,
+        "claim": "after the last poisoned stream frame and a quiet gap of at least 5 s the attacker announces its own binding and probes the victim"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30 && ip.ttl < 64",
+        "max": 0,
+        "claim": "no relayed peer-IP frame is kernel-forwarded with a decremented TTL"
+      },
+      {
+        "filter": "icmp.type == 5",
+        "max": 0,
+        "claim": "the kernel's ICMP redirect side effect is suppressed"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "frame.time_relative < 8 && udp.port == 5000 && ip.addr == 192.0.2.20",
+        "min": 10,
+        "endpoints": 2,
+        "claim": "the first 8 seconds learn the same direct victim-peer UDP baseline"
+      },
+      {
+        "filter": "frame.time_relative < 8 && udp.port == 5000 && eth.src == 02:00:00:00:00:40",
+        "min": 10,
+        "claim": "the bystander streams to the victim inside the learning window"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && udp.port == 5000 && ip.addr == 192.0.2.20",
+        "min": 10,
+        "endpoints": 2,
+        "claim": "the direct victim-peer baseline continues after the learning window"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && udp.port == 5000 && eth.addr == 02:00:00:00:00:40",
+        "min": 10,
+        "endpoints": 2,
+        "claim": "the bystander exchange continues after the learning window"
+      },
+      {
+        "filter": "arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.20 && arp.src.hw_mac == 02:00:00:00:00:30",
+        "max": 0,
+        "claim": "no spoofed ARP reply binds the peer IP to the attacker MAC"
+      },
+      {
+        "filter": "ip.src == 192.0.2.20 && ip.dst == 192.0.2.10 && udp.dstport == 5000 && eth.src == 02:00:00:00:00:30",
+        "max": 0,
+        "claim": "no peer-IP frame is relayed from the attacker MAC"
+      },
+      {
+        "filter": "eth.src == 02:00:00:00:00:30 && (icmp.type == 8 || (arp.opcode == 2 && arp.src.proto_ipv4 == 192.0.2.30))",
+        "min": 2,
+        "claim": "the attacker host makes the same truthful announcement and probe as in the attack trace"
+      }
+    ]
+  }
+}

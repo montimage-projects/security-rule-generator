@@ -107,6 +107,7 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 - No heap allocation per packet when avoidable; if you `malloc`, `free` on every path. Never call `system()` or network functions from a detection rule.
 - Static counters in an `em_` function are shared by all flows and threads: key them by flow or document the approximation in the rule comment.
 - State the rule learns from the traffic (a baseline, a seen-before set) belongs in a two-event rule with `delay_max="0"`, `em_` call last in event 2: there event 2 runs once per packet, while with `delay_max > 0` it runs once per pending instance (measured 91 against 346 calls on the same trace). Keep the tables fixed-size and log an overflow count in `on_unload()` (`references/learn-then-detect.md`).
+- State one property writes and another reads (a host tag) works only inside one XML file: its properties compile into one `.so` and share the embedded statics, and run in file order on a packet (`references/host-tagging.md`).
 
 ## Patterns (copy the closest one)
 
@@ -121,6 +122,7 @@ Run `scripts/dpi_lookup.py check proto.att` to get the DPI type, then map it:
 | Something must have happened before | `value="BEFORE"` | `test/xml/5.before_new.xml` |
 | Known-bad list (IPs, domains, user agents) | `em_` lookup table | `39.tor.ip.xml`, `34.DoS_UserAgentStr.xml` |
 | Deviation from a learned baseline (new IP–MAC binding, first contact with a host or port, rate above the host's own) | `THEN`, delay 0, event 2 = `em_` that learns during a window then checks, bounded static table | `references/learn-then-detect.md` (rules 295–299 in `examples/2026-12-04-learn-then-detect/`) |
+| Flag what a detected host does next (relayed MitM frames, an infected device's later traffic) | two delay-0 properties in one file: the detector's `em_` tags the host (MAC or IPv4) with an expiry, a tag property with its own id alerts on later packets from or to it | `references/host-tagging.md` (rules 300–303 in `examples/2026-12-04-host-tagging/`) |
 
 ## Performance rules
 

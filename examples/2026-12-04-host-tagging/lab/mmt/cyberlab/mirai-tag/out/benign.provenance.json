@@ -1,0 +1,163 @@
+{
+ "trace": "benign.pcap",
+ "origin": "lab capture",
+ "generator": "mirai-tag mode benign",
+ "lab": "mirai-tag",
+ "created_at": "2026-12-04T13:34:55Z",
+ "frames": 326,
+ "sha256": "4811360b724db185c772fc7983b9fa0f00a5743d0ccd1b99c6fd53b5e8a2ec5a",
+ "project": "cyberlab-mirai-tag",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-mirai-tag-victim:latest@sha256:ecf1f3ecc577",
+  "cyberlab/tools:local@sha256:2dfcb122f1c2",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "bystander": {
+   "ipv4": "198.51.100.253",
+   "ipv6": "",
+   "mac": "3e:2a:14:28:d8:21"
+  },
+  "generator": {
+   "ipv4": "198.51.100.226",
+   "ipv6": "",
+   "mac": "d2:b8:bc:65:6a:07"
+  },
+  "victim": {
+   "ipv4": "198.51.100.225",
+   "ipv6": "",
+   "mac": "ea:3f:b2:b8:58:45"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> benign",
+ "env": {
+  "MODE": "benign",
+  "PCAP": "benign",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "dfd1d68b44f81a080da767e2ae899e6cb49e2e70344c846edd6d4bed73288bda",
+  "host_run.sh": "342197aff07d850986896581b0bcc5a457d641e7823d529e47715580cedc6e55",
+  "mirai_reimpl.py": "62ab7ef2cc13e106e4f28178a96161c982f561ab890e056c41c3abccc5bd1100",
+  "victim-image/Dockerfile": "e7f9c9c373df8b04c8e43a5acb2cf4fd73df963a81d573b11e1e9bd5c371fe34"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "bystander": {
+   "image": "python:3.12-slim",
+   "command": [
+    "sh",
+    "-c",
+    "for i in 1 2 3 4 5; do python /lab/mirai_reimpl.py victim benign; sleep 3; done"
+   ],
+   "ipv4_address": "198.51.100.253"
+  },
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/benign.pcap",
+    "arp",
+    "or",
+    "tcp",
+    "port",
+    "23",
+    "or",
+    "tcp",
+    "port",
+    "2323"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "python:3.12-slim",
+   "command": [
+    "sh",
+    "/lab/host_run.sh",
+    "benign"
+   ],
+   "environment": {
+    "GENERATOR_IP": "198.51.100.226",
+    "LEAD_SECONDS": "3",
+    "SCAN_SUBNET": "198.51.100.224/27",
+    "TAIL_SECONDS": "8",
+    "VICTIM_IP": "198.51.100.225"
+   },
+   "ipv4_address": "198.51.100.226"
+  },
+  "victim": {
+   "build": "victim-image",
+   "ipv4_address": "198.51.100.225"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567"
+   ],
+   "platform": "linux/arm64",
+   "created": "2026-11-20T12:42:17.599977297Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-05T08:09:10.899210333Z"
+  },
+  {
+   "id": "sha256:ecf1f3ecc577c114e49851870dafe38f61fb8e068ca81356cecb731289a89274",
+   "tags": [
+    "cyberlab-mirai-tag-victim:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-mirai-tag-victim@sha256:ecf1f3ecc577c114e49851870dafe38f61fb8e068ca81356cecb731289a89274"
+   ],
+   "platform": "linux/arm64",
+   "created": "2026-12-04T10:44:09.587244209Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+   "id": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+   "tags": [
+    "alpine:3.20"
+   ],
+   "repo_digests": [
+    "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-04-16T23:53:24.896953537Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.10.1",
+  "platform": "linux/aarch64"
+ }
+}

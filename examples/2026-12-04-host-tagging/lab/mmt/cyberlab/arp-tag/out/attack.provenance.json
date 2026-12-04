@@ -1,0 +1,216 @@
+{
+ "trace": "attack.pcap",
+ "origin": "lab capture",
+ "generator": "arp-tag mode attack",
+ "lab": "arp-tag",
+ "created_at": "2026-12-04T13:32:43Z",
+ "frames": 539,
+ "sha256": "30a81ca5a64fcbb6730516963590da161da3d5f2d3c0e65eff954108ef3fc5fe",
+ "project": "cyberlab-arp-tag",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-arp-tag-generator:latest@sha256:2b424b907e94",
+  "cyberlab/tools:local@sha256:2dfcb122f1c2",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "192.0.2.30",
+   "ipv6": "",
+   "mac": "3a:5c:66:bb:48:14"
+  },
+  "peer": {
+   "ipv4": "192.0.2.20",
+   "ipv6": "",
+   "mac": "76:e3:22:08:99:e9"
+  },
+  "bystander": {
+   "ipv4": "192.0.2.40",
+   "ipv6": "",
+   "mac": "c2:c9:e5:ec:9f:1e"
+  },
+  "victim": {
+   "ipv4": "192.0.2.10",
+   "ipv6": "",
+   "mac": "06:52:d5:10:46:c5"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> attack",
+ "env": {
+  "MODE": "attack",
+  "PCAP": "attack",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "arp_mitm.py": "e66045083603c17d10ed7df02f54e11e3b2d0b7b782c0f43340d02b5b6ded5ea",
+  "docker-compose.yml": "45c33fe4ae1766d9caa242292345e18c2b8f4e803df5c17033554a6bf7d57d61",
+  "udp_echo.py": "17a2fa6dd9add96d65c124c8ec2860397532f69dafd72543a0a87d81260c5a7e",
+  "generator-image/Dockerfile": "91f1b24e2813fb34a738e0f26d3e655bad33dff76fe160cbee7b06fd734cd307"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "bystander": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/udp_echo.py",
+    "peer"
+   ],
+   "environment": {
+    "PEER_IP": "192.0.2.40",
+    "PEER_MAC": "02:00:00:00:00:40",
+    "STREAM_SECONDS": "34",
+    "VICTIM_IP": "192.0.2.10"
+   },
+   "ipv4_address": "192.0.2.40"
+  },
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack.pcap",
+    "(",
+    "arp",
+    "or",
+    "icmp",
+    "or",
+    "udp",
+    "port",
+    "5000",
+    ")",
+    "and",
+    "(",
+    "ether",
+    "src",
+    "02:00:00:00:00:10",
+    "or",
+    "ether",
+    "src",
+    "02:00:00:00:00:20",
+    "or",
+    "ether",
+    "src",
+    "02:00:00:00:00:30",
+    "or",
+    "ether",
+    "src",
+    "02:00:00:00:00:40",
+    ")"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "generator-image",
+   "command": [
+    "python",
+    "/lab/arp_mitm.py",
+    "attack"
+   ],
+   "environment": {
+    "ATTACKER_IP": "192.0.2.30",
+    "DIRECT_SECONDS": "8",
+    "PEER_IP": "192.0.2.20",
+    "RELAY_SECONDS": "8",
+    "TAIL_SECONDS": "10",
+    "VICTIM_IP": "192.0.2.10"
+   },
+   "ipv4_address": "192.0.2.30"
+  },
+  "peer": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/udp_echo.py",
+    "peer"
+   ],
+   "environment": {
+    "PEER_IP": "192.0.2.20",
+    "STREAM_SECONDS": "20",
+    "VICTIM_IP": "192.0.2.10"
+   },
+   "ipv4_address": "192.0.2.20"
+  },
+  "victim": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/udp_echo.py",
+    "victim"
+   ],
+   "environment": {
+    "PEER_IP": "192.0.2.20",
+    "VICTIM_IP": "192.0.2.10"
+   },
+   "ipv4_address": "192.0.2.10"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:2b424b907e943b9d02d4e418f09eb0d90472d5013e03b4e5a6c404bbea2639d8",
+   "tags": [
+    "cyberlab-arp-tag-generator:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-arp-tag-generator@sha256:2b424b907e943b9d02d4e418f09eb0d90472d5013e03b4e5a6c404bbea2639d8"
+   ],
+   "platform": "linux/arm64",
+   "created": "2026-12-03T00:10:13.033279545Z"
+  },
+  {
+   "id": "sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567"
+   ],
+   "platform": "linux/arm64",
+   "created": "2026-11-20T12:42:17.599977297Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-05T08:09:10.899210333Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "python:3.12-slim",
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-05T08:09:10.899210333Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:2dfcb122f1c2625aa3a64b01bd3031ffabf872b4a5340e3265ae114165bbb567",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.10.1",
+  "platform": "linux/aarch64"
+ }
+}
