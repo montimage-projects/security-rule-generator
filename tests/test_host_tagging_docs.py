@@ -143,7 +143,7 @@ def test_suricata_detector_sets_an_expiring_host_bit_that_both_tag_rules_check()
 def test_suricata_skill_documents_xbits_tagging_and_the_mac_limit() -> None:
     syntax = (REAL_SKILLS / "suricata-rule-generator" / "references" / "rule-syntax.md").read_text(encoding="utf-8")
     xbits = section(syntax, "## Host tagging with xbits", "\n## ")
-    for term in ("track ip_src", "expire", "host.memcap", "whole seconds", "ttl:>0"):
+    for term in ("track ip_src", "expire", "host.memcap", "ttl:>0"):
         assert term in xbits
     limits = section((REAL_SKILLS / "suricata-rule-generator" / "references" / "feasibility.md").read_text(encoding="utf-8"), "## Known limits", "\n## ")
     assert "**cannot be tagged**" in limits
@@ -235,19 +235,17 @@ def test_check_tags_suricata_reports_misses_and_detecting_frames_but_fails_extra
     rc, out = run_check(tmp_path, {"300": [2], "301": [2, 3]}, "--ttl", "10", "--expect-detections", eve=True)
     assert rc == 0, out
     assert "INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 1" in out
-    assert "2 other (multi-threaded replay" in out
+    assert "INFO missed tag frames (Suricata, varies per run): 2 [5, 6]" in out
     rc, out = run_check(tmp_path, {"300": [2], "301": [3, 6]}, "--ttl", "5", "--expect-detections", eve=True)
     assert rc == 2
     assert "1 extra [6]" in out
 
 
-def test_check_tags_splits_suricata_misses_in_the_last_second_of_the_expiry(tmp_path: Path) -> None:
-    # Detection at t=1.6 with expire 2: Suricata's tag lives until the second floor(1.6) + 2 = 3 starts, so
-    # frame 3 (t=3.2, inside 1.6 + 2) misses for rounding, frame 2 (t=2.1) for another reason.
-    rows = [(1, 1.6, H, V, "", "", ""), (2, 2.1, H, V, "", "", ""), (3, 3.2, H, V, "", "", ""), (4, 3.3, B, V, "", "", "")]
-    rc, out = run_check(tmp_path, {"300": [1], "301": []}, "--ttl", "2", "--expect-detections", eve=True, rows=rows)
-    assert rc == 0, out
-    assert "INFO missed tag frames: 1 in the last second of the expiry (Suricata keeps whole seconds) [3], 1 other" in out
+def test_check_tags_fails_a_tag_rule_that_fires_only_on_detecting_frames(tmp_path: Path) -> None:
+    # Suricata's tag rule may also fire on a detecting frame; that alone is no tagged traffic.
+    rc, out = run_check(tmp_path, {"300": [2], "301": [2]}, "--ttl", "10", "--expect-detections", eve=True)
+    assert rc == 2
+    assert "FAIL tagged traffic follows the detection: 0 tag alert(s) on non-detecting frames after it" in out
 
 
 def test_check_tags_rejects_input_that_is_not_an_alert_file(tmp_path: Path) -> None:

@@ -21,12 +21,10 @@ look at one side only (a Suricata xbits rule tracks ip_src or ip_dst).
 
 Suricata (--eve) is checked with two allowances, both measured on the pinned 7.0.17: its replay runs
 several worker threads that share the host table, so a detecting frame may or may not carry the tag alert
-too, and a tagged frame can miss its alert when the threads' clocks or the xbit update run out of step
-(it varies between runs of the same trace); and it keeps xbit expiry in whole seconds (a tag set at t
-lives until the second floor(t) + expire starts).
-Detecting frames are therefore left out of the comparison and missed tag frames are reported, split into
-those two causes, not failed; an extra tag (a frame off the host, a bystander's, or one past the expiry)
-still fails.
+too, and a tagged frame can miss its alert; both vary between runs of the same trace. Detecting frames
+are therefore left out of the comparison and missed tag frames are reported, not failed; an extra tag (a
+frame off the host, a bystander's, or one past the expiry) still fails, and so does an attack trace whose
+tag alerts are all on detecting frames.
 
 Usage:
   check_tags.py --frames F.tsv (--alerts DIR | --eve EVE.json) --detector ID --tag ID
@@ -41,7 +39,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -103,16 +100,14 @@ def touches(frame: dict, key: str, host: str) -> bool:
     return host in (frame["src"], frame["dst"])
 
 
-def expected_tags(frames: list[dict], detections: set[int], key: str, host: str, ttl: float) -> dict[int, float]:
-    """Frame number -> time of the last detection before it, for every frame the tag must cover."""
-    want: dict[int, float] = {}
-    last_det = None
+def expected_tags(frames: list[dict], detections: set[int], key: str, host: str, ttl: float) -> set[int]:
+    want, last_det = set(), None
     for fr in frames:
         if fr["num"] in detections:
             last_det = fr["ts"]
             continue
         if last_det is not None and touches(fr, key, host) and fr["ts"] < last_det + ttl:
-            want[fr["num"]] = last_det
+            want.add(fr["num"])
     return want
 
 
@@ -168,14 +163,13 @@ def main(argv: list[str]) -> int:
             hit = sorted(set(seen) & tagged)
             results.append((bool(seen), f"bystander {b} sends or receives {len(seen)} frame(s) after the first detection"))
             results.append((not hit, f"bystander {b}: {len(hit)} of those frame(s) tagged"))
+        later = sorted(n for n in tagged - det if n > first)
+        if args.expect_detections:
+            results.append((bool(later), f"tagged traffic follows the detection: {len(later)} tag alert(s) on non-detecting frames after it"))
         want = expected_tags(frames, det, args.key, host, args.ttl)
-        missing, extra = sorted(want.keys() - tagged), sorted(tagged - want.keys() - (det if suricata else set()))
+        missing, extra = sorted(want - tagged), sorted(tagged - want - (det if suricata else set()))
         if suricata:
-            rounding = [n for n in missing if math.floor(by_num[n]["ts"]) >= math.floor(want[n]) + args.ttl]
-            race = [n for n in missing if n not in rounding]
-            print(f"INFO missed tag frames: {len(rounding)} in the last second of the expiry (Suricata keeps whole seconds)"
-                  f"{f' {rounding[:5]}' if rounding else ''}, {len(race)} other (multi-threaded replay: timing varies per run)"
-                  f"{f' {race[:5]}' if race else ''}")
+            print(f"INFO missed tag frames (Suricata, varies per run): {len(missing)}{f' {missing[:5]}' if missing else ''}")
         results.append((not extra and (suricata or not missing),
                         f"tag alerts = the frames touching {host} within {args.ttl:g} s of its last detection: "
                         f"{len(want)} expected, {len(missing)} missing{f' {missing[:5]}' if missing else ''}, "

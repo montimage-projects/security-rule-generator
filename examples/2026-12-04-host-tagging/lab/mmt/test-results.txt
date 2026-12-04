@@ -10,8 +10,8 @@ PASS lint      generated C has no chained comparisons
 PASS info      variables       : ethernet.dst (99.2), ethernet.src (99.3), ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3)
 PASS runtime   arp-tag.attack.pcap exit=0
 PASS attack    arp-tag.attack.pcap: 72 alert(s) for rule 300 (need >= 1)
-     sample: 10,0,"",1796392909,300,"detected","attack","Host tagging: IPv4 frame binds a known IP to a MAC never seen for it in the learning window; the MAC is tagged (ARP MitM relay)",{"event_1":{"timestamp":1796391134.559204,"counter":220,"attributes":[["ip.src","192.0.2.20"],["ip.dst","192.0.2.1
-     sample: 10,0,"",1796392909,300,"detected","attack","Host tagging: IPv4 frame binds a known IP to a MAC never seen for it in the learning window; the MAC is tagged (ARP MitM relay)",{"event_1":{"timestamp":1796391134.559286,"counter":221,"attributes":[["ip.src","192.0.2.10"],["ip.dst","192.0.2.2
+     sample: 10,0,"",1796393436,300,"detected","attack","Host tagging: IPv4 frame binds a known IP to a MAC never seen for it in the learning window; the MAC is tagged (ARP MitM relay)",{"event_1":{"timestamp":1796391134.559204,"counter":220,"attributes":[["ip.src","192.0.2.20"],["ip.dst","192.0.2.1
+     sample: 10,0,"",1796393436,300,"detected","attack","Host tagging: IPv4 frame binds a known IP to a MAC never seen for it in the learning window; the MAC is tagged (ARP MitM relay)",{"event_1":{"timestamp":1796391134.559286,"counter":221,"attributes":[["ip.src","192.0.2.10"],["ip.dst","192.0.2.2
 PASS runtime   arp-tag.benign.pcap exit=0
 PASS benign    arp-tag.benign.pcap: 0 alerts
 PASS runtime   win-keepalive.pcap exit=0
@@ -36,8 +36,8 @@ PASS lint      generated C has no chained comparisons
 PASS info      variables       : ethernet.dst (99.2), ethernet.src (99.3), meta.packet_index (1.10), meta.utime (1.3)
 PASS runtime   arp-tag.attack.pcap exit=0
 PASS attack    arp-tag.attack.pcap: 18 alert(s) for rule 301 (need >= 1)
-     sample: 10,0,"",1796392917,301,"detected","attack","Host tagging: frame from or to a MAC tagged by rule 300 (ARP MitM attacker host) before its tag expired",{"event_1":{"timestamp":1796391135.205347,"counter":232,"attributes":[["meta.packet_index",232]]},"event_2":{"timestamp":1796391135.205347
-     sample: 10,0,"",1796392917,301,"detected","attack","Host tagging: frame from or to a MAC tagged by rule 300 (ARP MitM attacker host) before its tag expired",{"event_1":{"timestamp":1796391135.930670,"counter":247,"attributes":[["meta.packet_index",247]]},"event_2":{"timestamp":1796391135.930670
+     sample: 10,0,"",1796393444,301,"detected","attack","Host tagging: frame from or to a MAC tagged by rule 300 (ARP MitM attacker host) before its tag expired",{"event_1":{"timestamp":1796391135.205347,"counter":232,"attributes":[["meta.packet_index",232]]},"event_2":{"timestamp":1796391135.205347
+     sample: 10,0,"",1796393444,301,"detected","attack","Host tagging: frame from or to a MAC tagged by rule 300 (ARP MitM attacker host) before its tag expired",{"event_1":{"timestamp":1796391135.930670,"counter":247,"attributes":[["meta.packet_index",247]]},"event_2":{"timestamp":1796391135.930670
 PASS runtime   arp-tag.benign.pcap exit=0
 PASS benign    arp-tag.benign.pcap: 0 alerts
 PASS runtime   win-keepalive.pcap exit=0
@@ -62,8 +62,8 @@ PASS lint      generated C has no chained comparisons
 PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6), tcp.seq_nb (354.3)
 PASS runtime   mirai-tag.attack.pcap exit=0
 PASS attack    mirai-tag.attack.pcap: 26 alert(s) for rule 302 (need >= 1)
-     sample: 10,0,"",1796392925,302,"detected","attack","Host tagging: Mirai scan SYN with sequence number equal to the destination address; the source host is tagged",{"event_1":{"timestamp":1796391221.553980,"counter":103,"attributes":[["tcp.dest_port",2323],["tcp.flags",2]]},"event_2":{"timestamp
-     sample: 10,0,"",1796392925,302,"detected","attack","Host tagging: Mirai scan SYN with sequence number equal to the destination address; the source host is tagged",{"event_1":{"timestamp":1796391221.569275,"counter":105,"attributes":[["tcp.dest_port",23],["tcp.flags",2]]},"event_2":{"timestamp":
+     sample: 10,0,"",1796393452,302,"detected","attack","Host tagging: Mirai scan SYN with sequence number equal to the destination address; the source host is tagged",{"event_1":{"timestamp":1796391221.553980,"counter":103,"attributes":[["tcp.dest_port",2323],["tcp.flags",2]]},"event_2":{"timestamp
+     sample: 10,0,"",1796393452,302,"detected","attack","Host tagging: Mirai scan SYN with sequence number equal to the destination address; the source host is tagged",{"event_1":{"timestamp":1796391221.569275,"counter":105,"attributes":[["tcp.dest_port",23],["tcp.flags",2]]},"event_2":{"timestamp":
 PASS runtime   mirai-tag.benign.pcap exit=0
 PASS benign    mirai-tag.benign.pcap: 0 alerts
 PASS runtime   win-keepalive.pcap exit=0
@@ -86,8 +86,8 @@ PASS lint      generated C has no chained comparisons
 PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3)
 PASS runtime   mirai-tag.attack.pcap exit=0
 PASS attack    mirai-tag.attack.pcap: 209 alert(s) for rule 303 (need >= 1)
-     sample: 10,0,"",1796392932,303,"detected","attack","Host tagging: IPv4 packet from or to a host tagged by rule 302 (Mirai-infected host) before its tag expired",{"event_1":{"timestamp":1796391221.554009,"counter":104,"attributes":[["ip.src","198.51.100.225"],["ip.dst","198.51.100.226"]]},"event
-     sample: 10,0,"",1796392932,303,"detected","attack","Host tagging: IPv4 packet from or to a host tagged by rule 302 (Mirai-infected host) before its tag expired",{"event_1":{"timestamp":1796391221.569300,"counter":106,"attributes":[["ip.src","198.51.100.225"],["ip.dst","198.51.100.226"]]},"event
+     sample: 10,0,"",1796393458,303,"detected","attack","Host tagging: IPv4 packet from or to a host tagged by rule 302 (Mirai-infected host) before its tag expired",{"event_1":{"timestamp":1796391221.554009,"counter":104,"attributes":[["ip.src","198.51.100.225"],["ip.dst","198.51.100.226"]]},"event
+     sample: 10,0,"",1796393458,303,"detected","attack","Host tagging: IPv4 packet from or to a host tagged by rule 302 (Mirai-infected host) before its tag expired",{"event_1":{"timestamp":1796391221.569300,"counter":106,"attributes":[["ip.src","198.51.100.225"],["ip.dst","198.51.100.226"]]},"event
 PASS runtime   mirai-tag.benign.pcap exit=0
 PASS benign    mirai-tag.benign.pcap: 0 alerts
 PASS runtime   win-keepalive.pcap exit=0
@@ -132,6 +132,7 @@ PASS bystander 02:00:00:00:00:40 sends or receives 230 frame(s) after the first 
 PASS bystander 02:00:00:00:00:40: 0 of those frame(s) tagged
 PASS bystander 02:00:00:00:00:10 sends or receives 230 frame(s) after the first detection
 PASS bystander 02:00:00:00:00:10: 0 of those frame(s) tagged
+PASS tagged traffic follows the detection: 18 tag alert(s) on non-detecting frames after it
 PASS tag alerts = the frames touching 02:00:00:00:00:30 within 300 s of its last detection: 18 expected, 0 missing, 0 extra
 RESULT PASS
 ### check_tags arp-attack-ttl3: --detector 300 --tag 301 --key mac --host 02:00:00:00:00:30 --bystander 02:00:00:00:00:40 --bystander 02:00:00:00:00:10 --ttl 3 --expect-detections
@@ -147,6 +148,7 @@ PASS bystander 02:00:00:00:00:40 sends or receives 230 frame(s) after the first 
 PASS bystander 02:00:00:00:00:40: 0 of those frame(s) tagged
 PASS bystander 02:00:00:00:00:10 sends or receives 230 frame(s) after the first detection
 PASS bystander 02:00:00:00:00:10: 0 of those frame(s) tagged
+PASS tagged traffic follows the detection: 11 tag alert(s) on non-detecting frames after it
 PASS tag alerts = the frames touching 02:00:00:00:00:30 within 3 s of its last detection: 11 expected, 0 missing, 0 extra
 RESULT PASS
 ### check_tags arp-benign: --detector 300 --tag 301 --key mac --host 02:00:00:00:00:30 --bystander 02:00:00:00:00:40 --bystander 02:00:00:00:00:10 --ttl 300
@@ -170,6 +172,7 @@ PASS bystander 198.51.100.253 sends or receives 256 frame(s) after the first det
 PASS bystander 198.51.100.253: 0 of those frame(s) tagged
 PASS bystander 198.51.100.225 sends or receives 256 frame(s) after the first detection
 PASS bystander 198.51.100.225: 0 of those frame(s) tagged
+PASS tagged traffic follows the detection: 209 tag alert(s) on non-detecting frames after it
 PASS tag alerts = the frames touching 198.51.100.226 within 300 s of its last detection: 209 expected, 0 missing, 0 extra
 RESULT PASS
 ### check_tags mirai-attack-ttl3: --detector 302 --tag 303 --key ip --host 198.51.100.226 --bystander 198.51.100.253 --bystander 198.51.100.225 --ttl 3 --expect-detections
@@ -185,6 +188,7 @@ PASS bystander 198.51.100.253 sends or receives 256 frame(s) after the first det
 PASS bystander 198.51.100.253: 0 of those frame(s) tagged
 PASS bystander 198.51.100.225 sends or receives 256 frame(s) after the first detection
 PASS bystander 198.51.100.225: 0 of those frame(s) tagged
+PASS tagged traffic follows the detection: 74 tag alert(s) on non-detecting frames after it
 PASS tag alerts = the frames touching 198.51.100.226 within 3 s of its last detection: 74 expected, 0 missing, 0 extra
 RESULT PASS
 ### check_tags mirai-benign: --detector 302 --tag 303 --key ip --host 198.51.100.226 --bystander 198.51.100.253 --bystander 198.51.100.225 --ttl 300
@@ -208,8 +212,9 @@ FAIL no frame carries both alerts (frames [220, 221, 224, 225, 228])
 FAIL tag alerts = the frames touching 02:00:00:00:00:30 within 300 s of its last detection: 18 expected, 0 missing, 72 extra [220, 221, 224, 225, 228]
 RESULT FAIL (2 check(s))
 ### mutation no-set (mut/300.no_set.xml on arp-tag.attack)
+FAIL tagged traffic follows the detection: 0 tag alert(s) on non-detecting frames after it
 FAIL tag alerts = the frames touching 02:00:00:00:00:30 within 300 s of its last detection: 18 expected, 18 missing [232, 247, 262, 277, 292], 0 extra
-RESULT FAIL (1 check(s))
+RESULT FAIL (2 check(s))
 ### mutation no-expiry (mut/300.no_expiry.xml on arp-tag.attack)
 FAIL tag alerts = the frames touching 02:00:00:00:00:30 within 3 s of its last detection: 11 expected, 0 missing, 7 extra [485, 488, 493, 496, 497]
 RESULT FAIL (1 check(s))

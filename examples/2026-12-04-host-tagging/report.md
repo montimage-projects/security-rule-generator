@@ -62,18 +62,18 @@ Because a tag set on a packet is visible to the tag property on the same packet,
 | mirai-tag attack, `MMT_SEC_IPTAG_TAG_SECS=3` | 0 | 0 | 26 | 74 |
 | mirai-tag benign | 0 | 0 | 0 | 0 |
 
-- **arp-tag, tag by MAC.** The first detection is frame 220 (the first relayed frame). Of the 18 tag alerts, 14 are ARP frames from the attacker MAC: 11 forged replies sent after the first detection and the 3 gratuitous ARPs of its tail; the other 4 are its tail ICMP probe and the victim's replies. The bystander's MAC and the victim's MAC each exchange 230 frames after the first detection without touching the attacker MAC; none is tagged. With TAG_SECS=3 the 7 tail frames are no longer tagged (they come ≥ 5 s after the last detection) and the 11 ARP frames still are.
+- **arp-tag, tag by MAC.** The first detection is frame 220 (the first relayed frame); `check_tags.py` also requires a tag alert on a non-detecting frame after it. Of the 18 tag alerts, 14 are ARP frames from the attacker MAC: 11 forged replies sent after the first detection and the 3 gratuitous ARPs of its tail; the other 4 are its tail ICMP probe and the victim's replies. The bystander's MAC and the victim's MAC each exchange 230 frames after the first detection without touching the attacker MAC; none is tagged. The peer's MAC (`02:…:20`) is not in the capture after frame 216: the capture runs in the victim's namespace and, once poisoned, the peer sends to the attacker, so the peer's own frames cannot be checked here. With TAG_SECS=3 the 7 tail frames are no longer tagged (they come ≥ 5 s after the last detection) and the 11 ARP frames still are.
 - **mirai-tag, tag by IP.** The first detection is frame 103. 209 tag alerts = every packet from or to .226 after it that is not a scanner SYN: the victim's answers to the scan, the brute force and the later login. The bystander exchanges 256 frames with the victim after the first detection; none is tagged. With TAG_SECS=3, 74 tag alerts and 135 later packets of .226 untagged.
 
 ### Suricata (`lab/suricata/test-results.txt`)
 
 | Run | 1095001 | 1095002 (from) | 1095003 (to) |
 |---|---|---|---|
-| mirai-tag attack, three rules together | 26 | 137 | 96 |
-| mirai-tag attack, expire 3 copies | 26 | 43 | 22 |
+| mirai-tag attack, three rules together | 26 | 138 | 96 |
+| mirai-tag attack, expire 3 copies | 26 | 42 | 24 |
 | mirai-tag benign | 0 | 0 | 0 |
 
-At expire 300, `check_tags.py` finds the 113 non-detecting packets from .226 all tagged by 1095002 and the 96 packets to it by 1095003; 24 of the 26 detecting SYNs also carry a 1095002 alert (Suricata may fire the tag on the detecting packet; the count varies by run). The bystander's frames are never tagged. At expire 3 no tag alert falls past the expiry; 7 + 4 tagged packets are missed in the last second (Suricata keeps expiry in whole seconds) and 11 + 11 for other reasons (see *Uncertainty*).
+At expire 300, `check_tags.py` finds the 113 non-detecting packets from .226 all tagged by 1095002 and the 96 packets to it by 1095003; 25 of the 26 detecting SYNs also carry a 1095002 alert (Suricata may fire the tag on the detecting packet; the count varies by run). The bystander's frames are never tagged. At expire 3 no tag alert falls past the expiry, but 18 of the 37 packets from .226 inside it miss their 1095002 alert and 13 of 37 their 1095003 alert in this run; earlier runs of the same trace missed between 2 and 18 per rule (see *Uncertainty*).
 
 ## Sensitivity (mutations in `run_tests.sh` step 6 and `lab/suricata/run_tests.sh` step 5, never committed)
 
@@ -89,7 +89,7 @@ At expire 300, `check_tags.py` finds the 113 non-detecting packets from .226 all
 
 ## Uncertainty
 
-- Suricata tag rules are less exact than the MMT pair: the replay runs worker threads that share the host table, so the tag can fire on a detecting packet and a tagged packet can miss its alert; at expire 3 22 tagged packets were missed besides the whole-second rounding, and the counts change between runs of the same trace (137 or 138 for 1095002 at expire 300). `suricata.sh` fixes the runmode, so a single-threaded run was not tried.
+- Suricata tag rules are less exact than the MMT pair: the tag can fire on a detecting packet and a tagged packet can miss its alert; at expire 3 a tag rule missed between 2 and 18 of 37 tagged packets across four runs of the same trace, and the counts change between runs at expire 300 too (137 or 138 for 1095002). This is consistent with the replay's 10 worker threads sharing the host table, but the cause is inferred: `suricata.sh` fixes the runmode, so a single-threaded run was not tried. At expire 300 every miss seen was a detecting SYN; `check_tags.py` gates that tagged traffic follows the detection and that no tag is extra, and reports misses without failing.
 - Suricata 7.0.17 runs an `alert ip … (xbits:isset …)` rule once per flow and direction (30 alerts instead of 138); the rules add `ttl:>0` to make them packet rules. The current Suricata documentation lists `isset` as turning a rule into a packet rule, so the workaround may be unneeded on later versions.
 - Not tested: the full-table path (each lab tags one host); mmt-probe deployment (`security.rules-mask` splitting the pair across threads, `security.ignore-remain-flow` skipping the rest of a detected flow); IPv6.
 - Default benign set: informative for 300/301 only on `win-keepalive` under the default window (above); the learn-on-first-half runs give 0 alerts everywhere, so the tag properties never saw a detection there.
