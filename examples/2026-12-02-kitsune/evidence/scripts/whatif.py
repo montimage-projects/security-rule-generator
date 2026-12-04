@@ -2,7 +2,7 @@
 # Post-hoc diagnosis, not tuning (#95): run once on the Kitsune execute parts, after the blind rules were
 # scored, to bound what a learned IP-MAC binding and host tainting could add. Its numbers (e.g. Video Injection
 # binary AUC 0.888) are post-hoc and never validated a rule; the learn-then-detect rules of #95 were validated on
-# cyberlab labs (examples/2026-12-04-learn-then-detect/). Copied unchanged from lg-remote
+# cyberlab labs (examples/2026-12-04-learn-then-detect/). Logic copied unchanged (only this header was added) from lg-remote
 # ~/experiments/kitsune/whatif.py; it reads that run's inputs under ~/experiments/kitsune/ (captures.tsv,
 # pkts/<capture>.tsv.gz, out/<ruleset>/<capture>/alerts.tsv.gz), which are not committed.
 """What-if upper bounds (post-hoc diagnosis, not tuning). Per capture:

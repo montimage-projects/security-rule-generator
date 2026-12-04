@@ -34,7 +34,7 @@ So a learning `em_` belongs in a delay-0 rule (one call per packet) and never in
 | memory | the same runs with `VG=--valgrind` (`valgrind --error-exitcode=99`) | runtime PASS on every pcap |
 | packet-count window (`LEARN_MODE=pkts`) | `run_tests.sh` step 5 | RESULT PASS ×5, same alert counts as the 8 s window |
 | all five rules loaded together | `run_tests.sh` step 7 (matrix) | each lab trace alerts only its own rule |
-| doc excerpts match the tested rules | `examples/2026-12-04-learn-then-detect/scripts/check_doc_snippets.py` (also run by `selftest.sh`) | RESULT PASS (10 excerpts) |
+| doc excerpts match the tested rules | `examples/2026-12-04-learn-then-detect/scripts/check_doc_snippets.py` (also run by `selftest.sh`) | RESULT PASS (9 excerpts) |
 | attack-and-signal explanation | `check_attack_signal.py --report report.md --rule mmt-rules/29{5..9}.*.xml` | RESULT PASS |
 
 ## Results per trace
@@ -80,7 +80,7 @@ Every attached scenario gave 0 alerts in the gated run, and every excluded one 0
 | smb (42) | 0 | 0 | 1 | 0 | 0 |
 | internet-scan (44) | 0 | 0 | 0 | 1 | 0 |
 
-The binding and rate rules stay silent. Rule 297 alerts once on `rdp` and `smb` and rule 298 once on `internet-scan` (excluded for 298): each is a connection whose pair or port first appears in the second half of a trace that is shorter than a second. That is exactly what those rules flag; on a real network the window must be long enough to see the regular peers and services, and these alerts are the rule class's expected cost, not a defect to tune away.
+The binding and rate rules stay silent. Rule 297 alerts once on `rdp` and `smb` and rule 298 once on `internet-scan` (excluded for 298): each is a connection whose pair or port first appears in the second half of a short trace (`rdp` 0.08 s, `smb` 0.89 s, `internet-scan` 2.54 s). That is exactly what those rules flag; on a real network the window must be long enough to see the regular peers and services, and these alerts are the rule class's expected cost, not a defect to tune away.
 
 ## Existing-rule comparison
 
