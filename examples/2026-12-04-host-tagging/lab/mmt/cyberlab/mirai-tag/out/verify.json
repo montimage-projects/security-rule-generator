@@ -1,0 +1,98 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "641 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 26 frame(s), expected 26..\u221e [claim: Mirai scanner.c: 26 scanner SYNs whose sequence number equals the destination address]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 2323' matches 3 frame(s), expected 2..4 [claim: about one in ten scanner SYNs goes to TCP/2323]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"Login incorrect\"' matches 2 frame(s), expected 2..\u221e [claim: failed public-table logins]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"Welcome to Alpine!\"' matches 9 frame(s), expected 1..\u221e; counted only after a frame matching 'tcp.payload contains \"Login incorrect\"' [claim: a successful login follows the failed attempts]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.253 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23' matches 2 frame(s), expected 1..\u221e; counted only before the first frame matching 'ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 2323' [claim: the bystander logs in before the scan]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.253 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23' matches 6 frame(s), expected 1..\u221e; counted only after a frame matching 'tcp.payload contains \"Login incorrect\"' [claim: the bystander logs in after the brute force]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.253 && tcp.payload contains \"Login incorrect\"' matches 0 frame(s), expected 0..0 [claim: the bystander never fails a login]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.dst == 198.51.100.253 && tcp.payload contains \"Login incorrect\"' matches 0 frame(s), expected 0..0 [claim: the bystander is never told a login failed]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.addr == 198.51.100.226 && ip.addr == 198.51.100.253' matches 0 frame(s), expected 0..0 [claim: the infected host and the bystander never exchange a packet]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23' matches 2 frame(s), expected 1..\u221e; counted only after the last frame matching 'tcp.payload contains \"Login incorrect\"', 5.0..\u221e s later [claim: after the last failed login and a quiet gap of at least 5 s the infected host logs in again]"
+   }
+  ],
+  "frames": 641,
+  "linktype": "ether",
+  "duration": "29.764220 seconds",
+  "sha256": "32a9b553d63f4512e7a7e2ba61a8844a90c44ed775a28e1fd8b30022a89a5cd1"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "326 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 23 && tcp.len > 0' matches 148 frame(s), expected 4..\u221e; 3 distinct source(s), expected >= 2 [claim: ordinary telnet logins in both directions]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23' matches 4 frame(s), expected 2..\u221e [claim: the same host logs in in the benign twin]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 198.51.100.253 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23' matches 6 frame(s), expected 2..\u221e [claim: the bystander logs in in the benign twin]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0' matches 0 frame(s), expected 0..0 [claim: no scanner SYN]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"Login incorrect\"' matches 0 frame(s), expected 0..0 [claim: no failed login]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2323' matches 0 frame(s), expected 0..0 [claim: no scan port variety]"
+   }
+  ],
+  "frames": 326,
+  "linktype": "ether",
+  "duration": "18.216721 seconds",
+  "sha256": "4811360b724db185c772fc7983b9fa0f00a5743d0ccd1b99c6fd53b5e8a2ec5a"
+ }
+}

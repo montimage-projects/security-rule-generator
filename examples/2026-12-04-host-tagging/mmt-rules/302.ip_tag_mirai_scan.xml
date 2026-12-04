@@ -1,0 +1,129 @@
+<beginning>
+<!-- Attack: a Mirai-infected device (the cyberlab mirai-tag lab, Kitsune "Mirai"): the bot's scanner sends raw TCP SYNs to port 23 (2323 for every tenth) to find telnet services, then brute-forces them with its default credential table and keeps talking to the network. A deployed IDS tags the scanning host, which is already infected, and flags what it sends and receives next.
+     Signal: property 302 is the scanner fingerprint of rule 263: a SYN-only segment to port 23 or 2323 whose sequence number equals the destination IPv4 address (scanner.c sets tcph->seq = iph->daddr). It tags ip.src, the infected host. Property 303 alerts on every later IPv4 packet whose ip.src or ip.dst is a tagged address, until the tag expires: the brute force, the server's answers and the host's later sessions. Distinctive because a normal stack picks a random initial sequence number: the chance that it equals the destination address is 1 in 2^32.
+     Sources: https://github.com/jgamblin/Mirai-Source-Code/blob/master/mirai/bot/scanner.c (raw SYN: seq = daddr, dest 23/2323); https://arxiv.org/abs/1802.09089 (Kitsune, NDSS 2018: labels everything after Mirai infects a device, not only the scan)
+     References: ATT&CK T1046, T1110.001; CAPEC CAPEC-49; CVE none found
+     Thresholds: none for the detector (single-packet fingerprint); a tag lives 300 s after the host's last scanner SYN (TAG_SECS), long enough to cover the brute force that follows a scan; up to 768 tagged IPv4 hosts (TAG_SLOTS 1024 at 75% load). -->
+<!-- Property 302: Mirai scanner SYN that tags its source address. Evidence: lab/mmt/cyberlab/mirai-tag/out/attack.pcap (cyberlab lab capture). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="302" type_property="ATTACK"
+    description="Host tagging: Mirai scan SYN with sequence number equal to the destination address; the source host is tagged">
+    <event value="COMPUTE" event_id="1"
+        description="SYN to port 23 or 2323"
+        boolean_expression="((tcp.flags == 2) &amp;&amp; ((tcp.dest_port == 23) || (tcp.dest_port == 2323)))"/>
+    <event value="COMPUTE" event_id="2"
+        description="seq == destination IPv4 address; tag the source address"
+        boolean_expression="(#em_scan_tag( meta.utime, meta.packet_index, tcp.seq_nb, ip.src, ip.dst ) == 1)"/>
+</property>
+<!-- Property 303: tagged traffic, an IPv4 packet from or to an address property 302 tagged. Evidence: lab/mmt/cyberlab/mirai-tag/out/attack.pcap. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="303" type_property="ATTACK"
+    description="Host tagging: IPv4 packet from or to a host tagged by rule 302 (Mirai-infected host) before its tag expired">
+    <event value="COMPUTE" event_id="1"
+        description="IPv4 packet between two addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+    <event value="COMPUTE" event_id="2"
+        description="source or destination address holds a live tag set at an earlier packet"
+        boolean_expression="(#em_ip_tagged( meta.utime, meta.packet_index, ip.src, ip.dst ) == 1)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <stdint.h>
+#include <sys/time.h>
+
+/* Host tags and bounded state (skills/mmt-rule-generator/references/host-tagging.md). The detecting property
+   writes a tag, the tag property reads it: both are in this file, so they share these statics. */
+#define TAG_SLOTS 1024                       /* table slots, a power of two: fixed memory, no malloc */
+#define TAG_MAX_KEYS ( TAG_SLOTS / 4 * 3 )   /* claim at most 75% of the slots, so a probe always ends on an empty slot */
+#define TAG_KEY_LEN 4                       /* IPv4 address */
+static double tag_secs = 300;                /* MMT_SEC_IPTAG_TAG_SECS: how long a tag lives after its last detection */
+static unsigned long tag_keys = 0;           /* slots claimed; an expired slot is reused, never emptied */
+static unsigned long tag_overflow = 0;       /* tags not stored because every claimable slot held a live tag */
+
+struct tag_slot { unsigned char used, key[TAG_KEY_LEN]; double expiry, pkt_index; };
+static struct tag_slot tag_tab[TAG_SLOTS];
+
+static inline double em_tag_now( const void *utime ){
+	const struct timeval *t = (const struct timeval *) utime;
+	return t->tv_sec + t->tv_usec / 1e6;
+}
+
+/* FNV-1a over the key bytes: the first slot to probe. */
+static inline uint32_t em_tag_hash( const unsigned char *k ){
+	uint32_t h = 2166136261u;
+	size_t i;
+	for( i = 0; i < TAG_KEY_LEN; i++ ){ h ^= k[i]; h *= 16777619u; }
+	return h & ( TAG_SLOTS - 1 );
+}
+
+/* Tag key until now + tag_secs, as set at packet pkt_index; a key already in the table is refreshed in its
+   own slot. The probe runs to the first empty slot so a key is never stored twice; a new key takes the first
+   expired slot on its path (lazy expiry), else an empty slot unless TAG_MAX_KEYS slots are claimed. */
+static inline void em_tag_set( const unsigned char *key, double now, double pkt_index ){
+	uint32_t i = em_tag_hash( key );
+	struct tag_slot *s, *reuse = NULL;
+	for( ;; i = ( i + 1 ) & ( TAG_SLOTS - 1 ) ){
+		s = &tag_tab[ i ];
+		if( !s->used ) break;
+		if( memcmp( s->key, key, TAG_KEY_LEN ) == 0 ){ reuse = s; break; }
+		if( reuse == NULL && s->expiry <= now ) reuse = s;
+	}
+	if( reuse == NULL ){
+		if( tag_keys >= TAG_MAX_KEYS ){ tag_overflow++; return; }
+		reuse = s; reuse->used = 1; tag_keys++;
+	}
+	memcpy( reuse->key, key, TAG_KEY_LEN );
+	reuse->expiry = now + tag_secs;
+	reuse->pkt_index = pkt_index;
+}
+
+/* 1 when key holds a live tag set at an earlier packet. The detecting packet itself never counts: each
+   detection stores its own packet index, and the detecting property runs first on a packet. */
+static inline int em_tag_live( const unsigned char *key, double now, double pkt_index ){
+	uint32_t i = em_tag_hash( key );
+	for( ;; i = ( i + 1 ) & ( TAG_SLOTS - 1 ) ){
+		const struct tag_slot *s = &tag_tab[ i ];
+		if( !s->used ) return 0;
+		if( memcmp( s->key, key, TAG_KEY_LEN ) == 0 ) return now < s->expiry && pkt_index > s->pkt_index;
+	}
+}
+
+static double em_tag_env( const char *name, double dflt ){
+	const char *s = getenv( name );
+	char *end;
+	double v;
+	if( s == NULL || *s == '\0' ) return dflt;
+	v = strtod( s, &end );
+	if( *end != '\0' || v < 0 ){
+		mmt_warn( "Rule 302: %s=%s is not a number >= 0, keeping %g", name, s, dflt );
+		return dflt;
+	}
+	return v;
+}
+
+/* Rule 263's fingerprint: tcp.seq_nb is in host order, ip.dst points to the 4 address bytes in network order.
+   A match tags ip.src (never 0.0.0.0). */
+static inline int em_scan_tag( const void *utime, double pkt_index, double seq, const void *src, const void *dst ){
+	const unsigned char *d = (const unsigned char *) dst, *sa = (const unsigned char *) src;
+	unsigned int a;
+	if( d == NULL || sa == NULL ) return 0;
+	a = (unsigned int) d[0] << 24 | (unsigned int) d[1] << 16 | (unsigned int) d[2] << 8 | (unsigned int) d[3];
+	if( (unsigned int) seq != a ) return 0;
+	if( sa[0] | sa[1] | sa[2] | sa[3] ) em_tag_set( sa, em_tag_now( utime ), pkt_index );
+	return 1;
+}
+
+static inline int em_ip_tagged( const void *utime, double pkt_index, const void *src, const void *dst ){
+	double now = em_tag_now( utime );
+	return ( src != NULL && em_tag_live( (const unsigned char *) src, now, pkt_index ) )
+		|| ( dst != NULL && em_tag_live( (const unsigned char *) dst, now, pkt_index ) );
+}
+
+void on_load(){
+	tag_secs = em_tag_env( "MMT_SEC_IPTAG_TAG_SECS", tag_secs );
+	mmt_info( "Rule 302/303: IPv4 tags live %g s, up to %d hosts", tag_secs, TAG_MAX_KEYS );
+}
+
+void on_unload(){
+	if( tag_overflow > 0 )
+		mmt_warn( "Rule 302: tag table full, %lu tag(s) not stored (raise TAG_SLOTS)", tag_overflow );
+}
+]]></embedded_functions>
+</beginning>

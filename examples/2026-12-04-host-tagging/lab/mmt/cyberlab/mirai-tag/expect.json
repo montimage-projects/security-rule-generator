@@ -1,0 +1,98 @@
+{
+  "max_frames": 10000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "relation": "tcp.seq_raw == ip.dst",
+        "min": 26,
+        "claim": "Mirai scanner.c: 26 scanner SYNs whose sequence number equals the destination address"
+      },
+      {
+        "filter": "ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 2323",
+        "min": 2,
+        "max": 4,
+        "claim": "about one in ten scanner SYNs goes to TCP/2323"
+      },
+      {
+        "filter": "tcp.payload contains \"Login incorrect\"",
+        "min": 2,
+        "claim": "failed public-table logins"
+      },
+      {
+        "filter": "tcp.payload contains \"Welcome to Alpine!\"",
+        "after": "tcp.payload contains \"Login incorrect\"",
+        "min": 1,
+        "claim": "a successful login follows the failed attempts"
+      },
+      {
+        "filter": "ip.src == 198.51.100.253 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23",
+        "before_filter": "ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 2323",
+        "min": 1,
+        "claim": "the bystander logs in before the scan"
+      },
+      {
+        "filter": "ip.src == 198.51.100.253 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23",
+        "after": "tcp.payload contains \"Login incorrect\"",
+        "min": 1,
+        "claim": "the bystander logs in after the brute force"
+      },
+      {
+        "filter": "ip.src == 198.51.100.253 && tcp.payload contains \"Login incorrect\"",
+        "max": 0,
+        "claim": "the bystander never fails a login"
+      },
+      {
+        "filter": "ip.dst == 198.51.100.253 && tcp.payload contains \"Login incorrect\"",
+        "max": 0,
+        "claim": "the bystander is never told a login failed"
+      },
+      {
+        "filter": "ip.addr == 198.51.100.226 && ip.addr == 198.51.100.253",
+        "max": 0,
+        "claim": "the infected host and the bystander never exchange a packet"
+      },
+      {
+        "filter": "ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23",
+        "after_filter": "tcp.payload contains \"Login incorrect\"",
+        "after_min": 5,
+        "min": 1,
+        "claim": "after the last failed login and a quiet gap of at least 5 s the infected host logs in again"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "tcp.port == 23 && tcp.len > 0",
+        "min": 4,
+        "endpoints": 2,
+        "claim": "ordinary telnet logins in both directions"
+      },
+      {
+        "filter": "ip.src == 198.51.100.226 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23",
+        "min": 2,
+        "claim": "the same host logs in in the benign twin"
+      },
+      {
+        "filter": "ip.src == 198.51.100.253 && tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 23",
+        "min": 2,
+        "claim": "the bystander logs in in the benign twin"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0",
+        "relation": "tcp.seq_raw == ip.dst",
+        "max": 0,
+        "claim": "no scanner SYN"
+      },
+      {
+        "filter": "tcp.payload contains \"Login incorrect\"",
+        "max": 0,
+        "claim": "no failed login"
+      },
+      {
+        "filter": "tcp.dstport == 2323",
+        "max": 0,
+        "claim": "no scan port variety"
+      }
+    ]
+  }
+}

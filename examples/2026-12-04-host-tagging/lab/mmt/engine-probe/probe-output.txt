@@ -1,0 +1,12 @@
+# lg-remote, mmt-security-tii a78a4fd; 904.probe_tag.xml (three properties in one file: 904 sets a tag on the source MAC of
+# each ARP reply, 905 checks ethernet.src only, 906 passes ip.src and ethernet.src) compiled with compile_rule -Werror,
+# run on the #95 arp-binding-baseline attack trace; the counts are printed by on_unload().
+$ compile_rule rules/904.so 904.probe_tag.xml "-Werror" && mmt_sec_standalone -t learn-then-detect/pcap/arp-binding-baseline.attack.pcap -f out/
+PROBE904 set_calls=17 chk_mac_calls=200 chk_mac_hits=76 chk_both_calls=180 chk_both_ip_null=0 same_pkt_set_then_chk=17 same_pkt_chk_then_set=0
+$ tshark -r arp-binding-baseline.attack.pcap | wc -l ; tshark -r ... -Y arp | wc -l ; tshark -r ... -Y "arp.opcode==2" | wc -l
+200
+20
+17
+# Read: (1) the properties of one file share their embedded statics (905 found the MAC 904 stored: 76 hits);
+# (2) on a packet the properties run in file order (904 before 905 on all 17 ARP replies, never after);
+# (3) an event that names ip.* is not evaluated on ARP frames (906: 180 calls = 200 frames - 20 ARP).

@@ -1,0 +1,194 @@
+### sid 1095001: test_rule.sh --rule rules-suricata/1095001.mirai_scan_tag_host.rules --sid 1095001 --attack attack.pcap --benign benign.pcap + win-keepalive tls-retry-reset browser-cdn-burst dns rdp smb --extra internet-scan
+PASS rule      1 detection rule sid:1095001 + 0 noalert helper(s)
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 32a9b553d63f matches, cyberlab verify 12 check(s) ok, lab mirai-tag, 641 frames
+PASS provenance benign.pcap: lab capture, sha256 4811360b724d matches, cyberlab verify 8 check(s) ok, lab mirai-tag, 326 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 000572a62e0a matches, cyberlab verify 11 check(s) ok, lab benign-noise, 73 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 40c73f1de126 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 ac6f7477ccba matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 90f598f2de63 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 0e1c2c858f97 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 cfa2ca9ef2a6 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+NOTE provenance internet-scan.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 641 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 26 alert(s) for sid 1095001 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 326 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1095001
+PASS runtime   win-keepalive.pcap: exit 0, 73 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1095001
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1095001
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1095001
+PASS runtime   dns.pcap: exit 0, 20 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dns.pcap: 0 alerts for sid 1095001
+PASS runtime   rdp.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    rdp.pcap: 0 alerts for sid 1095001
+PASS runtime   smb.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    smb.pcap: 0 alerts for sid 1095001
+PASS runtime   internet-scan.pcap: exit 0, 44 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     internet-scan.pcap: 0 alert(s) for sid 1095001 (not cyberlab evidence)
+RESULT PASS
+### sid 1095002: test_rule.sh --rule rules-suricata/1095002.mirai_tagged_host_from.rules --sid 1095002 --attack attack.pcap --benign benign.pcap + win-keepalive tls-retry-reset browser-cdn-burst dns rdp smb --extra internet-scan
+PASS rule      1 detection rule sid:1095002 + 1 noalert helper(s)
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 32a9b553d63f matches, cyberlab verify 12 check(s) ok, lab mirai-tag, 641 frames
+PASS provenance benign.pcap: lab capture, sha256 4811360b724d matches, cyberlab verify 8 check(s) ok, lab mirai-tag, 326 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 000572a62e0a matches, cyberlab verify 11 check(s) ok, lab benign-noise, 73 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 40c73f1de126 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 ac6f7477ccba matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 90f598f2de63 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 0e1c2c858f97 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 cfa2ca9ef2a6 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+NOTE provenance internet-scan.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 641 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 138 alert(s) for sid 1095002 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 326 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1095002
+PASS runtime   win-keepalive.pcap: exit 0, 73 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1095002
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1095002
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1095002
+PASS runtime   dns.pcap: exit 0, 20 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dns.pcap: 0 alerts for sid 1095002
+PASS runtime   rdp.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    rdp.pcap: 0 alerts for sid 1095002
+PASS runtime   smb.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    smb.pcap: 0 alerts for sid 1095002
+PASS runtime   internet-scan.pcap: exit 0, 44 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     internet-scan.pcap: 0 alert(s) for sid 1095002 (not cyberlab evidence)
+RESULT PASS
+### sid 1095003: test_rule.sh --rule rules-suricata/1095003.mirai_tagged_host_to.rules --sid 1095003 --attack attack.pcap --benign benign.pcap + win-keepalive tls-retry-reset browser-cdn-burst dns rdp smb --extra internet-scan
+PASS rule      1 detection rule sid:1095003 + 1 noalert helper(s)
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 32a9b553d63f matches, cyberlab verify 12 check(s) ok, lab mirai-tag, 641 frames
+PASS provenance benign.pcap: lab capture, sha256 4811360b724d matches, cyberlab verify 8 check(s) ok, lab mirai-tag, 326 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 000572a62e0a matches, cyberlab verify 11 check(s) ok, lab benign-noise, 73 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 40c73f1de126 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 ac6f7477ccba matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 90f598f2de63 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 0e1c2c858f97 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 cfa2ca9ef2a6 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+NOTE provenance internet-scan.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 641 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 96 alert(s) for sid 1095003 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 326 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1095003
+PASS runtime   win-keepalive.pcap: exit 0, 73 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1095003
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1095003
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1095003
+PASS runtime   dns.pcap: exit 0, 20 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dns.pcap: 0 alerts for sid 1095003
+PASS runtime   rdp.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    rdp.pcap: 0 alerts for sid 1095003
+PASS runtime   smb.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    smb.pcap: 0 alerts for sid 1095003
+PASS runtime   internet-scan.pcap: exit 0, 44 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     internet-scan.pcap: 0 alert(s) for sid 1095003 (not cyberlab evidence)
+RESULT PASS
+### combined replay attack.pcap: suricata.sh replay --rules 1095001 1095002 1095003
+PASS runtime   attack.pcap: exit 0, 641 packets read (HOME_NET=any EXTERNAL_NET=any)
+1:1095001 26
+1:1095002 137
+1:1095003 96
+### combined replay benign.pcap: suricata.sh replay --rules 1095001 1095002 1095003
+PASS runtime   benign.pcap: exit 0, 326 packets read (HOME_NET=any EXTERNAL_NET=any)
+### check_tags from-attack: --tag 1095002 --key ip-src --ttl 300 --expect-detections
+INFO detections 26 (rule 1095001), tag alerts 137 (rule 1095002), frames 641, host 198.51.100.226, ttl 300 s
+INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 24
+INFO first detection at frame 103; tag alerts on ARP frames 0
+INFO missed tag frames: 0 in the last second of the expiry (Suricata keeps whole seconds), 0 other (multi-threaded replay: timing varies per run)
+INFO frames touching 198.51.100.226 after the first detection but past the ttl: 0 (untagged)
+PASS every alert names a frame of the trace
+PASS one tag alert per frame at most
+PASS the trace has a detecting frame (rule 1095001)
+PASS every tag alert touches 198.51.100.226
+PASS bystander 198.51.100.253 sends or receives 144 frame(s) after the first detection
+PASS bystander 198.51.100.253: 0 of those frame(s) tagged
+PASS bystander 198.51.100.225 sends or receives 208 frame(s) after the first detection
+PASS bystander 198.51.100.225: 0 of those frame(s) tagged
+PASS tag alerts = the frames touching 198.51.100.226 within 300 s of its last detection: 113 expected, 0 missing, 0 extra
+RESULT PASS
+### check_tags to-attack: --tag 1095003 --key ip-dst --ttl 300 --expect-detections
+INFO detections 26 (rule 1095001), tag alerts 96 (rule 1095003), frames 641, host 198.51.100.226, ttl 300 s
+INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 0
+INFO first detection at frame 103; tag alerts on ARP frames 0
+INFO missed tag frames: 0 in the last second of the expiry (Suricata keeps whole seconds), 0 other (multi-threaded replay: timing varies per run)
+INFO frames touching 198.51.100.226 after the first detection but past the ttl: 0 (untagged)
+PASS every alert names a frame of the trace
+PASS one tag alert per frame at most
+PASS the trace has a detecting frame (rule 1095001)
+PASS every tag alert touches 198.51.100.226
+PASS bystander 198.51.100.253 sends or receives 112 frame(s) after the first detection
+PASS bystander 198.51.100.253: 0 of those frame(s) tagged
+PASS bystander 198.51.100.225 sends or receives 282 frame(s) after the first detection
+PASS bystander 198.51.100.225: 0 of those frame(s) tagged
+PASS tag alerts = the frames touching 198.51.100.226 within 300 s of its last detection: 96 expected, 0 missing, 0 extra
+RESULT PASS
+### check_tags from-benign: --tag 1095002 --key ip-src --ttl 300
+INFO detections 0 (rule 1095001), tag alerts 0 (rule 1095002), frames 326, host 198.51.100.226, ttl 300 s
+INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 0
+PASS every alert names a frame of the trace
+PASS one tag alert per frame at most
+PASS no detection, so no tag alert: 0 tag alert(s)
+PASS every tag alert touches 198.51.100.226
+RESULT PASS
+### check_tags to-benign: --tag 1095003 --key ip-dst --ttl 300
+INFO detections 0 (rule 1095001), tag alerts 0 (rule 1095003), frames 326, host 198.51.100.226, ttl 300 s
+INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 0
+PASS every alert names a frame of the trace
+PASS one tag alert per frame at most
+PASS no detection, so no tag alert: 0 tag alert(s)
+PASS every tag alert touches 198.51.100.226
+RESULT PASS
+### expire 3: 3 rule(s) changed
+PASS runtime   attack.pcap: exit 0, 641 packets read (HOME_NET=any EXTERNAL_NET=any)
+1:1095001 26
+1:1095002 43
+1:1095003 22
+### check_tags from-attack-expire3: --tag 1095002 --key ip-src --ttl 3 --expect-detections
+INFO detections 26 (rule 1095001), tag alerts 43 (rule 1095002), frames 641, host 198.51.100.226, ttl 3 s
+INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 24
+INFO first detection at frame 103; tag alerts on ARP frames 0
+INFO missed tag frames: 7 in the last second of the expiry (Suricata keeps whole seconds) [240, 242, 243, 245, 247], 11 other (multi-threaded replay: timing varies per run) [119, 136, 148, 177, 226]
+INFO frames touching 198.51.100.226 after the first detection but past the ttl: 76 (untagged)
+PASS every alert names a frame of the trace
+PASS one tag alert per frame at most
+PASS the trace has a detecting frame (rule 1095001)
+PASS every tag alert touches 198.51.100.226
+PASS bystander 198.51.100.253 sends or receives 144 frame(s) after the first detection
+PASS bystander 198.51.100.253: 0 of those frame(s) tagged
+PASS bystander 198.51.100.225 sends or receives 208 frame(s) after the first detection
+PASS bystander 198.51.100.225: 0 of those frame(s) tagged
+PASS tag alerts = the frames touching 198.51.100.226 within 3 s of its last detection: 37 expected, 18 missing [119, 136, 148, 177, 226], 0 extra
+RESULT PASS
+### check_tags to-attack-expire3: --tag 1095003 --key ip-dst --ttl 3 --expect-detections
+INFO detections 26 (rule 1095001), tag alerts 22 (rule 1095003), frames 641, host 198.51.100.226, ttl 3 s
+INFO frames carrying both alerts (Suricata may fire the tag on a detecting frame): 0
+INFO first detection at frame 103; tag alerts on ARP frames 0
+INFO missed tag frames: 4 in the last second of the expiry (Suricata keeps whole seconds) [241, 244, 246, 249], 11 other (multi-threaded replay: timing varies per run) [118, 135, 147, 176, 227]
+INFO frames touching 198.51.100.226 after the first detection but past the ttl: 59 (untagged)
+PASS every alert names a frame of the trace
+PASS one tag alert per frame at most
+PASS the trace has a detecting frame (rule 1095001)
+PASS every tag alert touches 198.51.100.226
+PASS bystander 198.51.100.253 sends or receives 112 frame(s) after the first detection
+PASS bystander 198.51.100.253: 0 of those frame(s) tagged
+PASS bystander 198.51.100.225 sends or receives 282 frame(s) after the first detection
+PASS bystander 198.51.100.225: 0 of those frame(s) tagged
+PASS tag alerts = the frames touching 198.51.100.226 within 3 s of its last detection: 37 expected, 15 missing [118, 135, 147, 176, 227], 0 extra
+RESULT PASS
+### mutation isset-name: tag rule checks mirai_infekted
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+FAIL attack    attack.pcap: 0 alert(s) for sid 1095002 (need >= 1)
+RESULT FAIL
+### mutation no-expire: detector without expire, tag rule helper with expire 3
+FAIL tag alerts = the frames touching 198.51.100.226 within 3 s of its last detection: 37 expected, 0 missing, 76 extra [316, 318, 319, 321, 322]
+RESULT FAIL (1 check(s))
+### lint probe: xbits:isset on a name no rule sets
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
