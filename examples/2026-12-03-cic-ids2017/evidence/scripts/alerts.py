@@ -15,6 +15,11 @@ Writes (all but sample.tsv stay on the replay host; sample.tsv, 50 rows of publi
   <out>/msgs.tsv       sid, msg (Snort 3 msg / Suricata signature; empty for Snort 2 and MMT)
   <out>/sample.tsv     50 alert rows: the first alert of each sid (most frequent sids first), then
                        further alerts in file order, with the msg appended
+  <out>/mmt_events.tsv.gz  mmt only: one row per event of every alert (#120), header
+                       alert_row sid event counter timestamp tuple_frame; alert_row is the 1-based row of the
+                       alert in alerts.tsv.gz, event the JSON key (event_1, ...), counter the pcap frame number,
+                       timestamp as printed, tuple_frame 1 when the event's counter is the one _frame was read
+                       from. Like alerts.tsv.gz it stays on the replay host (collect.sh does not copy it).
 Input formats:
   snort    Snort 3 alert_json (snort.sh, run with -y -U: "yy/mm/dd-HH:MM:SS.us" UTC)
   snort2   Snort 2.9 alert_csv "timestamp,sig_generator,sig_id,proto,src,srcport,dst,dstport"
@@ -23,7 +28,7 @@ Input formats:
   mmt      mmt_sec_standalone CSV (epoch timestamps in the JSON event payload); when mmt_frames.py has
            added "_frame", the tuple comes from the pcap frame the alert fired on (#120)
 """
-import gzip, json, os, re, sys
+import contextlib, gzip, json, os, re, sys
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -84,12 +89,32 @@ def suricata(line):
             PROTO.get(str(j.get("proto", "")).upper(), 0), j.get("src_ip", ""), j.get("src_port", ""),
             j.get("dest_ip", ""), j.get("dest_port", ""))
 
+EVENTS = []                            # mmt: the events of the last alert parsed, for mmt_events.tsv.gz
+
+def mmt_json(line):
+    """The event JSON at the end of an MMT line; the description before it may hold '{' (printed digits kept)."""
+    dec = json.JSONDecoder(parse_float=str)
+    i = line.find("{")
+    while i != -1:
+        try:
+            j, end = dec.raw_decode(line, i)
+            if isinstance(j, dict) and not line[end:].strip():
+                return j
+        except ValueError:
+            pass
+        i = line.find("{", i + 1)
+    raise ValueError("no event JSON in MMT line")
+
 def mmt(line):
     m = re.search(r',(\d+),"detected"', line)
     if not m:
         return None
-    j = json.loads(line[line.find("{"):])
+    j = mmt_json(line)
     fr = j.pop("_frame", None)         # mmt_frames.py: tuple of the frame the alert fired on (#120)
+    fc = str(fr.get("counter", "")) if fr else None
+    EVENTS[:] = [(k, str(v.get("counter", "")), str(v.get("timestamp", "")),
+                  "1" if fc is not None and str(v.get("counter", "")) == fc else "0")
+                 for k, v in j.items() if isinstance(v, dict)]
     attrs, ts = {}, 0.0
     for v in j.values():
         ts = max(ts, float(v.get("timestamp", 0) or 0))
@@ -125,7 +150,11 @@ def main():
                 yield from f
     counts, tuples, bad = Counter(), Counter(), 0
     first, rest = {}, []
-    with gzip.open(os.path.join(out, "alerts.tsv.gz"), "wt", compresslevel=1) as w:
+    row = 0
+    evs = gzip.open(os.path.join(out, "mmt_events.tsv.gz"), "wt", compresslevel=1) if eng == "mmt" else contextlib.nullcontext()
+    with gzip.open(os.path.join(out, "alerts.tsv.gz"), "wt", compresslevel=1) as w, evs as ev:
+        if ev:
+            ev.write("alert_row\tsid\tevent\tcounter\ttimestamp\ttuple_frame\n")
         for line in lines():
             try:
                 r = parse(line)
@@ -136,6 +165,10 @@ def main():
                 continue
             r = tuple("" if x is None else str(x) for x in r)
             w.write("\t".join(r) + "\n")
+            row += 1
+            if ev:
+                for e in EVENTS:
+                    ev.write(f"{row}\t{r[1]}\t" + "\t".join(e) + "\n")
             counts[r[1]] += 1
             if r[1] not in first:
                 first[r[1]] = r

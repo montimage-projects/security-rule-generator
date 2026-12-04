@@ -269,7 +269,9 @@ of [minute, minute + 60 s + duration].
   pcap and takes the alert's tuple from the frame of its latest event. Guard: each event's timestamp must equal its frame's
   timestamp to the microsecond, or the lane fails. On Thursday all 2,026 events of the 1,013 alerts matched (runs/mmt/run.log).
   Before this, 67 alerts had no port: strict TPR was 0.0284 (orig) and 0.0006 (CNS2022), now 0.0311 and 0.0016; pair
-  and pair-anytime are unchanged.
+  and pair-anytime are unchanged. The guard counts are now also written to each run's status (`frames_*` keys); the
+  committed runs/mmt/status predates that change, so its counts are in runs/mmt/run.log (events_ok=2026
+  events_ts_mismatch=0).
 - Only gid-1 alerts are scored. Every replay had to read 9,322,025 packets (packets_ok); MMT counts messages, so its row
   says n/a.
 - **Scorer ceilings** (labels/scorer_validation.csv). A perfect alert set built from the original labels reaches TPR 1

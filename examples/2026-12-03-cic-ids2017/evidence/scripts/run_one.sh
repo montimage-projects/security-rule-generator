@@ -71,11 +71,24 @@ case "$base" in
     rm -f "$od"/mmt-security-*.csv
     ( cd "$CIC_EXP/mmt-run" && LD_LIBRARY_PATH="$MMT_DPI_LIB" timeout 21600 "$MMT_SEC/mmt_sec_standalone" -t "$p" -f "$od/" ) > "$od/run.log" 2>&1; rc=$?
     cat "$od"/mmt-security-*.csv > "$od/mmt.csv" 2>/dev/null || : > "$od/mmt.csv"
-    # #120: rebuild each alert's tuple from the pcap frame its event counter names; a timestamp mismatch fails the lane
+    # #120: rebuild each alert's tuple from the pcap frame its event counter names; a timestamp mismatch fails the lane.
+    # mmt_frames.py appends its guard counts and tuple_source to the status; a crash before that (exit 2: usage,
+    # multi-file run, multi-section pcapng; or a traceback) leaves it to us.
+    rm -f "$od/mmt.frames.csv"
     if [ "${MMT_FRAMES:-1}" = 1 ]; then
-      python3 -I "$BIN/mmt_frames.py" "$p" "$od/mmt.csv" "$od/mmt.frames.csv" >> "$od/run.log" 2>&1 || rc=97
-      mv "$od/mmt.frames.csv" "$od/mmt.csv" 2>/dev/null
-      echo -e "tuple_source=pcap_frame" >> "$st"
+      # The guard's own exit goes to frames_rc; rc=97 only when the engine itself exited 0, so an engine
+      # failure (124: timeout) keeps its rc.
+      python3 -I "$BIN/mmt_frames.py" --status "$st" "$p" "$od/mmt.csv" "$od/mmt.frames.csv" >> "$od/run.log" 2>&1; frc=$?
+      echo -e "frames_rc=$frc" >> "$st"
+      if [ "$frc" = 0 ]; then
+        mv "$od/mmt.frames.csv" "$od/mmt.csv"
+      else
+        if [ "$rc" = 0 ]; then rc=97; fi
+        rm -f "$od/mmt.frames.csv"
+        grep -q 'tuple_source=' "$st" || echo -e "tuple_source=guard_failed" >> "$st"
+      fi
+    else
+      echo -e "tuple_source=printed_attributes" >> "$st"
     fi
     python3 -I "$BIN/alerts.py" mmt "$od/mmt.csv" "$od" >> "$od/run.log" 2>&1
     analyzed=$(awk '/messages received/{print $1; exit}' "$od/run.log")   # MMT counts messages, not packets
