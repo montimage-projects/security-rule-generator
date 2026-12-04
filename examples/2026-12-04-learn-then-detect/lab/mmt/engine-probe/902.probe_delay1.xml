@@ -1,0 +1,16 @@
+<beginning>
+<!-- Engine probe (not a detection rule): counts how often the engine calls the event-2 em_ function. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="1" property_id="902" type_property="ATTACK"
+    description="engine probe: event-2 em_ call count, delay_max 1">
+    <event value="COMPUTE" event_id="1" description="UDP to port 5000"
+        boolean_expression="((udp.dest_port == 5000) &amp;&amp; (#em_count1( ip.src ) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="counting call, never true"
+        boolean_expression="((udp.dest_port == 5000) &amp;&amp; (#em_count2( meta.utime, ip.src ) == 1))"/>
+</property>
+<embedded_functions><![CDATA[
+static unsigned long n1 = 0, n2 = 0;
+static inline int em_count1( const void *ip ){ (void) ip; n1++; return 1; }
+static inline int em_count2( const void *t, const void *ip ){ (void) t; (void) ip; n2++; return 0; }
+void on_unload(){ fprintf( stderr, "PROBE delay_max=1 event1_calls=%lu event2_calls=%lu\n", n1, n2 ); }
+]]></embedded_functions>
+</beginning>

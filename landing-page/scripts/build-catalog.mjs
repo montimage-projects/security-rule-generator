@@ -317,6 +317,8 @@ const ATTACK_OF = {
   "2026-12-02-attack-us26": "attack-us26",
   "2026-12-02-attack-us26/mmt-rules": "attack-us26",
   "2026-12-02-attack-us26/rules-suricata": "attack-us26",
+  "2026-12-04-learn-then-detect": "learn-then-detect",
+  "2026-12-04-learn-then-detect/mmt-rules": "learn-then-detect",
 };
 // Run folders whose rules dir holds no catalog rule. Each needs a reason; the build logs every skip
 // and throws when a key names no folder in examples/, so the list cannot go stale silently.

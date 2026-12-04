@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.5.0
+  version: 1.6.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -112,6 +112,7 @@ Read `references/feasibility.md` and `references/lab-traffic.md`.
 2. Run `$S/snort.sh buffers <proto>` and `$S/snort.sh module <name>` per buffer and option.
 3. Run `$S/snort.sh probe <lab>/out/attack.pcap <inspector> stream_tcp`; `NOTE <module> 0` = never saw it.
 4. Verdict: SUPPORTED (incl. cleartext `pkt_data` the probe shows), WORKAROUND (at most PARTIAL) or GAP (Step 8, BLOCKED, unless the user accepts a partial rule).
+5. A design that must learn a baseline from the trace (IP–MAC bindings, first contacts, per-host rates) is a GAP: Snort cannot learn a baseline from the trace itself (`references/feasibility.md`, *Known limits*); point the user to `/mmt-rule-generator`.
 
 ## Step 5 — Write the rule
 

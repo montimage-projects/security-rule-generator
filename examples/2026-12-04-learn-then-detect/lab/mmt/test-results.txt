@@ -1,0 +1,247 @@
+### pcaps: frames, duration
+pcap/arp-binding-baseline.attack.pcap                      200  19.794989 seconds  
+pcap/arp-binding-baseline.benign.pcap                      213  19.846964 seconds  
+pcap/multi-client-baseline.new-port-benign.pcap            650  18.111942 seconds  
+pcap/multi-client-baseline.new-port.pcap                   790  18.048717 seconds  
+pcap/multi-client-baseline.rate-spike-benign.pcap          650  18.005852 seconds  
+pcap/multi-client-baseline.rate-spike.pcap                 1,050  18.029671 seconds  
+pcap/new-peer.new-peer-benign.pcap                         650  17.765350 seconds  
+pcap/new-peer.new-peer.pcap                                550  17.432313 seconds  
+lab/benign-noise/out/browser-cdn-burst.pcap                190  0.003988 seconds  
+lab/benign-noise/out/dns.pcap                              20  0.802427 seconds  
+lab/benign-noise/out/internet-scan.pcap                    44  2.535635 seconds  
+lab/benign-noise/out/rdp.pcap                              30  0.075620 seconds  
+lab/benign-noise/out/smb.pcap                              42  0.887048 seconds  
+lab/benign-noise/out/tls-retry-reset.pcap                  36  6.001560 seconds  
+lab/benign-noise/out/win-keepalive.pcap                    73  65.066016 seconds  
+### rule 295: test_rule.sh --rule xml/295.ip_mac_binding_arp.xml --id 295 --attack pcap/arp-binding-baseline.attack.pcap --benign pcap/arp-binding-baseline.benign.pcap --benign lab/benign-noise/out/win-keepalive.pcap --benign lab/benign-noise/out/tls-retry-reset.pcap --benign lab/benign-noise/out/browser-cdn-burst.pcap --benign lab/benign-noise/out/dns.pcap --benign lab/benign-noise/out/rdp.pcap --benign lab/benign-noise/out/smb.pcap --benign lab/benign-noise/out/internet-scan.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   295.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : arp.ar_op (30.5), arp.ar_sha (30.6), arp.ar_sip (30.7), meta.packet_index (1.10), meta.utime (1.3)
+PASS runtime   arp-binding-baseline.attack.pcap exit=0
+PASS attack    arp-binding-baseline.attack.pcap: 11 alert(s) for rule 295 (need >= 1)
+     sample: 10,0,"",1796383965,295,"detected","attack","Learned baseline: ARP sender binds a known IP to a MAC never seen for it in the learning window (ARP poisoning)",{"event_1":{"timestamp":1796382918.066064,"counter":116,"attributes":[["arp.ar_op",2]]},"event_2":{"timestamp":1796382918.066064,"
+     sample: 10,0,"",1796383965,295,"detected","attack","Learned baseline: ARP sender binds a known IP to a MAC never seen for it in the learning window (ARP poisoning)",{"event_1":{"timestamp":1796382918.808039,"counter":123,"attributes":[["arp.ar_op",2]]},"event_2":{"timestamp":1796382918.808039,"
+PASS runtime   arp-binding-baseline.benign.pcap exit=0
+PASS benign    arp-binding-baseline.benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+RESULT PASS
+### rule 296: test_rule.sh --rule xml/296.ip_mac_binding_frame.xml --id 296 --attack pcap/arp-binding-baseline.attack.pcap --benign pcap/arp-binding-baseline.benign.pcap --benign lab/benign-noise/out/win-keepalive.pcap --benign lab/benign-noise/out/tls-retry-reset.pcap --benign lab/benign-noise/out/browser-cdn-burst.pcap --benign lab/benign-noise/out/dns.pcap --benign lab/benign-noise/out/rdp.pcap --benign lab/benign-noise/out/smb.pcap --benign lab/benign-noise/out/internet-scan.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   296.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ethernet.dst (99.2), ethernet.src (99.3), ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3)
+PASS runtime   arp-binding-baseline.attack.pcap exit=0
+PASS attack    arp-binding-baseline.attack.pcap: 74 alert(s) for rule 296 (need >= 1)
+     sample: 10,0,"",1796383972,296,"detected","attack","Learned baseline: IPv4 frame binds a known IP to a MAC never seen for it in the learning window (ARP MitM relay)",{"event_1":{"timestamp":1796382918.273366,"counter":117,"attributes":[["ip.src","192.0.2.20"],["ip.dst","192.0.2.10"]]},"event_2"
+     sample: 10,0,"",1796383972,296,"detected","attack","Learned baseline: IPv4 frame binds a known IP to a MAC never seen for it in the learning window (ARP MitM relay)",{"event_1":{"timestamp":1796382918.273485,"counter":118,"attributes":[["ip.src","192.0.2.10"],["ip.dst","192.0.2.20"]]},"event_2"
+PASS runtime   arp-binding-baseline.benign.pcap exit=0
+PASS benign    arp-binding-baseline.benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+RESULT PASS
+### rule 297: test_rule.sh --rule xml/297.new_peer.xml --id 297 --attack pcap/new-peer.new-peer.pcap --benign pcap/new-peer.new-peer-benign.pcap --benign lab/benign-noise/out/win-keepalive.pcap --benign lab/benign-noise/out/tls-retry-reset.pcap --benign lab/benign-noise/out/browser-cdn-burst.pcap --benign lab/benign-noise/out/dns.pcap --benign lab/benign-noise/out/rdp.pcap --benign lab/benign-noise/out/smb.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   297.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3), tcp.flags (354.6)
+PASS runtime   new-peer.new-peer.pcap exit=0
+PASS attack    new-peer.new-peer.pcap: 1 alert(s) for rule 297 (need >= 1)
+     sample: 10,0,"",1796383980,297,"detected","attack","Learned baseline: TCP SYN between two hosts that never connected during the learning window (new peer)",{"event_1":{"timestamp":1796383287.320130,"counter":271,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":1796383287.320130,"counter":
+PASS runtime   new-peer.new-peer-benign.pcap exit=0
+PASS benign    new-peer.new-peer-benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+RESULT PASS
+### rule 298: test_rule.sh --rule xml/298.new_port.xml --id 298 --attack pcap/multi-client-baseline.new-port.pcap --benign pcap/multi-client-baseline.new-port-benign.pcap --benign lab/benign-noise/out/win-keepalive.pcap --benign lab/benign-noise/out/browser-cdn-burst.pcap --benign lab/benign-noise/out/dns.pcap --benign lab/benign-noise/out/rdp.pcap --benign lab/benign-noise/out/smb.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   298.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), meta.packet_index (1.10), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   multi-client-baseline.new-port.pcap exit=0
+PASS attack    multi-client-baseline.new-port.pcap: 1 alert(s) for rule 298 (need >= 1)
+     sample: 10,0,"",1796383987,298,"detected","attack","Learned baseline: TCP SYN to a host port nobody connected to during the learning window (new port)",{"event_1":{"timestamp":1796382996.799640,"counter":341,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":1796382996.799640,"counter":341,
+PASS runtime   multi-client-baseline.new-port-benign.pcap exit=0
+PASS benign    multi-client-baseline.new-port-benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+RESULT PASS
+### rule 299: test_rule.sh --rule xml/299.host_rate_baseline.xml --id 299 --attack pcap/multi-client-baseline.rate-spike.pcap --benign pcap/multi-client-baseline.rate-spike-benign.pcap --benign lab/benign-noise/out/win-keepalive.pcap --benign lab/benign-noise/out/tls-retry-reset.pcap --benign lab/benign-noise/out/dns.pcap --benign lab/benign-noise/out/rdp.pcap --benign lab/benign-noise/out/smb.pcap --benign lab/benign-noise/out/internet-scan.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   299.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3), tcp.flags (354.6)
+PASS runtime   multi-client-baseline.rate-spike.pcap exit=0
+PASS attack    multi-client-baseline.rate-spike.pcap: 8 alert(s) for rule 299 (need >= 1)
+     sample: 10,0,"",1796383993,299,"detected","attack","Learned baseline: a host opens TCP connections faster than K times its busiest second of the learning window (rate spike)",{"event_1":{"timestamp":1796383057.689393,"counter":391,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":179638305
+     sample: 10,0,"",1796383993,299,"detected","attack","Learned baseline: a host opens TCP connections faster than K times its busiest second of the learning window (rate spike)",{"event_1":{"timestamp":1796383058.738438,"counter":481,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":179638305
+PASS runtime   multi-client-baseline.rate-spike-benign.pcap exit=0
+PASS benign    multi-client-baseline.rate-spike-benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+RESULT PASS
+INFO excluded                 rule 297 internet-scan.pcap       0 alert(s)
+INFO excluded                 rule 298 internet-scan.pcap       0 alert(s)
+INFO excluded                 rule 298 tls-retry-reset.pcap     0 alert(s)
+INFO excluded                 rule 299 browser-cdn-burst.pcap   0 alert(s)
+INFO half-window pkts=36      rule 295 win-keepalive.pcap       0 alert(s)
+INFO half-window pkts=36      rule 296 win-keepalive.pcap       0 alert(s)
+INFO half-window pkts=36      rule 297 win-keepalive.pcap       0 alert(s)
+INFO half-window pkts=36      rule 298 win-keepalive.pcap       0 alert(s)
+INFO half-window pkts=36      rule 299 win-keepalive.pcap       0 alert(s)
+INFO half-window pkts=18      rule 295 tls-retry-reset.pcap     0 alert(s)
+INFO half-window pkts=18      rule 296 tls-retry-reset.pcap     0 alert(s)
+INFO half-window pkts=18      rule 297 tls-retry-reset.pcap     0 alert(s)
+INFO half-window pkts=18      rule 298 tls-retry-reset.pcap     0 alert(s)
+INFO half-window pkts=18      rule 299 tls-retry-reset.pcap     0 alert(s)
+INFO half-window pkts=95      rule 295 browser-cdn-burst.pcap   0 alert(s)
+INFO half-window pkts=95      rule 296 browser-cdn-burst.pcap   0 alert(s)
+INFO half-window pkts=95      rule 297 browser-cdn-burst.pcap   0 alert(s)
+INFO half-window pkts=95      rule 298 browser-cdn-burst.pcap   0 alert(s)
+INFO half-window pkts=95      rule 299 browser-cdn-burst.pcap   0 alert(s)
+INFO half-window pkts=10      rule 295 dns.pcap                 0 alert(s)
+INFO half-window pkts=10      rule 296 dns.pcap                 0 alert(s)
+INFO half-window pkts=10      rule 297 dns.pcap                 0 alert(s)
+INFO half-window pkts=10      rule 298 dns.pcap                 0 alert(s)
+INFO half-window pkts=10      rule 299 dns.pcap                 0 alert(s)
+INFO half-window pkts=15      rule 295 rdp.pcap                 0 alert(s)
+INFO half-window pkts=15      rule 296 rdp.pcap                 0 alert(s)
+INFO half-window pkts=15      rule 297 rdp.pcap                 1 alert(s)
+INFO half-window pkts=15      rule 298 rdp.pcap                 0 alert(s)
+INFO half-window pkts=15      rule 299 rdp.pcap                 0 alert(s)
+INFO half-window pkts=21      rule 295 smb.pcap                 0 alert(s)
+INFO half-window pkts=21      rule 296 smb.pcap                 0 alert(s)
+INFO half-window pkts=21      rule 297 smb.pcap                 1 alert(s)
+INFO half-window pkts=21      rule 298 smb.pcap                 0 alert(s)
+INFO half-window pkts=21      rule 299 smb.pcap                 0 alert(s)
+INFO half-window pkts=22      rule 295 internet-scan.pcap       0 alert(s)
+INFO half-window pkts=22      rule 296 internet-scan.pcap       0 alert(s)
+INFO half-window pkts=22      rule 297 internet-scan.pcap       0 alert(s)
+INFO half-window pkts=22      rule 298 internet-scan.pcap       1 alert(s)
+INFO half-window pkts=22      rule 299 internet-scan.pcap       0 alert(s)
+### rule 295: test_rule.sh --rule xml/295.ip_mac_binding_arp.xml --id 295 --attack pcap/arp-binding-baseline.attack.pcap --benign pcap/arp-binding-baseline.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   295.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : arp.ar_op (30.5), arp.ar_sha (30.6), arp.ar_sip (30.7), meta.packet_index (1.10), meta.utime (1.3)
+PASS runtime   arp-binding-baseline.attack.pcap exit=0
+PASS attack    arp-binding-baseline.attack.pcap: 11 alert(s) for rule 295 (need >= 1)
+     sample: 10,0,"",1796384006,295,"detected","attack","Learned baseline: ARP sender binds a known IP to a MAC never seen for it in the learning window (ARP poisoning)",{"event_1":{"timestamp":1796382918.066064,"counter":116,"attributes":[["arp.ar_op",2]]},"event_2":{"timestamp":1796382918.066064,"
+     sample: 10,0,"",1796384006,295,"detected","attack","Learned baseline: ARP sender binds a known IP to a MAC never seen for it in the learning window (ARP poisoning)",{"event_1":{"timestamp":1796382918.808039,"counter":123,"attributes":[["arp.ar_op",2]]},"event_2":{"timestamp":1796382918.808039,"
+PASS runtime   arp-binding-baseline.benign.pcap exit=0
+PASS benign    arp-binding-baseline.benign.pcap: 0 alerts
+RESULT PASS
+### rule 296: test_rule.sh --rule xml/296.ip_mac_binding_frame.xml --id 296 --attack pcap/arp-binding-baseline.attack.pcap --benign pcap/arp-binding-baseline.benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   296.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ethernet.dst (99.2), ethernet.src (99.3), ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3)
+PASS runtime   arp-binding-baseline.attack.pcap exit=0
+PASS attack    arp-binding-baseline.attack.pcap: 74 alert(s) for rule 296 (need >= 1)
+     sample: 10,0,"",1796384008,296,"detected","attack","Learned baseline: IPv4 frame binds a known IP to a MAC never seen for it in the learning window (ARP MitM relay)",{"event_1":{"timestamp":1796382918.273366,"counter":117,"attributes":[["ip.src","192.0.2.20"],["ip.dst","192.0.2.10"]]},"event_2"
+     sample: 10,0,"",1796384008,296,"detected","attack","Learned baseline: IPv4 frame binds a known IP to a MAC never seen for it in the learning window (ARP MitM relay)",{"event_1":{"timestamp":1796382918.273485,"counter":118,"attributes":[["ip.src","192.0.2.10"],["ip.dst","192.0.2.20"]]},"event_2"
+PASS runtime   arp-binding-baseline.benign.pcap exit=0
+PASS benign    arp-binding-baseline.benign.pcap: 0 alerts
+RESULT PASS
+### rule 297: test_rule.sh --rule xml/297.new_peer.xml --id 297 --attack pcap/new-peer.new-peer.pcap --benign pcap/new-peer.new-peer-benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   297.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3), tcp.flags (354.6)
+PASS runtime   new-peer.new-peer.pcap exit=0
+PASS attack    new-peer.new-peer.pcap: 1 alert(s) for rule 297 (need >= 1)
+     sample: 10,0,"",1796384010,297,"detected","attack","Learned baseline: TCP SYN between two hosts that never connected during the learning window (new peer)",{"event_1":{"timestamp":1796383287.320130,"counter":271,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":1796383287.320130,"counter":
+PASS runtime   new-peer.new-peer-benign.pcap exit=0
+PASS benign    new-peer.new-peer-benign.pcap: 0 alerts
+RESULT PASS
+### rule 298: test_rule.sh --rule xml/298.new_port.xml --id 298 --attack pcap/multi-client-baseline.new-port.pcap --benign pcap/multi-client-baseline.new-port-benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   298.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), meta.packet_index (1.10), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   multi-client-baseline.new-port.pcap exit=0
+PASS attack    multi-client-baseline.new-port.pcap: 1 alert(s) for rule 298 (need >= 1)
+     sample: 10,0,"",1796384012,298,"detected","attack","Learned baseline: TCP SYN to a host port nobody connected to during the learning window (new port)",{"event_1":{"timestamp":1796382996.799640,"counter":341,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":1796382996.799640,"counter":341,
+PASS runtime   multi-client-baseline.new-port-benign.pcap exit=0
+PASS benign    multi-client-baseline.new-port-benign.pcap: 0 alerts
+RESULT PASS
+### rule 299: test_rule.sh --rule xml/299.host_rate_baseline.xml --id 299 --attack pcap/multi-client-baseline.rate-spike.pcap --benign pcap/multi-client-baseline.rate-spike-benign.pcap --valgrind
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   299.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.src (178.13), meta.packet_index (1.10), meta.utime (1.3), tcp.flags (354.6)
+PASS runtime   multi-client-baseline.rate-spike.pcap exit=0
+PASS attack    multi-client-baseline.rate-spike.pcap: 8 alert(s) for rule 299 (need >= 1)
+     sample: 10,0,"",1796384014,299,"detected","attack","Learned baseline: a host opens TCP connections faster than K times its busiest second of the learning window (rate spike)",{"event_1":{"timestamp":1796383057.689393,"counter":391,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":179638305
+     sample: 10,0,"",1796384014,299,"detected","attack","Learned baseline: a host opens TCP connections faster than K times its busiest second of the learning window (rate spike)",{"event_1":{"timestamp":1796383058.738438,"counter":481,"attributes":[["tcp.flags",2]]},"event_2":{"timestamp":179638305
+PASS runtime   multi-client-baseline.rate-spike-benign.pcap exit=0
+PASS benign    multi-client-baseline.rate-spike-benign.pcap: 0 alerts
+RESULT PASS
+### blind rule 257 (examples/2026-12-02-kitsune) on the arp-binding-baseline pair
+PASS attack    arp-binding-baseline.attack.pcap: 6 alert(s) for rule 257 (need >= 1)
+PASS benign    arp-binding-baseline.benign.pcap: 0 alerts
+RESULT PASS
+### matrix (lab pcaps, all five rules): cd ~/experiments/learn-then-detect && ~/workspace/montimage/mmt-security-tii/mmt_sec_standalone -t pcap/<p>.pcap -f out/<p>/
+pcap                                                 295   296   297   298   299
+arp-binding-baseline.attack                           11    74     0     0     0
+arp-binding-baseline.benign                            0     0     0     0     0
+multi-client-baseline.new-port-benign                  0     0     0     0     0
+multi-client-baseline.new-port                         0     0     0     1     0
+multi-client-baseline.rate-spike-benign                0     0     0     0     0
+multi-client-baseline.rate-spike                       0     0     0     0     8
+new-peer.new-peer-benign                               0     0     0     0     0
+new-peer.new-peer                                      0     0     1     0     0

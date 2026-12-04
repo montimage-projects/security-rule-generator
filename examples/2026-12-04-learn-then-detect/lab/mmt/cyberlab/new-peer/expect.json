@@ -1,0 +1,63 @@
+{
+  "traces": {
+    "new-peer.pcap": [
+      {
+        "filter": "frame.time_relative < 8 && http.request && tcp.dstport == 80",
+        "min": 8,
+        "claim": "the first 8 seconds learn a port-80 baseline"
+      },
+      {
+        "filter": "frame.time_relative < 8 && http.request && ip.src == 192.0.2.141",
+        "min": 4,
+        "claim": "the generator is in the learning window"
+      },
+      {
+        "filter": "frame.time_relative < 8 && http.request && ip.src == 192.0.2.142",
+        "min": 4,
+        "claim": "client-a is in the learning window"
+      },
+      {
+        "filter": "frame.time_relative < 8 && ip.addr == 192.0.2.143",
+        "max": 0,
+        "claim": "the new peer sends and receives nothing in the first 8 seconds"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && http.request && ip.src == 192.0.2.143",
+        "min": 3,
+        "claim": "after the learning window the new peer connects to the victim"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && http.request && ip.src == 192.0.2.141",
+        "min": 4,
+        "claim": "the baseline continues after the window"
+      },
+      {
+        "filter": "http.response.code == 200 && ip.dst == 192.0.2.143",
+        "min": 3,
+        "claim": "the victim answers the new peer with real HTTP 200 responses"
+      }
+    ],
+    "new-peer-benign.pcap": [
+      {
+        "filter": "frame.time_relative < 8 && http.request && tcp.dstport == 80",
+        "min": 8,
+        "claim": "the first 8 seconds learn the same port-80 baseline"
+      },
+      {
+        "filter": "frame.time_relative < 8 && http.request && ip.src == 192.0.2.143",
+        "min": 3,
+        "claim": "client-b is part of the baseline from the start"
+      },
+      {
+        "filter": "frame.time_relative >= 8 && http.request && ip.src == 192.0.2.143",
+        "min": 3,
+        "claim": "client-b keeps the baseline after the window"
+      },
+      {
+        "filter": "tcp.dstport == 8080",
+        "max": 0,
+        "claim": "no new port is used"
+      }
+    ]
+  }
+}

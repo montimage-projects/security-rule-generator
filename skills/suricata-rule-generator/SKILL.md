@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.5.0
+  version: 1.6.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -112,6 +112,7 @@ Read `references/feasibility.md` and `references/lab-traffic.md`.
 2. `$S/suricata.sh keywords '<regex>'` for each keyword and buffer of the design; no match = GAP.
 3. `$S/suricata.sh probe <lab>/out/attack.pcap <app proto>`; `NOTE <proto> 0` = its parser never saw it.
 4. Verdict: SUPPORTED, WORKAROUND (at most PARTIAL) or GAP (Step 8, BLOCKED, unless the user accepts a partial rule).
+5. A design that must learn a baseline from the trace (IP–MAC bindings, first contacts, per-host rates) is a GAP: Suricata cannot learn a baseline from the trace itself (`references/feasibility.md`, *Known limits*); point the user to `/mmt-rule-generator`.
 
 ## Step 5 — Write the rule
 

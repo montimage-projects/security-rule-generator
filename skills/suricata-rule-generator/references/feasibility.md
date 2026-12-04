@@ -26,6 +26,7 @@ Prefer a sticky buffer to raw bytes: it is normalized (URI decoding, header pars
 | `HOME_NET`/`EXTERNAL_NET` | lab traffic is RFC 1918 on both sides | `suricata.sh` sets both to `any`; bind real values with `--var` and record them |
 | Rate over many flows | `detection_filter`/`threshold` count per tracked address (`by_src`, `by_dst`, `by_rule`, `by_both`) | thresholds are per side unless `by_rule` |
 | Offline replay | `-r pcap -k none`: checksums ignored, every packet replayed once | timing comes from the pcap: window rules need a `lab capture` |
+| A baseline learned from the trace (IP–MAC bindings, first contacts, per-host rates) | `dataset`/`datarep` test or add values in a set (optionally loaded from a file), `iprep` reads a pre-loaded list, `threshold`/`detection_filter` use fixed counts; `lua` scripts can keep state | Suricata **cannot learn a baseline from the trace itself** with signature keywords: none has a learning window that builds state from the first packets and then switches to detection, so a set filled by the same traffic flags every first occurrence from the trace start. A learn-then-detect design is a GAP for this skill (it neither writes nor tests Lua); a pre-loaded `dataset` or `iprep` list is an approximation only when the hosts are known in advance. Suggest `/mmt-rule-generator`, whose `references/learn-then-detect.md` has tested patterns |
 
 ## Reporting a gap
 

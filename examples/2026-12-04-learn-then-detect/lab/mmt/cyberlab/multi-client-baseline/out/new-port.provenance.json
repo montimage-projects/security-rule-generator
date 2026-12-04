@@ -1,0 +1,173 @@
+{
+ "trace": "new-port.pcap",
+ "origin": "lab capture",
+ "generator": "multi-client-baseline mode new-port",
+ "lab": "multi-client-baseline",
+ "created_at": "2026-12-04T11:16:51Z",
+ "frames": 790,
+ "sha256": "c0fee55004cfcaaee647896269a80ae67c5a0f58f9b9fa419dfa83ebf01c0556",
+ "project": "cyberlab-multi-client-baseline",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab/tools:local@sha256:028317914509",
+  "nginx:1.27-alpine@sha256:65645c7bb6a0",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "client-a": {
+   "ipv4": "192.0.2.142",
+   "ipv6": "",
+   "mac": "52:2d:10:cf:70:d6"
+  },
+  "generator": {
+   "ipv4": "192.0.2.141",
+   "ipv6": "",
+   "mac": "52:6a:1a:2b:df:dd"
+  },
+  "client-b": {
+   "ipv4": "192.0.2.143",
+   "ipv6": "",
+   "mac": "02:10:1f:ac:31:12"
+  },
+  "victim": {
+   "ipv4": "192.0.2.140",
+   "ipv6": "",
+   "mac": "a6:1e:e5:38:eb:aa"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> new-port",
+ "env": {
+  "MODE": "new-port",
+  "PCAP": "new-port",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "baseline_client.py": "c1d0d06cc31917554e09183f170d67c7ccc665a1f466e27dd93cf767b9fa512d",
+  "docker-compose.yml": "b6008a5990d0eab4543847968d63b6fef6c9d695046a804be059da2ec25bf8b5",
+  "nginx.conf": "a96021fb56494bfb4ed19ed9227489c1aeaa0f3d38e69ed4d7897f701ade3785"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/new-port.pcap",
+    "tcp",
+    "port",
+    "80",
+    "or",
+    "tcp",
+    "port",
+    "8080",
+    "or",
+    "icmp"
+   ],
+   "network_mode": "service:victim"
+  },
+  "client-a": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/baseline_client.py",
+    "victim",
+    "new-port",
+    "client-a"
+   ],
+   "environment": {
+    "DEVIATION_SECONDS": "8",
+    "LEARN_SECONDS": "8"
+   },
+   "ipv4_address": "192.0.2.142"
+  },
+  "client-b": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/baseline_client.py",
+    "victim",
+    "new-port",
+    "client-b"
+   ],
+   "environment": {
+    "DEVIATION_SECONDS": "8",
+    "LEARN_SECONDS": "8"
+   },
+   "ipv4_address": "192.0.2.143"
+  },
+  "generator": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/baseline_client.py",
+    "victim",
+    "new-port",
+    "generator"
+   ],
+   "environment": {
+    "DEVIATION_SECONDS": "8",
+    "LEARN_SECONDS": "8"
+   },
+   "ipv4_address": "192.0.2.141"
+  },
+  "victim": {
+   "image": "nginx:1.27-alpine",
+   "ipv4_address": "192.0.2.140"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-11-05T08:00:30.329058258Z"
+  },
+  {
+   "id": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+   "tags": [
+    "nginx:1.27-alpine"
+   ],
+   "repo_digests": [
+    "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+   ],
+   "platform": "linux/amd64",
+   "created": "2025-04-16T14:50:31Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}

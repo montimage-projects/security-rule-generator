@@ -25,6 +25,7 @@ Prefer a parsed buffer to raw bytes: it is normalized (URI decoding, header fold
 | HTTP on a non-standard port | `wizard` detects it if the traffic looks like HTTP (`wizard tcp_hits > 0`) | check `probe ... wizard http_inspect`; otherwise use a `service` header |
 | Many alerts on one packet | default event queue logs 3 events per packet | `snort.sh replay` raises it to 64 so co-loaded rules do not hide each other |
 | Rate over many flows | `detection_filter` counts per tracked address, per Snort instance | thresholds are per source/destination, not global |
+| A baseline learned from the trace (IP–MAC bindings, first contacts, per-host rates) | options compare against fixed values: `arp_spoof` checks a static IP–MAC list from `snort.lua` (`arp_spoof.hosts[]`), `reputation` a pre-loaded IP list, `rate_filter`/`detection_filter`/`event_filter` fixed counts | Snort **cannot learn a baseline from the trace itself**: no option builds state from the first packets and then switches to detection. A learn-then-detect design is a GAP here; the configured-list approximations need the bindings or hosts known in advance. Suggest `/mmt-rule-generator`, whose `references/learn-then-detect.md` has tested patterns |
 
 ## Reporting a gap
 

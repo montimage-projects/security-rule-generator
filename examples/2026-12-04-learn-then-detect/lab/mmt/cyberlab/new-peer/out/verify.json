@@ -1,0 +1,78 @@
+{
+ "new-peer.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "550 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && http.request && tcp.dstport == 80' matches 21 frame(s), expected 8..\u221e [claim: the first 8 seconds learn a port-80 baseline]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && http.request && ip.src == 192.0.2.141' matches 12 frame(s), expected 4..\u221e [claim: the generator is in the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && http.request && ip.src == 192.0.2.142' matches 9 frame(s), expected 4..\u221e [claim: client-a is in the learning window]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && ip.addr == 192.0.2.143' matches 0 frame(s), expected 0..0 [claim: the new peer sends and receives nothing in the first 8 seconds]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && http.request && ip.src == 192.0.2.143' matches 7 frame(s), expected 3..\u221e [claim: after the learning window the new peer connects to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && http.request && ip.src == 192.0.2.141' matches 16 frame(s), expected 4..\u221e [claim: the baseline continues after the window]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200 && ip.dst == 192.0.2.143' matches 7 frame(s), expected 3..\u221e [claim: the victim answers the new peer with real HTTP 200 responses]"
+   }
+  ],
+  "frames": 550,
+  "linktype": "ether",
+  "duration": "17.432313 seconds",
+  "sha256": "1406c8481d24f99981a906630e92eadfd89e1ece2508e9ab882fb622596f64c8"
+ },
+ "new-peer-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "650 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && http.request && tcp.dstport == 80' matches 30 frame(s), expected 8..\u221e [claim: the first 8 seconds learn the same port-80 baseline]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative < 8 && http.request && ip.src == 192.0.2.143' matches 8 frame(s), expected 3..\u221e [claim: client-b is part of the baseline from the start]"
+   },
+   {
+    "ok": true,
+    "check": "'frame.time_relative >= 8 && http.request && ip.src == 192.0.2.143' matches 9 frame(s), expected 3..\u221e [claim: client-b keeps the baseline after the window]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 8080' matches 0 frame(s), expected 0..0 [claim: no new port is used]"
+   }
+  ],
+  "frames": 650,
+  "linktype": "ether",
+  "duration": "17.765350 seconds",
+  "sha256": "79da32b0d0863d610ef783f4899480b13936fcf92d802c05215fa2c2fe892302"
+ }
+}

@@ -1,0 +1,339 @@
+{
+ "trace": "internet-scan.pcap",
+ "origin": "lab capture",
+ "generator": "benign-noise mode internet-scan",
+ "lab": "benign-noise",
+ "created_at": "2026-12-04T11:22:31Z",
+ "frames": 44,
+ "sha256": "6a3b761a89f257c11505db0779fda9e24d6ad15ff02ae94623b4d249f72f8b45",
+ "project": "cyberlab-benign-noise",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-benign-noise-router:latest@sha256:64ab0db069bb",
+  "cyberlab/tools:local@sha256:028317914509",
+  "nginx:1.27-alpine@sha256:65645c7bb6a0",
+  "python:3.12-slim@sha256:5e2bdb1b0d54"
+ ],
+ "addresses": {
+  "internet-3": {
+   "ipv4": "198.51.100.179",
+   "ipv6": "",
+   "mac": "e2:5e:12:fd:e0:9b"
+  },
+  "generator": {
+   "ipv4": "198.51.100.163",
+   "ipv6": "",
+   "mac": "f6:bf:7a:79:f1:75"
+  },
+  "internet-1": {
+   "ipv4": "198.51.100.177",
+   "ipv6": "",
+   "mac": "02:07:c4:ca:52:88"
+  },
+  "internet-2": {
+   "ipv4": "198.51.100.178",
+   "ipv6": "",
+   "mac": "a2:d9:03:ae:f7:dc"
+  },
+  "victim": {
+   "ipv4": "198.51.100.162",
+   "ipv6": "",
+   "mac": "26:31:b0:ca:3b:d1"
+  },
+  "router": {
+   "ipv4": "198.51.100.225",
+   "ipv6": "",
+   "mac": "b2:2b:b7:23:a8:51"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> internet-scan",
+ "env": {
+  "MODE": "internet-scan",
+  "PCAP": "internet-scan",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "benign_noise.py": "3b36e2defd771cce22f8883b42433c72bdc036f4ca4135e2179541bfeb8fc7a5",
+  "docker-compose.yml": "b47cdd03f866426a6f7adcb8e9c0c941c519d336f68a5282b921929c95a5a89c",
+  "nginx.conf": "22b2bc25e5ce81cc99b576e08f2ca569dc3e45c8cab3ecdd8995ccd004e2c1e8",
+  "router.sh": "552734a4b15da3ddbceff267fe2fc071111037654478dd081d0ea6a8613d3790",
+  "router-image/Dockerfile": "5bdedd0bff910e9bafcc198582511ab8841b36fed73f7129d2e979fbc44c88ce"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/internet-scan.pcap",
+    "tcp",
+    "or",
+    "udp",
+    "port",
+    "53",
+    "or",
+    "icmp"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "client",
+    "internet-scan",
+    "198.51.100.162"
+   ],
+   "environment": {
+    "KEEPALIVE_SECONDS": "45",
+    "PAGE_REQUESTS": "71",
+    "POOL_CONNECTIONS": "6",
+    "SYN_RETRIES": "2",
+    "SYN_RETRY_SECONDS": "3"
+   },
+   "ipv4_address": "198.51.100.163"
+  },
+  "home-1": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "home",
+    "internet-scan",
+    "198.51.100.225",
+    "home-1"
+   ],
+   "environment": {
+    "POOL_CONNECTIONS": "6",
+    "SYN_RETRIES": "2",
+    "SYN_RETRY_SECONDS": "3"
+   },
+   "ipv4_address": "198.51.100.226"
+  },
+  "home-2": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "home",
+    "internet-scan",
+    "198.51.100.225",
+    "home-2"
+   ],
+   "environment": {
+    "POOL_CONNECTIONS": "6",
+    "SYN_RETRIES": "2",
+    "SYN_RETRY_SECONDS": "3"
+   },
+   "ipv4_address": "198.51.100.227"
+  },
+  "home-3": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "home",
+    "internet-scan",
+    "198.51.100.225",
+    "home-3"
+   ],
+   "environment": {
+    "POOL_CONNECTIONS": "6",
+    "SYN_RETRIES": "2",
+    "SYN_RETRY_SECONDS": "3"
+   },
+   "ipv4_address": "198.51.100.228"
+  },
+  "home-4": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "home",
+    "internet-scan",
+    "198.51.100.225",
+    "home-4"
+   ],
+   "environment": {
+    "POOL_CONNECTIONS": "6",
+    "SYN_RETRIES": "2",
+    "SYN_RETRY_SECONDS": "3"
+   },
+   "ipv4_address": "198.51.100.229"
+  },
+  "home-5": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "home",
+    "internet-scan",
+    "198.51.100.225",
+    "home-5"
+   ],
+   "environment": {
+    "POOL_CONNECTIONS": "6",
+    "SYN_RETRIES": "2",
+    "SYN_RETRY_SECONDS": "3"
+   },
+   "ipv4_address": "198.51.100.230"
+  },
+  "internet-1": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "internet",
+    "internet-scan",
+    "198.51.100.162",
+    "internet-1"
+   ],
+   "environment": {
+    "SCAN_PORTS": "23,445,3389"
+   },
+   "ipv4_address": "198.51.100.177"
+  },
+  "internet-2": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "internet",
+    "internet-scan",
+    "198.51.100.162",
+    "internet-2"
+   ],
+   "environment": {
+    "SCAN_PORTS": "23,445,3389"
+   },
+   "ipv4_address": "198.51.100.178"
+  },
+  "internet-3": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "internet",
+    "internet-scan",
+    "198.51.100.162",
+    "internet-3"
+   ],
+   "environment": {
+    "SCAN_PORTS": "23,445,3389"
+   },
+   "ipv4_address": "198.51.100.179"
+  },
+  "responders": {
+   "image": "python:3.12-slim",
+   "command": [
+    "python",
+    "/lab/benign_noise.py",
+    "serve",
+    "198.51.100.162"
+   ],
+   "network_mode": "service:victim"
+  },
+  "router": {
+   "build": "router-image",
+   "command": [
+    "sh",
+    "/lab/router.sh"
+   ],
+   "environment": {
+    "SERVER_ALIAS": "198.51.100.225",
+    "SERVER_PORT": "443",
+    "VICTIM": "198.51.100.162",
+    "WAN_ADDR": "198.51.100.180"
+   },
+   "ipv4_address": [
+    "198.51.100.180",
+    "198.51.100.225"
+   ]
+  },
+  "victim": {
+   "image": "nginx:1.27-alpine",
+   "ipv4_address": "198.51.100.162"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [
+    "cyberlab/tools@sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-02T13:40:21.903121855Z"
+  },
+  {
+   "id": "sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-11-05T08:00:30.329058258Z"
+  },
+  {
+   "id": "sha256:64ab0db069bbfb4ca859acc1f6a3be5b016848397a08514b3f283862fd14f195",
+   "tags": [
+    "cyberlab-benign-noise-router:latest"
+   ],
+   "repo_digests": [
+    "cyberlab-benign-noise-router@sha256:64ab0db069bbfb4ca859acc1f6a3be5b016848397a08514b3f283862fd14f195"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-12-04T11:18:24.653025655Z"
+  },
+  {
+   "id": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+   "tags": [
+    "nginx:1.27-alpine"
+   ],
+   "repo_digests": [
+    "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+   ],
+   "platform": "linux/amd64",
+   "created": "2025-04-16T14:50:31Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+   "id": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+   "tags": [
+    "alpine:3.20"
+   ],
+   "repo_digests": [
+    "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+   ],
+   "platform": "linux/amd64",
+   "created": "2026-04-16T23:53:26.803599608Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:0283179145092866b020ef04c60db5c69bf8a4630cfa68ec12fabcec88856ea2",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.9.3",
+  "platform": "linux/x86_64"
+ }
+}
