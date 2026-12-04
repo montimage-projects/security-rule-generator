@@ -8,9 +8,12 @@
 #   snort.sh lint --rules F|DIR... [--log FILE]
 #        -T --warn-rules --warn-vars --warn-flowbits; FAIL on exit != 0, "duplicates previous rule",
 #        "flowbits key", or text-rule count != baseline (empty rule file) + rules in the files
-#   snort.sh replay --rules F|DIR... --pcap P --out DIR
+#   snort.sh replay --rules F|DIR... --pcap P --out DIR [--checksum MODE]
 #        one container per pcap; writes DIR/alert_json.txt, DIR/snort.log, DIR/rules.rules;
-#        FAIL runtime on exit != 0, no "analyzed:" count > 0, or a DAQ read error
+#        FAIL runtime on exit != 0, no "analyzed:" count > 0, or a DAQ read error.
+#        --checksum MODE is Snort's -k checksum mode: all|noip|notcp|noudp|noicmp|none
+#        (default none: checksum checks off; all is Snort's own default, which skips packets
+#        whose checksum is wrong)
 #   snort.sh count --alerts FILE [--sid N]   alerts with gid 1 and exactly sid N, or "gid:sid count" lines
 #   snort.sh probe <pcap> [module...]    replay with no custom rules; print the stats of each module
 #                                        (default: binder wizard); a missing module prints NOTE ... 0
@@ -171,15 +174,17 @@ cmd_lint() {
 }
 
 cmd_replay() {
-  local rules=() pcap="" out=""
+  local rules=() pcap="" out="" ck="none"
   while [ $# -gt 0 ]; do
     case "$1" in
       --rules) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do rules+=("$1"); shift; done;;
       --pcap) [ $# -ge 2 ] || die "$1 needs a value (a pcap file)"; pcap="$2"; shift 2;;
       --out) [ $# -ge 2 ] || die "$1 needs a value (an out dir)"; out="$2"; shift 2;;
-      *) die "replay: unknown option '$1'. Usage: snort.sh replay --rules F|DIR... --pcap P --out DIR";;
+      --checksum) [ $# -ge 2 ] || die "$1 needs a value (all|noip|notcp|noudp|noicmp|none)"; ck="$2"; shift 2;;
+      *) die "replay: unknown option '$1'. Usage: snort.sh replay --rules F|DIR... --pcap P --out DIR [--checksum MODE]";;
     esac
   done
+  case "$ck" in all|noip|notcp|noudp|noicmp|none) ;; *) die "replay: --checksum must be all, noip, notcp, noudp, noicmp or none (Snort's -k modes), got '$ck'";; esac
   [ ${#rules[@]} -gt 0 ] && [ -n "$pcap" ] && [ -n "$out" ] || die "replay needs --rules, --pcap and --out. Example: snort.sh replay --rules r.rules --pcap attack.pcap --out /tmp/run1"
   pcap="$(abspath "$pcap")" || exit 1
   mkdir -p "$out" || die "cannot create out dir $out"
@@ -188,7 +193,7 @@ cmd_replay() {
   ensure_image
   combine_rules "$out/rules.rules" "${rules[@]}"
   drun -v "$out/rules.rules:/in/rules.rules:ro" -v "$pcap:/in/trace.pcap:ro" -v "$out:/out" "$IMAGE" \
-    -c /etc/snort/snort.lua -R /in/rules.rules -r /in/trace.pcap -k none -s 65535 -A alert_json -l /out \
+    -c /etc/snort/snort.lua -R /in/rules.rules -r /in/trace.pcap -k "$ck" -s 65535 -A alert_json -l /out \
     --lua "event_queue = { max_queue = 64, log = 64 }" \
     --lua "alert_json = { file = true, limit = 0, fields = 'timestamp gid sid rev msg proto src_addr src_port dst_addr dst_port service' }" \
     > "$out/snort.log" 2>&1
@@ -206,7 +211,7 @@ cmd_replay() {
     echo "FAIL runtime   $name: no packets analyzed (analyzed: ${analyzed:-none})"; return 2;;
   esac
   [ -f "$out/alert_json.txt" ] || : > "$out/alert_json.txt"
-  echo "PASS runtime   $name: exit 0, $analyzed packets analyzed"
+  echo "PASS runtime   $name: exit 0, $analyzed packets analyzed$( [ "$ck" = none ] || echo " (-k $ck)")"
 }
 
 cmd_count() {

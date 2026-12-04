@@ -55,6 +55,7 @@ Dataset labelling: <attack packets | whole session | host period | relayed traff
 | Regression | `regression.sh` vs baseline | 0 unexplained new failures; new-rule hits: <pcap: TP registered / FP fixed>; pre-existing: <names> | PASS |
 | `check/` registration | `add_check.sh` → `make _check.<name>` | `=> OK` | PASS |
 | Existing-rule search | Step 2 search + post-generation re-check | <n> found, <n> compared / none found | — |
+| Profiles | `cyberlab profile <lab> --set rule-test` + `test_rule.sh --profiles rule-test` | per profile (`checksum-bad`, `pcapng`) and trace: record checked, verdict vs the original (one run: no checksum switch) | PASS / FAIL / NOTE / — (cyberlab unavailable) |
 | External traces | `test_rule.sh` comparison run (`compare/new.txt`) | <n> traces; misses/false alerts: <list or none> | NOTE (misses: <list>) / — (none found) |
 
 ## Results per trace

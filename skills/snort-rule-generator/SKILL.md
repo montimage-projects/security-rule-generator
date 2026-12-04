@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.8.0
+  version: 1.9.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -139,6 +139,7 @@ Repeat `--attack`/`--benign`/`--extra` once per trace. Expected output: `INFO im
 3. Exit 1 is an environment error, not an iteration; a Docker or image failure is BLOCKED.
 4. Exit 3 (no-lab `RESULT PARTIAL`): skip Step 7 (say why). `NOTE ... UNTESTED` is never PASS.
 5. Compare (`references/existing-work.md` parts 2–3): re-check existing rules with the new rule's content; run the closest on the same traces (not an iteration).
+6. Capture profiles, when `$CL` is set: run the passing iteration once more with `--profiles rule-test --cyberlab "$CL"`. It profiles each lab once (cyberlab's `checksum-bad` and `pcapng` copies of the traces), checks each `.profile.json`, and replays each copy in the engine's default checksum mode and with `-k none`. A `FAIL profile` is fixed like any other FAIL (with `-k none`, a `pcapng` miss points at the reader). A `NOTE profile ... default(-k all)` names the checksum flag the evaluation needs. Report the profile lines in the *Profiles* row. Without cyberlab, the row's status is `— (cyberlab unavailable)`.
 
 ## Step 7 — Integrate into `tests/`
 

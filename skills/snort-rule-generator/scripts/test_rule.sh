@@ -3,7 +3,7 @@
 #
 # Usage:
 #   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack A [--attack A2]... --benign B [--benign B2]...
-#                [--min-alerts N] [--extra X]... [--evidence DIR] [--keep]
+#                [--min-alerts N] [--extra X]... [--evidence DIR] [--keep] [--profiles rule-test [--cyberlab DIR]]
 #   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap).
 #
 # Checks, one "PASS|FAIL|NOTE <check> <detail>" line each, after an "INFO image ..." line:
@@ -25,6 +25,24 @@
 #   runtime     snort.sh replay: exit 0, packets analyzed > 0, no DAQ read error (one container per pcap)
 #   attack      every --attack pcap: alerts with gid 1 and exactly sid <sid> >= N (default 1)
 #   benign      every --benign pcap: 0 such alerts
+# Capture profiles (--profiles rule-test, cyberlab skills/cyberlab/references/capture-profiles.md):
+#   needs --attack and --benign traces in a cyberlab <lab>/out/ dir. With --cyberlab DIR (the cyberlab
+#   scripts dir, $CL from cyberlab_deps.sh acquire) it first runs 'DIR/cyberlab profile <lab> --set
+#   rule-test <trace>...' once per lab, naming the traces given from that lab (exit 2 there: some traces not profiled, reported below; any other failure
+#   is exit 1); without it the profiled traces must already exist. After the checks above:
+#   profile     original default(-k all): each --attack/--benign trace replayed again in Snort's default
+#               checksum mode (-k all: packets with a wrong checksum are skipped); NOTE when its verdict differs from -k none
+#   profile-provenance  for checksum-bad, then pcapng, each trace's out/profiles/<profile>/<trace>.pcap
+#               or .pcapng (the record's "output") and <trace>.profile.json: profile name, source
+#               trace and sha256 = the original's, sha256 = the profiled file's, source verify PASS, no
+#               failed cyberlab cross-check (rule_profiles.py). No record -> FAIL profile (run cyberlab
+#               profile); checksum-bad on a trace with no TCP/UDP segment -> NOTE profile (not applicable)
+#   profile     each profiled trace replayed in the default mode and with -k none, verdict
+#               (attack >= N alerts, benign 0) compared with the original's in the same mode: same ->
+#               PASS; differs with -k none -> FAIL; differs in the default mode only -> NOTE naming
+#               the flag the evaluation needs (checksum-bad) or the pcapng reader (pcapng)
+#   Run labels add _original_<mode> / _<profile>_<mode>; summary.txt adds the SHA256 of each profiled
+#   trace and --evidence keeps cyberlab-profile.log.
 # No-lab mode: no --attack and no --benign (cyberlab unavailable) runs rule + lint (+ runtime on
 # --extra pcaps), prints NOTE provenance/attack/benign UNTESTED and RESULT PARTIAL (exit 3).
 # Giving only one of --attack / --benign is a usage error.
@@ -36,15 +54,16 @@ set -u
 
 die() { echo "Error: $*" >&2; exit 1; }
 S="$(cd "$(dirname "$0")" && pwd)"
-RULE=""; SID=""; MIN=1; EVID=""; KEEP=0
-ATTACKS=(); BENIGNS=(); EXTRAS=()
+RULE=""; SID=""; MIN=1; EVID=""; KEEP=0; PROFILES=""; CLDIR=""
+ATTACKS=(); BENIGNS=(); EXTRAS=(); LABS=(); PROFILED=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --rule|--sid|--attack|--benign|--extra|--min-alerts|--evidence)
+    --rule|--sid|--attack|--benign|--extra|--min-alerts|--evidence|--profiles|--cyberlab)
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
       case "$1" in
         --rule) RULE="$2";; --sid) SID="$2";; --attack) ATTACKS+=("$2");; --benign) BENIGNS+=("$2");;
         --extra) EXTRAS+=("$2");; --min-alerts) MIN="$2";; --evidence) EVID="$2";;
+        --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";;
       esac
       shift 2;;
     --keep) KEEP=1; shift;;
@@ -62,6 +81,18 @@ if [ "$NB" -gt 0 ] && [ "$NA" -eq 0 ]; then die "--benign given without --attack
 for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
   [ -f "$p" ] || die "pcap not found: $p"
 done
+if [ -n "$PROFILES" ]; then
+  [ "$PROFILES" = rule-test ] || die "--profiles takes 'rule-test' (cyberlab's checksum-bad and pcapng profiles), got '$PROFILES'"
+  [ "$NA" -gt 0 ] || die "--profiles needs --attack and --benign cyberlab traces; no-lab mode has nothing to profile."
+  for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"}; do
+    d="$(cd "$(dirname "$p")" && pwd)"
+    [ "$(basename "$d")" = out ] || die "--profiles: $p is not in a cyberlab lab's out/ dir; profiled traces live in <lab>/out/profiles/<profile>/, so pass the traces from <lab>/out/."
+    l="$(dirname "$d")"; case " ${LABS[*]-} " in *" $l "*) ;; *) LABS+=("$l");; esac
+  done
+  [ -z "$CLDIR" ] || [ -x "$CLDIR/cyberlab" ] || die "--cyberlab $CLDIR holds no executable cyberlab script; pass the cyberlab scripts dir (CL from cyberlab_deps.sh acquire)."
+elif [ -n "$CLDIR" ]; then
+  die "--cyberlab is used only with --profiles rule-test"
+fi
 command -v python3 >/dev/null 2>&1 || die "python3 not found on the host; it parses the cyberlab provenance JSON (stdlib only)."
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/snort-test-rule.XXXXXX")" || die "cannot create a temp dir"
@@ -79,10 +110,11 @@ finish() {
   if [ -n "$EVID" ]; then
     mkdir -p "$EVID" || die "cannot create evidence dir $EVID"
     { echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$RULE") $RULE"
-      for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"}; do
+      for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"} ${PROFILED[@]+"${PROFILED[@]}"}; do
         echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$p") $p"
       done; } >> "$SUM"
     [ -f "$WORK/lint.log" ] && cp "$WORK/lint.log" "$EVID/lint.log"
+    [ -f "$WORK/cyberlab-profile.log" ] && cp "$WORK/cyberlab-profile.log" "$EVID/cyberlab-profile.log"
     for d in "$WORK"/run/*/; do
       [ -d "$d" ] || continue
       l="$(basename "$d")"
@@ -240,13 +272,14 @@ done
 for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do note provenance "$(basename "$p"): none (--extra; never counts as cyberlab evidence)"; done
 
 # 4-6. runtime, attack, benign
-mkdir -p "$WORK/run"
+mkdir -p "$WORK/run" "$WORK/verdict"
 run_one() { # $1 role, $2 index, $3 pcap
   local role="$1" label name
   label="$1$2_$(basename "$3" .pcap)"; name="$(basename "$3")"
   if [ "$LINT_OK" = 0 ]; then note "$role" "$name: not replayed (lint failed)"; return; fi
   relay "$S/snort.sh" replay --rules "$RULE" --pcap "$3" --out "$WORK/run/$label" || { FAILED=1; return; }
   local n; n="$("$S/snort.sh" count --alerts "$WORK/run/$label/alert_json.txt" --sid "$SID")" || die "counting alerts failed for $name"
+  case "$role" in attack) [ "$n" -ge "$MIN" ] && echo ok || echo miss;; benign) [ "$n" -eq 0 ] && echo ok || echo miss;; *) false;; esac > "$WORK/verdict/$role$2.none" || rm -f "$WORK/verdict/$role$2.none"
   case "$role" in
     attack) if [ "$n" -ge "$MIN" ]; then pass attack "$name: $n alert(s) for sid $SID (need >= $MIN)"
             else fail attack "$name: $n alert(s) for sid $SID (need >= $MIN)"
@@ -259,6 +292,86 @@ run_one() { # $1 role, $2 index, $3 pcap
 i=0; for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do i=$((i+1)); run_one attack "$i" "$p"; done
 i=0; for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do i=$((i+1)); run_one benign "$i" "$p"; done
 i=0; for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do i=$((i+1)); run_one extra "$i" "$p"; done
+
+# 7. capture profiles (--profiles rule-test): cyberlab's checksum-bad and pcapng copies of the traces
+PROF_SET="checksum-bad pcapng"; DEF_CK=all
+ckname() { case "$1" in none) echo "-k none";; *) echo "default(-k $1)";; esac; }
+verdict_of() { case "$1" in attack) [ "$2" -ge "$MIN" ] && echo ok || echo miss;; *) [ "$2" -eq 0 ] && echo ok || echo miss;; esac; }
+want_of() { case "$1:$2" in attack:ok) echo ">= $MIN alert(s)";; attack:*) echo "< $MIN alert(s)";; *:ok) echo "0 alerts";; *) echo "false-positive alert(s)";; esac; }
+pstem() { local b; b="$(basename "$1")"; b="${b%.pcapng}"; echo "${b%.pcap}"; }
+# preplay LABEL PCAP MODE: replay in checksum MODE; N = alerts for $SID; returns 2 when the replay failed
+preplay() {
+  relay "$S/snort.sh" replay --rules "$RULE" --pcap "$2" --out "$WORK/run/$1" --checksum "$3" || return 2
+  N="$("$S/snort.sh" count --alerts "$WORK/run/$1/alert_json.txt" --sid "$SID")" || die "counting alerts failed for $(basename "$2")"
+}
+profiles() {
+  local prof role i p name ref v out status path mode pn hint l rc names CLLOG=""
+  if [ "$LINT_OK" = 0 ]; then note profile "$PROFILES: not replayed (lint failed)"; return; fi
+  # the originals in the engine's default checksum mode: the reference for the default-mode profile runs
+  for role in attack benign; do
+    if [ "$role" = attack ]; then set -- ${ATTACKS[@]+"${ATTACKS[@]}"}; else set -- ${BENIGNS[@]+"${BENIGNS[@]}"}; fi
+    i=0
+    for p in "$@"; do
+      i=$((i+1)); name="$(basename "$p")"
+      ref="$(cat "$WORK/verdict/$role$i.none" 2>/dev/null)"
+      [ -n "$ref" ] || { note profile "$name: profiles not replayed (the original's replay failed)"; continue; }
+      preplay "$role${i}_$(pstem "$p")_original_$DEF_CK" "$p" "$DEF_CK" || { FAILED=1; continue; }
+      v="$(verdict_of "$role" "$N")"; echo "$v" > "$WORK/verdict/$role$i.$DEF_CK"
+      if [ "$v" = "$ref" ]; then pass profile "original $(ckname "$DEF_CK") $name: $N alert(s) for sid $SID, same verdict as -k none ($(want_of "$role" "$v"))"
+      else note profile "original $(ckname "$DEF_CK") $name: $N alert(s) for sid $SID where -k none gave $(want_of "$role" "$ref"): the lab trace itself fails the checksum checks; the profile runs below compare like with like"; fi
+    done
+  done
+  if [ -n "$CLDIR" ]; then
+    CLLOG="$WORK/cyberlab-profile.log"; : > "$CLLOG"
+    for l in "${LABS[@]}"; do
+      names=()
+      for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"}; do
+        [ "$(cd "$(dirname "$p")/.." && pwd)" = "$l" ] || continue
+        case " ${names[*]-} " in *" $(basename "$p") "*) ;; *) names+=("$(basename "$p")");; esac
+      done
+      "$CLDIR/cyberlab" profile "$l" --set rule-test "${names[@]}" >> "$CLLOG" 2>&1; rc=$?
+      case "$rc" in
+        0) pass profile "cyberlab profile $l --set rule-test ${names[*]}: RESULT PASS";;
+        2) note profile "cyberlab profile $l --set rule-test ${names[*]}: exit 2, some traces not profiled (lines below)";;
+        *) tail -n 5 "$CLLOG" >&2; die "cyberlab profile $l --set rule-test ${names[*]} failed (exit $rc); fix the cyberlab environment and re-run.";;
+      esac
+    done
+  fi
+  for prof in $PROF_SET; do
+    for role in attack benign; do
+      if [ "$role" = attack ]; then set -- ${ATTACKS[@]+"${ATTACKS[@]}"}; else set -- ${BENIGNS[@]+"${BENIGNS[@]}"}; fi
+      i=0
+      for p in "$@"; do
+        i=$((i+1)); name="$(basename "$p")"
+        out="$(python3 -I "$S/rule_profiles.py" check --profile "$prof" --pcap "$p" ${CLLOG:+--log "$CLLOG"})" || die "python3 failed while checking the $prof profile of $name"
+        status="$(head -n 1 <<<"$out")"; path="$(sed -n 's/^PATH //p' <<<"$out")"
+        say "$status"; case "$status" in FAIL*) FAILED=1;; esac
+        [ -n "$path" ] || continue
+        PROFILED+=("$path"); pn="$prof/$(basename "$path")"
+        for mode in "$DEF_CK" none; do
+          ref="$(cat "$WORK/verdict/$role$i.$mode" 2>/dev/null)"
+          [ -n "$ref" ] || { note profile "$pn $(ckname "$mode"): not replayed (no verdict on the original in this mode)"; continue; }
+          preplay "$role${i}_$(pstem "$p")_${prof}_$mode" "$path" "$mode" || { FAILED=1; continue; }
+          v="$(verdict_of "$role" "$N")"
+          if [ "$v" = "$ref" ]; then
+            pass profile "$pn $(ckname "$mode"): $N alert(s) for sid $SID, same verdict as the original ($(want_of "$role" "$v"))"
+          elif [ "$mode" = none ]; then
+            hint="the verdict changes with checksum checks off"; [ "$prof" = pcapng ] && hint="$hint; a pcapng miss points at the reader, not the rule"
+            fail profile "$pn $(ckname "$mode"): $N alert(s) for sid $SID where the original gave $(want_of "$role" "$ref"): $hint"
+          else
+            case "$prof" in
+              checksum-bad) hint="Snort's default checksum mode skips packets whose TCP/UDP checksum is wrong (NIC offload): the evaluation needs -k none (config checksum_mode: none)";;
+              pcapng) hint="only the file format differs: check the engine's pcapng reader";;
+              *) hint="the profile changes the verdict in the default checksum mode";;
+            esac
+            note profile "$pn $(ckname "$mode"): $N alert(s) for sid $SID where the original gave $(want_of "$role" "$ref") in the same mode: $hint"
+          fi
+        done
+      done
+    done
+  done
+}
+[ -n "$PROFILES" ] && profiles
 
 if [ "$NA" -eq 0 ] && [ "$NB" -eq 0 ]; then
   note provenance "UNTESTED: no cyberlab trace given (no-lab mode)"

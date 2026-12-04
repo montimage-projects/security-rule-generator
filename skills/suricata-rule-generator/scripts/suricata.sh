@@ -9,11 +9,14 @@
 #        -T -v --init-errors-fatal; FAIL on exit != 0, any Error line, "M rules failed" with M > 0,
 #        loaded != the number of rules in the files (a duplicate sid is an error), or a flowbit
 #        checked but not set (or set but not checked)
-#   suricata.sh replay --rules F|DIR... --pcap P --out DIR [--var NAME=VALUE]...
+#   suricata.sh replay --rules F|DIR... --pcap P --out DIR [--var NAME=VALUE]... [--checksum MODE]
 #        one container per pcap: -r P -k none -l DIR; writes DIR/eve.json, DIR/suricata.log,
 #        DIR/rules.rules; FAIL runtime on exit != 0, an Error line (truncated or unreadable pcap),
 #        or no "pcap: read 1 file, N packets" line with N > 0; packet-alert-max is raised to 64 so
-#        co-loaded rules firing on one packet do not hide each other's alerts (default 15)
+#        co-loaded rules firing on one packet do not hide each other's alerts (default 15).
+#        --checksum MODE: none (default, -k none: checksum checks off), all (-k all: strict, skip
+#        packets whose checksum is wrong) or auto (no -k: Suricata's pcap-file default
+#        checksum-checks: auto, which guesses offload from the share of bad checksums)
 #   suricata.sh count --alerts DIR/eve.json [--sid N]   alerts with gid 1 and exactly sid N, or
 #                                          "gid:sid count" lines
 #   suricata.sh probe <pcap> [proto...]    replay with no rules; print the app-layer flow and
@@ -119,13 +122,13 @@ combine_rules() {
 }
 
 parse_rules_args() { # sets RULES (array), LOG, PCAP, OUT from args; VARS appended
-  RULES=(); LOG=""; PCAP=""; OUT=""
+  RULES=(); LOG=""; PCAP=""; OUT=""; CKSUM=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --rules) shift; while [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; do RULES+=("$1"); shift; done;;
-      --log|--pcap|--out|--var)
+      --log|--pcap|--out|--var|--checksum)
         [ $# -ge 2 ] || die "$1 needs a value"
-        case "$1" in --log) LOG="$2";; --pcap) PCAP="$2";; --out) OUT="$2";; --var) VARS+=("$2");; esac
+        case "$1" in --log) LOG="$2";; --pcap) PCAP="$2";; --out) OUT="$2";; --var) VARS+=("$2");; --checksum) CKSUM="$2";; esac
         shift 2;;
       *) die "$SUB: unknown option '$1'. Run '$0 $SUB --help' for usage.";;
     esac
@@ -135,6 +138,7 @@ parse_rules_args() { # sets RULES (array), LOG, PCAP, OUT from args; VARS append
 cmd_lint() {
   parse_rules_args "$@"
   [ ${#RULES[@]} -gt 0 ] || die "lint: missing --rules <file|dir>"
+  [ -z "$CKSUM" ] || die "lint: --checksum applies to replay only"
   ensure_image; build_vars
   local d n rc loaded failed bad=0
   mktmp; d="$TMPD"
@@ -159,6 +163,12 @@ cmd_lint() {
 cmd_replay() {
   parse_rules_args "$@"
   [ ${#RULES[@]} -gt 0 ] && [ -n "$PCAP" ] && [ -n "$OUT" ] || die "replay needs --rules, --pcap and --out. Example: suricata.sh replay --rules r.rules --pcap attack.pcap --out /tmp/run1"
+  local kargs=()
+  case "${CKSUM:-none}" in
+    none|all) kargs=(-k "${CKSUM:-none}");;
+    auto) ;;
+    *) die "replay: --checksum must be none, all or auto, got '$CKSUM'";;
+  esac
   PCAP="$(abspath "$PCAP")" || exit 1
   mkdir -p "$OUT" || die "cannot create out dir $OUT"
   OUT="$(abspath "$OUT")" || exit 1
@@ -169,7 +179,7 @@ cmd_replay() {
   local rc name read n
   name="$(basename "$PCAP")"
   drun -v "$OUT/rules.rules:/in/rules.rules:ro" -v "$PCAP:/in/trace.pcap:ro" -v "$OUT:/out" "$IMAGE" \
-    -r /in/trace.pcap -S /in/rules.rules -k none -l /out --init-errors-fatal --set packet-alert-max=64 ${SETS[@]+"${SETS[@]}"} \
+    -r /in/trace.pcap -S /in/rules.rules ${kargs[@]+"${kargs[@]}"} -l /out --init-errors-fatal --set packet-alert-max=64 ${SETS[@]+"${SETS[@]}"} \
     > "$OUT/stdout.log" 2>&1
   rc=$?
   read="$(grep -oE 'pcap: read [0-9]+ files?, [0-9]+ packets' "$OUT/suricata.log" 2>/dev/null | tail -1)"
@@ -185,7 +195,7 @@ cmd_replay() {
   case "$read" in "pcap: read 1 file, "*) ;; *) echo "FAIL runtime   $name: no 'pcap: read 1 file' line (${read:-none})"; return 2;; esac
   case "$n" in ''|*[!0-9]*|0) echo "FAIL runtime   $name: no packets read"; return 2;; esac
   [ -f "$OUT/eve.json" ] || : > "$OUT/eve.json"
-  echo "PASS runtime   $name: exit 0, $n packets read ($VARLINE)"
+  echo "PASS runtime   $name: exit 0, $n packets read ($VARLINE$( [ "${CKSUM:-none}" = none ] || echo ", checksum ${CKSUM}"))"
 }
 
 cmd_count() {
