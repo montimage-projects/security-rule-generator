@@ -18,10 +18,12 @@ with more than one section.
 
 Usage: mmt_frames.py [--status FILE] <pcap> <mmt.csv in> <mmt.csv out>     prints a one-line summary
   --status FILE  append one tab-separated key=value line to FILE (run_one.sh's run status): frames_alerts,
-                 frames_events_ok, frames_events_ts_mismatch, frames_events_frame_missing, frames_read,
-                 frames_layers (l4:1013,l3:2) and tuple_source=pcap_frame, or tuple_source=guard_failed
-                 when the guard fails.
-Exit: 0 every event matched its frame; 1 a timestamp mismatch or a missing frame (guard failed);
+                 frames_events_ok, frames_events_ts_mismatch, frames_events_frame_missing,
+                 frames_alerts_unresolved (alerts left without a _frame: no event carries a counter, or
+                 none matched its frame), frames_read, frames_layers (l4:1013,l3:2) and
+                 tuple_source=pcap_frame, or tuple_source=guard_failed when the guard fails.
+Exit: 0 every event matched its frame and every alert got a _frame; 1 a timestamp mismatch, a missing
+      frame or an unresolved alert (guard failed);
       2 usage or input error (wrong argument count, not a pcap, a multi-section pcapng); no status line.
 """
 import json, re, socket, struct, sys
@@ -45,6 +47,13 @@ def payload(line):
             pass
         i = line.find("{", i + 1)
     raise ValueError("no event JSON in MMT line")
+
+def is_event(key, v):
+    """An event of an MMT alert JSON: mmt-security prints only event_1, event_2, ... objects, each with
+    timestamp, counter and attributes. Other keys (our own _frame, say) are not events."""
+    if not isinstance(v, dict) or str(key).startswith("_"):
+        return False
+    return re.fullmatch(r"event_\d+", str(key)) is not None or "timestamp" in v or "attributes" in v
 
 def frame_tuple(link, b):
     """-> (layer, proto, src, sport, dst, dport); layer is l4, l3, l2 or ''."""
@@ -152,12 +161,13 @@ def main():
         return 2
 
 def run(status, pcap, inp, outp):
-    lines = open(inp, errors="replace").read().splitlines(True)
+    with open(inp, errors="replace") as f:       # line by line, as alerts.py reads it (not str.splitlines)
+        lines = list(f)
     want = set()
     for ln in lines:
         if '"detected"' in ln and "{" in ln:
-            for v in payload(ln)[1].values():
-                if isinstance(v, dict) and "counter" in v: want.add(int(v["counter"]))
+            for k, v in payload(ln)[1].items():
+                if is_event(k, v) and "counter" in v: want.add(int(v["counter"]))
     frames = {}
     with open(pcap, "rb") as f:
         hdr = f.read(24)
@@ -183,7 +193,7 @@ def run(status, pcap, inp, outp):
                     frames[n] = (s, frac // 1000 if nsec else frac, frame_tuple(link, f.read(cl)))
                 else:
                     f.seek(cl, 1)
-    ok = bad = missing = alerts = 0; layers = {}
+    ok = bad = missing = alerts = unresolved = 0; layers = {}
     with open(outp, "w") as w:
         for ln in lines:
             if '"detected"' not in ln or "{" not in ln:
@@ -191,8 +201,8 @@ def run(status, pcap, inp, outp):
             alerts += 1
             i, j = payload(ln); head = ln[:i]      # payload keeps the printed digits
             best = None
-            for v in j.values():
-                if not (isinstance(v, dict) and "counter" in v): continue
+            for k, v in j.items():
+                if not is_event(k, v) or "counter" not in v: continue
                 c = int(v["counter"]); fr = frames.get(c)
                 if fr is None: missing += 1; continue
                 es, eus = str(v["timestamp"]).split(".") if "." in str(v["timestamp"]) else (str(v["timestamp"]), "0")
@@ -205,13 +215,15 @@ def run(status, pcap, inp, outp):
                 layers[layer or "none"] = layers.get(layer or "none", 0) + 1
                 j["_frame"] = {"timestamp": f"{s}.{us:06d}", "counter": best[0][2], "layer": layer, "proto": pr,
                                "src": src, "sport": sp, "dst": dst, "dport": dp}
+            else:                                   # no event with a counter, or none matched its frame
+                unresolved += 1
             w.write(head + re.sub(r'"(\d+\.\d+)"', r"\1", json.dumps(j, separators=(",", ":"))) + "\n")
     print(f"mmt_frames: alerts={alerts} events_ok={ok} events_ts_mismatch={bad} events_frame_missing={missing} "
-          f"frames_read={n} layers={layers}")
-    failed = bool(bad or missing)
+          f"frames_read={n} layers={layers} alerts_unresolved={unresolved}")
+    failed = bool(bad or missing or unresolved)
     if status:
         kv = {"frames_alerts": alerts, "frames_events_ok": ok, "frames_events_ts_mismatch": bad,
-              "frames_events_frame_missing": missing, "frames_read": n,
+              "frames_events_frame_missing": missing, "frames_alerts_unresolved": unresolved, "frames_read": n,
               "frames_layers": ",".join(f"{k}:{v}" for k, v in sorted(layers.items())),
               "tuple_source": "guard_failed" if failed else "pcap_frame"}
         with open(status, "a") as s:

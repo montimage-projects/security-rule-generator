@@ -76,10 +76,15 @@ case "$base" in
     # multi-file run, multi-section pcapng; or a traceback) leaves it to us.
     rm -f "$od/mmt.frames.csv"
     if [ "${MMT_FRAMES:-1}" = 1 ]; then
-      if python3 -I "$BIN/mmt_frames.py" --status "$st" "$p" "$od/mmt.csv" "$od/mmt.frames.csv" >> "$od/run.log" 2>&1; then
+      # The guard's own exit goes to frames_rc; rc=97 only when the engine itself exited 0, so an engine
+      # failure (124: timeout) keeps its rc.
+      python3 -I "$BIN/mmt_frames.py" --status "$st" "$p" "$od/mmt.csv" "$od/mmt.frames.csv" >> "$od/run.log" 2>&1; frc=$?
+      echo -e "frames_rc=$frc" >> "$st"
+      if [ "$frc" = 0 ]; then
         mv "$od/mmt.frames.csv" "$od/mmt.csv"
       else
-        rc=97; rm -f "$od/mmt.frames.csv"
+        if [ "$rc" = 0 ]; then rc=97; fi
+        rm -f "$od/mmt.frames.csv"
         grep -q 'tuple_source=' "$st" || echo -e "tuple_source=guard_failed" >> "$st"
       fi
     else

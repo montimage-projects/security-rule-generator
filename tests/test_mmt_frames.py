@@ -130,7 +130,7 @@ def frames_of(tmp_path: Path, cap: Path, lines: list[str], status: bool = True):
     p = run(MMT_FRAMES, *extra, cap, inp, outp)
     out = []
     if outp.exists():
-        for ln in outp.read_text().splitlines():
+        for ln in outp.read_text(encoding="utf-8").split("\n"):   # LF only, as the scripts read it
             if '"detected"' in ln:
                 out.append(json.loads(ln[ln.find(",{") + 1:]))
     stat = None
@@ -251,9 +251,11 @@ def test_status_line_keys_and_stdout_summary(tmp_path: Path) -> None:
     p, _, st = frames_of(tmp_path, cap, lines)
     assert p.returncode == 0, p.stderr
     assert st == {"frames_alerts": "2", "frames_events_ok": "2", "frames_events_ts_mismatch": "0",
-                  "frames_events_frame_missing": "0", "frames_read": "2", "frames_layers": "l3:1,l4:1",
+                  "frames_events_frame_missing": "0", "frames_alerts_unresolved": "0", "frames_read": "2",
+                  "frames_layers": "l3:1,l4:1",
                   "tuple_source": "pcap_frame"}
     assert p.stdout.startswith("mmt_frames: alerts=2 events_ok=2 events_ts_mismatch=0 events_frame_missing=0 frames_read=2")
+    assert p.stdout.rstrip().endswith(" alerts_unresolved=0")
     assert (tmp_path / "mmt.frames.csv").read_text().startswith("# header line kept as is\n")
 
 
@@ -279,6 +281,37 @@ def test_brace_in_description(tmp_path: Path) -> None:
     assert p.returncode == 0, p.stderr
     assert st["frames_events_ok"] == "1"
     assert '"odd { brace",{' in (tmp_path / "mmt.frames.csv").read_text()
+
+
+def test_alert_whose_events_lack_counter_is_unresolved(tmp_path: Path) -> None:
+    cap = pcap(tmp_path / "t.pcap", [(SEC, 1, TCP_FRAME)])
+    no_counter = f'{{"timestamp":{ts(SEC, 1)},"attributes":[["ip.src","10.0.0.1"]]}}'
+    lines = [mmt_line(292, [event(ts(SEC, 1), 1, [])]), mmt_line(291, [no_counter])]
+    p, out, st = frames_of(tmp_path, cap, lines)
+    assert p.returncode == 1
+    assert st["frames_alerts_unresolved"] == "1" and st["frames_events_ok"] == "1"
+    assert st["frames_events_ts_mismatch"] == "0" and st["frames_events_frame_missing"] == "0"
+    assert st["tuple_source"] == "guard_failed"
+    assert p.stdout.rstrip().endswith(" alerts_unresolved=1")
+    assert "_frame" in out[0] and "_frame" not in out[1]
+
+
+def test_non_event_keys_are_not_events(tmp_path: Path) -> None:
+    cap = pcap(tmp_path / "t.pcap", [(SEC, 1, TCP_FRAME)])
+    line = mmt_line(292, [event(ts(SEC, 1), 1, [])]).replace('}}\n', '},"_note":{"counter":9},"extra":7}\n')
+    p, out, st = frames_of(tmp_path, cap, [line])
+    assert p.returncode == 0, p.stderr
+    assert st["frames_alerts_unresolved"] == "0" and st["frames_events_ok"] == "1"
+    assert st["frames_events_frame_missing"] == "0" and out[0]["_frame"]["counter"] == 1
+
+
+@pytest.mark.parametrize("sep", ["\x85", "\u2028", "\x0b"])
+def test_unicode_line_separator_in_description_stays_one_line(tmp_path: Path, sep: str) -> None:
+    cap = pcap(tmp_path / "t.pcap", [(SEC, 1, TCP_FRAME)])
+    p, _, st = frames_of(tmp_path, cap, [mmt_line(292, [event(ts(SEC, 1), 1, [])], desc=f"odd{sep}desc")])
+    assert p.returncode == 0, p.stderr
+    assert st["frames_alerts"] == "1" and st["frames_events_ok"] == "1"
+    assert f'"odd{sep}desc",{{' in (tmp_path / "mmt.frames.csv").read_text(encoding="utf-8")
 
 
 # ---- input guards ------------------------------------------------------------------------------------------------
