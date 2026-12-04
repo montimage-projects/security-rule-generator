@@ -15,8 +15,11 @@ record checks out:
   FAIL profile             no record (run 'cyberlab profile <lab> --set rule-test'); with --log
                            (that command's output), cyberlab's own reason for the trace
   NOTE profile             no record, and the original has no whole, unfragmented TCP or UDP
-                           segment (read from the pcap/pcapng itself, or cyberlab's --log says
-                           so): checksum-bad does not apply to this trace
+                           segment: every frame read from the pcap/pcapng, on a link type cyberlab
+                           rewrites (Ethernet, Linux cooked, raw IP), or else cyberlab's --log says
+                           so; checksum-bad does not apply to this trace. A file that cannot be
+                           read, has no frames or another link type is not judged: --log's reason
+                           or FAIL
 The same file ships in each generator skill (snort, suricata, mmt); keep the copies identical.
 Exit: 0 a line was printed, 1 usage error.
 """
@@ -39,7 +42,8 @@ LINKTYPE_ETHERNET, LINKTYPE_LINUX_SLL, LINKTYPE_RAW, LINKTYPE_IPV4, LINKTYPE_IPV
 
 
 def read_frames(path):
-    """[(linktype, data, orig_len)] of a classic pcap or pcapng file, or None when it is neither."""
+    """[(linktype, data, orig_len)] of a classic pcap or pcapng file; None when it is neither, or a
+    block or record runs past the end of the file."""
     with open(path, "rb") as f:
         raw = f.read()
     if len(raw) < 24:
@@ -59,13 +63,16 @@ def read_frames(path):
                 links.append(struct.unpack(e + "H", body[:2])[0])
             elif btype == 6 and len(body) >= 20:
                 iface, _, _, incl, orig = struct.unpack(e + "IIIII", body[:20])
-                if iface < len(links):
-                    frames.append((links[iface], body[20:20 + incl], max(orig, incl)))
-            elif btype == 3 and len(body) >= 4 and links:
+                if iface >= len(links) or 20 + incl > len(body):
+                    return None
+                frames.append((links[iface], body[20:20 + incl], max(orig, incl)))
+            elif btype == 3 and len(body) >= 4:
                 orig = struct.unpack(e + "I", body[:4])[0]
-                frames.append((links[0], body[4:4 + orig], orig))
+                if not links:
+                    return None
+                frames.append((links[0], body[4:4 + orig], orig))  # a simple packet block may be cut to the snap length
             off += n
-        return frames
+        return frames if off == len(raw) else None
     for e in ("<", ">"):
         if struct.unpack(e + "I", raw[:4])[0] in (0xA1B2C3D4, 0xA1B23C4D):
             break
@@ -73,8 +80,12 @@ def read_frames(path):
         return None
     linktype = struct.unpack(e + "I", raw[20:24])[0] & 0x0FFFFFFF
     frames, off = [], 24
-    while off + 16 <= len(raw):
+    while off < len(raw):
+        if off + 16 > len(raw):
+            return None
         incl, orig = struct.unpack(e + "II", raw[off + 8:off + 16])
+        if off + 16 + incl > len(raw):
+            return None
         frames.append((linktype, raw[off + 16:off + 16 + incl], max(orig, incl)))
         off += 16 + incl
     return frames
@@ -112,13 +123,18 @@ def whole_l4(linktype, frame, orig_len):
     return (proto == 6 and seg >= 20) or (proto == 17 and seg >= 8)
 
 
+SUPPORTED_LINKTYPES = (LINKTYPE_ETHERNET, LINKTYPE_LINUX_SLL, LINKTYPE_RAW, LINKTYPE_IPV4, LINKTYPE_IPV6)
+
+
 def has_whole_l4(path):
-    """True/False whether any frame has a segment checksum-bad can rewrite; None when unreadable."""
+    """True when a frame has a segment checksum-bad can rewrite, False when every frame was read, on
+    link types cyberlab rewrites, and none has one; None (unknown) for an unreadable or corrupt file,
+    no frames, or an unsupported link type, where cyberlab refuses the trace for another reason."""
     try:
         frames = read_frames(path)
     except (OSError, struct.error):
         return None
-    if frames is None:
+    if not frames or any(lt not in SUPPORTED_LINKTYPES for lt, _, _ in frames):
         return None
     return any(whole_l4(lt, data, orig) for lt, data, orig in frames)
 

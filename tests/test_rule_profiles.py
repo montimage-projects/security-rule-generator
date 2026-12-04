@@ -407,14 +407,62 @@ def test_without_a_log_a_tcp_trace_with_no_record_fails(tmp_path: Path, fmt: str
     assert "--set rule-test attack.pcap" in line
 
 
+@pytest.mark.parametrize("linktype", [0, 276])
+def test_an_unsupported_link_type_is_not_judged_and_fails(tmp_path: Path, linktype: int) -> None:
+    frame = tcp_frame(tmp_path)
+    lab = lab_with_trace(tmp_path, lambda p: classic_pcap(p, [frame[14:]], linktype=linktype))
+    log = tmp_path / "cyberlab.log"
+    log.write_text(
+        f"FAIL checksum-bad attack.pcap: /lab/out/attack.pcap: checksum-bad supports Ethernet, Linux cooked and raw IP link types (got {linktype})\n"
+    )
+
+    (plain,) = check("checksum-bad", lab / "out" / "attack.pcap")
+    (logged,) = check("checksum-bad", lab / "out" / "attack.pcap", log)
+
+    assert plain.startswith("FAIL profile   checksum-bad attack.pcap: no out/profiles/checksum-bad/attack.profile.json; run 'cyberlab profile")
+    assert logged.startswith("FAIL profile   checksum-bad attack.pcap: no out/profiles/checksum-bad/attack.profile.json; cyberlab profile said:")
+    assert f"link types (got {linktype})" in logged
+
+
+@pytest.mark.parametrize("damage", ["header-only", "incl-past-eof", "partial-record-header"])
+def test_an_empty_or_corrupt_trace_is_not_judged_and_fails(tmp_path: Path, damage: str) -> None:
+    def write(p: Path) -> None:
+        if damage == "header-only":
+            classic_pcap(p, [])
+        elif damage == "incl-past-eof":
+            classic_pcap(p, [ARP])
+            raw = bytearray(p.read_bytes())
+            raw[24 + 8:24 + 12] = struct.pack("<I", 0xFFFFFFFF)
+            p.write_bytes(bytes(raw))
+        else:
+            classic_pcap(p, [ARP])
+            p.write_bytes(p.read_bytes() + b"\0" * 7)
+
+    lab = lab_with_trace(tmp_path, write)
+
+    (line,) = check("checksum-bad", lab / "out" / "attack.pcap")
+
+    assert line.startswith("FAIL profile   checksum-bad attack.pcap: no out/profiles/checksum-bad/attack.profile.json")
+
+
+def test_an_arp_only_pcapng_cut_short_is_not_judged(tmp_path: Path) -> None:
+    lab = lab_with_trace(tmp_path, lambda p: pcapng(p, [ARP]))
+    p = lab / "out" / "attack.pcap"
+    p.write_bytes(p.read_bytes()[:-6])
+
+    (line,) = check("checksum-bad", p)
+
+    assert line.startswith("FAIL profile   checksum-bad attack.pcap: no out/profiles/checksum-bad/attack.profile.json")
+
+
 def test_mmt_arp_only_trace_profiled_ahead_gets_a_note_not_a_fail(tmp_path: Path, fake_env: dict[str, str]) -> None:
     """The documented mmt flow: cyberlab profile on the host, then test_rule.sh --profiles without --cyberlab."""
     lab = make_lab(tmp_path / "lab")
     for name, count in (("attack.pcap", 3), ("benign.pcap", 0)):
         pcap = lab / "out" / name
-        classic_pcap(pcap, [ARP, ARP])
-        with pcap.open("ab") as f:  # the fake engine reads its alert count from the file's text
-            f.write(f" default={count} ".encode())
+        # the fake engine reads its alert count from the file's text: carry it in a non-IP frame
+        marker = b"\xff" * 6 + b"\x02\0\0\0\0\x01\x88\xb5" + f" default={count} ".encode()
+        classic_pcap(pcap, [ARP, ARP, marker])
         prov = json.loads((lab / "out" / (name[:-5] + ".provenance.json")).read_text())
         prov["sha256"] = sha(pcap)
         (lab / "out" / (name[:-5] + ".provenance.json")).write_text(json.dumps(prov))
