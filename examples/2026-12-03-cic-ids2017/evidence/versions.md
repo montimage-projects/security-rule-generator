@@ -72,7 +72,7 @@ snort2lua conversion (et-snort3): 53005 enabled ET 2.9 rules in; snort2lua conve
 | et-snort3 | 0 | 9322025 | 589 | HOME_NET=192.168.10.0/24,EXTERNAL_NET=!HOME_NET | 2026-12-03T09:48:41Z | 2 |
 | et-suricata-extany | 0 | 9322025 | 41 | HOME_NET=192.168.10.0/24,EXTERNAL_NET=any | 2026-12-03T09:29:41Z | 1 |
 | et-suricata | 0 | 9322025 | 66 | HOME_NET=192.168.10.0/24,EXTERNAL_NET=!HOME_NET (default) | 2026-12-03T09:18:18Z | 2 |
-| mmt | 0 | 9322025 | 22 | HOME_NET=192.168.10.0/24,EXTERNAL_NET=!HOME_NET | 2026-12-03T21:52:01Z | 10 |
+| mmt | 0 | 9322025 | 22 | none (MMT takes no HOME_NET) | 2026-12-03T21:52:01Z | 10 |
 | snort-lab | 0 | 9322025 | 72 | lab(any,any) | 2026-12-03T11:15:21Z | 18 |
 | snort | 0 | 9322025 | 73 | HOME_NET=192.168.10.0/24,EXTERNAL_NET=!HOME_NET | 2026-12-03T11:15:21Z | 18 |
 | suricata-lab | 0 | 9322025 | 19 | lab(any,any) | 2026-12-03T11:15:21Z | 13 |
