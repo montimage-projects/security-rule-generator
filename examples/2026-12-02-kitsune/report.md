@@ -414,10 +414,11 @@ What the new columns show:
   MAC tags also spread over a gateway. On OS Scan the scanned router's MAC carries most of the benign traffic,
   so Snort's FPR rises from 0.10 (strict) to 0.48. MMT Active Wiretap (0.988 / 0.152) matches the
   `whatif.py` taint exactly.
-- **Swept AUC.** It is above the binary AUC wherever the alert count separates the classes: Snort and
-  ET on OS Scan (0.90 against 0.76 host-tag binary), MMT on Video Injection (0.918) and ARP MitM (0.773). Where
-  no alert names a host, every packet scores 0 and the swept AUC is 0.5. It is a count of alerts, not the
-  paper's anomaly score (§6).
+- **Swept AUC.** Compared with the host-tag binary AUC on the same row, it is higher for Snort and ET on
+  OS Scan (0.899 and 0.903 against 0.757) and for MMT on Video Injection (0.918 against 0.912). It is lower
+  for MMT on ARP MitM (0.773 against 0.782) and Active Wiretap (0.858 against 0.918), though still above the
+  strict and pair binary AUCs there (at most 0.499 and 0.704). Where no alert names a host, every packet
+  scores 0 and the swept AUC is 0.5. It is a count of alerts, not the paper's anomaly score (§6).
 
 The repaired run (`scores-roc-repaired.csv`; Snort, Suricata and ET only) changes few of these numbers.
 Suricata on SSL Renegotiation gains host-tag TPR 0.519 at FPR 0.285 (binary AUC 0.617, swept AUC 0.488).
