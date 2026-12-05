@@ -418,6 +418,34 @@ def test_definitions_are_documented_in_scorer_and_report() -> None:
         "Mann-Whitney",
         "swept",
         "1802.09089",
-        "<!-- issue-98: measured table -->",
+        "Measured on 2026-12-05",
     ):
         assert term in body, term
+    assert "<!-- issue-98: measured table -->" not in body
+
+
+ATTACK_NAMES = {
+    "arp_mitm": "ARP MitM",
+    "fuzzing": "Fuzzing",
+    "mirai": "Mirai",
+    "os_scan": "OS Scan",
+    "ssdp_flood": "SSDP Flood",
+    "ssl_renegotiation": "SSL Renegotiation",
+    "syn_dos": "SYN DoS",
+    "video_injection": "Video Injection",
+    "active_wiretap": "Active Wiretap",
+}
+
+
+def test_report_swept_table_matches_scores_roc_csv():
+    """AC2: the measured swept-AUC cells are the committed scores-roc.csv values."""
+    rows = list(csv.DictReader((REPORT.parent / "evidence" / "scores-roc.csv").open()))
+    text = REPORT.read_text()
+    table = text.split("**Swept score**, on the host-tag row.", 1)[1].split("\n\n", 2)[1]
+    lines = {ln.split("|")[1].strip(): ln for ln in table.splitlines() if ln.startswith("| ")}
+    rulesets = ["snort", "suricata", "mmt", "et-suricata"]
+    for cap, name in ATTACK_NAMES.items():
+        cells = [c.strip() for c in lines[name].split("|")[2:-1]]
+        for rs, cell in zip(rulesets, cells):
+            (r,) = [x for x in rows if x["capture"] == cap and x["ruleset"] == rs and x["attribution"] == "host-tag"]
+            assert cell.startswith(f"**{float(r['swept_auc']):.3f}**"), (cap, rs, cell)
