@@ -319,6 +319,114 @@ the paper's 0.5 for Suricata. Each cell below is **TPR / FPR / binary AUC** on t
 
 The full matrix (every ruleset × attribution, with TP/FN/FP/TN) is `evidence/scores.csv`.
 
+#### TPR at fixed FPR, host-tag and swept ROC (added after the first run, 2026-12-05)
+
+Issue #98 added these columns after the first run. They go to a separate file, `scores-roc.csv`
+(`scores-roc-repaired.csv` for the repaired run), so every pkt/strict/pair number above is unchanged. The
+definitions are those of the `score.py` docstring:
+
+- **Why.** A binary detector gives one ROC point, so its AUC can never exceed (TPR + 1 − FPR) / 2. The paper
+  also reports TPR at FPR = 0 and at FPR = 0.001 (Fig. 9), which compares detectors without that cap.
+- **Step TPR@FPR** (every attribution): the attribution's TPR when its FPR meets the bound, else 0.
+  `tpr_at_fpr0` needs fp = 0; `tpr_at_fpr0001` needs fp / (fp + tn) ≤ 0.001, compared on integer counts.
+- **host-tag:** an execute-part alert (the same alerts pkt/strict/pair use) tags every host it names: source
+  and destination IP, source and destination MAC, ARP sender and target IP. For Snort and Suricata the fields
+  of the packet the alert was raised on count too. Broadcast, multicast and all-zero MACs,
+  multicast/broadcast IPs and 0.0.0.0 name no host. An execute-part packet is detected when any of its hosts was tagged
+  at or before its timestamp. Unlike the post-hoc `whatif.py` host taint, MACs and ARP IPs count and
+  train-part alerts never tag.
+- **Swept score:** per execute-part packet, the number of execute-part alerts naming any of its hosts in
+  [t − 60 s, t], each alert counted once. Swept AUC is the exact Mann-Whitney statistic of that score
+  (P(s+ > s−) + ½ P(s+ = s−)); swept TPR@FPR is the highest TPR over thresholds "score ≥ k" whose FPR
+  meets the bound. The swept values sit on the host-tag row.
+
+The paper's Fig. 9 values (arXiv 1802.09089v2, page 13, read from the PDF's text layer; "n/r" = no value
+printed for that bar). Suricata is the paper's Suricata+ET baseline; Kitsune m=10 / m=1:
+
+| Attack | TPR@FPR=0: Suricata | Kitsune m=10 | Kitsune m=1 | TPR@FPR=0.001: Suricata | Kitsune m=10 | Kitsune m=1 |
+|---|---|---|---|---|---|---|
+| ARP MitM | 0 | 0 | 0 | n/r | 0.00047 | 4e-05 |
+| Fuzzing | 0 | 0 | 0 | n/r | 0.995 | 1 |
+| Mirai | 0 | 0.322297 | 0.321032 | n/r | 0.997 | 0.997 |
+| OS Scan | 0 | 0 | 0 | 2e-05 | 0.00985 | 0.00986 |
+| SSDP Flood | 0 | 0 | 0 | n/r | 0.999 | 0.999 |
+| SSL Renegotiation | 0 | 2.2e-05 | 2.2e-05 | n/r | 0.0247 | 0.0251 |
+| SYN DoS | 0 | 0.000142 | 0.000142 | n/r | 0.246 | 0.246 |
+| Video Injection | 0 | 0 | 0 | 0.00127 | 0.0106 | 0.0106 |
+| Active Wiretap | 0 | 4.2e-05 | 2.3e-05 | 1e-05 | 0.00147 | 0.00046 |
+
+Measured on 2026-12-05 by re-running `score_all.sh` on lg-montimage into a fresh output directory
+(`--outdir ~/experiments/kitsune-98/run`, inputs unchanged). The re-run's `scores.csv`, `scores-repaired.csv`,
+`detection.csv` and `detection-repaired.csv` are byte-identical to the committed ones, so the
+pkt/strict/pair numbers above are unchanged. Values below 0.001 are written in scientific notation.
+
+**Step TPR@FPR**, the same columns as the main table. Each cell is **TPR@FPR=0 / TPR@FPR=0.001**:
+
+| Attack | Snort (ours), pkt | Suricata (ours), pkt | MMT (ours), strict | MMT (ours), pair | ET Open re-run, pkt | ET Open re-run, pair |
+|---|---|---|---|---|---|---|
+| ARP MitM | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Fuzzing | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Mirai | 0.012 / 0.012 | 0.012 / 0.012 | 0 / 0.028 | 0 / 0 | 0 / 0 | 0 / 0 |
+| OS Scan | 0.997 / 0.997 | 3.0e-05 / 3.0e-05 | 0 / 0 | 0 / 4.1e-04 | 7.6e-05 / 7.6e-05 | 0 / 0 |
+| SSDP Flood | 1.000 / 1.000 | 0.999 / 0.999 | 0 / 0 | 0 / 0 | 2.0e-06 / 2.0e-06 | 0 / 0 |
+| SSL Renegotiation | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| SYN DoS | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Video Injection | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0.633 | 0 / 0 | 0 / 0 |
+| Active Wiretap | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+**host-tag attribution**. Each cell is **TPR / FPR / binary AUC** on the execute part:
+
+| Attack | Snort (ours): TPR / FPR / binary AUC | Suricata (ours): TPR / FPR / binary AUC | MMT (ours): TPR / FPR / binary AUC | ET Open re-run: TPR / FPR / binary AUC |
+|---|---|---|---|---|
+| ARP MitM | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.566 / 0.0022 / **0.782** | 0.000 / 0.0000 / **0.500** |
+| Fuzzing | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** |
+| Mirai | 0.992 / 0.0000 / **0.996** | 0.994 / 0.0000 / **0.997** | 0.936 / 0.0000 / **0.968** | 0.000 / 0.0000 / **0.500** |
+| OS Scan | 0.998 / 0.4838 / **0.757** | 0.000 / 0.2012 / **0.399** | 0.000 / 0.0000 / **0.500** | 0.998 / 0.4838 / **0.757** |
+| SSDP Flood | 1.000 / 0.0097 / **0.995** | 1.000 / 0.0097 / **0.995** | 0.000 / 0.0000 / **0.500** | 1.000 / 0.0120 / **0.994** |
+| SSL Renegotiation | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.983 / 0.8681 / **0.558** | 0.000 / 0.0000 / **0.500** |
+| SYN DoS | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** |
+| Video Injection | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.907 / 0.0837 / **0.912** | 0.000 / 0.0000 / **0.500** |
+| Active Wiretap | 0.000 / 0.0000 / **0.500** | 0.000 / 0.0000 / **0.500** | 0.988 / 0.1520 / **0.918** | 0.000 / 0.0000 / **0.500** |
+
+**Swept score**, on the host-tag row. Each cell is **swept AUC / swept TPR@FPR=0 / swept TPR@FPR=0.001**:
+
+| Attack | Snort (ours): swept AUC / TPR@0 / TPR@0.001 | Suricata (ours): swept AUC / TPR@0 / TPR@0.001 | MMT (ours): swept AUC / TPR@0 / TPR@0.001 | ET Open re-run: swept AUC / TPR@0 / TPR@0.001 |
+|---|---|---|---|---|
+| ARP MitM | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.773** / 0 / 0.065 | **0.500** / 0 / 0 |
+| Fuzzing | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.500** / 0 / 0 |
+| Mirai | **0.996** / 0.992 / 0.992 | **0.997** / 0.994 / 0.994 | **0.968** / 0.936 / 0.936 | **0.500** / 0 / 0 |
+| OS Scan | **0.899** / 0 / 0 | **0.476** / 0 / 0 | **0.500** / 0 / 3.8e-04 | **0.903** / 0 / 0 |
+| SSDP Flood | **0.996** / 3.8e-04 / 0.156 | **0.996** / 3.8e-04 / 0.156 | **0.500** / 0 / 0 | **0.995** / 0 / 0.046 |
+| SSL Renegotiation | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.517** / 0 / 9.8e-04 | **0.500** / 0 / 0 |
+| SYN DoS | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.500** / 0 / 0 |
+| Video Injection | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.918** / 0.002 / 0.035 | **0.500** / 0 / 0 |
+| Active Wiretap | **0.500** / 0 / 0 | **0.500** / 0 / 0 | **0.858** / 0 / 0.003 | **0.500** / 0 / 0 |
+
+What the new columns show:
+
+- **TPR@FPR=0.** Snort and Suricata keep their OS Scan, SSDP Flood and Mirai TPR at FPR = 0, because their
+  pkt attribution has no false positive. The paper's Kitsune (m=10 and m=1) scores exactly 0 at FPR = 0 on five
+  attacks (ARP MitM, Fuzzing, OS Scan, SSDP Flood, Video Injection), below 2e-4 on three (SSL Renegotiation,
+  SYN DoS, Active Wiretap) and 0.32 on Mirai. At FPR = 0.001 Kitsune scores higher than any of our step
+  TPR@FPR=0.001 cells on six attacks: Fuzzing, SYN DoS, SSL Renegotiation and Mirai, and by small margins
+  ARP MitM (4.7e-04 / 4e-05 against 0) and Active Wiretap (0.0015 / 4.6e-04 against 0). Our cells lead on OS Scan, SSDP Flood and Video Injection.
+- **host-tag.** It credits a rule with every later packet of a host it named, so it is an upper bound for
+  rules that tag hosts (#96), not a packet-level score. MAC tags explain Mirai (0.99 TPR, no FP), whose
+  labelled packets are ARP broadcasts from the infected devices. The IP-only `whatif.py` taint reaches 0.074 there.
+  MAC tags also spread over a gateway. On OS Scan the scanned router's MAC carries most of the benign traffic,
+  so Snort's FPR rises from 0.10 (strict) to 0.48. MMT Active Wiretap (0.988 / 0.152) matches the
+  `whatif.py` taint to three decimals (FPR 0.1520 against 0.1519).
+- **Swept AUC.** Compared with the host-tag binary AUC on the same row, it is higher for Snort and ET on
+  OS Scan (0.899 and 0.903 against 0.757) and for MMT on Video Injection (0.918 against 0.912). It is lower
+  for MMT on ARP MitM (0.773 against 0.782), SSL Renegotiation (0.517 against 0.558) and Active Wiretap
+  (0.858 against 0.918), though still above the strict and pair binary AUCs there (at most 0.499, 0.382 and
+  0.704). Where no alert names a host, every packet scores 0 and the swept AUC is 0.5. It is a count of alerts, not the paper's anomaly score (§6).
+
+The repaired run (`scores-roc-repaired.csv`; Snort, Suricata and ET only) changes few of these numbers.
+Suricata on SSL Renegotiation gains host-tag TPR 0.519 at FPR 0.285 (binary AUC 0.617, swept AUC 0.488).
+ET Open on SSDP Flood moves its swept TPR@FPR=0.001 from 0.046 to 0.047. Snort OS Scan pkt TPR@FPR=0 moves
+from 0.99723 to 0.99711 (0.997 in both). No other cell above changes at the precision shown.
+
 ### 4.2 Per-attack detection
 
 Did any alert fire after the attack started (in the execute part), how long after the first attack packet,
@@ -504,6 +612,11 @@ Suricata sits at 0.5.
   rule headers and the attack-signal section were completed (it passes now). The cyberlab provenance step
   of `test_rule.sh` was not run for the crafted traces (`rulegen/*.md`).
 - **Paper numbers.** The baseline values were read from the rendered Fig. 9, as given in the issue.
+  The TPR@FPR values of §4.1 were read from the PDF's text layer.
+- **Swept score.** It counts alerts: the alert tables store no severity or confidence, so the swept ROC is an
+  alert-count proxy, not a detector score.
+- **Other scorers.** The CIC-IDS2017 (#90) and US26 (#91) scorers are independent copies; #98 did not add
+  these columns to them.
 
 ## 7. Reproduction
 
@@ -527,6 +640,9 @@ python3 $H/profile.py > attack_profile.tsv   # post-hoc only
 # public rulesets (§4.5): download into ~/experiments/kitsune/public/ as in evidence/public/README.md, then
 PAR=3 bash $H/run_all.sh comm-snort snort-inspectors suricata-events hunting-suricata pt-suricata && bash $H/score_all.sh
 bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_frames.tsv
+# §4.1 TPR@FPR / host-tag / swept ROC (#98): rescore into a fresh dir; inputs still come from $KIT_EXP
+bash $H/score_all.sh --outdir ~/experiments/kitsune/roc-98            # scores-roc.csv (+ scores, detection)
+bash $H/score_all.sh --out out-repaired --outdir ~/experiments/kitsune/roc-98 --rulesets snort,suricata,et-suricata
 ```
 
 ## 8. Bundle
@@ -541,6 +657,7 @@ bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_f
 | `evidence/captures.tsv` | Per-capture metadata and split |
 | `evidence/scores.csv`, `evidence/detection.csv` | Main run |
 | `evidence/*-repaired.*` | The truncation-repaired run |
+| `evidence/scores-roc.csv`, `evidence/scores-roc-repaired.csv` | TPR@FPR, host-tag and swept ROC per ruleset × attribution (§4.1, added after the first run) |
 | `evidence/runs/<ruleset>/<capture>/` | `counts.tsv`, `tuples.tsv.gz`, a 50-line `sample.txt` and `status` per replay (`runs-repaired/` likewise) |
 | `evidence/et-open/` | ET Open ruleset id, sha256, load log |
 | `evidence/public/README.md` | The five other public rulesets of §4.5: sources, hashes, what was run and what was not |

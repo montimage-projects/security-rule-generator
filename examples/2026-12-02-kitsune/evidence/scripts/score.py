@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Packet-level scoring of every ruleset on every Kitsune capture (issue #89).
 
-Usage: score.py [--window SECONDS] [--rulesets snort,suricata,mmt,et-suricata,...] [--only NAME]
+Usage: score.py [--window SECONDS] [--rulesets snort,suricata,mmt,et-suricata,...] [--only NAME] [--outdir DIR]
 Reads $KIT_EXP/captures.tsv, $KIT_EXP/pkts/<name>.tsv.gz, the labels CSV and
-$KIT_EXP/out/<ruleset>/<name>/alerts.tsv.gz.  Writes $KIT_EXP/scores.csv and
-$KIT_EXP/detection.csv.
+$KIT_EXP/out/<ruleset>/<name>/alerts.tsv.gz.  Writes scores.csv, detection.csv and
+scores-roc.csv under --outdir (default $KIT_OUT, else $KIT_EXP).
 
 Only the execute part (packet index >= split) is scored. Train-part alerts are
 counted separately (dev numbers), never folded into the scores.
@@ -24,11 +24,45 @@ A packet counts as detected when an alert attributable to it fired:
 MMT/incident rows with no packet number and a timestamp that is not a number
 are skipped and counted on stderr.
 Binary AUC = (TPR + 1 - FPR) / 2, the single ROC point of a binary detector.
+
+Added after the first run (issue #98), written to a separate file, scores-roc.csv,
+so scores.csv and detection.csv (pkt/strict/pair) are byte for byte unchanged.
+A binary detector gives one ROC point, so its AUC is capped at (TPR + 1 - FPR) / 2;
+the paper (Fig. 9) also reports TPR at a fixed FPR, which these columns add:
+  step TPR@FPR  per attribution: TPR when the attribution's FPR meets the bound, else 0.
+          tpr_at_fpr0 needs fp == 0; tpr_at_fpr0001 needs fp / (fp + tn) <= 0.001
+          (compared on integers). NaN when there are no positives or no negatives.
+  host-tag  an execute-part alert (the same alerts pkt/strict/pair use) tags the
+          hosts it names: src/dst IP, src/dst MAC and ARP sender/target IP. For
+          Snort/Suricata the alert's own fields and those of the packet it was
+          raised on (pkt_num/pcap_cnt) both count. Broadcast, multicast and
+          all-zero MACs, multicast/broadcast IPs (224.0.0.0/4, 255.255.255.255,
+          ff00::/8) and 0.0.0.0/:: name no host and tag nothing. An execute-part
+          packet is detected when any of its hosts (ip_src, ip_dst, eth_src,
+          eth_dst, arp_sip, arp_tip) was tagged at or before the packet's time.
+          Unlike whatif.py B_taint, MACs and ARP IPs count and train-part alerts
+          never tag.
+  swept score  per execute-part packet, the number of execute-part alerts that
+          name any of its hosts (same host keys as host-tag) with alert time in
+          [t - WINDOW, t] (causal; each alert counted once per packet). It is an
+          alert-count proxy: the alert tables store no severity.
+  swept AUC  the exact Mann-Whitney statistic of that score over the execute
+          part: P(s+ > s-) + 0.5 P(s+ = s-) for a random attack packet s+ and a
+          random benign packet s-.
+  swept TPR@FPR  the highest TPR over the thresholds "score >= k" (k an observed
+          score, or +inf for flag nothing) whose FPR meets the bound (fp == 0,
+          resp. fp / negatives <= 0.001). NaN when there are no positives or no
+          negatives.
+scores-roc.csv has one row per existing attribution (its tallies, step TPR@FPR,
+empty swept_* cells) and one host-tag row carrying the swept_* values.
 """
 import argparse, bisect, csv, gzip, os, sys
-from collections import defaultdict
+from array import array
+from collections import Counter, defaultdict
+from itertools import combinations
 
-EXP = os.environ.get("KIT_EXP", os.path.expanduser("~/experiments/kitsune"))
+FPR0, FPR0001 = (0, 1), (1, 1000)   # FPR bounds as exact fractions (num, den)
+NAN = float("nan")
 
 def pkeys(r):
     """r = packet row fields -> (key5, key3, arpkey, pairkey)."""
@@ -56,6 +90,73 @@ def near(tl, ts, w):
     j = bisect.bisect_left(tl, ts - w)
     return j < len(tl) and tl[j] <= ts + w
 
+def hosts(*vals):
+    """Host keys named by IP/MAC fields: MACs lowercased; empty, '-', group and unspecified addresses dropped."""
+    out = set()
+    for v in vals:
+        v = (v or "").strip().lower()
+        if v in ("", "-", "0.0.0.0", "::"):   # unspecified addresses name no host
+            continue
+        if len(v) == 17 and v[2] == ":":   # MAC: odd first octet = multicast/broadcast
+            if int(v[:2], 16) & 1 or v == "00:00:00:00:00:00":
+                continue
+        elif ":" in v:   # IPv6
+            if v.startswith("ff"):
+                continue
+        elif v.split(".", 1)[0].isdigit() and int(v.split(".", 1)[0]) >= 224:   # IPv4 multicast, broadcast
+            continue
+        out.add(v)
+    return out
+
+def fpr_ok(fp, neg, bound):
+    """fp / neg <= bound, compared on integers."""
+    return fp * bound[1] <= bound[0] * neg
+
+def step_tpr_at(tp, fn, fp, tn, bound):
+    """Binary detector: its TPR when its FPR meets the bound, else 0."""
+    if not tp + fn or not fp + tn:
+        return NAN
+    return tp / (tp + fn) if fpr_ok(fp, fp + tn, bound) else 0.0
+
+def mw_auc(pos, neg):
+    """Mann-Whitney AUC from score histograms {score: count}: P(s+ > s-) + 0.5 P(s+ = s-)."""
+    P, N = sum(pos.values()), sum(neg.values())
+    if not P or not N:
+        return NAN
+    below, num = 0, 0
+    for k in sorted(set(pos) | set(neg)):
+        num += pos.get(k, 0) * (2 * below + neg.get(k, 0))
+        below += neg.get(k, 0)
+    return num / (2 * P * N)
+
+def swept_tpr_at(pos, neg, bound):
+    """Highest TPR over thresholds score >= k (k observed, or +inf) whose FPR meets the bound."""
+    P, N = sum(pos.values()), sum(neg.values())
+    if not P or not N:
+        return NAN
+    best, tp, fp = 0.0, 0, 0
+    for k in sorted(set(pos) | set(neg), reverse=True):
+        tp += pos.get(k, 0)
+        fp += neg.get(k, 0)
+        if not fpr_ok(fp, N, bound):
+            break
+        best = tp / P
+    return best
+
+def swept_score(ph, X, ts, w):
+    """Execute-part alerts naming any of the packet's hosts ph in [ts - w, ts], each counted once
+    (inclusion-exclusion over the alert-time index of every host subset)."""
+    sub = X["sub"]
+    def n(T):
+        v = sub.get(T)
+        return bisect.bisect_right(v, ts) - bisect.bisect_left(v, ts - w) if v else 0
+    live = sorted(h for h in ph if n((h,)))
+    score = 0
+    for m in range(1, len(live) + 1):
+        for T in combinations(live, m):
+            score += n(T) if m % 2 else -n(T)
+    return score
+
 def load_labels(path):
     out = []
     with open(path) as f:
@@ -75,19 +176,26 @@ def main():
     ap.add_argument("--window", type=float, default=60.0)
     ap.add_argument("--rulesets", default="snort,suricata,mmt,et-suricata,comm-snort,snort-inspectors,suricata-events,hunting-suricata,pt-suricata")
     ap.add_argument("--out", default="out", help="replay dir under $KIT_EXP (out, or out-repaired)")
-    ap.add_argument("--only", help="score one capture; writes score-parts/<name>.{scores,detection}.csv")
+    ap.add_argument("--only", help="score one capture; writes score-parts/<name>.{scores,detection,roc}.csv")
+    EXP = os.environ.get("KIT_EXP", os.path.expanduser("~/experiments/kitsune"))
+    ap.add_argument("--outdir", default=os.environ.get("KIT_OUT") or EXP, help="where every output goes (default $KIT_OUT, else $KIT_EXP)")
     a = ap.parse_args()
+    OUT = a.outdir
     sets = a.rulesets.split(",")
     caps = list(csv.DictReader(open(os.path.join(EXP, "captures.tsv")), delimiter="\t"))
     if a.only:
         caps = [c for c in caps if c["name"] == a.only]
-        os.makedirs(os.path.join(EXP, "score-parts"), exist_ok=True)
-        sp, dp = (os.path.join(EXP, "score-parts", f"{a.only}.{a.out}.{k}.csv") for k in ("scores", "detection"))
+        os.makedirs(os.path.join(OUT, "score-parts"), exist_ok=True)
+        sp, dp, rp = (os.path.join(OUT, "score-parts", f"{a.only}.{a.out}.{k}.csv") for k in ("scores", "detection", "roc"))
     else:
-        sp, dp = (os.path.join(EXP, f"{k}{a.out[3:]}.csv") for k in ("scores", "detection"))
+        os.makedirs(OUT, exist_ok=True)
+        sp, dp, rp = (os.path.join(OUT, f"{k}{a.out[3:]}.csv") for k in ("scores", "detection", "scores-roc"))
     sc = open(sp, "w", newline="")
     dc = open(dp, "w", newline="")
-    sw, dw = csv.writer(sc), csv.writer(dc)
+    rc = open(rp, "w", newline="")
+    sw, dw, rw = csv.writer(sc), csv.writer(dc), csv.writer(rc)
+    rw.writerow(["capture", "ruleset", "attribution", "tp", "fn", "fp", "tn", "tpr", "fpr", "tpr_at_fpr0", "tpr_at_fpr0001",
+                 "swept_auc", "swept_tpr_at_fpr0", "swept_tpr_at_fpr0001", "window_s"])
     sw.writerow(["capture", "ruleset", "attribution", "tp", "fn", "fp", "tn", "tpr", "fpr", "auc_binary", "window_s"])
     dw.writerow(["capture", "ruleset", "alerts_total", "alerts_train", "alerts_exec", "alerts_before_attack",
                  "alerts_benign_pkts", "first_attack_idx", "first_attack_ts", "first_alert_after_attack_ts",
@@ -126,6 +234,7 @@ def main():
         for rs, lst in al.items():
             pk, s5, s3, sarp, pair = set(), set(), set(), set(), defaultdict(list)
             times, own_lab, arpsnd, skipped = [], [], defaultdict(list), 0
+            tag, sub = {}, defaultdict(lambda: array("d"))   # host -> first tag ts; host subset -> alert times
             for r in lst:
                 if r[0] not in ("-", ""):
                     pr = res.get(int(r[0]))
@@ -133,6 +242,8 @@ def main():
                         continue
                     n, ts = int(r[0]), float(pr[1])
                     k5, k3, ka, kp = pkeys(pr)
+                    z, q = (r + [""] * 12)[:12], (pr + [""] * 11)[:11]
+                    hk = hosts(z[4], z[6], z[8], z[9], q[2], q[3], q[4], q[5], q[9], q[10])
                     own_lab.append(labels[n - 1] if n <= len(labels) else 0)
                     exe = n >= split
                     if exe:
@@ -145,6 +256,7 @@ def main():
                         continue
                     _, _, _, pr_, s, sp, d, dp, smac, dmac, asip, atip = (r + [""] * 12)[:12]
                     pr_ = "" if pr_ in ("0", "") else str(pr_)
+                    hk = hosts(s, d, smac, dmac, asip, atip)
                     if pr_ == "arp" or asip:
                         k5 = k3 = None
                         ka = ("arp", smac.lower(), asip) if asip else None
@@ -180,6 +292,13 @@ def main():
                         sarp.add(ka)
                     if kp is not None:
                         pair[kp].append(ts)
+                    hl = sorted(hk)
+                    for h in hl:
+                        if h not in tag or ts < tag[h]:
+                            tag[h] = ts
+                    for m in range(1, len(hl) + 1):
+                        for T in combinations(hl, m):
+                            sub[T].append(ts)
             for v in pair.values():
                 v.sort()
             for v in arpsnd.values():
@@ -189,9 +308,11 @@ def main():
                       file=sys.stderr)
             # pkt attribution exists for every packet-level engine, alerts or not; MMT reports incidents
             idx[rs] = dict(pk=pk, s5=s5, s3=s3, sarp=sarp, pair=pair, arpsnd=arpsnd, times=sorted(times), own=own_lab,
-                           ids=rs != "mmt")
+                           ids=rs != "mmt", tag=tag, sub={T: array("d", sorted(v)) for T, v in sub.items()})
         # 4. score the execute part
         cnt = {(rs, at): [0, 0, 0, 0] for rs in idx for at in ("pkt", "strict", "pair")}
+        hcnt = {rs: [0, 0, 0, 0] for rs in idx}
+        hist = {rs: (Counter(), Counter()) for rs in idx}   # swept score -> packets (attack, benign)
         W = a.window
         for r in rows(tbl):
             i = int(r[0])
@@ -200,7 +321,17 @@ def main():
             y = labels[i - 1] if i <= len(labels) else 0
             ts = float(r[1])
             k5, k3, ka, kp = pkeys(r)
+            q = (r + [""] * 11)[:11]
+            ph = hosts(q[2], q[3], q[4], q[5], q[9], q[10])
             for rs, X in idx.items():
+                tg = X["tag"]
+                hd = any(h in tg and tg[h] <= ts for h in ph)
+                v = hcnt[rs]
+                if y and hd: v[0] += 1
+                elif y: v[1] += 1
+                elif hd: v[2] += 1
+                else: v[3] += 1
+                hist[rs][0 if y else 1][swept_score(ph, X, ts, W) if tg else 0] += 1
                 det = {
                     "pkt": i in X["pk"],
                     "strict": (k5 is not None and k5 in X["s5"]) or (k3 is not None and (k3 in X["s3"] or ("*",) + k3[1:] in X["s3"]))
@@ -221,6 +352,19 @@ def main():
             tpr = tp / (tp + fn) if tp + fn else float("nan")
             fpr = fp / (fp + tn) if fp + tn else float("nan")
             sw.writerow([name, rs, at, tp, fn, fp, tn, f"{tpr:.6f}", f"{fpr:.6f}", f"{(tpr + 1 - fpr) / 2:.5f}", W])
+        for rs in idx:
+            rows_ = [(at, cnt[(rs, at)]) for at in ("pkt", "strict", "pair") if at != "pkt" or idx[rs]["ids"]]
+            for at, (tp, fn, fp, tn) in rows_ + [("host-tag", hcnt[rs])]:
+                tpr = tp / (tp + fn) if tp + fn else NAN
+                fpr = fp / (fp + tn) if fp + tn else NAN
+                sweep = ["", "", ""]
+                if at == "host-tag":
+                    pos, neg = hist[rs]
+                    sweep = [f"{mw_auc(pos, neg):.5f}", f"{swept_tpr_at(pos, neg, FPR0):.6f}",
+                             f"{swept_tpr_at(pos, neg, FPR0001):.6f}"]
+                rw.writerow([name, rs, at, tp, fn, fp, tn, f"{tpr:.6f}", f"{fpr:.6f}",
+                             f"{step_tpr_at(tp, fn, fp, tn, FPR0):.6f}", f"{step_tpr_at(tp, fn, fp, tn, FPR0001):.6f}"]
+                            + sweep + [W])
         for rs, X in idx.items():
             t = X["times"]
             n_train = bisect.bisect_left(t, split_ts)
@@ -231,7 +375,8 @@ def main():
             dw.writerow([name, rs, len(t), n_train, len(t) - n_train, before, benign, first_attack,
                          first_attack_ts or "", fa,
                          f"{fa - max(first_attack_ts, split_ts):.3f}" if fa != "" else "", bool(after)])
-        sc.flush(); dc.flush()
+        sc.flush(); dc.flush(); rc.flush()
         print(f"scored {name}", file=sys.stderr)
 
-main()
+if __name__ == "__main__":
+    main()
