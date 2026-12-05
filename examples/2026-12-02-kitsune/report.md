@@ -319,6 +319,44 @@ the paper's 0.5 for Suricata. Each cell below is **TPR / FPR / binary AUC** on t
 
 The full matrix (every ruleset × attribution, with TP/FN/FP/TN) is `evidence/scores.csv`.
 
+#### TPR at fixed FPR, host-tag and swept ROC (added after the first run, 2026-12-05)
+
+Issue #98 added these columns after the first run. They go to a separate file, `scores-roc.csv`
+(`scores-roc-repaired.csv` for the repaired run), so every pkt/strict/pair number above is unchanged. The
+definitions are those of the `score.py` docstring:
+
+- **Why.** A binary detector gives one ROC point, so its AUC can never exceed (TPR + 1 − FPR) / 2. The paper
+  also reports TPR at FPR = 0 and at FPR = 0.001 (Fig. 9), which compares detectors without that cap.
+- **Step TPR@FPR** (every attribution): the attribution's TPR when its FPR meets the bound, else 0.
+  `tpr_at_fpr0` needs fp = 0; `tpr_at_fpr0001` needs fp / (fp + tn) ≤ 0.001, compared on integer counts.
+- **host-tag:** an execute-part alert (the same alerts pkt/strict/pair use) tags every host it names: source
+  and destination IP, source and destination MAC, ARP sender and target IP. For Snort and Suricata the fields
+  of the packet the alert was raised on count too. Broadcast, multicast and all-zero MACs,
+  multicast/broadcast IPs and 0.0.0.0 name no host. An execute-part packet is detected when any of its hosts was tagged
+  at or before its timestamp. Unlike the post-hoc `whatif.py` host taint, MACs and ARP IPs count and
+  train-part alerts never tag.
+- **Swept score:** per execute-part packet, the number of execute-part alerts naming any of its hosts in
+  [t − 60 s, t], each alert counted once. Swept AUC is the exact Mann-Whitney statistic of that score
+  (P(s+ > s−) + ½ P(s+ = s−)); swept TPR@FPR is the highest TPR over thresholds "score ≥ k" whose FPR
+  meets the bound. The swept values sit on the host-tag row.
+
+The paper's Fig. 9 values (arXiv 1802.09089v2, page 13, read from the PDF's text layer; "n/r" = no value
+printed for that bar). Suricata is the paper's Suricata+ET baseline; Kitsune m=10 / m=1:
+
+| Attack | TPR@FPR=0: Suricata | Kitsune m=10 | Kitsune m=1 | TPR@FPR=0.001: Suricata | Kitsune m=10 | Kitsune m=1 |
+|---|---|---|---|---|---|---|
+| ARP MitM | 0 | 0 | 0 | n/r | 0.00047 | 4e-05 |
+| Fuzzing | 0 | 0 | 0 | n/r | 0.995 | 1 |
+| Mirai | 0 | 0.322297 | 0.321032 | n/r | 0.997 | 0.997 |
+| OS Scan | 0 | 0 | 0 | 2e-05 | 0.00985 | 0.00986 |
+| SSDP Flood | 0 | 0 | 0 | n/r | 0.999 | 0.999 |
+| SSL Renegotiation | 0 | 2.2e-05 | 2.2e-05 | n/r | 0.0247 | 0.0251 |
+| SYN DoS | 0 | 0.000142 | 0.000142 | n/r | 0.246 | 0.246 |
+| Video Injection | 0 | 0 | 0 | 0.00127 | 0.0106 | 0.0106 |
+| Active Wiretap | 0 | 4.2e-05 | 2.3e-05 | 1e-05 | 0.00147 | 0.00046 |
+
+<!-- issue-98: measured table -->
+
 ### 4.2 Per-attack detection
 
 Did any alert fire after the attack started (in the execute part), how long after the first attack packet,
@@ -504,6 +542,11 @@ Suricata sits at 0.5.
   rule headers and the attack-signal section were completed (it passes now). The cyberlab provenance step
   of `test_rule.sh` was not run for the crafted traces (`rulegen/*.md`).
 - **Paper numbers.** The baseline values were read from the rendered Fig. 9, as given in the issue.
+  The TPR@FPR values of §4.1 were read from the PDF's text layer.
+- **Swept score.** It counts alerts: the alert tables store no severity or confidence, so the swept ROC is an
+  alert-count proxy, not a detector score.
+- **Other scorers.** The CIC-IDS2017 (#90) and US26 (#91) scorers are independent copies; #98 did not add
+  these columns to them.
 
 ## 7. Reproduction
 
@@ -527,6 +570,9 @@ python3 $H/profile.py > attack_profile.tsv   # post-hoc only
 # public rulesets (§4.5): download into ~/experiments/kitsune/public/ as in evidence/public/README.md, then
 PAR=3 bash $H/run_all.sh comm-snort snort-inspectors suricata-events hunting-suricata pt-suricata && bash $H/score_all.sh
 bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_frames.tsv
+# §4.1 TPR@FPR / host-tag / swept ROC (#98): rescore into a fresh dir; inputs still come from $KIT_EXP
+bash $H/score_all.sh --outdir ~/experiments/kitsune/roc-98            # scores-roc.csv (+ scores, detection)
+bash $H/score_all.sh --out out-repaired --outdir ~/experiments/kitsune/roc-98 --rulesets snort,suricata,et-suricata
 ```
 
 ## 8. Bundle
@@ -541,6 +587,7 @@ bash $H/posthoc.sh > posthoc.txt              # post-hoc only; also writes cut_f
 | `evidence/captures.tsv` | Per-capture metadata and split |
 | `evidence/scores.csv`, `evidence/detection.csv` | Main run |
 | `evidence/*-repaired.*` | The truncation-repaired run |
+| `evidence/scores-roc.csv`, `evidence/scores-roc-repaired.csv` | TPR@FPR, host-tag and swept ROC per ruleset × attribution (§4.1, added after the first run) |
 | `evidence/runs/<ruleset>/<capture>/` | `counts.tsv`, `tuples.tsv.gz`, a 50-line `sample.txt` and `status` per replay (`runs-repaired/` likewise) |
 | `evidence/et-open/` | ET Open ruleset id, sha256, load log |
 | `evidence/public/README.md` | The five other public rulesets of §4.5: sources, hashes, what was run and what was not |
