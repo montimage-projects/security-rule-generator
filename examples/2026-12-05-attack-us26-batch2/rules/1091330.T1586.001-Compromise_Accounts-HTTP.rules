@@ -1,0 +1,19 @@
+# T1586.001-Compromise_Accounts-HTTP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: THC Hydra guesses web-application passwords by replaying a login form or HTTP Basic request with one candidate password per request.
+# Signal: HTTP client to server: User-Agent containing "(Hydra" (http-form: "Mozilla/5.0 (Hydra)", http-get/Basic: "Mozilla/4.0 (Hydra)", proxy modules); distinctive because only Hydra sends it.
+# Sources: https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http-form.c; https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http.c; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET SCAN Hydra User-Agent, sid 2011497)
+# References: ATT&CK T1586.001, T1586, T1110.001, T1110; CAPEC CAPEC-49; CVE none found
+# Thresholds: none (every Hydra request alerts).
+# Evidence: lab capture, lab 1091330.hydra_http_form (real THC Hydra 9.5): attack (http-post-form) 83 alerts, attack-basic (http-get) 41, attack-ua (extra, overridden User-Agent) 0; benign 0 on benign.pcap (human logins), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091330.hydra_http_form (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 T1586.001 THC Hydra User-Agent - web login brute force"; flow:to_server,established; http_header:field user-agent; content:"(Hydra",fast_pattern; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; sid:1091330; rev:1;)
+
+# Attack: A brute-force tool (Hydra with its User-Agent overridden, or any other) POSTs a login form many times per second from one source.
+# Signal: HTTP client to server: POST whose body contains "pass", more than 10 from one source in 10 s; distinctive because people submit a login form a few times per minute at most.
+# Sources: https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http-form.c; detection: none found as a rate rule in ET Open emerging-all
+# References: ATT&CK T1586.001, T1586, T1110.001, T1110; CAPEC CAPEC-49; CVE none found
+# Thresholds: detection_filter track by_src, count 10, seconds 10.
+# Evidence: lab capture, lab 1091330.hydra_http_form: attack 31 alerts, attack-ua 31, attack-basic (extra, GET Basic) 0; benign 0 on benign.pcap (4 POSTs at human pace), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091330.hydra_http_form (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 T1586.001 web login brute force - more than 10 password form POSTs from one source in 10 s"; flow:to_server,established; http_method; content:"POST",depth 4; http_client_body; content:"pass",nocase,fast_pattern; detection_filter:track by_src, count 10, seconds 10; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; sid:1091331; rev:1;)

@@ -1,0 +1,4 @@
+## CAPEC attack patterns mapped to T1498.002
+Source: intel/capec.json
+
+- CAPEC-490 Amplification — https://capec.mitre.org/data/definitions/490.html

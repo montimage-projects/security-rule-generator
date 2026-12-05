@@ -1,0 +1,11 @@
+ruleset,capture,sid,sid_technique,alerts,on_P,off_flow,P_flows_strict
+suricata,T1210-Exploitation_of_Remote_Services-HTTP,1092302,T1586.001,6080,6080,0,220
+suricata,T1498.001-Network_Denial_of_Service-HTTP,1092107,T1499.001,120808,120808,0,120808
+suricata,T1498.001-Network_Denial_of_Service-HTTP,1092108,T1499.001,120803,120803,0,120803
+suricata,T1498.001-Network_Denial_of_Service-HTTP,1092113,T1499.002,863,863,0,863
+suricata,T1498.001-Network_Denial_of_Service-TCP,1092107,T1499.001,919353,563555,355798,561972
+suricata,T1498.001-Network_Denial_of_Service-TCP,1092108,T1499.001,919354,563556,355798,561975
+suricata,T1498.001-Network_Denial_of_Service-TCP,1092113,T1499.002,7977,7501,476,7501
+suricata,T1498.001-Network_Denial_of_Service-TCP,1092115,T1499.003,384458,257239,127219,257239
+suricata,T1498.001-Network_Denial_of_Service-TCP,1092116,T1499.003,384458,257239,127219,257239
+mmt,T1210-Exploitation_of_Remote_Services-HTTP,371,T1586.001,125,125,0,123

@@ -1,0 +1,42 @@
+<beginning>
+<!-- Attack: a DHCP starvation attack (T1499.002) exhausts a DHCP server's address pool by flooding BOOTP/DHCP DISCOVER messages, each forging a different client hardware address (chaddr), so the server leases every free address to a non-existent host and legitimate clients get none. DHCPig and yersinia emit hundreds of such DISCOVERs per second from random MACs.
+     Signal: UDP to port 67 carrying a DHCP boot request whose per-second count of DISTINCT client MAC addresses (chaddr) exceeds a threshold within one 1 s bucket; distinctive because a healthy LAN sees a handful of distinct DHCP clients per second, not tens to hundreds of brand-new MACs.
+     Signal note: MMT-DPI's dhcp dissector exposes no protocol fields (only generic payload pointers), so the rule hand-parses the BOOTP chaddr after locating the DHCP magic cookie (0x63825363) in udp.p_payload. This is a WORKAROUND and the result is PARTIAL.
+     Sources: https://github.com/kamorin/DHCPig (pig.py BOOTP DISCOVER with random chaddr); https://attack.mitre.org/techniques/T1499/002/; detection: https://attack.mitre.org/techniques/T1499/002/ (AN0489 high-frequency service requests)
+     References: ATT&CK T1499.002; CAPEC CAPEC-125; CVE none found
+     Thresholds: 30 distinct client MACs in DHCP boot requests to port 67 per 15 s bucket, one alert per bucket. DHCPig sent ~400 distinct/s in the lab. MMT_SEC_DHCPSTARVE_NEED overrides.
+     Evidence: pcap/dhcp_starvation.pcap (source-faithful DHCPig DISCOVER flood, random chaddr); benign pcap/dhcp_benign.pcap (one client MAC). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="329" type_property="ATTACK"
+    description="DHCP starvation (T1499.002): 30+ distinct client MACs in DHCP boot requests within 15 s (DHCPig/yersinia)">
+    <event value="COMPUTE" event_id="1"
+        description="DHCP boot request to port 67; counts distinct chaddr per 15 s window and fires at threshold"
+        boolean_expression="((udp.dest_port == 67) &amp;&amp; (#em_dhcp_starve( udp.p_payload, udp.len, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="server port" boolean_expression="(udp.src_port &gt; 0)"/>
+</property>
+<embedded_functions><![CDATA[
+#define DS_SEEN 16384
+static int DS_NEED = 30;
+static long ds_sec = -1;
+static unsigned int ds_distinct = 0;
+static int ds_fired = 0;
+static long ds_seen_sec[DS_SEEN];   /* last second each chaddr-hash was counted */
+void on_load(){ const char *e=getenv("MMT_SEC_DHCPSTARVE_NEED"); int i; if(e){ int v=atoi(e); if(v>0) DS_NEED=v; }
+	for(i=0;i<DS_SEEN;i++) ds_seen_sec[i]=-1; mmt_info("dhcp_starve need=%d", DS_NEED); }
+static inline int em_dhcp_starve( const void *payload, double len, const void *tv ){
+	const unsigned char *p=(const unsigned char*)payload; const struct timeval *now=(const struct timeval*)tv;
+	size_t n=(size_t)len, i; long cookie=-1; unsigned int hh; long sec;
+	if( p==0 || now==0 || n < 44 ) return 0;
+	/* locate the DHCP magic cookie 0x63 0x82 0x53 0x63 */
+	for( i=0; i + 4 <= n; i++ ){ if( p[i]==0x63 && p[i+1]==0x82 && p[i+2]==0x53 && p[i+3]==0x63 ){ cookie=(long)i; break; } }
+	if( cookie < 208 ) return 0;                 /* chaddr sits 208 bytes before the cookie */
+	/* hash the 6-byte client MAC at cookie-208 */
+	{ const unsigned char *m = p + (cookie - 208); hh = 2166136261u;
+	  for( i=0; i<6; i++ ){ hh ^= m[i]; hh *= 16777619u; } hh %= DS_SEEN; }
+	sec = now->tv_sec / 15;   /* 15 s buckets: slow DHCPig (~2.5 DISCOVER/s) still reaches 30 distinct MACs */
+	if( sec != ds_sec ){ ds_sec = sec; ds_distinct = 0; ds_fired = 0; }
+	if( ds_seen_sec[hh] != sec ){ ds_seen_sec[hh] = sec; ds_distinct++; }
+	if( !ds_fired && ds_distinct >= (unsigned int)DS_NEED ){ ds_fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

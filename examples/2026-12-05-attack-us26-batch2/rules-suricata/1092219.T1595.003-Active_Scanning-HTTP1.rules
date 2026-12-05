@@ -1,0 +1,26 @@
+# ATTACK-US26 batch 2 (issue #91), T1595.003-Active_Scanning-HTTP1 - Suricata 7.0.17 rules, writer suricata-G2 (blind).
+# One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
+
+# Attack: T1595.003 Wordlist Scanning - dirb requests every word of a wordlist under the target URL to find hidden content; before each directory and extension it calibrates "not found" by requesting randomfile1{ext} and frand2{ext} (calculanec.c).
+# Signal: HTTP request URI whose last path element is "randomfile1" or "frand2" (optionally with an extension); distinctive because dirb hard-codes these two names for its NEC calibration and they are not real resources.
+# Sources: https://attack.mitre.org/techniques/T1595/003/; https://sources.debian.org/data/main/d/dirb/2.22+dfsg-5/src/calculanec.c; detection: none found
+# References: ATT&CK T1595.003; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx), real dirb 2.22 with small.txt: dirb.pcap fires; benign.pcap silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.003 DIRB not-found calibration request (randomfile1/frand2)"; flow:established,to_server; http.uri; content:"rand"; pcre:"/\/(?:randomfile1|frand2)(?:\.[^\/?]*)?(?:\?|$)/"; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092219; rev:1;)
+
+# Attack: T1595.003 Wordlist Scanning - dirb sends one HTTP request per wordlist entry with its built-in User-Agent (global.h AGENT_STRING) unless -a is given.
+# Signal: HTTP User-Agent exactly "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)" (50 bytes, no SV1/.NET suffix), 20 or more requests from one source within 10 s; distinctive because this truncated IE6 string is dirb's default and real IE6 browsers append tokens and never request 2 pages a second for 10 s.
+# Sources: https://attack.mitre.org/techniques/T1595/003/; https://sources.debian.org/data/main/d/dirb/2.22+dfsg-5/src/global.h; detection: none found
+# References: ATT&CK T1595.003; CVE none found
+# Thresholds: detection_filter count 20 / 10 s, track by_src.
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx), real dirb 2.22: dirb.pcap fires; benign.pcap silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.003 DIRB default User-Agent request burst"; flow:established,to_server; http.user_agent; content:"Mozilla/4.0 (compatible|3b| MSIE 6.0|3b| Windows NT 5.1)"; bsize:50; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092220; rev:1;)
+
+# Attack: T1595.003 Wordlist Scanning - DIRB requests one path per wordlist word; almost all of them do not exist, so the server answers with a stream of 404 Not Found responses to one client.
+# Signal: HTTP responses, server to client, with status 404, 30 or more to the same client within 10 s; distinctive because browsing users hit a few missing files (favicon, stale links), not dozens a second, whatever User-Agent the scanner sends.
+# Sources: https://attack.mitre.org/techniques/T1595/003/; https://sources.debian.org/data/main/d/dirb/2.22+dfsg-5/src/calculanec.c; detection: none found
+# References: ATT&CK T1595.003; CVE none found
+# Thresholds: detection_filter count 30 / 10 s, track by_dst (the client, in the response direction).
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx): dirb.pcap fires; benign.pcap (6 404s in 21 requests) silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.003 HTTP 404 burst to one client (DIRB-style wordlist scan)"; flow:established,to_client; http.stat_code; content:"404"; detection_filter:track by_dst, count 30, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092222; rev:1;)

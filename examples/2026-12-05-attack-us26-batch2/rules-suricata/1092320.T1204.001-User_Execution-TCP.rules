@@ -1,0 +1,11 @@
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1204.001-User_Execution-TCP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1204.001 - a user is lured into running a malicious link with GNU Wget, which downloads a Windows or Linux executable.
+# Signal: HTTP response, server to client, body starting with an executable magic ("MZ" or 0x7f "ELF"), in a flow whose request carried a User-Agent starting "Wget/" (GNU Wget default), on any port; distinctive because Wget mostly fetches documents and packages, and browsers fetching executables do not send a Wget User-Agent
+# Sources: https://attack.mitre.org/techniques/T1204/001/; https://www.gnu.org/software/wget/manual/wget.html; detection: ET Open Wget User-Agent rules (e.g. 2002823, emerging.rules.tar.gz)
+# References: ATT&CK T1204.001; CAPEC none found; CVE none found
+# Thresholds: none, one alert per executable response. Helper 1092321 (noalert) marks the flow when the request comes from Wget.
+# Evidence: lab/suricata/G3/labs/t1204-wget (cyberlab lab capture, real GNU Wget 1.21.3 vs nginx, inert PE/ELF stand-ins): out/attack.pcap fires 2 (TCP 80 and 8080); out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1204.001 helper: request from Wget"; flow:established,to_server; http.user_agent; content:"Wget/"; startswith; flowbits:set,g3.wget.request; flowbits:noalert; sid:1092321; rev:1;)
+alert http any any -> any any (msg:"ATTACK-US26 T1204.001 Executable (PE/ELF) downloaded by Wget"; flow:established,to_client; flowbits:isset,g3.wget.request; file.data; pcre:"/^(?:MZ|\x7fELF)/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1204/001/; metadata:mitre_technique_id T1204.001; sid:1092320; rev:1;)

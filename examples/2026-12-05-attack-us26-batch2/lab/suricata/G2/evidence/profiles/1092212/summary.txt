@@ -1,0 +1,65 @@
+# test_rule.sh --rule rules/1092212.teamviewer_tcp_5938_magic.rules --sid 1092212 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/attack-tcp.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-tcp.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-udp.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092212, 2026-12-05T21:24:46Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092212 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-tcp.pcap: crafted (synthetic), sha256 8bbc8f3afcfd matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 18 frames
+NOTE crafted    attack-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-tcp.pcap: crafted (synthetic), sha256 28f0705fd93c matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 10 frames
+NOTE crafted    benign-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-udp.pcap: crafted (synthetic), sha256 40d5dbf19e58 matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 2 frames
+NOTE crafted    benign-udp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS runtime   attack-tcp.pcap: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-tcp.pcap: 3 alert(s) for sid 1092212 (need >= 1)
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-tcp.pcap: 0 alerts for sid 1092212
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-udp.pcap: 0 alerts for sid 1092212
+PASS runtime   attack-tcp.pcap: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-tcp.pcap: 3 alert(s) for sid 1092212, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign-tcp.pcap: 0 alert(s) for sid 1092212, same verdict as -k none (0 alerts)
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign-udp.pcap: 0 alert(s) for sid 1092212, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer --set rule-test attack-tcp.pcap benign-tcp.pcap benign-udp.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-tcp.pcap: attack-tcp.pcap, 18 frames, 18 tcp, sha256 cacbcaf5f12e matches, source sha256 8bbc8f3afcfd matches, source verify PASS (4 checks)
+PASS runtime   attack-tcp.pcap: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   checksum-bad/attack-tcp.pcap default(checksum-checks auto): 0 alert(s) for sid 1092212 where the original gave >= 1 alert(s) in the same mode: Suricata's default checksum-checks: auto judged this short trace's checksums and skipped its packets; the full dataset may be judged differently, so run the evaluation with -k none (and try -k all for the strict behaviour)
+PASS runtime   attack-tcp.pcap: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-tcp.pcap -k none: 3 alert(s) for sid 1092212, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-tcp.pcap: benign-tcp.pcap, 10 frames, 10 tcp, sha256 cff12d6fb155 matches, source sha256 28f0705fd93c matches, source verify PASS (4 checks)
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign-tcp.pcap default(checksum-checks auto): 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign-tcp.pcap -k none: 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad benign-udp.pcap: benign-udp.pcap, 2 frames, 2 udp, sha256 6f7b8b391f5c matches, source sha256 40d5dbf19e58 matches, source verify PASS (4 checks)
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign-udp.pcap default(checksum-checks auto): 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign-udp.pcap -k none: 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-tcp.pcap: attack-tcp.pcapng, 18 frames, format only, sha256 392e3976df78 matches, source sha256 8bbc8f3afcfd matches, source verify PASS (4 checks)
+PASS runtime   attack-tcp.pcapng: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-tcp.pcapng default(checksum-checks auto): 3 alert(s) for sid 1092212, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-tcp.pcapng: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-tcp.pcapng -k none: 3 alert(s) for sid 1092212, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-tcp.pcap: benign-tcp.pcapng, 10 frames, format only, sha256 6a371d7d4945 matches, source sha256 28f0705fd93c matches, source verify PASS (4 checks)
+PASS runtime   benign-tcp.pcapng: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign-tcp.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS runtime   benign-tcp.pcapng: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign-tcp.pcapng -k none: 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng benign-udp.pcap: benign-udp.pcapng, 2 frames, format only, sha256 5e9b5350de29 matches, source sha256 40d5dbf19e58 matches, source verify PASS (4 checks)
+PASS runtime   benign-udp.pcapng: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign-udp.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+PASS runtime   benign-udp.pcapng: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign-udp.pcapng -k none: 0 alert(s) for sid 1092212, same verdict as the original (0 alerts)
+SHA256 04d5fa3e93a5a3e1068d61d71804226cc623a901c1b65662a0db7d0ff93260ea rules/1092212.teamviewer_tcp_5938_magic.rules
+SHA256 8bbc8f3afcfdafc04b049c541b0e2c1255709fc7973926f56c3dc05840f533be /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/attack-tcp.pcap
+SHA256 28f0705fd93cba126e58be70ff7a0b806f61064a0772d9811e5bb51e51d049f1 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-tcp.pcap
+SHA256 40d5dbf19e58016410517ae8891938d348fd3958ed63dfaa5724693d77fbdf8b /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-udp.pcap
+SHA256 cacbcaf5f12e2070c4d24bbd8afac740705b05ab428e17d70de00fa63d56d453 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/profiles/checksum-bad/attack-tcp.pcap
+SHA256 cff12d6fb155e384bb8590f81175e6434a7b47ee1f63031537ce11577d68c516 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/profiles/checksum-bad/benign-tcp.pcap
+SHA256 6f7b8b391f5c19ab309a22f49b3317882f9e2ffbb9a872bfe28353d6f8e66332 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/profiles/checksum-bad/benign-udp.pcap
+SHA256 392e3976df7873ba9b1864a2dbae82f27634d7fbe96af1c417bb30486050f17b /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/profiles/pcapng/attack-tcp.pcapng
+SHA256 6a371d7d4945bd2a05c3edf9dfe5ea42bda326142f880e2a07c5cb75961df9c3 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/profiles/pcapng/benign-tcp.pcapng
+SHA256 5e9b5350de291bf4f985dd8256ea52c676b6fc3c7eaa16fcbba6c5ca3350bcbd /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/profiles/pcapng/benign-udp.pcapng
+RESULT PASS

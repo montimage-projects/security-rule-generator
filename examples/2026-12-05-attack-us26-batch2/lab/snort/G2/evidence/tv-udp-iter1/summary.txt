@@ -1,0 +1,21 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091212 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-udp.pcap: crafted (synthetic), sha256 1adf896b99fa matches, cyberlab verify 4 check(s) ok, lab 1091211.sg2_teamviewer, 12 frames
+NOTE crafted    attack-udp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 aec876043472 matches, cyberlab verify 7 check(s) ok, lab 1091211.sg2_teamviewer, 36 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-tcp.pcap: crafted (synthetic), sha256 61477b20f76a matches, cyberlab verify 5 check(s) ok, lab 1091211.sg2_teamviewer, 22 frames
+NOTE crafted    attack-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS runtime   attack-udp.pcap: exit 0, 12 packets analyzed
+PASS attack    attack-udp.pcap: 12 alert(s) for sid 1091212 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091212
+PASS runtime   attack-tcp.pcap: exit 0, 22 packets analyzed
+PASS benign    attack-tcp.pcap: 0 alerts for sid 1091212
+SHA256 99e2fc0ebd9e45683568b26de2e72205d885add9c47330c289ecc230819598b0 rules/1091212.sg2_teamviewer_udp.rules
+SHA256 1adf896b99fada8efeb855202817622c68f0d0852946efb763e343d659e83d54 labs/1091211.sg2_teamviewer/out/attack-udp.pcap
+SHA256 aec876043472120d3ca0041012b4bb4590b444b6dc423ec81714367d27e95534 labs/1091211.sg2_teamviewer/out/benign.pcap
+SHA256 61477b20f76a3a558660c39d8fb2e299dde6dd41f39a113b370bd47a8225d9b4 labs/1091211.sg2_teamviewer/out/attack-tcp.pcap
+RESULT PASS

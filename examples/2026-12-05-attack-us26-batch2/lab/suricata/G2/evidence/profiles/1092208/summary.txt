@@ -1,0 +1,44 @@
+# test_rule.sh --rule rules/1092208.openvpn_tcp_session_start.rules --sid 1092208 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-tcp.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092208, 2026-12-05T21:24:12Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092208 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-tcp.pcap: lab capture, sha256 05fd3952e913 matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 83 frames
+PASS provenance benign.pcap: lab capture, sha256 de2c4c5d57dc matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 48 frames
+PASS runtime   attack-tcp.pcap: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-tcp.pcap: 1 alert(s) for sid 1092208 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092208
+PASS runtime   attack-tcp.pcap: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack-tcp.pcap: 0 alert(s) for sid 1092208 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092208, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn --set rule-test attack-tcp.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-tcp.pcap: attack-tcp.pcap, 83 frames, 55 tcp, 28 udp, sha256 0e8af9064c3b matches, source sha256 05fd3952e913 matches, source verify PASS (5 checks)
+PASS runtime   attack-tcp.pcap: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-tcp.pcap default(checksum-checks auto): 0 alert(s) for sid 1092208, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-tcp.pcap: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-tcp.pcap -k none: 1 alert(s) for sid 1092208, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 48 frames, 19 tcp, 29 udp, sha256 538fd39abb2e matches, source sha256 de2c4c5d57dc matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092208, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092208, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-tcp.pcap: attack-tcp.pcapng, 83 frames, format only, sha256 a6367d6e22d9 matches, source sha256 05fd3952e913 matches, source verify PASS (5 checks)
+PASS runtime   attack-tcp.pcapng: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-tcp.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092208, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-tcp.pcapng: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-tcp.pcapng -k none: 1 alert(s) for sid 1092208, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 48 frames, format only, sha256 d25dd12c2aaa matches, source sha256 de2c4c5d57dc matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092208, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092208, same verdict as the original (0 alerts)
+SHA256 4b0fb488f888961efb14e9149d7428ff3f32ad2f2ba7cf9e62de210d6f17b918 rules/1092208.openvpn_tcp_session_start.rules
+SHA256 05fd3952e91381ed584b422b37a7b3c29e7220e5826c743bec192596a8f11d74 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-tcp.pcap
+SHA256 de2c4c5d57dc454058a6a3b34faf5072ef3fbc4796a5fee57721706893e7b6a0 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/benign.pcap
+SHA256 0e8af9064c3b47687c30d3f5bfe765a018b14f50c011f7ecdf51e9c5c31b09ab /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/profiles/checksum-bad/attack-tcp.pcap
+SHA256 538fd39abb2e489f4e3b7954686612ff1c5727561f54be573249b976f3da52af /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/profiles/checksum-bad/benign.pcap
+SHA256 a6367d6e22d91721b7b722ff1429784a296a12a7371189d4e3e58d4874f7412a /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/profiles/pcapng/attack-tcp.pcapng
+SHA256 d25dd12c2aaa0aa920f485a9101d9f6fd91d75a0907c65cf488da8bfdccdd0ef /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/profiles/pcapng/benign.pcapng
+RESULT PASS

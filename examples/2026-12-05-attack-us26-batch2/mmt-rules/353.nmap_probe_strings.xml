@@ -1,0 +1,54 @@
+<beginning>
+<!-- Attack: nmap vulnerability scanning: after finding open ports, nmap's version detection (-sV) sends fixed probe strings and its NSE scripts (for example the "vuln" category) send HTTP requests built by nselib/http.lua to identify software and check for known flaws.
+     Signal: TCP, client to server, a payload in the first 2048 bytes of which appears one of nmap's hard-coded strings: the NSE HTTP User-Agent "Nmap Scripting Engine", the NSE 404 probes "/nmaplowercheck", "/NmapUpperCheck", "/Nmap/folder/check", the -sV FourOhFourRequest path "/nice%20ports%2C/Tri%6Eity.txt%2ebak", or the -sV SIPOptions URI "sip:nm@nm". Distinctive because these strings are compiled into nmap (nselib/http.lua since 7.x, nmap-service-probes) and no browser or library sends them.
+     Sources: https://github.com/nmap/nmap/blob/master/nselib/http.lua (USER_AGENT default and identify_404 URLs, also in tag 7.70); https://github.com/nmap/nmap/blob/master/nmap-service-probes (FourOhFourRequest, SIPOptions probes); detection: https://attack.mitre.org/techniques/T1595/002/ (DET0867: packet inspection for anomalous syntax of scanning tools)
+     References: ATT&CK T1595.002; CAPEC none found; CVE none found
+     Thresholds: none (string fingerprint); throttled to one alert per (source, destination, source port) per second.
+     Evidence: lab/mmt/G2/labs/mmt-g2-353-nmap-vuln (cyberlab lab capture, real nmap 7.93 -sS -sV "script vuln" option against nginx). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="353" type_property="ATTACK"
+    description="nmap vulnerability scan (T1595.002): nmap NSE or version-detection probe string in a TCP payload">
+    <event value="COMPUTE" event_id="1"
+        description="payload holds an nmap probe string; first for this connection in this second"
+        boolean_expression="((tcp.payload_len &gt; 10) &amp;&amp; (#em_nmap_probe( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define NP_SLOTS 4096
+struct em_np_slot { unsigned int k; long t; };
+static struct em_np_slot em_np_tab[NP_SLOTS];
+/* 1 when key k has not fired in the last win seconds (hashed table, a collision can drop or repeat one alert) */
+static inline int em_np_first( unsigned int k, long now, long win ){
+	struct em_np_slot *e = &em_np_tab[ k % NP_SLOTS ];
+	if( e->k == k && e->t != 0 && now - e->t < win ) return 0;
+	e->k = k; e->t = now;
+	return 1;
+}
+static const char *em_np_needles[] = { "Nmap Scripting Engine", "/nmaplowercheck", "/NmapUpperCheck", "/Nmap/folder/check", "/nice%20ports%2C/Tri%6Eity.txt%2ebak", "sip:nm@nm" };
+static inline int em_nmap_probe( const void *payload, double len, const void *src, const void *dst, double sport, const void *tv ){
+	const char *p = (const char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t i, j, m, n = (size_t) len;
+	int hit = 0;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL ) return 0;
+	if( n > 2048 ) n = 2048;
+	for( i = 0; i < n && ! hit; i++ ){
+		if( p[i] != 'N' && p[i] != '/' && p[i] != 's' ) continue;
+		for( j = 0; j < sizeof( em_np_needles ) / sizeof( em_np_needles[0] ); j++ ){
+			m = strlen( em_np_needles[j] );
+			if( i + m <= n && p[i] == em_np_needles[j][0] && memcmp( p + i, em_np_needles[j], m ) == 0 ){ hit = 1; break; }
+		}
+	}
+	if( ! hit ) return 0;
+	return em_np_first( em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u ^ (unsigned int) sport, now->tv_sec, 1 );
+}
+]]></embedded_functions>
+</beginning>

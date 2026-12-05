@@ -1,0 +1,65 @@
+<beginning>
+<!-- Attack: a host starting TeamViewer as an alternate command-and-control channel (T1219) first resolves TeamViewer's master and router servers (master*.teamviewer.com, router*.teamviewer.com) before it connects on TCP or UDP 5938.
+     Signal: DNS over UDP, client to resolver (destination port 53): a query (QR=0) whose name ends with ".teamviewer.com" and does not start with "www". Distinctive because only the TeamViewer client resolves those server names; a person browsing TeamViewer's web site asks for www.teamviewer.com, which is excluded.
+     Sources: https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/troubleshooting/ports-used-by-teamviewer/ (outbound to master*.teamviewer.com and router*.teamviewer.com; all TeamViewer IPs resolve to *.teamviewer.com); detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz (ET Open 2060630 TeamViewer RMM Domain in DNS Lookup: .teamviewer.com, not www, limit 1 per 180 s per source)
+     References: ATT&CK T1219; CAPEC none found; CVE none found
+     Thresholds: one alert per client per 180 s (as ET 2060630). Other teamviewer.com hosts a browser may load (login, download pages) alert too (look-alike).
+     Evidence: lab/mmt/G2/labs/mmt-g2-346-teamviewer tv-tcp and tv-udp traces (crafted DNS lookups of master and router names; benign trace resolves www.teamviewer.com). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="348" type_property="ATTACK"
+    description="TeamViewer remote access (T1219): DNS lookup of a TeamViewer server name (*.teamviewer.com, not www)">
+    <event value="COMPUTE" event_id="1"
+        description="UDP/53 query for a .teamviewer.com name other than www; first per client in 180 s"
+        boolean_expression="((udp.dest_port == 53) &amp;&amp; (#em_tv_dns( udp.p_payload, udp.len, ip.src, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define TD_SLOTS 4096
+struct em_td_slot { unsigned int k; long t; };
+static struct em_td_slot em_td_tab[TD_SLOTS];
+/* 1 when key k has not fired in the last win seconds (hashed table, a collision can drop or repeat one alert) */
+static inline int em_td_first( unsigned int k, long now, long win ){
+	struct em_td_slot *e = &em_td_tab[ k % TD_SLOTS ];
+	if( e->k == k && e->t != 0 && now - e->t < win ) return 0;
+	e->k = k; e->t = now;
+	return 1;
+}
+/* copies the query name of a DNS message into out as lowercase dotted text; returns its length, or -1 */
+static inline int em_qname( const unsigned char *p, long n, char *out, int cap ){
+	long o = 12;
+	int k = 0, l, j;
+	while( o < n && p[o] != 0 ){
+		l = p[o];
+		if( ( l & 0xc0 ) != 0 || o + 1 + l > n || k + l + 1 >= cap ) return -1;
+		if( k > 0 ) out[k++] = '.';
+		for( j = 0; j < l; j++ ){ char c = (char) p[o + 1 + j]; out[k++] = ( c >= 'A' && c <= 'Z' ) ? (char) ( c + 32 ) : c; }
+		o += 1 + l;
+	}
+	if( o >= n ) return -1;
+	out[k] = 0;
+	return k;
+}
+static inline int em_ishex( char c ){ return ( c >= '0' && c <= '9' ) || ( c >= 'a' && c <= 'f' ); }
+static inline int em_tv_dns( const void *payload, double ulen, const void *src, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8;
+	char name[256];
+	int k;
+	if( p == NULL || src == NULL || now == NULL || n < 12 + 17 ) return 0;
+	if( ( p[2] & 0x80 ) != 0 || p[4] != 0 || p[5] != 1 ) return 0;
+	k = em_qname( p, n, name, sizeof( name ) );
+	if( k < 16 || memcmp( name + k - 15, ".teamviewer.com", 15 ) != 0 ) return 0;
+	if( k >= 4 && memcmp( name, "www.", 4 ) == 0 ) return 0;
+	return em_td_first( em_ip4( src ), now->tv_sec, 180 );
+}
+]]></embedded_functions>
+</beginning>

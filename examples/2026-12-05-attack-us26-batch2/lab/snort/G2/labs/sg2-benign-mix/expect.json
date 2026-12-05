@@ -1,0 +1,37 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "mix.pcap": [
+   {
+    "filter": "http.request",
+    "min": 20,
+    "claim": "web browsing incl. 404s and the :8000 app"
+   },
+   {
+    "filter": "dns.flags.response == 0",
+    "min": 25,
+    "claim": "ordinary DNS lookups"
+   },
+   {
+    "filter": "tcp.dstport == 22 && tcp.payload[0:4] == 53:53:48:2d",
+    "min": 1,
+    "claim": "SSH on 22"
+   },
+   {
+    "filter": "ftp.request.command == \"STOR\"",
+    "min": 1,
+    "claim": "FTP upload"
+   },
+   {
+    "filter": "icmp.type == 8",
+    "min": 4,
+    "claim": "Linux pings"
+   },
+   {
+    "filter": "ip",
+    "min": 200,
+    "endpoints": 2
+   }
+  ]
+ }
+}

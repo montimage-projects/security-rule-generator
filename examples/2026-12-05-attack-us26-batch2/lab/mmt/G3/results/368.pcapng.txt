@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   368.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   368_369.psexec.attack.pcapng exit=0
+PASS attack    368_369.psexec.attack.pcapng: 2 alert(s) for rule 368 (need >= 1)
+     sample: 10,0,"",1796503498,368,"detected","attack","Service execution (T1569.002): PsExec PSEXESVC service binary or pipe name in SMB traffic",{"event_1":{"timestamp":1700000000.024001,"counter":12,"attributes":[["tcp.dest_port",445],["tcp.payload_len",148],["tcp.p_payload",""]]},"event_2":{"timestamp":1700000000.024001,"counter":12,"attributes":[["ip.src","10.20.0.11"],["ip.dst","10.20.1.5"]]}}
+     sample: 10,0,"",1796503498,368,"detected","attack","Service execution (T1569.002): PsExec PSEXESVC service binary or pipe name in SMB traffic",{"event_1":{"timestamp":1700000000.096004,"counter":48,"attributes":[["tcp.dest_port",445],["tcp.payload_len",170],["tcp.p_payload",""]]},"event_2":{"timestamp":1700000000.096004,"counter":48,"attributes":[["ip.src","10.20.0.11"],["ip.dst","10.20.1.5"]]}}
+PASS runtime   368_369.psexec.benign.pcapng exit=0
+PASS benign    368_369.psexec.benign.pcapng: 0 alerts
+RESULT PASS

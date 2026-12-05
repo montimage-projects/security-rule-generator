@@ -1,0 +1,35 @@
+<beginning>
+<!-- Attack: an application-layer HTTP flood (T1499.003) exhausts a web server's worker/CPU resources with a high volume of HTTP requests rather than raw bandwidth. GoldenEye and HULK open many keep-alive connections and send hundreds of GETs per second with randomized URIs, user agents and headers to defeat simple caching and signature matching.
+     Signal: HTTP requests (a dissected HTTP request carrying a User-Agent), at least 80 from one source to one server within one 1 s bucket; distinctive because a human browser session issues at most a few dozen requests when loading a page and then idles, while these tools sustain hundreds per second.
+     Sources: https://github.com/jseidl/GoldenEye (keep-alive, randomized UA/URL/headers); https://github.com/grafov/hulk (random ?key=value query, UA pool, no-cache); detection: https://attack.mitre.org/techniques/T1499/003/ (AN1165/AN1166 elevated request volumes)
+     References: ATT&CK T1499.003; CAPEC CAPEC-469, CAPEC-488; CVE none found
+     Thresholds: 80 HTTP requests per (source, destination) per 1 s bucket, one alert per bucket. GoldenEye/HULK sent hundreds/s in the lab. MMT_SEC_HTTPFLOOD_NEED overrides. Residual FP risk: a browser opening many parallel connections to a CDN host; the 80/s threshold is above a normal page load.
+     Evidence: pcap/goldeneye.pcap (lab capture, real GoldenEye) and pcap/hulk.pcap (source-faithful HULK over real TCP to nginx). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="332" type_property="ATTACK"
+    description="HTTP request flood (T1499.003): 80+ HTTP requests from one source to one server within 1 s (GoldenEye/HULK)">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request (has User-Agent); counts per source/destination/second and fires at threshold"
+        boolean_expression="(#em_http_flood( ip.src, ip.dst, http.user_agent, meta.utime ) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define HF_SLOTS 4096
+#define HF_WAYS 4
+static int HF_NEED = 80;
+static inline unsigned int em_hf_ip4( const void *p ){ const unsigned char *d=(const unsigned char*)p;
+	unsigned int a=d[0]; a=a*256u+d[1]; a=a*256u+d[2]; return a*256u+d[3]; }
+struct em_hf_slot { unsigned int s,d; long sec; unsigned int n; int fired; };
+static struct em_hf_slot em_hf_tab[HF_SLOTS];
+void on_load(){ const char *e=getenv("MMT_SEC_HTTPFLOOD_NEED"); if(e){ int v=atoi(e); if(v>0) HF_NEED=v; } mmt_info("http_flood need=%d", HF_NEED); }
+static inline int em_http_flood( const void *src, const void *dst, const char *ua, const void *tv ){
+	const struct timeval *now=(const struct timeval*)tv; unsigned int s,d,h,w; struct em_hf_slot *e=0,*c;
+	if( src==0 || dst==0 || ua==0 || now==0 ) return 0; s=em_hf_ip4(src); d=em_hf_ip4(dst);
+	h=( s*2654435761u ^ d*40503u )%HF_SLOTS;
+	for( w=0; w<HF_WAYS; w++ ){ c=&em_hf_tab[(h+w)%HF_SLOTS];
+		if( c->s==s && c->d==d && c->sec==now->tv_sec ){ e=c; break; } }
+	if( e==0 ){ for( w=0; w<HF_WAYS; w++ ){ c=&em_hf_tab[(h+w)%HF_SLOTS]; if( c->sec!=now->tv_sec ){ e=c; break; } }
+		if( e==0 ) e=&em_hf_tab[h]; e->s=s; e->d=d; e->sec=now->tv_sec; e->n=0; e->fired=0; }
+	e->n++; if( !e->fired && e->n>=(unsigned int)HF_NEED ){ e->fired=1; return 1; } return 0;
+}
+]]></embedded_functions>
+</beginning>

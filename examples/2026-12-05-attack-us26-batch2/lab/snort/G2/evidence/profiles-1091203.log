@@ -1,0 +1,29 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091203 + 0 flowbits:noalert helper(s)
+     WARNING: port rule 1:1091203:1 has negated fast pattern
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 11a32b37d600 matches, cyberlab verify 5 check(s) ok, lab 1091203.sg2_hping3_icmp_exfil, 24 frames
+PASS provenance benign.pcap: lab capture, sha256 bcce66770b61 matches, cyberlab verify 6 check(s) ok, lab 1091203.sg2_hping3_icmp_exfil, 30 frames
+PASS runtime   attack.pcap: exit 0, 24 packets analyzed
+PASS attack    attack.pcap: 7 alert(s) for sid 1091203 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 30 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091203
+PASS runtime   attack.pcap: exit 0, 24 packets analyzed (-k all)
+PASS profile   original default(-k all) attack.pcap: 7 alert(s) for sid 1091203, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091203, same verdict as -k none (0 alerts)
+NOTE profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091203.sg2_hping3_icmp_exfil --set rule-test attack.pcap benign.pcap: exit 2, some traces not profiled (lines below)
+NOTE profile   checksum-bad attack.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+NOTE profile   checksum-bad benign.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 24 frames, format only, sha256 0e9067c42612 matches, source sha256 11a32b37d600 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 24 packets analyzed (-k all)
+PASS profile   pcapng/attack.pcapng default(-k all): 7 alert(s) for sid 1091203, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 24 packets analyzed
+PASS profile   pcapng/attack.pcapng -k none: 7 alert(s) for sid 1091203, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 30 frames, format only, sha256 d32f4f6194d0 matches, source sha256 bcce66770b61 matches, source verify PASS (6 checks)
+PASS runtime   benign.pcapng: exit 0, 30 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091203, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 30 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091203, same verdict as the original (0 alerts)
+RESULT PASS

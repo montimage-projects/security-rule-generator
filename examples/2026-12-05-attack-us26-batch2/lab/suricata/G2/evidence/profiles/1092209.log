@@ -1,0 +1,51 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092209 + 2 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      3 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 d54e4f1baf3b matches, cyberlab verify 7 check(s) ok, lab g2suri-knock, 19 frames
+PASS provenance attack-delay.pcap: lab capture, sha256 e489c97befea matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 13 frames
+PASS provenance benign.pcap: lab capture, sha256 38bd87ffdde9 matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 29 frames
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+FAIL attack    attack.pcap: 0 alert(s) for sid 1092209 (need >= 1)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+FAIL attack    attack-delay.pcap: 0 alert(s) for sid 1092209 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092209
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack.pcap: 0 alert(s) for sid 1092209, same verdict as -k none (< 1 alert(s))
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack-delay.pcap: 1 alert(s) for sid 1092209 where -k none gave < 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092209, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock --set rule-test attack.pcap attack-delay.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 19 frames, 19 tcp, sha256 2d282fc4c996 matches, source sha256 d54e4f1baf3b matches, source verify PASS (7 checks)
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack.pcap default(checksum-checks auto): 0 alert(s) for sid 1092209, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+FAIL profile   checksum-bad/attack.pcap -k none: 2 alert(s) for sid 1092209 where the original gave < 1 alert(s): the verdict changes with checksum checks off
+PASS profile-provenance checksum-bad attack-delay.pcap: attack-delay.pcap, 13 frames, 13 tcp, sha256 b8e676f28d21 matches, source sha256 e489c97befea matches, source verify PASS (4 checks)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   checksum-bad/attack-delay.pcap default(checksum-checks auto): 0 alert(s) for sid 1092209 where the original gave >= 1 alert(s) in the same mode: Suricata's default checksum-checks: auto judged this short trace's checksums and skipped its packets; the full dataset may be judged differently, so run the evaluation with -k none (and try -k all for the strict behaviour)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-delay.pcap -k none: 0 alert(s) for sid 1092209, same verdict as the original (< 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 29 frames, 29 tcp, sha256 ab58d07717d4 matches, source sha256 38bd87ffdde9 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 19 frames, format only, sha256 af64f3b52b11 matches, source sha256 d54e4f1baf3b matches, source verify PASS (7 checks)
+PASS runtime   attack.pcapng: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   pcapng/attack.pcapng default(checksum-checks auto): 2 alert(s) for sid 1092209 where the original gave < 1 alert(s) in the same mode: only the file format differs: check the engine's pcapng reader
+PASS runtime   attack.pcapng: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+FAIL profile   pcapng/attack.pcapng -k none: 1 alert(s) for sid 1092209 where the original gave < 1 alert(s): the verdict changes with checksum checks off; a pcapng miss points at the reader, not the rule
+PASS profile-provenance pcapng attack-delay.pcap: attack-delay.pcapng, 13 frames, format only, sha256 ea27ae39abcd matches, source sha256 e489c97befea matches, source verify PASS (4 checks)
+PASS runtime   attack-delay.pcapng: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-delay.pcapng default(checksum-checks auto): 1 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-delay.pcapng: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-delay.pcapng -k none: 0 alert(s) for sid 1092209, same verdict as the original (< 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 29 frames, format only, sha256 98fe313152a2 matches, source sha256 38bd87ffdde9 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcapng: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+RESULT FAIL

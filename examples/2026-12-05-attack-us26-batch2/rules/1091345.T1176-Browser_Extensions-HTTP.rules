@@ -1,0 +1,10 @@
+# T1176-Browser_Extensions-HTTP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: A malicious Chrome extension (Malicious-Browser-Extension) installed by the victim reads the browser history and search activity and POSTs it as JSON to the attacker's server from its background page.
+# Signal: HTTP client to server: POST with an Origin header starting "chrome-extension://" whose body holds a URL ("://"); distinctive because extensions talking to their own back end over cleartext HTTP with page URLs in the body is rare, and web pages never send a chrome-extension Origin.
+# Sources: https://raw.githubusercontent.com/nigamaviral/Malicious-Browser-Extension/HEAD/extension/background.js; detection: none found (ET Open sid 2022373 covers chrome-extension phishing Host headers only)
+# References: ATT&CK T1176.001, T1176; CVE none found
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091345.chrome_ext_exfil: attack 1 alert (history POST; the createRecord POST carries no URL); benign 0 on benign.pcap (web form POST, search GET, extension telemetry POST, web JSON POST with a URL), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091345.chrome_ext_exfil (cyberlab crafted); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 T1176.001 browser extension posts visited URLs (Origin chrome-extension) over cleartext HTTP"; flow:to_server,established; http_method; content:"POST",depth 4; http_header:field origin; content:"chrome-extension://",depth 19,nocase,fast_pattern; http_client_body; content:"://",nocase; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/001/; reference:url,attack.mitre.org/techniques/T1176/; sid:1091345; rev:1;)

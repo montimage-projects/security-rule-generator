@@ -1,0 +1,18 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091217 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance attack.pcap: lab capture, sha256 1f24c5ba3290 matches, cyberlab verify 5 check(s) ok, lab 1091217.sg2_dnschef, 20 frames
+PASS provenance benign.pcap: lab capture, sha256 72cfd0a056e2 matches, cyberlab verify 5 check(s) ok, lab 1091217.sg2_dnschef, 20 frames
+PASS provenance benign.pcap: lab capture, sha256 c4a855efb87e matches, cyberlab verify 6 check(s) ok, lab 1091205.sg2_dnscat2, 60 frames
+PASS runtime   attack.pcap: exit 0, 20 packets analyzed
+PASS attack    attack.pcap: 5 alert(s) for sid 1091217 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 20 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091217
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091217
+SHA256 4b546fd082edba6ab8feca177cff8d76cfafc004fb47f37d5e62454df9b7d7f2 rules/1091217.sg2_dnschef_spoof.rules
+SHA256 1f24c5ba3290c226bfdfca50f656ef15109a99057e7f294409ecf37c7ced185f labs/1091217.sg2_dnschef/out/attack.pcap
+SHA256 72cfd0a056e293b862e0ee4e1a0e09189a6c7b897860d3720062e107adaa6f72 labs/1091217.sg2_dnschef/out/benign.pcap
+SHA256 c4a855efb87ecdc6818a1e6197f03be5b4ae4289a5d57adc53d2abf01d6a9006 labs/1091205.sg2_dnscat2/out/benign.pcap
+RESULT PASS

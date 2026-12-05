@@ -1,0 +1,9 @@
+# T1499.002-Endpoint_Denial_of_Service-TCP4  (sid 1092111)
+# Attack: Partial HTTP request attack (Slowloris): many connections kept open with trickled partial headers.
+# Signal: Repeated 'X-a:' keep-alive partial headers on to_server stream (Slowloris-specific), rate-gated.
+# Sources: https://github.com/gkbrk/slowloris and GHubgenius/slowloris.pl ("X-a:" keep-alive header); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 10 / 60 s by_dst (X-a is distinctive; gate limits any rare benign X-a use).
+# Evidence: lab http_floods/slowloris.pcap (gkbrk slowloris, >=50 X-a headers over >=60 connections).
+# Lab: lab/suricata/G1/http_floods/
+alert tcp any any -> any [80,8080] (msg:"LOCAL-G1 DOS T1499.002 Slowloris - repeated X-a keep-alive partial headers"; flow:to_server,established; content:"|0d 0a|X-a|3a| "; detection_filter:track by_dst, count 10, seconds 60; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092111; rev:1;)

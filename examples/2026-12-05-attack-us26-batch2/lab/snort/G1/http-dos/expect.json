@@ -1,0 +1,65 @@
+{
+  "max_frames": 500000,
+  "traces": {
+    "slowhttptest.pcap": [
+      {
+        "filter": "frame contains \"TESTING_PURPOSES_ONLY\"",
+        "min": 1,
+        "claim": "slowhttptest sends its fixed Referer: TESTING_PURPOSES_ONLY header"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.18",
+        "min": 50,
+        "claim": "many concurrent connections opened to the victim"
+      }
+    ],
+    "slowloris.pcap": [
+      {
+        "filter": "frame contains \"MSOffice 12\"",
+        "min": 1,
+        "claim": "slowloris.pl sends its distinctive MSIE 7.0 / MSOffice 12 User-Agent"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.18",
+        "min": 50,
+        "claim": "many partial-request connections opened"
+      }
+    ],
+    "goldeneye.pcap": [
+      {
+        "filter": "http.request && ip.dst==203.0.113.18",
+        "min": 20,
+        "claim": "GoldenEye HTTP request flood (>=20 requests)"
+      }
+    ],
+    "hulk.pcap": [
+      {
+        "filter": "http.request && ip.dst==203.0.113.18",
+        "min": 20,
+        "claim": "HULK HTTP request flood (>=20 requests)"
+      },
+      {
+        "filter": "frame contains \"ISO-8859-1,utf-8;q=0.7,*;q=0.7\"",
+        "min": 1,
+        "claim": "HULK sends its fixed Accept-Charset header"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request && ip.dst==203.0.113.18",
+        "min": 1,
+        "claim": "ordinary browser GETs"
+      },
+      {
+        "filter": "frame contains \"TESTING_PURPOSES_ONLY\"",
+        "max": 0,
+        "claim": "no slowhttptest marker in benign"
+      },
+      {
+        "filter": "frame contains \"MSOffice 12\"",
+        "max": 0,
+        "claim": "no slowloris marker in benign"
+      }
+    ]
+  }
+}

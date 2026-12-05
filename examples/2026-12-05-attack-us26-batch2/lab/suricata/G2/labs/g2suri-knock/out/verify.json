@@ -1,0 +1,86 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "19 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 7000' matches 2 frame(s), expected 1..\u221e [claim: knock 1 (7000)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 8000' matches 2 frame(s), expected 1..\u221e [claim: knock 2 (8000)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 9000' matches 2 frame(s), expected 1..\u221e [claim: knock 3 (9000)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)' matches 6 frame(s), at most 6 in any 5 s window, expected 3..\u221e in 5 s [claim: the knocks inside seq_timeout = 5 s]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.flags.syn == 1' matches 1 frame(s), expected 1..\u221e [claim: then a connection to the opened port 22]"
+   }
+  ],
+  "frames": 19,
+  "linktype": "ether",
+  "duration": "3.006287 seconds",
+  "sha256": "d54e4f1baf3bf5b91bf07b34e12a2b50f1b4f52099e4c06fa3fce435c6d71e41"
+ },
+ "attack-delay.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "13 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)' matches 3 frame(s), expected 3..\u221e [claim: knock -d 1000: three knocks 1 s apart]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)' matches 3 frame(s), at most 3 in any 5 s window, expected 3..\u221e in 5 s"
+   }
+  ],
+  "frames": 13,
+  "linktype": "ether",
+  "duration": "4.008221 seconds",
+  "sha256": "e489c97befea635a20f0ecc4a3550384ad79c9a8dda6022f8b8212e21f5e5789"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "29 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 22' matches 3 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)' matches 3 frame(s), at most 1 in any 5 s window, expected 0..1 in 5 s [claim: the knock ports are touched, never inside one 5 s window]"
+   }
+  ],
+  "frames": 29,
+  "linktype": "ether",
+  "duration": "36.023554 seconds",
+  "sha256": "38bd87ffdde926039444075fa37dcb732dabadd641dec8abcd2c02b2c71216fa"
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "traces": {
+  "attack-tcp.pcap": [
+   {
+    "filter": "tcp.dstport == 5938 && tcp.payload[0:2] == 17:24",
+    "min": 3,
+    "claim": "client packets start with 17 24 (nDPI teamviewer.c, ET 2008794)"
+   },
+   {
+    "filter": "tcp.srcport == 5938 && tcp.payload[0:2] == 17:24",
+    "min": 3
+   }
+  ],
+  "attack-udp.pcap": [
+   {
+    "filter": "udp.dstport == 5938 && udp.payload[11:2] == 17:24",
+    "min": 2,
+    "claim": "UDP bytes 11-12 = 17 24 (nDPI teamviewer.c)"
+   },
+   {
+    "filter": "udp.srcport == 5938",
+    "min": 2
+   }
+  ],
+  "benign-tcp.pcap": [
+   {
+    "filter": "tcp.len > 0",
+    "min": 2
+   },
+   {
+    "filter": "tcp.payload[0:2] == 17:24",
+    "max": 0
+   }
+  ],
+  "benign-udp.pcap": [
+   {
+    "filter": "udp.dstport == 5938",
+    "min": 1
+   },
+   {
+    "filter": "udp.payload[11:2] == 17:24",
+    "max": 0
+   }
+  ]
+ }
+}

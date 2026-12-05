@@ -1,0 +1,20 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091213 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-dns.pcap: crafted (synthetic), sha256 6f05b29226a6 matches, cyberlab verify 4 check(s) ok, lab 1091211.sg2_teamviewer, 6 frames
+NOTE crafted    attack-dns.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 aec876043472 matches, cyberlab verify 7 check(s) ok, lab 1091211.sg2_teamviewer, 36 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 c4a855efb87e matches, cyberlab verify 6 check(s) ok, lab 1091205.sg2_dnscat2, 60 frames
+PASS runtime   attack-dns.pcap: exit 0, 6 packets analyzed
+PASS attack    attack-dns.pcap: 3 alert(s) for sid 1091213 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091213
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091213
+SHA256 eea3abc508fd6f33c5ebbc3520a90f58bf3c0d0b128b4b1af3c4f3510bfccc2d rules/1091213.sg2_teamviewer_dns.rules
+SHA256 6f05b29226a66f663394aa0bd883c9b9ef94bc23aff5612b9a7f4a2e282eeacd labs/1091211.sg2_teamviewer/out/attack-dns.pcap
+SHA256 aec876043472120d3ca0041012b4bb4590b444b6dc423ec81714367d27e95534 labs/1091211.sg2_teamviewer/out/benign.pcap
+SHA256 c4a855efb87ecdc6818a1e6197f03be5b4ae4289a5d57adc53d2abf01d6a9006 labs/1091205.sg2_dnscat2/out/benign.pcap
+RESULT PASS

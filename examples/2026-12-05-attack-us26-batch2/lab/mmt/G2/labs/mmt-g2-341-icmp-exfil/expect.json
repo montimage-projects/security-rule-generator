@@ -1,0 +1,44 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "icmp.type == 8 && data.len == 64",
+    "min": 25,
+    "claim": "hping3 -1 -d 64: 64-byte echo data read from the file"
+   },
+   {
+    "filter": "icmp.type == 8 && data.data contains \"db_password\"",
+    "min": 1,
+    "claim": "file content in the echo data"
+   },
+   {
+    "filter": "icmp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "attack-xfill.pcap": [
+   {
+    "filter": "icmp.type == 8 && data.data contains \"XXXXXXXXXXXXXXXX\"",
+    "min": 8,
+    "claim": "hping3 default fill 'X'"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "icmp.type == 8",
+    "min": 14
+   },
+   {
+    "filter": "icmp",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "icmp.type == 8 && data.data contains \"abcdefghijklmnopqrstuvw\"",
+    "min": 4,
+    "claim": "Windows-pattern echo"
+   }
+  ]
+ }
+}

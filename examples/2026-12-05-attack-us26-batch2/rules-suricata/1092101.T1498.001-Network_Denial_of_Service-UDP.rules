@@ -1,0 +1,9 @@
+# T1498.001-Network_Denial_of_Service-UDP  (sid 1092101)
+# Attack: UDP direct network flood (Caldera / hping3 --udp) saturating a target with high-rate UDP datagrams.
+# Signal: High rate of UDP datagrams to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendudp.c); https://attack.mitre.org/techniques/T1498/001/ (ATT&CK T1498.001); detection: none found
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: count 150 / 2 s by_dst (volumetric; set above normal UDP bursts).
+# Evidence: lab raw_floods/udpflood.pcap (hping3 UDP flood, >=300 datagrams).
+# Lab: lab/suricata/G1/raw_floods/
+alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL-G1 DOS T1498.001 UDP direct network flood - high-rate UDP to one destination"; detection_filter:track by_dst, count 150, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092101; rev:1;)

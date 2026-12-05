@@ -1,0 +1,51 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091206 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-plain.pcap: lab capture, sha256 cc2f642ccac3 matches, cyberlab verify 5 check(s) ok, lab 1091205.sg2_dnscat2, 78 frames
+PASS provenance attack.pcap: lab capture, sha256 8d928a206976 matches, cyberlab verify 5 check(s) ok, lab 1091205.sg2_dnscat2, 42 frames
+PASS provenance benign.pcap: lab capture, sha256 c4a855efb87e matches, cyberlab verify 6 check(s) ok, lab 1091205.sg2_dnscat2, 60 frames
+PASS runtime   attack-plain.pcap: exit 0, 78 packets analyzed
+PASS attack    attack-plain.pcap: 29 alert(s) for sid 1091206 (need >= 1)
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed
+PASS attack    attack.pcap: 11 alert(s) for sid 1091206 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091206
+PASS runtime   attack-plain.pcap: exit 0, 78 packets analyzed (-k all)
+NOTE profile   original default(-k all) attack-plain.pcap: 0 alert(s) for sid 1091206 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed (-k all)
+NOTE profile   original default(-k all) attack.pcap: 0 alert(s) for sid 1091206 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091206, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091205.sg2_dnscat2 --set rule-test attack-plain.pcap attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-plain.pcap: attack-plain.pcap, 78 frames, 78 udp, sha256 507557f5a3bd matches, source sha256 cc2f642ccac3 matches, source verify PASS (5 checks)
+PASS runtime   attack-plain.pcap: exit 0, 78 packets analyzed (-k all)
+PASS profile   checksum-bad/attack-plain.pcap default(-k all): 0 alert(s) for sid 1091206, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-plain.pcap: exit 0, 78 packets analyzed
+PASS profile   checksum-bad/attack-plain.pcap -k none: 29 alert(s) for sid 1091206, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 42 frames, 42 udp, sha256 09db4adc3429 matches, source sha256 8d928a206976 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed (-k all)
+PASS profile   checksum-bad/attack.pcap default(-k all): 0 alert(s) for sid 1091206, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed
+PASS profile   checksum-bad/attack.pcap -k none: 11 alert(s) for sid 1091206, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 60 frames, 60 udp, sha256 3d5576c82505 matches, source sha256 c4a855efb87e matches, source verify PASS (6 checks)
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091206, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091206, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-plain.pcap: attack-plain.pcapng, 78 frames, format only, sha256 cd8ec7f012c3 matches, source sha256 cc2f642ccac3 matches, source verify PASS (5 checks)
+PASS runtime   attack-plain.pcapng: exit 0, 78 packets analyzed (-k all)
+PASS profile   pcapng/attack-plain.pcapng default(-k all): 0 alert(s) for sid 1091206, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-plain.pcapng: exit 0, 78 packets analyzed
+PASS profile   pcapng/attack-plain.pcapng -k none: 29 alert(s) for sid 1091206, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 42 frames, format only, sha256 32e8e337d657 matches, source sha256 8d928a206976 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 42 packets analyzed (-k all)
+PASS profile   pcapng/attack.pcapng default(-k all): 0 alert(s) for sid 1091206, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 42 packets analyzed
+PASS profile   pcapng/attack.pcapng -k none: 11 alert(s) for sid 1091206, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 60 frames, format only, sha256 c9f07784b172 matches, source sha256 c4a855efb87e matches, source verify PASS (6 checks)
+PASS runtime   benign.pcapng: exit 0, 60 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091206, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 60 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091206, same verdict as the original (0 alerts)
+RESULT PASS

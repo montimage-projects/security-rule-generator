@@ -1,0 +1,66 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092201 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 f1a58ac67b23 matches, cyberlab verify 5 check(s) ok, lab g2suri-ftp-exfil, 33 frames
+PASS provenance attack-gpg.pcap: lab capture, sha256 1cd64272098a matches, cyberlab verify 4 check(s) ok, lab g2suri-ftp-exfil, 34 frames
+PASS provenance benign.pcap: lab capture, sha256 6a1c7ff3c286 matches, cyberlab verify 6 check(s) ok, lab g2suri-ftp-exfil, 101 frames
+PASS provenance lookalike-archive.pcap: lab capture, sha256 18d384812d0e matches, cyberlab verify 3 check(s) ok, lab g2suri-ftp-exfil, 33 frames
+PASS runtime   attack.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 1 alert(s) for sid 1092201 (need >= 1)
+PASS runtime   attack-gpg.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-gpg.pcap: 1 alert(s) for sid 1092201 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092201
+PASS runtime   lookalike-archive.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    lookalike-archive.pcap: 0 alerts for sid 1092201
+PASS runtime   attack.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack.pcap: 0 alert(s) for sid 1092201 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   attack-gpg.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack-gpg.pcap: 0 alert(s) for sid 1092201 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092201, same verdict as -k none (0 alerts)
+PASS runtime   lookalike-archive.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) lookalike-archive.pcap: 0 alert(s) for sid 1092201, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil --set rule-test attack.pcap attack-gpg.pcap benign.pcap lookalike-archive.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 33 frames, 33 tcp, sha256 95f46e7cd82d matches, source sha256 f1a58ac67b23 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack.pcap default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack.pcap -k none: 1 alert(s) for sid 1092201, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad attack-gpg.pcap: attack-gpg.pcap, 34 frames, 34 tcp, sha256 7178b63d91ae matches, source sha256 1cd64272098a matches, source verify PASS (4 checks)
+PASS runtime   attack-gpg.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-gpg.pcap default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-gpg.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-gpg.pcap -k none: 1 alert(s) for sid 1092201, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 101 frames, 101 tcp, sha256 6e2f44fea36a matches, source sha256 6a1c7ff3c286 matches, source verify PASS (6 checks)
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad lookalike-archive.pcap: lookalike-archive.pcap, 33 frames, 33 tcp, sha256 3cf941312779 matches, source sha256 18d384812d0e matches, source verify PASS (3 checks)
+PASS runtime   lookalike-archive.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/lookalike-archive.pcap default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS runtime   lookalike-archive.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/lookalike-archive.pcap -k none: 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 33 frames, format only, sha256 c739c734eae4 matches, source sha256 f1a58ac67b23 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack.pcapng -k none: 1 alert(s) for sid 1092201, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack-gpg.pcap: attack-gpg.pcapng, 34 frames, format only, sha256 220be9442a96 matches, source sha256 1cd64272098a matches, source verify PASS (4 checks)
+PASS runtime   attack-gpg.pcapng: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-gpg.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-gpg.pcapng: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-gpg.pcapng -k none: 1 alert(s) for sid 1092201, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 101 frames, format only, sha256 eeedabd813e6 matches, source sha256 6a1c7ff3c286 matches, source verify PASS (6 checks)
+PASS runtime   benign.pcapng: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng lookalike-archive.pcap: lookalike-archive.pcapng, 33 frames, format only, sha256 f2046fe965cf matches, source sha256 18d384812d0e matches, source verify PASS (3 checks)
+PASS runtime   lookalike-archive.pcapng: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/lookalike-archive.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+PASS runtime   lookalike-archive.pcapng: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/lookalike-archive.pcapng -k none: 0 alert(s) for sid 1092201, same verdict as the original (0 alerts)
+RESULT PASS

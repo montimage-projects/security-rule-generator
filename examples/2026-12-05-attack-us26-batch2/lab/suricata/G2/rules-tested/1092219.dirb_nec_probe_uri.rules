@@ -1,0 +1,7 @@
+# Attack: T1595.003 Wordlist Scanning - dirb requests every word of a wordlist under the target URL to find hidden content; before each directory and extension it calibrates "not found" by requesting randomfile1{ext} and frand2{ext} (calculanec.c).
+# Signal: HTTP request URI whose last path element is "randomfile1" or "frand2" (optionally with an extension); distinctive because dirb hard-codes these two names for its NEC calibration and they are not real resources.
+# Sources: https://attack.mitre.org/techniques/T1595/003/; https://sources.debian.org/data/main/d/dirb/2.22+dfsg-5/src/calculanec.c; detection: none found
+# References: ATT&CK T1595.003; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx), real dirb 2.22 with small.txt: dirb.pcap fires; benign.pcap silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.003 DIRB not-found calibration request (randomfile1/frand2)"; flow:established,to_server; http.uri; content:"rand"; pcre:"/\/(?:randomfile1|frand2)(?:\.[^\/?]*)?(?:\?|$)/"; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092219; rev:1;)

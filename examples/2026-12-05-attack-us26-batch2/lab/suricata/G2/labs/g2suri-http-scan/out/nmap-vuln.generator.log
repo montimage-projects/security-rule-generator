@@ -1,0 +1,34 @@
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-05 21:03 UTC
+Nmap scan report for victim (172.27.0.1)
+Host is up (0.000049s latency).
+
+PORT   STATE  SERVICE VERSION
+22/tcp closed ssh
+80/tcp open   http    nginx 1.24.0 (Ubuntu)
+|_http-dombased-xss: Couldn't find any DOM based XSS.
+| http-vuln-cve2011-3192: 
+|   VULNERABLE:
+|   Apache byterange filter DoS
+|     State: VULNERABLE
+|     IDs:  BID:49303  CVE:CVE-2011-3192
+|       The Apache web server is vulnerable to a denial of service attack when numerous
+|       overlapping byte ranges are requested.
+|     Disclosure date: 2011-08-19
+|     References:
+|       https://www.tenable.com/plugins/nessus/55976
+|       https://seclists.org/fulldisclosure/2011/Aug/175
+|       https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2011-3192
+|_      https://www.securityfocus.com/bid/49303
+|_http-server-header: nginx/1.24.0 (Ubuntu)
+|_http-csrf: Couldn't find any CSRF vulnerabilities.
+|_http-stored-xss: Couldn't find any stored XSS vulnerabilities.
+| http-enum: 
+|   /admin/: Possible admin folder
+|   /admin/index.html: Possible admin folder
+|   /robots.txt: Robots file
+|_  /docs/: Potentially interesting folder
+MAC Address: 1E:CD:75:7F:41:22 (Unknown)
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 67.72 seconds

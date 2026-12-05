@@ -1,0 +1,293 @@
+# lookalike-archive.pcap
+
+<!-- Written by cyberlab 1.8.0 on 2026-12-05T21:06:38Z; regenerate with: cyberlab doc <lab> lookalike-archive.pcap -->
+
+See mechanism.md.
+
+| | |
+|---|---|
+| Mission | Caldera stockpile ability d754878c (Exfil Compressed Archive to FTP Server) run verbatim against vsftpd vs normal FTP use, for a blind Suricata 7 rule test (issue #91 batch 2, writer suricata-G2) |
+| Standards | [T1048.003](https://attack.mitre.org/techniques/T1048/003/) |
+| Lab | `g2suri-ftp-exfil` |
+| Origin | **lab capture** |
+| Created | 2026-12-05T20:46:14Z |
+| Frames | 33 (ether, pcap) |
+| Duration | 0.037275 seconds (first packet 2026-12-05 20:46:00.528442 UTC) |
+| Size | 3345 bytes |
+| SHA-256 | `18d384812d0e198126761d17ca73ce236b6aa3b70657584f08f619e7dff236a0` |
+| Verification | PASS against `expect.json` |
+| cyberlab | 1.8.0 |
+
+## Who is who
+
+**Client `172.27.0.2`** (lab service `generator`, `g2suri/tools:1`) talks to **Server `172.27.0.1`** (lab service `victim`, `g2suri/tools:1`). The capture ran in the victim's network namespace: the trace shows the traffic as the victim saw it.
+
+```mermaid
+flowchart LR
+  subgraph net["lab network: internal, no route out"]
+    n0["Client<br/>172.27.0.2<br/>service generator<br/>g2suri/tools:1"]
+    n1["Server<br/>172.27.0.1<br/>service victim<br/>g2suri/tools:1"]
+  end
+  n0 -- "17 frames" --> n1
+  n1 -- "16 frames" --> n0
+  n1 -.- cap(["capture: tcpdump in the network namespace of service victim"])
+  classDef attacker stroke:#d33,stroke-width:3px
+  classDef victim stroke:#36c,stroke-width:3px
+```
+
+| Role | Address | MAC | Lab service (image) | Frames sent | Frames received | Known from |
+|---|---|---|---|---|---|---|
+| Client | `172.27.0.2` | `ca:41:e8:8e:c7:6f` | `generator` (`g2suri/tools:1`) | 17 | 16 | Docker, while the lab ran |
+| Server | `172.27.0.1` | `c6:cc:a8:a6:e2:f0` | `victim` (`g2suri/tools:1`) | 16 | 17 | Docker, while the lab ran |
+
+_The lab's `generator` service is the client and its `victim` service the server: the generator is called the attacker only in attack traces (name starting with `attack`, or a `Traces:` line saying the rule fires). Docker assigns the addresses on each run._
+
+## Standards
+
+The public catalogue entries for what this mission reproduces (the brief's `Standards:` line), with the method the lab follows below them:
+
+| Catalogue | ID | Name, and where the mapping comes from |
+|---|---|---|
+| ATT&CK technique | [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | Exfiltration Over Unencrypted Non-C2 Protocol (attack.mitre.org/techniques/T1048/003/) |
+
+The entries describe the attack of the whole mission. A benign or control trace does not show it: its description and *Mechanism* say what it shows instead.
+
+**Method followed:** tool source and documentation fetched in this run → attack.pcap: the ability's linux command verbatim (curl -T staged.tar.gz, RemoteName <ts>-exfil-<paw>-staged.tar.gz); attack-gpg.pcap: the same after the password-protected compress ability
+
+## What it contains
+
+- **Protocol:** see docker-compose capture filter (tcp)
+- **Made for:** suricata-rule-generator (unattended, writer suricata-G2) replays the traces in Suricata 7.0.17
+- **Mission scope:** Caldera stockpile ability d754878c (Exfil Compressed Archive to FTP Server) run verbatim against vsftpd vs normal FTP use; traces for suricata-rule-generator test_rule.sh
+- **Requested:** 2026-12-05: initial traces (attack.pcap, attack-gpg.pcap, benign.pcap, lookalike-archive.pcap)
+
+### Exchange
+
+19 of 33 frames, in order (TCP SYN/ACK, FIN and ACK segments without payload left out), from `tshark -n`: dashed arrows are sent by the server, solid ones by everyone else.
+
+```mermaid
+sequenceDiagram
+  participant p0 as Client<br/>172.27.0.2
+  participant p1 as Server<br/>172.27.0.1
+  p0->>p1: [1] 0.000 s TCP 42922 → 21 [SYN]
+  p1-->>p0: [4] 0.001 s FTP Response: 220 (vsFTPd 3.0.5)
+  p0->>p1: [6] 0.001 s FTP Request: USER ftpuser
+  p1-->>p0: [8] 0.001 s FTP Response: 331 Please specify the password.
+  p0->>p1: [9] 0.001 s FTP Request: PASS Exf1lPass!
+  p1-->>p0: [10] 0.036 s FTP Response: 230 Login successful.
+  p0->>p1: [11] 0.036 s FTP Request: PWD
+  p1-->>p0: [12] 0.036 s FTP Response: 257 #quot;/home/ftpuser#quot; is the current directo…
+  p0->>p1: [13] 0.036 s FTP Request: EPSV
+  p1-->>p0: [14] 0.036 s FTP Response: 229 Entering Extended Passive Mode (#124;#124;#124;300…
+  p0->>p1: [15] 0.036 s TCP 52618 → 30006 [SYN]
+  p0->>p1: [18] 0.037 s FTP Request: TYPE I
+  p1-->>p0: [19] 0.037 s FTP Response: 200 Switching to Binary mode.
+  p0->>p1: [20] 0.037 s FTP Request: STOR site-backup.tar.gz
+  p1-->>p0: [21] 0.037 s FTP Response: 150 Ok to send data.
+  p0->>p1: [22] 0.037 s FTP-DATA FTP Data: 240 bytes (EPASV) (TYPE I)
+  p1-->>p0: [27] 0.037 s FTP Response: 226 Transfer complete.
+  p0->>p1: [29] 0.037 s FTP Request: QUIT
+  p1-->>p0: [30] 0.037 s FTP Response: 221 Goodbye.
+  Note over p0,p1: 14 more frame(s) not drawn, 14 of them TCP SYN/ACK, FIN and ACK segments without payload
+```
+
+### Traffic over time
+
+```mermaid
+%%{init: {"themeVariables": {"xyChart": {"plotColorPalette": "#3b6fd1"}}}}%%
+xychart-beta
+  title "Frames per 0.002 s, all directions"
+  x-axis "seconds since the first frame" ["0", "0.002", "0.004", "0.006", "0.008", "0.01", "0.012", "0.014", "0.016", "0.018", "0.02", "0.022", "0.024", "0.026", "0.028", "0.03", "0.032", "0.034", "0.036"]
+  y-axis "frames"
+  bar [9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24]
+```
+
+### Protocols
+
+```mermaid
+pie showData
+  title Frames by protocol (the top layer of each frame)
+  "TCP" : 16
+  "FTP" : 16
+  "FTP-DATA" : 1
+```
+
+<details>
+<summary>tshark output: protocol hierarchy, conversations, first 40 packets</summary>
+
+Protocol hierarchy (`tshark -qz io,phs`):
+
+```text
+eth                                      frames:33 bytes:2793
+  ip                                     frames:33 bytes:2793
+    tcp                                  frames:33 bytes:2793
+      ftp                                frames:16 bytes:1399
+        ftp.current-working-directory    frames:16 bytes:1399
+      ftp-data                           frames:1 bytes:306
+        ftp-data.setup-frame             frames:1 bytes:306
+          ftp-data.setup-method          frames:1 bytes:306
+            ftp-data.command             frames:1 bytes:306
+(deeper layers omitted)
+```
+
+IPv4 conversations (1, `tshark -qz conv,ip`):
+
+```text
+                                               |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |
+                                               | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |
+172.27.0.2           <-> 172.27.0.1                16 1334 bytes      17 1459 bytes      33 2793 bytes     0.000000000         0.0373
+```
+
+Packets (`tshark -n -r lookalike-archive.pcap`):
+
+```text
+    1   0.000000   172.27.0.2 → 172.27.0.1   TCP 74 42922 → 21 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM TSval=3199868955 TSecr=0 WS=1024
+    2   0.000014   172.27.0.1 → 172.27.0.2   TCP 74 21 → 42922 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM TSval=1272217967 TSecr=3199868955 WS=1024
+    3   0.000024   172.27.0.2 → 172.27.0.1   TCP 66 42922 → 21 [ACK] Seq=1 Ack=1 Win=64512 Len=0 TSval=3199868955 TSecr=1272217967
+    4   0.000803   172.27.0.1 → 172.27.0.2   FTP 86 Response: 220 (vsFTPd 3.0.5)
+    5   0.000812   172.27.0.2 → 172.27.0.1   TCP 66 42922 → 21 [ACK] Seq=1 Ack=21 Win=64512 Len=0 TSval=3199868956 TSecr=1272217968
+    6   0.000842   172.27.0.2 → 172.27.0.1   FTP 80 Request: USER ftpuser
+    7   0.000850   172.27.0.1 → 172.27.0.2   TCP 66 21 → 42922 [ACK] Seq=21 Ack=15 Win=65536 Len=0 TSval=1272217968 TSecr=3199868956
+    8   0.000858   172.27.0.1 → 172.27.0.2   FTP 100 Response: 331 Please specify the password.
+    9   0.000869   172.27.0.2 → 172.27.0.1   FTP 83 Request: PASS Exf1lPass!
+   10   0.036030   172.27.0.1 → 172.27.0.2   FTP 89 Response: 230 Login successful.
+   11   0.036160   172.27.0.2 → 172.27.0.1   FTP 71 Request: PWD
+   12   0.036209   172.27.0.1 → 172.27.0.2   FTP 112 Response: 257 "/home/ftpuser" is the current directory
+   13   0.036257   172.27.0.2 → 172.27.0.1   FTP 72 Request: EPSV
+   14   0.036408   172.27.0.1 → 172.27.0.2   FTP 114 Response: 229 Entering Extended Passive Mode (|||30006|)
+   15   0.036500   172.27.0.2 → 172.27.0.1   TCP 74 52618 → 30006 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM TSval=3199868992 TSecr=0 WS=1024
+   16   0.036521   172.27.0.1 → 172.27.0.2   TCP 74 30006 → 52618 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM TSval=1272218004 TSecr=3199868992 WS=1024
+   17   0.036541   172.27.0.2 → 172.27.0.1   TCP 66 52618 → 30006 [ACK] Seq=1 Ack=1 Win=64512 Len=0 TSval=3199868992 TSecr=1272218004
+   18   0.036577   172.27.0.2 → 172.27.0.1   FTP 74 Request: TYPE I
+   19   0.036600   172.27.0.1 → 172.27.0.2   FTP 97 Response: 200 Switching to Binary mode.
+   20   0.036633   172.27.0.2 → 172.27.0.1   FTP 91 Request: STOR site-backup.tar.gz
+   21   0.036882   172.27.0.1 → 172.27.0.2   FTP 88 Response: 150 Ok to send data.
+   22   0.036947   172.27.0.2 → 172.27.0.1   FTP-DATA 306 FTP Data: 240 bytes (EPASV) (TYPE I)
+   23   0.036963   172.27.0.1 → 172.27.0.2   TCP 66 30006 → 52618 [ACK] Seq=1 Ack=241 Win=65536 Len=0 TSval=1272218004 TSecr=3199868992
+   24   0.036984   172.27.0.2 → 172.27.0.1   TCP 66 52618 → 30006 [FIN, ACK] Seq=241 Ack=1 Win=64512 Len=0 TSval=3199868992 TSecr=1272218004
+   25   0.037006   172.27.0.1 → 172.27.0.2   TCP 66 30006 → 52618 [FIN, ACK] Seq=1 Ack=242 Win=65536 Len=0 TSval=1272218004 TSecr=3199868992
+   26   0.037038   172.27.0.2 → 172.27.0.1   TCP 66 52618 → 30006 [ACK] Seq=242 Ack=2 Win=64512 Len=0 TSval=3199868992 TSecr=1272218004
+   27   0.037070   172.27.0.1 → 172.27.0.2   FTP 90 Response: 226 Transfer complete.
+   28   0.037108   172.27.0.2 → 172.27.0.1   TCP 66 42922 → 21 [ACK] Seq=76 Ack=249 Win=64512 Len=0 TSval=3199868993 TSecr=1272218004
+   29   0.037190   172.27.0.2 → 172.27.0.1   FTP 72 Request: QUIT
+   30   0.037225   172.27.0.1 → 172.27.0.2   FTP 80 Response: 221 Goodbye.
+   31   0.037249   172.27.0.1 → 172.27.0.2   TCP 66 21 → 42922 [FIN, ACK] Seq=263 Ack=82 Win=65536 Len=0 TSval=1272218005 TSecr=3199868993
+   32   0.037267   172.27.0.2 → 172.27.0.1   TCP 66 42922 → 21 [FIN, ACK] Seq=82 Ack=264 Win=64512 Len=0 TSval=3199868993 TSecr=1272218005
+   33   0.037275   172.27.0.1 → 172.27.0.2   TCP 66 21 → 42922 [ACK] Seq=264 Ack=83 Win=65536 Len=0 TSval=1272218005 TSecr=3199868993
+```
+
+</details>
+
+## Mechanism: Caldera stockpile ability d754878c (Exfil Compressed Archive to FTP Server) run verbatim against vsftpd vs normal FTP use
+
+**Who is who:** the attacker (or client) is the lab's `generator` service; the victim (or server) is the `victim` service. Docker gives them new addresses on every run: each trace's document opens with them.
+
+```mermaid
+sequenceDiagram
+  participant G as generator
+  participant V as victim
+  G->>V: attack.pcap, the ability's linux command verbatim (curl -T staged.tar.gz, RemoteName <ts>-exfil-<paw>-staged.tar.gz), attack-gpg.pcap, the same after the password-protected compress ability
+  V-->>G: server replies
+```
+
+Attack traces: attack.pcap: the ability's linux command verbatim (curl -T staged.tar.gz, RemoteName <ts>-exfil-<paw>-staged.tar.gz); attack-gpg.pcap: the same after the password-protected compress ability.
+Benign traces: benign.pcap: upload notes.txt, download, list; lookalike-archive.pcap: a benign tar.gz backup upload.
+What a detector keys on: see the rule header comments in rules-suricata/ (Signal line).
+
+### In this trace
+
+```mermaid
+sequenceDiagram
+  participant G as generator
+  participant V as victim
+  G->>V: lookalike-archive traffic
+```
+
+Real lab capture of mode lookalike-archive; must stay silent (look-alike traces are reported only).
+
+### References
+
+- [MITRE ATT&CK](https://attack.mitre.org/) — T1048.003 Exfiltration Over Unencrypted Non-C2 Protocol (attack.mitre.org/techniques/T1048/003/)
+
+## What was checked
+
+Expectations in `expect.json` (written from the mission before the trace was generated):
+
+```json
+[
+  {"filter": "ftp.request.command == \"STOR\" && ftp.request.arg contains \".tar.gz\"", "min": 1, "claim": "a benign archive upload (look-alike)"}
+]
+```
+
+Result of the last `cyberlab verify` (`out/verify.json`): **PASS**
+
+- PASS link type ether (Ethernet, Linux cooked or raw IP)
+- PASS 33 frames (1..10000)
+- PASS 'ftp.request.command == "STOR" && ftp.request.arg contains ".tar.gz"' matches 1 frame(s), expected 1..∞ [claim: a benign archive upload (look-alike)]
+
+Lab checks at generation: isolation policy, running-lab isolation and teardown passed; the generator exited 0; tcpdump dropped 0 packet(s).
+
+## How it was generated
+
+```mermaid
+flowchart LR
+  s0["cyberlab run, mode lookalike-archive"]
+  s1["isolation policy checked#59; lab up on an internal network"]
+  s2["generator sends the traffic#59; tcpdump captures it in the victim's namespace"]
+  s3[("out/lookalike-archive.pcap, 0 packets dropped")]
+  s4["teardown checked: nothing left"]
+  s5["verify against expect.json: 3 checks, PASS"]
+  s6["out/lookalike-archive.md"]
+  s0 --> s1 --> s2 --> s3 --> s4 --> s5 --> s6
+```
+
+- **Generator:** lab — the real tool runs in the lab image g2suri/tools:1 (Ubuntu 24.04 packages, pinned-source builds of dnscat2/dnschef/DHCPig)
+- **Server/client:** g2suri/tools:1 (images/tools/Dockerfile in the writer work dir)
+- **Command:** `cyberlab run <lab> lookalike-archive`
+- **Environment:** `MODE=lookalike-archive`, `PCAP=lookalike-archive`, `CYBERLAB_TIMEOUT=600`
+
+Lab services (resolved `docker-compose.yml` for this mode; one internal network, no published ports):
+
+| Service | Image or build | Runs |
+|---|---|---|
+| capture | `cyberlab/tools:local` | `tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/lookalike-archive.pcap tcp` (network of `service:victim`) |
+| generator | `g2suri/tools:1` | `bash /lab/gen.sh lookalike-archive` |
+| victim | `g2suri/tools:1` | `bash /lab/victim.sh lookalike-archive` |
+
+Images at generation:
+
+| Image | Image ID | Registry digest | Platform |
+|---|---|---|---|
+| `cyberlab/tools:local` | `sha256:38d34b50f18b` | built locally (rebuild it from its Dockerfile) | linux/arm64 |
+| `g2suri/tools:1` | `sha256:7965b7b966f0` | — | linux/arm64 |
+
+- **Tools image:** `cyberlab/tools:local` `sha256:38d34b50f18b` (TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13)
+- **Host:** Docker 29.2.1 on linux/aarch64
+
+Lab input files (recorded at generation; paths relative to the lab directory):
+
+| File | SHA-256 | Now |
+|---|---|---|
+| [`docker-compose.yml`](../docker-compose.yml) | `e9cd3d6f0e14c40f…` | same |
+| [`gen.sh`](../gen.sh) | `1033b320064ebd4c…` | same |
+| [`run-attack-gpg.log`](../run-attack-gpg.log) | `07ce92e37f679bcc…` | **missing** |
+| [`run-attack.log`](../run-attack.log) | `fb0fd5c3389b1f31…` | **missing** |
+| [`run-benign.log`](../run-benign.log) | `55c4cbbdc92448e6…` | **missing** |
+| [`run-lookalike-archive.log`](../run-lookalike-archive.log) | `a533a6d7ab4cf7a8…` | **missing** |
+| [`victim.sh`](../victim.sh) | `bbab37b70d80b796…` | same |
+
+> Some inputs changed after this trace was generated (a later request edited the lab). Restore the recorded versions before reproducing it byte for byte, or expect the differences those edits make.
+
+## How to reproduce
+
+1. Install Docker with Compose v2 and the cyberlab skill (version 1.8.0) from https://github.com/montimage-projects/cyberlab, then build its tools image: `cyberlab build`.
+2. Copy this lab directory (`g2suri-ftp-exfil`) with the input files listed above; check their sha256. `mission.md` and `expect.json` come with it.
+3. Run `cyberlab run <lab-dir> lookalike-archive` with the copy as `<lab-dir>`. It regenerates `out/lookalike-archive.pcap` and verifies it against `expect.json`; it ends with `RESULT PASS` when the new trace shows what this one shows.
+
+**What "the same" means for a lab capture.** A rerun gives an equivalent trace, not the same file: timestamps, TCP initial sequence numbers, client ports, the addresses Docker assigns (addresses pinned in `docker-compose.yml` stay the same) and the server's own timing change on every run, so the sha256 will differ. The rerun is equivalent when the expectations above pass and the packet list shows the same exchange (same messages, same order, same counts).
+
+To get closer to the original:
+
+- Use the same image versions. Pull by the registry digests in *Images at generation* (`image: name@sha256:…`) instead of a tag that may have moved.
+- Built images (`build:`) are rebuilt from their Dockerfiles. Packages installed without a version (apk, apt, pip) can resolve to newer releases: pin them, or reuse the base image digests above.
+- Run on the same CPU architecture: arm64 and amd64 hosts pull different image variants.

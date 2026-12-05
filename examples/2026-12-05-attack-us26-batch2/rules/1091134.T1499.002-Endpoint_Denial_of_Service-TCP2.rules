@@ -1,0 +1,7 @@
+# Attack: TCP connection reset attack (ATT&CK T1499.002). Tools such as nping, ettercap and netwox flood RST segments at a host to tear down or deny connections.
+# Signal: bare TCP RST segments (exactly RST set, no ACK) above 200/s per destination; distinctive because legitimate resets are occasional (one per aborted connection) and a connection abort sends RST+ACK, so a sustained bare-RST flood is denial-of-service.
+# Sources: https://github.com/nmap/nmap (nping TCP mode --flags); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: 200 RST/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — rst.pcap fires (1300 alerts); benign.pcap and benign_burst.pcap (closed-port RST+ACK) silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 TCP reset flood"; flags:R; detection_filter:track by_dst, count 200, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091134; rev:1;)

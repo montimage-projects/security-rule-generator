@@ -1,0 +1,26 @@
+name: cyberlab-${CYBERLAB_PROJECT_SUFFIX:-g1s-http-dos}
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 203.0.113.16/28 } ] }
+services:
+  victim:
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    networks: { lab: { ipv4_address: 203.0.113.18 } }
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 262144 --immediate-mode -U -w /cap/${PCAP:-slowhttptest}.pcap tcp port 80
+    healthcheck: { test: ["CMD","sh","-c","test -s /cap/${PCAP:-slowhttptest}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./generator-image
+    networks: { lab: { ipv4_address: 203.0.113.19 } }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    environment:
+      VICTIM_IP: 203.0.113.18
+    volumes: ["./http_driver.py:/lab/http_driver.py:ro"]
+    command: python3 /lab/http_driver.py ${MODE:-slowhttptest}

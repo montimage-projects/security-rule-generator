@@ -1,0 +1,33 @@
+# summary: OpenVPN 2.6 TLS client/server handshake (UDP, UDP+tls-crypt, TCP) vs other UDP/TCP traffic on the same port
+name: cyberlab-g2suri-openvpn
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+volumes:
+  shared: {}
+services:
+  victim:
+    image: g2suri/tools:1
+    pull_policy: never
+    networks: [lab]
+    hostname: victim
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./victim.sh:/lab/victim.sh:ro", "shared:/shared"]
+    command: ["bash", "/lab/victim.sh", "${MODE:-attack}"]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap udp or tcp
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: g2suri/tools:1
+    pull_policy: never
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./gen.sh:/lab/gen.sh:ro", "shared:/shared"]
+    command: ["bash", "/lab/gen.sh", "${MODE:-attack}"]

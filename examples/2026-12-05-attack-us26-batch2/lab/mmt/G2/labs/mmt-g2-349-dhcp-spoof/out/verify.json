@@ -1,0 +1,94 @@
+{
+ "starvation.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 71 frame(s) with 71 distinct dhcp.hw.mac_addr value(s), expected 20..\u221e [claim: DHCPig: DISCOVERs from many random client MACs]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 71 frame(s), at most 24 in any 10 s window, expected 20..\u221e in 10 s [claim: more than 20 DISCOVERs in 10 s]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 2 && ip.src == 192.0.2.66' matches 45 frame(s), expected 5..\u221e [claim: the legitimate server hands out its pool]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp' matches 200 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "29.418719 seconds",
+  "sha256": "643ffe58e6ac0f892cacce5a26a5a3ec42a2d2dd5657178037315bbce488fd2b"
+ },
+ "rogue.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "199 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 2 && dhcp.option.dhcp_server_id == 192.0.2.66' matches 47 frame(s), expected 5..\u221e [claim: legitimate OFFERs during the starvation]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 2 && dhcp.option.dhcp_server_id == 192.0.2.67' matches 2 frame(s), expected 2..\u221e [claim: rogue OFFERs from a second server]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 5 && dhcp.option.dhcp_server_id == 192.0.2.67' matches 2 frame(s), expected 2..\u221e [claim: rogue ACKs]"
+   }
+  ],
+  "frames": 199,
+  "linktype": "ether",
+  "duration": "21.718156 seconds",
+  "sha256": "b8f1c5ef8bed804ede7c820986bce7609da4559da5c95de606eefbb1bcd0d1fb"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "12 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 3 frame(s), expected 3..6"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 5' matches 3 frame(s), expected 3..\u221e [claim: three leases acknowledged]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp' matches 12 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 2' matches 3 frame(s) with 1 distinct dhcp.option.dhcp_server_id value(s), expected 0..1 [claim: one DHCP server]"
+   }
+  ],
+  "frames": 12,
+  "linktype": "ether",
+  "duration": "15.743534 seconds",
+  "sha256": "c3ae6f47cf5628932773067b0716ff38eb22ced290bf3778f17c6c2733355409"
+ }
+}

@@ -1,0 +1,7 @@
+# Attack: SYN-ACK reflection attack (ATT&CK T1499.002). The attacker sends spoofed SYNs (victim as source) to third-party servers whose SYN-ACK replies flood the victim; hping3 -SA reproduces the victim's view, SYN-ACKs carrying window 512.
+# Signal: SYN+ACK segments (exactly those flags) with window 512 above 300/s per destination; distinctive because a real server's SYN-ACK answers a SYN the host sent and uses the server's own scaled window, so a flood of window-512 SYN-ACKs to one host is reflection.
+# Sources: https://github.com/antirez/hping (sendtcp.c flags; hping2.h window 512); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: 300 SYN-ACK/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — synack.pcap fires (1700 alerts); benign.pcap and benign_burst.pcap silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 SYN-ACK reflection flood"; flags:SA; window:512; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091133; rev:1;)

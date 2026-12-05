@@ -1,0 +1,65 @@
+{
+  "max_frames": 800000,
+  "traces": {
+    "slowloris.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80",
+        "min": 60,
+        "claim": "many half-open slowloris connections (>=60 SYNs)"
+      },
+      {
+        "filter": "tcp matches \"X-a:\"",
+        "min": 50,
+        "claim": "repeated slowloris keep-alive 'X-a:' partial headers"
+      }
+    ],
+    "slowhttptest.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80",
+        "min": 60,
+        "claim": "many slowhttptest connections (>=60 SYNs)"
+      },
+      {
+        "filter": "tcp matches \"TESTING_PURPOSES_ONLY\"",
+        "min": 20,
+        "claim": "slowhttptest default 'Referer: TESTING_PURPOSES_ONLY'"
+      }
+    ],
+    "goldeneye.pcap": [
+      {
+        "filter": "http.request && ip.dst==198.51.100.2",
+        "min": 100,
+        "claim": "a GoldenEye HTTP request flood (>=100 requests)"
+      },
+      {
+        "filter": "http.cache_control contains \"no-cache\" || http.cache_control contains \"max-age=0\"",
+        "min": 50,
+        "claim": "GoldenEye no-cache / max-age=0 Cache-Control"
+      }
+    ],
+    "hulk.pcap": [
+      {
+        "filter": "http.request && ip.dst==198.51.100.2",
+        "min": 100,
+        "claim": "a HULK HTTP request flood (>=100 requests)"
+      },
+      {
+        "filter": "http.cache_control contains \"no-cache\"",
+        "min": 50,
+        "claim": "HULK Cache-Control: no-cache on each request"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request && ip.dst==198.51.100.2",
+        "min": 1,
+        "claim": "ordinary benign GETs"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2",
+        "max": 40,
+        "claim": "benign below flood connection count"
+      }
+    ]
+  }
+}

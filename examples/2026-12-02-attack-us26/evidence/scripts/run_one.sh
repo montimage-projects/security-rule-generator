@@ -27,9 +27,9 @@ HOME_VARS=(--var "HOME_NET=[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16]" --var EXTE
 # the script finds its Dockerfile relative to itself.
 SNORT="$SK/snort-rule-generator/scripts/.snort-att.sh"
 if [ ! -x "$SNORT" ] || [ "$SK/snort-rule-generator/scripts/snort.sh" -nt "$SNORT" ]; then
-  sed 's/ -k none -s 65535 -A alert_json / -k none -y -U -s 65535 -A alert_json /' \
+  sed 's/ -k "$ck" -s 65535 -A alert_json / -k "$ck" -y -U -s 65535 -A alert_json /' \
     "$SK/snort-rule-generator/scripts/snort.sh" > "$SNORT.tmp"
-  grep -q -- '-k none -y -U' "$SNORT.tmp" || { echo "snort.sh replay line not found" >&2; exit 1; }
+  grep -q -- '-k "$ck" -y -U' "$SNORT.tmp" || { echo "snort.sh replay line not found" >&2; exit 1; }
   chmod +x "$SNORT.tmp"; mv "$SNORT.tmp" "$SNORT"
 fi
 

@@ -1,0 +1,7 @@
+# Attack: Partial HTTP request attack (ATT&CK T1499.002). slowloris.pl opens many connections, sends partial GET headers it never completes, and keeps each alive with an "X-a: b" header; its initial request carries a fixed typo'd MSIE User-Agent (".NET CLR 2.0.503l3").
+# Signal: client->server HTTP request containing ".NET CLR 2.0.503l3"; distinctive because the token is a typo unique to slowloris.pl's hard-coded User-Agent. Matched on the to_server stream so it fires on the first partial request.
+# Sources: https://github.com/llaera/slowloris.pl (hard-coded MSIE User-Agent); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET SCAN Simple Slowloris Flooder sid 2016033)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: none (the typo'd User-Agent is a unique tool fingerprint).
+# Evidence: cyberlab lab capture labs/http-dos — slowloris.pcap fires (150 alerts); benign.pcap silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 slowloris.pl partial HTTP (typo MSIE User-Agent)"; flow:to_server,established; content:".NET CLR 2.0.503l3",fast_pattern; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091131; rev:1;)

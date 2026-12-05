@@ -1,0 +1,29 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack-smb2.pcap": [
+   {
+    "filter": "ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa",
+    "min": 1,
+    "claim": "impacket fixed server challenge"
+   },
+   {
+    "filter": "smb2.cmd == 1",
+    "min": 2,
+    "claim": "SMB2 session setup"
+   }
+  ],
+  "attack-smb1.pcap": [
+   {
+    "filter": "ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa",
+    "min": 1,
+    "claim": "impacket fixed server challenge"
+   },
+   {
+    "filter": "smb.cmd == 0x73",
+    "min": 2,
+    "claim": "SMB1 session setup"
+   }
+  ]
+ }
+}

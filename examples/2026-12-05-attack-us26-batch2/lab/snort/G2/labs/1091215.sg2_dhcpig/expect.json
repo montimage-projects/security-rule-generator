@@ -1,0 +1,48 @@
+{
+ "max_frames": 100000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "min": 8,
+    "claim": "DHCPDISCOVERs from spoofed client MACs (dhcpig 2.7.3 sends them in batches and stops when its starvation check fails)"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 1 && dhcp.hw.mac_addr[0:2] == de:ad",
+    "min": 5,
+    "claim": "spoofed chaddr carries the DE:AD: prefix inherited from the original pig.py"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 2",
+    "min": 5,
+    "claim": "the server offers addresses to the fake clients"
+   },
+   {
+    "filter": "dhcp",
+    "min": 20,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "min": 3,
+    "max": 6,
+    "claim": "three ordinary clients"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 5",
+    "min": 3
+   },
+   {
+    "filter": "dhcp",
+    "min": 12,
+    "endpoints": 2
+   },
+   {
+    "filter": "dhcp.hw.mac_addr[0:2] == de:ad",
+    "max": 0
+   }
+  ]
+ }
+}

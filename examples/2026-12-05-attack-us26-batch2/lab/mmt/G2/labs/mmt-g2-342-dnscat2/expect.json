@@ -1,0 +1,48 @@
+{
+ "traces": {
+  "tag.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name matches \"^dnscat\\\\.[0-9a-fA-F.]+$\"",
+    "min": 10,
+    "claim": "tag mode: dnscat.<hex> queries"
+   },
+   {
+    "filter": "dns.flags.response == 0",
+    "window": 10,
+    "min": 10,
+    "claim": "client polls at least once per second"
+   },
+   {
+    "filter": "dns",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "domain.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name matches \"^[0-9a-fA-F.]{24,}\\\\.tunnel\\\\.example$\"",
+    "min": 10,
+    "claim": "domain mode: <hex>.tunnel.example queries"
+   },
+   {
+    "filter": "dns",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.flags.response == 0",
+    "min": 20
+   },
+   {
+    "filter": "dns.qry.name contains \"dnscat\"",
+    "max": 0
+   },
+   {
+    "filter": "dns.qry.name contains \"tunnel.example\"",
+    "max": 0
+   }
+  ]
+ }
+}

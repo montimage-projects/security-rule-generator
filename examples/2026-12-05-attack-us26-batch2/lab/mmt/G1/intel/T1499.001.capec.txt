@@ -1,0 +1,8 @@
+## CAPEC attack patterns mapped to T1499.001
+Source: intel/capec.json
+
+- CAPEC-125 Flooding — https://capec.mitre.org/data/definitions/125.html (via parent T1499)
+- CAPEC-131 Resource Leak Exposure — https://capec.mitre.org/data/definitions/131.html (via parent T1499)
+- CAPEC-227 Sustained Client Engagement — https://capec.mitre.org/data/definitions/227.html (via parent T1499)
+- CAPEC-482 TCP Flood — https://capec.mitre.org/data/definitions/482.html
+- CAPEC-666 BlueSmacking — https://capec.mitre.org/data/definitions/666.html

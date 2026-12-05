@@ -1,0 +1,50 @@
+{
+ "attack-smb2.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "64 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa' matches 2 frame(s), expected 1..\u221e [claim: impacket fixed server challenge]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 1' matches 8 frame(s), expected 2..\u221e [claim: SMB2 session setup]"
+   }
+  ],
+  "frames": 64,
+  "linktype": "ether",
+  "duration": "0.057578 seconds",
+  "sha256": "e2a4748ec15d898a93c6e7f91db0d1d9de10e3d75e5258fe1f990678856c1da4"
+ },
+ "attack-smb1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "22 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa' matches 1 frame(s), expected 1..\u221e [claim: impacket fixed server challenge]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x73' matches 4 frame(s), expected 2..\u221e [claim: SMB1 session setup]"
+   }
+  ],
+  "frames": 22,
+  "linktype": "ether",
+  "duration": "0.029421 seconds",
+  "sha256": "7ab4d044146282b0194925e72556d98b8b77a1bedf6223c74c579f363eb2c81a"
+ }
+}

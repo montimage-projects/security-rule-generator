@@ -1,0 +1,7 @@
+# Attack: Application-exhaustion flood against a web server (ATT&CK T1499.003). HULK floods GET requests with a random junk query parameter, rotating User-Agent, Cache-Control: no-cache and a numeric Keep-Alive; every request carries HULK's fixed Accept-Charset "ISO-8859-1,utf-8;q=0.7,*;q=0.7" (hulk.py/hulk.go).
+# Signal: client->server HTTP requests carrying the fixed Accept-Charset string "ISO-8859-1,utf-8;q=0.7,*;q=0.7" above 20 in 2 s per destination; HULK sends it on 100% of requests and, unlike GoldenEye, keeps it constant; the rate gate keeps a legacy browser that happens to send that charset from alerting on one request.
+# Sources: https://github.com/grafov/hulk (hulk.py add_header Accept-Charset / Keep-Alive 110-120); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: 20 per 2 s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/http-dos — hulk.pcap fires (18938 alerts); benign.pcap and goldeneye.pcap (--extra) silent.
+alert tcp any any -> any any (msg:"US26 T1499.003 HULK HTTP flood (fixed Accept-Charset)"; flow:to_server,established; content:"Accept-Charset: ISO-8859-1,utf-8|3b|q=0.7,*|3b|q=0.7",fast_pattern; detection_filter:track by_dst, count 20, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1091141; rev:1;)

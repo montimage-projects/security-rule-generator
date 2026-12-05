@@ -1,0 +1,22 @@
+# T1204.001-User_Execution-TCP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+# Both alerting rules carry an identical Wget flowbits:noalert helper (sids 1091327, 1091328) so each also works on its own.
+
+# Attack: A user (or a dropper) follows a malicious link with wget, which downloads a Windows executable that is then run.
+# Signal: HTTP: the request User-Agent starts with "Wget" and the response body (file_data) starts with "MZ"; distinctive because wget is a scripting tool that rarely fetches Windows executables in normal use.
+# Sources: https://raw.githubusercontent.com/mirror/wget/master/src/http.c; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (Wget User-Agent payload fetches, e.g. sid 2019747)
+# References: ATT&CK T1204.001, T1204; CVE none found
+# Thresholds: none; flowbit us26.wget set by helper sid 1091327 on the request.
+# Evidence: lab capture, lab 1091325.wget_malicious_link (real GNU wget, nginx): attack 2 alerts (two .exe links); benign 0 on benign.pcap (wget html/tar.gz/pdf, curl and browser UA fetching the same .exe), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091325.wget_malicious_link (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 helper HTTP request with a Wget User-Agent"; flow:to_server,established; http_header:field user-agent; content:"Wget",depth 4,nocase,fast_pattern; flowbits:set,us26.wget; flowbits:noalert; sid:1091327; rev:1;)
+alert http any any -> any any (msg:"US26 T1204.001 malicious link - wget downloaded a Windows executable (MZ)"; flow:to_client,established; flowbits:isset,us26.wget; file_data; content:"MZ",depth 2; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1204/001/; reference:url,attack.mitre.org/techniques/T1204/; sid:1091325; rev:1;)
+
+# Attack: A user (or a dropper) follows a malicious link with wget, which downloads a Linux ELF binary that is then run.
+# Signal: HTTP: the request User-Agent starts with "Wget" and the response body starts with \x7fELF; distinctive because benign wget use fetches pages, archives and documents, rarely bare executables.
+# Sources: https://raw.githubusercontent.com/mirror/wget/master/src/http.c; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ELF payload fetches with a Wget User-Agent, e.g. sid 2030244)
+# References: ATT&CK T1204.001, T1204; CVE none found
+# Thresholds: none; flowbit us26.wget set by helper sid 1091328 on the request.
+# Evidence: lab capture, lab 1091325.wget_malicious_link: attack 1 alert (ELF link); benign 0 on benign.pcap (browser UA fetching the same ELF), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091325.wget_malicious_link (cyberlab crafted); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 helper HTTP request with a Wget User-Agent"; flow:to_server,established; http_header:field user-agent; content:"Wget",depth 4,nocase,fast_pattern; flowbits:set,us26.wget; flowbits:noalert; sid:1091328; rev:1;)
+alert http any any -> any any (msg:"US26 T1204.001 malicious link - wget downloaded a Linux ELF executable"; flow:to_client,established; flowbits:isset,us26.wget; file_data; content:"|7F|ELF",depth 4; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1204/001/; reference:url,attack.mitre.org/techniques/T1204/; sid:1091326; rev:1;)

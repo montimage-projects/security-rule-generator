@@ -1,0 +1,31 @@
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/eth0/aa:5d:f0:7c:15:3e
+Sending on   LPF/eth0/aa:5d:f0:7c:15:3e
+Sending on   Socket/fallback
+xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
+xid: rand init seed (0x70b87af8) built using gethostid
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 interval 3 (xid=0x8124d502)
+DHCPOFFER of 172.27.0.212 from 172.27.0.1
+DHCPREQUEST for 172.27.0.212 on eth0 to 255.255.255.255 port 67 (xid=0x2d52481)
+DHCPACK of 172.27.0.212 from 172.27.0.1 (xid=0x8124d502)
+bound to 172.27.0.212 -- renewal in 52 seconds.
+Killed old client process
+Internet Systems Consortium DHCP Client 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+
+Listening on LPF/eth0/aa:5d:f0:7c:15:3e
+Sending on   LPF/eth0/aa:5d:f0:7c:15:3e
+Sending on   Socket/fallback
+xid: warning: no netdev with useable HWADDR found for seed's uniqueness enforcement
+xid: rand init seed (0x70b87afe) built using gethostid
+DHCPRELEASE of 172.27.0.212 on eth0 to 172.27.0.1 port 67 (xid=0x15b2980e)
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 172.27.0.212, server 172.27.0.1
+udhcpc: lease of 172.27.0.212 obtained from 172.27.0.1, lease time 120

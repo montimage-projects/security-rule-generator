@@ -1,0 +1,2 @@
+victim=172.27.0.1 mode=benign
+Connection to 172.27.0.1 22 port [tcp/ssh] succeeded!

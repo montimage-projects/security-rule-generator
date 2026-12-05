@@ -1,0 +1,7 @@
+# Attack: Fraggle attack (ATT&CK T1498.002). hping3 floods UDP port 19 (chargen), classically spoofing the victim as source so the amplified replies hit the victim.
+# Signal: UDP -> port 19 above 100/s per destination; distinctive because chargen is an obsolete diagnostic service with no legitimate modern use, so sustained port-19 traffic is reflection/amplification abuse.
+# Sources: https://github.com/antirez/hping (sendudp.c); https://www.rfc-editor.org/rfc/rfc864 (chargen); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 100 datagrams/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — chargen.pcap fires (1100 alerts); benign.pcap silent.
+alert udp any any -> any 19 (msg:"US26 T1498.002 Fraggle chargen UDP flood"; detection_filter:track by_dst, count 100, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1091110; rev:1;)

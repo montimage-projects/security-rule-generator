@@ -1,0 +1,21 @@
+--- scripts/fp_score.py	2026-12-05 20:54:08.033560019 +0100
++++ scripts-b2/fp_score.py	2026-12-05 22:57:43.465091914 +0100
+@@ -49,7 +49,8 @@
+ FP_EXP = os.environ.get("FP_EXP", f"{ATT_EXP}/fp")
+ FP_WORK = os.environ.get("FP_WORK", os.path.expanduser("~/datasets/cic-ids2018-benign/wed-14-02/work"))
+ HERE = os.path.dirname(os.path.abspath(__file__))
+-BUNDLE = os.path.dirname(os.path.dirname(HERE))
++BUNDLE = os.environ.get("ATT_BUNDLE") or os.path.dirname(os.path.dirname(HERE))   # b2: batch-2 bundle from env
++FP_SUBSET = os.environ.get("FP_SUBSET_DIR", f"{BUNDLE}/evidence/fp-subset")   # b2: manifests of the pilot bundle
+ UNI, BI, PAPER = 4259831, 2230228, 78694206
+ TOL = 0.001
+ ENGINE = {"snort": "Snort 3.7.3.0", "suricata": "Suricata 7.0.17", "mmt": "MMT-Security 1.2.20",
+@@ -93,7 +94,7 @@
+     return ef, msg
+ 
+ def repaired_set():
+-    d = f"{BUNDLE}/evidence/fp-subset"
++    d = FP_SUBSET
+     rd = lambda f: {l.split()[1]: l.split()[0] for l in open(f"{d}/{f}") if l.strip()}
+     a, r = rd("SHA256SUMS.archive"), rd("SHA256SUMS.repaired")
+     return {n[:-5] for n in r if a.get(n) != r[n]}

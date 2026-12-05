@@ -1,0 +1,73 @@
+{
+ "max_frames": 5000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "smb2.filename contains \"PSEXESVC\"",
+    "min": 2,
+    "claim": "PSEXESVC file and pipe names"
+   },
+   {
+    "filter": "dcerpc.cn_bind_to_uuid == 367abb81-9844-35f1-ad32-98f038001003",
+    "min": 1,
+    "claim": "svcctl bind"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 12",
+    "min": 1,
+    "claim": "RCreateServiceW"
+   }
+  ],
+  "attack-renamed.pcap": [
+   {
+    "filter": "smb2.filename contains \"PSEXESVC\"",
+    "max": 0,
+    "claim": "renamed service"
+   },
+   {
+    "filter": "smb2.filename contains \"WinUpdSvc\"",
+    "min": 1,
+    "claim": "renamed binary"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 12",
+    "min": 1,
+    "claim": "RCreateServiceW"
+   }
+  ],
+  "attack-sealed.pcap": [
+   {
+    "filter": "dcerpc.auth_level == 6",
+    "min": 2,
+    "claim": "packet privacy"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 12",
+    "min": 1,
+    "claim": "RCreateServiceW"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dcerpc.cn_bind_to_uuid == 367abb81-9844-35f1-ad32-98f038001003",
+    "min": 1,
+    "claim": "svcctl bind"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 14",
+    "min": 1,
+    "claim": "EnumServicesStatusW"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 12",
+    "max": 0,
+    "claim": "no service created"
+   },
+   {
+    "filter": "smb2.filename contains \"PSEXESVC\"",
+    "max": 0,
+    "claim": "no PsExec names"
+   }
+  ]
+ }
+}

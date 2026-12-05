@@ -1,0 +1,7 @@
+# Attack: T1071.004 Application Layer Protocol: DNS - the dnscat2 client tunnels a command session through DNS queries; started without a domain it sends them straight to the server with the name "dnscat.{hex}".
+# Signal: DNS query name starting with "dnscat." followed by at least 18 hex characters (the 9-byte minimum dnscat2 packet, hex-encoded); distinctive because WILDCARD_PREFIX "dnscat" is hard-coded in client/tunnel_drivers/driver_dns.c and no resolver or application uses it.
+# Sources: https://attack.mitre.org/techniques/T1071/004/; https://github.com/iagox86/dnscat2/blob/42f8d783488836c0e24ff25571684170be0a0cc2/client/tunnel_drivers/driver_dns.c; detection: none found
+# References: ATT&CK T1071.004; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-dnscat2 (cyberlab lab capture, real dnscat2 client and server, commit 42f8d78): attack-direct.pcap fires; benign.pcap silent; attack-domain.pcap (domain mode) is covered by 1092206
+alert dns any any -> any any (msg:"ATTACK-US26 T1071.004 dnscat2 DNS tunnel query with dnscat. wildcard prefix"; dns.query; content:"dnscat."; startswith; fast_pattern; pcre:"/^dnscat\.[0-9a-f]{18}/"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1071/004/; reference:url,github.com/iagox86/dnscat2; metadata:mitre_technique_id T1071.004; sid:1092205; rev:1;)

@@ -1,0 +1,26 @@
+t1003-dcsync/attack: none
+t1003-dcsync/benign: none
+t1033-qwinsta/attack-legacy: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1033-qwinsta/attack-lsm: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1033-qwinsta/benign: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1176-extension/attack: 2006380 ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted x1
+t1176-extension/benign: 2006380 ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted x1
+t1187-forced-auth/attack-smb1: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1187-forced-auth/attack-smb2: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1187-forced-auth/benign-smb1: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1187-forced-auth/benign-smb2: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1204-wget/attack: 2000418 ET INFO Executable and linking format (ELF) file download x1; 2018959 ET INFO PE EXE or DLL Windows file download HTTP x1; 2019158 ET MALWARE Possible Malicious Invoice EXE x1; 2027076 ET INFO Wget Request for Executable x1
+t1204-wget/benign: 2018959 ET INFO PE EXE or DLL Windows file download HTTP x1; 2019158 ET MALWARE Possible Malicious Invoice EXE x1
+t1210-eternalblue/attack-check: 2025649 ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (MSF style) x1; 2025992 ET EXPLOIT Possible ETERNALBLUE Probe MS17-010 (Generic Flags) x1; 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1; 2102465 GPL NETBIOS SMB-DS IPC$ share access x1
+t1210-eternalblue/attack-exploit: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1; 2102465 GPL NETBIOS SMB-DS IPC$ share access x1
+t1210-eternalblue/benign: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1; 2102465 GPL NETBIOS SMB-DS IPC$ share access x1
+t1210-ftp/attack-modcopy: none
+t1210-ftp/attack-proftpd: none
+t1210-ftp/attack-vsftpd: none
+t1210-ftp/benign: none
+t1482-trustdisc/attack: 2034771 ET INFO Successful Non-Anonymous LDAPv3 Bind Request Outbound x1; 2034812 ET INFO Non-Anonymous LDAPv3 Bind Request Outbound x1
+t1482-trustdisc/benign: 2034771 ET INFO Successful Non-Anonymous LDAPv3 Bind Request Outbound x1; 2034812 ET INFO Non-Anonymous LDAPv3 Bind Request Outbound x1
+t1569-psexec/attack: 2010781 ET INFO PsExec service created x2; 2025701 ET INFO SMB2 NT Create AndX Request For an Executable File x1; 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1569-psexec/benign: 2067085 ET INFO NTLM Session Setup Request - Negotiate x1; 2067086 ET INFO NTLMv1 Session Setup Response - Challenge x1; 2067087 ET INFO NTLM Session Setup Request - Auth x1
+t1586-hydra/attack: 2006380 ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted x1; 2008453 ET SCAN Tomcat Auth Brute Force attempt (admin) x1; 2011497 ET SCAN Hydra User-Agent x1; 2025855 ET WEB_SPECIFIC_APPS Microhard Systems 3G/4G Cellular Ethernet and Ser x1
+t1586-hydra/benign: 2006380 ET INFO Outgoing Basic Auth Base64 HTTP Password detected unencrypted x1

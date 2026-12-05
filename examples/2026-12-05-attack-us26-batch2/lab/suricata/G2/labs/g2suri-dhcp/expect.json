@@ -1,0 +1,38 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "distinct": "dhcp.hw.mac_addr",
+    "min": 20,
+    "claim": "DISCOVERs with many random chaddr (starvation)"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 1 && dhcp.option.ip_address_lease_time == 10000",
+    "min": 20,
+    "claim": "pig.py DISCOVER option 51 lease_time 10000"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 2",
+    "min": 5,
+    "claim": "server OFFERs"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "min": 2
+   },
+   {
+    "filter": "dhcp.option.dhcp == 5",
+    "min": 1,
+    "claim": "ACK"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "distinct": "dhcp.hw.mac_addr",
+    "max": 1
+   }
+  ]
+ }
+}

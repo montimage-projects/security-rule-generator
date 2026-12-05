@@ -1,0 +1,74 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "12 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a == 192.0.2.66' matches 6 frame(s), expected 6..\u221e [claim: spoofed A record (dnschef --fakeip)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.flags.recavail == 1' matches 6 frame(s), expected 6..\u221e [claim: dnschef DNSHeader(qr=1, aa=1, ra=1)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.resp.ttl == 0' matches 6 frame(s), expected 6..\u221e [claim: dnslib RR default ttl=0 (dnschef passes no ttl)]"
+   }
+  ],
+  "frames": 12,
+  "linktype": "ether",
+  "duration": "1.086631 second",
+  "sha256": "6ac7aac094e4c506b0f07c7afc5e0e6fac3504561040d27527eae95f12aceefd"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "12 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.count.answers > 0' matches 6 frame(s), expected 6..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.resp.ttl == 0' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 12,
+  "linktype": "ether",
+  "duration": "1.079650 second",
+  "sha256": "4b84aca4c081fd118ca4d3b699686bba991d17060c629c3462e9aa5acd8434ab"
+ },
+ "lookalike-dnsmasq.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "12 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a == 192.0.2.66' matches 3 frame(s), expected 3..\u221e"
+   }
+  ],
+  "frames": 12,
+  "linktype": "ether",
+  "duration": "1.063831 second",
+  "sha256": "53c5a17d7a5e958f75c054cd380123039aa50a5880f95bc1040343c68e36a7da"
+ }
+}

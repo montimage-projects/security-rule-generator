@@ -1,0 +1,42 @@
+{
+ "max_frames": 2000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "icmp.type == 8 && data.data contains \"Passw0rd\"",
+    "min": 3,
+    "claim": "file content (credential CSV) carried in echo-request data"
+   },
+   {
+    "filter": "icmp.type == 8",
+    "min": 10,
+    "claim": "12 echo requests (-c 12)"
+   },
+   {
+    "filter": "icmp",
+    "min": 10,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "icmp.type == 8",
+    "min": 15,
+    "claim": "Linux, Windows-style and BSD-style pings"
+   },
+   {
+    "filter": "icmp.type == 0",
+    "min": 8
+   },
+   {
+    "filter": "data.data contains \"Passw0rd\"",
+    "max": 0
+   },
+   {
+    "filter": "icmp",
+    "min": 20,
+    "endpoints": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+# Attack: T1595.002 Vulnerability Scanning - before its web vulnerability checks, nmap NSE learns how the server answers a missing page by requesting /nmaplowercheck{time} and /NmapUpperCheck{time} (http.lua identify_404).
+# Signal: HTTP request URI containing "/nmaplowercheck" or "/NmapUpperCheck" followed by a Unix timestamp; distinctive because identify_404 hard-codes these names, and they survive a changed User-Agent.
+# Sources: https://attack.mitre.org/techniques/T1595/002/; https://raw.githubusercontent.com/nmap/nmap/master/nselib/http.lua; detection: none found
+# References: ATT&CK T1595.002; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx), real nmap 7.94SVN -sV --script vuln: nmap-vuln.pcap fires; benign.pcap silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.002 Nmap NSE identify_404 probe URI (nmaplowercheck/NmapUpperCheck)"; flow:established,to_server; http.uri; content:"map"; pcre:"/\/(?:nmaplowercheck|NmapUpperCheck)\d{9,}/"; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/002/; metadata:mitre_technique_id T1595.002; sid:1092218; rev:1;)

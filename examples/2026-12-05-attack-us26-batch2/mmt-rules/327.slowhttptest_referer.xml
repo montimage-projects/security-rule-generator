@@ -1,0 +1,15 @@
+<beginning>
+<!-- Attack: a slow / low-rate HTTP attack (T1499.002) opens many connections and sends a request header (or body) very slowly, never completing it, tying up the server's worker/connection slots with almost no bandwidth. The Slowhttptest tool stamps every request with a fixed Referer test string.
+     Signal: an HTTP request whose Referer header is Slowhttptest's fixed test string - "TESTING_PURPOSES_ONLY" (v1.8+), a "shekyan/slowhttptest" URL (v1.7) or a "nont.worry" URL (v1.6); distinctive because these are the tool's own hard-coded strings and never appear in a real client's Referer.
+     Signal note: MMT-DPI parses the Referer from the request's initial header block (confirmed: http.referer == "TESTING_PURPOSES_ONLY" on the lab trace), so the rule matches http.referer directly.
+     Sources: https://github.com/shekyan/slowhttptest (slowhttptest.cc static referer[] strings across versions); https://attack.mitre.org/techniques/T1499/002/; detection: https://attack.mitre.org/techniques/T1499/002/ (AN0490 worker-thread exhaustion)
+     References: ATT&CK T1499.002; CAPEC CAPEC-469; CVE none found
+     Thresholds: single-request content signature; one alert per request carrying the marker.
+     Evidence: pcap/slowhttp.pcap (source-faithful Slowhttptest emulator: incomplete request carrying the Referer marker; the real tool did not build on arm64). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="327" type_property="ATTACK"
+    description="Slow HTTP attack (T1499.002): HTTP Referer is a Slowhttptest test marker">
+    <event value="COMPUTE" event_id="1" description="HTTP request whose Referer is a Slowhttptest test string"
+        boolean_expression="((#strstr( http.referer, 'TESTING_PURPOSES_ONLY' ) != 0) || ((#strstr( http.referer, 'shekyan/slowhttptest' ) != 0) || (#strstr( http.referer, 'nont.worry' ) != 0)))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

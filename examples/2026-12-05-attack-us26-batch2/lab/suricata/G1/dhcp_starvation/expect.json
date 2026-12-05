@@ -1,0 +1,26 @@
+{
+  "max_frames": 40000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "dhcp.type == 1",
+        "min": 50,
+        "claim": "a DHCP DISCOVER flood (>=50 DISCOVERs) - starvation"
+      },
+      {
+        "filter": "dhcp.type == 1",
+        "distinct": "dhcp.hw.mac_addr",
+        "min": 20,
+        "claim": "many distinct client hardware addresses (random chaddr)"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "dhcp.type == 1",
+        "min": 1,
+        "max": 3,
+        "claim": "a single ordinary DHCP DISCOVER (benign)"
+      }
+    ]
+  }
+}

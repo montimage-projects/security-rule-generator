@@ -1,0 +1,44 @@
+{
+ "max_frames": 5000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.dstport == 2200 && tcp.payload[0:4] == 53:53:48:2d",
+    "min": 3,
+    "claim": "client SSH identification string sent to TCP 2200 (3 sessions)"
+   },
+   {
+    "filter": "tcp.srcport == 2200 && tcp.payload[0:4] == 53:53:48:2d",
+    "min": 3,
+    "claim": "server SSH identification string from TCP 2200"
+   },
+   {
+    "filter": "tcp.port == 22",
+    "max": 0,
+    "claim": "nothing on the standard port"
+   },
+   {
+    "filter": "tcp.port == 2200",
+    "min": 20,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.dstport == 22 && ssh.protocol",
+    "min": 3,
+    "claim": "SSH identification on standard port 22"
+   },
+   {
+    "filter": "tcp.port == 2200",
+    "max": 0,
+    "claim": "no non-standard-port SSH"
+   },
+   {
+    "filter": "tcp.port == 22",
+    "min": 20,
+    "endpoints": 2
+   }
+  ]
+ }
+}

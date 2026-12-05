@@ -1,0 +1,49 @@
+<beginning>
+<!-- Attack: TeamViewer used as an alternate command-and-control channel over UDP (T1219): the client exchanges UDP datagrams with TeamViewer's routers on port 5938 and, for direct sessions, with the peer on dynamic ports.
+     Signal: UDP, either direction: a datagram of more than 13 bytes with the TeamViewer marker 0x17 0x24 at payload offset 11 on port 5938, or 4 such datagrams in a row (no other UDP datagram between them) between one pair on other ports. Distinctive because nDPI identifies TeamViewer UDP by exactly this marker, and random UDP payloads carry it once in 65536 datagrams, never 4 in a row.
+     Sources: https://github.com/ntop/nDPI/blob/dev/src/lib/protocols/teamviewer.c (UDP payload[11..12] = 0x17 0x24, port 5938 or 4 packets); https://www.teamviewer.com/en/global/support/knowledge-base/teamviewer-remote/troubleshooting/ports-used-by-teamviewer/ (UDP 5938, peer-to-peer ports); detection: https://github.com/ntop/nDPI/blob/dev/src/lib/protocols/teamviewer.c (nDPI flags the flow with NDPI_DESKTOP_OR_FILE_SHARING_SESSION)
+     References: ATT&CK T1219; CAPEC none found; CVE none found
+     Thresholds: port 5938: first datagram per pair alerts; other ports: 4 consecutive marked datagrams per pair. One alert per pair per 60 s.
+     Evidence: lab/mmt/G2/labs/mmt-g2-346-teamviewer tv-udp trace (crafted: no runnable TeamViewer in the lab; only the documented bytes are real). WORKAROUND: read from udp.p_payload (lab/mmt/G2/dpi-requests/346.teamviewer_fields.md). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="347" type_property="ATTACK"
+    description="TeamViewer remote access over UDP (T1219): 0x17 0x24 marker at UDP payload offset 11">
+    <event value="COMPUTE" event_id="1"
+        description="marked datagram on 5938, or the 4th marked datagram in a row of a pair; first per pair in 60 s"
+        boolean_expression="((udp.len &gt; 21) &amp;&amp; (#em_tv_udp( udp.p_payload, udp.len, ip.src, ip.dst, udp.src_port, udp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define TU_SLOTS 4096
+#define TU_NEED 4
+#define TU_WIN 60
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+struct em_tu_slot { unsigned int k; unsigned int run; long fired; };
+static struct em_tu_slot em_tu_tab[TU_SLOTS];
+static inline int em_tv_udp( const void *payload, double ulen, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8;
+	unsigned int a, b, k;
+	struct em_tu_slot *e;
+	int strong;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n <= 13 ) return 0;
+	a = em_ip4( src ); b = em_ip4( dst );
+	k = ( a < b ) ? ( a * 2654435761u ^ b * 40503u ) : ( b * 2654435761u ^ a * 40503u );
+	e = &em_tu_tab[ k % TU_SLOTS ];
+	if( e->k != k ){ e->k = k; e->run = 0; e->fired = 0; }
+	if( p[11] != 0x17 || p[12] != 0x24 ){ e->run = 0; return 0; }
+	e->run++;
+	strong = ( (int) sport == 5938 || (int) dport == 5938 );
+	if( ( strong || e->run >= TU_NEED ) && ( e->fired == 0 || now->tv_sec - e->fired >= TU_WIN ) ){ e->fired = now->tv_sec; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

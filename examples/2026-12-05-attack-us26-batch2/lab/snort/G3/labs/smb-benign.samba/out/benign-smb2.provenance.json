@@ -1,0 +1,133 @@
+{
+ "trace": "benign-smb2.pcap",
+ "origin": "lab capture",
+ "generator": "smb-benign.samba mode benign-smb2",
+ "lab": "smb-benign.samba",
+ "created_at": "2026-12-05T20:57:23Z",
+ "frames": 259,
+ "sha256": "5ba30e775b653910e4a3dd06b2ebb81505ea08ae932b1da2cf7ac1802f9f05a2",
+ "project": "cyberlab-g3-smb-benign",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-g3-smb-benign-generator:latest@sha256:4d6b23e5b90b",
+  "cyberlab-g3-smb-benign-victim:latest@sha256:d2cc7e262968",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.29.0.2",
+   "ipv6": "",
+   "mac": "5e:29:d5:8d:d9:eb"
+  },
+  "victim": {
+   "ipv4": "172.29.0.1",
+   "ipv6": "",
+   "mac": "a2:b3:78:03:14:f7"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> benign-smb2",
+ "env": {
+  "MODE": "benign-smb2",
+  "PCAP": "benign-smb2",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "b5da332bbb7c94d080eca590da6f272e4ba2d7f607e7a4bef848277ccf872b5d",
+  "client-image/Dockerfile": "6285f496c0e7105ba33bf4d1555b0f422aee0dd2d6abbf7cd5a26b300ec3852f",
+  "gen/run.sh": "8cce4059770cdb759aaed0421cee81dac5ba9f574b3e44124f00d20a59f6f6f0",
+  "server-image/Dockerfile": "ce9d0dc23b437339b97895810942bbe0b7cee81f85e2730546efa1628cfa34d2",
+  "server-image/smb.conf": "9feed113e29780e13f010c25417d6237b4400505b1580689676c1ff0459058d5",
+  "server-image/start.sh": "cade28ce595dee3168b47b615d774807e7d1765c0199748e354ce746aa19c507"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/benign-smb2.pcap",
+    "tcp",
+    "port",
+    "445",
+    "or",
+    "tcp",
+    "port",
+    "139"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "command": [
+    "sh",
+    "/lab/run.sh"
+   ],
+   "environment": {
+    "MODE": "benign-smb2"
+   }
+  },
+  "victim": {
+   "build": "server-image",
+   "command": [
+    "sh",
+    "/srv/start.sh"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:4d6b23e5b90b6712e5e2ff2d7da47710529505be9317237f88312e5699d9c684",
+   "tags": [
+    "cyberlab-g3-smb-benign-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:57:10.315106219+01:00"
+  },
+  {
+   "id": "sha256:d2cc7e2629689f3a4e23d7e4264cf6d92db3b174c84c94de52869ac406e82db4",
+   "tags": [
+    "cyberlab-g3-smb-benign-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:57:09.542515835+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.22",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

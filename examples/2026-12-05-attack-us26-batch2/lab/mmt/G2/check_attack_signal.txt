@@ -1,0 +1,249 @@
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: **References.** has text
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: References ATT&CK: T1048.003
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 340 — T1048.003 Exfiltration over FTP (Caldera)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: **References.** has text
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: References ATT&CK: T1048.003
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 341 — T1048.003 Exfiltration over ICMP (hping3)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **Attack.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **Signal.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **Evasions.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **Sources.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: **References.** has text
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: Sources Attack: URL
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: References ATT&CK: T1071.004
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rules 342 and 343 — T1071.004 Command and Control over DNS (dnscat2)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: **References.** has text
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: References ATT&CK: T1205.001
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 345 — T1205.001 Traffic Signaling: port knocking (knockd)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **Attack.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **Signal.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **Evasions.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **Sources.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: **References.** has text
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: Sources Attack: URL
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: References ATT&CK: T1219
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rules 346, 347 and 348 — T1219 Remote Access Software: TeamViewer (TCP and UDP)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **Attack.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **Signal.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **Evasions.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **Sources.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: **References.** has text
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: Sources Attack: URL
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: References ATT&CK: T1557.003
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rules 349 and 350 — T1557.003 Adversary-in-the-Middle: DHCP spoofing (DHCPig and a rogue DHCP server)]: References CAPEC: CAPEC-697
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: **References.** has text
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: References ATT&CK: T1565.002
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 351 — T1565.002 Transmitted Data Manipulation: spoofed DNS response (dnschef)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **Attack.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **Signal.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **Sources.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: **References.** has text
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: References ATT&CK: T1571
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 352 — T1571 Non-Standard Port: SSH on port 2200]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **Attack.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **Signal.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **Evasions.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **Sources.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: **References.** has text
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: Sources Attack: URL
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: References ATT&CK: T1595.002
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rules 353 and 354 — T1595.002 Vulnerability scanning (nmap)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **Attack.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **Signal.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **Evasions.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **Sources.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: **References.** has text
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: Sources Attack: URL
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: References ATT&CK: T1595.003
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rules 355 and 356 — T1595.003 Web application scanning (dirb, gobuster)]: References CAPEC: none found — searched
+PASS 340.ftp_caldera_exfil_stor.xml: XML parses
+PASS 340.ftp_caldera_exfil_stor.xml: comment Attack: present
+PASS 340.ftp_caldera_exfil_stor.xml: comment Signal: present
+PASS 340.ftp_caldera_exfil_stor.xml: comment Sources: present
+PASS 340.ftp_caldera_exfil_stor.xml: comment References ATT&CK: T1048.003
+PASS 340.ftp_caldera_exfil_stor.xml: comment References CVE: none found
+PASS 340.ftp_caldera_exfil_stor.xml: comment References CAPEC: none found
+PASS 340.ftp_caldera_exfil_stor.xml: comment References: ids match the report
+PASS 341.icmp_echo_exfil_payload.xml: XML parses
+PASS 341.icmp_echo_exfil_payload.xml: comment Attack: present
+PASS 341.icmp_echo_exfil_payload.xml: comment Signal: present
+PASS 341.icmp_echo_exfil_payload.xml: comment Sources: present
+PASS 341.icmp_echo_exfil_payload.xml: comment References ATT&CK: T1048.003
+PASS 341.icmp_echo_exfil_payload.xml: comment References CVE: none found
+PASS 341.icmp_echo_exfil_payload.xml: comment References CAPEC: none found
+PASS 341.icmp_echo_exfil_payload.xml: comment References: ids match the report
+PASS 342.dnscat2_tag_query.xml: XML parses
+PASS 342.dnscat2_tag_query.xml: comment Attack: present
+PASS 342.dnscat2_tag_query.xml: comment Signal: present
+PASS 342.dnscat2_tag_query.xml: comment Sources: present
+PASS 342.dnscat2_tag_query.xml: comment References ATT&CK: T1071.004
+PASS 342.dnscat2_tag_query.xml: comment References CVE: none found
+PASS 342.dnscat2_tag_query.xml: comment References CAPEC: none found
+PASS 342.dnscat2_tag_query.xml: comment References: ids match the report
+PASS 343.dns_hex_tunnel_queries.xml: XML parses
+PASS 343.dns_hex_tunnel_queries.xml: comment Attack: present
+PASS 343.dns_hex_tunnel_queries.xml: comment Signal: present
+PASS 343.dns_hex_tunnel_queries.xml: comment Sources: present
+PASS 343.dns_hex_tunnel_queries.xml: comment References ATT&CK: T1071.004
+PASS 343.dns_hex_tunnel_queries.xml: comment References CVE: none found
+PASS 343.dns_hex_tunnel_queries.xml: comment References CAPEC: none found
+PASS 343.dns_hex_tunnel_queries.xml: comment References: ids match the report
+PASS 345.port_knock_then_connect.xml: XML parses
+PASS 345.port_knock_then_connect.xml: comment Attack: present
+PASS 345.port_knock_then_connect.xml: comment Signal: present
+PASS 345.port_knock_then_connect.xml: comment Sources: present
+PASS 345.port_knock_then_connect.xml: comment References ATT&CK: T1205.001
+PASS 345.port_knock_then_connect.xml: comment References CVE: none found
+PASS 345.port_knock_then_connect.xml: comment References CAPEC: none found
+PASS 345.port_knock_then_connect.xml: comment References: ids match the report
+PASS 346.teamviewer_tcp.xml: XML parses
+PASS 346.teamviewer_tcp.xml: comment Attack: present
+PASS 346.teamviewer_tcp.xml: comment Signal: present
+PASS 346.teamviewer_tcp.xml: comment Sources: present
+PASS 346.teamviewer_tcp.xml: comment References ATT&CK: T1219
+PASS 346.teamviewer_tcp.xml: comment References CVE: none found
+PASS 346.teamviewer_tcp.xml: comment References CAPEC: none found
+PASS 346.teamviewer_tcp.xml: comment References: ids match the report
+PASS 347.teamviewer_udp.xml: XML parses
+PASS 347.teamviewer_udp.xml: comment Attack: present
+PASS 347.teamviewer_udp.xml: comment Signal: present
+PASS 347.teamviewer_udp.xml: comment Sources: present
+PASS 347.teamviewer_udp.xml: comment References ATT&CK: T1219
+PASS 347.teamviewer_udp.xml: comment References CVE: none found
+PASS 347.teamviewer_udp.xml: comment References CAPEC: none found
+PASS 347.teamviewer_udp.xml: comment References: ids match the report
+PASS 348.teamviewer_dns_lookup.xml: XML parses
+PASS 348.teamviewer_dns_lookup.xml: comment Attack: present
+PASS 348.teamviewer_dns_lookup.xml: comment Signal: present
+PASS 348.teamviewer_dns_lookup.xml: comment Sources: present
+PASS 348.teamviewer_dns_lookup.xml: comment References ATT&CK: T1219
+PASS 348.teamviewer_dns_lookup.xml: comment References CVE: none found
+PASS 348.teamviewer_dns_lookup.xml: comment References CAPEC: none found
+PASS 348.teamviewer_dns_lookup.xml: comment References: ids match the report
+PASS 349.dhcp_starvation.xml: XML parses
+PASS 349.dhcp_starvation.xml: comment Attack: present
+PASS 349.dhcp_starvation.xml: comment Signal: present
+PASS 349.dhcp_starvation.xml: comment Sources: present
+PASS 349.dhcp_starvation.xml: comment References ATT&CK: T1557.003
+PASS 349.dhcp_starvation.xml: comment References CVE: none found
+PASS 349.dhcp_starvation.xml: comment References CAPEC: CAPEC-697
+PASS 349.dhcp_starvation.xml: comment References: ids match the report
+PASS 350.dhcp_rogue_server.xml: XML parses
+PASS 350.dhcp_rogue_server.xml: comment Attack: present
+PASS 350.dhcp_rogue_server.xml: comment Signal: present
+PASS 350.dhcp_rogue_server.xml: comment Sources: present
+PASS 350.dhcp_rogue_server.xml: comment References ATT&CK: T1557.003
+PASS 350.dhcp_rogue_server.xml: comment References CVE: none found
+PASS 350.dhcp_rogue_server.xml: comment References CAPEC: CAPEC-697
+PASS 350.dhcp_rogue_server.xml: comment References: ids match the report
+PASS 351.dnschef_spoofed_answer.xml: XML parses
+PASS 351.dnschef_spoofed_answer.xml: comment Attack: present
+PASS 351.dnschef_spoofed_answer.xml: comment Signal: present
+PASS 351.dnschef_spoofed_answer.xml: comment Sources: present
+PASS 351.dnschef_spoofed_answer.xml: comment References ATT&CK: T1565.002
+PASS 351.dnschef_spoofed_answer.xml: comment References CVE: none found
+PASS 351.dnschef_spoofed_answer.xml: comment References CAPEC: none found
+PASS 351.dnschef_spoofed_answer.xml: comment References: ids match the report
+PASS 352.ssh_non_standard_port.xml: XML parses
+PASS 352.ssh_non_standard_port.xml: comment Attack: present
+PASS 352.ssh_non_standard_port.xml: comment Signal: present
+PASS 352.ssh_non_standard_port.xml: comment Sources: present
+PASS 352.ssh_non_standard_port.xml: comment References ATT&CK: T1571
+PASS 352.ssh_non_standard_port.xml: comment References CVE: none found
+PASS 352.ssh_non_standard_port.xml: comment References CAPEC: none found
+PASS 352.ssh_non_standard_port.xml: comment References: ids match the report
+PASS 353.nmap_probe_strings.xml: XML parses
+PASS 353.nmap_probe_strings.xml: comment Attack: present
+PASS 353.nmap_probe_strings.xml: comment Signal: present
+PASS 353.nmap_probe_strings.xml: comment Sources: present
+PASS 353.nmap_probe_strings.xml: comment References ATT&CK: T1595.002
+PASS 353.nmap_probe_strings.xml: comment References CVE: none found
+PASS 353.nmap_probe_strings.xml: comment References CAPEC: none found
+PASS 353.nmap_probe_strings.xml: comment References: ids match the report
+PASS 354.vuln_scan_port_discovery.xml: XML parses
+PASS 354.vuln_scan_port_discovery.xml: comment Attack: present
+PASS 354.vuln_scan_port_discovery.xml: comment Signal: present
+PASS 354.vuln_scan_port_discovery.xml: comment Sources: present
+PASS 354.vuln_scan_port_discovery.xml: comment References ATT&CK: T1595.002
+PASS 354.vuln_scan_port_discovery.xml: comment References CVE: none found
+PASS 354.vuln_scan_port_discovery.xml: comment References CAPEC: none found
+PASS 354.vuln_scan_port_discovery.xml: comment References: ids match the report
+PASS 355.http_404_burst.xml: XML parses
+PASS 355.http_404_burst.xml: comment Attack: present
+PASS 355.http_404_burst.xml: comment Signal: present
+PASS 355.http_404_burst.xml: comment Sources: present
+PASS 355.http_404_burst.xml: comment References ATT&CK: T1595.003
+PASS 355.http_404_burst.xml: comment References CVE: none found
+PASS 355.http_404_burst.xml: comment References CAPEC: none found
+PASS 355.http_404_burst.xml: comment References: ids match the report
+PASS 356.gobuster_user_agent.xml: XML parses
+PASS 356.gobuster_user_agent.xml: comment Attack: present
+PASS 356.gobuster_user_agent.xml: comment Signal: present
+PASS 356.gobuster_user_agent.xml: comment Sources: present
+PASS 356.gobuster_user_agent.xml: comment References ATT&CK: T1595.003
+PASS 356.gobuster_user_agent.xml: comment References CVE: none found
+PASS 356.gobuster_user_agent.xml: comment References CAPEC: none found
+PASS 356.gobuster_user_agent.xml: comment References: ids match the report
+RESULT PASS

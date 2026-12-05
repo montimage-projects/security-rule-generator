@@ -1,0 +1,28 @@
+{
+ "trace": "benign.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen.py benign.pcap@t1033",
+ "lab": "t1033-qwinsta",
+ "created_at": "2026-12-05T20:58:29Z",
+ "frames": 70,
+ "sha256": "a1921a3d400ff2c33f0394681aa6beefa97a8f7bae638565281c661799c20a5d",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> benign.pcap --script gen.py -- benign.pcap@t1033",
+ "inputs": {
+  "gen.py": "663a41afc17e9b1456ada2bbbf8120661bfef0e76bc779eac1975be2fa2afe19"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ },
+ "lab_traces_at_generation": {
+  "attack-legacy.pcap": "299873dee70e0a1404ef65e8e6fa62ce7fc3c9b60ff0d98c8927bebdde90c9f2",
+  "attack-lsm.pcap": "5cdb069ca13bd09f87b657172f296dc69ceddf0f41012287834d7e1a03cab615"
+ }
+}

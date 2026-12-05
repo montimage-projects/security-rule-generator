@@ -1,0 +1,35 @@
+<beginning>
+<!-- Attack: Service execution (T1569.002) with Sysinternals PsExec: PsExec copies PSEXESVC.exe to the ADMIN$ share of the target, creates and starts a service of that name through the Service Control Manager, and talks to it through \pipe\PSEXESVC* named pipes.
+     Signal: SMB1 or SMB2/3 message over TCP 445 or 139, client to server, carrying the UTF-16LE name PSEXESVC (case-insensitive) in a file or pipe name (CREATE of PSEXESVC.exe on ADMIN$, the PSEXESVC pipes) or in the svcctl CreateService stub. Distinctive because the string is the default PsExec service name and appears nowhere else.
+     Sources: https://learn.microsoft.com/en-us/sysinternals/downloads/psexec (PsExec, -r names the remote service to create); detection: https://rules.emergingthreats.net/open/suricata-7.0/emerging-all.rules (ET POLICY PsExec service created: content P|00|S|00|E|00|X|00|E|00|S|00|V|00|C nocase to 139/445); https://attack.mitre.org/techniques/T1569/002/
+     References: ATT&CK T1569, T1569.002; CAPEC none found; CVE none found
+     Thresholds: none: one alert per SMB segment carrying the name. PsExec -r with another service name evades it (rule 369 covers the service creation).
+     Evidence: lab/mmt/G3/pcap/368_369.psexec.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/368_369.psexec.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="368" type_property="ATTACK"
+    description="Service execution (T1569.002): PsExec PSEXESVC service binary or pipe name in SMB traffic">
+    <event value="COMPUTE" event_id="1"
+        description="SMB message to 445/139 carrying UTF-16LE PSEXESVC"
+        boolean_expression="(((tcp.dest_port == 445)||(tcp.dest_port == 139))&amp;&amp;(#em_psexesvc(tcp.p_payload, tcp.payload_len) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_psexesvc( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	static const char w[] = "psexesvc";
+	size_t n = (size_t) len, i, k;
+	if( p == NULL || n < 8 + 16 ) return 0;
+	if( ! ( ( p[4] == 0xfe || p[4] == 0xff ) && p[5] == 'S' && p[6] == 'M' && p[7] == 'B' ) ) return 0;
+	for( i = 8; i + 16 <= n; i++ ){
+		for( k = 0; k < 8; k++ ){
+			unsigned char c = p[i + 2*k];
+			if( c >= 'A' && c <= 'Z' ) c = (unsigned char) ( c + 32 );
+			if( c != (unsigned char) w[k] || p[i + 2*k + 1] != 0 ) break;
+		}
+		if( k == 8 ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

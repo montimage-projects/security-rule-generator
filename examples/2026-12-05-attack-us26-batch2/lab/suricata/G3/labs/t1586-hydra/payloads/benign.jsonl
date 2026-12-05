@@ -1,0 +1,9 @@
+# Normal use of the same login page by a browser: a typo, a good login, browsing, one Basic-auth admin request, a password change.
+{"name":"login-page","method":"GET","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"}}
+{"name":"login-typo","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0","Content-Type":"application/x-www-form-urlencoded","Referer":"http://victim/login.php"},"body":"username=alice&password=Sprng-2026&Login=Login"}
+{"name":"login-ok","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0","Content-Type":"application/x-www-form-urlencoded","Referer":"http://victim/login.php"},"body":"username=alice&password=Spring-2026&Login=Login"}
+{"name":"home","method":"GET","path":"/index.php","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0","Cookie":"PHPSESSID=lab1"}}
+{"name":"search","method":"GET","path":"/index.php?q=password+reset+policy","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0","Cookie":"PHPSESSID=lab1"}}
+{"name":"admin-basic","method":"GET","path":"/admin/","headers":{"User-Agent":"curl/8.5.0","Authorization":"Basic YWRtaW46bGFiLW9ubHk="}}
+{"name":"change-password","method":"POST","path":"/account/password","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0","Content-Type":"application/x-www-form-urlencoded","Cookie":"PHPSESSID=lab1"},"body":"old_password=x&new_password=y&confirm=y"}
+{"name":"logout","method":"GET","path":"/logout.php","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0","Cookie":"PHPSESSID=lab1"}}

@@ -1,0 +1,7 @@
+# Attack: T1176 - the same malicious Chrome extension polls its Elasticsearch every 30-60 s for redirect rules and for JavaScript/DOM to inject into the active tab.
+# Signal: HTTP GET, client to server, URI "/router/data/_search" or "/js/data/_search?q=data.userid:" or "/dom/data/_search?q=data.userid:" (background.js timerEvent, injectionEvent, tabs.onUpdated); distinctive because the index names router/js/dom with a data.userid query are the tool's command channel
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: threshold type limit, track by_src, count 1, seconds 300 (the extension polls every 30-60 s).
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 1 (limit); out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension order poll (router/js/dom _search)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/data/_search"; fast_pattern; pcre:"/^\/(?:router\/data\/_search(?:$|\?)|(?:js|dom)\/data\/_search\?q=data\.userid:)/"; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092312; rev:1;)

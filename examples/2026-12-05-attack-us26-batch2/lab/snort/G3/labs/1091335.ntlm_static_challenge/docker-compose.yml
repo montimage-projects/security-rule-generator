@@ -1,0 +1,27 @@
+# summary: forced SMB authentication to an impacket smbserver.py capture server (fixed NTLM challenge), SMB2/3 and SMB1 clients
+# Run: cyberlab run <lab> attack-smb2 ; cyberlab run <lab> attack-smb1
+name: cyberlab-g3-1091335-ntlm
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    build: { context: ./server-image }
+    networks: [lab]
+    command: sh -c "mkdir -p /srv/share && echo hello > /srv/share/readme.txt && smbserver.py -smb2support SHARE /srv/share"
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 445
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: { context: ./client-image }
+    networks: [lab]
+    environment: { MODE: "${MODE:-attack-smb2}" }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./gen:/lab:ro"]
+    command: sh /lab/run.sh

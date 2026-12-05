@@ -1,0 +1,25 @@
+{
+ "trace": "attack-legacy-sealed.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen_tsts.py attack-legacy-sealed",
+ "lab": "1091305.tsts_session_enum",
+ "created_at": "2026-12-05T20:50:45Z",
+ "frames": 66,
+ "sha256": "9c5150f939eb7ae5c592056f6300e4d5c91297425ae3c40192a3a6bdd94ecf33",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> attack-legacy-sealed.pcap --script gen_tsts.py -- attack-legacy-sealed",
+ "inputs": {
+  "gen_tsts.py": "e2de564dc162a8c3cca31a68a4279f7612e99a21c658d3b3bbf269df2695d482",
+  "wire.py": "4e5cb3f7612143fa269fbbce6e55878c6d6cdd84e976fdf554d0a33d0417fdd2"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

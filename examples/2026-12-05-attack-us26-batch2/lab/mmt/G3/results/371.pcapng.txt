@@ -1,0 +1,10 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   371.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   371.http_bruteforce_customua.attack.pcapng exit=0
+PASS attack    371.http_bruteforce_customua.attack.pcapng: 1 alert(s) for rule 371 (need >= 1)
+     sample: 10,0,"",1796503502,371,"detected","attack","Web login brute force (T1586.001/T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 60 s",{"event_1":{"timestamp":1700000000.939999,"counter":94,"attributes":[["meta.utime",1700000000.939999],["ip.src","10.20.0.11"],["ip.dst","10.20.1.5"],["tcp.src_port",51109],["tcp.dest_port",80],["tcp.payload_len",232],["tcp.
+PASS runtime   370_371.http_login.benign.pcapng exit=0
+PASS benign    370_371.http_login.benign.pcapng: 0 alerts
+RESULT PASS

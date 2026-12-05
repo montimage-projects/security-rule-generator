@@ -1,0 +1,7 @@
+# Attack: UDP flood with LOIC (ATT&CK T1498.001). LOIC UDP mode repeatedly sends its configured message to the target port (XXPFlooder.cs); the default message (frmMain.Designer.cs txtData.Text) is "U dun goofed".
+# Signal: UDP -> victim payload containing "U dun goofed", above 3 in 5 s from one source; distinctive because the string is LOIC's built-in default and has no meaning in any UDP protocol.
+# Sources: https://github.com/NewEraCracker/LOIC (src/XXPFlooder.cs, src/frmMain.Designer.cs); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET DOS LOIC GET sid 2016031 keys on LOIC's other default strings)
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: 3 datagrams/5 s per source (detection_filter track by_src). Covers both LOIC UDP captures (UDP1, UDP2).
+# Evidence: cyberlab lab capture labs/hping3-dos — loic_udp.pcap fires (1597 alerts); benign.pcap silent.
+alert udp any any -> any any (msg:"US26 T1498.001 LOIC UDP flood default message"; content:"U dun goofed",fast_pattern; detection_filter:track by_src, count 3, seconds 5; classtype:attempted-dos; reference:url,github.com/NewEraCracker/LOIC; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1091102; rev:1;)

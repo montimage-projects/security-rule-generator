@@ -1,0 +1,7 @@
+# Attack: Direct UDP flood (ATT&CK T1498.001). hping3 --udp (and Caldera, which drives hping3) floods UDP datagrams at a victim port; hping3's default data_size is 0, so each datagram is empty.
+# Signal: UDP -> victim, zero-payload datagrams (dsize 0) above 200/s from one source; distinctive because ordinary UDP (DNS, QUIC, VoIP, games) carries a payload, so sustained empty-payload UDP at flood rate is abnormal.
+# Sources: https://github.com/antirez/hping (hping2.h data_size=0; sendudp.c); detection: none found (searched ET Open 11346 emerging-all.rules)
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: 200 datagrams/s per source (detection_filter track by_src).
+# Evidence: cyberlab lab capture labs/hping3-dos — udp.pcap fires (1301 alerts); benign.pcap and benign_burst.pcap silent.
+alert udp any any -> any any (msg:"US26 T1498.001 empty-payload UDP flood (hping3/Caldera)"; dsize:0; detection_filter:track by_src, count 200, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1091101; rev:1;)

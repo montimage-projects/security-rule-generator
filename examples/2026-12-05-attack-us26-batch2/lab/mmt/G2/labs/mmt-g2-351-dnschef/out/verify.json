@@ -1,0 +1,86 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.resp.ttl == 0 && dns.a == 192.0.2.66' matches 12 frame(s), expected 12..\u221e [claim: dnschef cooked answers: AA set, TTL 0 (dnslib RR default), fake IP]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.count.add_rr == 0' matches 12 frame(s), expected 12..\u221e [claim: no additional records even for EDNS queries]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "2.196453 seconds",
+  "sha256": "e11d2207a4bc9f6e798fec802cb65676bc5d19955ececf15e03e5987ea6eb6b2"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a' matches 12 frame(s), expected 12..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dns.resp.ttl == 0' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "2.162010 seconds",
+  "sha256": "a17f9cf24757fe7048533d5e128b623bc05ac1d2a239e186a030a827479550cf"
+ },
+ "lookalike.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a' matches 12 frame(s), expected 12..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.resp.ttl == 0' matches 12 frame(s), expected 1..\u221e [claim: dnsmasq default local-ttl 0: the known look-alike]"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "2.203285 seconds",
+  "sha256": "5c58cdaeeddfc7ba35901c9a94cf784467adc74d7dfd2f881876e257f412e82f"
+ }
+}

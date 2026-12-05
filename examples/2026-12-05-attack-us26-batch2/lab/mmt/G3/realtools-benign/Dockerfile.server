@@ -1,0 +1,8 @@
+FROM debian:12-slim
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends samba slapd vsftpd tcpdump python3 procps && rm -rf /var/lib/apt/lists/*
+RUN useradd -m alice && echo 'alice:Passw0rd!' | chpasswd && (echo 'Passw0rd!'; echo 'Passw0rd!') | smbpasswd -s -a alice \
+ && mkdir -p /srv/share /var/run/vsftpd/empty /srv/www && chown alice /srv/share \
+ && printf '[global]\n server role = standalone server\n map to guest = never\n server min protocol = NT1\n[share]\n path = /srv/share\n read only = no\n valid users = alice\n' > /etc/samba/smb.conf \
+ && printf 'listen=YES\nlocal_enable=YES\nwrite_enable=YES\nseccomp_sandbox=NO\n' > /etc/vsftpd.conf \
+ && echo hi > /srv/www/index.html && head -c 2000 /dev/urandom > /srv/www/pkg.tar.gz && head -c 2000 /dev/urandom > /srv/www/setup.exe
+CMD bash -c 'tcpdump -i eth0 -U -s 0 -w /out/realtools.benign.pcap not arp & sleep 1; slapd -h "ldap:///" -u openldap -g openldap; vsftpd /etc/vsftpd.conf & smbd -D; (cd /srv/www && python3 -m http.server 8000 &) ; sleep 3600'

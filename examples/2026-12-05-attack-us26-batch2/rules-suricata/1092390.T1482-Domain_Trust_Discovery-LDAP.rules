@@ -1,0 +1,10 @@
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1482-Domain_Trust_Discovery-LDAP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1482 - dsquery * -filter "(objectClass=trustedDomain)" (or an LDAP tool doing the same) lists the domain trusts stored as trustedDomain objects in Active Directory.
+# Signal: LDAP over TCP 389 or 3268, client to server, a BER equality filter whose attribute is objectClass or objectCategory and whose value is "trustedDomain" (bytes 04 0b objectClass 04 0d trustedDomain); distinctive because normal directory clients search users, groups and computers, not trust objects
+# Sources: https://attack.mitre.org/techniques/T1482/; https://learn.microsoft.com/en-us/windows/win32/adschema/c-trusteddomain; detection: none found
+# References: ATT&CK T1482; CAPEC none found; CVE none found
+# Thresholds: none. Blind to SASL-sealed LDAP (Kerberos sealing via ADS_USE_SEALING) and LDAPS; Suricata 7.0.17 has no LDAP parser, so the rule reads raw TCP payload.
+# Evidence: lab/suricata/G3/labs/t1482-trustdisc (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap 0
+alert tcp any any -> any [389,3268] (msg:"ATTACK-US26 T1482 LDAP search for trustedDomain objects (domain trust discovery)"; flow:established,to_server; content:"trustedDomain"; nocase; fast_pattern; pcre:"/\x04(?:\x0bobjectClass|\x0eobjectCategory)\x04\x0dtrustedDomain/i"; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1482/; metadata:mitre_technique_id T1482; sid:1092390; rev:1;)

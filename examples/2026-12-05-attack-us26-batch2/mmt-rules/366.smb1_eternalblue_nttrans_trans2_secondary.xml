@@ -1,0 +1,37 @@
+<beginning>
+<!-- Attack: EternalBlue (T1210, MS17-010, CVE-2017-0144): the Metasploit module exploit/windows/smb/ms17_010_eternalblue sends an SMBv1 NT Trans request with function 0 and an oversized FEA list total (send_big_trans2), then the rest of the list in SMB_COM_TRANSACTION2_SECONDARY fragments, overflowing SrvOs2FeaListSizeToNt in srv.sys.
+     Signal: SMBv1 over TCP (NetBIOS session header then FF SMB), client to server: an NT_TRANSACT request (command 0xA0) whose Function is 0 (no NT Trans function 0 exists; defined ones are 1 to 8) and whose TotalDataCount is at least 0x10000, followed within 10 s on the same TCP connection by a TRANSACTION2_SECONDARY request (command 0x33). Distinctive because NT Trans function 0 is invalid and Trans2 Secondary is almost never used by real clients; current Windows speaks SMB2/3.
+     Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb (send_big_trans2: NtTrans request, setup 0, total_data_count = FEA list length, then Trans2 RequestSecondary); https://www.cve.org/CVERecord?id=CVE-2017-0144; detection: https://rules.emergingthreats.net/open/suricata-7.0/emerging-all.rules (ET EXPLOIT ETERNALBLUE MS17-010 rules on SMB1 command 0x33 heap spray and NT Trans)
+     References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
+     Thresholds: TotalDataCount >= 0x10000 (65536; the exploit sends about 0x11000); Trans2 Secondary within 10 s of the NT Trans request on the same connection. One alert per NT Trans and Trans2 Secondary pair (measured: 1 alert for 1 NT Trans followed by 4 Secondary fragments).
+     Evidence: lab/mmt/G3/pcap/366.eternalblue.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/366.eternalblue.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="10" property_id="366" type_property="ATTACK"
+    description="EternalBlue MS17-010 (T1210, CVE-2017-0144): SMBv1 NT Trans function 0 with an oversized data total, then Trans2 Secondary on the same connection">
+    <event value="COMPUTE" event_id="1"
+        description="SMBv1 NT_TRANSACT request, function 0, TotalDataCount at least 0x10000"
+        boolean_expression="((tcp.payload_len > 75)&amp;&amp;(#em_nt_trans_f0(tcp.p_payload, tcp.payload_len) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="SMBv1 TRANSACTION2_SECONDARY request on the same TCP connection"
+        boolean_expression="((#em_trans2_sec(tcp.p_payload, tcp.payload_len) == 1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;((tcp.src_port == tcp.src_port.1)&amp;&amp;(tcp.dest_port == tcp.dest_port.1)))))"/>
+</property>
+<embedded_functions><![CDATA[
+/* SMBv1 request header at payload+4 (after the 4-byte NetBIOS session header): FF 'S' 'M' 'B', command, reply flag clear. */
+static inline int em_smb1_req( const unsigned char *p, size_t n, unsigned char cmd ){
+	if( p == NULL || n < 4 + 33 ) return 0;
+	if( p[0] != 0 || p[4] != 0xff || p[5] != 'S' || p[6] != 'M' || p[7] != 'B' ) return 0;
+	return p[8] == cmd && ( p[4 + 9] & 0x80 ) == 0;
+}
+static inline int em_nt_trans_f0( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t n = (size_t) len;
+	unsigned int total;
+	if( ! em_smb1_req( p, n, 0xa0 ) || n < 4 + 71 ) return 0;
+	if( p[4 + 32] < 19 ) return 0;
+	total = (unsigned int) p[4 + 40] + 256u * ( (unsigned int) p[4 + 41] + 256u * ( (unsigned int) p[4 + 42] + 256u * (unsigned int) p[4 + 43] ) );
+	return p[4 + 69] == 0 && p[4 + 70] == 0 && total >= 0x10000;
+}
+static inline int em_trans2_sec( const void *payload, double len ){
+	return em_smb1_req( (const unsigned char *) payload, (size_t) len, 0x33 );
+}
+]]></embedded_functions>
+</beginning>

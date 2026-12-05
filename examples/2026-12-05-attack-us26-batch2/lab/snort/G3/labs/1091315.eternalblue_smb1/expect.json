@@ -1,0 +1,39 @@
+{
+ "max_frames": 5000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "smb.cmd == 0xa0",
+    "min": 2,
+    "claim": "NT_TRANSACT requests and responses"
+   },
+   {
+    "filter": "smb.cmd == 0x33",
+    "min": 10,
+    "claim": "TRANSACTION2_SECONDARY fragments"
+   },
+   {
+    "filter": "smb.cmd == 0x75",
+    "min": 2,
+    "claim": "IPC$ tree connects"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "smb.cmd == 0x32",
+    "min": 3,
+    "claim": "TRANS2 requests"
+   },
+   {
+    "filter": "smb.cmd == 0x33",
+    "max": 0,
+    "claim": "no secondary fragments"
+   },
+   {
+    "filter": "smb.cmd == 0xa0",
+    "min": 1,
+    "claim": "a small NT_TRANSACT"
+   }
+  ]
+ }
+}

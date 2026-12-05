@@ -1,0 +1,122 @@
+{
+ "slowhttptest.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2046 frames (1..500000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"TESTING_PURPOSES_ONLY\"' matches 204 frame(s), expected 1..\u221e [claim: slowhttptest sends its fixed Referer: TESTING_PURPOSES_ONLY header]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.18' matches 204 frame(s), expected 50..\u221e [claim: many concurrent connections opened to the victim]"
+   }
+  ],
+  "frames": 2046,
+  "linktype": "ether",
+  "duration": "11.001629 seconds",
+  "sha256": "ae4dfae4bfaf5019e3955b036fff54c454cb259fb45176c22c243554af352486"
+ },
+ "slowloris.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2400 frames (1..500000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"MSOffice 12\"' matches 150 frame(s), expected 1..\u221e [claim: slowloris.pl sends its distinctive MSIE 7.0 / MSOffice 12 User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.18' matches 150 frame(s), expected 50..\u221e [claim: many partial-request connections opened]"
+   }
+  ],
+  "frames": 2400,
+  "linktype": "ether",
+  "duration": "11.965963 seconds",
+  "sha256": "a55feb4a26c25cb284ff34e9ec5cc9859cc40a2fbe2cd124c5e1024f9844e886"
+ },
+ "hulk.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "227731 frames (1..500000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==203.0.113.18' matches 18958 frame(s), expected 20..\u221e [claim: HULK HTTP request flood (>=20 requests)]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"ISO-8859-1,utf-8;q=0.7,*;q=0.7\"' matches 18958 frame(s), expected 1..\u221e [claim: HULK sends its fixed Accept-Charset header]"
+   }
+  ],
+  "frames": 227731,
+  "linktype": "ether",
+  "duration": "3.997662 seconds",
+  "sha256": "7949c54dc4cf14e016019802e24698f3efb202e457b150913512b9446037c577"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "60 frames (1..500000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==203.0.113.18' matches 5 frame(s), expected 1..\u221e [claim: ordinary browser GETs]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"TESTING_PURPOSES_ONLY\"' matches 0 frame(s), expected 0..0 [claim: no slowhttptest marker in benign]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"MSOffice 12\"' matches 0 frame(s), expected 0..0 [claim: no slowloris marker in benign]"
+   }
+  ],
+  "frames": 60,
+  "linktype": "ether",
+  "duration": "0.024289 seconds",
+  "sha256": "f4d1742843657e213f342c66efea0d82ad37d45abbf8cc7e07fbdf9ae19d928d"
+ },
+ "goldeneye.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "337349 frames (1..500000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==203.0.113.18' matches 28231 frame(s), expected 20..\u221e [claim: GoldenEye HTTP request flood (>=20 requests)]"
+   }
+  ],
+  "frames": 337349,
+  "linktype": "ether",
+  "duration": "9.951700 seconds",
+  "sha256": "353ecfd7f1fc722f0477d3b88af3ce9156f7561c127c9bde7147c0ebae807b7d"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "max_frames": 200000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.user_agent contains \"Nmap Scripting Engine\"",
+    "min": 10,
+    "claim": "NSE HTTP requests carry the NSE default User-Agent (nselib/http.lua)"
+   },
+   {
+    "filter": "http.request",
+    "min": 50,
+    "claim": "vuln scripts send many HTTP requests"
+   },
+   {
+    "filter": "tcp.port == 80",
+    "min": 100,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 20,
+    "claim": "browser-like page views"
+   },
+   {
+    "filter": "http.response.code == 404",
+    "min": 2,
+    "claim": "two missing resources (favicon, missing page)"
+   },
+   {
+    "filter": "http.user_agent contains \"Nmap\"",
+    "max": 0
+   },
+   {
+    "filter": "tcp.port == 80",
+    "min": 50,
+    "endpoints": 2
+   }
+  ]
+ }
+}

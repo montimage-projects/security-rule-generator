@@ -1,0 +1,46 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091306 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance attack-lsm.pcap: crafted (synthetic), sha256 647241d2ddf1 matches, cyberlab verify 4 check(s) ok, lab 1091305.tsts_session_enum, 86 frames
+NOTE crafted    attack-lsm.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 258254fbac9a matches, cyberlab verify 5 check(s) ok, lab 1091305.tsts_session_enum, 114 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-smb2.pcap: lab capture, sha256 5ba30e775b65 matches, cyberlab verify 6 check(s) ok, lab smb-benign.samba, 259 frames
+PASS provenance benign-smb1.pcap: lab capture, sha256 10f7a6ebbba6 matches, cyberlab verify 5 check(s) ok, lab smb-benign.samba, 93 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 cccb0354294c matches, cyberlab verify 11 check(s) ok, lab benign-noise, 72 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 3b63363f6de7 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 a127c9e53403 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 bd4c28dd6595 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 18c02b5e8222 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 b9cfa2dcdffd matches, cyberlab verify 11 check(s) ok, lab benign-noise, 43 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 5452faa12cf8 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+NOTE provenance attack-legacy.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance smb.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack-lsm.pcap: exit 0, 86 packets analyzed
+PASS attack    attack-lsm.pcap: 2 alert(s) for sid 1091306 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 114 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091306
+PASS runtime   benign-smb2.pcap: exit 0, 259 packets analyzed
+PASS benign    benign-smb2.pcap: 0 alerts for sid 1091306
+PASS runtime   benign-smb1.pcap: exit 0, 93 packets analyzed
+PASS benign    benign-smb1.pcap: 0 alerts for sid 1091306
+PASS runtime   win-keepalive.pcap: exit 0, 72 packets analyzed
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1091306
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1091306
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1091306
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS benign    dns.pcap: 0 alerts for sid 1091306
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS benign    rdp.pcap: 0 alerts for sid 1091306
+PASS runtime   internet-scan.pcap: exit 0, 43 packets analyzed
+PASS benign    internet-scan.pcap: 0 alerts for sid 1091306
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1091306
+PASS runtime   attack-legacy.pcap: exit 0, 66 packets analyzed
+NOTE extra     attack-legacy.pcap: 0 alert(s) for sid 1091306 (not cyberlab evidence)
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+NOTE extra     smb.pcap: 0 alert(s) for sid 1091306 (not cyberlab evidence)
+RESULT PASS

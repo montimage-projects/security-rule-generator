@@ -1,0 +1,51 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092207 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-udp.pcap: lab capture, sha256 b11713131a80 matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 63 frames
+PASS provenance attack-udp-tlscrypt.pcap: lab capture, sha256 a1fe45c7c5ea matches, cyberlab verify 4 check(s) ok, lab g2suri-openvpn, 64 frames
+PASS provenance benign.pcap: lab capture, sha256 de2c4c5d57dc matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 48 frames
+PASS runtime   attack-udp.pcap: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-udp.pcap: 1 alert(s) for sid 1092207 (need >= 1)
+PASS runtime   attack-udp-tlscrypt.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-udp-tlscrypt.pcap: 1 alert(s) for sid 1092207 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092207
+PASS runtime   attack-udp.pcap: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-udp.pcap: 1 alert(s) for sid 1092207, same verdict as -k none (>= 1 alert(s))
+PASS runtime   attack-udp-tlscrypt.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-udp-tlscrypt.pcap: 1 alert(s) for sid 1092207, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092207, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn --set rule-test attack-udp.pcap attack-udp-tlscrypt.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-udp.pcap: attack-udp.pcap, 63 frames, 63 udp, sha256 5d3c2e3e15ed matches, source sha256 b11713131a80 matches, source verify PASS (5 checks)
+PASS runtime   attack-udp.pcap: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-udp.pcap default(checksum-checks auto): 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-udp.pcap: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-udp.pcap -k none: 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad attack-udp-tlscrypt.pcap: attack-udp-tlscrypt.pcap, 64 frames, 64 udp, sha256 c4c858ebc162 matches, source sha256 a1fe45c7c5ea matches, source verify PASS (4 checks)
+PASS runtime   attack-udp-tlscrypt.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-udp-tlscrypt.pcap default(checksum-checks auto): 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-udp-tlscrypt.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-udp-tlscrypt.pcap -k none: 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 48 frames, 19 tcp, 29 udp, sha256 538fd39abb2e matches, source sha256 de2c4c5d57dc matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092207, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092207, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-udp.pcap: attack-udp.pcapng, 63 frames, format only, sha256 2a8094a43682 matches, source sha256 b11713131a80 matches, source verify PASS (5 checks)
+PASS runtime   attack-udp.pcapng: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-udp.pcapng default(checksum-checks auto): 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-udp.pcapng: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-udp.pcapng -k none: 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack-udp-tlscrypt.pcap: attack-udp-tlscrypt.pcapng, 64 frames, format only, sha256 67c1aaec618d matches, source sha256 a1fe45c7c5ea matches, source verify PASS (4 checks)
+PASS runtime   attack-udp-tlscrypt.pcapng: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-udp-tlscrypt.pcapng default(checksum-checks auto): 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-udp-tlscrypt.pcapng: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-udp-tlscrypt.pcapng -k none: 1 alert(s) for sid 1092207, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 48 frames, format only, sha256 d25dd12c2aaa matches, source sha256 de2c4c5d57dc matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092207, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092207, same verdict as the original (0 alerts)
+RESULT PASS

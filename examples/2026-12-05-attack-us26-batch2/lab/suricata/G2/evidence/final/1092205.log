@@ -1,0 +1,97 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092205 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-direct.pcap: lab capture, sha256 ac0776e71596 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnscat2, 52 frames
+PASS provenance benign.pcap: lab capture, sha256 7f9a0122b72f matches, cyberlab verify 5 check(s) ok, lab g2suri-ssh2200, 89 frames
+PASS provenance benign.pcap: lab capture, sha256 c62d7f7df6ef matches, cyberlab verify 5 check(s) ok, lab g2suri-http-scan, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 6a1c7ff3c286 matches, cyberlab verify 6 check(s) ok, lab g2suri-ftp-exfil, 101 frames
+PASS provenance benign.pcap: lab capture, sha256 4e4fb8b40548 matches, cyberlab verify 4 check(s) ok, lab g2suri-icmp-exfil, 42 frames
+PASS provenance benign.pcap: lab capture, sha256 df29665ed485 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnscat2, 21 frames
+PASS provenance benign.pcap: lab capture, sha256 4b84aca4c081 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnschef, 12 frames
+PASS provenance benign.pcap: lab capture, sha256 ebe635a3ac90 matches, cyberlab verify 5 check(s) ok, lab g2suri-dhcp, 28 frames
+PASS provenance benign.pcap: lab capture, sha256 de2c4c5d57dc matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 48 frames
+PASS provenance benign.pcap: lab capture, sha256 38bd87ffdde9 matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 29 frames
+PASS provenance benign-tcp.pcap: crafted (synthetic), sha256 28f0705fd93c matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 10 frames
+NOTE crafted    benign-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-udp.pcap: crafted (synthetic), sha256 40d5dbf19e58 matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 2 frames
+NOTE crafted    benign-udp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-gpg.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-text.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-binary.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-domain.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp-tlscrypt.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-delay.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance nmap-vuln.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance dirb.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance gobuster.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack-direct.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-direct.pcap: 26 alert(s) for sid 1092205 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 12 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-tcp.pcap: 0 alerts for sid 1092205
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-udp.pcap: 0 alerts for sid 1092205
+PASS runtime   attack.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-gpg.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-gpg.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-text.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-text.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-binary.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-binary.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-domain.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-domain.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-udp.pcap: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-udp.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-udp-tlscrypt.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-udp-tlscrypt.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-tcp.pcap: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-tcp.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-delay.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-tcp.pcap: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-tcp.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack-udp.pcap: exit 0, 4 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-udp.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 12 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   nmap-vuln.pcap: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     nmap-vuln.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   dirb.pcap: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     dirb.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+PASS runtime   gobuster.pcap: exit 0, 2024 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     gobuster.pcap: 0 alert(s) for sid 1092205 (not cyberlab evidence)
+RESULT PASS

@@ -1,0 +1,56 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 7000",
+    "min": 1,
+    "claim": "knock 1 (7000)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 8000",
+    "min": 1,
+    "claim": "knock 2 (8000)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 9000",
+    "min": 1,
+    "claim": "knock 3 (9000)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)",
+    "window": 5,
+    "min": 3,
+    "claim": "the knocks inside seq_timeout = 5 s"
+   },
+   {
+    "filter": "tcp.dstport == 22 && tcp.flags.syn == 1",
+    "min": 1,
+    "claim": "then a connection to the opened port 22"
+   }
+  ],
+  "attack-delay.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)",
+    "min": 3,
+    "claim": "knock -d 1000: three knocks 1 s apart"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)",
+    "window": 5,
+    "min": 3
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 22",
+    "min": 3
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && (tcp.dstport == 7000 || tcp.dstport == 8000 || tcp.dstport == 9000)",
+    "window": 5,
+    "max": 1,
+    "claim": "the knock ports are touched, never inside one 5 s window"
+   }
+  ]
+ }
+}

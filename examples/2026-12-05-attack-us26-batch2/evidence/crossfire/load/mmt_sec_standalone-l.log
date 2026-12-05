@@ -1,0 +1,291 @@
+INFO_SEC: udp_flood need=300
+INFO_SEC: dns_flood need=300
+INFO_SEC: syn_flood need=200
+INFO_SEC: dhcp_starve need=30
+INFO_SEC: synack need=200
+INFO_SEC: http_flood need=80
+Found 40 rules.
+1 - Rule id: 320
+	- type            : attack
+	- description     : UDP flood (T1498.001): 300+ UDP datagrams from one source to one server port within 1 s (hping3/Caldera/LOIC UDP)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:4), dpi version 1.10.3 (6a0afb46)
+2 - Rule id: 321
+	- type            : attack
+	- description     : LOIC UDP flood (T1498.001): UDP datagram payload carries LOIC default message 'U dun goofed'
+	- if_satisfied    : (nil)
+	- event 1         : udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:5), dpi version 1.10.3 (6a0afb46)
+3 - Rule id: 322
+	- type            : attack
+	- description     : DNS reflection query flood (T1498.002): zero-UDP-checksum, TTL-64 DNS queries to port 53 at flood rate (dnsdrdos)
+	- if_satisfied    : (nil)
+	- event 1         : dns.qdcount (85.12), ip.proto_ttl (178.10), ip.src (178.13), meta.utime (1.3), udp.checksum (376.4), udp.dest_port (376.2)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:5), dpi version 1.10.3 (6a0afb46)
+4 - Rule id: 323
+	- type            : attack
+	- description     : Fraggle attack (T1498.002): UDP to Chargen(19)/Echo(7) at Ethernet broadcast (hping3)
+	- if_satisfied    : (nil)
+	- event 1         : ethernet.dst (99.2), ip.dst (178.14), udp.dest_port (376.2)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:5), dpi version 1.10.3 (6a0afb46)
+5 - Rule id: 324
+	- type            : attack
+	- description     : Smurf attack (T1498.002): ICMP echo request to Ethernet broadcast (hping3)
+	- if_satisfied    : (nil)
+	- event 1         : ethernet.dst (99.2), icmp.type (163.1), ip.dst (178.14)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:5), dpi version 1.10.3 (6a0afb46)
+6 - Rule id: 325
+	- type            : attack
+	- description     : TCP SYN flood (T1499.001): 200+ option-less SYNs to one server port within 1 s (Metasploit/hping3)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), meta.utime (1.3), tcp.data_offset (354.5), tcp.dest_port (354.2), tcp.flags (354.6)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:6), dpi version 1.10.3 (6a0afb46)
+7 - Rule id: 326
+	- type            : attack
+	- description     : LAND attack (T1499.001): TCP SYN with source endpoint equal to destination endpoint
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.flags (354.6), tcp.src_port (354.1)
+	- event 2         : tcp.dest_port (354.2)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:6), dpi version 1.10.3 (6a0afb46)
+8 - Rule id: 327
+	- type            : attack
+	- description     : Slow HTTP attack (T1499.002): HTTP Referer is a Slowhttptest test marker
+	- if_satisfied    : (nil)
+	- event 1         : http.referer (153.5)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:6), dpi version 1.10.3 (6a0afb46)
+9 - Rule id: 328
+	- type            : attack
+	- description     : Slowloris attack (T1499.002): TCP payload carries Slowloris drip header 'X-a:'
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_data_len (354.4104), tcp.p_payload (354.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:6), dpi version 1.10.3 (6a0afb46)
+10 - Rule id: 329
+	- type            : attack
+	- description     : DHCP starvation (T1499.002): 30+ distinct client MACs in DHCP boot requests within 15 s (DHCPig/yersinia)
+	- if_satisfied    : (nil)
+	- event 1         : meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : udp.src_port (376.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:7), dpi version 1.10.3 (6a0afb46)
+11 - Rule id: 330
+	- type            : attack
+	- description     : SYN-ACK reflection flood (T1499.002): 200+ unsolicited SYN-ACKs to one host within 1 s (hping3)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), meta.utime (1.3), tcp.flags (354.6)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:7), dpi version 1.10.3 (6a0afb46)
+12 - Rule id: 332
+	- type            : attack
+	- description     : HTTP request flood (T1499.003): 80+ HTTP requests from one source to one server within 1 s (GoldenEye/HULK)
+	- if_satisfied    : (nil)
+	- event 1         : http.user_agent (153.7), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:7), dpi version 1.10.3 (6a0afb46)
+13 - Rule id: 340
+	- type            : attack
+	- description     : FTP exfiltration (T1048.003): STOR of a Caldera-named archive (<timestamp>-exfil-<paw>-...)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:8), dpi version 1.10.3 (6a0afb46)
+14 - Rule id: 341
+	- type            : attack
+	- description     : ICMP exfiltration (T1048.003): echo requests whose data is not a standard ping fill (hping3 -E file style)
+	- if_satisfied    : (nil)
+	- event 1         : icmp.p_data (163.4097), icmp.type (163.1), ip.dst (178.14), ip.header_len (178.2), ip.src (178.13), ip.tot_len (178.4), meta.utime (1.3)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:8), dpi version 1.10.3 (6a0afb46)
+15 - Rule id: 342
+	- type            : attack
+	- description     : DNS C2 (T1071.004): dnscat2 query with the dnscat. tag
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:8), dpi version 1.10.3 (6a0afb46)
+16 - Rule id: 343
+	- type            : attack
+	- description     : DNS tunnel (T1071.004): 10 queries with long hex-encoded labels to one domain from one client within 60 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:8), dpi version 1.10.3 (6a0afb46)
+17 - Rule id: 345
+	- type            : attack
+	- description     : Port knocking (T1205.001): SYNs to 3-10 dead ports, then a first SYN-ACK on another port for the same client within 30 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:9), dpi version 1.10.3 (6a0afb46)
+18 - Rule id: 346
+	- type            : attack
+	- description     : TeamViewer remote access over TCP (T1219): TeamViewer message bytes (0x17 0x24) or DynGate User-Agent
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:9), dpi version 1.10.3 (6a0afb46)
+19 - Rule id: 347
+	- type            : attack
+	- description     : TeamViewer remote access over UDP (T1219): 0x17 0x24 marker at UDP payload offset 11
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098), udp.src_port (376.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:9), dpi version 1.10.3 (6a0afb46)
+20 - Rule id: 348
+	- type            : attack
+	- description     : TeamViewer remote access (T1219): DNS lookup of a TeamViewer server name (*.teamviewer.com, not www)
+	- if_satisfied    : (nil)
+	- event 1         : ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:10), dpi version 1.10.3 (6a0afb46)
+21 - Rule id: 349
+	- type            : attack
+	- description     : DHCP starvation (T1557.003): DISCOVERs from 20 distinct client MACs within 10 s
+	- if_satisfied    : (nil)
+	- event 1         : meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : udp.dest_port (376.2), udp.src_port (376.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:10), dpi version 1.10.3 (6a0afb46)
+22 - Rule id: 350
+	- type            : attack
+	- description     : Rogue DHCP server (T1557.003): OFFER/ACK from a second DHCP server identifier within 300 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.src (178.13), meta.utime (1.3), udp.len (376.3), udp.p_payload (376.4098), udp.src_port (376.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:10), dpi version 1.10.3 (6a0afb46)
+23 - Rule id: 351
+	- type            : attack
+	- description     : DNS spoofing (T1565.002): dnschef-style cooked answer (AA=1, TTL 0, no authority or additional records)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.len (376.3), udp.p_payload (376.4098), udp.src_port (376.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:10), dpi version 1.10.3 (6a0afb46)
+24 - Rule id: 352
+	- type            : attack
+	- description     : SSH on a non-standard port (T1571): SSH identification banner with neither TCP port 22
+	- if_satisfied    : (nil)
+	- event 1         : tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:11), dpi version 1.10.3 (6a0afb46)
+25 - Rule id: 353
+	- type            : attack
+	- description     : nmap vulnerability scan (T1595.002): nmap NSE or version-detection probe string in a TCP payload
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:11), dpi version 1.10.3 (6a0afb46)
+26 - Rule id: 354
+	- type            : attack
+	- description     : Vulnerability scan port discovery (T1595.002): one source probed 20 distinct TCP ports of one host within 5 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:11), dpi version 1.10.3 (6a0afb46)
+27 - Rule id: 355
+	- type            : attack
+	- description     : Web wordlist scan (T1595.003): one server answered 30 HTTP 404s to one client within 10 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:12), dpi version 1.10.3 (6a0afb46)
+28 - Rule id: 356
+	- type            : attack
+	- description     : gobuster web scan (T1595.003): HTTP request with User-Agent gobuster/
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:12), dpi version 1.10.3 (6a0afb46)
+29 - Rule id: 360
+	- type            : attack
+	- description     : DCSync (T1003.006): DRSUAPI DRSGetNCChanges (opnum 3) request on a connection bound to the directory replication interface
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:12), dpi version 1.10.3 (6a0afb46)
+30 - Rule id: 361
+	- type            : attack
+	- description     : Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), as quser/qwinsta /server do
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:12), dpi version 1.10.3 (6a0afb46)
+31 - Rule id: 362
+	- type            : attack
+	- description     : Forced authentication capture server (T1187): NTLM CHALLENGE with the fixed server challenge AAAAAAAA of the impacket SMB server
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:13), dpi version 1.10.3 (6a0afb46)
+32 - Rule id: 363
+	- type            : attack
+	- description     : Malicious link (T1204.001): wget download of an executable or script over HTTP
+	- if_satisfied    : (nil)
+	- event 1         : http.uri (153.4), http.user_agent (153.7)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:13), dpi version 1.10.3 (6a0afb46)
+33 - Rule id: 364
+	- type            : attack
+	- description     : FTP exploitation (T1210): vsftpd 2.3.4 backdoor trigger, USER name containing :) (CVE-2011-2523)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:13), dpi version 1.10.3 (6a0afb46)
+34 - Rule id: 365
+	- type            : attack
+	- description     : FTP exploitation (T1210): ProFTPD mod_copy SITE CPFR/CPTO command (CVE-2015-3306)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:13), dpi version 1.10.3 (6a0afb46)
+35 - Rule id: 366
+	- type            : attack
+	- description     : EternalBlue MS17-010 (T1210, CVE-2017-0144): SMBv1 NT Trans function 0 with an oversized data total, then Trans2 Secondary on the same connection
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:14), dpi version 1.10.3 (6a0afb46)
+36 - Rule id: 367
+	- type            : attack
+	- description     : Domain trust discovery (T1482): LDAP search filter (objectClass=trustedDomain) or (objectCategory=trustedDomain)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:14), dpi version 1.10.3 (6a0afb46)
+37 - Rule id: 368
+	- type            : attack
+	- description     : Service execution (T1569.002): PsExec PSEXESVC service binary or pipe name in SMB traffic
+	- if_satisfied    : (nil)
+	- event 1         : tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:14), dpi version 1.10.3 (6a0afb46)
+38 - Rule id: 369
+	- type            : attack
+	- description     : Service execution (T1569.002): remote SVCCTL CreateService request (PsExec-style service creation)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:15), dpi version 1.10.3 (6a0afb46)
+39 - Rule id: 370
+	- type            : attack
+	- description     : Web login brute force with THC Hydra (T1586.001/T1110.001): HTTP User-Agent contains (Hydra
+	- if_satisfied    : (nil)
+	- event 1         : http.user_agent (153.7)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:15), dpi version 1.10.3 (6a0afb46)
+40 - Rule id: 371
+	- type            : attack
+	- description     : Web login brute force (T1586.001/T1110.001): 10 different passwords sent in HTTP requests from one source to one server within 60 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-5 21:52:15), dpi version 1.10.3 (6a0afb46)
+
+Protocols and their attributes used in these rules:
+	 "ip.dst","ip.src","meta.utime","udp.dest_port","udp.len","udp.p_payload","dns.qdcount","ip.proto_ttl","udp.checksum","ethernet.dst","icmp.type","tcp.data_offset","tcp.dest_port","tcp.flags","tcp.src_port","http.referer","tcp.p_data_len","tcp.p_payload","udp.src_port","http.user_agent","tcp.payload_len","icmp.p_data","ip.header_len","ip.tot_len","http.uri"
+

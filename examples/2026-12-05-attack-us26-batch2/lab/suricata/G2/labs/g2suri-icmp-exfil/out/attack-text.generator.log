@@ -1,0 +1,22 @@
+[main] memlockall(): No such file or directory
+Warning: can't disable memory paging!
+HPING 172.28.0.1 (eth0 172.28.0.1): icmp mode set, 28 headers + 100 data bytes
+len=128 ip=172.28.0.1 ttl=64 id=41633 icmp_seq=0 rtt=1.8 ms
+len=128 ip=172.28.0.1 ttl=64 id=41792 icmp_seq=1 rtt=1.7 ms
+len=128 ip=172.28.0.1 ttl=64 id=41796 icmp_seq=2 rtt=0.6 ms
+len=128 ip=172.28.0.1 ttl=64 id=41844 icmp_seq=3 rtt=0.6 ms
+len=128 ip=172.28.0.1 ttl=64 id=41875 icmp_seq=4 rtt=1.5 ms
+len=128 ip=172.28.0.1 ttl=64 id=41930 icmp_seq=5 rtt=1.4 ms
+len=128 ip=172.28.0.1 ttl=64 id=42077 icmp_seq=6 rtt=0.3 ms
+len=128 ip=172.28.0.1 ttl=64 id=42191 icmp_seq=7 rtt=0.2 ms
+len=128 ip=172.28.0.1 ttl=64 id=42384 icmp_seq=8 rtt=2.1 ms
+len=128 ip=172.28.0.1 ttl=64 id=42415 icmp_seq=9 rtt=2.9 ms
+len=128 ip=172.28.0.1 ttl=64 id=42453 icmp_seq=10 rtt=2.8 ms
+len=128 ip=172.28.0.1 ttl=64 id=42531 icmp_seq=11 rtt=1.7 ms
+len=128 ip=172.28.0.1 ttl=64 id=42592 icmp_seq=12 rtt=2.2 ms
+len=128 ip=172.28.0.1 ttl=64 id=42668 icmp_seq=13 rtt=0.5 ms
+len=128 ip=172.28.0.1 ttl=64 id=42710 icmp_seq=14 rtt=2.5 ms
+
+--- 172.28.0.1 hping statistic ---
+15 packets transmitted, 15 packets received, 0% packet loss
+round-trip min/avg/max = 0.2/1.5/2.9 ms

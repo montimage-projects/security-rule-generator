@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   363.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.uri (153.4), http.user_agent (153.7), ip.dst (178.14), ip.src (178.13)
+PASS runtime   363.wget_exec.attack.pcapng exit=0
+PASS attack    363.wget_exec.attack.pcapng: 4 alert(s) for rule 363 (need >= 1)
+     sample: 10,0,"",1796503491,363,"detected","attack","Malicious link (T1204.001): wget download of an executable or script over HTTP",{"event_1":{"timestamp":1700000000.008000,"counter":4,"attributes":[["http.uri","/files/invoice.exe"],["http.user_agent","Wget/1.20.3 (linux-gnu)"]]},"event_2":{"timestamp":1700000000.008000,"counter":4,"attributes":[["ip.src","10.20.1.5"],["ip.dst","10.20.0.11"]]}}
+     sample: 10,0,"",1796503491,363,"detected","attack","Malicious link (T1204.001): wget download of an executable or script over HTTP",{"event_1":{"timestamp":1700000000.028001,"counter":14,"attributes":[["http.uri","/dl/update.sh?id=7"],["http.user_agent","Wget/1.20.3 (linux-gnu)"]]},"event_2":{"timestamp":1700000000.028001,"counter":14,"attributes":[["ip.src","10.20.1.5"],["ip.dst","10.20.0.11"]]}}
+PASS runtime   363.wget_exec.benign.pcapng exit=0
+PASS benign    363.wget_exec.benign.pcapng: 0 alerts
+RESULT PASS

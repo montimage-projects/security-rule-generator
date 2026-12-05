@@ -1,0 +1,42 @@
+{
+ "max_frames": 5000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "ftp.request.command == \"STOR\" && ftp.request.arg contains \"-exfil-\"",
+    "min": 2,
+    "claim": "Caldera RemoteName <yyyymmddHHMMSS>-exfil-<paw>-staged.tar.gz (2 agents)"
+   },
+   {
+    "filter": "ftp.response.code == 226",
+    "min": 2,
+    "claim": "uploads complete"
+   },
+   {
+    "filter": "ftp",
+    "min": 10,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "ftp.request.command == \"STOR\"",
+    "min": 2,
+    "claim": "two ordinary uploads"
+   },
+   {
+    "filter": "ftp.request.command == \"RETR\"",
+    "min": 1
+   },
+   {
+    "filter": "ftp.request.arg contains \"-exfil-\"",
+    "max": 0
+   },
+   {
+    "filter": "ftp",
+    "min": 10,
+    "endpoints": 2
+   }
+  ]
+ }
+}

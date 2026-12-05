@@ -1,0 +1,130 @@
+{
+ "trace": "benign.pcap",
+ "origin": "lab capture",
+ "generator": "1091340.ldap_trusted_domain mode benign",
+ "lab": "1091340.ldap_trusted_domain",
+ "created_at": "2026-12-05T20:58:04Z",
+ "frames": 86,
+ "sha256": "5d12ea4446b01c4070c227e75e0bdc95b556de8fc3a934795b5abcbc1a31943c",
+ "project": "cyberlab-g3-1091340-ldap",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-g3-1091340-ldap-generator:latest@sha256:3995fdc5361e",
+  "cyberlab-g3-1091340-ldap-victim:latest@sha256:cd0f99bedeb6",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.27.0.2",
+   "ipv6": "",
+   "mac": "d2:b8:66:82:73:c3"
+  },
+  "victim": {
+   "ipv4": "172.27.0.1",
+   "ipv6": "",
+   "mac": "da:04:59:06:cc:bb"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> benign",
+ "env": {
+  "MODE": "benign",
+  "PCAP": "benign",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "b0567eab8521d3800fae9f86b86dcfe3a42c0c29468ee9811b18e470022c4c29",
+  "client-image/Dockerfile": "65d026f4be8f46efd9a5087c489de56175e4da256f69ede6427ea1d2685e1ac5",
+  "gen/run.sh": "96421dd918dd811c3a465567be3d0e21b19d7d0e6c84b315e70296b52a0f00d5",
+  "server-image/Dockerfile": "6ff0a200aa9532118add41b9154618a2d4ad9ff2476f691ffabbb4a294c111ce",
+  "server-image/base.ldif": "98d6bb60a4195bc553a8c9e5e70a4ec587fc6b428e78888a3692c07f4c7eb027",
+  "server-image/slapd.conf": "61620e83bf3abfa2e4da5257732d15e907c9e29781d55a53daf14dc1e8687302",
+  "server-image/start.sh": "406312d946295a2a652739c8c2899210c52dd5fb0e557dbb2597d0b3e2e4a9b8"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/benign.pcap",
+    "tcp",
+    "port",
+    "389"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "command": [
+    "sh",
+    "/lab/run.sh"
+   ],
+   "environment": {
+    "MODE": "benign"
+   }
+  },
+  "victim": {
+   "build": "server-image",
+   "command": [
+    "sh",
+    "/srv/start.sh"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:3995fdc5361e34385f5df42f8c78c9a6bb5518801ad2f61080acee6f497c78d4",
+   "tags": [
+    "cyberlab-g3-1091340-ldap-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:57:41.617618869+01:00"
+  },
+  {
+   "id": "sha256:cd0f99bedeb6b38f17381014c96156115748370716517c15443972fec9dd05b0",
+   "tags": [
+    "cyberlab-g3-1091340-ldap-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:57:41.852210456+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.22",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

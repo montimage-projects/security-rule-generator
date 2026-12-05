@@ -1,0 +1,128 @@
+{
+ "trace": "attack.pcap",
+ "origin": "lab capture",
+ "generator": "mmt-g2-340-ftp-exfil mode attack",
+ "lab": "mmt-g2-340-ftp-exfil",
+ "created_at": "2026-12-05T20:40:25Z",
+ "frames": 70,
+ "sha256": "6b1b1b8022ac4e9398ee692ff83f3516f9a570a0eacddbfc51bd79d838b65ba5",
+ "project": "cyberlab-mmt-g2-340-ftp-exfil",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-mmt-g2-340-ftp-exfil-generator:latest@sha256:7fcf8500ed0d",
+  "cyberlab-mmt-g2-340-ftp-exfil-victim:latest@sha256:579f412f7669",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.27.0.2",
+   "ipv6": "",
+   "mac": "da:03:f1:fd:ca:dc"
+  },
+  "victim": {
+   "ipv4": "172.27.0.1",
+   "ipv6": "",
+   "mac": "6e:55:5d:ff:be:26"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> attack",
+ "env": {
+  "MODE": "attack",
+  "PCAP": "attack",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "9d239a1cb944fb052e500a3abcc8fc70bccc0d1dba0434037bf0399a862c3bc0",
+  "gen.sh": "b3f61758b4caea7f0687fb1dc6e1bd15e7eca7af9c129a4b1d497ec9d3384c21",
+  "generator-image/Dockerfile": "e640f4ddbb4d21d99ecd6399ba8550acf93084672a6faf7a82baede689b6a3da",
+  "victim-image/Dockerfile": "f269f4477cab2b23dc25a8fc4bb3ddf9e5c6e1cd62c2c8889214782c435287f8",
+  "victim-image/proftpd.conf": "30ff54ee6b3ecdd37e12f4e6d8fa6cd2cb4ab3b0a9e16fcb4da771918c40baf5"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack.pcap",
+    "tcp"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "generator-image",
+   "command": [
+    "sh",
+    "/lab/gen.sh",
+    "victim",
+    "attack"
+   ]
+  },
+  "victim": {
+   "build": "victim-image"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:579f412f766959c46cbd30a68a615245ef005959dd7f26c0c4baacc2e53e573c",
+   "tags": [
+    "cyberlab-mmt-g2-340-ftp-exfil-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:40:15.653505527+01:00"
+  },
+  {
+   "id": "sha256:7fcf8500ed0d2164b7ba32c58c8099541ec700dabac84e2f5dd3d698e9e63605",
+   "tags": [
+    "cyberlab-mmt-g2-340-ftp-exfil-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:40:14.30592311+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "debian:12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+   "id": "sha256:c59f6dfd26567827bcebbcfcf10ee0c255d63f93153b1f27256309d2c4db8de5",
+   "tags": [
+    "debian:12-slim"
+   ],
+   "repo_digests": [
+    "debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-23T00:00:00Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

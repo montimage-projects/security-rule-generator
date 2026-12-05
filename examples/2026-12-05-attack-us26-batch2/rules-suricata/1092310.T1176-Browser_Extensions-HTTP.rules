@@ -1,0 +1,26 @@
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1176-Browser_Extensions-HTTP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1176 - a malicious Chrome extension (nigamaviral/Malicious-Browser-Extension) reads chrome.history on every navigation and uploads the visited URLs, search-engine queries included, to the attacker's Elasticsearch.
+# Signal: HTTP POST, client to server, URI starting "/history/data/" and JSON body starting {"url":[" followed by a 10-13 digit millisecond timestamp, a colon and three spaces before the URL (background.js getHistory); distinctive because the timestamp-colon-three-spaces history encoding and the /history/data/ index path are the tool's own, legitimate Elasticsearch writes use _doc/_bulk and real JSON fields
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: none, one alert per upload (one per completed page load in the extension).
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture, requests replayed from background.js to an nginx stand-in on TCP 9200): out/attack.pcap fires 2; out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension browsing history upload (/history/data/)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/history/data/"; startswith; http.request_body; content:"{|22|url|22|:[|22|"; startswith; fast_pattern; pcre:"/^\{\x22url\x22:\[\x22\d{10,13}:   [a-z][a-z0-9+.-]*:/i"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092310; rev:1;)
+
+# Attack: T1176 - the same malicious Chrome extension uploads every Cookie request header and every password typed into a form to the attacker's Elasticsearch.
+# Signal: HTTP POST, client to server, URI starting "/cookies/data/" or "/credentials/data/" and JSON body starting {"data":{"userid":" with a "cookie", "password", "phishing" or "scriptphish" key (background.js onSendHeaders and port listeners); distinctive because those index paths with that document shape are the tool's
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: none, one alert per upload.
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 2; out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension cookie or credential upload (/cookies|credentials/data/)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/data/"; pcre:"/^\/(?:cookies|credentials)\/data\//"; http.request_body; content:"{|22|data|22|:{|22|userid|22|:|22|"; startswith; fast_pattern; pcre:"/\x22(?:cookie|password|phishing|scriptphish)\x22:/"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092311; rev:1;)
+
+# Attack: T1176 - the same malicious Chrome extension polls its Elasticsearch every 30-60 s for redirect rules and for JavaScript/DOM to inject into the active tab.
+# Signal: HTTP GET, client to server, URI "/router/data/_search" or "/js/data/_search?q=data.userid:" or "/dom/data/_search?q=data.userid:" (background.js timerEvent, injectionEvent, tabs.onUpdated); distinctive because the index names router/js/dom with a data.userid query are the tool's command channel
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: threshold type limit, track by_src, count 1, seconds 300 (the extension polls every 30-60 s).
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 1 (limit); out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension order poll (router/js/dom _search)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/data/_search"; fast_pattern; pcre:"/^\/(?:router\/data\/_search(?:$|\?)|(?:js|dom)\/data\/_search\?q=data\.userid:)/"; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092312; rev:1;)

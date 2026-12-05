@@ -1,0 +1,50 @@
+<beginning>
+<!-- Attack: gobuster, a wordlist scanner named in T1595.003, brute-forces web paths (dir mode) and by default sends every request with the User-Agent "gobuster/VERSION".
+     Signal: TCP, client to server, an HTTP request whose header block (first 2048 bytes) holds a "User-Agent: gobuster/" header line. Distinctive because the value is gobuster's compiled-in default (libgobuster DefaultUserAgent) and no browser or library uses it.
+     Sources: https://github.com/OJ/gobuster/blob/master/libgobuster/helpers.go (DefaultUserAgent returns "gobuster/" + VERSION); https://attack.mitre.org/techniques/T1595/003/ (GoBuster named); detection: none found — searched: attack.mitre.org T1595.003, gobuster README
+     References: ATT&CK T1595.003; CAPEC none found; CVE none found
+     Thresholds: none (header fingerprint); throttled to one alert per (client, server) per 10 s. Evaded by gobuster user-agent option or random-agent option; rule 355 still sees the 404 burst then.
+     Evidence: lab/mmt/G2/labs/mmt-g2-355-web-dirscan (cyberlab lab capture, real gobuster, Debian 12 package). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="356" type_property="ATTACK"
+    description="gobuster web scan (T1595.003): HTTP request with User-Agent gobuster/">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request header User-Agent: gobuster/; first for this client and server in 10 s"
+        boolean_expression="((tcp.payload_len &gt; 20) &amp;&amp; (#em_gobuster_ua( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define GB_SLOTS 4096
+struct em_gb_slot { unsigned int k; long t; };
+static struct em_gb_slot em_gb_tab[GB_SLOTS];
+/* 1 when key k has not fired in the last win seconds (hashed table, a collision can drop or repeat one alert) */
+static inline int em_gb_first( unsigned int k, long now, long win ){
+	struct em_gb_slot *e = &em_gb_tab[ k % GB_SLOTS ];
+	if( e->k == k && e->t != 0 && now - e->t < win ) return 0;
+	e->k = k; e->t = now;
+	return 1;
+}
+static inline int em_gobuster_ua( const void *payload, double len, const void *src, const void *dst, const void *tv ){
+	const char *p = (const char *) payload, *ua = "\r\nuser-agent: gobuster/";
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t i, k, m = 23, n = (size_t) len;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL ) return 0;
+	if( n > 2048 ) n = 2048;
+	for( i = 0; i + m <= n; i++ ){
+		if( p[i] != '\r' ) continue;
+		for( k = 0; k < m; k++ ) if( tolower( (unsigned char) p[i + k] ) != ua[k] ) break;
+		if( k == m ) return em_gb_first( em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u, now->tv_sec, 10 );
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

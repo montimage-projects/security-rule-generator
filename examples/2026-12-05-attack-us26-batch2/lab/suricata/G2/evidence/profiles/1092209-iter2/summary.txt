@@ -1,0 +1,62 @@
+# test_rule.sh --rule rules/1092209.knockd_default_open_sequence.rules --sid 1092209 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack.pcap --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack-delay.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092209-iter2, 2026-12-05T21:30:33Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092209 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 d54e4f1baf3b matches, cyberlab verify 7 check(s) ok, lab g2suri-knock, 19 frames
+PASS provenance attack-delay.pcap: lab capture, sha256 e489c97befea matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 13 frames
+PASS provenance benign.pcap: lab capture, sha256 38bd87ffdde9 matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 29 frames
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 4 alert(s) for sid 1092209 (need >= 1)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-delay.pcap: 1 alert(s) for sid 1092209 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092209
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack.pcap: 4 alert(s) for sid 1092209, same verdict as -k none (>= 1 alert(s))
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-delay.pcap: 1 alert(s) for sid 1092209, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092209, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock --set rule-test attack.pcap attack-delay.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 19 frames, 19 tcp, sha256 2d282fc4c996 matches, source sha256 d54e4f1baf3b matches, source verify PASS (7 checks)
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack.pcap default(checksum-checks auto): 4 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack.pcap -k none: 4 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad attack-delay.pcap: attack-delay.pcap, 13 frames, 13 tcp, sha256 b8e676f28d21 matches, source sha256 e489c97befea matches, source verify PASS (4 checks)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-delay.pcap default(checksum-checks auto): 1 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-delay.pcap -k none: 1 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 29 frames, 29 tcp, sha256 ab58d07717d4 matches, source sha256 38bd87ffdde9 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 19 frames, format only, sha256 af64f3b52b11 matches, source sha256 d54e4f1baf3b matches, source verify PASS (7 checks)
+PASS runtime   attack.pcapng: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack.pcapng default(checksum-checks auto): 4 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack.pcapng -k none: 4 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack-delay.pcap: attack-delay.pcapng, 13 frames, format only, sha256 ea27ae39abcd matches, source sha256 e489c97befea matches, source verify PASS (4 checks)
+PASS runtime   attack-delay.pcapng: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-delay.pcapng default(checksum-checks auto): 1 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-delay.pcapng: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-delay.pcapng -k none: 1 alert(s) for sid 1092209, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 29 frames, format only, sha256 98fe313152a2 matches, source sha256 38bd87ffdde9 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcapng: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092209, same verdict as the original (0 alerts)
+SHA256 4eb115dac2754dc12f1152d692d75adf83b9c8270fcd4ee9fd7caedc5d87d9f2 rules/1092209.knockd_default_open_sequence.rules
+SHA256 d54e4f1baf3bf5b91bf07b34e12a2b50f1b4f52099e4c06fa3fce435c6d71e41 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack.pcap
+SHA256 e489c97befea635a20f0ecc4a3550384ad79c9a8dda6022f8b8212e21f5e5789 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack-delay.pcap
+SHA256 38bd87ffdde926039444075fa37dcb732dabadd641dec8abcd2c02b2c71216fa /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/benign.pcap
+SHA256 2d282fc4c996afa816afa1f905a55a3d7ff004b635491a0c3272af59c6c4d171 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/profiles/checksum-bad/attack.pcap
+SHA256 b8e676f28d21cf2f584be2e7e2b396d1a06f2289763b6d15bf6d46a6d2be0a48 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/profiles/checksum-bad/attack-delay.pcap
+SHA256 ab58d07717d43b2b062b2541cc297a8f7fac39e8af75777cb55b15a889bde0b5 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/profiles/checksum-bad/benign.pcap
+SHA256 af64f3b52b115a1f0b52ac44bb44a818e1e15db701c6bb4801c5c58621fcd688 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/profiles/pcapng/attack.pcapng
+SHA256 ea27ae39abcd4e6cac1d9deb28c9f9e3b5f06ac931433a58f3ae26c75cc3398d /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/profiles/pcapng/attack-delay.pcapng
+SHA256 98fe313152a27dd5c1127d72251708011c3358aca37f6c8cc00f0cfe62becf2c /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/profiles/pcapng/benign.pcapng
+RESULT PASS

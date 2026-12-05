@@ -1,0 +1,184 @@
+{
+  "max_frames": 40000,
+  "traces": {
+    "udp.pcap": [
+      {
+        "filter": "udp.dstport==53 && ip.dst==203.0.113.2",
+        "min": 1000,
+        "claim": "UDP flood of >=1000 datagrams to the victim on port 53 (hping3 --udp)"
+      },
+      {
+        "filter": "udp.length==8 && ip.dst==203.0.113.2",
+        "min": 1000,
+        "claim": "the flood datagrams carry no payload (hping3 default data_size 0): UDP length == 8"
+      },
+      {
+        "filter": "ip.src && !(ip.src==203.0.113.0/28)",
+        "max": 0,
+        "claim": "no source outside the lab /28 (isolated, no egress)"
+      }
+    ],
+    "chargen.pcap": [
+      {
+        "filter": "udp.dstport==19 && ip.dst==203.0.113.2",
+        "min": 800,
+        "claim": "Fraggle: >=800 spoofed UDP requests to chargen port 19"
+      },
+      {
+        "filter": "udp.srcport==19",
+        "min": 1,
+        "claim": "the chargen service answers (amplified replies present)"
+      }
+    ],
+    "icmp.pcap": [
+      {
+        "filter": "icmp.type==8 && ip.dst==203.0.113.2",
+        "min": 800,
+        "claim": "Smurf: >=800 ICMP echo requests directed at the victim"
+      },
+      {
+        "filter": "icmp.type==8 && ip.src==203.0.113.2",
+        "min": 800,
+        "claim": "the echo requests are spoofed with the victim as source"
+      }
+    ],
+    "syn.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.2 && tcp.dstport==80",
+        "min": 1500,
+        "claim": "spoofed SYN flood: >=1500 SYNs to the victim on port 80"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==512 && ip.dst==203.0.113.2",
+        "min": 1500,
+        "claim": "every SYN carries hping3's default TCP window 512 and no TCP options"
+      }
+    ],
+    "land.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && ip.src==203.0.113.2 && ip.dst==203.0.113.2",
+        "min": 1000,
+        "claim": "LAND: >=1000 SYNs whose source and destination are both the victim"
+      },
+      {
+        "filter": "tcp.srcport==80 && tcp.dstport==80 && ip.src==203.0.113.2 && ip.dst==203.0.113.2",
+        "min": 1000,
+        "claim": "source port equals destination port (80) as in a LAND attack"
+      }
+    ],
+    "synack.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==1 && ip.dst==203.0.113.2",
+        "min": 1500,
+        "claim": "SYN-ACK reflection: >=1500 unsolicited SYN-ACK segments reaching the victim"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request && ip.dst==203.0.113.2",
+        "min": 1,
+        "claim": "a normal HTTP GET to the victim"
+      },
+      {
+        "filter": "udp.dstport==53 && ip.dst==203.0.113.2",
+        "min": 1,
+        "claim": "a normal DNS-style UDP query"
+      },
+      {
+        "filter": "icmp.type==8",
+        "min": 1,
+        "claim": "a few ordinary pings"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0",
+        "max": 50,
+        "claim": "benign stays far below the SYN flood count"
+      },
+      {
+        "filter": "udp.length==8",
+        "max": 5,
+        "claim": "benign UDP carries payload (not the empty-payload flood)"
+      }
+    ],
+    "rst.pcap": [
+      {
+        "filter": "tcp.flags.reset==1 && ip.dst==203.0.113.2",
+        "min": 1200,
+        "claim": "TCP reset flood: >=1200 RST segments to the victim (nping)"
+      }
+    ],
+    "dhcp.pcap": [
+      {
+        "filter": "bootp.option.dhcp==1",
+        "min": 800,
+        "claim": "DHCP starvation: >=800 DHCP DISCOVER messages"
+      },
+      {
+        "filter": "bootp.hw.mac_addr",
+        "distinct": "bootp.hw.mac_addr",
+        "min": 500,
+        "claim": "each DISCOVER uses a fresh client MAC (starvation, not one client)"
+      }
+    ],
+    "loic_udp.pcap": [
+      {
+        "filter": "udp.dstport==80 && ip.dst==203.0.113.2",
+        "min": 1200,
+        "claim": "LOIC UDP flood: >=1200 datagrams to the victim"
+      },
+      {
+        "filter": "udp contains \"U dun goofed\"",
+        "min": 1200,
+        "claim": "each datagram carries LOIC's default message 'U dun goofed'"
+      }
+    ],
+    "dns.pcap": [
+      {
+        "filter": "dns.qry.name==\"google.com\" && dns.flags.response==0 && ip.dst==203.0.113.2",
+        "min": 1200,
+        "claim": "dnsdrdos: >=1200 DNS A queries for google.com to the resolver"
+      },
+      {
+        "filter": "ip.src==203.0.113.9",
+        "min": 1200,
+        "claim": "the queries are spoofed from the victim stand-in 203.0.113.9"
+      }
+    ],
+    "dns_benign.pcap": [
+      {
+        "filter": "dns.flags.response==0 && ip.dst==203.0.113.2",
+        "min": 1,
+        "claim": "a few ordinary DNS A lookups"
+      }
+    ],
+    "metasploit.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.2 && tcp.dstport==80",
+        "min": 1200,
+        "claim": "Metasploit SYN flood: >=1200 SYNs"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.window_size_value>4096",
+        "max": 0,
+        "claim": "every SYN uses a small window 1-4096 (never >4096), unlike modern clients"
+      }
+    ],
+    "benign_burst.pcap": [
+      {
+        "filter": "http.request && ip.dst==203.0.113.2",
+        "min": 100,
+        "claim": "a burst of ordinary HTTP GETs"
+      },
+      {
+        "filter": "tcp.flags.reset==1 && tcp.flags.ack==1",
+        "min": 100,
+        "claim": "closed-port connects produce RST+ACK (not bare RST)"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==512",
+        "max": 0,
+        "claim": "no window-512 SYNs in benign"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+ "traces": {
+  "tv-tcp.pcap": [
+   {
+    "filter": "tcp.port == 5938 && tcp.payload[0:2] == 17:24",
+    "min": 2,
+    "claim": "nDPI: TCP payload starts 0x17 0x24 on 5938"
+   },
+   {
+    "filter": "tcp.port == 5938 && tcp.payload == 17:24:1b:00:00",
+    "min": 2,
+    "endpoints": 2,
+    "claim": "ET 2008794/2008795 keep-alive both ways"
+   },
+   {
+    "filter": "tcp.port == 443 && (tcp.payload[0:2] == 17:24 || tcp.payload[0:2] == 11:30)",
+    "min": 4,
+    "claim": "fallback port, same framing"
+   },
+   {
+    "filter": "http.user_agent contains \"DynGate\"",
+    "min": 1,
+    "claim": "ET 2009475 DynGate User-Agent"
+   },
+   {
+    "filter": "dns.qry.name matches \"^(master|router)[0-9]+\\\\.teamviewer\\\\.com$\"",
+    "min": 2,
+    "claim": "TeamViewer KB: master*/router*.teamviewer.com"
+   }
+  ],
+  "tv-udp.pcap": [
+   {
+    "filter": "udp.port == 5938 && udp.payload[11:2] == 17:24",
+    "min": 6,
+    "endpoints": 2,
+    "claim": "nDPI: UDP payload[11..12] = 0x17 0x24 on 5938"
+   },
+   {
+    "filter": "udp.port == 40122 && udp.payload[11:2] == 17:24",
+    "min": 6,
+    "claim": "same framing on a dynamic peer port"
+   },
+   {
+    "filter": "dns.qry.name matches \"^(master|router)[0-9]+\\\\.teamviewer\\\\.com$\"",
+    "min": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "udp",
+    "min": 300
+   },
+   {
+    "filter": "tcp.len > 0",
+    "min": 6,
+    "endpoints": 2
+   },
+   {
+    "filter": "dns.qry.name",
+    "min": 3
+   },
+   {
+    "filter": "tcp.port == 5938 || udp.port == 5938",
+    "max": 0
+   }
+  ]
+ }
+}

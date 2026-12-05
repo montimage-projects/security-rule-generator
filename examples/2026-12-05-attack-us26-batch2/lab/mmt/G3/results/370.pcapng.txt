@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   370.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.user_agent (153.7), ip.dst (178.14), ip.src (178.13)
+PASS runtime   370.hydra_ua.attack.pcapng exit=0
+PASS attack    370.hydra_ua.attack.pcapng: 20 alert(s) for rule 370 (need >= 1)
+     sample: 10,0,"",1796503501,370,"detected","attack","Web login brute force with THC Hydra (T1586.001/T1110.001): HTTP User-Agent contains (Hydra",{"event_1":{"timestamp":1700000000.040000,"counter":4,"attributes":[["http.user_agent","Mozilla/5.0 (Hydra)"]]},"event_2":{"timestamp":1700000000.040000,"counter":4,"attributes":[["ip.src","10.20.0.11"],["ip.dst","10.20.1.5"]]}}
+     sample: 10,0,"",1796503501,370,"detected","attack","Web login brute force with THC Hydra (T1586.001/T1110.001): HTTP User-Agent contains (Hydra",{"event_1":{"timestamp":1700000000.140000,"counter":14,"attributes":[["http.user_agent","Mozilla/5.0 (Hydra)"]]},"event_2":{"timestamp":1700000000.140000,"counter":14,"attributes":[["ip.src","10.20.0.11"],["ip.dst","10.20.1.5"]]}}
+PASS runtime   370_371.http_login.benign.pcapng exit=0
+PASS benign    370_371.http_login.benign.pcapng: 0 alerts
+RESULT PASS

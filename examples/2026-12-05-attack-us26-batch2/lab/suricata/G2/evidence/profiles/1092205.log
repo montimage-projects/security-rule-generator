@@ -1,0 +1,36 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092205 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-direct.pcap: lab capture, sha256 ac0776e71596 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnscat2, 52 frames
+PASS provenance benign.pcap: lab capture, sha256 df29665ed485 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnscat2, 21 frames
+PASS runtime   attack-direct.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-direct.pcap: 26 alert(s) for sid 1092205 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092205
+PASS runtime   attack-direct.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-direct.pcap: 26 alert(s) for sid 1092205, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092205, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2 --set rule-test attack-direct.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-direct.pcap: attack-direct.pcap, 52 frames, 52 udp, sha256 ef5c612cffdf matches, source sha256 ac0776e71596 matches, source verify PASS (4 checks)
+PASS runtime   attack-direct.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-direct.pcap default(checksum-checks auto): 26 alert(s) for sid 1092205, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-direct.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-direct.pcap -k none: 26 alert(s) for sid 1092205, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 21 frames, 21 udp, sha256 4469bd5727e7 matches, source sha256 df29665ed485 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092205, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092205, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-direct.pcap: attack-direct.pcapng, 52 frames, format only, sha256 4acde172145b matches, source sha256 ac0776e71596 matches, source verify PASS (4 checks)
+PASS runtime   attack-direct.pcapng: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-direct.pcapng default(checksum-checks auto): 26 alert(s) for sid 1092205, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-direct.pcapng: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-direct.pcapng -k none: 26 alert(s) for sid 1092205, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 21 frames, format only, sha256 2f4c3646c780 matches, source sha256 df29665ed485 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcapng: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092205, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092205, same verdict as the original (0 alerts)
+RESULT PASS

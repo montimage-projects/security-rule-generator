@@ -1,0 +1,31 @@
+<beginning>
+<!-- Attack: Caldera's stockpile ability "Exfil Compressed Archive to FTP Server" (d754878c) uploads the staged, compressed archive to an adversary FTP server with curl -T (linux) or FtpWebRequest UploadFile (windows), naming the remote file YYYYMMDDHHMMSS-exfil-PAW-ARCHIVE_NAME.
+     Signal: FTP control channel, client to server, a STOR command whose argument (first 512 bytes of the line) contains "-exfil-". Distinctive because the name pattern is hard-coded in the Caldera ability and no FTP client or backup tool names uploads that way.
+     Sources: https://github.com/mitre/stockpile/blob/master/data/abilities/exfiltration/d754878c-17dd-46dc-891c-a993f8a10336.yml (the command and the remote name); detection: https://attack.mitre.org/techniques/T1048/003/ (DET0149: outbound FTP flows after staging and compression)
+     References: ATT&CK T1048.003; CAPEC none found; CVE none found
+     Thresholds: none (one alert per STOR command). Port independent: the STOR line is matched in any TCP payload, so FTP on a non-standard port is covered.
+     Evidence: lab/mmt/G2/labs/mmt-g2-340-ftp-exfil (cyberlab lab capture, real curl 7.88 running the ability's linux command against ProFTPD). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="340" type_property="ATTACK"
+    description="FTP exfiltration (T1048.003): STOR of a Caldera-named archive (&lt;timestamp&gt;-exfil-&lt;paw&gt;-...)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload is an FTP STOR command whose file name contains -exfil-"
+        boolean_expression="((tcp.payload_len &gt; 12) &amp;&amp; (#em_caldera_stor( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_caldera_stor( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t i, n = (size_t) len;
+	if( p == NULL || n < 12 ) return 0;
+	if( !( (p[0] == 'S' || p[0] == 's') && (p[1] == 'T' || p[1] == 't') && (p[2] == 'O' || p[2] == 'o') && (p[3] == 'R' || p[3] == 'r') && p[4] == ' ' ) ) return 0;
+	if( n > 512 ) n = 512;
+	for( i = 5; i + 7 <= n; i++ ){
+		if( p[i] == '\r' || p[i] == '\n' ) return 0;
+		if( p[i] == '-' && memcmp( p + i, "-exfil-", 7 ) == 0 ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

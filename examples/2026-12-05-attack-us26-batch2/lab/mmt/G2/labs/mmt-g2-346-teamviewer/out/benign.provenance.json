@@ -1,0 +1,24 @@
+{
+ "trace": "benign.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen_tv.py benign",
+ "lab": "mmt-g2-346-teamviewer",
+ "created_at": "2026-12-05T21:09:33Z",
+ "frames": 330,
+ "sha256": "a514a88d59b0d8ebacc0833c72ae56f114cd5038b00d7f399e863c44b906f683",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> benign.pcap --script gen_tv.py -- benign",
+ "inputs": {
+  "gen_tv.py": "78899f5319fdef06980de2dbac01f264fc72a4c999db0b9106f730cc56687b41"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

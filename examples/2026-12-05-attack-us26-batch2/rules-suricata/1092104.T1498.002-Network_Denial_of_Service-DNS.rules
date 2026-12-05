@@ -1,0 +1,9 @@
+# T1498.002-Network_Denial_of_Service-DNS  (sid 1092104)
+# Attack: DNS reflection/amplification (dnsdrdos): spoofed queries to resolvers, response flood at the victim.
+# Signal: High rate of DNS responses (UDP src port 53) to one destination host (detection_filter by_dst).
+# Sources: https://github.com/Seabreg/dnsdrdos (dnsdrdos); https://attack.mitre.org/techniques/T1498/002/ (ATT&CK T1498.002); detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy resolvers - see residual risk).
+# Evidence: lab dns_reflection/attack.pcap (dnsdrdos spoofed-source flood, reflected responses to the victim).
+# Lab: lab/suricata/G1/dns_reflection/
+alert udp any 53 -> any any (msg:"LOCAL-G1 DOS T1498.002 DNS reflection/amplification - high-rate DNS responses to one host"; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092104; rev:1;)

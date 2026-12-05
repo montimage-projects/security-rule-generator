@@ -1,0 +1,7 @@
+# Attack: T1595.002 Vulnerability Scanning - nmap --script vuln (with -sV) runs the NSE vulnerability scripts, which fire hundreds of HTTP probes for known vulnerable paths and products at each web port.
+# Signal: HTTP request, client to server, whose User-Agent contains "Nmap Scripting Engine"; distinctive because nselib/http.lua sets USER_AGENT to "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)" for every NSE HTTP request unless http.useragent is overridden.
+# Sources: https://attack.mitre.org/techniques/T1595/002/; https://raw.githubusercontent.com/nmap/nmap/master/nselib/http.lua; detection: none found
+# References: ATT&CK T1595.002; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx), real nmap 7.94SVN -sV --script vuln: nmap-vuln.pcap fires; benign.pcap silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.002 Nmap Scripting Engine HTTP User-Agent (nmap --script scan)"; flow:established,to_server; http.user_agent; content:"Nmap Scripting Engine"; fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/002/; metadata:mitre_technique_id T1595.002; sid:1092217; rev:1;)

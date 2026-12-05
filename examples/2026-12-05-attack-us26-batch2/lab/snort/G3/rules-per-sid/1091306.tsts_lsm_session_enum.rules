@@ -1,0 +1,9 @@
+# Attack: quser and qwinsta against a remote host (Vista and later) enumerate sessions through MS-TSTS TermSrvEnumeration on \pipe\LSM_API_service.
+# Signal: SMB client to server: DCE/RPC bind to TermSrvEnumeration 88143fd0-c28d-4b2b-8fef-8d882f6a9390 then RpcOpenEnum (opnum 0); distinctive because only session-management tools bind this interface remotely.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/tsts.py; detection: none found (searched ET Open emerging-all, Snort 3 community)
+# References: ATT&CK T1033; CVE none found
+# Thresholds: none; flowbit us26.tsts_enum set by helper sid 1091308 on the bind.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091305.tsts_session_enum: attack-lsm 2 alerts; benign 0 on benign.pcap (crafted), smb-benign.samba benign-smb2/benign-smb1 (lab captures), 7 attached benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091305.tsts_session_enum (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 helper MS-TSTS TermSrvEnumeration bind (88143fd0-c28d-4b2b-8fef-8d882f6a9390)"; flow:to_server,established; content:"|05 00 0b|"; content:"|d0 3f 14 88 8d c2 2b 4b 8f ef 8d 88 2f 6a 93 90|",distance 29,within 16,fast_pattern; flowbits:set,us26.tsts_enum; flowbits:noalert; sid:1091308; rev:1;)
+alert tcp any any -> any [139,445] (msg:"US26 T1033 remote session enumeration - MS-TSTS TermSrvEnumeration RpcOpenEnum (quser, qwinsta)"; flow:to_server,established; flowbits:isset,us26.tsts_enum; content:"|05 00 00|"; content:"|10 00 00 00|",distance 1,within 4; byte_test:2,=,0,14,relative,little; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; sid:1091306; rev:1;)

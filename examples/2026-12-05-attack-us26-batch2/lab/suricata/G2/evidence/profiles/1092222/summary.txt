@@ -1,0 +1,44 @@
+# test_rule.sh --rule rules/1092222.http_404_burst_dirb.rules --sid 1092222 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/dirb.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092222, 2026-12-05T21:27:11Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092222 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance dirb.pcap: lab capture, sha256 495072ebd632 matches, cyberlab verify 6 check(s) ok, lab g2suri-http-scan, 1930 frames
+PASS provenance benign.pcap: lab capture, sha256 c62d7f7df6ef matches, cyberlab verify 5 check(s) ok, lab g2suri-http-scan, 200 frames
+PASS runtime   dirb.pcap: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    dirb.pcap: 928 alert(s) for sid 1092222 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092222
+PASS runtime   dirb.pcap: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) dirb.pcap: 0 alert(s) for sid 1092222 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092222, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan --set rule-test dirb.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad dirb.pcap: dirb.pcap, 1930 frames, 1930 tcp, sha256 83dc1a778fc5 matches, source sha256 495072ebd632 matches, source verify PASS (6 checks)
+PASS runtime   dirb.pcap: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/dirb.pcap default(checksum-checks auto): 0 alert(s) for sid 1092222, same verdict as the original (< 1 alert(s))
+PASS runtime   dirb.pcap: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/dirb.pcap -k none: 928 alert(s) for sid 1092222, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 200 frames, 200 tcp, sha256 e76b17bb9222 matches, source sha256 c62d7f7df6ef matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092222, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092222, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng dirb.pcap: dirb.pcapng, 1930 frames, format only, sha256 206e0af108a1 matches, source sha256 495072ebd632 matches, source verify PASS (6 checks)
+PASS runtime   dirb.pcapng: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/dirb.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092222, same verdict as the original (< 1 alert(s))
+PASS runtime   dirb.pcapng: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/dirb.pcapng -k none: 928 alert(s) for sid 1092222, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 200 frames, format only, sha256 26082ef6e0b1 matches, source sha256 c62d7f7df6ef matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092222, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092222, same verdict as the original (0 alerts)
+SHA256 995ccdd4520609beda2d5bb48e9936089575032a572aa8701a31838041a0de25 rules/1092222.http_404_burst_dirb.rules
+SHA256 495072ebd6323eeccd02eccc14ce0ff5783196e0aa3ba195b21599c0de2704a7 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/dirb.pcap
+SHA256 c62d7f7df6ef0def1e0552c0bed1b4ea5de01751d07ad314939c060ba3693617 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/benign.pcap
+SHA256 83dc1a778fc503e43b7cbd00d6ae5b96049087b32091b710bcd1bc0c32503416 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/checksum-bad/dirb.pcap
+SHA256 e76b17bb9222e62dde5075b61d067aede880cee31d2f5a5b8a929c618fc235dd /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/checksum-bad/benign.pcap
+SHA256 206e0af108a13d7bda18180215a97534937887f72d6c7f53ed57f86f6c76e42f /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/pcapng/dirb.pcapng
+SHA256 26082ef6e0b1265d0483a84907a797d8f5e84f0c73475c873d7e7d7fe4f217ac /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/pcapng/benign.pcapng
+RESULT PASS

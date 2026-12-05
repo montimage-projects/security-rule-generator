@@ -1,0 +1,98 @@
+{
+ "attack-tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "18 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 5938 && tcp.payload[0:2] == 17:24' matches 3 frame(s), expected 3..\u221e [claim: client packets start with 17 24 (nDPI teamviewer.c, ET 2008794)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 5938 && tcp.payload[0:2] == 17:24' matches 3 frame(s), expected 3..\u221e"
+   }
+  ],
+  "frames": 18,
+  "linktype": "ether",
+  "duration": "0.017000 seconds",
+  "sha256": "8bbc8f3afcfdafc04b049c541b0e2c1255709fc7973926f56c3dc05840f533be"
+ },
+ "attack-udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "4 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport == 5938 && udp.payload[11:2] == 17:24' matches 2 frame(s), expected 2..\u221e [claim: UDP bytes 11-12 = 17 24 (nDPI teamviewer.c)]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.srcport == 5938' matches 2 frame(s), expected 2..\u221e"
+   }
+  ],
+  "frames": 4,
+  "linktype": "ether",
+  "duration": "0.003000 seconds",
+  "sha256": "8fe95ef7d7fa9db5dd6f0bd3a105f92b66c094a9425814f9b28c8b2a8de15c68"
+ },
+ "benign-tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "10 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 0' matches 2 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload[0:2] == 17:24' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 10,
+  "linktype": "ether",
+  "duration": "0.009000 seconds",
+  "sha256": "28f0705fd93cba126e58be70ff7a0b806f61064a0772d9811e5bb51e51d049f1"
+ },
+ "benign-udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport == 5938' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'udp.payload[11:2] == 17:24' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 2,
+  "linktype": "ether",
+  "duration": "0.001000 seconds",
+  "sha256": "40d5dbf19e58016410517ae8891938d348fd3958ed63dfaa5724693d77fbdf8b"
+ }
+}

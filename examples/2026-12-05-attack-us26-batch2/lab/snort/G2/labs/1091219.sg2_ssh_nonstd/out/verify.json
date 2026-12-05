@@ -1,0 +1,62 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "125 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2200 && tcp.payload[0:4] == 53:53:48:2d' matches 3 frame(s), expected 3..\u221e [claim: client SSH identification string sent to TCP 2200 (3 sessions)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 2200 && tcp.payload[0:4] == 53:53:48:2d' matches 3 frame(s), expected 3..\u221e [claim: server SSH identification string from TCP 2200]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 22' matches 0 frame(s), expected 0..0 [claim: nothing on the standard port]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2200' matches 125 frame(s), expected 20..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 125,
+  "linktype": "ether",
+  "duration": "2.361188 seconds",
+  "sha256": "03c19a6ab5d2b9eea8cb4b34cbdb64d50ecb5fed0a420693d91c7716df7422d9"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "124 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && ssh.protocol' matches 3 frame(s), expected 3..\u221e [claim: SSH identification on standard port 22]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2200' matches 0 frame(s), expected 0..0 [claim: no non-standard-port SSH]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 22' matches 124 frame(s), expected 20..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 124,
+  "linktype": "ether",
+  "duration": "2.367855 seconds",
+  "sha256": "bef63ef0aee6e5e26e09af9652fa3178e89f5f8f121d05d8f8ddd7b2f4140948"
+ }
+}

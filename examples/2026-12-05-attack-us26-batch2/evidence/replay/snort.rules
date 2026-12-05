@@ -1,0 +1,471 @@
+# T1003.006-OS_Credential_Dumping-DCERPC — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: mimikatz lsadump::dcsync (or impacket secretsdump) impersonates a domain controller and asks a DC to replicate an account (krbtgt) with MS-DRSR IDL_DRSGetNCChanges over DCE/RPC, receiving its password hashes.
+# Signal: DCE/RPC client to server: a bind to DRSUAPI (e3514235-4b06-11d1-ab04-00c04fc2dcd2) then a request PDU with opnum 3 on the same connection; the PDU header (UUID in bind, opnum in request) stays cleartext even at RPC packet privacy; distinctive because only domain controllers replicate with each other, workstations never call DRSGetNCChanges.
+# Sources: https://raw.githubusercontent.com/gentilkiwi/mimikatz/master/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c; https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/drsuapi.py; detection: none found (searched ET Open emerging-all, Snort 3 community)
+# References: ATT&CK T1003.006, T1003; CVE none found
+# Thresholds: none; a flowbit (us26.drsuapi, set by helper sid 1091302 on the bind) scopes the opnum check to DRSUAPI connections. Snort dce_iface/dce_opnum were not used: in Snort 3.7.3.0 they do not match requests at RPC_C_AUTHN_LEVEL_PKT_PRIVACY (measured), which DCSync uses.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091301.dcsync_drsuapi: attack-tcp 2 alerts, attack-tcp-sealed (RPC packet privacy) 2; benign 0 on benign.pcap (DRSUAPI name lookups, crafted), smb-benign.samba/benign-smb2 (lab capture) and 8 benign-noise scenarios (lab captures); test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091301.dcsync_drsuapi (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any any (msg:"US26 helper DRSUAPI bind (MS-DRSR interface e3514235-4b06-11d1-ab04-00c04fc2dcd2)"; flow:to_server,established; content:"|05 00 0b|"; content:"|35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2|",distance 29,within 16,fast_pattern; flowbits:set,us26.drsuapi; flowbits:noalert; sid:1091302; rev:1;)
+alert tcp any any -> any any (msg:"US26 T1003.006 DCSync - DRSUAPI IDL_DRSGetNCChanges request (opnum 3) on a DRSUAPI-bound connection"; flow:to_server,established; flowbits:isset,us26.drsuapi; content:"|05 00 00|"; content:"|10 00 00 00|",distance 1,within 4; byte_test:2,=,3,14,relative,little; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1003/006/; reference:url,attack.mitre.org/techniques/T1003/; sid:1091301; rev:1;)
+# T1033-System_Owner-DCERPC — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: quser /server:HOST and qwinsta /server:HOST list the user sessions of a remote Windows host through the Terminal Services RPC interfaces reached over SMB named pipes.
+# Signal: SMB client to server: DCE/RPC bind to MS-TSTS LegacyApi 5ca4a760-ebb1-11cf-8611-00a0245420ed (\pipe\Ctx_WinStation_API_service) followed by a request with opnum 3-5 (RpcWinStationEnumerate, QueryInformation); distinctive because only remote-desktop administration tools use this interface.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/tsts.py; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (sid 2023213 matches qwinsta output text, not the RPC call)
+# References: ATT&CK T1033; CVE none found
+# Thresholds: none; flowbit us26.tsts_legacy set by helper sid 1091307 on the bind.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091305.tsts_session_enum: attack-legacy 3 alerts, attack-legacy-sealed 3; benign 0 on benign.pcap (crafted srvsvc/wkssvc/lsarpc), smb-benign.samba benign-smb2 and benign-smb1 (lab captures), 7 attached benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091305.tsts_session_enum (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 helper MS-TSTS LegacyApi bind (5ca4a760-ebb1-11cf-8611-00a0245420ed)"; flow:to_server,established; content:"|05 00 0b|"; content:"|60 a7 a4 5c b1 eb cf 11 86 11 00 a0 24 54 20 ed|",distance 29,within 16,fast_pattern; flowbits:set,us26.tsts_legacy; flowbits:noalert; sid:1091307; rev:1;)
+alert tcp any any -> any [139,445] (msg:"US26 T1033 remote session enumeration - MS-TSTS LegacyApi RpcWinStationEnumerate/QueryInformation (quser, qwinsta)"; flow:to_server,established; flowbits:isset,us26.tsts_legacy; content:"|05 00 00|"; content:"|10 00 00 00|",distance 1,within 4; byte_test:2,>=,3,14,relative,little; byte_test:2,<=,5,14,relative,little; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; sid:1091305; rev:1;)
+
+# Attack: quser and qwinsta against a remote host (Vista and later) enumerate sessions through MS-TSTS TermSrvEnumeration on \pipe\LSM_API_service.
+# Signal: SMB client to server: DCE/RPC bind to TermSrvEnumeration 88143fd0-c28d-4b2b-8fef-8d882f6a9390 then RpcOpenEnum (opnum 0); distinctive because only session-management tools bind this interface remotely.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/tsts.py; detection: none found (searched ET Open emerging-all, Snort 3 community)
+# References: ATT&CK T1033; CVE none found
+# Thresholds: none; flowbit us26.tsts_enum set by helper sid 1091308 on the bind.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091305.tsts_session_enum: attack-lsm 2 alerts; benign 0 on benign.pcap (crafted), smb-benign.samba benign-smb2/benign-smb1 (lab captures), 7 attached benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091305.tsts_session_enum (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 helper MS-TSTS TermSrvEnumeration bind (88143fd0-c28d-4b2b-8fef-8d882f6a9390)"; flow:to_server,established; content:"|05 00 0b|"; content:"|d0 3f 14 88 8d c2 2b 4b 8f ef 8d 88 2f 6a 93 90|",distance 29,within 16,fast_pattern; flowbits:set,us26.tsts_enum; flowbits:noalert; sid:1091308; rev:1;)
+alert tcp any any -> any [139,445] (msg:"US26 T1033 remote session enumeration - MS-TSTS TermSrvEnumeration RpcOpenEnum (quser, qwinsta)"; flow:to_server,established; flowbits:isset,us26.tsts_enum; content:"|05 00 00|"; content:"|10 00 00 00|",distance 1,within 4; byte_test:2,=,0,14,relative,little; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; sid:1091306; rev:1;)
+# T1048.003-Exfiltration_Over_Alternative_Protocol-ICMP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091203 - T1048.003 ICMP echo requests carrying non-ping data (hping3 -E) (snort-G2, issue #91 batch 2)
+# Attack: hping3 -1 -E {file} -d {size} sends a file as the data of ICMP echo requests (dataset: "Exfiltration over ICMP", tool hping3)
+# Signal: ICMP echo request (type 8 code 0) with more than 32 data bytes that holds none of the fill patterns of standard pings (Linux/BSD incrementing bytes, Windows alphabet, Cisco 0xABCD, zero fill), 5 or more from one source within 60 s
+# Sources: attack: https://attack.mitre.org/techniques/T1048/003/ (fetched 2026-12-05); tool: https://linux.die.net/man/8/hping3 (-1, -E/--file, -d; fetched 2026-12-05) and the real hping3 in the lab; detection: ET Open 2027763/2032916 ICMP tunnel rules (fetched 2026-12-05) as the pattern
+# References: ATT&CK T1048.003 (parent T1048); CVE none found; CAPEC none found - searched fetch_intel.py T1048.003 --capec
+# Thresholds: detection_filter track by_src, count 5, seconds 60 - exfiltration needs a run of packets; one odd ping stays below
+# Evidence: lab capture labs/1091203.sg2_hping3_icmp_exfil (hping3 3.0.0-alpha-2, 12 x 500-byte packets of a CSV); benign iputils/Windows/BSD-style pings
+alert icmp any any -> any any ( msg:"LOCAL T1048.003 ICMP exfiltration - echo requests carrying non-ping data (hping3 -E style)"; itype:8; icode:0; dsize:>32; content:!"|10 11 12 13 14 15 16 17|"; content:!"|08 09 0A 0B 0C 0D 0E 0F|"; content:!"abcdefghijklmnopqrstuvw"; content:!"|AB CD AB CD AB CD AB CD|"; content:!"|00 00 00 00 00 00 00 00|",depth 8; detection_filter:track by_src, count 5, seconds 60; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; metadata:policy security-ips; sid:1091203; rev:1; )
+
+# T1048.003-Exfiltration_Over_Alternative_Protocol-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091201 - T1048.003 Caldera "Exfil Compressed Archive to FTP Server" (snort-G2, issue #91 batch 2)
+# Attack: MITRE Caldera stockpile ability d754878c uploads the staged archive with curl -T / FtpWebRequest to an FTP server (dataset: "Exfiltration over FTP", tool Caldera)
+# Signal: FTP STOR whose file name has the Caldera RemoteName form <14 digits>-exfil-{paw}-{archive}
+# Sources: attack: https://attack.mitre.org/techniques/T1048/003/ (fetched 2026-12-05); tool: github.com/mitre/stockpile data/abilities/exfiltration/d754878c-17dd-46dc-891c-a993f8a10336.yml (master, fetched 2026-12-05, sha256 of tarball 5f1fbff1...)
+# References: ATT&CK T1048.003 (parent T1048); CVE none found; CAPEC none found - searched fetch_intel.py T1048.003 --capec
+# Thresholds: none (one alert per upload)
+# Evidence: lab capture labs/1091201.sg2_caldera_ftp_exfil (ability commands run verbatim with curl 8.23 against pyftpdlib 2.2; source-faithful emulator, Caldera server/agent not run)
+alert tcp any any -> any any ( msg:"LOCAL T1048.003 Caldera FTP exfiltration - STOR <timestamp>-exfil-<paw>- archive"; flow:to_server,established; content:"STOR ",depth 5,nocase; content:"-exfil-",distance 0,within 40,fast_pattern; pcre:"/^STOR\s+\S*?\d{14}-exfil-[^\s\/-]+-\S/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; metadata:policy security-ips; sid:1091201; rev:1; )
+
+# T1070.005-Indicator_Removal-SMB — no rule (snort-G3, issue #91 batch 2).
+# Attack: net use \\host\share /delete (or net use * /delete) removes an established SMB share connection.
+# Signal: none usable. On the wire this is an ordinary SMB2 TREE_DISCONNECT (and possibly LOGOFF) from the client, the same
+# messages Windows sends whenever Explorer, a mapped drive or any program closes a share; the command line and the "net use"
+# tool are not visible. A rule on TREE_DISCONNECT would alert on every SMB session end.
+# References: ATT&CK T1070.005, T1070 (attack.mitre.org, fetched 2026-12-05); CAPEC none found; CVE none found
+# T1071.004-Application_Layer_Protocol-DNS - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091205 - T1071.004 dnscat2 direct-mode DNS tunnel query (snort-G2, issue #91 batch 2)
+# Attack: dnscat2 C2 over DNS sent straight to the server address without a domain (dataset: "Command and Control over DNS", tool dnscat2)
+# Signal: DNS query (QR=0) whose QNAME starts with the label "dnscat" - the marker dnscat2 prepends to every query when no domain is configured
+# Sources: attack: https://attack.mitre.org/techniques/T1071/004/ (fetched 2026-12-05); tool: https://github.com/iagox86/dnscat2 README.md ("all domains are prefixed with dnscat.") and doc/protocol.md (fetched 2026-12-05); dnscat2 0.07 client run in the lab
+# References: ATT&CK T1071.004; CVE none found; CAPEC none found - searched fetch_intel.py T1071.004 --capec
+# Thresholds: none (each tunnel query alerts; rate-limit with event_filter at deployment)
+# Evidence: lab capture labs/1091205.sg2_dnscat2 attack-direct.pcap (dnscat2 0.07 client)
+alert udp any any -> any 53 ( msg:"LOCAL T1071.004 dnscat2 DNS tunnel query (dnscat. prefix, direct mode)"; content:"|06|dnscat",offset 12,depth 7,nocase,fast_pattern; byte_test:1,!&,0x80,2; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1071/004/; metadata:policy security-ips; sid:1091205; rev:1; )
+
+# 1091206 - T1071.004 DNS tunnel: repeated queries with a long hex first label (snort-G2, issue #91 batch 2)
+# Attack: dnscat2 C2 over DNS in domain mode: every tunnel packet is hex-encoded into the labels of {hex}.{attacker domain} (dataset: "Command and Control over DNS", tool dnscat2)
+# Signal: DNS query (QR=0, one question, no answer/authority) whose first label is 16-63 bytes and starts with 16 hex digits (a dnscat2 MSG header alone is 9 bytes = 18 hex digits), more than 10 such queries from one source in 60 s (dnscat2 polls about once a second)
+# Sources: attack: https://attack.mitre.org/techniques/T1071/004/ (fetched 2026-12-05); tool: https://github.com/iagox86/dnscat2 doc/protocol.md (hex encoding; MSG header 9 bytes = 18 hex digits; fetched 2026-12-05); dnscat2 0.07 client and server run in the lab
+# References: ATT&CK T1071.004; CVE none found; CAPEC none found - searched fetch_intel.py T1071.004 --capec
+# Thresholds: detection_filter track by_src, count 10, seconds 60 - single hash-reputation lookups (MD5/SHA-256 labels) stay below
+# Evidence: lab capture labs/1091205.sg2_dnscat2 attack-plain.pcap (unencrypted session: exec output then 18-hex-digit polls) and attack.pcap (encrypted SYN retransmissions); benign.pcap carries 3 hex-hash lookups
+alert udp any any -> any 53 ( msg:"LOCAL T1071.004 DNS tunnel - repeated queries with long hex-encoded first label (dnscat2 domain mode)"; content:"|00 01 00 00 00 00|",offset 4,depth 6; byte_test:1,!&,0x80,2; pcre:"/^.{12}[\x10-\x3f][0-9a-f]{16}/si"; detection_filter:track by_src, count 10, seconds 60; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1071/004/; metadata:policy security-ips; sid:1091206; rev:1; )
+
+# T1176-Browser_Extensions-HTTP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: A malicious Chrome extension (Malicious-Browser-Extension) installed by the victim reads the browser history and search activity and POSTs it as JSON to the attacker's server from its background page.
+# Signal: HTTP client to server: POST with an Origin header starting "chrome-extension://" whose body holds a URL ("://"); distinctive because extensions talking to their own back end over cleartext HTTP with page URLs in the body is rare, and web pages never send a chrome-extension Origin.
+# Sources: https://raw.githubusercontent.com/nigamaviral/Malicious-Browser-Extension/HEAD/extension/background.js; detection: none found (ET Open sid 2022373 covers chrome-extension phishing Host headers only)
+# References: ATT&CK T1176.001, T1176; CVE none found
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091345.chrome_ext_exfil: attack 1 alert (history POST; the createRecord POST carries no URL); benign 0 on benign.pcap (web form POST, search GET, extension telemetry POST, web JSON POST with a URL), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091345.chrome_ext_exfil (cyberlab crafted); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 T1176.001 browser extension posts visited URLs (Origin chrome-extension) over cleartext HTTP"; flow:to_server,established; http_method; content:"POST",depth 4; http_header:field origin; content:"chrome-extension://",depth 19,nocase,fast_pattern; http_client_body; content:"://",nocase; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/001/; reference:url,attack.mitre.org/techniques/T1176/; sid:1091345; rev:1;)
+# T1187-Forced_Authentication-SMB1 — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+# This rule also covers T1187-Forced_Authentication-SMB2 (that file only points here).
+
+# Attack: The victim is made to open a UNC path on the attacker's SMB server (impacket smbserver.py or a similar capture server), which accepts the NTLM authentication and keeps the challenge-response for offline cracking (NTLMssp-Extract style).
+# Signal: SMB server to client: an NTLMSSP CHALLENGE message whose 8-byte server challenge (offset 24) is a fixed capture-tool value: 0xAA x8 (impacket SimpleSMBServer), "AAAAAAAA" (impacket SMBSERVER default) or 1122334455667788 (old Responder / impacket SMB1); distinctive because Windows and Samba draw a random challenge for every session.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/smbserver.py; https://raw.githubusercontent.com/lgandx/Responder/master/Responder.conf; detection: none found (searched ET Open emerging-all for 1122334455667788 and NTLMSSP challenge rules)
+# References: ATT&CK T1187; CVE none found
+# Thresholds: none.
+# Evidence: lab capture, lab 1091335.ntlm_static_challenge (real Samba smbclient to real impacket 0.12.0 smbserver.py): attack-smb2 2 alerts, attack-smb1 1; benign 0 on smb-benign.samba benign-smb2/benign-smb1 (Samba, random challenge), 1091310.psexec_service/benign (crafted), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091335.ntlm_static_challenge (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert tcp any [139,445] -> any any (msg:"US26 T1187 forced authentication - SMB server answers with a fixed NTLM challenge (impacket smbserver or capture tool)"; flow:to_client,established; content:"NTLMSSP|00 02 00 00 00|",fast_pattern; pcre:"/NTLMSSP\x00\x02\x00\x00\x00[\s\S]{12}(?:\xaa{8}|\x41{8}|\x11\x22\x33\x44\x55\x66\x77\x88)/"; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; sid:1091335; rev:1;)
+# T1187-Forced_Authentication-SMB2 — forced authentication to an NTLM capture server — see SMB1
+# Same tool and signal as T1187-Forced_Authentication-SMB1. One rule (sid 1091335, NTLMSSP CHALLENGE with a fixed server
+# challenge) covers both the SMB1 and the SMB2 capture (tested on both: attack-smb2 2 alerts, attack-smb1 1); it is defined in
+# T1187-Forced_Authentication-SMB1.rules and is not duplicated here to avoid a duplicate sid.
+# T1204.001-User_Execution-TCP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+# Both alerting rules carry an identical Wget flowbits:noalert helper (sids 1091327, 1091328) so each also works on its own.
+
+# Attack: A user (or a dropper) follows a malicious link with wget, which downloads a Windows executable that is then run.
+# Signal: HTTP: the request User-Agent starts with "Wget" and the response body (file_data) starts with "MZ"; distinctive because wget is a scripting tool that rarely fetches Windows executables in normal use.
+# Sources: https://raw.githubusercontent.com/mirror/wget/master/src/http.c; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (Wget User-Agent payload fetches, e.g. sid 2019747)
+# References: ATT&CK T1204.001, T1204; CVE none found
+# Thresholds: none; flowbit us26.wget set by helper sid 1091327 on the request.
+# Evidence: lab capture, lab 1091325.wget_malicious_link (real GNU wget, nginx): attack 2 alerts (two .exe links); benign 0 on benign.pcap (wget html/tar.gz/pdf, curl and browser UA fetching the same .exe), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091325.wget_malicious_link (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 helper HTTP request with a Wget User-Agent"; flow:to_server,established; http_header:field user-agent; content:"Wget",depth 4,nocase,fast_pattern; flowbits:set,us26.wget; flowbits:noalert; sid:1091327; rev:1;)
+alert http any any -> any any (msg:"US26 T1204.001 malicious link - wget downloaded a Windows executable (MZ)"; flow:to_client,established; flowbits:isset,us26.wget; file_data; content:"MZ",depth 2; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1204/001/; reference:url,attack.mitre.org/techniques/T1204/; sid:1091325; rev:1;)
+
+# Attack: A user (or a dropper) follows a malicious link with wget, which downloads a Linux ELF binary that is then run.
+# Signal: HTTP: the request User-Agent starts with "Wget" and the response body starts with \x7fELF; distinctive because benign wget use fetches pages, archives and documents, rarely bare executables.
+# Sources: https://raw.githubusercontent.com/mirror/wget/master/src/http.c; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ELF payload fetches with a Wget User-Agent, e.g. sid 2030244)
+# References: ATT&CK T1204.001, T1204; CVE none found
+# Thresholds: none; flowbit us26.wget set by helper sid 1091328 on the request.
+# Evidence: lab capture, lab 1091325.wget_malicious_link: attack 1 alert (ELF link); benign 0 on benign.pcap (browser UA fetching the same ELF), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091325.wget_malicious_link (cyberlab crafted); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 helper HTTP request with a Wget User-Agent"; flow:to_server,established; http_header:field user-agent; content:"Wget",depth 4,nocase,fast_pattern; flowbits:set,us26.wget; flowbits:noalert; sid:1091328; rev:1;)
+alert http any any -> any any (msg:"US26 T1204.001 malicious link - wget downloaded a Linux ELF executable"; flow:to_client,established; flowbits:isset,us26.wget; file_data; content:"|7F|ELF",depth 4; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1204/001/; reference:url,attack.mitre.org/techniques/T1204/; sid:1091326; rev:1;)
+# T1205.001-Traffic_Signaling-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091209 - T1205.001 port knocking on knockd default knock ports (snort-G2, issue #91 batch 2)
+# Attack: a knock client sends SYNs to a sequence of closed ports so knockd opens a hidden service (dataset: "Remotely hide and activate a network port", tool Knockd)
+# Signal: two or more bare SYNs from one source within 5 s to the knock ports of the packaged knockd.conf that are not common services (7000, 9000 of openSSH/closeSSH; 12345, 54321, 24680, 13579 of openHTTPS); 8000 is left out because it is a common web port
+# Sources: attack: https://attack.mitre.org/techniques/T1205/001/ (fetched 2026-12-05); tool: https://github.com/jvinet/knock README.md (fetched 2026-12-05) and the /etc/knockd.conf of the Kali knockd 0.8 package (read in the image)
+# References: ATT&CK T1205.001 (parent T1205); CVE none found; CAPEC none found - searched fetch_intel.py T1205.001 --capec
+# Thresholds: detection_filter track by_src, count 2, seconds 5 (knockd seq_timeout 5); order cannot be checked across flows in Snort
+# Evidence: lab capture labs/1091209.sg2_knockd (knock 0.8 vs knockd 0.8); benign web on 8000, API on 9000, SSH
+alert tcp any any -> any [7000,9000,12345,54321,24680,13579] ( msg:"LOCAL T1205.001 Port knocking - SYNs to knockd default knock ports"; flow:stateless; flags:S,12; detection_filter:track by_src, count 2, seconds 5; classtype:misc-activity; reference:url,attack.mitre.org/techniques/T1205/001/; metadata:policy security-ips; sid:1091209; rev:1; )
+
+# T1210-Exploitation_of_Remote_Services-FTP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: The backdoored vsftpd 2.3.4 opens a root shell on TCP 6200 when a USER name ends in ":)"; Metasploit vsftpd_234_backdoor sends such a name.
+# Signal: FTP client to server: USER command whose argument ends with ":)"; distinctive because user names never end in a smiley.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb; https://www.cve.org/CVERecord?id=CVE-2011-2523; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET EXPLOIT VSFTPD Backdoor User Login Smiley, sid 2013188)
+# References: ATT&CK T1210; CVE CVE-2011-2523
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab trace, lab 1091320.ftp_msf_exploits: attack-vsftpd 1 alert; benign 0 on benign.pcap (crafted), ftp-benign.proftpd benign and attack (lab captures: ProFTPD login and 8-try brute force), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091320.ftp_msf_exploits (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any 21 (msg:"US26 T1210 vsftpd 2.3.4 backdoor trigger - USER name ending in :)"; flow:to_server,established; content:"USER ",depth 5,nocase; content:":)",distance 0,fast_pattern; pcre:"/^USER\s[^\r\n]*\x3a\x29\s*\r?$/smi"; classtype:attempted-admin; reference:cve,2011-2523; reference:url,attack.mitre.org/techniques/T1210/; sid:1091320; rev:1;)
+
+# Attack: Metasploit proftpd_modcopy_exec uses ProFTPD 1.3.5 mod_copy SITE CPFR/SITE CPTO without login to copy a file into the web root and run code (CVE-2015-3306).
+# Signal: FTP client to server: a line starting "SITE CPFR " or "SITE CPTO "; distinctive because mod_copy commands are almost never used by real clients.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/proftpd_modcopy_exec.rb; https://www.cve.org/CVERecord?id=CVE-2015-3306; detection: none found in ET Open emerging-all (grep CPFR, CPTO)
+# References: ATT&CK T1210; CVE CVE-2015-3306
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab trace, lab 1091320.ftp_msf_exploits: attack-modcopy 4 alerts; benign 0 on benign.pcap (crafted, includes HELP SITE and SITE CHMOD), ftp-benign.proftpd benign and attack (lab captures), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091320.ftp_msf_exploits (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any 21 (msg:"US26 T1210 ProFTPD mod_copy SITE CPFR/CPTO file copy (CVE-2015-3306)"; flow:to_server,established; content:"SITE",depth 4,nocase; content:"CP",distance 1,within 3,nocase; pcre:"/^SITE\s+CP(FR|TO)\s/i"; classtype:attempted-admin; reference:cve,2015-3306; reference:url,attack.mitre.org/techniques/T1210/; sid:1091321; rev:1;)
+
+# Attack: The backdoored ProFTPD 1.3.3c source tarball gives a root shell to "HELP ACIDBITCHEZ"; Metasploit proftpd_133c_backdoor sends it.
+# Signal: FTP client to server: HELP command with argument ACIDBITCHEZ; distinctive because the word exists only as this backdoor trigger.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/proftpd_133c_backdoor.rb; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET FTP ProFTPD Backdoor Inbound Backdoor Open Request, sid 2011994)
+# References: ATT&CK T1210; CVE none found
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab trace, lab 1091320.ftp_msf_exploits: attack-acid 1 alert; benign 0 on benign.pcap (crafted, includes HELP), ftp-benign.proftpd benign and attack (lab captures), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091320.ftp_msf_exploits (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any 21 (msg:"US26 T1210 ProFTPD 1.3.3c backdoor trigger - HELP ACIDBITCHEZ"; flow:to_server,established; content:"HELP",depth 4,nocase; content:"ACIDBITCHEZ",distance 1,within 12,nocase,fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1210/; sid:1091322; rev:1;)
+# T1210-Exploitation_of_Remote_Services-SMB — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: Metasploit ms17_010_eternalblue opens an anonymous IPC$ session and sends an SMB_COM_NT_TRANSACT whose function is 0 and whose TotalDataCount announces a FEA list of 64 KiB or more, then finishes it with TRANSACTION2_SECONDARY fragments to overflow srv.sys (MS17-010).
+# Signal: SMB1 client to server: command 0xA0 with Function = 0 (offset 73) and TotalDataCount >= 65536 (offset 44); distinctive because valid NT_TRANSACT functions are 1-8 and no client declares 64 KiB of transaction data.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb; https://www.cve.org/CVERecord?id=CVE-2017-0144; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ETERNALBLUE sids 2024217, 2024430)
+# References: ATT&CK T1210; CVE CVE-2017-0144, CVE-2017-0143
+# Thresholds: none (one alert per NT_TRANSACT; the module repeats it per connection).
+# Evidence: crafted (synthetic, inert filler) cyberlab trace, lab 1091315.eternalblue_smb1: attack 2 alerts; benign 0 on benign.pcap (crafted SMB1 client), smb-benign.samba benign-smb2/benign-smb1 (lab captures), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091315.eternalblue_smb1 (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1210 EternalBlue MS17-010 - SMB1 NT_TRANSACT with function 0 and a >=64KiB FEA list"; flow:to_server,established; content:"|FF|SMB|A0|",offset 4,depth 5,fast_pattern; byte_test:2,=,0,73,little; byte_test:4,>=,65536,44,little; classtype:attempted-admin; reference:cve,2017-0144; reference:cve,2017-0143; reference:url,attack.mitre.org/techniques/T1210/; sid:1091315; rev:1;)
+
+# Attack: Metasploit ms17_010_eternalblue sends the rest of its oversized FEA list as SMB_COM_TRANSACTION2_SECONDARY fragments of 4096 bytes, the transaction-type confusion at the heart of MS17-010.
+# Signal: SMB1 client to server: command 0x33 with DataCount >= 4096 (offset 47); distinctive because modern clients do not split transactions into 4 KiB secondaries.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET EXPLOIT Possible ETERNALBLUE MS17-010 Heap Spray, sid 2024217)
+# References: ATT&CK T1210; CVE CVE-2017-0144, CVE-2017-0143
+# Thresholds: none (every fragment alerts; 17 per exploit attempt in the crafted trace).
+# Evidence: crafted (synthetic, inert filler) cyberlab trace, lab 1091315.eternalblue_smb1: attack 17 alerts; benign 0 on benign.pcap (crafted), smb-benign.samba benign-smb2/benign-smb1 (lab captures), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091315.eternalblue_smb1 (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1210 EternalBlue MS17-010 - SMB1 TRANSACTION2_SECONDARY data fragment (FEA list continuation)"; flow:to_server,established; content:"|FF|SMB|33|",offset 4,depth 5,fast_pattern; byte_test:2,>=,4096,47,little; classtype:attempted-admin; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; sid:1091316; rev:1;)
+# T1219-Remote_Access_Software-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091211 - T1219 TeamViewer protocol on TCP 5938 (snort-G2, issue #91 batch 2)
+# Attack: TeamViewer used as an alternate C2 / remote access channel (dataset: "Use TeamViewer as an alternate communication channel", TCP, tool TeamViewer)
+# Signal: client-to-server payload on TCP 5938 that starts with the TeamViewer command header 17 24
+# Sources: attack: https://attack.mitre.org/techniques/T1219/ (fetched 2026-12-05); detection: nDPI src/lib/protocols/teamviewer.c (dev, fetched 2026-12-05, sha256 35d96a0b...), ET Open 2008794/2008795/2060630 (fetched 2026-12-05)
+# References: ATT&CK T1219; CVE none found; CAPEC none found - searched fetch_intel.py T1219 --capec
+# Thresholds: none (each command/keep-alive frame alerts; rate-limit with event_filter)
+# Evidence: CRAFTED (synthetic) labs/1091211.sg2_teamviewer attack-tcp.pcap from the nDPI/ET byte descriptions; no real TeamViewer client was run
+alert tcp any any -> any 5938 ( msg:"LOCAL T1219 TeamViewer protocol command header on TCP 5938"; flow:to_server,established; content:"|17 24|",depth 2,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; metadata:policy security-ips; sid:1091211; rev:1; )
+
+# T1219-Remote_Access_Software-UDP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091212 - T1219 TeamViewer protocol on UDP 5938 (snort-G2, issue #91 batch 2)
+# Attack: TeamViewer direct (UDP) connection used as an alternate C2 / remote access channel (dataset: "Use TeamViewer as an alternate communication channel", UDP, tool TeamViewer)
+# Signal: UDP datagram to or from port 5938, longer than 13 bytes, with the TeamViewer header 17 24 at bytes 11-12 (nDPI UDP check)
+# Sources: attack: https://attack.mitre.org/techniques/T1219/ (fetched 2026-12-05); detection: nDPI src/lib/protocols/teamviewer.c (dev, fetched 2026-12-05, sha256 35d96a0b...), ET Open 2008794/2008795/2060630 (fetched 2026-12-05)
+# References: ATT&CK T1219; CVE none found; CAPEC none found - searched fetch_intel.py T1219 --capec
+# Thresholds: none
+# Evidence: CRAFTED (synthetic) labs/1091211.sg2_teamviewer attack-udp.pcap; no real TeamViewer client was run
+alert udp any any <> any 5938 ( msg:"LOCAL T1219 TeamViewer protocol header on UDP 5938"; dsize:>13; content:"|17 24|",offset 11,depth 2,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; metadata:policy security-ips; sid:1091212; rev:1; )
+
+# 1091213 - T1219 DNS lookup of a TeamViewer infrastructure host (snort-G2, issue #91 batch 2)
+# Attack: a TeamViewer client resolves its master/router/ping servers before it connects (dataset: "Use TeamViewer as an alternate communication channel", UDP, tool TeamViewer)
+# Signal: DNS query (QR=0) whose QNAME ends in teamviewer.com, except www.teamviewer.com (the vendor web site)
+# Sources: attack: https://attack.mitre.org/techniques/T1219/ (fetched 2026-12-05); detection: nDPI src/lib/protocols/teamviewer.c (dev, fetched 2026-12-05, sha256 35d96a0b...), ET Open 2008794/2008795/2060630 (fetched 2026-12-05)
+# References: ATT&CK T1219; CVE none found; CAPEC none found - searched fetch_intel.py T1219 --capec
+# Thresholds: none; deploy with event_filter (ET 2060630 limits to 1 per source per 180 s)
+# Evidence: CRAFTED (synthetic) labs/1091211.sg2_teamviewer attack-dns.pcap; benign has www.teamviewer.com and teamviewer.com.example.net
+alert udp any any -> any 53 ( msg:"LOCAL T1219 DNS lookup of a TeamViewer infrastructure host (*.teamviewer.com)"; content:"|0A|teamviewer|03|com|00|",offset 12,nocase,fast_pattern; content:!"|03|www|0A|teamviewer|03|com|00|",nocase; byte_test:1,!&,0x80,2; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; metadata:policy security-ips; sid:1091213; rev:1; )
+
+# T1482-Domain_Trust_Discovery-LDAP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: dsquery * -filter "(objectClass=trustedDomain)" (and AdFind, PowerView, ldapsearch) asks a domain controller over LDAP for its trustedDomain objects to map domain trusts.
+# Signal: LDAP client to server (389, 3268): a searchRequest filter naming objectClass or objectCategory with the value "trustedDomain" (BER |04 0d|trustedDomain); distinctive because ordinary clients do not query trust objects.
+# Sources: https://attack.mitre.org/techniques/T1482/; detection: none found (searched ET Open emerging-all, Snort 3 community)
+# References: ATT&CK T1482; CVE none found
+# Thresholds: none.
+# Evidence: lab capture, lab 1091340.ldap_trusted_domain (real ldapsearch to OpenLDAP, cleartext): attack 3 alerts; benign 0 on benign.pcap (6 ordinary searches), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091340.ldap_trusted_domain (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert tcp any any -> any [389,3268] (msg:"US26 T1482 domain trust discovery - LDAP search filter for trustedDomain objects"; flow:to_server,established; content:"objectC",nocase; content:"|04 0d|trustedDomain",nocase,distance 0,within 24,fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1482/; sid:1091340; rev:1;)
+# Attack: UDP flood with LOIC (ATT&CK T1498.001). LOIC UDP mode repeatedly sends its configured message to the target port (XXPFlooder.cs); the default message (frmMain.Designer.cs txtData.Text) is "U dun goofed".
+# Signal: UDP -> victim payload containing "U dun goofed", above 3 in 5 s from one source; distinctive because the string is LOIC's built-in default and has no meaning in any UDP protocol.
+# Sources: https://github.com/NewEraCracker/LOIC (src/XXPFlooder.cs, src/frmMain.Designer.cs); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET DOS LOIC GET sid 2016031 keys on LOIC's other default strings)
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: 3 datagrams/5 s per source (detection_filter track by_src). Covers both LOIC UDP captures (UDP1, UDP2).
+# Evidence: cyberlab lab capture labs/hping3-dos — loic_udp.pcap fires (1597 alerts); benign.pcap silent.
+alert udp any any -> any any (msg:"US26 T1498.001 LOIC UDP flood default message"; content:"U dun goofed",fast_pattern; detection_filter:track by_src, count 3, seconds 5; classtype:attempted-dos; reference:url,github.com/NewEraCracker/LOIC; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1091102; rev:1;)
+# T1498.001-Network_Denial_of_Service-UDP2 — LOIC UDP flood — see UDP1
+# Same tool and signal as T1498.001-Network_Denial_of_Service-UDP1. One rule (sid 1091102,
+# content "U dun goofed") covers both LOIC UDP captures; it is defined in
+# T1498.001-Network_Denial_of_Service-UDP1.rules and is not duplicated here to avoid a duplicate sid.
+# Attack: Direct UDP flood (ATT&CK T1498.001). hping3 --udp (and Caldera, which drives hping3) floods UDP datagrams at a victim port; hping3's default data_size is 0, so each datagram is empty.
+# Signal: UDP -> victim, zero-payload datagrams (dsize 0) above 200/s from one source; distinctive because ordinary UDP (DNS, QUIC, VoIP, games) carries a payload, so sustained empty-payload UDP at flood rate is abnormal.
+# Sources: https://github.com/antirez/hping (hping2.h data_size=0; sendudp.c); detection: none found (searched ET Open 11346 emerging-all.rules)
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: 200 datagrams/s per source (detection_filter track by_src).
+# Evidence: cyberlab lab capture labs/hping3-dos — udp.pcap fires (1301 alerts); benign.pcap and benign_burst.pcap silent.
+alert udp any any -> any any (msg:"US26 T1498.001 empty-payload UDP flood (hping3/Caldera)"; dsize:0; detection_filter:track by_src, count 200, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1091101; rev:1;)
+# Attack: Fraggle attack (ATT&CK T1498.002). hping3 floods UDP port 19 (chargen), classically spoofing the victim as source so the amplified replies hit the victim.
+# Signal: UDP -> port 19 above 100/s per destination; distinctive because chargen is an obsolete diagnostic service with no legitimate modern use, so sustained port-19 traffic is reflection/amplification abuse.
+# Sources: https://github.com/antirez/hping (sendudp.c); https://www.rfc-editor.org/rfc/rfc864 (chargen); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 100 datagrams/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — chargen.pcap fires (1100 alerts); benign.pcap silent.
+alert udp any any -> any 19 (msg:"US26 T1498.002 Fraggle chargen UDP flood"; detection_filter:track by_dst, count 100, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1091110; rev:1;)
+# Attack: DNS reflection/amplification with dnsdrdos (ATT&CK T1498.002). dnsdrdos sends spoofed DNS queries (victim as source) to open resolvers so replies flood the victim; each query is a fixed 28-byte type-A request for "google.com." with RD set and no EDNS (dnsdrdos.c build_dns_request).
+# Signal: UDP/53 query whose payload is exactly the 28-byte "google.com A IN" question (dsize 28, qname+type+class bytes at offset 12) above 50/s from one source; distinctive because a real client adds EDNS (OPT, larger dsize), a random transaction id and varied qnames, whereas dnsdrdos repeats this one fixed question from a single spoofed source. The victim-side unsolicited-response flood needs state (see no-rule note), so this keys the query leg.
+# Sources: https://github.com/nullsecuritynet/tools (dos/dnsdrdos, via rodarima/lsi mirror); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 50 queries/s per source (detection_filter track by_src).
+# Evidence: cyberlab lab capture labs/hping3-dos — dns.pcap fires (1550 alerts); dns_benign.pcap (dig, EDNS) and benign.pcap silent.
+alert udp any any -> any 53 (msg:"US26 T1498.002 dnsdrdos fixed google.com A-query reflection flood"; dsize:28; content:"|06|google|03|com|00 00 01 00 01|",offset 12; detection_filter:track by_src, count 50, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1091112; rev:1;)
+# Attack: Smurf attack (ATT&CK T1498.002). hping3 --icmp floods ICMP echo requests with the victim spoofed as source so echo replies amplify to the victim; hping3's default data_size is 0.
+# Signal: ICMP echo requests (itype 8) with zero payload (dsize 0) above 300/s per destination; distinctive because ordinary pings carry a payload (hping3/ping default 56 bytes), so a high rate of empty echo requests is flood/reflection behaviour.
+# Sources: https://github.com/antirez/hping (sendicmp.c; hping2.h data_size 0); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (GPL SCAN Broadscan Smurf Scanner sid 2100478)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 300/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — icmp.pcap fires (900 alerts); benign.pcap (56-byte pings) silent.
+alert icmp any any -> any any (msg:"US26 T1498.002 Smurf ICMP echo flood"; itype:8; dsize:0; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1091111; rev:1;)
+# Attack: Denial-of-service against a web server with Metasploit (ATT&CK T1499.001). auxiliary/dos/tcp/synflood floods SYNs, randomizing source, source port, sequence, IP TTL (128-255) and TCP window (1-4096) to evade signatures.
+# Signal: pure SYN with small TCP window (<=4096) and IP TTL >=128 above 300/s per destination; distinctive because modern clients advertise a large scaled initial window (8k-64k), and the window+TTL combination separates it from hping3's window 512 / TTL 64 (sid 1091120).
+# Sources: https://github.com/rapid7/metasploit-framework (modules/auxiliary/dos/tcp/synflood.rb); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: 300 SYN/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — metasploit.pcap fires (1114 alerts); benign.pcap, benign_burst.pcap and hping3 syn.pcap (--extra) all silent.
+alert tcp any any -> any any (msg:"US26 T1499.001 Metasploit synflood (small window, high TTL)"; flags:S; window:<4097; ttl:>127; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1091121; rev:1;)
+# Attack: Spoofed SYN flood (ATT&CK T1499.001). hping3 -S (optionally --rand-source) floods TCP SYNs; hping3 uses default window 512 (hping2.h DEFAULT_SRCWINSIZE) and no TCP options. A LAND attack (hping3 -a victim -k) is the same SYN with src=dst and also carries window 512, so this rule covers it too.
+# Signal: pure SYN (no other flags) with TCP window exactly 512 above 300/s per destination; distinctive because real clients negotiate larger, scaled windows and send TCP options (MSS, SACK, wscale, timestamps), so a bare SYN with window 512 and no options at flood rate is hping3's fingerprint.
+# Sources: https://github.com/antirez/hping (hping2.h DEFAULT_SRCWINSIZE 512; sendtcp.c); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET DOS Potential Tsunami SYN Flood sid 2019404)
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: 300 SYN/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — syn.pcap fires (1700 alerts) and land.pcap fires (1200, --extra); benign.pcap and benign_burst.pcap silent. Snort decoder 116:151 also flags LAND's src==dst.
+alert tcp any any -> any any (msg:"US26 T1499.001 hping3 SYN flood window 512 no options"; flags:S; window:512; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1091120; rev:1;)
+# T1499.001-Endpoint_Denial_of_Service-TCP3 — hping3 LAND attack — COVERED, no dedicated rule
+# A Snort 3 text rule cannot test field equality (ip.src == ip.dst / sport == dport), so a LAND-specific
+# rule is not expressible. The attack is detected two ways:
+#   1) sid 1091120 (hping3 SYN flood window 512 no options): hping3's LAND SYNs carry the same default
+#      window 512 and no TCP options, so they fire it. Verified: land.pcap -> 1200 alerts.
+#   2) Snort's built-in decoder rule 116:151 "(decode) same src/dst IP" flags the src==dst packets.
+# ATT&CK: T1499.001 (confirmed via fetch_intel.py this run). Lab: labs/hping3-dos (land.pcap).
+# Attack: DHCP flood / starvation (ATT&CK T1499.002). DHCPig and yersinia flood DHCP DISCOVER messages, each with a fresh client MAC and xid, to exhaust the address pool (DHCPig pig.py: broadcast DISCOVER, option 53=discover, param_req_list, max_dhcp_size 1500).
+# Signal: DHCP DISCOVER (magic cookie 63 82 53 63 then option 53 len 1 value 1) to UDP/67 above 50/s per destination; distinctive because a host requests a lease rarely, so a sustained DISCOVER flood is starvation.
+# Sources: https://github.com/kamorin/DHCPig (pig.py DISCOVER options); https://www.rfc-editor.org/rfc/rfc2131; detection: none found (searched ET Open 11346 for DHCP starvation: only CVE/policy DHCP rules)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: 50 DISCOVER/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — dhcp.pcap fires (950 alerts, 1000 distinct MACs); benign.pcap (no DHCP) silent.
+alert udp any any -> any 67 (msg:"US26 T1499.002 DHCP starvation DISCOVER flood"; content:"|63 82 53 63 35 01 01|"; detection_filter:track by_dst, count 50, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091132; rev:1;)
+# Attack: SYN-ACK reflection attack (ATT&CK T1499.002). The attacker sends spoofed SYNs (victim as source) to third-party servers whose SYN-ACK replies flood the victim; hping3 -SA reproduces the victim's view, SYN-ACKs carrying window 512.
+# Signal: SYN+ACK segments (exactly those flags) with window 512 above 300/s per destination; distinctive because a real server's SYN-ACK answers a SYN the host sent and uses the server's own scaled window, so a flood of window-512 SYN-ACKs to one host is reflection.
+# Sources: https://github.com/antirez/hping (sendtcp.c flags; hping2.h window 512); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: 300 SYN-ACK/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — synack.pcap fires (1700 alerts); benign.pcap and benign_burst.pcap silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 SYN-ACK reflection flood"; flags:SA; window:512; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091133; rev:1;)
+# Attack: TCP connection reset attack (ATT&CK T1499.002). Tools such as nping, ettercap and netwox flood RST segments at a host to tear down or deny connections.
+# Signal: bare TCP RST segments (exactly RST set, no ACK) above 200/s per destination; distinctive because legitimate resets are occasional (one per aborted connection) and a connection abort sends RST+ACK, so a sustained bare-RST flood is denial-of-service.
+# Sources: https://github.com/nmap/nmap (nping TCP mode --flags); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: 200 RST/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — rst.pcap fires (1300 alerts); benign.pcap and benign_burst.pcap (closed-port RST+ACK) silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 TCP reset flood"; flags:R; detection_filter:track by_dst, count 200, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091134; rev:1;)
+# Attack: Low-rate / slow HTTP request attack (ATT&CK T1499.002). slowhttptest (-H) opens many connections and dribbles partial headers to exhaust the connection table; every request carries a fixed "Referer: TESTING_PURPOSES_ONLY" header (slowhttptest.cc).
+# Signal: client->server HTTP request containing "Referer: TESTING_PURPOSES_ONLY"; distinctive because no client sends that referer, it is slowhttptest's built-in constant. Matched on the to_server stream so it fires on the first (incomplete) request.
+# Sources: https://github.com/shekyan/slowhttptest (src/slowhttptest.cc static referer[]); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: none (the referer string is a unique tool fingerprint).
+# Evidence: cyberlab lab capture labs/http-dos — slowhttptest.pcap fires (204 alerts); benign.pcap silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 slowhttptest slow HTTP (TESTING_PURPOSES_ONLY referer)"; flow:to_server,established; content:"Referer: TESTING_PURPOSES_ONLY",fast_pattern; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091130; rev:1;)
+# Attack: Partial HTTP request attack (ATT&CK T1499.002). slowloris.pl opens many connections, sends partial GET headers it never completes, and keeps each alive with an "X-a: b" header; its initial request carries a fixed typo'd MSIE User-Agent (".NET CLR 2.0.503l3").
+# Signal: client->server HTTP request containing ".NET CLR 2.0.503l3"; distinctive because the token is a typo unique to slowloris.pl's hard-coded User-Agent. Matched on the to_server stream so it fires on the first partial request.
+# Sources: https://github.com/llaera/slowloris.pl (hard-coded MSIE User-Agent); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET SCAN Simple Slowloris Flooder sid 2016033)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: none (the typo'd User-Agent is a unique tool fingerprint).
+# Evidence: cyberlab lab capture labs/http-dos — slowloris.pcap fires (150 alerts); benign.pcap silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 slowloris.pl partial HTTP (typo MSIE User-Agent)"; flow:to_server,established; content:".NET CLR 2.0.503l3",fast_pattern; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091131; rev:1;)
+# Attack: Application-exhaustion flood against a web server (ATT&CK T1499.003). GoldenEye floods randomized GET/POST requests to tie up workers; on a share of requests it sets a non-standard Content-Type "application/x-url-encoded" (a misspelling of application/x-www-form-urlencoded; goldeneye.py).
+# Signal: client->server HTTP requests carrying Content-Type "application/x-url-encoded" above 20 in 2 s per destination; distinctive because the string is GoldenEye's misspelling that no standard client emits; the rate gate guards a lone stray occurrence.
+# Sources: https://github.com/jseidl/GoldenEye (goldeneye.py generateRandomHeaders); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET DOS Inbound GoldenEye DoS attack sid 2018208)
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: 20 per 2 s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/http-dos — goldeneye.pcap fires (7111 alerts); benign.pcap and hulk.pcap (--extra) silent.
+alert tcp any any -> any any (msg:"US26 T1499.003 GoldenEye HTTP flood (x-url-encoded content-type)"; flow:to_server,established; content:"application/x-url-encoded",fast_pattern; detection_filter:track by_dst, count 20, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1091140; rev:1;)
+# Attack: Application-exhaustion flood against a web server (ATT&CK T1499.003). HULK floods GET requests with a random junk query parameter, rotating User-Agent, Cache-Control: no-cache and a numeric Keep-Alive; every request carries HULK's fixed Accept-Charset "ISO-8859-1,utf-8;q=0.7,*;q=0.7" (hulk.py/hulk.go).
+# Signal: client->server HTTP requests carrying the fixed Accept-Charset string "ISO-8859-1,utf-8;q=0.7,*;q=0.7" above 20 in 2 s per destination; HULK sends it on 100% of requests and, unlike GoldenEye, keeps it constant; the rate gate keeps a legacy browser that happens to send that charset from alerting on one request.
+# Sources: https://github.com/grafov/hulk (hulk.py add_header Accept-Charset / Keep-Alive 110-120); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: 20 per 2 s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/http-dos — hulk.pcap fires (18938 alerts); benign.pcap and goldeneye.pcap (--extra) silent.
+alert tcp any any -> any any (msg:"US26 T1499.003 HULK HTTP flood (fixed Accept-Charset)"; flow:to_server,established; content:"Accept-Charset: ISO-8859-1,utf-8|3b|q=0.7,*|3b|q=0.7",fast_pattern; detection_filter:track by_dst, count 20, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1091141; rev:1;)
+# T1557.003-Adversary-in-the-Middle-DHCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091215 - T1557.003 DHCPig spoofed DE:AD: client hardware address (snort-G2, issue #91 batch 2)
+# Attack: DHCPig drains the DHCP pool with DHCPDISCOVER/REQUEST from spoofed client MACs so that a rogue server can answer the victims (dataset: "DHCP spoofing", tool DHCPig + rogue DHCP server)
+# Signal: BOOTP request (op 1, Ethernet, hlen 6) with the DHCP magic cookie whose chaddr starts DE:AD - the MAC prefix pig.py has always used for its fake clients and the 2.x rewrite keeps
+# Sources: attack: https://attack.mitre.org/techniques/T1557/003/ (fetched 2026-12-05); tool: https://github.com/kamorin/DHCPig commit 8d117166 message (GitHub API, fetched 2026-12-05: "the DE:AD: MAC prefix ... stay[s]") and dhcpig 2.7.3 dhcpig/core/packets.py (Kali package); protocol: https://www.rfc-editor.org/rfc/rfc2131 (chaddr at BOOTP offset 28; fetched 2026-12-05)
+# References: ATT&CK T1557.003 (parent T1557); CVE none found; CAPEC none found - searched fetch_intel.py T1557.003 --capec
+# Thresholds: none (one alert per fake-client message; a DE:AD NIC would alert on every DHCP message, so rate-limit with event_filter)
+# Evidence: lab capture labs/1091215.sg2_dhcpig (dhcpig 2.7.3 exhaust vs dnsmasq); benign 3 RFC 2131 clients (scapy emulator)
+alert udp any 68 -> any 67 ( msg:"LOCAL T1557.003 DHCPig DHCP starvation - spoofed DE:AD client hardware address"; content:"|01 01 06|",depth 3; content:"|DE AD|",offset 28,depth 2; content:"|63 82 53 63|",offset 236,depth 4,fast_pattern; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1557/003/; metadata:policy security-ips; sid:1091215; rev:1; )
+
+# T1565.002-Data_Manipulation-UDP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091217 - T1565.002 spoofed DNS answer in dnschef form (snort-G2, issue #91 batch 2)
+# Attack: a rogue resolver (dnschef) answers the victim's A queries with an attacker address (dataset: "Spoof a DNS response over UDP to redirect the victim to a malicious IP address", tool dnschef)
+# Signal: answer to a query that carried an EDNS OPT record, built the dnschef/dnslib way: QR+AA+RA set, exactly 1 answer and 0 authority/additional records (OPT dropped), A record with TTL 0
+# Sources: attack: https://attack.mitre.org/techniques/T1565/002/ (fetched 2026-12-05); tool: https://github.com/iphelix/dnschef dnschef.py (master, fetched 2026-12-05: DNSHeader(qr=1, aa=1, ra=1)) and Kali dnschef 0.4 (dnslib RR default ttl=0); protocol: https://www.rfc-editor.org/rfc/rfc6891 s7 (fetched 2026-12-05)
+# References: ATT&CK T1565.002; CVE none found; CAPEC none found - searched fetch_intel.py T1565.002 --capec
+# Thresholds: none; helper sid 1091218 marks the UDP flow when the query carried OPT
+# Evidence: lab capture labs/1091217.sg2_dnschef (dnschef 0.4 --fakeip vs dnsmasq answering the same queries)
+alert udp any any -> any 53 ( msg:"helper DNS query with EDNS OPT record"; content:"|00 00 29|"; byte_test:1,!&,0x80,2; byte_test:2,>,0,10; flowbits:set,sg2.dns_edns_query; flowbits:noalert; sid:1091218; rev:1; )
+alert udp any 53 -> any any ( msg:"LOCAL T1565.002 spoofed DNS answer - dnschef form (AA+RA, TTL 0, OPT dropped)"; flowbits:isset,sg2.dns_edns_query; content:"|00 01 00 01 00 00 00 00|",offset 4,depth 8; byte_test:1,&,0x80,2; byte_test:1,&,0x04,2; byte_test:1,&,0x80,3; content:"|C0 0C 00 01 00 01 00 00 00 00 00 04|",distance 0,fast_pattern; classtype:bad-unknown; reference:url,attack.mitre.org/techniques/T1565/002/; metadata:policy security-ips; sid:1091217; rev:1; )
+
+# T1569.002-System_Services-SVCCTL — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, creates and starts the PSEXESVC service through the service control manager, then talks to it over \PSEXESVC pipes to run a command remotely.
+# Signal: SMB client to server: the UTF-16LE name "PSEXESVC" in a CREATE path, svcctl CreateServiceW stub or pipe name; distinctive because no other software uses that name.
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/scmr.py; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET POLICY PsExec service created, sid 2010781)
+# References: ATT&CK T1569.002, T1569; CVE none found
+# Thresholds: none (each SMB message carrying the name alerts). PsExec -r NAME renames the service and evades it; sid 1091311 covers that.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091310.psexec_service: attack 6 alerts, attack-sealed 6, attack-renamed (extra) 0; benign 0 on benign.pcap (crafted service listing), smb-benign.samba benign-smb2/benign-smb1 (lab captures, include net rpc service list), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091310.psexec_service (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1569.002 PsExec - PSEXESVC service binary, service or pipe name over SMB"; flow:to_server,established; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|",nocase,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1569/; sid:1091310; rev:1;)
+
+# Attack: PsExec (and impacket psexec/smbexec) create a Windows service on a remote host through MS-SCMR RCreateServiceW over \pipe\svcctl and start it to execute a binary or command.
+# Signal: SMB client to server: DCE/RPC bind to svcctl 367abb81-9844-35f1-ad32-98f038001003, then a request with opnum 12 (RCreateServiceW); distinctive because remote service creation is a rare administrative act, while service queries and listing use other opnums.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/scmr.py; https://raw.githubusercontent.com/fortra/impacket/master/examples/psexec.py; detection: none found for RCreateServiceW in ET Open emerging-all or Snort 3 community
+# References: ATT&CK T1569.002, T1569; CVE none found
+# Thresholds: none; flowbit us26.svcctl set by helper sid 1091312 on the bind.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091310.psexec_service: attack 1 alert, attack-renamed 1, attack-sealed 1; benign 0 on benign.pcap (crafted), smb-benign.samba benign-smb2/benign-smb1 (lab captures, svcctl EnumServicesStatus from net rpc service list), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091310.psexec_service (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 helper MS-SCMR svcctl bind (367abb81-9844-35f1-ad32-98f038001003)"; flow:to_server,established; content:"|05 00 0b|"; content:"|81 bb 7a 36 44 98 f1 35 ad 32 98 f0 38 00 10 03|",distance 29,within 16,fast_pattern; flowbits:set,us26.svcctl; flowbits:noalert; sid:1091312; rev:1;)
+alert tcp any any -> any [139,445] (msg:"US26 T1569.002 remote service creation - MS-SCMR RCreateServiceW (opnum 12) over SMB"; flow:to_server,established; flowbits:isset,us26.svcctl; content:"|05 00 00|"; content:"|10 00 00 00|",distance 1,within 4; byte_test:2,=,12,14,relative,little; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1569/; sid:1091311; rev:1;)
+# T1571-Non-Standard_Port-SSH - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091219 - T1571 SSH on a non-standard port (snort-G2, issue #91 batch 2)
+# Attack: an SSH session served on a TCP port other than 22 (dataset: "SSH session on port 2200", tool ssh)
+# Signal: first client payload of an established TCP flow to a port other than 22 is an RFC 4253 identification string "SSH-{protoversion}-"
+# Sources: attack: https://attack.mitre.org/techniques/T1571/ (fetched 2026-12-05); protocol: https://www.rfc-editor.org/rfc/rfc4253 s4.2 (fetched 2026-12-05); detection: ET 2023753 (protocol on non-standard port pattern, ET Open fetched 2026-12-05)
+# References: ATT&CK T1571; CVE none found; CAPEC none found - searched fetch_intel.py T1571 --capec
+# Thresholds: none (one alert per SSH flow to a non-22 port)
+# Evidence: lab capture labs/1091219.sg2_ssh_nonstd (OpenSSH 10.6p2 sshd -p 2200 vs -p 22)
+alert tcp any any -> any !22 ( msg:"LOCAL T1571 SSH client identification string to a non-standard port"; flow:to_server,established; content:"SSH-",depth 4; pcre:"/^SSH-(2\.0|1\.99|1\.[0-9])-/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1571/; metadata:policy security-ips; sid:1091219; rev:1; )
+
+# T1586.001-Compromise_Accounts-HTTP — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: THC Hydra guesses web-application passwords by replaying a login form or HTTP Basic request with one candidate password per request.
+# Signal: HTTP client to server: User-Agent containing "(Hydra" (http-form: "Mozilla/5.0 (Hydra)", http-get/Basic: "Mozilla/4.0 (Hydra)", proxy modules); distinctive because only Hydra sends it.
+# Sources: https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http-form.c; https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http.c; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET SCAN Hydra User-Agent, sid 2011497)
+# References: ATT&CK T1586.001, T1586, T1110.001, T1110; CAPEC CAPEC-49; CVE none found
+# Thresholds: none (every Hydra request alerts).
+# Evidence: lab capture, lab 1091330.hydra_http_form (real THC Hydra 9.5): attack (http-post-form) 83 alerts, attack-basic (http-get) 41, attack-ua (extra, overridden User-Agent) 0; benign 0 on benign.pcap (human logins), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091330.hydra_http_form (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 T1586.001 THC Hydra User-Agent - web login brute force"; flow:to_server,established; http_header:field user-agent; content:"(Hydra",fast_pattern; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; sid:1091330; rev:1;)
+
+# Attack: A brute-force tool (Hydra with its User-Agent overridden, or any other) POSTs a login form many times per second from one source.
+# Signal: HTTP client to server: POST whose body contains "pass", more than 10 from one source in 10 s; distinctive because people submit a login form a few times per minute at most.
+# Sources: https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http-form.c; detection: none found as a rate rule in ET Open emerging-all
+# References: ATT&CK T1586.001, T1586, T1110.001, T1110; CAPEC CAPEC-49; CVE none found
+# Thresholds: detection_filter track by_src, count 10, seconds 10.
+# Evidence: lab capture, lab 1091330.hydra_http_form: attack 31 alerts, attack-ua 31, attack-basic (extra, GET Basic) 0; benign 0 on benign.pcap (4 POSTs at human pace), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091330.hydra_http_form (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert http any any -> any any (msg:"US26 T1586.001 web login brute force - more than 10 password form POSTs from one source in 10 s"; flow:to_server,established; http_method; content:"POST",depth 4; http_client_body; content:"pass",nocase,fast_pattern; detection_filter:track by_src, count 10, seconds 10; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; sid:1091331; rev:1;)
+# T1595.002-Active_Scanning-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091221 - T1595.002 nmap NSE vulnerability scanning (snort-G2, issue #91 batch 2)
+# Attack: nmap -sV --script vuln (NSE "vuln" category) probing a web service (dataset: "Vulnerability scanning", tool nmap)
+# Signal: HTTP request User-Agent containing "Nmap Scripting Engine" (NSE http library default, "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)")
+# Sources: attack: https://attack.mitre.org/techniques/T1595/002/ (fetched 2026-12-05); tool: https://github.com/nmap/nmap nselib/http.lua (master, fetched 2026-12-05: USER_AGENT default) and https://nmap.org/book/nse-usage.html (fetched 2026-12-05); detection: ET Open 2009358 (fetched 2026-12-05)
+# References: ATT&CK T1595.002; CVE none found; CAPEC none found - searched fetch_intel.py T1595.002 --capec
+# Thresholds: none (one alert per NSE request; rate-limit with event_filter at deployment)
+# Evidence: lab capture labs/1091221.sg2_nmap_vuln (nmap 7.99 vs nginx 1.30): 1180 NSE requests
+alert http any any -> any any ( msg:"LOCAL T1595.002 Nmap Scripting Engine HTTP User-Agent (nmap NSE scan)"; flow:to_server,established; http_header:field user-agent; content:"Nmap Scripting Engine",fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/002/; metadata:policy security-ips; sid:1091221; rev:1; )
+
+# 1091222 - T1595.002 nmap NSE vulnerability scanning (snort-G2, issue #91 batch 2)
+# Attack: nmap -sV --script vuln (NSE "vuln" category) probing a web service (dataset: "Vulnerability scanning", tool nmap)
+# Signal: HTTP request URI starting "/nmaplowercheck" (NSE http.lua 404-fingerprint probe, sent even when the User-Agent is overridden)
+# Sources: attack: https://attack.mitre.org/techniques/T1595/002/ (fetched 2026-12-05); tool: https://github.com/nmap/nmap nselib/http.lua (master, fetched 2026-12-05: URL_404_1 = "/nmaplowercheck" .. os.time()); detection: ET Open 2009358 (fetched 2026-12-05)
+# References: ATT&CK T1595.002; CVE none found; CAPEC none found - searched fetch_intel.py T1595.002 --capec
+# Thresholds: none
+# Evidence: lab capture labs/1091221.sg2_nmap_vuln (nmap 7.99 vs nginx 1.30): 1180 NSE requests
+alert http any any -> any any ( msg:"LOCAL T1595.002 Nmap NSE nmaplowercheck 404-probe URI"; flow:to_server,established; http_uri; content:"/nmaplowercheck",depth 15,nocase,fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/002/; metadata:policy security-ips; sid:1091222; rev:1; )
+
+# T1595.003-Active_Scanning-HTTP1 - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091223 - T1595.003 Dirb not-found calibration probe (snort-G2, issue #91 batch 2)
+# Attack: dirb wordlist web scan (dataset: "Web application scanning", tool Dirb)
+# Signal: request URI exactly "/randomfile1": dirb requests /randomfile1 and /frand2 in every directory it scans to learn the server's not-found answer, before the wordlist
+# Sources: attack: https://attack.mitre.org/techniques/T1595/003/ (fetched 2026-12-05); tool: https://dirb.sourceforge.net/ (fetched 2026-12-05) and dirb 2.22 run in the lab (the /randomfile1, /frand2 probes are observed in the lab capture, not documented on that page); detection: ET Open 2011914/2008186 DirBuster rules (fetched 2026-12-05) as the pattern
+# References: ATT&CK T1595.003; CVE none found; CAPEC none found - searched fetch_intel.py T1595.003 --capec
+# Thresholds: none (one alert per scanned directory)
+# Evidence: lab capture labs/1091223.sg2_web_dirscan attack-dirb.pcap (4614 GETs, first URIs /randomfile1 then /frand2)
+alert http any any -> any any ( msg:"LOCAL T1595.003 Dirb scanner not-found probe /randomfile1"; flow:to_server,established; http_uri; content:"/randomfile1",fast_pattern; isdataat:!1,relative; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:policy security-ips; sid:1091223; rev:1; )
+
+# 1091224 - T1595.003 burst of HTTP 404 answers to one client (snort-G2, issue #91 batch 2)
+# Attack: wordlist web content discovery (Dirb, GoBuster, DirBuster, ffuf...): one request per word, almost all answered 404
+# Signal: server responses with status 404, more than 50 to the same client address within 10 s (tool-independent behaviour)
+# Sources: attack: https://attack.mitre.org/techniques/T1595/003/ (fetched 2026-12-05); tools: dirb 2.22 and gobuster 3.8.2 run in the lab; detection: ET Open 2011914/2008186 DirBuster scan rules (fetched 2026-12-05) as the pattern
+# References: ATT&CK T1595.003; CVE none found; CAPEC none found - searched fetch_intel.py T1595.003 --capec
+# Thresholds: detection_filter track by_dst (the scanning client), count 50, seconds 10 - a page view with a few missing resources stays far below
+# Evidence: lab captures labs/1091223.sg2_web_dirscan attack-dirb.pcap / attack-gobuster.pcap (4607 404s each); benign.pcap 2x2 404s
+alert http any any -> any any ( msg:"LOCAL T1595.003 Web content discovery - burst of HTTP 404 responses to one client"; flow:to_client,established; http_stat_code; content:"404",depth 3; detection_filter:track by_dst, count 50, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:policy security-ips; sid:1091224; rev:1; )
+
+# T1595.003-Active_Scanning-HTTP2 - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091225 - T1595.003 GoBuster default User-Agent (snort-G2, issue #91 batch 2)
+# Attack: gobuster dir wordlist scan (dataset: "Web application scanning", tool GoBuster)
+# Signal: HTTP request User-Agent starting "gobuster/" (gobuster default, e.g. gobuster/3.8.2)
+# Sources: attack: https://attack.mitre.org/techniques/T1595/003/ (fetched 2026-12-05); tool: https://github.com/OJ/gobuster README.md (fetched 2026-12-05) and gobuster 3.8.2 run in the lab (default User-Agent gobuster/3.8.2 observed in the capture)
+# References: ATT&CK T1595.003; CVE none found; CAPEC none found - searched fetch_intel.py T1595.003 --capec
+# Thresholds: none (one alert per request; rate-limit with event_filter at deployment)
+# Evidence: lab capture labs/1091223.sg2_web_dirscan attack-gobuster.pcap (4615 requests with gobuster/3.8.2)
+alert http any any -> any any ( msg:"LOCAL T1595.003 GoBuster scanner User-Agent"; flow:to_server,established; http_header:field user-agent; content:"gobuster/",depth 9,nocase,fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:policy security-ips; sid:1091225; rev:1; )
+

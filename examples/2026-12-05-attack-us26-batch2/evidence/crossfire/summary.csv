@@ -1,0 +1,4 @@
+engine,rules_loaded,load_result,load_notes,traces,replays_rc0,alerting_sids_fired,silent_sids(all noalert helpers),hits_same,hits_related,hits_cross,hits_on_benign_traces,alerts_on_benign_traces
+snort,54,PASS (snort.sh lint: text rules 273 = 219 + 54; no duplicate sid; flowbits ok),"1091110 no detection options; 8 no-fast-pattern; 1091203 negated fast pattern",293,293,47,1091218 1091302 1091307 1091308 1091312 1091327 1091328,125,19,1,4,29
+suricata,61,PASS (suricata.sh lint: 61 loaded 0 failed),,293,293,55,1092281 1092282 1092321 1092361 1092372 1092373,154,55,12,13,1358
+mmt,40,PASS (40/40 compile_rule -Werror clean; one mmt_sec_standalone run: Found 40 rules),"report too big (input.max_message_size 32824) on 13 lab traces (<=15 each) + 2 dataset pcaps; re-run with 262144: identical counts, 0 drops",293,293,40,,122,40,8,10,19

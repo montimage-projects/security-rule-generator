@@ -1,0 +1,12 @@
+# T1557.003-Adversary-in-the-Middle-DHCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091215 - T1557.003 DHCPig spoofed DE:AD: client hardware address (snort-G2, issue #91 batch 2)
+# Attack: DHCPig drains the DHCP pool with DHCPDISCOVER/REQUEST from spoofed client MACs so that a rogue server can answer the victims (dataset: "DHCP spoofing", tool DHCPig + rogue DHCP server)
+# Signal: BOOTP request (op 1, Ethernet, hlen 6) with the DHCP magic cookie whose chaddr starts DE:AD - the MAC prefix pig.py has always used for its fake clients and the 2.x rewrite keeps
+# Sources: attack: https://attack.mitre.org/techniques/T1557/003/ (fetched 2026-12-05); tool: https://github.com/kamorin/DHCPig commit 8d117166 message (GitHub API, fetched 2026-12-05: "the DE:AD: MAC prefix ... stay[s]") and dhcpig 2.7.3 dhcpig/core/packets.py (Kali package); protocol: https://www.rfc-editor.org/rfc/rfc2131 (chaddr at BOOTP offset 28; fetched 2026-12-05)
+# References: ATT&CK T1557.003 (parent T1557); CVE none found; CAPEC none found - searched fetch_intel.py T1557.003 --capec
+# Thresholds: none (one alert per fake-client message; a DE:AD NIC would alert on every DHCP message, so rate-limit with event_filter)
+# Evidence: lab capture labs/1091215.sg2_dhcpig (dhcpig 2.7.3 exhaust vs dnsmasq); benign 3 RFC 2131 clients (scapy emulator)
+alert udp any 68 -> any 67 ( msg:"LOCAL T1557.003 DHCPig DHCP starvation - spoofed DE:AD client hardware address"; content:"|01 01 06|",depth 3; content:"|DE AD|",offset 28,depth 2; content:"|63 82 53 63|",offset 236,depth 4,fast_pattern; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1557/003/; metadata:policy security-ips; sid:1091215; rev:1; )
+

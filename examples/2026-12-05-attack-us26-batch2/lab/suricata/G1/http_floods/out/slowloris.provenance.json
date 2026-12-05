@@ -1,0 +1,117 @@
+{
+ "trace": "slowloris.pcap",
+ "origin": "lab capture",
+ "generator": "http_floods mode slowloris",
+ "lab": "http_floods",
+ "created_at": "2026-12-05T20:54:52Z",
+ "frames": 3352,
+ "sha256": "2a2c789c6515d35fdd3d3d60f3f9f5009b847143d14659b7719420e1bc733e8e",
+ "project": "cyberlab-g1suri-httpfloods",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab/tools:local@sha256:38d34b50f18b",
+  "g1suri-dosgen:test@sha256:981c0f2a0db8",
+  "nginx:@sha256:96868d9fa38f"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "198.51.100.3",
+   "ipv6": "",
+   "mac": "f2:0b:c9:b1:9d:c6"
+  },
+  "victim": {
+   "ipv4": "198.51.100.2",
+   "ipv6": "",
+   "mac": "4e:3a:29:d5:27:cc"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> slowloris",
+ "env": {
+  "MODE": "slowloris",
+  "PCAP": "slowloris",
+  "CYBERLAB_TIMEOUT": "400"
+ },
+ "inputs": {
+  "docker-compose.yml": "46af9a63f41988703d4d9ce04216ddceb0c28a0365a47034695469f878bab9c6",
+  "http_driver.sh": "03cb436378cbb7dcbb5f24996fa2e7bd065e66bff3e94a4473f92ec51de618eb"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/slowloris.pcap",
+    "tcp",
+    "port",
+    "80"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "g1suri-dosgen:test",
+   "command": [
+    "bash",
+    "/lab/http_driver.sh",
+    "slowloris",
+    "198.51.100.2"
+   ],
+   "ipv4_address": "198.51.100.3"
+  },
+  "victim": {
+   "image": "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+   "ipv4_address": "198.51.100.2"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:96868d9fa38f469a86d2f25787e43ee9ad330339d30be260aa9f5a338bb03751",
+   "tags": [
+    "nginx:1.27-alpine"
+   ],
+   "repo_digests": [
+    "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2025-04-16T14:50:31Z"
+  },
+  {
+   "id": "sha256:981c0f2a0db8b0d966485e49e07d7e6b05e86f12a85e42e9ed20d159f67074c0",
+   "tags": [
+    "g1suri-dosgen:test"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:41:57.942947778+01:00"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

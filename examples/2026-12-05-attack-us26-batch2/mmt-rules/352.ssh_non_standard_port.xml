@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: T1571 "SSH session on port 2200": the adversary runs SSH on a port not associated with it (here TCP 2200) so port-based filtering and protocol-by-port analysis miss it.
+     Signal: TCP, either direction, a segment whose payload starts with the SSH identification string "SSH-2.0-" or "SSH-1.99-" (RFC 4253 section 4.2) while neither TCP port is 22. Distinctive because every SSH connection opens with that cleartext banner, and on a port other than 22 it means SSH where the port does not announce it.
+     Sources: https://attack.mitre.org/techniques/T1571/ (protocol and port pairing not typically associated); https://www.rfc-editor.org/rfc/rfc4253#section-4.2 (the banner); detection: https://attack.mitre.org/techniques/T1571/ (DET0227: protocols inconsistent with the assigned port)
+     References: ATT&CK T1571; CAPEC none found; CVE none found
+     Thresholds: none; one alert per banner (two per session: server and client). Any non-22 port fires, including deliberate alternatives such as 2222 or 22222 (accepted look-alike).
+     Evidence: lab/mmt/G2/labs/mmt-g2-352-ssh-2200 (cyberlab lab capture, real OpenSSH 9.2 client and server on 2200; benign on 22). WORKAROUND: MMT-DPI ssh exposes no banner attribute, so the banner is read from tcp.p_payload (lab/mmt/G2/dpi-requests/352.ssh_banner.md). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="352" type_property="ATTACK"
+    description="SSH on a non-standard port (T1571): SSH identification banner with neither TCP port 22">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload starts with SSH-2.0- or SSH-1.99- and neither port is 22"
+        boolean_expression="(((tcp.src_port != 22) &amp;&amp; (tcp.dest_port != 22)) &amp;&amp; ((tcp.payload_len &gt; 8) &amp;&amp; (#em_ssh_banner( tcp.p_payload, tcp.payload_len ) == 1)))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_ssh_banner( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len;
+	if( p == NULL || n < 9 ) return 0;
+	if( memcmp( p, "SSH-2.0-", 8 ) == 0 ) return 1;
+	if( n >= 10 && memcmp( p, "SSH-1.99-", 9 ) == 0 ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

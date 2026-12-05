@@ -1,0 +1,16 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091209 + 0 flowbits:noalert helper(s)
+     WARNING: port rule 1:1091209:1 has no fast pattern
+NOTE lint-perf rule 1:1091209:1 has no fast pattern
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 39489b5d9b6a matches, cyberlab verify 5 check(s) ok, lab 1091209.sg2_knockd, 27 frames
+PASS provenance benign.pcap: lab capture, sha256 535be344729e matches, cyberlab verify 6 check(s) ok, lab 1091209.sg2_knockd, 93 frames
+PASS runtime   attack.pcap: exit 0, 27 packets analyzed
+PASS attack    attack.pcap: 6 alert(s) for sid 1091209 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 93 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091209
+SHA256 9b27eb8aa111a53a1b3ea28a69c39352851203b204f444e49d286e6721d5ae79 rules/1091209.sg2_knockd_default_seq.rules
+SHA256 39489b5d9b6ad21b52d5a9240d3393b9c7ea4602096ddfe8c4a6731762ddb465 labs/1091209.sg2_knockd/out/attack.pcap
+SHA256 535be344729e2616928e3cdfdf74ffede9005258e6a3d718413f041d5e4ac211 labs/1091209.sg2_knockd/out/benign.pcap
+RESULT PASS

@@ -1,0 +1,38 @@
+{
+ "max_frames": 2000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.a == 192.0.2.66",
+    "min": 10,
+    "claim": "every A answer is the spoofed address"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.flags.recavail == 1",
+    "min": 10,
+    "claim": "dnschef sets AA and RA (DNSHeader(qr=1, aa=1, ra=1))"
+   },
+   {
+    "filter": "dns",
+    "min": 20,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.a == 192.0.2.20",
+    "min": 10,
+    "claim": "dnsmasq answers"
+   },
+   {
+    "filter": "dns.a == 192.0.2.66",
+    "max": 0
+   },
+   {
+    "filter": "dns",
+    "min": 20,
+    "endpoints": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+# Attack: T1595.003 Wordlist Scanning - DIRB requests one path per wordlist word; almost all of them do not exist, so the server answers with a stream of 404 Not Found responses to one client.
+# Signal: HTTP responses, server to client, with status 404, 30 or more to the same client within 10 s; distinctive because browsing users hit a few missing files (favicon, stale links), not dozens a second, whatever User-Agent the scanner sends.
+# Sources: https://attack.mitre.org/techniques/T1595/003/; https://sources.debian.org/data/main/d/dirb/2.22+dfsg-5/src/calculanec.c; detection: none found
+# References: ATT&CK T1595.003; CVE none found
+# Thresholds: detection_filter count 30 / 10 s, track by_dst (the client, in the response direction).
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx): dirb.pcap fires; benign.pcap (6 404s in 21 requests) silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.003 HTTP 404 burst to one client (DIRB-style wordlist scan)"; flow:established,to_client; http.stat_code; content:"404"; detection_filter:track by_dst, count 30, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092222; rev:1;)

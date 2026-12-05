@@ -1,0 +1,12 @@
+# T1048.003-Exfiltration_Over_Alternative_Protocol-ICMP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091203 - T1048.003 ICMP echo requests carrying non-ping data (hping3 -E) (snort-G2, issue #91 batch 2)
+# Attack: hping3 -1 -E {file} -d {size} sends a file as the data of ICMP echo requests (dataset: "Exfiltration over ICMP", tool hping3)
+# Signal: ICMP echo request (type 8 code 0) with more than 32 data bytes that holds none of the fill patterns of standard pings (Linux/BSD incrementing bytes, Windows alphabet, Cisco 0xABCD, zero fill), 5 or more from one source within 60 s
+# Sources: attack: https://attack.mitre.org/techniques/T1048/003/ (fetched 2026-12-05); tool: https://linux.die.net/man/8/hping3 (-1, -E/--file, -d; fetched 2026-12-05) and the real hping3 in the lab; detection: ET Open 2027763/2032916 ICMP tunnel rules (fetched 2026-12-05) as the pattern
+# References: ATT&CK T1048.003 (parent T1048); CVE none found; CAPEC none found - searched fetch_intel.py T1048.003 --capec
+# Thresholds: detection_filter track by_src, count 5, seconds 60 - exfiltration needs a run of packets; one odd ping stays below
+# Evidence: lab capture labs/1091203.sg2_hping3_icmp_exfil (hping3 3.0.0-alpha-2, 12 x 500-byte packets of a CSV); benign iputils/Windows/BSD-style pings
+alert icmp any any -> any any ( msg:"LOCAL T1048.003 ICMP exfiltration - echo requests carrying non-ping data (hping3 -E style)"; itype:8; icode:0; dsize:>32; content:!"|10 11 12 13 14 15 16 17|"; content:!"|08 09 0A 0B 0C 0D 0E 0F|"; content:!"abcdefghijklmnopqrstuvw"; content:!"|AB CD AB CD AB CD AB CD|"; content:!"|00 00 00 00 00 00 00 00|",depth 8; detection_filter:track by_src, count 5, seconds 60; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; metadata:policy security-ips; sid:1091203; rev:1; )
+

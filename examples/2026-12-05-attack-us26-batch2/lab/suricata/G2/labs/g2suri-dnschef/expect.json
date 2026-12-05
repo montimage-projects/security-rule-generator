@@ -1,0 +1,37 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.a == 192.0.2.66",
+    "min": 6,
+    "claim": "spoofed A record (dnschef --fakeip)"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.flags.recavail == 1",
+    "min": 6,
+    "claim": "dnschef DNSHeader(qr=1, aa=1, ra=1)"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.resp.ttl == 0",
+    "min": 6,
+    "claim": "dnslib RR default ttl=0 (dnschef passes no ttl)"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.count.answers > 0",
+    "min": 6
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.resp.ttl == 0",
+    "max": 0
+   }
+  ],
+  "lookalike-dnsmasq.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.a == 192.0.2.66",
+    "min": 3
+   }
+  ]
+ }
+}

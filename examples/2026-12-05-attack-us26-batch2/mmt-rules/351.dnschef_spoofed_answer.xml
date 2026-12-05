@@ -1,0 +1,54 @@
+<beginning>
+<!-- Attack: dnschef, a DNS proxy run by the adversary as the victim's resolver (or in the path), answers chosen names with "cooked" records that point to an attacker IP, so the victim is redirected (manipulation of transmitted DNS data).
+     Signal: DNS over UDP, server (source port 53) to client: a response with QR=1, opcode 0, rcode 0, AA=1, one question, at least one answer, no authority and no additional record, whose first answer has TTL 0. Distinctive because dnschef builds each cooked reply with aa=1, ra=1 and RR(qname, type, rdata) without a ttl, so dnslib's default TTL 0 is sent and no OPT record is echoed; recursive resolvers answer with AA=0 and authoritative zones carry a non-zero TTL.
+     Sources: https://github.com/iphelix/dnschef/blob/master/dnschef.py (DNSHeader qr=1, aa=1, ra=1; RR without ttl); https://github.com/paulc/dnslib/blob/master/dnslib/dns.py (RR ttl=0 default); detection: https://attack.mitre.org/techniques/T1565/002/ (DET0254: anomalies in transmitted data, man-in-the-middle modification)
+     References: ATT&CK T1565.002; CAPEC none found; CVE none found
+     Thresholds: none (response fingerprint); throttled to one alert per (server, client) per second. Look-alike: dnsmasq answering its own host records with its default local-ttl 0 to a query without EDNS (lab lookalike trace).
+     Evidence: lab/mmt/G2/labs/mmt-g2-351-dnschef (cyberlab lab capture, real dnschef a395411 with dnslib 0.9.25; benign dnsmasq 2.89 authoritative TTL 3600). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="351" type_property="ATTACK"
+    description="DNS spoofing (T1565.002): dnschef-style cooked answer (AA=1, TTL 0, no authority or additional records)">
+    <event value="COMPUTE" event_id="1"
+        description="UDP/53 response: AA, one question, answers, no NS/AR, first answer TTL 0; first per server/client in this second"
+        boolean_expression="((udp.src_port == 53) &amp;&amp; (#em_dnschef_reply( udp.p_payload, udp.len, ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define DC_SLOTS 4096
+struct em_dc_slot { unsigned int k; long t; };
+static struct em_dc_slot em_dc_tab[DC_SLOTS];
+/* 1 when key k has not fired in the last win seconds (hashed table, a collision can drop or repeat one alert) */
+static inline int em_dc_first( unsigned int k, long now, long win ){
+	struct em_dc_slot *e = &em_dc_tab[ k % DC_SLOTS ];
+	if( e->k == k && e->t != 0 && now - e->t < win ) return 0;
+	e->k = k; e->t = now;
+	return 1;
+}
+static inline int em_dnschef_reply( const void *payload, double ulen, const void *src, const void *dst, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8, o = 12;
+	unsigned int ttl;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 12 + 5 + 16 ) return 0;
+	if( ( p[2] & 0x80 ) == 0 || ( p[2] & 0x78 ) != 0 || ( p[2] & 0x04 ) == 0 || ( p[3] & 0x0f ) != 0 ) return 0;
+	if( p[4] != 0 || p[5] != 1 || ( p[6] == 0 && p[7] == 0 ) || p[8] != 0 || p[9] != 0 || p[10] != 0 || p[11] != 0 ) return 0;
+	while( o < n && p[o] != 0 ){ if( ( p[o] & 0xc0 ) != 0 ) return 0; o += p[o] + 1; }
+	o += 1 + 4;
+	if( o + 2 > n ) return 0;
+	if( ( p[o] & 0xc0 ) == 0xc0 ) o += 2;
+	else { while( o < n && p[o] != 0 ){ if( ( p[o] & 0xc0 ) != 0 ) return 0; o += p[o] + 1; } o += 1; }
+	if( o + 8 > n ) return 0;
+	ttl = ( (unsigned int) p[o + 4] << 24 ) | ( (unsigned int) p[o + 5] << 16 ) | ( (unsigned int) p[o + 6] << 8 ) | p[o + 7];
+	if( ttl != 0 ) return 0;
+	return em_dc_first( em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u, now->tv_sec, 1 );
+}
+]]></embedded_functions>
+</beginning>

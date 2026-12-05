@@ -1,0 +1,74 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "114 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.tree contains \"ADMIN$\"' matches 9 frame(s), expected 1..\u221e [claim: ADMIN$ share]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename contains \"PSEXESVC\"' matches 5 frame(s), expected 5..\u221e [claim: PSEXESVC.exe copy and PSEXESVC control/stdin/stdout/stderr pipes]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 367abb81-9844-35f1-ad32-98f038001003' matches 1 frame(s), expected 1..\u221e [claim: MS-SCMR svcctl bind]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 1 frame(s), expected 1..\u221e [claim: RCreateServiceW (opnum 12)]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 54 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 114,
+  "linktype": "ether",
+  "duration": "0.113000 seconds",
+  "sha256": "77163eddee2d2cd24aad514a5f66c8303ad3abdb970b5f291992762e89fa59a4"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "82 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 367abb81-9844-35f1-ad32-98f038001003' matches 1 frame(s), expected 1..\u221e [claim: look-alike: svcctl used for a service query]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 16' matches 1 frame(s), expected 1..\u221e [claim: ROpenServiceW]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 0 frame(s), expected 0..0 [claim: no service creation]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename contains \"PSEXESVC\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 38 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 82,
+  "linktype": "ether",
+  "duration": "0.081000 seconds",
+  "sha256": "cd486ca6bbd05d368bf5b07c5ff734f8194dfcb98517fb5211bd69d74f4a4ca8"
+ }
+}

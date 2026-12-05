@@ -1,0 +1,7 @@
+# Attack: T1210 - before EternalBlue, Metasploit checks MS17-010 with a TRANSACTION PeekNamedPipe on FID 0 over IPC$; an unpatched server answers STATUS_INSUFF_SERVER_RESOURCES.
+# Signal: SMB1 request, client to server, command TRANSACTION (0x25) with setup words 0x0023 (PeekNamedPipe) and FID 0 and the name "\PIPE\" (smb_ms17_010.rb make_smb_trans_ms17_010); distinctive because clients peek pipes they opened, never FID 0
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/scanner/smb/smb_ms17_010.rb; detection: ET Open "ETERNALBLUE Probe MS17-010" rules (emerging.rules.tar.gz)
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
+# Thresholds: none.
+# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic): out/attack-check.pcap fires 1; out/benign.pcap (RAP NetShareEnum transaction) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 check: PeekNamedPipe on FID 0"; flow:established,to_server; content:"|ff|SMB|25|"; offset:4; depth:5; content:"|23 00 00 00|"; offset:65; depth:4; content:"|5c|PIPE|5c 00|"; distance:0; fast_pattern; classtype:attempted-recon; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092341; rev:1;)

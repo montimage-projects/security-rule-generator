@@ -1,0 +1,39 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.user_agent contains \"Wget/\"",
+    "min": 3,
+    "claim": "GNU wget requests"
+   },
+   {
+    "filter": "http.request.uri contains \".exe\"",
+    "min": 1,
+    "claim": "a Windows executable link"
+   },
+   {
+    "filter": "http.response.code == 200",
+    "min": 3,
+    "claim": "files served"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 5,
+    "claim": "HTTP downloads"
+   },
+   {
+    "filter": "http.user_agent contains \"Wget/\"",
+    "min": 3,
+    "claim": "wget fetching non-executables"
+   },
+   {
+    "filter": "http.user_agent contains \"curl/\"",
+    "min": 1,
+    "claim": "curl fetching the .exe"
+   }
+  ]
+ }
+}

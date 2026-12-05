@@ -1,0 +1,106 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "33 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\" && ftp.request.arg matches \"^[0-9]{14}-exfil-xqkzvd-staged\\\\.tar\\\\.gz$\"' matches 1 frame(s), expected 1..\u221e [claim: Caldera RemoteName <yyyymmddHHMMSS>-exfil-<paw>-<basename>]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 226' matches 1 frame(s), expected 1..\u221e [claim: upload completed]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp-data' matches 1 frame(s), expected 1..\u221e"
+   }
+  ],
+  "frames": 33,
+  "linktype": "ether",
+  "duration": "0.042627 seconds",
+  "sha256": "f1a58ac67b233850e3d8a419c3d2f37065212848b49e1cab2543f9865448199c"
+ },
+ "attack-gpg.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "34 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\" && ftp.request.arg contains \"-exfil-xqkzvd-staged.tar.gz.gpg\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 226' matches 1 frame(s), expected 1..\u221e"
+   }
+  ],
+  "frames": 34,
+  "linktype": "ether",
+  "duration": "0.030710 seconds",
+  "sha256": "1cd64272098ae77f5bcfabb47fd7009aac5ddc9b4dc3e1f7a8ef72f2df1d19f2"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "101 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"RETR\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 50 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.arg contains \"-exfil-\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 101,
+  "linktype": "ether",
+  "duration": "0.102850 seconds",
+  "sha256": "6a1c7ff3c2866cd3e927e01436667baeb5a1e08ca9a777e066080c9d5edb4f27"
+ },
+ "lookalike-archive.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "33 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\" && ftp.request.arg contains \".tar.gz\"' matches 1 frame(s), expected 1..\u221e [claim: a benign archive upload (look-alike)]"
+   }
+  ],
+  "frames": 33,
+  "linktype": "ether",
+  "duration": "0.037275 seconds",
+  "sha256": "18d384812d0e198126761d17ca73ce236b6aa3b70657584f08f619e7dff236a0"
+ }
+}

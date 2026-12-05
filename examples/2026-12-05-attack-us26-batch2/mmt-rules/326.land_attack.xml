@@ -1,0 +1,14 @@
+<beginning>
+<!-- Attack: a LAND attack (T1499.001) sends the victim a TCP SYN whose source address and port equal its own destination address and port, so the target replies to itself and can loop or hang old stacks. hping3 with a spoofed source equal to the target produces it.
+     Signal: a single TCP SYN (tcp.flags 2) whose source IP equals its destination IP and whose source port equals its destination port; distinctive because a real packet never has identical source and destination endpoints.
+     Sources: https://github.com/antirez/hping (spoofed source equal to target); https://attack.mitre.org/techniques/T1499/001/; detection: https://attack.mitre.org/techniques/T1499/001/ (AN1013 spoofed SYN exhaustion)
+     References: ATT&CK T1499.001; CAPEC CAPEC-482; CVE none found
+     Thresholds: single-packet signature; one alert per LAND packet.
+     Evidence: pcap/land.pcap (source-faithful crafted LAND packets, src==dst, port 80==80). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="326" type_property="ATTACK"
+    description="LAND attack (T1499.001): TCP SYN with source endpoint equal to destination endpoint">
+    <event value="COMPUTE" event_id="1" description="SYN with src==dst address and src==dst port"
+        boolean_expression="((tcp.flags == 2) &amp;&amp; ((ip.src == ip.dst) &amp;&amp; (tcp.src_port == tcp.dest_port)))"/>
+    <event value="COMPUTE" event_id="2" description="dest port" boolean_expression="(tcp.dest_port &gt; 0)"/>
+</property>
+</beginning>

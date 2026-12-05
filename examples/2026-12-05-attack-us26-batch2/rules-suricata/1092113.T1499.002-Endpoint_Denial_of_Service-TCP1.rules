@@ -1,0 +1,9 @@
+# T1499.002-Endpoint_Denial_of_Service-TCP1  (sid 1092113)
+# Attack: SYN-ACK reflection attack (hping3 -SA): victim receives a flood of unsolicited SYN-ACKs.
+# Signal: High rate of TCP SYN-ACK to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy clients - see residual risk).
+# Evidence: lab raw_floods/synack.pcap (hping3 -SA flood, >=300 SYN-ACKs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.002 SYN-ACK reflection flood"; flags:SA,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092113; rev:1;)

@@ -1,0 +1,50 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "781 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==0 && udp.dstport==53 && ip.src==192.0.2.4' matches 400 frame(s), expected 200..\u221e [claim: a spoofed-source DNS query flood (src = victim) to the resolver]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && ip.dst==192.0.2.4' matches 381 frame(s), expected 200..\u221e [claim: DNS responses reflected at the victim (>=200)]"
+   }
+  ],
+  "frames": 781,
+  "linktype": "ether",
+  "duration": "0.009166 seconds",
+  "sha256": "f5fe2a91cfcdc30ebf8b39fe3342549c6edb6f9a29e8fcfb7c2509f0980e6110"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "12 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==0 && udp.dstport==53' matches 6 frame(s), expected 1..\u221e [claim: a few ordinary DNS queries]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && ip.dst==192.0.2.4' matches 0 frame(s), expected 0..0 [claim: no reflected responses at the victim in benign]"
+   }
+  ],
+  "frames": 12,
+  "linktype": "ether",
+  "duration": "6.069069 seconds",
+  "sha256": "c3f2fb5dfc5d48fabcbe2f0caba8049a63d1e941e58e78220b3de5a3bc409047"
+ }
+}

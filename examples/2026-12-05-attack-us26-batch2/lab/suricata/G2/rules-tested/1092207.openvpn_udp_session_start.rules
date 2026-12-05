@@ -1,0 +1,8 @@
+# Attack: T1133 External Remote Services - the adversary connects an unauthorised device to the organisation's OpenVPN service with stolen credentials; on the wire this is an ordinary OpenVPN client session start.
+# Signal: UDP: the first byte of a client datagram is 0x38 (P_CONTROL_HARD_RESET_CLIENT_V2, key id 0) and the server answers with 0x40 (P_CONTROL_HARD_RESET_SERVER_V2), both under 1200 bytes; distinctive because this opcode pair opens every OpenVPN 2.x TLS session and is cleartext even with tls-auth or tls-crypt. It shows VPN use, not that the credentials were stolen.
+# Sources: https://attack.mitre.org/techniques/T1133/; https://raw.githubusercontent.com/ntop/nDPI/dev/src/lib/protocols/openvpn.c; detection: https://raw.githubusercontent.com/ntop/nDPI/dev/src/lib/protocols/openvpn.c
+# References: ATT&CK T1133; CVE none found
+# Thresholds: none (one alert per session start).
+# Evidence: lab/suricata/G2/labs/g2suri-openvpn (cyberlab lab capture, real OpenVPN 2.6.19 client and server): attack-udp.pcap and attack-udp-tlscrypt.pcap fire; benign.pcap (random UDP and TLS to port 1194) silent
+alert udp any any -> any any (msg:"ATTACK-US26 T1133 OpenVPN UDP client hard reset seen (helper)"; flow:to_server; dsize:13<>1200; content:"|38|"; depth:1; flowbits:set,g2.ovpn.udp.reset; flowbits:noalert; classtype:policy-violation; sid:1092281; rev:1;)
+alert udp any any -> any any (msg:"ATTACK-US26 T1133 OpenVPN UDP session start (client and server hard reset)"; flow:to_client; dsize:13<>1200; content:"|40|"; depth:1; flowbits:isset,g2.ovpn.udp.reset; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1133/; metadata:mitre_technique_id T1133; sid:1092207; rev:1;)

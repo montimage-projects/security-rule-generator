@@ -1,0 +1,25 @@
+{
+ "trace": "benign.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen_psexec.py benign",
+ "lab": "1091310.psexec_service",
+ "created_at": "2026-12-05T20:50:59Z",
+ "frames": 87,
+ "sha256": "e772fb6c640a7d3bd67512cb0d231e5ac01ba0599ea7b3f63397c27f48523348",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> benign.pcap --script gen_psexec.py -- benign",
+ "inputs": {
+  "gen_psexec.py": "73bfa5330bbda3adcad34db0a9fb74de5856eed769681199b10cd5e75b6014b5",
+  "wire.py": "4e5cb3f7612143fa269fbbce6e55878c6d6cdd84e976fdf554d0a33d0417fdd2"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

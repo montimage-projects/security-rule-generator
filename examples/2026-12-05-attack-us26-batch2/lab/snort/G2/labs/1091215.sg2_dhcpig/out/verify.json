@@ -1,0 +1,66 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1066 frames (1..100000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 12 frame(s), expected 8..\u221e [claim: DHCPDISCOVERs from spoofed client MACs (dhcpig 2.7.3 sends them in batches and stops when its starvation check fails)]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1 && dhcp.hw.mac_addr[0:2] == de:ad' matches 8 frame(s), expected 5..\u221e [claim: spoofed chaddr carries the DE:AD: prefix inherited from the original pig.py]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 2' matches 12 frame(s), expected 5..\u221e [claim: the server offers addresses to the fake clients]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp' matches 36 frame(s), expected 20..\u221e; 5 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 1066,
+  "linktype": "ether",
+  "duration": "9.870648 seconds",
+  "sha256": "48709c3eac16ef70a700cc0416d329fb5e1f6d634de26369e010eb899f2d32c1"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "17 frames (1..100000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 3 frame(s), expected 3..6 [claim: three ordinary clients]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 5' matches 3 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp' matches 12 frame(s), expected 12..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.hw.mac_addr[0:2] == de:ad' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 17,
+  "linktype": "ether",
+  "duration": "8.485281 seconds",
+  "sha256": "d47306bdf3eb29e776d0e10967fa7fa756a50762312b534e6176822afcba18e1"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "max_frames": 300000,
+ "traces": {
+  "nmap-vuln.pcap": [
+   {
+    "filter": "http.user_agent contains \"Nmap Scripting Engine\"",
+    "min": 20,
+    "claim": "NSE scripts send the default NSE User-Agent"
+   },
+   {
+    "filter": "http.response.code == 404",
+    "min": 20
+   }
+  ],
+  "dirb.pcap": [
+   {
+    "filter": "http.request.uri == \"/randomfile1\"",
+    "min": 1,
+    "claim": "dirb calcula_nec() NEC probe 1"
+   },
+   {
+    "filter": "http.request.uri == \"/frand2\"",
+    "min": 1,
+    "claim": "dirb calcula_nec() NEC probe 2"
+   },
+   {
+    "filter": "http.user_agent == \"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)\"",
+    "min": 900,
+    "claim": "dirb AGENT_STRING on every word of small.txt"
+   },
+   {
+    "filter": "http.response.code == 404",
+    "window": 10,
+    "min": 50,
+    "claim": "a 404 burst"
+   }
+  ],
+  "gobuster.pcap": [
+   {
+    "filter": "http.user_agent contains \"gobuster/\"",
+    "min": 900,
+    "claim": "gobuster DefaultUserAgent gobuster/<version>"
+   },
+   {
+    "filter": "http.response.code == 404",
+    "window": 10,
+    "min": 50,
+    "claim": "a 404 burst"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 15
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "http.response.code == 404",
+    "min": 1,
+    "max": 10,
+    "claim": "a few missing files, no burst"
+   }
+  ]
+ }
+}

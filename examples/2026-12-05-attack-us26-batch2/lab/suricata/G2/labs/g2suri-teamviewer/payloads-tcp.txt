@@ -1,0 +1,7 @@
+# TeamViewer keep-alive both ways (ET Open sid 2008794/2008795: dsize 5, |17 24 1B 00 00| on TCP 5938)
+c:17241b0000
+s:17241b0000
+c:17241b0000
+s:17241b0000
+c:17241b0000
+s:17241b0000

@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: a Slowloris attack (T1499.002) opens many HTTP connections, sends a partial request header block, and then drips one extra header line every few seconds so the request is never finished, holding the server's connection slots open with negligible bandwidth.
+     Signal: a TCP payload to an HTTP port carrying Slowloris's drip keep-alive header line "X-a: " (the tool appends an "X-a: " header with a random number to keep each half-open request alive), optionally with its malformed "Accept-language: en-US,en,q=0.5" header; distinctive because "X-a:" is not a real HTTP header and the malformed comma-q Accept-language value is the tool's own.
+     Signal note: the request never completes, so http.* is not emitted; the rule scans tcp.p_payload (bounded by tcp.p_data_len) for the literal marker, the pattern rules 250-253 use.
+     Sources: https://github.com/gkbrk/slowloris (slowloris.py send_header "X-a", Accept-language "en-US,en,q=0.5"); https://attack.mitre.org/techniques/T1499/002/; detection: https://attack.mitre.org/techniques/T1499/002/ (AN0490 worker-thread exhaustion)
+     References: ATT&CK T1499.002; CAPEC CAPEC-469; CVE none found
+     Thresholds: single-packet content signature; one alert per segment carrying the marker.
+     Evidence: pcap/slowloris.pcap (lab capture, real gkbrk/slowloris.py against nginx). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="328" type_property="ATTACK"
+    description="Slowloris attack (T1499.002): TCP payload carries Slowloris drip header 'X-a:'">
+    <event value="COMPUTE" event_id="1" description="TCP payload containing a Slowloris keep-alive drip marker"
+        boolean_expression="((tcp.p_data_len &gt; 0) &amp;&amp; (#em_find_slowloris( tcp.p_payload, tcp.p_data_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_scan2( const char *h, size_t n, const char *needle, size_t m ){
+	size_t i; if( h==0 || n<m ) return 0;
+	for( i=0; i+m<=n; i++ ) if( memcmp(h+i,needle,m)==0 ) return 1; return 0;
+}
+static inline int em_find_slowloris( const void *payload, double len ){
+	const char *h=(const char*)payload; size_t n=(size_t)len;
+	if( em_scan2(h,n,"X-a: ",5) ) return 1;
+	if( em_scan2(h,n,"en-US,en,q=0.5",14) ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

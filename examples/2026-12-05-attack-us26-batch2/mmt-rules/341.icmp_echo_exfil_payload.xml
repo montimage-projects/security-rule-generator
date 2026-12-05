@@ -1,0 +1,60 @@
+<beginning>
+<!-- Attack: hping3 in ICMP mode with a data file (hping3 -1 -E file -d N) copies the next N bytes of the file into the data of each ICMP echo request, so a file leaves the network inside pings (exfiltration over an unencrypted non-C2 protocol).
+     Signal: ICMP echo requests (type 8, code 0), one host to another, whose data (24 bytes or more) matches none of the standard ping fills: after the first 16 bytes (timestamp area) not one repeated byte (BusyBox pattern, hping3 'X' fill, zeros), not byte value = offset (iputils, BSD), and not the Windows alphabet "abcdefghijklmnopqrstuvw" cycle. The 3rd such request of a pair within 10 s alerts. Distinctive because ping tools send fixed fills, while file data varies from packet to packet.
+     Sources: https://github.com/antirez/hping/blob/master/datafiller.c (-E file read into each packet); https://github.com/iputils/iputils/blob/master/ping/ping_common.c (fill byte i at offset i); https://github.com/mirror/busybox/blob/master/networking/ping.c (memset pattern); https://live.paloaltonetworks.com/t5/general-topics/icmp-covert-channel-allow-only-icmp-ping-packet-that-has/td-p/259933 (Windows payload abcdefghijklmnopqrstuvwabcdefghi); detection: https://attack.mitre.org/techniques/T1048/003/ (DET0149: abnormal outbound flows over unencrypted protocols)
+     References: ATT&CK T1048.003; CAPEC none found; CVE none found
+     Thresholds: 3 non-standard echo requests per (source, destination) in a 10 s tumbling window, one alert per pair and window. Requests with less than 24 data bytes are ignored (nmap -PE, fping zero data).
+     Evidence: lab/mmt/G2/labs/mmt-g2-341-icmp-exfil (cyberlab lab capture, real hping3 3.a2.ds2 -1 -E file -d 64; benign iputils, BusyBox and a Windows-pattern echo sent with scapy). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="341" type_property="ATTACK"
+    description="ICMP exfiltration (T1048.003): echo requests whose data is not a standard ping fill (hping3 -E file style)">
+    <event value="COMPUTE" event_id="1"
+        description="echo request with non-standard data; 3rd from this source to this destination in 10 s"
+        boolean_expression="((icmp.type == 8) &amp;&amp; (#em_icmp_exfil( icmp.p_data, ip.tot_len, ip.header_len, ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define IX_SLOTS 4096
+#define IX_NEED 3
+#define IX_WIN 10
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+struct em_ix_slot { unsigned int k; long t0; unsigned int n; int fired; };
+static struct em_ix_slot em_ix_tab[IX_SLOTS];
+/* 1 when the echo data is one of the standard fills */
+static inline int em_ix_standard( const unsigned char *d, size_t n ){
+	size_t i;
+	int uni = 1, inc = 1, win = 1;
+	for( i = 16; i < n; i++ ){
+		if( d[i] != d[16] ) uni = 0;
+		if( d[i] != (unsigned char) ( i & 0xff ) ) inc = 0;
+		if( ! uni && ! inc ) break;
+	}
+	for( i = 0; i < n; i++ ) if( d[i] != (unsigned char) ( 'a' + ( i % 23 ) ) ){ win = 0; break; }
+	return uni || inc || win;
+}
+static inline int em_icmp_exfil( const void *hdr, double tot, double hl, const void *src, const void *dst, const void *tv ){
+	const unsigned char *h = (const unsigned char *) hdr;
+	const struct timeval *now = (const struct timeval *) tv;
+	long len = (long) tot - (long) hl - 8;
+	unsigned int k;
+	struct em_ix_slot *e;
+	if( h == NULL || src == NULL || dst == NULL || now == NULL ) return 0;
+	if( h[0] != 8 || h[1] != 0 || len < 24 ) return 0;
+	if( len > 1472 ) len = 1472;
+	if( em_ix_standard( h + 8, (size_t) len ) ) return 0;
+	k = em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u;
+	e = &em_ix_tab[ k % IX_SLOTS ];
+	if( e->k != k || e->n == 0 || now->tv_sec - e->t0 >= IX_WIN ){ e->k = k; e->t0 = now->tv_sec; e->n = 0; e->fired = 0; }
+	e->n++;
+	if( e->n >= IX_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

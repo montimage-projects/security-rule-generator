@@ -1,0 +1,18 @@
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1569.002-System_Services-SVCCTL
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1569.002 - PsExec (and impacket psexec/smbexec, remote sc create) create a Windows service on a remote host through the Service Control Manager RPC interface to run a command.
+# Signal: DCERPC over SMB (\PIPE\svcctl), client to server, a request on interface MS-SCMR 367abb81-9844-35f1-ad32-98f038001003 with opnum 12 RCreateServiceW, 24 RCreateServiceA, 44 or 45 RCreateServiceWOW64; distinctive because workstations and servers query services remotely but almost never create them
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz (Stamus MS-SCMR RCreateServiceW)
+# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
+# Thresholds: none, one alert per create request. Suricata parses DCERPC only on the svcctl pipe name (it is in its fixed list).
+# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap (OpenSCManager/OpenService/QueryServiceStatus) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 Remote service creation over SMB (svcctl RCreateService)"; flow:established,to_server; dcerpc.iface:367abb81-9844-35f1-ad32-98f038001003; dcerpc.opnum:12,24,44,45; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092350; rev:1;)
+
+# Attack: T1569.002 - Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, installs the PSEXESVC service and talks to it over pipes named PSEXESVC and PSEXESVC-HOST-PID-stdin/stdout/stderr.
+# Signal: SMB, client to server, the UTF-16LE name "PSEXESVC" in a request (SMB2 CREATE of the binary or a pipe, svcctl CreateService service name); distinctive because the name belongs to PsExec's service
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements (PSEXESVC artefacts)
+# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
+# Thresholds: none. Missed when PsExec renames its service (-r) and for impacket psexec (random names).
+# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 2; out/benign.pcap 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 PsExec PSEXESVC service binary or pipe over SMB"; flow:established,to_server; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|"; nocase; fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092351; rev:1;)

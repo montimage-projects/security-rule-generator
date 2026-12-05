@@ -1,0 +1,47 @@
+# test_rule.sh --rule rules/1092203.icmp_echo_nonping_payload_exfil.rules --sid 1092203 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-text.pcap --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-binary.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092203, 2026-12-05T21:23:09Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092203 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-text.pcap: lab capture, sha256 d344055dcf3f matches, cyberlab verify 4 check(s) ok, lab g2suri-icmp-exfil, 30 frames
+PASS provenance attack-binary.pcap: lab capture, sha256 c7ec733902dd matches, cyberlab verify 4 check(s) ok, lab g2suri-icmp-exfil, 30 frames
+PASS provenance benign.pcap: lab capture, sha256 4e4fb8b40548 matches, cyberlab verify 4 check(s) ok, lab g2suri-icmp-exfil, 42 frames
+PASS runtime   attack-text.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-text.pcap: 9 alert(s) for sid 1092203 (need >= 1)
+PASS runtime   attack-binary.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-binary.pcap: 10 alert(s) for sid 1092203 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092203
+PASS runtime   attack-text.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-text.pcap: 9 alert(s) for sid 1092203, same verdict as -k none (>= 1 alert(s))
+PASS runtime   attack-binary.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-binary.pcap: 10 alert(s) for sid 1092203, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092203, same verdict as -k none (0 alerts)
+NOTE profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil --set rule-test attack-text.pcap attack-binary.pcap benign.pcap: exit 2, some traces not profiled (lines below)
+NOTE profile   checksum-bad attack-text.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+NOTE profile   checksum-bad attack-binary.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+NOTE profile   checksum-bad benign.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+PASS profile-provenance pcapng attack-text.pcap: attack-text.pcapng, 30 frames, format only, sha256 2f2238935cf9 matches, source sha256 d344055dcf3f matches, source verify PASS (4 checks)
+PASS runtime   attack-text.pcapng: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-text.pcapng default(checksum-checks auto): 9 alert(s) for sid 1092203, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-text.pcapng: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-text.pcapng -k none: 9 alert(s) for sid 1092203, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack-binary.pcap: attack-binary.pcapng, 30 frames, format only, sha256 cfbb9e21132e matches, source sha256 c7ec733902dd matches, source verify PASS (4 checks)
+PASS runtime   attack-binary.pcapng: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-binary.pcapng default(checksum-checks auto): 10 alert(s) for sid 1092203, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-binary.pcapng: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-binary.pcapng -k none: 10 alert(s) for sid 1092203, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 42 frames, format only, sha256 1daa13265f4c matches, source sha256 4e4fb8b40548 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcapng: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092203, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092203, same verdict as the original (0 alerts)
+SHA256 ec2e2c2ca2eafa6d5cac5d15f4203485bbe10f149f230bf5ef471853b3550819 rules/1092203.icmp_echo_nonping_payload_exfil.rules
+SHA256 d344055dcf3f212b3a6f15ee893dca55fcc89de41daf91ccc72ecb34d454dbb9 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-text.pcap
+SHA256 c7ec733902dd02d32d96741cf0918e63947a433d52b56e2891ec4db2447fe2ce /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-binary.pcap
+SHA256 4e4fb8b40548bde42b323f74fce12415674e9d1ce6db4bc00b41c273cb417e35 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/benign.pcap
+SHA256 2f2238935cf9335fb6f47520f62e85c7b353041bc55dbf5dce58346cc8aa1d58 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/profiles/pcapng/attack-text.pcapng
+SHA256 cfbb9e21132ec8a1580b76aec649bf2c8c62f6d069896c4e6215fbabe2a0d62c /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/profiles/pcapng/attack-binary.pcapng
+SHA256 1daa13265f4c0a9527a2b88642e2010ee6437145b046a4d80649651c642b40b4 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/profiles/pcapng/benign.pcapng
+RESULT PASS

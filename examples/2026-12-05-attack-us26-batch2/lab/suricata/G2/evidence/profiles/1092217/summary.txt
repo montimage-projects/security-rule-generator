@@ -1,0 +1,44 @@
+# test_rule.sh --rule rules/1092217.nmap_nse_user_agent.rules --sid 1092217 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/nmap-vuln.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092217, 2026-12-05T21:26:04Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092217 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance nmap-vuln.pcap: lab capture, sha256 0556815309ae matches, cyberlab verify 4 check(s) ok, lab g2suri-http-scan, 13284 frames
+PASS provenance benign.pcap: lab capture, sha256 c62d7f7df6ef matches, cyberlab verify 5 check(s) ok, lab g2suri-http-scan, 200 frames
+PASS runtime   nmap-vuln.pcap: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    nmap-vuln.pcap: 2346 alert(s) for sid 1092217 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092217
+PASS runtime   nmap-vuln.pcap: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) nmap-vuln.pcap: 2146 alert(s) for sid 1092217, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092217, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan --set rule-test nmap-vuln.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad nmap-vuln.pcap: nmap-vuln.pcap, 13284 frames, 13284 tcp, sha256 e0068523fd2d matches, source sha256 0556815309ae matches, source verify PASS (4 checks)
+PASS runtime   nmap-vuln.pcap: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/nmap-vuln.pcap default(checksum-checks auto): 2146 alert(s) for sid 1092217, same verdict as the original (>= 1 alert(s))
+PASS runtime   nmap-vuln.pcap: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/nmap-vuln.pcap -k none: 2346 alert(s) for sid 1092217, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 200 frames, 200 tcp, sha256 e76b17bb9222 matches, source sha256 c62d7f7df6ef matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092217, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092217, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng nmap-vuln.pcap: nmap-vuln.pcapng, 13284 frames, format only, sha256 eed13f45aaf4 matches, source sha256 0556815309ae matches, source verify PASS (4 checks)
+PASS runtime   nmap-vuln.pcapng: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/nmap-vuln.pcapng default(checksum-checks auto): 2146 alert(s) for sid 1092217, same verdict as the original (>= 1 alert(s))
+PASS runtime   nmap-vuln.pcapng: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/nmap-vuln.pcapng -k none: 2346 alert(s) for sid 1092217, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 200 frames, format only, sha256 26082ef6e0b1 matches, source sha256 c62d7f7df6ef matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092217, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092217, same verdict as the original (0 alerts)
+SHA256 d61120570fc0d1a8ddf4c003eec9e58706d6c14319747d27847fe8686ac24cd9 rules/1092217.nmap_nse_user_agent.rules
+SHA256 0556815309ae6c0fbb6c5430afd01abf3b63b787bd2b567c599267e25224b2f7 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/nmap-vuln.pcap
+SHA256 c62d7f7df6ef0def1e0552c0bed1b4ea5de01751d07ad314939c060ba3693617 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/benign.pcap
+SHA256 e0068523fd2de98510197c8d21b5c33be472105a6c7b589b9253104c4be87a1f /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/checksum-bad/nmap-vuln.pcap
+SHA256 e76b17bb9222e62dde5075b61d067aede880cee31d2f5a5b8a929c618fc235dd /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/checksum-bad/benign.pcap
+SHA256 eed13f45aaf41df427fa10aa8146987ee846c3b18926dff3ecd4e97c3c813309 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/pcapng/nmap-vuln.pcapng
+SHA256 26082ef6e0b1265d0483a84907a797d8f5e84f0c73475c873d7e7d7fe4f217ac /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/profiles/pcapng/benign.pcapng
+RESULT PASS

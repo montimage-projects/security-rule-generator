@@ -1,0 +1,7 @@
+# Attack: Smurf attack (ATT&CK T1498.002). hping3 --icmp floods ICMP echo requests with the victim spoofed as source so echo replies amplify to the victim; hping3's default data_size is 0.
+# Signal: ICMP echo requests (itype 8) with zero payload (dsize 0) above 300/s per destination; distinctive because ordinary pings carry a payload (hping3/ping default 56 bytes), so a high rate of empty echo requests is flood/reflection behaviour.
+# Sources: https://github.com/antirez/hping (sendicmp.c; hping2.h data_size 0); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (GPL SCAN Broadscan Smurf Scanner sid 2100478)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 300/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — icmp.pcap fires (900 alerts); benign.pcap (56-byte pings) silent.
+alert icmp any any -> any any (msg:"US26 T1498.002 Smurf ICMP echo flood"; itype:8; dsize:0; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1091111; rev:1;)

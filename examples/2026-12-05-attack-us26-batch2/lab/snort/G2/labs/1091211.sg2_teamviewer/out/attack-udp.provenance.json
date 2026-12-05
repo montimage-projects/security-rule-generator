@@ -1,0 +1,27 @@
+{
+ "trace": "attack-udp.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen.py ",
+ "lab": "1091211.sg2_teamviewer",
+ "created_at": "2026-12-05T21:03:22Z",
+ "frames": 12,
+ "sha256": "1adf896b99fada8efeb855202817622c68f0d0852946efb763e343d659e83d54",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> attack-udp.pcap --script gen.py",
+ "inputs": {
+  "gen.py": "d7a2e3558f9c3485286cc7f4f593d8dee9138b0719b0f0174ebc21c0f3b77b0d"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ },
+ "lab_traces_at_generation": {
+  "attack-tcp.pcap": "61477b20f76a3a558660c39d8fb2e299dde6dd41f39a113b370bd47a8225d9b4"
+ }
+}

@@ -1,0 +1,43 @@
+ruleset	pcap	verdict	diff (committed -> repro), columns as in counts.tsv
+et-suricata	T1046-Network_Service_Discovery1	identical	
+et-suricata	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+et-suricata	T1203-Exploitation_for_Client_Execution	identical	
+et-suricata	T1210-Exploitation_of_Remote_Services-HTTP	identical	
+et-suricata	T1498.001-Network_Denial_of_Service-HTTP	DIFF	< 2019348 63 63 0 0 0 0 63 emerging-dos 1|> 2019348 62 62 0 0 0 0 62 emerging-dos 1
+et-suricata	T1498.001-Network_Denial_of_Service-TCP	DIFF	< 2014153 540 340 0 0 0 200 340 emerging-dos 1|> 2014153 536 336 0 0 0 200 336 emerging-dos 1
+et2-default	T1046-Network_Service_Discovery1	identical	
+et2-default	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+et2-default	T1203-Exploitation_for_Client_Execution	identical	
+et2-default	T1210-Exploitation_of_Remote_Services-HTTP	identical	
+et2-default	T1498.001-Network_Denial_of_Service-HTTP	identical	
+et2-default	T1498.001-Network_Denial_of_Service-TCP	identical	
+et2-max-nodeleted	T1046-Network_Service_Discovery1	identical	
+et2-max-nodeleted	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+et2-max-nodeleted	T1203-Exploitation_for_Client_Execution	identical	
+et2-max-nodeleted	T1210-Exploitation_of_Remote_Services-HTTP	identical	
+et2-max-nodeleted	T1498.001-Network_Denial_of_Service-HTTP	identical	
+et2-max-nodeleted	T1498.001-Network_Denial_of_Service-TCP	identical	
+et2-max	T1046-Network_Service_Discovery1	identical	
+et2-max	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+et2-max	T1203-Exploitation_for_Client_Execution	identical	
+et2-max	T1210-Exploitation_of_Remote_Services-HTTP	DIFF	< 2009954 13115 13115 0 0 0 0 131 emerging-deleted 0|> 2009954 6558 6558 0 0 0 0 131 emerging-deleted 0
+et2-max	T1498.001-Network_Denial_of_Service-HTTP	identical	
+et2-max	T1498.001-Network_Denial_of_Service-TCP	DIFF	< 2009954 1074363 659748 0 0 0 414615 659748 emerging-deleted 0|> 2009954 2148726 1319496 0 0 0 829230 659748 emerging-deleted 0
+mmt	T1046-Network_Service_Discovery1	identical	
+mmt	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+mmt	T1203-Exploitation_for_Client_Execution	identical	
+mmt	T1210-Exploitation_of_Remote_Services-HTTP	identical	
+mmt	T1498.001-Network_Denial_of_Service-HTTP	identical	
+mmt	T1498.001-Network_Denial_of_Service-TCP	identical	
+snort	T1046-Network_Service_Discovery1	identical	
+snort	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+snort	T1203-Exploitation_for_Client_Execution	identical	
+snort	T1210-Exploitation_of_Remote_Services-HTTP	identical	
+snort	T1498.001-Network_Denial_of_Service-HTTP	identical	
+snort	T1498.001-Network_Denial_of_Service-TCP	identical	
+suricata	T1046-Network_Service_Discovery1	identical	
+suricata	T1190-Exploit_Public-Facing_Application-HTTP1	identical	
+suricata	T1203-Exploitation_for_Client_Execution	identical	
+suricata	T1210-Exploitation_of_Remote_Services-HTTP	DIFF	< 1092033 6027 6027 0 0 0 0 224  |> 1092033 6102 6102 0 0 0 0 221  
+suricata	T1498.001-Network_Denial_of_Service-HTTP	identical	
+suricata	T1498.001-Network_Denial_of_Service-TCP	identical	

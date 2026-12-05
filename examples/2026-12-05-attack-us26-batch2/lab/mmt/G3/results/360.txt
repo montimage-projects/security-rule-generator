@@ -1,0 +1,13 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   360.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   360.dcsync.attack.pcap exit=0
+PASS attack    360.dcsync.attack.pcap: 2 alert(s) for rule 360 (need >= 1)
+     sample: 10,0,"",1796503689,360,"detected","attack","DCSync (T1003.006): DRSUAPI DRSGetNCChanges (opnum 3) request on a connection bound to the directory replication interface",{"event_1":{"timestamp":1700000000.024001,"counter":12,"attributes":[["meta.utime",1700000000.024001],["ip.src","10.20.0.11"],["ip.dst","10.20.1.2"],["tcp.src_port",50100],["tcp.dest_port",49667],["tcp.payload_len",224],["tcp.p_payl
+     sample: 10,0,"",1796503689,360,"detected","attack","DCSync (T1003.006): DRSUAPI DRSGetNCChanges (opnum 3) request on a connection bound to the directory replication interface",{"event_1":{"timestamp":1700000000.060003,"counter":30,"attributes":[["meta.utime",1700000000.060003],["ip.src","10.20.0.11"],["ip.dst","10.20.1.2"],["tcp.src_port",50101],["tcp.dest_port",49667],["tcp.payload_len",248],["tcp.p_payl
+PASS runtime   360.dcsync.benign.pcap exit=0
+PASS benign    360.dcsync.benign.pcap: 0 alerts
+PASS runtime   realtools.benign.pcap exit=0
+PASS benign    realtools.benign.pcap: 0 alerts
+RESULT PASS

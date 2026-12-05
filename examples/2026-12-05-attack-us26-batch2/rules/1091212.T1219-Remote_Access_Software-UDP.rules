@@ -1,0 +1,21 @@
+# T1219-Remote_Access_Software-UDP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091212 - T1219 TeamViewer protocol on UDP 5938 (snort-G2, issue #91 batch 2)
+# Attack: TeamViewer direct (UDP) connection used as an alternate C2 / remote access channel (dataset: "Use TeamViewer as an alternate communication channel", UDP, tool TeamViewer)
+# Signal: UDP datagram to or from port 5938, longer than 13 bytes, with the TeamViewer header 17 24 at bytes 11-12 (nDPI UDP check)
+# Sources: attack: https://attack.mitre.org/techniques/T1219/ (fetched 2026-12-05); detection: nDPI src/lib/protocols/teamviewer.c (dev, fetched 2026-12-05, sha256 35d96a0b...), ET Open 2008794/2008795/2060630 (fetched 2026-12-05)
+# References: ATT&CK T1219; CVE none found; CAPEC none found - searched fetch_intel.py T1219 --capec
+# Thresholds: none
+# Evidence: CRAFTED (synthetic) labs/1091211.sg2_teamviewer attack-udp.pcap; no real TeamViewer client was run
+alert udp any any <> any 5938 ( msg:"LOCAL T1219 TeamViewer protocol header on UDP 5938"; dsize:>13; content:"|17 24|",offset 11,depth 2,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; metadata:policy security-ips; sid:1091212; rev:1; )
+
+# 1091213 - T1219 DNS lookup of a TeamViewer infrastructure host (snort-G2, issue #91 batch 2)
+# Attack: a TeamViewer client resolves its master/router/ping servers before it connects (dataset: "Use TeamViewer as an alternate communication channel", UDP, tool TeamViewer)
+# Signal: DNS query (QR=0) whose QNAME ends in teamviewer.com, except www.teamviewer.com (the vendor web site)
+# Sources: attack: https://attack.mitre.org/techniques/T1219/ (fetched 2026-12-05); detection: nDPI src/lib/protocols/teamviewer.c (dev, fetched 2026-12-05, sha256 35d96a0b...), ET Open 2008794/2008795/2060630 (fetched 2026-12-05)
+# References: ATT&CK T1219; CVE none found; CAPEC none found - searched fetch_intel.py T1219 --capec
+# Thresholds: none; deploy with event_filter (ET 2060630 limits to 1 per source per 180 s)
+# Evidence: CRAFTED (synthetic) labs/1091211.sg2_teamviewer attack-dns.pcap; benign has www.teamviewer.com and teamviewer.com.example.net
+alert udp any any -> any 53 ( msg:"LOCAL T1219 DNS lookup of a TeamViewer infrastructure host (*.teamviewer.com)"; content:"|0A|teamviewer|03|com|00|",offset 12,nocase,fast_pattern; content:!"|03|www|0A|teamviewer|03|com|00|",nocase; byte_test:1,!&,0x80,2; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; metadata:policy security-ips; sid:1091213; rev:1; )
+

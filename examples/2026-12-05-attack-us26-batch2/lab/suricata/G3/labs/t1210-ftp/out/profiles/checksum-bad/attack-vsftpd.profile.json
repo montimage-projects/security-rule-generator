@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "attack-vsftpd.pcap",
+  "sha256": "f3c11e548e36fead5716bc7d8da318585c979ee1c473b3fb6d6cad156ed71a18",
+  "origin": "lab capture",
+  "frames": 16,
+  "verify": "PASS (5 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "attack-vsftpd.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 16,
+ "changed": {
+  "tcp": 16
+ },
+ "sha256": "8c11e7676f41f4e5e0b8b268e9e20874aeebffb1d8888b8f3f5862b5848796ce",
+ "checkable_bad_checksums": 16,
+ "checks": [
+  "PASS capinfos reads 16 frames (pcap)",
+  "PASS tshark flags 16 bad TCP/UDP checksum(s), expected 16"
+ ],
+ "created_at": "2026-12-05T21:27:36Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test attack-modcopy.pcap benign.pcap attack-vsftpd.pcap attack-proftpd.pcap"
+}

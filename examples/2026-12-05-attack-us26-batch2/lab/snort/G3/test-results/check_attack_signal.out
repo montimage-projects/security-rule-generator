@@ -1,0 +1,216 @@
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: **References.** has text
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: References ATT&CK: T1003.006, T1003
+PASS snort-G3.md [### Rules 1091301 — T1003.006 DCSync (DRSUAPI DRSGetNCChanges)]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: **References.** has text
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: References ATT&CK: T1033
+PASS snort-G3.md [### Rules 1091305 and 1091306 — T1033 remote session enumeration (quser, qwinsta)]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: **References.** has text
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: References ATT&CK: T1569.002, T1569
+PASS snort-G3.md [### Rules 1091310 and 1091311 — T1569.002 PsExec service execution]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: **References.** has text
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: References ATT&CK: T1210
+PASS snort-G3.md [### Rules 1091315 and 1091316 — T1210 EternalBlue (MS17-010) via Metasploit]: References CVE: CVE-2017-0144, CVE-2017-0143
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: **References.** has text
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: References ATT&CK: T1210
+PASS snort-G3.md [### Rules 1091320 and 1091321 and 1091322 — T1210 FTP server exploits via Metasploit]: References CVE: CVE-2011-2523, CVE-2015-3306
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: **References.** has text
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: References ATT&CK: T1204.001, T1204
+PASS snort-G3.md [### Rules 1091325 and 1091326 — T1204.001 malicious link followed with wget]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: **References.** has text
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: References ATT&CK: T1586.001, T1586, T1110.001, T1110
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091330 and 1091331 — T1586.001 web application brute force with Hydra]: References CAPEC: CAPEC-49
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: **References.** has text
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: References ATT&CK: T1187
+PASS snort-G3.md [### Rules 1091335 — T1187 forced authentication to an NTLM capture server]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: **References.** has text
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: References ATT&CK: T1482
+PASS snort-G3.md [### Rules 1091340 — T1482 domain trust discovery over LDAP (dsquery)]: References CVE: none found — searched
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **Attack.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **Signal.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **Rule logic.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **Look-alikes.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **Evasions.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **Sources.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: **References.** has text
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: Sources Attack: URL
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: Sources Detection: URL or 'none found — searched'
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: References ATT&CK: T1176.001, T1176
+PASS snort-G3.md [### Rules 1091345 — T1176.001 malicious browser extension forwarding browsing data]: References CVE: none found — searched
+PASS 1091301.dcsync_drsuapi_getncchanges.rules: comment Attack: present
+PASS 1091301.dcsync_drsuapi_getncchanges.rules: comment Signal: present
+PASS 1091301.dcsync_drsuapi_getncchanges.rules: comment Sources: present
+PASS 1091301.dcsync_drsuapi_getncchanges.rules: comment References ATT&CK: T1003.006, T1003
+PASS 1091301.dcsync_drsuapi_getncchanges.rules: comment References CVE: none found
+PASS 1091301.dcsync_drsuapi_getncchanges.rules: comment References: ids match the report
+PASS 1091305.tsts_legacy_winstation_enum.rules: comment Attack: present
+PASS 1091305.tsts_legacy_winstation_enum.rules: comment Signal: present
+PASS 1091305.tsts_legacy_winstation_enum.rules: comment Sources: present
+PASS 1091305.tsts_legacy_winstation_enum.rules: comment References ATT&CK: T1033
+PASS 1091305.tsts_legacy_winstation_enum.rules: comment References CVE: none found
+PASS 1091305.tsts_legacy_winstation_enum.rules: comment References: ids match the report
+PASS 1091306.tsts_lsm_session_enum.rules: comment Attack: present
+PASS 1091306.tsts_lsm_session_enum.rules: comment Signal: present
+PASS 1091306.tsts_lsm_session_enum.rules: comment Sources: present
+PASS 1091306.tsts_lsm_session_enum.rules: comment References ATT&CK: T1033
+PASS 1091306.tsts_lsm_session_enum.rules: comment References CVE: none found
+PASS 1091306.tsts_lsm_session_enum.rules: comment References: ids match the report
+PASS 1091310.psexec_psexesvc_smb.rules: comment Attack: present
+PASS 1091310.psexec_psexesvc_smb.rules: comment Signal: present
+PASS 1091310.psexec_psexesvc_smb.rules: comment Sources: present
+PASS 1091310.psexec_psexesvc_smb.rules: comment References ATT&CK: T1569.002, T1569
+PASS 1091310.psexec_psexesvc_smb.rules: comment References CVE: none found
+PASS 1091310.psexec_psexesvc_smb.rules: comment References: ids match the report
+PASS 1091311.svcctl_create_service.rules: comment Attack: present
+PASS 1091311.svcctl_create_service.rules: comment Signal: present
+PASS 1091311.svcctl_create_service.rules: comment Sources: present
+PASS 1091311.svcctl_create_service.rules: comment References ATT&CK: T1569.002, T1569
+PASS 1091311.svcctl_create_service.rules: comment References CVE: none found
+PASS 1091311.svcctl_create_service.rules: comment References: ids match the report
+PASS 1091315.smb1_nt_trans_function0_big_fea.rules: comment Attack: present
+PASS 1091315.smb1_nt_trans_function0_big_fea.rules: comment Signal: present
+PASS 1091315.smb1_nt_trans_function0_big_fea.rules: comment Sources: present
+PASS 1091315.smb1_nt_trans_function0_big_fea.rules: comment References ATT&CK: T1210
+PASS 1091315.smb1_nt_trans_function0_big_fea.rules: comment References CVE: CVE-2017-0144, CVE-2017-0143
+PASS 1091315.smb1_nt_trans_function0_big_fea.rules: comment References: ids match the report
+PASS 1091316.smb1_trans2_secondary_to_server.rules: comment Attack: present
+PASS 1091316.smb1_trans2_secondary_to_server.rules: comment Signal: present
+PASS 1091316.smb1_trans2_secondary_to_server.rules: comment Sources: present
+PASS 1091316.smb1_trans2_secondary_to_server.rules: comment References ATT&CK: T1210
+PASS 1091316.smb1_trans2_secondary_to_server.rules: comment References CVE: CVE-2017-0144, CVE-2017-0143
+PASS 1091316.smb1_trans2_secondary_to_server.rules: comment References: ids match the report
+PASS 1091320.vsftpd_234_backdoor_smiley_user.rules: comment Attack: present
+PASS 1091320.vsftpd_234_backdoor_smiley_user.rules: comment Signal: present
+PASS 1091320.vsftpd_234_backdoor_smiley_user.rules: comment Sources: present
+PASS 1091320.vsftpd_234_backdoor_smiley_user.rules: comment References ATT&CK: T1210
+PASS 1091320.vsftpd_234_backdoor_smiley_user.rules: comment References CVE: CVE-2011-2523
+PASS 1091320.vsftpd_234_backdoor_smiley_user.rules: comment References: ids match the report
+PASS 1091321.proftpd_mod_copy_site_cpfr_cpto.rules: comment Attack: present
+PASS 1091321.proftpd_mod_copy_site_cpfr_cpto.rules: comment Signal: present
+PASS 1091321.proftpd_mod_copy_site_cpfr_cpto.rules: comment Sources: present
+PASS 1091321.proftpd_mod_copy_site_cpfr_cpto.rules: comment References ATT&CK: T1210
+PASS 1091321.proftpd_mod_copy_site_cpfr_cpto.rules: comment References CVE: CVE-2015-3306
+PASS 1091321.proftpd_mod_copy_site_cpfr_cpto.rules: comment References: ids match the report
+PASS 1091322.proftpd_133c_acidbitchez_backdoor.rules: comment Attack: present
+PASS 1091322.proftpd_133c_acidbitchez_backdoor.rules: comment Signal: present
+PASS 1091322.proftpd_133c_acidbitchez_backdoor.rules: comment Sources: present
+PASS 1091322.proftpd_133c_acidbitchez_backdoor.rules: comment References ATT&CK: T1210
+PASS 1091322.proftpd_133c_acidbitchez_backdoor.rules: comment References CVE: none found
+PASS 1091322.proftpd_133c_acidbitchez_backdoor.rules: comment References: ids match the report
+PASS 1091325.wget_downloads_pe.rules: comment Attack: present
+PASS 1091325.wget_downloads_pe.rules: comment Signal: present
+PASS 1091325.wget_downloads_pe.rules: comment Sources: present
+PASS 1091325.wget_downloads_pe.rules: comment References ATT&CK: T1204.001, T1204
+PASS 1091325.wget_downloads_pe.rules: comment References CVE: none found
+PASS 1091325.wget_downloads_pe.rules: comment References: ids match the report
+PASS 1091326.wget_downloads_elf.rules: comment Attack: present
+PASS 1091326.wget_downloads_elf.rules: comment Signal: present
+PASS 1091326.wget_downloads_elf.rules: comment Sources: present
+PASS 1091326.wget_downloads_elf.rules: comment References ATT&CK: T1204.001, T1204
+PASS 1091326.wget_downloads_elf.rules: comment References CVE: none found
+PASS 1091326.wget_downloads_elf.rules: comment References: ids match the report
+PASS 1091330.hydra_user_agent.rules: comment Attack: present
+PASS 1091330.hydra_user_agent.rules: comment Signal: present
+PASS 1091330.hydra_user_agent.rules: comment Sources: present
+PASS 1091330.hydra_user_agent.rules: comment References ATT&CK: T1586.001, T1586, T1110.001, T1110
+PASS 1091330.hydra_user_agent.rules: comment References CVE: none found
+PASS 1091330.hydra_user_agent.rules: comment References CAPEC: CAPEC-49
+PASS 1091330.hydra_user_agent.rules: comment References: ids match the report
+PASS 1091331.web_login_post_rate.rules: comment Attack: present
+PASS 1091331.web_login_post_rate.rules: comment Signal: present
+PASS 1091331.web_login_post_rate.rules: comment Sources: present
+PASS 1091331.web_login_post_rate.rules: comment References ATT&CK: T1586.001, T1586, T1110.001, T1110
+PASS 1091331.web_login_post_rate.rules: comment References CVE: none found
+PASS 1091331.web_login_post_rate.rules: comment References CAPEC: CAPEC-49
+PASS 1091331.web_login_post_rate.rules: comment References: ids match the report
+PASS 1091335.smb_fixed_ntlm_challenge.rules: comment Attack: present
+PASS 1091335.smb_fixed_ntlm_challenge.rules: comment Signal: present
+PASS 1091335.smb_fixed_ntlm_challenge.rules: comment Sources: present
+PASS 1091335.smb_fixed_ntlm_challenge.rules: comment References ATT&CK: T1187
+PASS 1091335.smb_fixed_ntlm_challenge.rules: comment References CVE: none found
+PASS 1091335.smb_fixed_ntlm_challenge.rules: comment References: ids match the report
+PASS 1091340.ldap_trusted_domain_search.rules: comment Attack: present
+PASS 1091340.ldap_trusted_domain_search.rules: comment Signal: present
+PASS 1091340.ldap_trusted_domain_search.rules: comment Sources: present
+PASS 1091340.ldap_trusted_domain_search.rules: comment References ATT&CK: T1482
+PASS 1091340.ldap_trusted_domain_search.rules: comment References CVE: none found
+PASS 1091340.ldap_trusted_domain_search.rules: comment References: ids match the report
+PASS 1091345.chrome_extension_exfil_post.rules: comment Attack: present
+PASS 1091345.chrome_extension_exfil_post.rules: comment Signal: present
+PASS 1091345.chrome_extension_exfil_post.rules: comment Sources: present
+PASS 1091345.chrome_extension_exfil_post.rules: comment References ATT&CK: T1176.001, T1176
+PASS 1091345.chrome_extension_exfil_post.rules: comment References CVE: none found
+PASS 1091345.chrome_extension_exfil_post.rules: comment References: ids match the report
+RESULT PASS

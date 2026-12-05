@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "20 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap.protocolOp == 3' matches 2 frame(s), expected 2..\u221e [claim: searchRequest]"
+   },
+   {
+    "ok": true,
+    "check": "'ldap.protocolOp == 3 && frame contains \"trustedDomain\"' matches 2 frame(s), expected 2..\u221e [claim: filter (objectClass=trustedDomain) and (objectCategory=trustedDomain) as dsquery * -filter writes it]"
+   },
+   {
+    "ok": true,
+    "check": "'ldap' matches 7 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 20,
+  "linktype": "ether",
+  "duration": "0.019000 seconds",
+  "sha256": "ccf04fcf73e8d81df7dc35e71e25b16a2bc516c3430c06d8126b080013144b45"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap.protocolOp == 3' matches 3 frame(s), expected 3..\u221e [claim: user, domain and group searches]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"trustedDomain\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'ldap' matches 9 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "0.023000 seconds",
+  "sha256": "e11f4c8e9ed1ef27f5d63ba0e0be9af357903cca6ee10ac91f200a7011fbb059"
+ }
+}

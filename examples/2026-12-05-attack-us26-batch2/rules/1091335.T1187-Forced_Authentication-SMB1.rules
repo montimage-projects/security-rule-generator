@@ -1,0 +1,11 @@
+# T1187-Forced_Authentication-SMB1 — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+# This rule also covers T1187-Forced_Authentication-SMB2 (that file only points here).
+
+# Attack: The victim is made to open a UNC path on the attacker's SMB server (impacket smbserver.py or a similar capture server), which accepts the NTLM authentication and keeps the challenge-response for offline cracking (NTLMssp-Extract style).
+# Signal: SMB server to client: an NTLMSSP CHALLENGE message whose 8-byte server challenge (offset 24) is a fixed capture-tool value: 0xAA x8 (impacket SimpleSMBServer), "AAAAAAAA" (impacket SMBSERVER default) or 1122334455667788 (old Responder / impacket SMB1); distinctive because Windows and Samba draw a random challenge for every session.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/smbserver.py; https://raw.githubusercontent.com/lgandx/Responder/master/Responder.conf; detection: none found (searched ET Open emerging-all for 1122334455667788 and NTLMSSP challenge rules)
+# References: ATT&CK T1187; CVE none found
+# Thresholds: none.
+# Evidence: lab capture, lab 1091335.ntlm_static_challenge (real Samba smbclient to real impacket 0.12.0 smbserver.py): attack-smb2 2 alerts, attack-smb1 1; benign 0 on smb-benign.samba benign-smb2/benign-smb1 (Samba, random challenge), 1091310.psexec_service/benign (crafted), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091335.ntlm_static_challenge (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert tcp any [139,445] -> any any (msg:"US26 T1187 forced authentication - SMB server answers with a fixed NTLM challenge (impacket smbserver or capture tool)"; flow:to_client,established; content:"NTLMSSP|00 02 00 00 00|",fast_pattern; pcre:"/NTLMSSP\x00\x02\x00\x00\x00[\s\S]{12}(?:\xaa{8}|\x41{8}|\x11\x22\x33\x44\x55\x66\x77\x88)/"; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; sid:1091335; rev:1;)

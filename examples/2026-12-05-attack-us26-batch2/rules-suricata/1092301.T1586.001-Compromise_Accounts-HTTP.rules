@@ -1,0 +1,18 @@
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1586.001-Compromise_Accounts-HTTP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1586.001 (dataset label; the behaviour is T1110.001 password guessing) - THC-Hydra brute-forces a web login (http-post-form, http-get) to take over an account.
+# Signal: HTTP request, client to server, User-Agent starting "Mozilla" and containing "(Hydra" (hydra-http-form.c: "Mozilla/5.0 (Hydra)", proxy variants "(Hydra Proxy)"; hydra-http.c: "Mozilla/4.0 (Hydra)"); distinctive because browsers and libraries never name the cracking tool in their User-Agent
+# Sources: https://attack.mitre.org/techniques/T1586/001/; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c; detection: ET Open sid 2011497 "ET SCAN Hydra User-Agent" (emerging.rules.tar.gz)
+# References: ATT&CK T1586.001, T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: none, one alert per request. Missed when the operator overrides the header (H=User-Agent: ...).
+# Evidence: lab/suricata/G3/labs/t1586-hydra (cyberlab lab capture, emulator of Hydra request shapes vs nginx): out/attack.pcap fires 31; out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1586.001 THC-Hydra HTTP login cracker User-Agent"; flow:established,to_server; http.user_agent; content:"Mozilla"; startswith; content:"(Hydra"; distance:0; fast_pattern; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,github.com/vanhauser-thc/thc-hydra; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092301; rev:1;)
+
+# Attack: T1586.001 (dataset label; the behaviour is T1110.001 password guessing) - a cracker such as THC-Hydra http-post-form posts one password guess per request to a web login form.
+# Signal: HTTP POST, client to server, request body with a form field whose name contains "pass" (password=, passwd=, pass=), at least 10 such posts from one source in 60 s; distinctive because a person logs in a few times, not ten times a minute
+# Sources: https://attack.mitre.org/techniques/T1110/001/; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c; detection: none found
+# References: ATT&CK T1586.001, T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: detection_filter track by_src, count 10, seconds 60 (alerts once the count of 10 is exceeded). Slower guessing (under 10 a minute) or JSON logins are missed; NAT gateways that aggregate many users can reach it.
+# Evidence: lab/suricata/G3/labs/t1586-hydra (cyberlab lab capture): out/attack.pcap fires 15 (25 posts in about 6 s; alerts from the 11th post on); out/benign.pcap 0 (3 password posts)
+alert http any any -> any any (msg:"ATTACK-US26 T1586.001 HTTP login form brute force (10 password posts in 60 s from one source)"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"pass"; nocase; pcre:"/(?:^|&)[^=&]*pass[^=&]*=/i"; detection_filter:track by_src, count 10, seconds 60; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092302; rev:1;)

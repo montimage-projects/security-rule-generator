@@ -1,0 +1,34 @@
+# suricata-G1 DNS reflection/amplification lab: dnsdrdos spoofs the victim's source and floods a
+# dnsmasq resolver, which reflects DNS responses at the victim. Spoofing confined to the lab /27.
+name: cyberlab-${CYBERLAB_PROJECT_SUFFIX:-g1suri-dnsrefl}
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 192.0.2.0/27 } ] }
+services:
+  reflector:
+    image: g1suri-dnsmasq:test
+    networks: { lab: { ipv4_address: 192.0.2.2 } }
+    command: ["dnsmasq","-k","-d","--interface=eth0","--bind-interfaces","--no-resolv","--no-hosts","--address=/#/192.0.2.9","--log-queries"]
+  victim:
+    image: python@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159
+    networks: { lab: { ipv4_address: 192.0.2.4 } }
+    volumes: ["./sink.py:/lab/sink.py:ro"]
+    command: python /lab/sink.py
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:reflector"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap udp port 53
+    healthcheck: { test: ["CMD","sh","-c","test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: g1suri-dosgen:test
+    cap_add: [NET_RAW]
+    networks: { lab: { ipv4_address: 192.0.2.3 } }
+    depends_on:
+      reflector: { condition: service_started }
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./dns_driver.sh:/lab/dns_driver.sh:ro"]
+    command: ["bash","/lab/dns_driver.sh","${MODE:-attack}"]

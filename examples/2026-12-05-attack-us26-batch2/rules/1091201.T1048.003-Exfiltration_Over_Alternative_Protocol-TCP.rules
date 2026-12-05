@@ -1,0 +1,12 @@
+# T1048.003-Exfiltration_Over_Alternative_Protocol-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091201 - T1048.003 Caldera "Exfil Compressed Archive to FTP Server" (snort-G2, issue #91 batch 2)
+# Attack: MITRE Caldera stockpile ability d754878c uploads the staged archive with curl -T / FtpWebRequest to an FTP server (dataset: "Exfiltration over FTP", tool Caldera)
+# Signal: FTP STOR whose file name has the Caldera RemoteName form <14 digits>-exfil-{paw}-{archive}
+# Sources: attack: https://attack.mitre.org/techniques/T1048/003/ (fetched 2026-12-05); tool: github.com/mitre/stockpile data/abilities/exfiltration/d754878c-17dd-46dc-891c-a993f8a10336.yml (master, fetched 2026-12-05, sha256 of tarball 5f1fbff1...)
+# References: ATT&CK T1048.003 (parent T1048); CVE none found; CAPEC none found - searched fetch_intel.py T1048.003 --capec
+# Thresholds: none (one alert per upload)
+# Evidence: lab capture labs/1091201.sg2_caldera_ftp_exfil (ability commands run verbatim with curl 8.23 against pyftpdlib 2.2; source-faithful emulator, Caldera server/agent not run)
+alert tcp any any -> any any ( msg:"LOCAL T1048.003 Caldera FTP exfiltration - STOR <timestamp>-exfil-<paw>- archive"; flow:to_server,established; content:"STOR ",depth 5,nocase; content:"-exfil-",distance 0,within 40,fast_pattern; pcre:"/^STOR\s+\S*?\d{14}-exfil-[^\s\/-]+-\S/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; metadata:policy security-ips; sid:1091201; rev:1; )
+

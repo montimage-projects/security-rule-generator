@@ -1,0 +1,74 @@
+{
+ "attack-text.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "30 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.len == 100' matches 15 frame(s), expected 15..\u221e [claim: hping3 -d 100: 100-byte echo payloads]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.data contains \"root:x:0:0\"' matches 2 frame(s), expected 1..\u221e [claim: the file content (/etc/passwd) rides in the payload]"
+   }
+  ],
+  "frames": 30,
+  "linktype": "ether",
+  "duration": "2.801344 seconds",
+  "sha256": "d344055dcf3f212b3a6f15ee893dca55fcc89de41daf91ccc72ecb34d454dbb9"
+ },
+ "attack-binary.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "30 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.len == 1000' matches 15 frame(s), expected 15..\u221e [claim: hping3 -d 1000]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.data[0:2] == 1f:8b' matches 1 frame(s), expected 1..\u221e [claim: gzip archive content]"
+   }
+  ],
+  "frames": 30,
+  "linktype": "ether",
+  "duration": "2.801472 seconds",
+  "sha256": "c7ec733902dd02d32d96741cf0918e63947a433d52b56e2891ec4db2447fe2ce"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "42 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8' matches 21 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 0' matches 21 frame(s), expected 20..\u221e [claim: replies]"
+   }
+  ],
+  "frames": 42,
+  "linktype": "ether",
+  "duration": "8.079270 seconds",
+  "sha256": "4e4fb8b40548bde42b323f74fce12415674e9d1ce6db4bc00b41c273cb417e35"
+ }
+}

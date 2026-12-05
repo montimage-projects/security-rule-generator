@@ -1,0 +1,62 @@
+{
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "180 frames (1..200000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 24 frame(s), expected 20..\u221e [claim: browser-like page views]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 4 frame(s), expected 2..\u221e [claim: two missing resources (favicon, missing page)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Nmap\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 80' matches 180 frame(s), expected 50..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 180,
+  "linktype": "ether",
+  "duration": "5.002036 seconds",
+  "sha256": "bac7061015200d26681fa9a5790517219b38bee693217ee7a413d7091bec16ad"
+ },
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "13354 frames (1..200000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Nmap Scripting Engine\"' matches 1180 frame(s), expected 10..\u221e [claim: NSE HTTP requests carry the NSE default User-Agent (nselib/http.lua)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 1187 frame(s), expected 50..\u221e [claim: vuln scripts send many HTTP requests]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 80' matches 13354 frame(s), expected 100..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 13354,
+  "linktype": "ether",
+  "duration": "67.164194 seconds",
+  "sha256": "ae29cf53eb2e7664960346201b1e83b0e9f5f8cf92c2af587bdcf58d2a24c0ea"
+ }
+}

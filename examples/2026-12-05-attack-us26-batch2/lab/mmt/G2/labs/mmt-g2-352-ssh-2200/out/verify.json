@@ -1,0 +1,50 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "83 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2200 && tcp.payload contains \"SSH-2.0-\"' matches 4 frame(s), expected 4..\u221e; 2 distinct source(s), expected >= 2 [claim: client and server SSH banners on TCP 2200, two sessions]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 22' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 83,
+  "linktype": "ether",
+  "duration": "0.434666 seconds",
+  "sha256": "a81597c83e550350b0deb96c1042dc966749471751a9d148ad00263e718b178a"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "83 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 22 && tcp.payload contains \"SSH-2.0-\"' matches 4 frame(s), expected 4..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2200' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 83,
+  "linktype": "ether",
+  "duration": "0.425220 seconds",
+  "sha256": "26ee1f55b0fe661dfe4d1ae4b1c376bbc9c1a2ddd698fc6d3596f0cec4c01761"
+ }
+}

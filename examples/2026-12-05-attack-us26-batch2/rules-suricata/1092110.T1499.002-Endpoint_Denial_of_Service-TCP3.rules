@@ -1,0 +1,9 @@
+# T1499.002-Endpoint_Denial_of_Service-TCP3  (sid 1092110)
+# Attack: Low-rate HTTP request attack (slowhttptest): slow-header/slow-POST connections held open.
+# Signal: slowhttptest default 'Referer: TESTING_PURPOSES_ONLY' header on the request stream (tool-faithful).
+# Sources: https://github.com/shekyan/slowhttptest (referer[] constant); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: none (deterministic tool-specific string; very low FP).
+# Evidence: lab http_floods/slowhttptest.pcap (slowhttptest -H, >=20 TESTING_PURPOSES_ONLY).
+# Lab: lab/suricata/G1/http_floods/
+alert tcp any any -> any [80,8080] (msg:"LOCAL-G1 DOS T1499.002 slowhttptest - default Referer TESTING_PURPOSES_ONLY"; flow:to_server,established; content:"Referer|3a| TESTING_PURPOSES_ONLY"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092110; rev:1;)

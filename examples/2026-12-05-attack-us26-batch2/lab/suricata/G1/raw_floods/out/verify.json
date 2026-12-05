@@ -1,0 +1,238 @@
+{
+ "syn.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "924 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80' matches 300 frame(s), expected 250..\u221e [claim: a TCP SYN flood of >=250 SYNs to the victim :80]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 924,
+  "linktype": "ether",
+  "duration": "4.679521 seconds",
+  "sha256": "34d20f018b01f338278313a1237755b034336f9d7362efbbc1f428f1c413480f"
+ },
+ "msfsyn.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "324 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80' matches 300 frame(s), expected 250..\u221e [claim: a spoofed-source SYN flood (Metasploit-style) of >=250 SYNs]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2' matches 300 frame(s) with 300 distinct ip.src value(s), expected 20..\u221e [claim: many distinct spoofed source addresses]"
+   }
+  ],
+  "frames": 324,
+  "linktype": "ether",
+  "duration": "4.413768 seconds",
+  "sha256": "eae432ea34a5e8845fe15638307f1de9bceea3ffe09a8fa24c4743bce57cb67e"
+ },
+ "synack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "624 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==1 && ip.dst==198.51.100.2' matches 300 frame(s), expected 250..\u221e [claim: a SYN-ACK flood (reflection payload) of >=250 to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 624,
+  "linktype": "ether",
+  "duration": "4.526191 seconds",
+  "sha256": "c3d54d61d8fb1f52bce0d398296ee3a70a0c9218a06ffe6b57391d6d36aec504"
+ },
+ "rst.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "324 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset==1 && ip.dst==198.51.100.2' matches 300 frame(s), expected 250..\u221e [claim: a TCP RST flood of >=250 to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 324,
+  "linktype": "ether",
+  "duration": "4.241246 seconds",
+  "sha256": "0e7ebf52ca5ffda29c0393768195fe95df42b2baaf7b994ecaf737ca9dd4ed8d"
+ },
+ "udpflood.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "324 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==80 && ip.dst==198.51.100.2' matches 300 frame(s), expected 250..\u221e [claim: a UDP flood of >=250 datagrams to the victim :80]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==3' matches 0 frame(s), expected 0..0 [claim: sink absorbs UDP: no ICMP port-unreachable]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 324,
+  "linktype": "ether",
+  "duration": "4.753505 seconds",
+  "sha256": "66d03249f449c49fd9b12f83eb6a37683b06af66d0e71cee6764be56bf503ce8"
+ },
+ "fraggle.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "324 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==19 && ip.dst==198.51.100.2' matches 300 frame(s), expected 250..\u221e [claim: a Fraggle UDP flood of >=250 to chargen/19]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==3' matches 0 frame(s), expected 0..0 [claim: sink absorbs UDP/19: no ICMP port-unreachable]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 324,
+  "linktype": "ether",
+  "duration": "3.781460 seconds",
+  "sha256": "72c09282966d3943d2866467e318c5e8ff0d140adc6fc5e4d8be10e4c7851820"
+ },
+ "smurf.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "624 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==8 && ip.dst==198.51.100.2' matches 300 frame(s), expected 250..\u221e [claim: an ICMP echo-request flood (Smurf payload) of >=250 to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==0 && ip.src==198.51.100.2' matches 300 frame(s), expected 1..\u221e [claim: the victim answers with ICMP echo-reply]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 624,
+  "linktype": "ether",
+  "duration": "4.509294 seconds",
+  "sha256": "5d7e9a99c1e4e0cccbae4573e0fa03e579c8f9f174917e137df56e5cfc921617"
+ },
+ "land.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "84 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src==198.51.100.2 && ip.dst==198.51.100.2 && tcp.flags.syn==1' matches 60 frame(s), expected 40..\u221e [claim: a LAND flood: >=40 SYNs with src IP == dst IP == victim]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport==80 && tcp.dstport==80' matches 60 frame(s), expected 40..\u221e [claim: src port == dst port (80)]"
+   }
+  ],
+  "frames": 84,
+  "linktype": "ether",
+  "duration": "3.846656 seconds",
+  "sha256": "2b79343719278965d307c90b3cbb0fee12e8da405e3a8ba4b04fa8e1b0d1fafd"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "104 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 6 frame(s), expected 1..\u221e [claim: the benign client sends a few ordinary HTTP GETs]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2' matches 6 frame(s), expected 0..15 [claim: benign stays well below the flood connection count]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==8' matches 3 frame(s), expected 0..10 [claim: a few normal pings only]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated)]"
+   }
+  ],
+  "frames": 104,
+  "linktype": "ether",
+  "duration": "8.601407 seconds",
+  "sha256": "661729dd69e117110ac8c4265ed5a279770f6cc545cd9919552a6bde6eafe954"
+ }
+}

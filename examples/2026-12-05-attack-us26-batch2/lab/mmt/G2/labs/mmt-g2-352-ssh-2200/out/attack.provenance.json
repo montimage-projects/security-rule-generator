@@ -1,0 +1,127 @@
+{
+ "trace": "attack.pcap",
+ "origin": "lab capture",
+ "generator": "mmt-g2-352-ssh-2200 mode attack",
+ "lab": "mmt-g2-352-ssh-2200",
+ "created_at": "2026-12-05T20:42:50Z",
+ "frames": 83,
+ "sha256": "a81597c83e550350b0deb96c1042dc966749471751a9d148ad00263e718b178a",
+ "project": "cyberlab-mmt-g2-352-ssh-2200",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-mmt-g2-352-ssh-2200-generator:latest@sha256:c5f83b6003dc",
+  "cyberlab-mmt-g2-352-ssh-2200-victim:latest@sha256:4aa3374b2cde",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.27.0.2",
+   "ipv6": "",
+   "mac": "ea:85:07:aa:00:13"
+  },
+  "victim": {
+   "ipv4": "172.27.0.1",
+   "ipv6": "",
+   "mac": "72:b9:7d:1e:8b:da"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> attack",
+ "env": {
+  "MODE": "attack",
+  "PCAP": "attack",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "5605a4f1b419848080c193a0b00993d62eadbfd674ca268f96c91efc1c4a917a",
+  "gen.sh": "d6a1e2a9ab1098cf2ef253c5232f79c398c38d9ac5547fdbeeb940871cf3d2aa",
+  "generator-image/Dockerfile": "e174813c72fed72609df3fad08d0f92f8baeddb6411297a19ad51eb05ee7dae3",
+  "victim-image/Dockerfile": "cb5edcd3e66e5f12eaa23e8c1c9631eb0321e7584ff30122ff020944cba9bbf2"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack.pcap",
+    "tcp"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "generator-image",
+   "command": [
+    "sh",
+    "/lab/gen.sh",
+    "victim",
+    "attack"
+   ]
+  },
+  "victim": {
+   "build": "victim-image"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:4aa3374b2cde0ad8a7ca2ef8aa4b49b00c2b39052ea9d89e235eb2c0b0a62967",
+   "tags": [
+    "cyberlab-mmt-g2-352-ssh-2200-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:42:40.2313337+01:00"
+  },
+  {
+   "id": "sha256:c5f83b6003dc90f3e198b69242cd2b82c28330e9cd225e178fb802bbecd070d7",
+   "tags": [
+    "cyberlab-mmt-g2-352-ssh-2200-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:42:35.794079932+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "debian:12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+   "id": "sha256:c59f6dfd26567827bcebbcfcf10ee0c255d63f93153b1f27256309d2c4db8de5",
+   "tags": [
+    "debian:12-slim"
+   ],
+   "repo_digests": [
+    "debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-23T00:00:00Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

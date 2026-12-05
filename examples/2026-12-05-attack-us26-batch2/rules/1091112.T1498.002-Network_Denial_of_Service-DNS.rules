@@ -1,0 +1,7 @@
+# Attack: DNS reflection/amplification with dnsdrdos (ATT&CK T1498.002). dnsdrdos sends spoofed DNS queries (victim as source) to open resolvers so replies flood the victim; each query is a fixed 28-byte type-A request for "google.com." with RD set and no EDNS (dnsdrdos.c build_dns_request).
+# Signal: UDP/53 query whose payload is exactly the 28-byte "google.com A IN" question (dsize 28, qname+type+class bytes at offset 12) above 50/s from one source; distinctive because a real client adds EDNS (OPT, larger dsize), a random transaction id and varied qnames, whereas dnsdrdos repeats this one fixed question from a single spoofed source. The victim-side unsolicited-response flood needs state (see no-rule note), so this keys the query leg.
+# Sources: https://github.com/nullsecuritynet/tools (dos/dnsdrdos, via rodarima/lsi mirror); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: 50 queries/s per source (detection_filter track by_src).
+# Evidence: cyberlab lab capture labs/hping3-dos — dns.pcap fires (1550 alerts); dns_benign.pcap (dig, EDNS) and benign.pcap silent.
+alert udp any any -> any 53 (msg:"US26 T1498.002 dnsdrdos fixed google.com A-query reflection flood"; dsize:28; content:"|06|google|03|com|00 00 01 00 01|",offset 12; detection_filter:track by_src, count 50, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1091112; rev:1;)

@@ -1,0 +1,66 @@
+<beginning>
+<!-- Attack: dnscat2 command and control over DNS: when the client is pointed straight at the C2 server (no authoritative domain), every message is hex-encoded and prefixed with the static tag "dnscat." in the query name, polled about once per second.
+     Signal: DNS over UDP, client to server (destination port 53), a query (QR=0) whose name starts with the label "dnscat" (any case) followed by a label of hex digits. Distinctive because "dnscat." is the tag hard-coded in the dnscat2 protocol and no legitimate domain is queried that way.
+     Sources: https://github.com/iagox86/dnscat2/blob/master/doc/protocol.md (Encoding, Send / receive: tag "dnscat." or domain postfix); detection: https://attack.mitre.org/techniques/T1071/004/ (DET0400: anomalous DNS query content and volume)
+     References: ATT&CK T1071.004; CAPEC none found; CVE none found
+     Thresholds: none (tag fingerprint); throttled to one alert per (client, server) per 10 s. Domain-mode dnscat2 (an attacker domain instead of the tag) is rule 343.
+     Evidence: lab/mmt/G2/labs/mmt-g2-342-dnscat2 (cyberlab lab capture, real dnscat2 42f8d78 C client against the dnscat2 Ruby server; the server answered NXDOMAIN under Ruby 3.3, so the trace holds the client's repeated session-opening queries). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="342" type_property="ATTACK"
+    description="DNS C2 (T1071.004): dnscat2 query with the dnscat. tag">
+    <event value="COMPUTE" event_id="1"
+        description="UDP/53 query whose name is dnscat.&lt;hex&gt;...; first per client/server in 10 s"
+        boolean_expression="((udp.dest_port == 53) &amp;&amp; (#em_dnscat_tag( udp.p_payload, udp.len, ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define DT_SLOTS 4096
+struct em_dt_slot { unsigned int k; long t; };
+static struct em_dt_slot em_dt_tab[DT_SLOTS];
+/* 1 when key k has not fired in the last win seconds (hashed table, a collision can drop or repeat one alert) */
+static inline int em_dt_first( unsigned int k, long now, long win ){
+	struct em_dt_slot *e = &em_dt_tab[ k % DT_SLOTS ];
+	if( e->k == k && e->t != 0 && now - e->t < win ) return 0;
+	e->k = k; e->t = now;
+	return 1;
+}
+/* copies the query name of a DNS message into out as lowercase dotted text; returns its length, or -1 */
+static inline int em_qname( const unsigned char *p, long n, char *out, int cap ){
+	long o = 12;
+	int k = 0, l, j;
+	while( o < n && p[o] != 0 ){
+		l = p[o];
+		if( ( l & 0xc0 ) != 0 || o + 1 + l > n || k + l + 1 >= cap ) return -1;
+		if( k > 0 ) out[k++] = '.';
+		for( j = 0; j < l; j++ ){ char c = (char) p[o + 1 + j]; out[k++] = ( c >= 'A' && c <= 'Z' ) ? (char) ( c + 32 ) : c; }
+		o += 1 + l;
+	}
+	if( o >= n ) return -1;
+	out[k] = 0;
+	return k;
+}
+static inline int em_ishex( char c ){ return ( c >= '0' && c <= '9' ) || ( c >= 'a' && c <= 'f' ); }
+static inline int em_dnscat_tag( const void *payload, double ulen, const void *src, const void *dst, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8;
+	char name[256];
+	int k, i;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 12 + 9 ) return 0;
+	if( ( p[2] & 0x80 ) != 0 || p[4] != 0 || p[5] != 1 ) return 0;
+	k = em_qname( p, n, name, sizeof( name ) );
+	if( k < 9 || memcmp( name, "dnscat.", 7 ) != 0 ) return 0;
+	for( i = 7; i < k && name[i] != '.'; i++ ) if( ! em_ishex( name[i] ) ) return 0;
+	if( i - 7 < 2 ) return 0;
+	return em_dt_first( em_ip4( src ) * 2654435761u ^ em_ip4( dst ) * 40503u, now->tv_sec, 10 );
+}
+]]></embedded_functions>
+</beginning>

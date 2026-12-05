@@ -1,0 +1,9 @@
+createRecord: 200
+getHistory-search: 200
+timerEvent-router: 200
+timerEvent-heartbeat: 200
+cookie-leak: 200
+credential-leak: 200
+injection-js: 200
+injection-dom: 200
+getHistory-2: 200

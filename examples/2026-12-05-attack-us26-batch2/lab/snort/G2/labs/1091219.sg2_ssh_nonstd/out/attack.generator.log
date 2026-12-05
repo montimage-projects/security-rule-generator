@@ -1,0 +1,22 @@
+victim=172.27.0.1 mode=attack
+Warning: Permanently added '[172.27.0.1]:2200' (ED25519) to the list of known hosts.
+uid=1000(labuser) gid=1000(labuser) groups=1000(labuser)
+Linux 7b46ee6d1939 6.17.0-1032-nvidia #32-Ubuntu SMP PREEMPT_DYNAMIC Wed Aug 19 17:40:46 UTC 2026 aarch64 GNU/Linux
+Warning: Permanently added '[172.27.0.1]:2200' (ED25519) to the list of known hosts.
+total 572
+drwxr-xr-x 1 root root    4096 Dec  5 20:41 .
+drwxr-xr-x 1 root root    4096 Dec  5 20:41 ..
+-rw------- 1 root root       0 Nov 29 04:03 .pwd.lock
+drwxr-xr-x 3 root root    4096 Dec  5 20:36 X11
+Warning: Permanently added '[172.27.0.1]:2200' (ED25519) to the list of known hosts.
+PRETTY_NAME="Kali GNU/Linux Rolling"
+NAME="Kali GNU/Linux"
+VERSION_ID="2026.3"
+VERSION="2026.3"
+VERSION_CODENAME=kali-rolling
+ID=kali
+ID_LIKE=debian
+HOME_URL="https://www.kali.org/"
+SUPPORT_URL="https://forums.kali.org/"
+BUG_REPORT_URL="https://bugs.kali.org/"
+ANSI_COLOR="1;31"

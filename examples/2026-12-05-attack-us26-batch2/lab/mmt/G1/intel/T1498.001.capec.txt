@@ -1,0 +1,7 @@
+## CAPEC attack patterns mapped to T1498.001
+Source: intel/capec.json
+
+- CAPEC-125 Flooding — https://capec.mitre.org/data/definitions/125.html
+- CAPEC-482 TCP Flood — https://capec.mitre.org/data/definitions/482.html
+- CAPEC-528 XML Flood — https://capec.mitre.org/data/definitions/528.html
+- CAPEC-666 BlueSmacking — https://capec.mitre.org/data/definitions/666.html

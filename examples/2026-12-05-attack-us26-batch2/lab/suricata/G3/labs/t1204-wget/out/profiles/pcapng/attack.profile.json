@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "attack.pcap",
+  "sha256": "0ec782f93b8699d583eec193948fa9f1585765fd858264117fa747816b7b3941",
+  "origin": "lab capture",
+  "frames": 24,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "pcapng",
+ "output": "attack.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 24,
+ "changed": {},
+ "sha256": "17a3b18d9040d8d6f8e1cc19f238e3864df34ab18b07c0882f11cc6d4569ff2d",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 24 frames (pcapng)"
+ ],
+ "created_at": "2026-12-05T21:26:17Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test attack.pcap benign.pcap"
+}

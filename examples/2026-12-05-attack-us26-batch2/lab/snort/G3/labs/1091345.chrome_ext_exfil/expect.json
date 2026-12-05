@@ -1,0 +1,39 @@
+{
+ "max_frames": 5000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "frame contains \"Origin: chrome-extension://\"",
+    "min": 2,
+    "claim": "extension-origin POSTs"
+   },
+   {
+    "filter": "frame contains \"search?q=\"",
+    "min": 1,
+    "claim": "search URLs forwarded"
+   },
+   {
+    "filter": "tcp.dstport == 9200",
+    "min": 1,
+    "claim": "collector port"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 3,
+    "claim": "HTTP requests"
+   },
+   {
+    "filter": "frame contains \"Origin: chrome-extension://\"",
+    "min": 1,
+    "claim": "near miss: extension POST without URLs"
+   },
+   {
+    "filter": "frame contains \"search?q=\"",
+    "min": 1,
+    "claim": "ordinary search"
+   }
+  ]
+ }
+}

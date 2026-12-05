@@ -1,0 +1,61 @@
+{
+ "traces": {
+  "attack-udp.pcap": [
+   {
+    "filter": "openvpn.opcode == 0x07",
+    "min": 1,
+    "claim": "P_CONTROL_HARD_RESET_CLIENT_V2 (OpenVPN ssl_pkt.h)"
+   },
+   {
+    "filter": "openvpn.opcode == 0x08",
+    "min": 1,
+    "claim": "P_CONTROL_HARD_RESET_SERVER_V2"
+   },
+   {
+    "filter": "openvpn.opcode == 0x09",
+    "min": 5,
+    "claim": "data channel (P_DATA_V2, --ping 1 keepalives) after the TLS handshake"
+   }
+  ],
+  "attack-udp-tlscrypt.pcap": [
+   {
+    "filter": "udp.dstport == 1194 && udp.payload[0] == 0x38",
+    "min": 1,
+    "claim": "client hard reset V2 (opcode byte cleartext under tls-crypt)"
+   },
+   {
+    "filter": "udp.srcport == 1194 && udp.payload[0] == 0x40",
+    "min": 1
+   }
+  ],
+  "attack-tcp.pcap": [
+   {
+    "filter": "tcp.dstport == 1194 && tcp.len > 0",
+    "min": 3
+   },
+   {
+    "filter": "openvpn.opcode == 0x07",
+    "min": 1
+   },
+   {
+    "filter": "openvpn.opcode == 0x08",
+    "min": 1
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "udp.dstport == 1194",
+    "min": 3
+   },
+   {
+    "filter": "tcp.dstport == 1194 && tcp.payload[0] == 0x16",
+    "min": 1,
+    "claim": "a TLS ClientHello record to port 1194"
+   },
+   {
+    "filter": "openvpn.opcode == 0x07",
+    "max": 0
+   }
+  ]
+ }
+}

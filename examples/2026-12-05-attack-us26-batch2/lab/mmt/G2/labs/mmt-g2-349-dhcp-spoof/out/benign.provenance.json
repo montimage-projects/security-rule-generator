@@ -1,0 +1,170 @@
+{
+ "trace": "benign.pcap",
+ "origin": "lab capture",
+ "generator": "mmt-g2-349-dhcp-spoof mode benign",
+ "lab": "mmt-g2-349-dhcp-spoof",
+ "created_at": "2026-12-05T21:07:18Z",
+ "frames": 12,
+ "sha256": "c3ae6f47cf5628932773067b0716ff38eb22ced290bf3778f17c6c2733355409",
+ "project": "cyberlab-mmt-g2-349-dhcp-spoof",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-mmt-g2-349-dhcp-spoof-generator:latest@sha256:24918de9c437",
+  "cyberlab-mmt-g2-349-dhcp-spoof-victim:latest@sha256:9fd8ba8c0390",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "192.0.2.67",
+   "ipv6": "",
+   "mac": "ce:eb:48:47:ec:6a"
+  },
+  "victim": {
+   "ipv4": "192.0.2.66",
+   "ipv6": "",
+   "mac": "6a:35:58:72:54:db"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> benign",
+ "env": {
+  "MODE": "benign",
+  "PCAP": "benign",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "dhcp_peer.py": "80285fa44cbd29b8ddb3719cad9b7579984634088226836f5ba5d3e135b52ab7",
+  "docker-compose.yml": "89b73a3aaeb105a4c4a36bea229623527a338448b4dce8cc293ab6f3884fe30f",
+  "gen.sh": "318973c8059bff384d53925cce67eca5e1d1fd41580039b23417d854b89c11a2",
+  "generator-image/Dockerfile": "b99f557355906b9a1c6f6373ade6310574dc15fe43ab65b49b35d9806dfc96e7",
+  "victim-image/Dockerfile": "c4964cb1e0ac23f4a1c88ec75a9847a00ba1dec767cb0736af05443a3d0f1449"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/benign.pcap",
+    "udp",
+    "port",
+    "67",
+    "or",
+    "udp",
+    "port",
+    "68"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "generator-image",
+   "source_archives": [
+    {
+     "url": "https://github.com/kamorin/DHCPig/archive/ca83d8be6ad5db5f4b2e71dedba00fee28b94511.tar.gz",
+     "checksum": "sha256:89e92a2650574f5c42d0f4cf4187f6c2a4e964bab561255ee5d382ce3a0b1b09",
+     "line": 3
+    }
+   ],
+   "source_labels": {
+    "org.opencontainers.image.revision": "ca83d8be6ad5db5f4b2e71dedba00fee28b94511",
+    "org.opencontainers.image.source": "https://github.com/kamorin/DHCPig"
+   },
+   "command": [
+    "sh",
+    "/lab/gen.sh",
+    "victim",
+    "benign"
+   ],
+   "ipv4_address": "192.0.2.67"
+  },
+  "victim": {
+   "build": "victim-image",
+   "command": [
+    "dnsmasq",
+    "-k",
+    "-d",
+    "--port=0",
+    "--log-dhcp",
+    "--dhcp-authoritative",
+    "--dhcp-range=192.0.2.80,192.0.2.94,255.255.255.224,10m",
+    "--dhcp-option=3,192.0.2.66",
+    "--dhcp-option=6,192.0.2.66"
+   ],
+   "ipv4_address": "192.0.2.66"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:24918de9c437e05eb1dd1e7386271cf6499a17af222d3c6e7229b781a96f7e0e",
+   "tags": [
+    "cyberlab-mmt-g2-349-dhcp-spoof-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T22:05:30.493673199+01:00"
+  },
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:9fd8ba8c0390444cd12e72098e26d505dd74dbbb6a695ee498c06331bf44bf2c",
+   "tags": [
+    "cyberlab-mmt-g2-349-dhcp-spoof-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T22:02:58.949860437+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "python:3.12-slim@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159",
+   "id": "sha256:ff710677e697054c516f12c53c92166f1aef075f21b2a593f4c615e522112b4e",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-10-28T02:10:06.229032226Z"
+  },
+  {
+   "ref": "debian:12-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e",
+   "id": "sha256:c59f6dfd26567827bcebbcfcf10ee0c255d63f93153b1f27256309d2c4db8de5",
+   "tags": [
+    "debian:12-slim"
+   ],
+   "repo_digests": [
+    "debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-23T00:00:00Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

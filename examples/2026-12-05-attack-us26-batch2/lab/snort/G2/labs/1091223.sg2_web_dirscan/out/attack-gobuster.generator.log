@@ -1,0 +1,8 @@
+victim=172.29.0.1 mode=attack-gobuster
+admin                (Status: 301) [Size: 162] [--> http://172.29.0.1/admin/]
+css                  (Status: 301) [Size: 162] [--> http://172.29.0.1/css/]
+images               (Status: 301) [Size: 162] [--> http://172.29.0.1/images/]
+index.html           (Status: 200) [Size: 149]
+js                   (Status: 301) [Size: 162] [--> http://172.29.0.1/js/]
+products             (Status: 301) [Size: 162] [--> http://172.29.0.1/products/]
+robots.txt           (Status: 200) [Size: 32]

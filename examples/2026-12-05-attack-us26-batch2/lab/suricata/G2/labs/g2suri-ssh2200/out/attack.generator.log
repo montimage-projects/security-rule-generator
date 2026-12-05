@@ -1,0 +1,16 @@
+Warning: Permanently added '[victim]:2200' (ED25519) to the list of known hosts.
+uid=1001(user) gid=1001(user) groups=1001(user)
+Linux victim 6.17.0-1032-nvidia #32-Ubuntu SMP PREEMPT_DYNAMIC Wed Aug 19 17:40:46 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+total 656
+drwxr-xr-x 1 root root    4096 Dec  5 20:43 .
+drwxr-xr-x 1 root root    4096 Dec  5 20:43 ..
+-rw------- 1 root root       0 Nov 10 14:46 .pwd.lock
+-rw-r--r-- 1 root root    3444 Jul  5  2023 adduser.conf
+Warning: Permanently added '[victim]:2200' (ED25519) to the list of known hosts.
+uid=1001(user) gid=1001(user) groups=1001(user)
+Linux victim 6.17.0-1032-nvidia #32-Ubuntu SMP PREEMPT_DYNAMIC Wed Aug 19 17:40:46 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+total 656
+drwxr-xr-x 1 root root    4096 Dec  5 20:43 .
+drwxr-xr-x 1 root root    4096 Dec  5 20:43 ..
+-rw------- 1 root root       0 Nov 10 14:46 .pwd.lock
+-rw-r--r-- 1 root root    3444 Jul  5  2023 adduser.conf
