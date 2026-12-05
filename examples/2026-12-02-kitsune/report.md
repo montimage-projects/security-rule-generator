@@ -405,8 +405,9 @@ pkt/strict/pair numbers above are unchanged. Values below 0.001 are written in s
 What the new columns show:
 
 - **TPR@FPR=0.** Snort and Suricata keep their OS Scan, SSDP Flood and Mirai TPR at FPR = 0, because their
-  pkt attribution has no false positive. The paper's Kitsune scores 0 at FPR = 0 on seven of nine attacks
-  and 0.32 on Mirai. At FPR = 0.001 Kitsune leads on Fuzzing, SYN DoS, SSL Renegotiation and Mirai.
+  pkt attribution has no false positive. The paper's Kitsune (m=10 and m=1) scores exactly 0 at FPR = 0 on five
+  attacks (ARP MitM, Fuzzing, OS Scan, SSDP Flood, Video Injection), below 2e-4 on three (SSL Renegotiation,
+  SYN DoS, Active Wiretap) and 0.32 on Mirai. At FPR = 0.001 Kitsune leads on Fuzzing, SYN DoS, SSL Renegotiation and Mirai.
 - **host-tag.** It credits a rule with every later packet of a host it named, so it is an upper bound for
   rules that tag hosts (#96), not a packet-level score. MAC tags explain Mirai (0.99 TPR, no FP), whose
   labelled packets are ARP broadcasts from the infected devices. The IP-only `whatif.py` taint reaches 0.074 there.
@@ -419,8 +420,9 @@ What the new columns show:
   paper's anomaly score (§6).
 
 The repaired run (`scores-roc-repaired.csv`; Snort, Suricata and ET only) changes few of these numbers.
-Suricata on SSL Renegotiation gains host-tag TPR 0.519 at FPR 0.285 (swept AUC 0.488). Snort OS Scan pkt
-TPR@FPR=0 moves from 0.99723 to 0.99711. No other cell above changes at three decimals.
+Suricata on SSL Renegotiation gains host-tag TPR 0.519 at FPR 0.285 (binary AUC 0.617, swept AUC 0.488).
+ET Open on SSDP Flood moves its swept TPR@FPR=0.001 from 0.046 to 0.047. Snort OS Scan pkt TPR@FPR=0 moves
+from 0.99723 to 0.99711 (0.997 in both). No other cell above changes at the precision shown.
 
 ### 4.2 Per-attack detection
 
