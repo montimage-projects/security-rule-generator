@@ -407,18 +407,20 @@ What the new columns show:
 - **TPR@FPR=0.** Snort and Suricata keep their OS Scan, SSDP Flood and Mirai TPR at FPR = 0, because their
   pkt attribution has no false positive. The paper's Kitsune (m=10 and m=1) scores exactly 0 at FPR = 0 on five
   attacks (ARP MitM, Fuzzing, OS Scan, SSDP Flood, Video Injection), below 2e-4 on three (SSL Renegotiation,
-  SYN DoS, Active Wiretap) and 0.32 on Mirai. At FPR = 0.001 Kitsune leads on Fuzzing, SYN DoS, SSL Renegotiation and Mirai.
+  SYN DoS, Active Wiretap) and 0.32 on Mirai. At FPR = 0.001 Kitsune scores higher than any of our step
+  TPR@FPR=0.001 cells on six attacks: Fuzzing, SYN DoS, SSL Renegotiation and Mirai, and by small margins
+  ARP MitM (4.7e-04 / 4e-05 against 0) and Active Wiretap (0.0015 / 4.6e-04 against 0). Our cells lead on OS Scan, SSDP Flood and Video Injection.
 - **host-tag.** It credits a rule with every later packet of a host it named, so it is an upper bound for
   rules that tag hosts (#96), not a packet-level score. MAC tags explain Mirai (0.99 TPR, no FP), whose
   labelled packets are ARP broadcasts from the infected devices. The IP-only `whatif.py` taint reaches 0.074 there.
   MAC tags also spread over a gateway. On OS Scan the scanned router's MAC carries most of the benign traffic,
   so Snort's FPR rises from 0.10 (strict) to 0.48. MMT Active Wiretap (0.988 / 0.152) matches the
-  `whatif.py` taint exactly.
+  `whatif.py` taint to three decimals (FPR 0.1520 against 0.1519).
 - **Swept AUC.** Compared with the host-tag binary AUC on the same row, it is higher for Snort and ET on
   OS Scan (0.899 and 0.903 against 0.757) and for MMT on Video Injection (0.918 against 0.912). It is lower
-  for MMT on ARP MitM (0.773 against 0.782) and Active Wiretap (0.858 against 0.918), though still above the
-  strict and pair binary AUCs there (at most 0.499 and 0.704). Where no alert names a host, every packet
-  scores 0 and the swept AUC is 0.5. It is a count of alerts, not the paper's anomaly score (§6).
+  for MMT on ARP MitM (0.773 against 0.782), SSL Renegotiation (0.517 against 0.558) and Active Wiretap
+  (0.858 against 0.918), though still above the strict and pair binary AUCs there (at most 0.499, 0.382 and
+  0.704). Where no alert names a host, every packet scores 0 and the swept AUC is 0.5. It is a count of alerts, not the paper's anomaly score (§6).
 
 The repaired run (`scores-roc-repaired.csv`; Snort, Suricata and ET only) changes few of these numbers.
 Suricata on SSL Renegotiation gains host-tag TPR 0.519 at FPR 0.285 (binary AUC 0.617, swept AUC 0.488).
