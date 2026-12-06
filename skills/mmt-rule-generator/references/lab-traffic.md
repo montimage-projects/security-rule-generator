@@ -91,7 +91,7 @@ In the report, under *Results per trace* (never as a Checks row), each scenario 
 
 ## Look-alike scenarios
 
-The default benign set holds noise that tidy lab traces lack, but it cannot show a heuristic's base rate. In US26 batch 3 the fast-flux DNS rules and a rule on TLS without SNI passed every lab gate, then flagged 0.2–10% of the CSE-CIC-IDS2018 benign flows: CDN answers and RDP over TLS (montimage-projects/security-rule-generator#131). cyberlab's `benign-noise` lab therefore adds look-alike scenarios (montimage-projects/cyberlab#77): `dns-cdn`, `rdp-tls`, `tls-nosni` and `http-exe-download`. Each is the benign traffic a rule class is most often confused with. Run them like the other scenarios (`$CL/cyberlab run <benign-noise lab> <scenario>`); the exclusion table above does not apply to them.
+The default benign set holds noise that tidy lab traces lack, but it cannot show a heuristic's base rate. In US26 batch 3 the fast-flux DNS rules and a rule on TLS without SNI passed every lab gate, then flagged 0.2–10% of the CSE-CIC-IDS2018 benign flows: CDN answers and RDP over TLS (montimage-projects/security-rule-generator#131). cyberlab's `benign-noise` lab therefore adds look-alike scenarios (montimage-projects/cyberlab#77): `dns-cdn`, `rdp-tls`, `tls-nosni` and `http-exe-download`. Each is the benign traffic a rule class is most often confused with. They belong to the default set: run them like the other scenarios (`$CL/cyberlab run <benign-noise lab> <scenario>`) and attach them to every rule as `--benign`, 0 alerts; only `rdp-tls` is excluded, for an RDP rule whose signal is any RDP session. The table below says which rules treat them differently.
 
 **Strength and class.** Every rule's header carries a `Strength:` line (`references/attack-signal.md` → *In the rule file*):
 
@@ -109,14 +109,14 @@ A rule whose signal falls in a class below adds `; class <tag>` to that line. De
 | `tls-heuristic` | TLS handshake shape with no tool constant: no SNI, a self-signed or SAN-less certificate, a default subject | `tls-nosni`, `rdp-tls` |
 | `file-download-policy` | a file type delivered over clear-text HTTP or FTP (executables, scripts, macro documents) | `http-exe-download` |
 
-What the scenarios gate:
+What the scenarios gate, for a rule whose class tag names them:
 
-- A `heuristic`, `threshold` or `presence-only` rule with a class tag runs each scenario of its row as one more `--benign`: 0 alerts. An alert there is a false positive: fix the rule if the look-alike can be told apart. Otherwise keep it, move that scenario to the separate informational run (MMT's `test_rule.sh` has no `--extra`), and put its alert count in the look-alike estimate. A rule kept with an alerting look-alike is at most PARTIAL.
-- A `policy` rule with a class tag alerts on its scenario by design: the count is its base rate. Run it in the separate informational run and report the count.
+- A `heuristic` or `threshold` rule must stay silent on them: 0 alerts. An alert is a false positive: fix the rule if the look-alike can be told apart. Otherwise keep it, run it in the separate informational run (MMT's `test_rule.sh` has no `--extra`), put its alert count in the look-alike estimate and in the *Rules by strength* row; the run is at most PARTIAL.
+- A `presence-only` or `policy` rule alerts on them by design (a cloud-storage SNI rule on cloud traffic, an executable-download rule on a download): run it in the separate informational run (MMT's `test_rule.sh` has no `--extra`), and report the count as the rule's base rate.
+- A `signature` rule keeps them as ordinary gating scenarios.
 - Every `heuristic`, `threshold` and `presence-only` rule, tagged or not, gets a written **look-alike estimate**: which benign traffic of a real network matches the signal, and how often (for example "every internal resolver relaying CDN answers: thousands of flows a day"). It goes in the report's *Rules by strength* row (`references/final-report.md`).
-- A `signature` rule needs no scenario beyond the default set.
 
-**Missing scenario.** Before montimage-projects/cyberlab#77 lands, the `benign-noise` template may lack these modes, and a scenario run can be BLOCKED. Then write `<scenario> unavailable: <reason>` in the *Rules by strength* row and in Uncertainty: the run is at most PARTIAL, and `check_attack_signal.py --require-strength` prints `RESULT PARTIAL` (exit 3). Never tune a rule on the scenario after seeing it alert, and never on the US26 or CIC-IDS2018 evaluation captures.
+**Missing scenario.** Before montimage-projects/cyberlab#77 lands, the `benign-noise` template may lack these modes, and a scenario run can be BLOCKED. Then write `<scenario> unavailable: <reason>` in the *Rules by strength* row and in Uncertainty: the run is at most PARTIAL. `check_attack_signal.py --require-strength` prints `RESULT PARTIAL` (exit 3) for a missing scenario, and for a heuristic or threshold rule whose row still shows alerts on one. Never tune a rule on the scenario after seeing it alert, and never on the US26 or CIC-IDS2018 evaluation captures.
 
 ## Provenance in the report
 

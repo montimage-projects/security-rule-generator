@@ -151,6 +151,23 @@ def test_a_tls_heuristic_needs_both_tls_scenarios(tmp_path: Path, capsys: pytest
     assert "has no rdp-tls look-alike result" in out and "has no tls-nosni" not in out
 
 
+def test_a_heuristic_that_still_alerts_on_its_look_alike_is_partial(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    report, rule = bundle(tmp_path, "# Strength: heuristic; class dns-heuristic\n", f"| 1000440 | heuristic | dns-heuristic | `dns-cdn` 12 alerts (--extra, declared) | {ESTIMATE} |")
+
+    code, out = run(capsys, "--report", str(report), "--rule", str(rule), "--require-strength")
+
+    assert code == 3, out
+    assert "still alerts on its look-alike dns-cdn 12 alerts" in out
+
+
+def test_a_presence_only_rule_reports_its_base_rate(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    report, rule = bundle(tmp_path, "# Strength: presence-only; class tls-heuristic\n", f"| 1000440 | presence-only | tls-heuristic | `tls-nosni` 3 alerts (--extra), `rdp-tls` 0 alerts | {ESTIMATE} |")
+
+    code, out = run(capsys, "--report", str(report), "--rule", str(rule), "--require-strength")
+
+    assert code == 0, out
+
+
 def test_a_heuristic_without_an_estimate_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     report, rule = bundle(tmp_path, "# Strength: threshold\n", "| 1000440 | threshold | — | — | — |")
 
@@ -255,7 +272,7 @@ def test_step_6_and_8_use_the_strength_gate(skill: str) -> None:
     step6 = text.split("## Step 6", 1)[1].split("## Step 7", 1)[0]
     step8 = text.split("## Step 8", 1)[1].split("## Step 9", 1)[0]
 
-    assert "Look-alike scenarios" in step6 and "PARTIAL" in step6
+    assert "Look-alike scenarios" in step6 and "PARTIAL" in step6 and "base rate" in step6
     assert "--require-strength" in step8
 
 

@@ -77,6 +77,9 @@ LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bC
 # written look-alike estimate; policy rules alert on real activity by design and report a base rate.
 STRENGTHS = ("signature", "heuristic", "threshold", "presence-only", "policy")
 NEEDS_ESTIMATE = ("heuristic", "threshold", "presence-only")
+# A rule of a tagged class that must stay silent on its look-alike scenario; presence-only and policy rules
+# alert on it by design and report its count as their base rate (cyberlab benign-noise, montimage-projects/cyberlab#77).
+GATED_BY_LOOKALIKE = ("heuristic", "threshold")
 RULE_CLASSES = {
     "dns-heuristic": ("dns-cdn",),
     "tls-heuristic": ("tls-nosni", "rdp-tls"),
@@ -388,6 +391,10 @@ def check_strength_row(report: str, rule: Path, found: tuple[str, list[str]], ro
             hit = re.search(rf"`?{re.escape(scenario)}`?([^,;]*)", cell)
             if not hit or re.search(r"unavailable|untested|missing|not run", hit.group(1), re.IGNORECASE):
                 out.append(("PARTIAL", f"{report}: rule {rid} ({tag}) has no {scenario} look-alike result: the run is at most PARTIAL (references/lab-traffic.md)"))
+                continue
+            alerts = re.search(r"(\d+)\s+alerts?\b", hit.group(1))
+            if value in GATED_BY_LOOKALIKE and alerts and int(alerts.group(1)) > 0:
+                out.append(("PARTIAL", f"{report}: rule {rid} ({value}) still alerts on its look-alike {scenario}{hit.group(1).rstrip()}: kept as a declared look-alike, the run is at most PARTIAL"))
             else:
                 out.append(("PASS", f"{report}: rule {rid} faced {scenario}{hit.group(1).rstrip()}"))
 
