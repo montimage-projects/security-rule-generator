@@ -48,7 +48,7 @@ LBLS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --rule) RULE="$2"; shift 2;;
-    --id) IDARGS+=("${2:-}"); shift 2;;
+    --id) [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."; IDARGS+=("$2"); shift 2;;
     --attack) ATTACKS+=("$2"); shift 2;;
     --benign) BENIGNS+=("$2"); shift 2;;
     --min-alerts) MIN="$2"; shift 2;;

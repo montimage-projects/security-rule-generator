@@ -324,6 +324,12 @@ def test_mmt_scoped_attack_and_a_missing_id(tmp_path: Path, env: dict[str, str])
     assert ungated.returncode == 1 and f"id {IDB} has no --attack pcap that gates it" in ungated.stderr
 
 
+def test_mmt_id_given_last_without_a_value_is_a_usage_error(tmp_path: Path, env: dict[str, str]) -> None:
+    done = subprocess.run([script("mmt-rule-generator", "test_rule.sh"), "--rule", str(xml(tmp_path)), "--id"], env=env, capture_output=True, text=True, check=False, timeout=20)
+
+    assert done.returncode == 1 and "--id needs a value" in done.stderr
+
+
 def test_mmt_a_benign_alert_names_its_id(tmp_path: Path, env: dict[str, str]) -> None:
     out = lab(tmp_path, f"{IDA}=2 {IDB}=4", f"{IDA}=0 {IDB}=1") / "out"
 
