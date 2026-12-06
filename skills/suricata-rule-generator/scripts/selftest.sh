@@ -52,6 +52,7 @@
 # Missing option value (each run under a 20 s watchdog, so a parser loop cannot hang the selftest):
 #   novalue-<script>        a value-taking flag given last         -> exit 1, "needs a value"
 #   hardening       only suricata.sh starts containers (through srg_docker.sh, #135), with every hardening flag and :ro inputs; runs without --lab too
+#   el-*            #134: the feasibility excerpts are verbatim copies of examples/2026-12-06-engine-limits-us26/ rules; a drifted copy fails
 #   as-*            check_attack_signal.py: a complete report and rule pass; a missing **Signal.**,
 #                   a Detection source with no URL or "none found", a rule without its comment and a
 #                   subsection that does not name the rule fail (exit 2); no arguments -> exit 1
@@ -377,6 +378,17 @@ rw="$(grep -oE -- '-v "[^"]*"' "$S/suricata.sh" | grep -vE ':ro"$' | grep -vE ':
 [ -z "$rw" ] || H="$H writable mount other than the out dir: $rw;"
 if [ -z "$H" ]; then echo "PASS case hardening       one container entry point in suricata.sh with every flag; inputs :ro"
 else echo "FAIL case hardening      $H"; FAILS=$((FAILS + 1)); fi
+
+# --- engine limits (#134): the feasibility excerpts are copied from rules tested on the US26 lab traces ---------
+# The check ships with the learn-then-detect bundle; an installed skill copy has no examples/ and skips it.
+LTD="$S/../../../examples/2026-12-04-learn-then-detect/scripts/check_doc_snippets.py"
+if [ -f "$LTD" ]; then
+  run_case el-snippets 0 '^RESULT PASS$' -- python3 "$LTD" --doc "$S/../references/feasibility.md"
+  sed 's/offset:22; depth:2; reference:url,attack.mitre.org\/techniques\/T1207/offset:23; depth:2; reference:url,attack.mitre.org\/techniques\/T1207/' "$S/../references/feasibility.md" > "$T/el-drift.md"
+  run_case el-drift 2 'FAIL line [0-9]+: block is not a verbatim excerpt of examples/2026-12-06-engine-limits-us26/' '^RESULT FAIL' -- python3 "$LTD" --doc "$T/el-drift.md"
+else
+  echo "NOTE case el-snippets          examples/2026-12-04-learn-then-detect not found (installed copy): excerpt checks (el-*) skipped"
+fi
 
 if [ -z "$LAB" ]; then
   report_result; exit $?

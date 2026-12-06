@@ -1,0 +1,1 @@
+alert tcp any any -> any any ( msg:"probe raw post-handshake record 17 03 03 03 43"; flow:to_client,established; content:"|17 03 03 03 43|"; sid:1096904; rev:1; )

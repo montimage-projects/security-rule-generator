@@ -1,0 +1,3 @@
+alert tcp any any -> any [139,445] ( msg:"probe dce_iface winreg + dce_opnum 22"; flow:to_server,established; dce_iface:uuid 338cd001-2244-31f1-aaaa-900038001003; dce_opnum:"22"; sid:1096901; rev:1; )
+alert tcp any any -> any [139,445] ( msg:"probe dce_iface winreg + dce_opnum 22, service netbios-ssn"; flow:to_server,established; dce_iface:uuid 338cd001-2244-31f1-aaaa-900038001003,any_frag; dce_opnum:"22"; service:netbios-ssn; sid:1096905; rev:1; )
+alert tcp any any -> any [139,445] ( msg:"probe dce_iface winreg alone, service netbios-ssn"; flow:to_server,established; dce_iface:uuid 338cd001-2244-31f1-aaaa-900038001003,any_frag; service:netbios-ssn; sid:1096906; rev:1; )

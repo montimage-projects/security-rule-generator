@@ -95,6 +95,14 @@ Content and its modifiers (inside the content option):
 | `flowbits` | APPROX, PARTIAL | the rule that sets the bit becomes event 1 and the rule that tests it event 2 of one THEN/BEFORE property: convert the whole set |
 | `tag`, `replace`, `react`, `rewrite`, `sd_pattern`, `icmp_id`, `dce_*`, any other keyword | GAP | — |
 
+**US26 fallbacks for DCE/RPC (montimage-projects/security-rule-generator#134).** Snort 3.7.3.0's `dce_iface`/`dce_opnum` do not match authenticated DCE/RPC requests, so `/snort-rule-generator` writes the interface and opnum test as a `flowbits:noalert` helper on the bind plus a raw header match (its `references/feasibility.md` → *DCE/RPC and TLS limits measured in US26*). Such an input converts like any flowbits set: the helper becomes event 1, the detection rule event 2 of one THEN property, and each `content`/`byte_test` at a fixed offset an `em_` check on `tcp.p_payload` (MMT-DPI has no DCE/RPC fields: WORKAROUND). A rule with `dce_*` options stays a GAP; read the fallback form when its author wrote one. The tested input:
+
+<!-- snippet: examples/2026-12-06-engine-limits-us26/rules-snort/1096015.drsuapi_replica_add_raw_dcerpc.rules -->
+```text
+alert tcp any any -> any any ( msg:"SRG-134 helper - DCE/RPC bind to DRSUAPI"; flow:to_server,established; content:"|05 00|",depth 2; byte_test:1,>=,11,2; byte_test:1,<=,14,2; content:"|35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2|",distance 0; flowbits:set,srg134.drsuapi_bound; flowbits:noalert; sid:1096016; rev:1; )
+alert tcp any any -> any any ( msg:"SRG-134 DCShadow rogue DC - DRSUAPI IDL_DRSReplicaAdd (opnum 5) request"; flow:to_server,established; flowbits:isset,srg134.drsuapi_bound; content:"|05 00 00|",depth 3; byte_test:1,&,0x01,3; content:"|10 00 00 00|",offset 4,depth 4; content:"|05 00|",offset 22,depth 2; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1207/; sid:1096015; rev:1; )
+```
+
 ## Expected divergence
 
 Report each that applies under Uncertainty; none is a conversion bug.

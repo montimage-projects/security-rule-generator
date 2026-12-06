@@ -1,0 +1,179 @@
+### versions
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+
+### T1 snort 1096010 winreg SetValue fallback
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1096010 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance winreg-modify.pcap: lab capture, sha256 1821380090b8 matches, cyberlab verify 5 check(s) ok, lab samba-ad, 126 frames
+PASS provenance winreg-query.pcap: lab capture, sha256 026dbed614c7 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 192 frames
+PASS provenance benign.pcap: lab capture, sha256 166bd42243e2 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance dcshadow.pcap: lab capture, sha256 4bcffcffa869 matches, cyberlab verify 6 check(s) ok, lab samba-ad, 76 frames
+PASS runtime   winreg-modify.pcap: exit 0, 126 packets analyzed
+PASS attack    winreg-modify.pcap: 1 alert(s) for sid 1096010 (need >= 1)
+PASS runtime   winreg-query.pcap: exit 0, 192 packets analyzed
+PASS benign    winreg-query.pcap: 0 alerts for sid 1096010
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1096010
+PASS runtime   dcshadow.pcap: exit 0, 76 packets analyzed
+PASS benign    dcshadow.pcap: 0 alerts for sid 1096010
+RESULT PASS
+
+### T2 snort 1096015 DRSUAPI ReplicaAdd fallback
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1096015 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance dcshadow.pcap: lab capture, sha256 4bcffcffa869 matches, cyberlab verify 6 check(s) ok, lab samba-ad, 76 frames
+PASS provenance benign.pcap: lab capture, sha256 166bd42243e2 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance winreg-modify.pcap: lab capture, sha256 1821380090b8 matches, cyberlab verify 5 check(s) ok, lab samba-ad, 126 frames
+PASS provenance winreg-query.pcap: lab capture, sha256 026dbed614c7 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 192 frames
+PASS runtime   dcshadow.pcap: exit 0, 76 packets analyzed
+PASS attack    dcshadow.pcap: 1 alert(s) for sid 1096015 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1096015
+PASS runtime   winreg-modify.pcap: exit 0, 126 packets analyzed
+PASS benign    winreg-modify.pcap: 0 alerts for sid 1096015
+PASS runtime   winreg-query.pcap: exit 0, 192 packets analyzed
+PASS benign    winreg-query.pcap: 0 alerts for sid 1096015
+RESULT PASS
+
+### T3 suricata 1097005 DRSUAPI ReplicaAdd fallback
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1097005 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance dcshadow.pcap: lab capture, sha256 4bcffcffa869 matches, cyberlab verify 6 check(s) ok, lab samba-ad, 76 frames
+PASS provenance benign.pcap: lab capture, sha256 166bd42243e2 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance winreg-modify.pcap: lab capture, sha256 1821380090b8 matches, cyberlab verify 5 check(s) ok, lab samba-ad, 126 frames
+PASS provenance winreg-query.pcap: lab capture, sha256 026dbed614c7 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 192 frames
+PASS runtime   dcshadow.pcap: exit 0, 76 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    dcshadow.pcap: 1 alert(s) for sid 1097005 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1097005
+PASS runtime   winreg-modify.pcap: exit 0, 126 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    winreg-modify.pcap: 0 alerts for sid 1097005
+PASS runtime   winreg-query.pcap: exit 0, 192 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    winreg-query.pcap: 0 alerts for sid 1097005
+RESULT PASS
+
+### T4 suricata 1097003 URI + response body through a flowbits helper
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1097003 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance caldera-beacon.pcap: lab capture, sha256 65e076601645 matches, cyberlab verify 5 check(s) ok, lab caldera-http, 82 frames
+PASS provenance http-browse.pcap: lab capture, sha256 da6eae5cba9c matches, cyberlab verify 6 check(s) ok, lab caldera-http, 57 frames
+PASS runtime   caldera-beacon.pcap: exit 0, 82 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    caldera-beacon.pcap: 1 alert(s) for sid 1097003 (need >= 1)
+PASS runtime   http-browse.pcap: exit 0, 57 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    http-browse.pcap: 0 alerts for sid 1097003
+RESULT PASS
+
+### L1 snort dce_iface + dce_opnum on the authenticated winreg session (expect 0)
+PASS lint      3 rule(s) loaded: text rules 222 = baseline 219 + 3, exit 0
+WARNING: /in/rules.rules:1 1:1096901:1 has no service with dce_iface
+PASS runtime   winreg-modify.pcap: exit 0, 126 packets analyzed
+1:1096906 2
+alerts sid 1096901: 0
+alerts sid 1096905: 0
+alerts sid 1096906: 2
+
+### L2 snort dce_opnum list "6,22" and range "6-8"
+FAIL lint      snort -T exit 1
+     ERROR: /in/rules.rules:1 invalid argument dce_opnum: = "6,22"
+     FATAL: see prior 1 errors (0 warnings)
+exit 2
+ERROR: /in/rules.rules:1 invalid argument dce_opnum: = "6,22"
+--------------------------------------------------FATAL: see prior 1 errors (0 warnings)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+exit 0
+
+### L3 snort dce_iface + dce_opnum 5 on the sealed DRSUAPI session (expect 0)
+PASS runtime   dcshadow.pcap: exit 0, 76 packets analyzed
+alerts sid 1096903: 0
+alerts sid 1096908: 0
+alerts sid 1096909: 0
+PASS runtime   dcshadow.pcap: exit 0, 76 packets analyzed
+PROBE dce_tcp pdus=14 binds=3 bind_acks=3 requests=3 responses=2 faults=1 auth3s=2 tcp_sessions=3 tcp_expected_sessions=1 tcp_packets=14 max_concurrent_sessions=3
+NOTE dce_smb 0 (no stats: this module never saw the traffic; gap signal, see references/feasibility.md)
+PASS runtime   winreg-modify.pcap: exit 0, 126 packets analyzed
+PROBE dce_smb cache_adds=2 cache_misses=2 cache_max=1000 pdus=23 binds=3 bind_acks=3 requests=8 responses=8 auth3s=1 sessions=2 packets=4 max_outstanding_requests=1 v2_setup=8 v2_setup_err_resp=2 v2_tree_cnct=4 v2_crt=6 v2_crt_req_ipc=3 v2_wrt=24 v2_read=30 v2_tree_discn=2 max_concurrent_sessions=1 total_smb2_sessions=2 v2_total_session_trackers=2 v2_total_tree_trackers=2 v2_total_file_trackers=3
+
+### L4 snort raw post-handshake TLS record on FakeTLS (expect > 0)
+PASS runtime   attack.pcap: exit 0, 29 packets analyzed
+alerts sid 1096904: 1
+
+### L5 snort certificate buffers (expect none)
+no buffer matches 'cert|ssl|tls'
+exit 0
+ssl.certificate: total ssl certificates (sum)
+
+### L6 suricata dcerpc.iface + opnum 5 on the NTLM-authenticated DRSUAPI session (expect 0)
+PASS runtime   dcshadow.pcap: exit 0, 76 packets read (HOME_NET=any EXTERNAL_NET=any)
+alerts sid 1097901: 0 sid 1097902: 0
+dcerpc events (request type, opnum): {('BIND', '-'): 3, ('REQUEST', 3): 1}
+
+### L7 suricata dcerpc.iface winreg + opnum 22 over SMB (the same keywords work on the winreg pipe)
+PASS runtime   winreg-modify.pcap: exit 0, 126 packets read (HOME_NET=any EXTERNAL_NET=any)
+alerts sid 1097903: 1
+
+### L8 suricata http.uri with a to_client file.data in one rule (expect lint FAIL)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+FAIL lint      suricata -T exit 1
+FAIL lint      error lines in the load log
+     Error: detect-parse: rule 1097904 mixes keywords with conflicting directions
+     Error: detect: error parsing signature "alert http any any -> any any (msg:"probe http.uri with to_client file.data"; flow:established,to_client; http.uri; content:"/beacon"; file.data; content:"eyJ"; startswith; sid:1097904; rev:1;)" from file /in/rules.rules at line 1
+     Error: suricata: Loading signatures failed.
+     Warning: detect: 1 rule files specified, but no rules were loaded!
+exit 2
+Error: detect-parse: rule 1097904 mixes keywords with conflicting directions
+Error: detect: error parsing signature "alert http any any -> any any (msg:"probe http.uri with to_client file.data"; flow:established,to_client; http.uri; content:"/beacon"; file.data; content:"eyJ"; startswith; sid:1097904; rev:1;)" from file /in/rules.rules at line 1
+Error: suricata: Loading signatures failed.
+
+### L9 suricata raw post-handshake TLS record on FakeTLS (expect 0)
+PASS runtime   attack.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+alerts sid 1097905: 0
+
+### M1 #133 on a real engine: Suricata batch-3 file with two alerting sids and a noalert helper (1092402, 1092403; helper 1092408)
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      2 detection rules sid:1092402,1092403 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      3 rule(s) loaded, 0 failed, exit 0
+PASS provenance caldera-beacon.pcap: lab capture, sha256 65e076601645 matches, cyberlab verify 5 check(s) ok, lab caldera-http, 82 frames
+PASS provenance http-browse.pcap: lab capture, sha256 da6eae5cba9c matches, cyberlab verify 6 check(s) ok, lab caldera-http, 57 frames
+PASS provenance benign.pcap: lab capture, sha256 166bd42243e2 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS runtime   caldera-beacon.pcap: exit 0, 82 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    caldera-beacon.pcap: 5 alert(s) for sid 1092402 (need >= 1)
+PASS attack    caldera-beacon.pcap: 1 alert(s) for sid 1092403 (need >= 1)
+PASS runtime   http-browse.pcap: exit 0, 57 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    http-browse.pcap: 0 alerts for sid 1092402
+PASS benign    http-browse.pcap: 0 alerts for sid 1092403
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092402
+PASS benign    benign.pcap: 0 alerts for sid 1092403
+RESULT PASS
+
+### M2 the same file with the response rule scoped to a trace (NOTE for the other sid)
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      2 detection rules sid:1092402,1092403 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      3 rule(s) loaded, 0 failed, exit 0
+PASS provenance caldera-beacon.pcap: lab capture, sha256 65e076601645 matches, cyberlab verify 5 check(s) ok, lab caldera-http, 82 frames
+PASS provenance caldera-beacon.pcap: lab capture, sha256 65e076601645 matches, cyberlab verify 5 check(s) ok, lab caldera-http, 82 frames
+PASS provenance http-browse.pcap: lab capture, sha256 da6eae5cba9c matches, cyberlab verify 6 check(s) ok, lab caldera-http, 57 frames
+PASS runtime   caldera-beacon.pcap: exit 0, 82 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    caldera-beacon.pcap: 5 alert(s) for sid 1092402 (need >= 1)
+PASS attack    caldera-beacon.pcap: 1 alert(s) for sid 1092403 (need >= 1)
+PASS runtime   caldera-beacon.pcap: exit 0, 82 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE attack    caldera-beacon.pcap: 5 alert(s) for sid 1092402 (not gated: this trace is scoped to sid 1092403)
+PASS attack    caldera-beacon.pcap: 1 alert(s) for sid 1092403 (need >= 1)
+PASS runtime   http-browse.pcap: exit 0, 57 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    http-browse.pcap: 0 alerts for sid 1092402
+PASS benign    http-browse.pcap: 0 alerts for sid 1092403
+RESULT PASS
+
+### labels: containers started with us26-improve-skills=1 during this run
+left running: 0
