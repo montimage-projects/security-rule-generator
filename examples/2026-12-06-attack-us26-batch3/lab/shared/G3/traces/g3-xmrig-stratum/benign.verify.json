@@ -1,0 +1,66 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "19 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 3333' matches 19 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2 [claim: stratum TCP 3333]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"XMRig/6.21.0\"' matches 1 frame(s), expected 1..\u221e [claim: T1496 XMRig miner agent string in Stratum login]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"login\"' matches 1 frame(s), expected 1..\u221e [claim: Stratum mining login method]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"submit\"' matches 2 frame(s), expected 1..\u221e [claim: Stratum share submit]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"keepalived\"' matches 1 frame(s), expected 1..\u221e [claim: Stratum keepalived]"
+   }
+  ],
+  "frames": 19,
+  "linktype": "ether",
+  "duration": "0.603315 seconds",
+  "sha256": "73c413a38c1c85399be2be3d6ca09bb5381b2024a885330f090213e254dfa2cd"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "19 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 3333' matches 19 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2 [claim: same-protocol benign JSON-RPC on 3333]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"XMRig\" || frame contains \"submit\" || frame contains \"keepalived\"' matches 0 frame(s), expected 0..0 [claim: no mining markers]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"get_info\"' matches 2 frame(s), expected 1..\u221e [claim: generic JSON-RPC method]"
+   }
+  ],
+  "frames": 19,
+  "linktype": "ether",
+  "duration": "0.804129 seconds",
+  "sha256": "9f514af0dd0804ce5856ab4bf639fc3b0e03df7c18270a33500d208977a5ee8e"
+ }
+}

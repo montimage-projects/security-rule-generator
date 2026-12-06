@@ -1,0 +1,102 @@
+{
+ "benign-hard.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "143 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.req.command == \"DATA\"' matches 6 frame(s), expected 6..\u221e [claim: six ordinary messages (1 with link+attachments, 5 reminders)]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.response.code == 550' matches 1 frame(s), expected 1..1 [claim: exactly one mistyped recipient rejected]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp' matches 87 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 143,
+  "linktype": "ether",
+  "duration": "0.273953 seconds",
+  "sha256": "b626406e82d543b7720157ef0d68f80930e05998bf6c76f4886afa3d89e9321f"
+ },
+ "email-enum-long.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "315 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.req.command == \"RCPT\"' matches 30 frame(s), expected 30..\u221e [claim: 30 recipient probes]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.response.code == 550' matches 25 frame(s), expected 20..\u221e [claim: many unknown recipients]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.req.command == \"DATA\"' matches 0 frame(s), expected 0..0 [claim: no message body]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp' matches 195 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 315,
+  "linktype": "ether",
+  "duration": "8.778935 seconds",
+  "sha256": "9200312f58fb499c721517137f9db390d35dc8dea9d1b35319badc78c395f7b4"
+ },
+ "internal-phish.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/internal-phish.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "phish-attachment.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/phish-attachment.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "email-enum.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/email-enum.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "email-bomb.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/email-bomb.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "benign-mail.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/benign-mail.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ }
+}

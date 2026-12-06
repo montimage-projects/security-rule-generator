@@ -1,0 +1,247 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   435.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+PASS runtime   snmp-enum.pcap exit=0
+PASS attack    snmp-enum.pcap: 1 alert(s) for rule 435 (need >= 1)
+     sample: 10,0,"",1796548544,435,"detected","attack","SNMP MIB walk (T1602.001): 20 GetNext/GetBulk requests from one source to one agent within 10 s",{"event_1":{"timestamp":1796546679.561327,"counter":146,"attributes":[["meta.utime",1796546679.561327],["ip.src","198.51.100.140"],["ip.dst","198.51.100.130"],["udp.dest_port",161],["udp.len",113],["udp.p_payload","0g.."]]},"event_2":{"timestamp":1796546679.5
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   tls-retry-reset-nat.pcap exit=0
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   dns-benign.pcap exit=0
+PASS benign    dns-benign.pcap: 0 alerts
+PASS runtime   dns-fastflux.pcap exit=0
+PASS benign    dns-fastflux.pcap: 0 alerts
+PASS runtime   dns-benign.pcap exit=0
+PASS benign    dns-benign.pcap: 0 alerts
+PASS runtime   dns-fastflux.pcap exit=0
+PASS benign    dns-fastflux.pcap: 0 alerts
+PASS runtime   ftp-benign.pcap exit=0
+PASS benign    ftp-benign.pcap: 0 alerts
+PASS runtime   ftp-c2-download.pcap exit=0
+PASS benign    ftp-c2-download.pcap: 0 alerts
+PASS runtime   ftp-lateral-download.pcap exit=0
+PASS benign    ftp-lateral-download.pcap: 0 alerts
+PASS runtime   ftp-lateral-upload.pcap exit=0
+PASS benign    ftp-lateral-upload.pcap: 0 alerts
+PASS runtime   ftp-benign.pcap exit=0
+PASS benign    ftp-benign.pcap: 0 alerts
+PASS runtime   ftp-c2-download.pcap exit=0
+PASS benign    ftp-c2-download.pcap: 0 alerts
+PASS runtime   ftp-lateral-download.pcap exit=0
+PASS benign    ftp-lateral-download.pcap: 0 alerts
+PASS runtime   ftp-lateral-upload.pcap exit=0
+PASS benign    ftp-lateral-upload.pcap: 0 alerts
+PASS runtime   http-8080.pcap exit=0
+PASS benign    http-8080.pcap: 0 alerts
+PASS runtime   nc-exfil.pcap exit=0
+PASS benign    nc-exfil.pcap: 0 alerts
+PASS runtime   http-8080.pcap exit=0
+PASS benign    http-8080.pcap: 0 alerts
+PASS runtime   nc-exfil.pcap exit=0
+PASS benign    nc-exfil.pcap: 0 alerts
+PASS runtime   nmap-scan.pcap exit=0
+PASS benign    nmap-scan.pcap: 0 alerts
+PASS runtime   nmap-sweep.pcap exit=0
+PASS benign    nmap-sweep.pcap: 0 alerts
+PASS runtime   nmap-scan.pcap exit=0
+PASS benign    nmap-scan.pcap: 0 alerts
+PASS runtime   scan-benign.pcap exit=0
+PASS benign    scan-benign.pcap: 0 alerts
+PASS runtime   scan-benign.pcap exit=0
+PASS benign    scan-benign.pcap: 0 alerts
+PASS runtime   snmp-nms.pcap exit=0
+PASS benign    snmp-nms.pcap: 0 alerts
+PASS runtime   snmp-nms-public.pcap exit=0
+PASS benign    snmp-nms-public.pcap: 0 alerts
+PASS runtime   snmp-nms.pcap exit=0
+PASS benign    snmp-nms.pcap: 0 alerts
+PASS runtime   snmp-nms-public.pcap exit=0
+PASS benign    snmp-nms-public.pcap: 0 alerts
+PASS runtime   scp-benign.pcap exit=0
+PASS benign    scp-benign.pcap: 0 alerts
+PASS runtime   scp-stego-jpg.pcap exit=0
+PASS benign    scp-stego-jpg.pcap: 0 alerts
+PASS runtime   ssh-benign.pcap exit=0
+PASS benign    ssh-benign.pcap: 0 alerts
+PASS runtime   ssh-hw-addition.pcap exit=0
+PASS benign    ssh-hw-addition.pcap: 0 alerts
+PASS runtime   ssh-iptables-1.pcap exit=0
+PASS benign    ssh-iptables-1.pcap: 0 alerts
+PASS runtime   ssh-iptables-2.pcap exit=0
+PASS benign    ssh-iptables-2.pcap: 0 alerts
+PASS runtime   ssh-session.pcap exit=0
+PASS benign    ssh-session.pcap: 0 alerts
+PASS runtime   scp-benign.pcap exit=0
+PASS benign    scp-benign.pcap: 0 alerts
+PASS runtime   scp-stego-jpg.pcap exit=0
+PASS benign    scp-stego-jpg.pcap: 0 alerts
+PASS runtime   ssh-benign.pcap exit=0
+PASS benign    ssh-benign.pcap: 0 alerts
+PASS runtime   ssh-hw-addition.pcap exit=0
+PASS benign    ssh-hw-addition.pcap: 0 alerts
+PASS runtime   ssh-iptables-1.pcap exit=0
+PASS benign    ssh-iptables-1.pcap: 0 alerts
+PASS runtime   ssh-iptables-2.pcap exit=0
+PASS benign    ssh-iptables-2.pcap: 0 alerts
+PASS runtime   ssh-session.pcap exit=0
+PASS benign    ssh-session.pcap: 0 alerts
+PASS runtime   tftp-config.pcap exit=0
+PASS benign    tftp-config.pcap: 0 alerts
+PASS runtime   tftp-os-image.pcap exit=0
+PASS benign    tftp-os-image.pcap: 0 alerts
+PASS runtime   tftp-os-upload.pcap exit=0
+PASS benign    tftp-os-upload.pcap: 0 alerts
+PASS runtime   tftp-config.pcap exit=0
+PASS benign    tftp-config.pcap: 0 alerts
+PASS runtime   tftp-os-image.pcap exit=0
+PASS benign    tftp-os-image.pcap: 0 alerts
+PASS runtime   tftp-os-upload.pcap exit=0
+PASS benign    tftp-os-upload.pcap: 0 alerts
+PASS runtime   caldera-beacon.pcap exit=0
+PASS benign    caldera-beacon.pcap: 0 alerts
+PASS runtime   http-browse.pcap exit=0
+PASS benign    http-browse.pcap: 0 alerts
+PASS runtime   caldera-beacon.pcap exit=0
+PASS benign    caldera-beacon.pcap: 0 alerts
+PASS runtime   http-browse.pcap exit=0
+PASS benign    http-browse.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   caldera.pcap exit=0
+PASS benign    caldera.pcap: 0 alerts
+PASS runtime   covenant.pcap exit=0
+PASS benign    covenant.pcap: 0 alerts
+PASS runtime   msf-http.pcap exit=0
+PASS benign    msf-http.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   caldera.pcap exit=0
+PASS benign    caldera.pcap: 0 alerts
+PASS runtime   covenant.pcap exit=0
+PASS benign    covenant.pcap: 0 alerts
+PASS runtime   msf-http.pcap exit=0
+PASS benign    msf-http.pcap: 0 alerts
+PASS runtime   regsvr32.pcap exit=0
+PASS benign    regsvr32.pcap: 0 alerts
+PASS runtime   social.pcap exit=0
+PASS benign    social.pcap: 0 alerts
+PASS runtime   regsvr32.pcap exit=0
+PASS benign    regsvr32.pcap: 0 alerts
+PASS runtime   social.pcap exit=0
+PASS benign    social.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   cloud-gdrive.pcap exit=0
+PASS benign    cloud-gdrive.pcap: 0 alerts
+PASS runtime   cloud-onedrive.pcap exit=0
+PASS benign    cloud-onedrive.pcap: 0 alerts
+PASS runtime   msf-tls.pcap exit=0
+PASS benign    msf-tls.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   cloud-gdrive.pcap exit=0
+PASS benign    cloud-gdrive.pcap: 0 alerts
+PASS runtime   cloud-onedrive.pcap exit=0
+PASS benign    cloud-onedrive.pcap: 0 alerts
+PASS runtime   msf-tls.pcap exit=0
+PASS benign    msf-tls.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+PASS runtime   driveby-exe-download.pcap exit=0
+PASS benign    driveby-exe-download.pcap: 0 alerts
+PASS runtime   driveby-html-compiler.pcap exit=0
+PASS benign    driveby-html-compiler.pcap: 0 alerts
+PASS runtime   phish-link-download.pcap exit=0
+PASS benign    phish-link-download.pcap: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+PASS runtime   driveby-exe-download.pcap exit=0
+PASS benign    driveby-exe-download.pcap: 0 alerts
+PASS runtime   driveby-html-compiler.pcap exit=0
+PASS benign    driveby-html-compiler.pcap: 0 alerts
+PASS runtime   phish-link-download.pcap exit=0
+PASS benign    phish-link-download.pcap: 0 alerts
+PASS runtime   webshell.pcap exit=0
+PASS benign    webshell.pcap: 0 alerts
+PASS runtime   webshell.pcap exit=0
+PASS benign    webshell.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   dcshadow.pcap exit=0
+PASS benign    dcshadow.pcap: 0 alerts
+PASS runtime   gpo-discovery.pcap exit=0
+PASS benign    gpo-discovery.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   dcshadow.pcap exit=0
+PASS benign    dcshadow.pcap: 0 alerts
+PASS runtime   gpo-discovery.pcap exit=0
+PASS benign    gpo-discovery.pcap: 0 alerts
+PASS runtime   smb-collection-benign.pcap exit=0
+PASS benign    smb-collection-benign.pcap: 0 alerts
+PASS runtime   smb-collection.pcap exit=0
+PASS benign    smb-collection.pcap: 0 alerts
+PASS runtime   winreg-modify.pcap exit=0
+PASS benign    winreg-modify.pcap: 0 alerts
+PASS runtime   winreg-query.pcap exit=0
+PASS benign    winreg-query.pcap: 0 alerts
+PASS runtime   smb-collection-benign.pcap exit=0
+PASS benign    smb-collection-benign.pcap: 0 alerts
+PASS runtime   smb-collection.pcap exit=0
+PASS benign    smb-collection.pcap: 0 alerts
+PASS runtime   winreg-modify.pcap exit=0
+PASS benign    winreg-modify.pcap: 0 alerts
+PASS runtime   winreg-query.pcap exit=0
+PASS benign    winreg-query.pcap: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   email-bomb.pcap exit=0
+PASS benign    email-bomb.pcap: 0 alerts
+PASS runtime   email-enum.pcap exit=0
+PASS benign    email-enum.pcap: 0 alerts
+PASS runtime   internal-phish.pcap exit=0
+PASS benign    internal-phish.pcap: 0 alerts
+PASS runtime   phish-attachment.pcap exit=0
+PASS benign    phish-attachment.pcap: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   email-bomb.pcap exit=0
+PASS benign    email-bomb.pcap: 0 alerts
+PASS runtime   email-enum.pcap exit=0
+PASS benign    email-enum.pcap: 0 alerts
+PASS runtime   internal-phish.pcap exit=0
+PASS benign    internal-phish.pcap: 0 alerts
+PASS runtime   phish-attachment.pcap exit=0
+PASS benign    phish-attachment.pcap: 0 alerts
+RESULT PASS
+neg exit 0

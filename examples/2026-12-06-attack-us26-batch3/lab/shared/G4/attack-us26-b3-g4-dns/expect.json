@@ -1,0 +1,48 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "dns-fastflux.pcap": [
+      {
+        "filter": "dns.flags.response == 1 && dns.qry.name == \"www.flux.invalid\" && dns.resp.ttl <= 30",
+        "min": 10,
+        "claim": "answers carry TTL 30"
+      },
+      {
+        "filter": "dns.flags.response == 1 && dns.count.answers >= 5",
+        "min": 10,
+        "claim": "5 A records per answer"
+      },
+      {
+        "filter": "dns.flags.response == 1 && dns.a",
+        "distinct": "dns.a",
+        "min": 15,
+        "claim": "the A set rotates (many distinct addresses)"
+      },
+      {
+        "filter": "dns",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "dns-benign.pcap": [
+      {
+        "filter": "dns.flags.response == 1 && dns.qry.name == \"www.corp.invalid\"",
+        "min": 5
+      },
+      {
+        "filter": "dns",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "dns.flags.response == 1 && dns.resp.ttl < 300",
+        "max": 0,
+        "claim": "normal TTLs (3600/86400)"
+      },
+      {
+        "filter": "dns.qry.name contains \"flux\"",
+        "max": 0
+      }
+    ]
+  }
+}

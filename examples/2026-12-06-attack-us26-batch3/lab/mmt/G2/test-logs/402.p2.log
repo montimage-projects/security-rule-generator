@@ -1,0 +1,26 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   402.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.packet_count (153.4099), ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   webshell.pcapng exit=0
+PASS attack    webshell.pcapng: 5 alert(s) for rule 402 (need >= 1)
+     sample: 10,0,"",1796546796,402,"detected","attack","Web shell command (T1505.003): HTTP request passes a system command in a cmd/exec/command parameter, or a response carries id output",{"event_1":{"timestamp":1796545696.504522,"counter":4,"attributes":[["http.packet_count",1],["tcp.payload_len",94],["tcp.p_payload","GET /cgi-bin/shell.cgi?cmd=id HTTP/1.1..Host: victim..User-Agent: curl/7.88.1..Accept: */
+     sample: 10,0,"",1796546796,402,"detected","attack","Web shell command (T1505.003): HTTP request passes a system command in a cmd/exec/command parameter, or a response carries id output",{"event_1":{"timestamp":1796545696.508120,"counter":6,"attributes":[["http.packet_count",2],["tcp.payload_len",173],["tcp.p_payload","HTTP/1.1 200 OK..Date: Sun, 06 Dec 2026 08:28:16 GMT..Server: Apache/2.4.71 (Debian)..Co
+PASS runtime   webshell.pcap exit=0
+PASS attack    webshell.pcap: 5 alert(s) for rule 402 (need >= 1)
+     sample: 10,0,"",1796546796,402,"detected","attack","Web shell command (T1505.003): HTTP request passes a system command in a cmd/exec/command parameter, or a response carries id output",{"event_1":{"timestamp":1796545696.504522,"counter":4,"attributes":[["http.packet_count",1],["tcp.payload_len",94],["tcp.p_payload","GET /cgi-bin/shell.cgi?cmd=id HTTP/1.1..Host: victim..User-Agent: curl/7.88.1..Accept: */
+     sample: 10,0,"",1796546796,402,"detected","attack","Web shell command (T1505.003): HTTP request passes a system command in a cmd/exec/command parameter, or a response carries id output",{"event_1":{"timestamp":1796545696.508120,"counter":6,"attributes":[["http.packet_count",2],["tcp.payload_len",173],["tcp.p_payload","HTTP/1.1 200 OK..Date: Sun, 06 Dec 2026 08:28:16 GMT..Server: Apache/2.4.71 (Debian)..Co
+PASS runtime   smtp-lookalike.pcap exit=0
+PASS benign    smtp-lookalike.pcap: 0 alerts
+PASS runtime   http-lookalike.pcap exit=0
+PASS benign    http-lookalike.pcap: 0 alerts
+PASS runtime   benign-mail.pcapng exit=0
+PASS benign    benign-mail.pcapng: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   benign-browse.pcapng exit=0
+PASS benign    benign-browse.pcapng: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+RESULT PASS
+exit 0

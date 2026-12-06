@@ -1,0 +1,19 @@
+# T1041-Exfiltration_Over_C2_Channel-HTTP - Snort 3.7.3.0 rules by snort-G3 (issue #91 batch 3, blind writer, snort-rule-generator v1.9.0 unattended). sids 1091520-1091589, rev 1.
+# Lab traces: ~/experiments/attack-us26-b3/traces (G3 labs, see lab/shared/G3/README.md). Report: rulegen/snort-G3.md.
+
+# 1091520 - T1041 Caldera Sandcat HTTP C2 beacon (carries tasking results, i.e. the C2 channel exfil rides on)
+# Attack: the Caldera Sandcat agent beacons to its C2 with POST /beacon whose body is base64(JSON profile), and returns command results (collected data) inside the same base64 JSON beacon body, so data leaves over the C2 channel.
+# Signal: HTTP client to server, POST, URI exactly "/beacon" (7 bytes), client body starting "eyJ" (base64 of '{"') and made only of base64 characters; distinctive because a bare /beacon POST with a base64-JSON body is Sandcat's hardcoded API_BEACON request shape, not browser or API traffic.
+# Sources: https://github.com/mitre/sandcat/blob/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go; https://attack.mitre.org/techniques/T1041/; detection: ET Open sid 2043217 (Golang/Sandcat Plugin Activity, https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1041; CVE none found
+# Thresholds: none.
+# Evidence: reimplementation lab g3-http-c2 caldera.pcap (attack) vs benign.pcap; see report.
+alert http any any -> any any ( msg:"US26 T1041 Caldera Sandcat HTTP C2 beacon (POST /beacon, base64 JSON body)"; flow:to_server,established; http_method; content:"POST",depth 4; http_uri; content:"/beacon",depth 7; bufferlen:7; http_client_body; content:"eyJ",depth 3,fast_pattern; pcre:"/^[A-Za-z0-9+\/]+={0,2}$/"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1041/; reference:url,github.com/mitre/sandcat; sid:1091520; rev:1; )
+
+# 1091521 - T1041 Caldera Sandcat payload pull over the same C2 channel
+# Attack: Sandcat fetches tool payloads from its C2 with POST /file/download carrying the payload name, platform and agent paw as custom request headers.
+# Signal: HTTP client to server, POST, URI exactly "/file/download" with request headers file, platform and paw (case-insensitive: Go canonicalises them to File/Platform/Paw); distinctive because these three custom headers are Sandcat's hardcoded GetPayloadBytes request, absent from browsers and common APIs.
+# Sources: https://github.com/mitre/sandcat/blob/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go; detection: none found (ET Open searched for sandcat, /file/download)
+# References: ATT&CK T1041; CVE none found
+# Thresholds: none.
+alert http any any -> any any ( msg:"US26 T1041 Caldera Sandcat HTTP C2 payload pull (POST /file/download with file/platform/paw headers)"; flow:to_server,established; http_method; content:"POST",depth 4; http_uri; content:"/file/download",depth 14; bufferlen:14; http_header; pcre:"/(^|\r\n)file:[ \t]*\S/i"; pcre:"/(^|\r\n)platform:[ \t]*\S/i"; pcre:"/(^|\r\n)paw:[ \t]*\S/i"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1041/; reference:url,github.com/mitre/sandcat; sid:1091521; rev:1; )

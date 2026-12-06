@@ -1,0 +1,9 @@
+# T1573.002-Encrypted_Channel-SSL  (sid 1092523)  HEURISTIC
+# Attack: A Metasploit reverse_https payload connects to the attacker's handler by IP address and wraps C2 in TLS using a self-signed certificate generated with OpenSSL defaults.
+# Signal: TLS session where the client sent no SNI (connection to an IP literal) and the server certificate subject carries OpenSSL's default O=Internet Widgits Pty Ltd; distinctive because public servers are reached by name with SNI and present CA-issued certificates with a real organization.
+# Sources: https://attack.mitre.org/techniques/T1573/002/ (technique); https://raw.githubusercontent.com/rapid7/metasploit-framework/master/lib/msf/core/handler/reverse_https.rb (reverse_https handler); https://raw.githubusercontent.com/openssl/openssl/master/apps/openssl.cnf (organizationName_default = Internet Widgits Pty Ltd); https://www.rfc-editor.org/rfc/rfc6066.txt (no SNI for IP literals); detection: none found
+# References: ATT&CK T1573.002; CAPEC none found; CVE none found
+# Heuristic: helper 1092540 marks flows whose ClientHello carried SNI; the alert needs the default-OpenSSL cert on a flow without that mark.
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G3/g3-tls-c2
+alert tls any any -> any any (msg:"LOCAL-G3 helper TLS ClientHello carried SNI"; flow:established,to_server; tls.sni; bsize:>0; flowbits:set,g3.tls_sni; flowbits:noalert; sid:1092540; rev:1;)
+alert tls any any -> any any (msg:"LOCAL-G3 C2 T1573.002 HEURISTIC TLS without SNI to server with OpenSSL-default certificate (Internet Widgits Pty Ltd)"; flow:established,to_client; flowbits:isnotset,g3.tls_sni; tls.cert_subject; content:"Internet Widgits Pty Ltd"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1573/002/; metadata:mitre_technique_id T1573.002; sid:1092523; rev:1;)

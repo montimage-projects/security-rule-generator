@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   418.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   tls_nosni_nosan.pcap exit=0
+PASS attack    tls_nosni_nosan.pcap: 2 alert(s) for rule 418 (need >= 1)
+     sample: 10,0,"",1796548272,418,"detected","attack","Encrypted C2 heuristic (T1573.002): TLS ClientHello without SNI answered by a leaf certificate without subjectAltName (Metasploit reverse_https style)",{"event_1":{"timestamp":1796548150.939683,"counter":3,"attributes":[["ip.src","127.0.0.1"],["ip.dst","127.0.0.1"],["tcp.src_port",60660],["tcp.dest_port",443],["tcp.payload_len",165],["tcp.p_payload","...
+     sample: 10,0,"",1796548272,418,"detected","attack","Encrypted C2 heuristic (T1573.002): TLS ClientHello without SNI answered by a leaf certificate without subjectAltName (Metasploit reverse_https style)",{"event_1":{"timestamp":1796548151.242332,"counter":17,"attributes":[["ip.src","127.0.0.1"],["ip.dst","127.0.0.1"],["tcp.src_port",60664],["tcp.dest_port",443],["tcp.payload_len",165],["tcp.p_payload","..
+PASS runtime   tls_nosni_san.pcap exit=0
+PASS benign    tls_nosni_san.pcap: 0 alerts
+RESULT PASS

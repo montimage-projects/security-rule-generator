@@ -1,0 +1,20 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   436.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   nc-exfil.pcap exit=0
+PASS attack    nc-exfil.pcap: 1 alert(s) for rule 436 (need >= 1)
+     sample: 10,0,"",1796549273,436,"detected","attack","Raw (non-HTTP, non-TLS) client data stream to an HTTP-alternate port 8080/8000/8888 (T1011/T1571 netcat-style upload)",{"event_1":{"timestamp":1796545360.312952,"counter":9,"attributes":[["meta.utime",1796545360.312952],["ip.src","198.51.100.140"],["ip.dst","198.51.100.130"],["tcp.src_port",59516],["tcp.dest_port",8080],["tcp.flags",24],["tcp.payload_len
+PASS runtime   http-8080.pcap exit=0
+PASS benign    http-8080.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad nc-exfil.pcap: nc-exfil.pcap, 13 frames, 8 tcp, sha256 2c810dbd2f5a matches, source sha256 aa1effce0dba matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/nc-exfil.pcap: 1 alert(s) for rule 436, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad http-8080.pcap: http-8080.pcap, 42 frames, 37 tcp, sha256 4abca7e4cfb0 matches, source sha256 09026f10310c matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/http-8080.pcap: 0 alert(s) for rule 436, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng nc-exfil.pcap: nc-exfil.pcapng, 13 frames, format only, sha256 042409d0a0f2 matches, source sha256 aa1effce0dba matches, source verify PASS (6 checks)
+PASS profile   pcapng/nc-exfil.pcapng: 1 alert(s) for rule 436, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng http-8080.pcap: http-8080.pcapng, 42 frames, format only, sha256 58eccd4e184f matches, source sha256 09026f10310c matches, source verify PASS (5 checks)
+PASS profile   pcapng/http-8080.pcapng: 0 alert(s) for rule 436, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

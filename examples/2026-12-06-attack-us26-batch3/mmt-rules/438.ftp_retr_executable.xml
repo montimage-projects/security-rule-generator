@@ -1,0 +1,41 @@
+<beginning>
+<!-- Attack: from a compromised host the adversary logs into an FTP server it controls (Metasploit auxiliary/server/ftp, any FTP daemon) or into an internal file server and downloads its tooling with RETR, bringing an executable or script into the environment.
+     Signal: FTP control channel, client to server: a RETR command whose file name ends in an executable or script extension (.exe .dll .scr .sys .msi .ps1 .bat .cmd .vbs .hta .jar .elf, case-insensitive). Distinctive because FTP in business use moves documents, reports, logs and archives; fetching executables over cleartext FTP is unusual and is the classic ingress path for tools.
+     Sources: https://attack.mitre.org/techniques/T1105/ (tools transferred from an external system over alternate protocols such as ftp); https://www.rfc-editor.org/rfc/rfc959.txt (RETRIEVE (RETR) command); detection: https://attack.mitre.org/techniques/T1570/ (DET0183: ftp transfers of executables to internal systems)
+     References: ATT&CK T1105, T1570; CAPEC none found; CVE none found
+     Thresholds: none; one alert per RETR. Port independent: the command line is matched in any TCP payload. A renamed tool (.txt, .zip) is missed.
+     Evidence: lab/shared/G4 ftp lab, modes ftp-c2-download (tnftp against a reimplementation of the Metasploit FTP server) and ftp-lateral-download (real vsftpd 3.0.5); benign ftp-benign (RETR/STOR of .txt files). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="438" type_property="ATTACK"
+    description="FTP download of an executable or script (RETR *.exe/.dll/.ps1/...) (T1105 ingress / T1570 lateral tool transfer)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload is an FTP RETR command for a file with an executable or script extension"
+        boolean_expression="((tcp.payload_len &gt; 8) &amp;&amp; (#em_ftp_retr_exe( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+/* 1 when the payload is an FTP RETR command whose argument ends in an executable or script extension */
+static inline int em_ftp_retr_exe( const void *payload, double len ){
+	static const char *ext[] = { ".exe", ".dll", ".scr", ".sys", ".msi", ".ps1", ".bat", ".cmd", ".vbs", ".hta", ".jar", ".elf", NULL };
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i, e, m, k;
+	int ok = 0;
+	if( p == NULL || n < 9 ) return 0;
+	if( toupper( (unsigned char) p[0] ) == 'R' && toupper( (unsigned char) p[1] ) == 'E' && toupper( (unsigned char) p[2] ) == 'T' && toupper( (unsigned char) p[3] ) == 'R' && p[4] == ' ' ) ok = 1;
+	if( ! ok ) return 0;
+	if( n > 512 ) n = 512;
+	for( e = 5; e < n && p[e] != '\r' && p[e] != '\n'; e++ );
+	if( e >= n ) return 0;          /* the command line must be complete */
+	while( e > 5 && p[e - 1] == ' ' ) e--;
+	for( k = 0; ext[k] != NULL; k++ ){
+		m = strlen( ext[k] );
+		if( e < 5 + m + 1 ) continue;
+		for( i = 0; i < m; i++ ) if( tolower( (unsigned char) p[e - m + i] ) != ext[k][i] ) break;
+		if( i == m ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,67 @@
+220 mail.lab.test ESMTP Postfix
+250-mail.lab.test
+250-PIPELINING
+250-SIZE 10240000
+250-VRFY
+250-ETRN
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250-DSN
+250-SMTPUTF8
+250 CHUNKING
+alice: 250 2.1.5 Ok
+bob: 250 2.1.5 Ok
+hr: 250 2.1.5 Ok
+admin: 550 5.1.1 <admin@lab.test>: Recipient address rejected: User unknown in local recipient table
+john: 550 5.1.1 <john@lab.test>: Recipient address rejected: User unknown in local recipient table
+dave: 550 5.1.1 <dave@lab.test>: Recipient address rejected: User unknown in local recipient table
+mallory: 550 5.1.1 <mallory@lab.test>: Recipient address rejected: User unknown in local recipient table
+root: 250 2.1.5 Ok
+postmaster: 250 2.1.5 Ok
+sales: 550 5.1.1 <sales@lab.test>: Recipient address rejected: User unknown in local recipient table
+220 mail.lab.test ESMTP Postfix
+250-mail.lab.test
+250-PIPELINING
+250-SIZE 10240000
+250-VRFY
+250-ETRN
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250-DSN
+250-SMTPUTF8
+250 CHUNKING
+user01: 550 5.1.1 <user01@lab.test>: Recipient address rejected: User unknown in local recipient table
+user02: 550 5.1.1 <user02@lab.test>: Recipient address rejected: User unknown in local recipient table
+user03: 550 5.1.1 <user03@lab.test>: Recipient address rejected: User unknown in local recipient table
+user04: 550 5.1.1 <user04@lab.test>: Recipient address rejected: User unknown in local recipient table
+user05: 550 5.1.1 <user05@lab.test>: Recipient address rejected: User unknown in local recipient table
+user06: 550 5.1.1 <user06@lab.test>: Recipient address rejected: User unknown in local recipient table
+user07: 550 5.1.1 <user07@lab.test>: Recipient address rejected: User unknown in local recipient table
+user08: 550 5.1.1 <user08@lab.test>: Recipient address rejected: User unknown in local recipient table
+user09: 550 5.1.1 <user09@lab.test>: Recipient address rejected: User unknown in local recipient table
+user10: 550 5.1.1 <user10@lab.test>: Recipient address rejected: User unknown in local recipient table
+220 mail.lab.test ESMTP Postfix
+250-mail.lab.test
+250-PIPELINING
+250-SIZE 10240000
+250-VRFY
+250-ETRN
+250-STARTTLS
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250-DSN
+250-SMTPUTF8
+250 CHUNKING
+user11: 550 5.1.1 <user11@lab.test>: Recipient address rejected: User unknown in local recipient table
+user12: 550 5.1.1 <user12@lab.test>: Recipient address rejected: User unknown in local recipient table
+user13: 550 5.1.1 <user13@lab.test>: Recipient address rejected: User unknown in local recipient table
+user14: 550 5.1.1 <user14@lab.test>: Recipient address rejected: User unknown in local recipient table
+user15: 550 5.1.1 <user15@lab.test>: Recipient address rejected: User unknown in local recipient table
+user16: 550 5.1.1 <user16@lab.test>: Recipient address rejected: User unknown in local recipient table
+user17: 550 5.1.1 <user17@lab.test>: Recipient address rejected: User unknown in local recipient table
+user18: 550 5.1.1 <user18@lab.test>: Recipient address rejected: User unknown in local recipient table
+user19: 550 5.1.1 <user19@lab.test>: Recipient address rejected: User unknown in local recipient table
+user20: 550 5.1.1 <user20@lab.test>: Recipient address rejected: User unknown in local recipient table
+enum: 5 valid, 25 invalid

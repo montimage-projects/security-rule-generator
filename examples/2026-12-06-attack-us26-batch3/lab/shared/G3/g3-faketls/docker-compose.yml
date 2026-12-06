@@ -1,0 +1,32 @@
+# summary: FakeTLS C2 reimplementation (G3): all-zero-random TLS1.3 ServerHello + RC4-framed app-data (attack) vs real TLS (benign)
+# Run: cyberlab run <lab> attack ; cyberlab run <lab> benign
+# attack reproduces raykaryshyn/FakeTLS wire bytes (server.go/client.c @a8895ce19251b648d2e215c9b960f34e03f7be2a); the shell is INERT
+# (no command executed). benign is a real TLS 1.2 session. No egress. ATT&CK: T1001.003
+name: cyberlab-g3-faketls
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam:
+      config:
+        - subnet: 198.51.100.64/27
+services:
+  victim:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    networks: [lab]
+    volumes: ["./server.py:/lab/server.py:ro", "./certs:/lab/certs:ro"]
+    command: python /lab/server.py ${MODE:-attack}
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 443
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./client.py:/lab/client.py:ro"]
+    command: python /lab/client.py victim ${MODE:-attack}

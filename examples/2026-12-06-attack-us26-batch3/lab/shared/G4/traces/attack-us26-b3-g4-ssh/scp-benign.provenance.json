@@ -1,0 +1,144 @@
+{
+ "trace": "scp-benign.pcap",
+ "origin": "lab capture",
+ "generator": "attack-us26-b3-g4-ssh mode scp-benign",
+ "lab": "attack-us26-b3-g4-ssh",
+ "created_at": "2026-12-06T08:49:28Z",
+ "frames": 76,
+ "sha256": "76845c429372f1ae37e2db186d69e40bdbc6dab65a9850039c6b76d5631c7f0a",
+ "project": "cyberlab-attack-us26-b3-g4-ssh",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-attack-us26-b3-g4-ssh-generator:latest@sha256:e21753013944",
+  "cyberlab-attack-us26-b3-g4-ssh-victim:latest@sha256:475779092253",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "198.51.100.140",
+   "ipv6": "",
+   "mac": "62:87:27:4d:97:d0"
+  },
+  "victim": {
+   "ipv4": "198.51.100.130",
+   "ipv6": "",
+   "mac": "e6:84:f4:7a:5c:99"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> scp-benign",
+ "env": {
+  "MODE": "scp-benign",
+  "PCAP": "scp-benign",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "c971d4dbe38866ad5556e77bfcc57f6ecca1b06de3b0b815ee05eeef8e7ef279",
+  "client-image/Dockerfile": "a1186bef1aa3f8b027bd99c2036758d5185017b18fa954892e69d071d0d4fc63",
+  "client-image/gen.sh": "abaf95dd69ab5dd7d0a460c4819e541b4e8c021b36058cc05c9f3db167670cc3",
+  "client-image/mkjpg.py": "f2921fda5985d2b9d7bd27c645fab9929f54c233f7a2435e6a215eb092d0a15f",
+  "client-image/snmp_enum_reimpl.py": "7d4525ac78b961cdf4e066e18f2c75177657265be73770c1423e20307158d269",
+  "server-image/Dockerfile": "f991729a785df351ecac38cfd58dd711635f9acd4cc0ec1dd560bd3dd165c9b5",
+  "server-image/entrypoint.sh": "9c907ed2dec3b5fd558be8e3f6214b50831b50cdd00d4243ab4e458c4417ae31",
+  "server-image/mkfiles.py": "8d6e91f7f2b98fb6b1decabbc79a50801c05e1f8f032f51fd0743253e96e274b",
+  "server-image/msf_ftp_server.py": "a09d0718307104f18d5a8bc056e766b720b423660e353c87c4cae60c695c8c7e",
+  "server-image/named.conf": "ab093de4872a8477802487d3cd5341df97ddde935e219cc34cc51d780d889eed",
+  "server-image/setup.sh": "2d88f626341f65e9da9e72cc7b70bc3029fe57c954b939c2b95225c2ee5ef4da",
+  "server-image/snmpd.conf": "2eeee64d4691683664fd48c8ec6381b9c8d33b6412523e176cce9f7f4fb81d4c",
+  "server-image/vsftpd.conf": "1765d40ef94ba67e5c90b913a9691677098942da8db1d7364500880e7f0ca009",
+  "server-image/zones/corp.invalid.db": "357812f7e73d10331af47c70b6832b7b038d0e7f93c5dad2243075b88747b064",
+  "server-image/zones/flux.invalid.db": "f75e37acaf3d9e6128e0a055f397b49c20e7762be51796e9d6e9ee2088392555"
+ },
+ "inputs_recorded": "at generation",
+ "tool_version": "OpenSSH 9.6p1, Dropbear 2022.83, steghide 0.5.1, iptables 1.8.10 (Ubuntu 24.04).",
+ "era": "2024-01..2026-05 (US26 collection window); Ubuntu 24.04 (noble, 2024-04) packages.",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/scp-benign.pcap",
+    "host",
+    "198.51.100.140"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "command": [
+    "198.51.100.130",
+    "scp-benign"
+   ],
+   "ipv4_address": "198.51.100.140"
+  },
+  "victim": {
+   "build": "server-image",
+   "environment": {
+    "MODE": "scp-benign"
+   },
+   "ipv4_address": "198.51.100.130"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:4757790922539edbc9983a34df144c683db39ec6e3d81f8fc8ad03e4901ad1fa",
+   "tags": [
+    "cyberlab-attack-us26-b3-g4-ssh-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:21:26.027327584+01:00"
+  },
+  {
+   "id": "sha256:e21753013944183820a638c8079f8e131dc698c0e3bd80ecc5b6c2a2fe36241d",
+   "tags": [
+    "cyberlab-attack-us26-b3-g4-ssh-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:43:44.012015593+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+   "id": "sha256:10e4e5c703ae64f9436e671f066cbd14bafc78b668f2ccc74d7ca2a24a2aa9f4",
+   "tags": [
+    "ubuntu:24.04"
+   ],
+   "repo_digests": [
+    "ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-23T10:53:48.523008475Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

@@ -1,0 +1,20 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   439.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   ftp-lateral-upload.pcap exit=0
+PASS attack    ftp-lateral-upload.pcap: 1 alert(s) for rule 439 (need >= 1)
+     sample: 10,0,"",1796549075,439,"detected","attack","FTP upload of an executable or script (STOR/STOU/APPE *.exe/.dll/.ps1/...) (T1570 lateral tool transfer)",{"event_1":{"timestamp":1796545769.173469,"counter":43,"attributes":[["tcp.payload_len",23],["tcp.p_payload","STOR lateral_tool.exe.."]]},"event_2":{"timestamp":1796545769.173469,"counter":43,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.5
+PASS runtime   ftp-benign.pcap exit=0
+PASS benign    ftp-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad ftp-lateral-upload.pcap: ftp-lateral-upload.pcap, 72 frames, 67 tcp, sha256 923edd2db4bf matches, source sha256 25d9d36a8d9e matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/ftp-lateral-upload.pcap: 1 alert(s) for rule 439, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad ftp-benign.pcap: ftp-benign.pcap, 89 frames, 84 tcp, sha256 7b193d37549a matches, source sha256 ece2011d2938 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/ftp-benign.pcap: 0 alert(s) for rule 439, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng ftp-lateral-upload.pcap: ftp-lateral-upload.pcapng, 72 frames, format only, sha256 34c3543a7b0b matches, source sha256 25d9d36a8d9e matches, source verify PASS (7 checks)
+PASS profile   pcapng/ftp-lateral-upload.pcapng: 1 alert(s) for rule 439, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng ftp-benign.pcap: ftp-benign.pcapng, 89 frames, format only, sha256 66513851faf5 matches, source sha256 ece2011d2938 matches, source verify PASS (7 checks)
+PASS profile   pcapng/ftp-benign.pcapng: 0 alert(s) for rule 439, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

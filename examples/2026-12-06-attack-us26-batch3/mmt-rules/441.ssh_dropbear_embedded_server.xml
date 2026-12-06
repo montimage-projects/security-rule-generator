@@ -1,0 +1,24 @@
+<beginning>
+<!-- Attack: the adversary plugs an implant (a small single-board computer, a rogue access point or similar) into the network and reaches it, or pivots through it, over SSH; such devices commonly run the embedded SSH server Dropbear rather than the OpenSSH of managed servers.
+     Signal: TCP, either direction: a segment whose payload starts with the SSH identification string "SSH-2.0-dropbear" (RFC 4253 section 4.2 banner; Dropbear's software-version field). Distinctive because managed servers and workstations announce OpenSSH (or another vendor build), so a Dropbear banner reveals an embedded device speaking SSH; on a network without sanctioned Dropbear devices it is a new, unexpected SSH endpoint.
+     Sources: https://attack.mitre.org/techniques/T1200/ (hardware additions introduced into a network); https://matt.ucc.asn.au/dropbear/dropbear.html (Dropbear: small SSH server for embedded Linux systems such as wireless routers); https://www.rfc-editor.org/rfc/rfc4253.txt (identification string); detection: https://attack.mitre.org/techniques/T1200/ (DET0069: new network interface or device observed on the network)
+     References: ATT&CK T1200; CAPEC CAPEC-440; CVE none found
+     Thresholds: none; one alert per banner. This is an inventory (presence) rule: it flags any Dropbear endpoint, so routers, NAS boxes and IoT devices that ship Dropbear are look-alikes to allow-list; an implant running OpenSSH is missed.
+     Evidence: lab/shared/G4 ssh lab, mode ssh-hw-addition (real Dropbear 2022.83 server, OpenSSH 9.6p1 client); benign ssh-benign and scp-benign (OpenSSH). WORKAROUND: MMT-DPI 1.10.3 ssh exposes no banner field (ssh.p_payload count 0), so the banner is read from tcp.p_payload. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="441" type_property="ATTACK"
+    description="Embedded SSH endpoint (Dropbear banner) seen: possible added hardware or implant (T1200; presence/inventory rule)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload starts with SSH-2.0-dropbear"
+        boolean_expression="((tcp.payload_len &gt; 16) &amp;&amp; (#em_dropbear( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_dropbear( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	if( p == NULL || len < 17 ) return 0;
+	return memcmp( p, "SSH-2.0-dropbear", 16 ) == 0;
+}
+]]></embedded_functions>
+</beginning>

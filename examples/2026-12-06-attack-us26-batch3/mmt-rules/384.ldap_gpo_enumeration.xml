@@ -1,0 +1,70 @@
+<beginning>
+<!-- Attack: Group Policy Discovery (T1615): PowerShell Get-GPO -All, PowerView Get-DomainGPO or gpresult-style tooling searches Active Directory over LDAP for every groupPolicyContainer object (name, gPCFileSysPath, flags) to map the domain's Group Policy, before reading the GPO files under SYSVOL. Assumption: the capture's "TCP" protocol is cleartext LDAP on TCP 389/3268; a signed and sealed (SASL GSS-SPNEGO) session hides the filter.
+     Signal: LDAP over TCP to port 389 or 3268, client to server: a SearchRequest with scope singleLevel or wholeSubtree whose filter holds the equality assertion objectClass=groupPolicyContainer or objectCategory=groupPolicyContainer (BER OCTET STRING attribute then OCTET STRING value, case-insensitive). Distinctive because it enumerates all GPOs; reading one known GPO by its DN uses a base-scope search, which the rule ignores, and ordinary user and application LDAP traffic does not search for GPO containers.
+     Sources: https://attack.mitre.org/techniques/T1615/ (Get-DomainGPO, gpresult; DET0055 abnormal LDAP queries targeting groupPolicyContainer objects); https://raw.githubusercontent.com/PowerShellMafia/PowerSploit/master/Recon/PowerView.ps1 (Get-DomainGPO LDAP filter objectCategory=groupPolicyContainer); https://www.rfc-editor.org/rfc/rfc4511.txt (SearchRequest baseObject, scope, Filter equalityMatch); detection: https://attack.mitre.org/techniques/T1615/ (monitor LDAP filter activity against groupPolicyContainer)
+     References: ATT&CK T1615; CAPEC none found; CVE none found
+     Thresholds: none: one alert per LDAP segment carrying the search.
+     Evidence: lab/shared/G1 samba-ad/gpo-discovery.pcap (reimplementation of Get-GPO with real ldapsearch, objectClass form) and lab/mmt/G1 gpo-objcat.pcap (real ldapsearch, PowerView objectCategory form, subtree from the domain root); benign: lab/mmt/G1 gpo-base-benign.pcap (base-scope GPO reads), samba-ad/benign.pcap, batch-2 samba-ad trust-discovery.pcap and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="384" type_property="ATTACK"
+    description="Group Policy discovery (T1615): LDAP subtree/one-level search for all groupPolicyContainer objects (objectClass or objectCategory)">
+    <event value="COMPUTE" event_id="1"
+        description="LDAP SearchRequest, scope not base, filter objectClass/objectCategory = groupPolicyContainer"
+        boolean_expression="(((tcp.dest_port == 389)||(tcp.dest_port == 3268))&amp;&amp;(#em_ldap_gpo_enum(tcp.p_payload, tcp.payload_len) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+/* BER length at p[*i]; advances *i past it. 0 on a malformed or unsupported length. */
+static inline int em_ber_len( const unsigned char *p, size_t n, size_t *i, size_t *len ){
+	size_t k, m, v = 0;
+	if( *i >= n ) return 0;
+	if( p[*i] < 0x80 ){ *len = p[*i]; *i += 1; return 1; }
+	m = p[*i] & 0x7f;
+	if( m == 0 || m > 4 || *i + 1 + m > n ) return 0;
+	for( k = 0; k < m; k++ ) v = v * 256u + p[*i + 1 + k];
+	*len = v; *i += 1 + m;
+	return 1;
+}
+static inline int em_ci_eq( const unsigned char *a, const char *b, size_t m ){
+	size_t i;
+	for( i = 0; i < m; i++ ) if( tolower( a[i] ) != b[i] ) return 0;
+	return 1;
+}
+/* LDAP SearchRequest with scope singleLevel or wholeSubtree whose filter holds the equality assertion
+   objectClass=groupPolicyContainer or objectCategory=groupPolicyContainer (case-insensitive). Walks every LDAPMessage in the segment. */
+static inline int em_ldap_gpo_enum( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t n = (size_t) len, i = 0, mlen, l, end, bodyend, j;
+	unsigned int scope;
+	if( p == NULL || n < 30 ) return 0;
+	while( i + 2 < n && p[i] == 0x30 ){
+		i++;
+		if( ! em_ber_len( p, n, &i, &mlen ) ) return 0;
+		end = i + mlen; if( end > n ) end = n;
+		if( i >= end || p[i] != 0x02 ) return 0;
+		i++; if( ! em_ber_len( p, n, &i, &l ) ) return 0; i += l;
+		if( i < end && p[i] == 0x63 ){
+			i++; if( ! em_ber_len( p, n, &i, &l ) ) return 0;
+			bodyend = i + l; if( bodyend > end ) bodyend = end;
+			if( i < bodyend && p[i] == 0x04 ){
+				i++; if( ! em_ber_len( p, n, &i, &l ) ) return 0; i += l;
+				if( i + 3 <= bodyend && p[i] == 0x0a && p[i+1] == 1 ){
+					scope = p[i+2];
+					if( scope != 0 ){
+						for( j = i + 3; j + 22 <= bodyend; j++ ){
+							if( p[j] != 0x04 || p[j+1] != 20 || ! em_ci_eq( p + j + 2, "grouppolicycontainer", 20 ) ) continue;
+							if( j >= i + 16 && p[j-13] == 0x04 && p[j-12] == 11 && em_ci_eq( p + j - 11, "objectclass", 11 ) ) return 1;
+							if( j >= i + 19 && p[j-16] == 0x04 && p[j-15] == 14 && em_ci_eq( p + j - 14, "objectcategory", 14 ) ) return 1;
+						}
+					}
+				}
+			}
+		}
+		i = end;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

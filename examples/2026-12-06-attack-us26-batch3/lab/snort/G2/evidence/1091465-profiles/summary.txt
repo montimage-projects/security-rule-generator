@@ -1,0 +1,42 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091465 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance email-enum.pcap: lab capture, sha256 3f2086465fb8 matches, cyberlab verify 7 check(s) ok, lab smtp-delivery, 105 frames
+PASS provenance benign-mail.pcap: lab capture, sha256 06113223183b matches, cyberlab verify 7 check(s) ok, lab smtp-delivery, 21 frames
+PASS runtime   email-enum.pcap: exit 0, 105 packets analyzed
+PASS attack    email-enum.pcap: 2 alert(s) for sid 1091465 (need >= 1)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS benign    benign-mail.pcap: 0 alerts for sid 1091465
+PASS runtime   email-enum.pcap: exit 0, 105 packets analyzed (-k all)
+NOTE profile   original default(-k all) email-enum.pcap: 0 alert(s) for sid 1091465 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   original default(-k all) benign-mail.pcap: 0 alert(s) for sid 1091465, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad email-enum.pcap: email-enum.pcap, 105 frames, 105 tcp, sha256 852cae045350 matches, source sha256 3f2086465fb8 matches, source verify PASS (7 checks)
+PASS runtime   email-enum.pcap: exit 0, 105 packets analyzed (-k all)
+PASS profile   checksum-bad/email-enum.pcap default(-k all): 0 alert(s) for sid 1091465, same verdict as the original (< 1 alert(s))
+PASS runtime   email-enum.pcap: exit 0, 105 packets analyzed
+PASS profile   checksum-bad/email-enum.pcap -k none: 2 alert(s) for sid 1091465, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-mail.pcap: benign-mail.pcap, 21 frames, 21 tcp, sha256 592f6b6bf572 matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   checksum-bad/benign-mail.pcap default(-k all): 0 alert(s) for sid 1091465, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS profile   checksum-bad/benign-mail.pcap -k none: 0 alert(s) for sid 1091465, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng email-enum.pcap: email-enum.pcapng, 105 frames, format only, sha256 fb982591438b matches, source sha256 3f2086465fb8 matches, source verify PASS (7 checks)
+PASS runtime   email-enum.pcapng: exit 0, 105 packets analyzed (-k all)
+PASS profile   pcapng/email-enum.pcapng default(-k all): 0 alert(s) for sid 1091465, same verdict as the original (< 1 alert(s))
+PASS runtime   email-enum.pcapng: exit 0, 105 packets analyzed
+PASS profile   pcapng/email-enum.pcapng -k none: 2 alert(s) for sid 1091465, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-mail.pcap: benign-mail.pcapng, 21 frames, format only, sha256 ae2ee9e090cd matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed (-k all)
+PASS profile   pcapng/benign-mail.pcapng default(-k all): 0 alert(s) for sid 1091465, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed
+PASS profile   pcapng/benign-mail.pcapng -k none: 0 alert(s) for sid 1091465, same verdict as the original (0 alerts)
+SHA256 59f060a5abe73d960714499ccbb917199f771db8d2159cb2dcac906be7f33593 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/rules/1091465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules
+SHA256 3f2086465fb8c785182f4fe954f47d6f89d3c52b053990cb7c2c4af9d7ef249d /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/email-enum.pcap
+SHA256 06113223183bb14d9efbb9ed00e8e3664af34b83e20087051a165390a7d3ac0f /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/benign-mail.pcap
+SHA256 852cae045350dea37470091040fb654f5eea29a78206a103872e2984c95ad59b /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/checksum-bad/email-enum.pcap
+SHA256 592f6b6bf572439206b4c8f830b853aa7112ad0d8848897140694e97bd8abf17 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/checksum-bad/benign-mail.pcap
+SHA256 fb982591438bc91d93db1fd2d22faf19be3428cced82e2daed447a6ae8cc6972 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/pcapng/email-enum.pcapng
+SHA256 ae2ee9e090cd3d7d1dfaabcef0a9708e758fcaa15321f8b2cc1a458c4fab347e /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/pcapng/benign-mail.pcapng
+RESULT PASS

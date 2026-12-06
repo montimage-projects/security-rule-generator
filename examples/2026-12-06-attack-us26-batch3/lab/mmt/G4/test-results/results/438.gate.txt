@@ -1,0 +1,27 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   438.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   ftp-c2-download.pcap exit=0
+PASS attack    ftp-c2-download.pcap: 1 alert(s) for rule 438 (need >= 1)
+     sample: 10,0,"",1796549030,438,"detected","attack","FTP download of an executable or script (RETR *.exe/.dll/.ps1/...) (T1105 ingress / T1570 lateral tool transfer)",{"event_1":{"timestamp":1796545741.107617,"counter":50,"attributes":[["tcp.payload_len",15],["tcp.p_payload","RETR tool.exe.."]]},"event_2":{"timestamp":1796545741.107617,"counter":50,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.5
+PASS runtime   ftp-lateral-download.pcap exit=0
+PASS attack    ftp-lateral-download.pcap: 1 alert(s) for rule 438 (need >= 1)
+     sample: 10,0,"",1796549030,438,"detected","attack","FTP download of an executable or script (RETR *.exe/.dll/.ps1/...) (T1105 ingress / T1570 lateral tool transfer)",{"event_1":{"timestamp":1796545797.177525,"counter":43,"attributes":[["tcp.payload_len",15],["tcp.p_payload","RETR tool.exe.."]]},"event_2":{"timestamp":1796545797.177525,"counter":43,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.5
+PASS runtime   ftp-benign.pcap exit=0
+PASS benign    ftp-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad ftp-c2-download.pcap: ftp-c2-download.pcap, 67 frames, 62 tcp, sha256 242599569a71 matches, source sha256 8cbf359a84da matches, source verify PASS (9 checks)
+PASS profile   checksum-bad/ftp-c2-download.pcap: 1 alert(s) for rule 438, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad ftp-lateral-download.pcap: ftp-lateral-download.pcap, 58 frames, 53 tcp, sha256 2985831770d7 matches, source sha256 b2705304d26c matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/ftp-lateral-download.pcap: 1 alert(s) for rule 438, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad ftp-benign.pcap: ftp-benign.pcap, 89 frames, 84 tcp, sha256 7b193d37549a matches, source sha256 ece2011d2938 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/ftp-benign.pcap: 0 alert(s) for rule 438, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng ftp-c2-download.pcap: ftp-c2-download.pcapng, 67 frames, format only, sha256 c6ed6dd901b6 matches, source sha256 8cbf359a84da matches, source verify PASS (9 checks)
+PASS profile   pcapng/ftp-c2-download.pcapng: 1 alert(s) for rule 438, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng ftp-lateral-download.pcap: ftp-lateral-download.pcapng, 58 frames, format only, sha256 e1a0854c5223 matches, source sha256 b2705304d26c matches, source verify PASS (6 checks)
+PASS profile   pcapng/ftp-lateral-download.pcapng: 1 alert(s) for rule 438, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng ftp-benign.pcap: ftp-benign.pcapng, 89 frames, format only, sha256 66513851faf5 matches, source sha256 ece2011d2938 matches, source verify PASS (7 checks)
+PASS profile   pcapng/ftp-benign.pcapng: 0 alert(s) for rule 438, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

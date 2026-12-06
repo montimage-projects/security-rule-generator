@@ -1,0 +1,6 @@
+# Attack: the attacker moves a tool between compromised hosts over FTP, uploading it with STOR (or APPE) to another host's FTP service or fetching it from there with RETR (US26 T1570, tool Metasploit).
+# Signal: FTP control channel, client to server, a STOR, APPE or RETR command whose file name ends in an executable or script extension (.exe, .dll, .scr, .ps1, .bat, .msi, .sys, .vbs, .hta, .elf, .sh); distinctive because routine FTP transfers move documents and data files, not executables.
+# Sources: https://attack.mitre.org/techniques/T1570/; https://www.rfc-editor.org/rfc/rfc959.txt; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-ftp.rules (ET FTP Outbound Java Downloading jar over FTP, sid 2016688)
+# References: ATT&CK T1570; CAPEC none found; CVE none found
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G4 (ftp lab, modes ftp-lateral-upload and ftp-lateral-download, real vsftpd 3.0.5 with tnftp client).
+alert ftp any any -> any any (msg:"LOCAL US26 T1570 FTP transfer (STOR/APPE/RETR) of an executable or script"; flow:established,to_server; content:" "; offset:4; depth:1; pcre:"/^(?:STOR|APPE|RETR)\s+[^\r\n]*\.(?:exe|dll|scr|ps1|bat|msi|sys|vbs|hta|elf|sh)\s*\r?\n/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1570/; metadata:mitre_technique_id T1570; sid:1092595; rev:1;)

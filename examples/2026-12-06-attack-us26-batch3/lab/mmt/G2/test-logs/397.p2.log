@@ -1,0 +1,24 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   397.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.uri (153.4), ip.dst (178.14), ip.src (178.13)
+PASS runtime   phish-link-download.pcapng exit=0
+PASS attack    phish-link-download.pcapng: 1 alert(s) for rule 397 (need >= 1)
+     sample: 10,0,"",1796546787,397,"detected","attack","Spearphishing link (T1566.002): HTTP request for a double-extension executable (document extension followed by executable extension)",{"event_1":{"timestamp":1796545644.275227,"counter":14,"attributes":[["http.uri","/invoice.pdf.exe"]]},"event_2":{"timestamp":1796545644.275227,"counter":14,"attributes":[["ip.src","198.51.100.21"],["ip.dst","198.51.100.20
+PASS runtime   phish-link-download.pcap exit=0
+PASS attack    phish-link-download.pcap: 1 alert(s) for rule 397 (need >= 1)
+     sample: 10,0,"",1796546787,397,"detected","attack","Spearphishing link (T1566.002): HTTP request for a double-extension executable (document extension followed by executable extension)",{"event_1":{"timestamp":1796545644.275227,"counter":14,"attributes":[["http.uri","/invoice.pdf.exe"]]},"event_2":{"timestamp":1796545644.275227,"counter":14,"attributes":[["ip.src","198.51.100.21"],["ip.dst","198.51.100.20
+PASS runtime   smtp-lookalike.pcap exit=0
+PASS benign    smtp-lookalike.pcap: 0 alerts
+PASS runtime   http-lookalike.pcap exit=0
+PASS benign    http-lookalike.pcap: 0 alerts
+PASS runtime   benign-mail.pcapng exit=0
+PASS benign    benign-mail.pcapng: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   benign-browse.pcapng exit=0
+PASS benign    benign-browse.pcapng: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+RESULT PASS
+exit 0

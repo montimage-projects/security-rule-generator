@@ -1,0 +1,66 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091470 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance email-bomb.pcap: lab capture, sha256 10a3b44d2653 matches, cyberlab verify 5 check(s) ok, lab smtp-delivery, 2101 frames
+PASS provenance benign-mail.pcap: lab capture, sha256 06113223183b matches, cyberlab verify 7 check(s) ok, lab smtp-delivery, 21 frames
+PASS provenance benign-hard.pcap: lab capture, sha256 b626406e82d5 matches, cyberlab verify 5 check(s) ok, lab snort-g2-smtp, 143 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 78de9bf19e02 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 1d113e5ef945 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 9d7d5bc3b8e4 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 45 frames
+PASS provenance rdp.pcap: lab capture, sha256 c78cfbf63541 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 c92490b5f4f9 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 b1d3d022d854 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 9ca2a98ae898 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 147da406c508 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 74 frames
+NOTE provenance internal-phish.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance phish-attachment.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance email-enum.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance email-bomb.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance email-enum-long.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance driveby-html-compiler.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance driveby-exe-download.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance webshell.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance phish-link-download.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed
+PASS attack    email-bomb.pcap: 50 alert(s) for sid 1091470 (need >= 1)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS benign    benign-mail.pcap: 0 alerts for sid 1091470
+PASS runtime   benign-hard.pcap: exit 0, 143 packets analyzed
+PASS benign    benign-hard.pcap: 0 alerts for sid 1091470
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1091470
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS benign    dns.pcap: 0 alerts for sid 1091470
+PASS runtime   internet-scan.pcap: exit 0, 45 packets analyzed
+PASS benign    internet-scan.pcap: 0 alerts for sid 1091470
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS benign    rdp.pcap: 0 alerts for sid 1091470
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+PASS benign    smb.pcap: 0 alerts for sid 1091470
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1091470
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1091470
+PASS runtime   win-keepalive.pcap: exit 0, 74 packets analyzed
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1091470
+PASS runtime   internal-phish.pcap: exit 0, 21 packets analyzed
+NOTE extra     internal-phish.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   phish-attachment.pcap: exit 0, 21 packets analyzed
+NOTE extra     phish-attachment.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   email-enum.pcap: exit 0, 105 packets analyzed
+NOTE extra     email-enum.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed
+NOTE extra     email-bomb.pcap: 50 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   email-enum-long.pcap: exit 0, 315 packets analyzed
+NOTE extra     email-enum-long.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed
+NOTE extra     driveby-html-compiler.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   driveby-exe-download.pcap: exit 0, 20 packets analyzed
+NOTE extra     driveby-exe-download.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   webshell.pcap: exit 0, 28 packets analyzed
+NOTE extra     webshell.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+PASS runtime   phish-link-download.pcap: exit 0, 20 packets analyzed
+NOTE extra     phish-link-download.pcap: 0 alert(s) for sid 1091470 (not cyberlab evidence)
+RESULT PASS
+exit 0

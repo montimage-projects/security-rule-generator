@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "caldera.pcap",
+  "sha256": "e6e0f8197c35400b5713070c15d18bea371b25b7d229b7fe818340792cb55906",
+  "origin": "lab capture",
+  "frames": 46,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "pcapng",
+ "output": "caldera.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 46,
+ "changed": {},
+ "sha256": "53ace0f16daf4499a62fcb6a9ad70d8fdfd2088ad7241a935bb722174d354739",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 46 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T08:25:40Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

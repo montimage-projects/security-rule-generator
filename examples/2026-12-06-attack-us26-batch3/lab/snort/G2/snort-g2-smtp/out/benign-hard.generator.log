@@ -1,0 +1,80 @@
+=== Trying victim:25...
+=== Connected to victim.
+<-  220 mail.lab.test ESMTP Postfix
+ -> EHLO ws-alice.lab.test
+<-  250-mail.lab.test
+<-  250-PIPELINING
+<-  250-SIZE 10240000
+<-  250-VRFY
+<-  250-ETRN
+<-  250-STARTTLS
+<-  250-ENHANCEDSTATUSCODES
+<-  250-8BITMIME
+<-  250-DSN
+<-  250-SMTPUTF8
+<-  250 CHUNKING
+ -> MAIL FROM:<alice@lab.test>
+<-  250 2.1.0 Ok
+ -> RCPT TO:<bob@lab.test>
+<-  250 2.1.5 Ok
+ -> DATA
+<-  354 End data with <CR><LF>.<CR><LF>
+ -> Date: Sun, 06 Dec 2026 08:42:26 +0000
+ -> To: bob@lab.test
+ -> From: alice@lab.test
+ -> Subject: Q3 report and wiki login
+ -> Message-Id: <20261206084226.000008@a160e73b5247>
+ -> X-Mailer: swaks v20201014.0 jetmore.org/john/code/swaks/
+ -> MIME-Version: 1.0
+ -> Content-Type: multipart/mixed; boundary="----=_MIME_BOUNDARY_000_8"
+ -> 
+ -> ------=_MIME_BOUNDARY_000_8
+ -> Content-Type: text/plain
+ -> 
+ -> Hi Bob, the Q3 report is attached. Wiki login page: https://intranet.lab.test/wiki/login . Raw dashboard: http://10.10.0.5/reports/q3.html -- Alice
+ -> ------=_MIME_BOUNDARY_000_8
+ -> Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document; name="q3-report.docx"
+ -> Content-Description: q3-report.docx
+ -> Content-Disposition: attachment; filename="q3-report.docx"
+ -> Content-Transfer-Encoding: BASE64
+ -> 
+ -> UEsDBCBJTkVSVCBiZW5pZ24gZG9jeCBzdGFuZC1pbgo=
+ -> 
+ -> ------=_MIME_BOUNDARY_000_8
+ -> Content-Type: application/pdf; name="minutes.pdf"
+ -> Content-Description: minutes.pdf
+ -> Content-Disposition: attachment; filename="minutes.pdf"
+ -> Content-Transfer-Encoding: BASE64
+ -> 
+ -> JVBERi0xLjQgSU5FUlQgYmVuaWduIHBkZiBzdGFuZC1pbgolJUVPRgo=
+ -> 
+ -> ------=_MIME_BOUNDARY_000_8--
+ -> 
+ -> 
+ -> .
+<-  250 2.0.0 Ok: queued as A32256041DF6
+ -> QUIT
+<-  221 2.0.0 Bye
+=== Connection closed with remote host.
+=== Trying victim:25...
+=== Connected to victim.
+<-  220 mail.lab.test ESMTP Postfix
+ -> EHLO ws-alice.lab.test
+<-  250-mail.lab.test
+<-  250-PIPELINING
+<-  250-SIZE 10240000
+<-  250-VRFY
+<-  250-ETRN
+<-  250-STARTTLS
+<-  250-ENHANCEDSTATUSCODES
+<-  250-8BITMIME
+<-  250-DSN
+<-  250-SMTPUTF8
+<-  250 CHUNKING
+ -> MAIL FROM:<alice@lab.test>
+<-  250 2.1.0 Ok
+ -> RCPT TO:<bbo@lab.test>
+<** 550 5.1.1 <bbo@lab.test>: Recipient address rejected: User unknown in local recipient table
+ -> QUIT
+<-  221 2.0.0 Bye
+=== Connection closed with remote host.

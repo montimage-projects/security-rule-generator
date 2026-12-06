@@ -1,0 +1,20 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   381.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   caldera-beacon.pcap exit=0
+PASS attack    caldera-beacon.pcap: 5 alert(s) for rule 381 (need >= 1)
+     sample: 10,0,"",1796548299,381,"detected","attack","Caldera Sandcat HTTP C2 beacon (carrier of T1087.002 net user /domain tasking): POST /beacon with a base64(JSON) agent profile body",{"event_1":{"timestamp":1796546101.273864,"counter":18,"attributes":[["meta.utime",1796546101.273864],["ip.src","203.0.113.112"],["ip.dst","203.0.113.102"],["tcp.src_port",44318],["tcp.dest_port",8888],["tcp.payload_len",63
+     sample: 10,0,"",1796548299,381,"detected","attack","Caldera Sandcat HTTP C2 beacon (carrier of T1087.002 net user /domain tasking): POST /beacon with a base64(JSON) agent profile body",{"event_1":{"timestamp":1796546101.275869,"counter":32,"attributes":[["meta.utime",1796546101.275869],["ip.src","203.0.113.112"],["ip.dst","203.0.113.102"],["tcp.src_port",44330],["tcp.dest_port",8888],["tcp.payload_len",10
+PASS runtime   http-browse.pcap exit=0
+PASS benign    http-browse.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad caldera-beacon.pcap: caldera-beacon.pcap, 82 frames, 77 tcp, sha256 99c80f47703f matches, source sha256 65e076601645 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/caldera-beacon.pcap: 5 alert(s) for rule 381, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad http-browse.pcap: http-browse.pcap, 57 frames, 52 tcp, sha256 170facc433e1 matches, source sha256 da6eae5cba9c matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/http-browse.pcap: 0 alert(s) for rule 381, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng caldera-beacon.pcap: caldera-beacon.pcapng, 82 frames, format only, sha256 cf56ef7ba4de matches, source sha256 65e076601645 matches, source verify PASS (5 checks)
+PASS profile   pcapng/caldera-beacon.pcapng: 5 alert(s) for rule 381, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng http-browse.pcap: http-browse.pcapng, 57 frames, format only, sha256 265a7251a529 matches, source sha256 da6eae5cba9c matches, source verify PASS (6 checks)
+PASS profile   pcapng/http-browse.pcapng: 0 alert(s) for rule 381, same verdict as the original (0 alerts)
+RESULT PASS

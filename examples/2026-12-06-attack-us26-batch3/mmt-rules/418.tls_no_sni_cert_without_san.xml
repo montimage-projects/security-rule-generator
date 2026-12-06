@@ -1,0 +1,79 @@
+<beginning>
+<!-- Attack: Metasploit reverse_https (T1573.002) wraps the Meterpreter channel in TLS: the stager is assumed to connect to the handler by IP address (LHOST given as an address), so its ClientHello carries no server name, and the handler presents a certificate Rex generates on the fly with random names and only a basicConstraints extension.
+     Signal: TLS on TCP, ClientHello client to server with no server_name extension, then within 5 s on the reverse 4-tuple a cleartext Certificate handshake (TLS 1.2 or older) whose leaf certificate has no subjectAltName extension (OID 2.5.29.17); distinctive because browsers and API clients send SNI to named services and publicly trusted server certificates always carry subjectAltName, so a nameless session to a server with a bare generated certificate points to a C2 handler or an unmanaged appliance.
+     Sources: https://raw.githubusercontent.com/rapid7/rex-socket/master/lib/rex/socket/ssl.rb (ssl_generate_certificate: random subject and issuer, only basicConstraints CA:FALSE); https://raw.githubusercontent.com/rapid7/metasploit-framework/master/lib/msf/core/handler/reverse_https.rb (reverse_https handler, HTTP over SSL); https://raw.githubusercontent.com/cabforum/servercert/main/docs/BR.md (publicly trusted server certificates carry subjectAltName); detection: none found (searched: web search for Meterpreter reverse_https certificate detection)
+     References: ATT&CK T1573.002; CAPEC none found; CVE none found
+     Scope: heuristic: also fires on any TLS service reached by IP that serves a host-generated certificate without SAN (appliance web UIs, RDP over TLS with its self-signed host certificate); misses TLS 1.3 (certificate encrypted), a handler given a CA-issued certificate (HandlerSSLCert), a stager that sends SNI, and a leaf certificate split across TCP segments; MMT-DPI exposes no certificate or extension fields, so both events parse tcp.p_payload (DPI WORKAROUND).
+     Evidence: traces/g3-tls-c2/msf-tls.pcap (reimplementation over real TLS 1.2); benign g3-tls-c2/benign.pcap and g3-faketls/benign.pcap (same certificate, SNI present) and the 8 benign-noise traces. Also lab/mmt/G3/tls_nosni_san.pcap (real TLS 1.2, no SNI, certificate with SAN: 0 alerts) and tls_nosni_nosan.pcap (real TLS 1.2 positive control: 2 alerts). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="5" property_id="418" type_property="ATTACK"
+    description="Encrypted C2 heuristic (T1573.002): TLS ClientHello without SNI answered by a leaf certificate without subjectAltName (Metasploit reverse_https style)">
+    <event value="COMPUTE" event_id="1" description="TLS ClientHello with no server_name extension"
+        boolean_expression="((tcp.payload_len &gt; 45) &amp;&amp; (#em_ch_nosni( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="server Certificate on the reverse 4-tuple whose leaf has no subjectAltName"
+        boolean_expression="((ip.src == ip.dst.1) &amp;&amp; (ip.dst == ip.src.1) &amp;&amp; (tcp.src_port == tcp.dest_port.1) &amp;&amp; (tcp.dest_port == tcp.src_port.1) &amp;&amp; (#em_cert_nosan( tcp.p_payload, tcp.payload_len ) == 1))"/>
+</property>
+<embedded_functions><![CDATA[
+static inline size_t em_be16( const unsigned char *p ){ return ((size_t) p[0] << 8) | p[1]; }
+static inline size_t em_be24( const unsigned char *p ){ return ((size_t) p[0] << 16) | ((size_t) p[1] << 8) | p[2]; }
+/* 1 when the segment starts with a whole ClientHello that has no server_name (type 0) extension */
+static inline int em_ch_nosni( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t n = (size_t) len, rl, hl, o, end, el;
+	if( p == NULL || n < 47 ) return 0;
+	if( p[0] != 0x16 || p[1] != 3 || p[5] != 1 ) return 0;
+	rl = em_be16( p + 3 ); hl = em_be24( p + 6 );
+	if( 5 + rl > n || hl + 4 > rl ) return 0;
+	end = 9 + hl;
+	o = 9 + 2 + 32;
+	if( o + 1 > end ) return 0;
+	o += 1 + p[o];
+	if( o + 2 > end ) return 0;
+	o += 2 + em_be16( p + o );
+	if( o + 1 > end ) return 0;
+	o += 1 + p[o];
+	if( o > end ) return 0;
+	if( o == end ) return 1;
+	if( o + 2 > end ) return 0;
+	el = em_be16( p + o ); o += 2;
+	if( o + el > end ) return 0;
+	end = o + el;
+	while( o + 4 <= end ){
+		size_t t = em_be16( p + o ), l = em_be16( p + o + 2 );
+		if( t == 0 ) return 0;
+		o += 4 + l;
+	}
+	return ( o == end ) ? 1 : 0;
+}
+/* 1 when the segment holds a Certificate handshake whose whole leaf certificate lacks the subjectAltName OID 06 03 55 1D 11 */
+static inline int em_cert_nosan( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t n = (size_t) len, off = 0;
+	int recs = 0;
+	if( p == NULL || n < 20 ) return 0;
+	while( off + 5 <= n && recs++ < 16 ){
+		size_t rl = em_be16( p + off + 3 ), h, rend;
+		if( p[off] < 20 || p[off] > 23 || p[off+1] != 3 ) return 0;
+		rend = off + 5 + rl;
+		if( rend > n ) rend = n;
+		if( p[off] == 0x16 ){
+			h = off + 5;
+			while( h + 4 <= rend ){
+				size_t ml = em_be24( p + h + 1 );
+				if( p[h] == 11 ){
+					size_t c = h + 4 + 3, cl, i;
+					if( c + 3 > rend ) return 0;
+					cl = em_be24( p + c ); c += 3;
+					if( cl < 100 || c + cl > rend || p[c] != 0x30 ) return 0;
+					for( i = c; i + 5 <= c + cl; i++ )
+						if( p[i] == 0x06 && p[i+1] == 0x03 && p[i+2] == 0x55 && p[i+3] == 0x1D && p[i+4] == 0x11 ) return 0;
+					return 1;
+				}
+				h += 4 + ml;
+			}
+		}
+		off += 5 + rl;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

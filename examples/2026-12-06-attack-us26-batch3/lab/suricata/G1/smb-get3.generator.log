@@ -1,0 +1,9 @@
+[gen] waiting for DC 203.0.113.100 (LDAP 389 + SMB 445)
+[gen] DC reachable after 1s
+### Benign SMB (suricata-G1 extra negative): a user opens three documents from the share, one get per file, within a minute (below the 4-file threshold of sid 1092401)
++ smbclient //203.0.113.100/data -U LAB.TEST\Administrator%Passw0rd!Lab123 -c lcd /tmp; get finance-2026.xlsx; get clients.csv; get reports\report.docx
+  getting file \finance-2026.xlsx of size 72 as finance-2026.xlsx (14.1 KiloBytes/sec) (average 14.1 KiloBytes/sec)
+  getting file \clients.csv of size 66 as clients.csv (660000.0 KiloBytes/sec) (average 27.0 KiloBytes/sec)
+  getting file \reports\report.docx of size 49 as reports\report.docx (47.8 KiloBytes/sec) (average 30.4 KiloBytes/sec)
+  (rc=0)
+[gen] mode smb-get3 complete

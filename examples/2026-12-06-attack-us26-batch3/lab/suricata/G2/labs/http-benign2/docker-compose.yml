@@ -1,0 +1,40 @@
+# summary: suricata-G2 extra benign HTTP lab (issue #91 batch 3): reuses the G2 lab-builder images
+#   (real Apache victim + curl client) for ordinary downloads and requests that look like the G2 HTTP
+#   attack signals (PDF/ZIP downloads, a search for the word whoami, a cmd=status API call, a login
+#   POST, a page that mentions HTA in text). Benign only.
+# Run: cyberlab run http-benign2 benign-lookalike
+name: cyberlab-attack-us26-b3-suricata-g2-http
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 198.51.100.240/28 } ] }
+services:
+  victim:
+    image: cyberlab-attack-us26-b3-g2-http-victim:latest
+    hostname: web
+    labels: [attack-us26-b3-suricata-g2]
+    networks: { lab: { ipv4_address: 198.51.100.250 } }
+    volumes: [ "./site-extra:/var/www/html/extra:ro" ]
+    expose: ["80"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/80'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    labels: [attack-us26-b3-suricata-g2]
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-benign-lookalike}.pcap tcp port 80
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-benign-lookalike}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: cyberlab-attack-us26-b3-g2-http-generator:latest
+    labels: [attack-us26-b3-suricata-g2]
+    networks: { lab: { ipv4_address: 198.51.100.251 } }
+    volumes: [ "./client/run.sh:/lab/run.sh:ro" ]
+    depends_on:
+      victim: { condition: service_healthy }
+      capture: { condition: service_healthy }
+    command: ["victim", "${MODE:-benign-lookalike}"]

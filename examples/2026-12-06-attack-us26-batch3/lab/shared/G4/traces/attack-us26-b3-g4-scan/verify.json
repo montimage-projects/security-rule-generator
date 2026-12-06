@@ -1,0 +1,90 @@
+{
+ "nmap-sweep.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "69 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 1 && arp.src.proto_ipv4 == 198.51.100.140' matches 66 frame(s) with 32 distinct arp.dst.proto_ipv4 value(s), expected 25..\u221e [claim: nmap -sn ARP sweep asks for most of the /27]"
+   },
+   {
+    "ok": true,
+    "check": "'arp.opcode == 2 && arp.src.proto_ipv4 == 198.51.100.130' matches 3 frame(s), expected 1..\u221e [claim: the live lab host answers]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 69,
+  "linktype": "ether",
+  "duration": "4.355298 seconds",
+  "sha256": "e5517036b94422565d74163be1f84dd039b487fdbacaf40080cc55085c436462"
+ },
+ "nmap-scan.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "263 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && ip.src == 198.51.100.140' matches 105 frame(s) with 100 distinct tcp.dstport value(s), expected 90..\u221e [claim: SYN probes to ~100 distinct ports (--top-ports 100)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1 && tcp.flags.ack == 1 && ip.src == 198.51.100.130' matches 95 frame(s), expected 50..\u221e [claim: closed ports answer RST/ACK]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 1 && ip.src == 198.51.100.130' matches 10 frame(s) with 5 distinct tcp.srcport value(s), expected 4..\u221e [claim: open ports answer SYN/ACK]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 254 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 263,
+  "linktype": "ether",
+  "duration": "9.232968 seconds",
+  "sha256": "5f91ee7b2d2dcdff60a8c92ea89595c517d2f7818fa861ba0713e39aa3bd6be0"
+ },
+ "scan-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "58 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 4 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 8 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && ip.src == 198.51.100.140' matches 4 frame(s) with 2 distinct tcp.dstport value(s), expected 0..3 [claim: normal use touches at most a few ports]"
+   }
+  ],
+  "frames": 58,
+  "linktype": "ether",
+  "duration": "6.104297 seconds",
+  "sha256": "3717f00d6f43c68422809fc545b417beb46a433a0ea1905ee7ae32f22171f38d"
+ }
+}

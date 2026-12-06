@@ -1,0 +1,42 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091460 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance phish-link-download.pcap: lab capture, sha256 3fc39a345ab9 matches, cyberlab verify 5 check(s) ok, lab http-delivery, 20 frames
+PASS provenance benign-browse.pcap: lab capture, sha256 961e9ecc056c matches, cyberlab verify 7 check(s) ok, lab http-delivery, 30 frames
+PASS runtime   phish-link-download.pcap: exit 0, 20 packets analyzed
+PASS attack    phish-link-download.pcap: 1 alert(s) for sid 1091460 (need >= 1)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed
+PASS benign    benign-browse.pcap: 0 alerts for sid 1091460
+PASS runtime   phish-link-download.pcap: exit 0, 20 packets analyzed (-k all)
+NOTE profile   original default(-k all) phish-link-download.pcap: 0 alert(s) for sid 1091460 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   original default(-k all) benign-browse.pcap: 0 alert(s) for sid 1091460, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad phish-link-download.pcap: phish-link-download.pcap, 20 frames, 20 tcp, sha256 8b39cc71bf3d matches, source sha256 3fc39a345ab9 matches, source verify PASS (5 checks)
+PASS runtime   phish-link-download.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   checksum-bad/phish-link-download.pcap default(-k all): 0 alert(s) for sid 1091460, same verdict as the original (< 1 alert(s))
+PASS runtime   phish-link-download.pcap: exit 0, 20 packets analyzed
+PASS profile   checksum-bad/phish-link-download.pcap -k none: 1 alert(s) for sid 1091460, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-browse.pcap: benign-browse.pcap, 30 frames, 30 tcp, sha256 6a9a219347ee matches, source sha256 961e9ecc056c matches, source verify PASS (7 checks)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   checksum-bad/benign-browse.pcap default(-k all): 0 alert(s) for sid 1091460, same verdict as the original (0 alerts)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed
+PASS profile   checksum-bad/benign-browse.pcap -k none: 0 alert(s) for sid 1091460, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng phish-link-download.pcap: phish-link-download.pcapng, 20 frames, format only, sha256 1c1a8024ff3a matches, source sha256 3fc39a345ab9 matches, source verify PASS (5 checks)
+PASS runtime   phish-link-download.pcapng: exit 0, 20 packets analyzed (-k all)
+PASS profile   pcapng/phish-link-download.pcapng default(-k all): 0 alert(s) for sid 1091460, same verdict as the original (< 1 alert(s))
+PASS runtime   phish-link-download.pcapng: exit 0, 20 packets analyzed
+PASS profile   pcapng/phish-link-download.pcapng -k none: 1 alert(s) for sid 1091460, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-browse.pcap: benign-browse.pcapng, 30 frames, format only, sha256 0a90f817bac6 matches, source sha256 961e9ecc056c matches, source verify PASS (7 checks)
+PASS runtime   benign-browse.pcapng: exit 0, 30 packets analyzed (-k all)
+PASS profile   pcapng/benign-browse.pcapng default(-k all): 0 alert(s) for sid 1091460, same verdict as the original (0 alerts)
+PASS runtime   benign-browse.pcapng: exit 0, 30 packets analyzed
+PASS profile   pcapng/benign-browse.pcapng -k none: 0 alert(s) for sid 1091460, same verdict as the original (0 alerts)
+SHA256 132a9d2860f02f4fbbdf6d77daf218db46ebd1b3bac20a4e033a041bbc53cc30 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/rules/1091460.T1566.002-Phishing.rules
+SHA256 3fc39a345ab9ee7148b030c42694a9e6a73fb91b6d893a2d86b478a69948100a /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/phish-link-download.pcap
+SHA256 961e9ecc056c73188e72c6aaef199743b600c21e673c96729bdfd34010e77983 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/benign-browse.pcap
+SHA256 8b39cc71bf3db00ea6e57e50b3cdbdb7cf39175963b52195a9b8e5e135332e55 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/checksum-bad/phish-link-download.pcap
+SHA256 6a9a219347eec797bff4c6025cf323cde3aced0e69ff0ce38481bcc0c4e3af0b /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/checksum-bad/benign-browse.pcap
+SHA256 1c1a8024ff3a5b9a304d4cc924a2116e2b8b5ff69938f342cfcc554a57c7d4c7 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/pcapng/phish-link-download.pcapng
+SHA256 0a90f817bac618b7aaceb40a43fa8aa281b51d14b3eddfea3509679b1fcb6ec7 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/pcapng/benign-browse.pcapng
+RESULT PASS

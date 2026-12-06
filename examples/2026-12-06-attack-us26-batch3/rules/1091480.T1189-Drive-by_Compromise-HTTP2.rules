@@ -1,0 +1,6 @@
+# Attack: Drive-by compromise, executable download variant (ATT&CK T1189): a page the victim browses redirects the browser to a Windows executable that the user is lured to run (lab: Apache serves download.html then an inert MZ stub payload.exe).
+# Signal: HTTP server->client 200 response whose decoded body starts with the DOS/PE magic "MZ"; distinctive because ordinary browsing returns HTML, scripts, images and documents, not Windows executables. Presence-style: any cleartext .exe download (installers included) matches.
+# Sources: https://attack.mitre.org/techniques/T1189/; detection: ET Open 2064060 / 2023768 (x-msdownload responses with MZ / payload checks in file_data) (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1189; CAPEC none found; CVE none found
+# Lab: lab/shared/G2 http-delivery driveby-exe-download.pcap (attack); benign-browse, snort-g2-http benign-hard (.pdf/.zip/.txt), 8 benign-noise (benign).
+alert http (msg:"US26 T1189 drive-by - Windows executable (MZ) delivered in an HTTP response"; flow:to_client,established; http_stat_code; content:"200"; file_data; content:"MZ",depth 2,fast_pattern; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1189/; sid:1091480; rev:1;)

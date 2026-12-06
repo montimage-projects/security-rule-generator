@@ -1,0 +1,42 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091450 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance internal-phish.pcap: lab capture, sha256 7d0f43497743 matches, cyberlab verify 5 check(s) ok, lab smtp-delivery, 21 frames
+PASS provenance benign-mail.pcap: lab capture, sha256 06113223183b matches, cyberlab verify 7 check(s) ok, lab smtp-delivery, 21 frames
+PASS runtime   internal-phish.pcap: exit 0, 21 packets analyzed
+PASS attack    internal-phish.pcap: 1 alert(s) for sid 1091450 (need >= 1)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS benign    benign-mail.pcap: 0 alerts for sid 1091450
+PASS runtime   internal-phish.pcap: exit 0, 21 packets analyzed (-k all)
+NOTE profile   original default(-k all) internal-phish.pcap: 0 alert(s) for sid 1091450 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   original default(-k all) benign-mail.pcap: 0 alert(s) for sid 1091450, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad internal-phish.pcap: internal-phish.pcap, 21 frames, 21 tcp, sha256 61bff5f473b1 matches, source sha256 7d0f43497743 matches, source verify PASS (5 checks)
+PASS runtime   internal-phish.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   checksum-bad/internal-phish.pcap default(-k all): 0 alert(s) for sid 1091450, same verdict as the original (< 1 alert(s))
+PASS runtime   internal-phish.pcap: exit 0, 21 packets analyzed
+PASS profile   checksum-bad/internal-phish.pcap -k none: 1 alert(s) for sid 1091450, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-mail.pcap: benign-mail.pcap, 21 frames, 21 tcp, sha256 592f6b6bf572 matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   checksum-bad/benign-mail.pcap default(-k all): 0 alert(s) for sid 1091450, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS profile   checksum-bad/benign-mail.pcap -k none: 0 alert(s) for sid 1091450, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng internal-phish.pcap: internal-phish.pcapng, 21 frames, format only, sha256 97c640298f68 matches, source sha256 7d0f43497743 matches, source verify PASS (5 checks)
+PASS runtime   internal-phish.pcapng: exit 0, 21 packets analyzed (-k all)
+PASS profile   pcapng/internal-phish.pcapng default(-k all): 0 alert(s) for sid 1091450, same verdict as the original (< 1 alert(s))
+PASS runtime   internal-phish.pcapng: exit 0, 21 packets analyzed
+PASS profile   pcapng/internal-phish.pcapng -k none: 1 alert(s) for sid 1091450, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-mail.pcap: benign-mail.pcapng, 21 frames, format only, sha256 ae2ee9e090cd matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed (-k all)
+PASS profile   pcapng/benign-mail.pcapng default(-k all): 0 alert(s) for sid 1091450, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed
+PASS profile   pcapng/benign-mail.pcapng -k none: 0 alert(s) for sid 1091450, same verdict as the original (0 alerts)
+SHA256 be8e2378ebd7e2bc99de3be21ef8a4dfede0eb678403c4783d8c5779086f7a38 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/rules/1091450.T1534-Internal_Spear-phishing-SMTP.rules
+SHA256 7d0f43497743860b70cae714d4fbe56d38a3f00379411f507cb877f131afa25a /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/internal-phish.pcap
+SHA256 06113223183bb14d9efbb9ed00e8e3664af34b83e20087051a165390a7d3ac0f /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/benign-mail.pcap
+SHA256 61bff5f473b1bbf3dc5ecd1b5ae02654e8b93d84f618b4d9dfd066a88746ae6d /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/checksum-bad/internal-phish.pcap
+SHA256 592f6b6bf572439206b4c8f830b853aa7112ad0d8848897140694e97bd8abf17 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/checksum-bad/benign-mail.pcap
+SHA256 97c640298f68440c8891a1705e4ef60e7d375058e074209c917a7199f2aef460 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/pcapng/internal-phish.pcapng
+SHA256 ae2ee9e090cd3d7d1dfaabcef0a9708e758fcaa15321f8b2cc1a458c4fab347e /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/pcapng/benign-mail.pcapng
+RESULT PASS

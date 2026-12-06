@@ -1,0 +1,61 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "tftp-os-image.pcap": [
+      {
+        "filter": "tftp.opcode == 1 && tftp.source_file == \"c2960x-universalk9-mz.152-7.E6.bin\"",
+        "min": 1,
+        "claim": "RRQ for an OS image"
+      },
+      {
+        "filter": "tftp.opcode == 3",
+        "min": 90,
+        "claim": "~97 DATA blocks of the 48 KiB image"
+      },
+      {
+        "filter": "frame contains \"LAB-INERT-OS-IMAGE\"",
+        "min": 1
+      },
+      {
+        "filter": "tftp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "tftp-os-upload.pcap": [
+      {
+        "filter": "tftp.opcode == 2 && tftp.destination_file == \"c2960x-universalk9-mz.152-7.E6.bin\"",
+        "min": 1,
+        "claim": "WRQ overwriting the OS image"
+      },
+      {
+        "filter": "tftp.opcode == 3",
+        "min": 30
+      },
+      {
+        "filter": "tftp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "tftp-config.pcap": [
+      {
+        "filter": "tftp.opcode == 1 && tftp.source_file == \"startup-config.txt\"",
+        "min": 1
+      },
+      {
+        "filter": "tftp",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "tftp.opcode == 2",
+        "max": 0
+      },
+      {
+        "filter": "frame contains \"LAB-INERT-OS-IMAGE\"",
+        "max": 0
+      }
+    ]
+  }
+}

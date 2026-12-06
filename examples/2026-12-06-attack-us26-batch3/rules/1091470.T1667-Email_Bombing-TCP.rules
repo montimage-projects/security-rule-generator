@@ -1,0 +1,6 @@
+# Attack: Email bombing (ATT&CK T1667): one sender floods a mail server with hundreds of messages to the same mailbox to bury legitimate mail (lab: swaks, 100 messages in about 4.5 s, one SMTP session per message).
+# Signal: SMTP client->server "MAIL FROM:" command at the start of a segment, more than 50 within 60 s from the same source on any TCP port (the capture is labelled TCP; the wire is SMTP); distinctive because an ordinary client sends a few messages a minute.
+# Sources: https://attack.mitre.org/techniques/T1667/; https://raw.githubusercontent.com/jetmore/swaks/develop/README.md (swaks SMTP transaction tool); detection: none found (searched ET Open emerging-all.rules https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1667; CAPEC none found; CVE none found
+# Threshold: detection_filter by_src count 50 / 60 s, set high to spare busy relays; not fitted to the lab trace.
+alert tcp any any -> any any (msg:"US26 T1667 email bombing - SMTP MAIL FROM flood from one source"; flow:to_server,established; content:"MAIL FROM:",nocase,depth 10,fast_pattern; detection_filter:track by_src, count 50, seconds 60; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1667/; sid:1091470; rev:1;)

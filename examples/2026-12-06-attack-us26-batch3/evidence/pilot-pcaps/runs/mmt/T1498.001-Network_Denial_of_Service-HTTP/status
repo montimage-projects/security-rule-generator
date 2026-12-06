@@ -1,0 +1,2 @@
+ruleset=mmt	name=T1498.001-Network_Denial_of_Service-HTTP	pcap=T1498.001-Network_Denial_of_Service-HTTP.pcapng
+rc=0	analyzed=?	seconds=5

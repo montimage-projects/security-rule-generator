@@ -1,0 +1,202 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "ssh-session.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner OpenSSH_9.6"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      }
+    ],
+    "scp-stego-jpg.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner OpenSSH_9.6"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      }
+    ],
+    "ssh-iptables-1.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner OpenSSH_9.6"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      }
+    ],
+    "ssh-iptables-2.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner OpenSSH_9.6"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      }
+    ],
+    "ssh-hw-addition.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"dropbear\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner dropbear"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      }
+    ],
+    "ssh-benign.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner OpenSSH_9.6"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      },
+      {
+        "filter": "ssh.protocol contains \"dropbear\"",
+        "max": 0
+      }
+    ],
+    "scp-benign.pcap": [
+      {
+        "filter": "ssh.protocol",
+        "min": 2,
+        "endpoints": 2,
+        "claim": "SSH identification strings from both ends"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130",
+        "min": 1,
+        "claim": "server banner OpenSSH_9.6"
+      },
+      {
+        "filter": "ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)"
+      },
+      {
+        "filter": "ssh.message_code == 20",
+        "min": 2,
+        "claim": "SSH_MSG_KEXINIT from both ends"
+      },
+      {
+        "filter": "tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 5
+      },
+      {
+        "filter": "ssh.protocol contains \"dropbear\"",
+        "max": 0
+      }
+    ]
+  }
+}

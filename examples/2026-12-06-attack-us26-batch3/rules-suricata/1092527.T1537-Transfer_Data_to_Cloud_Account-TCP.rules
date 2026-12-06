@@ -1,0 +1,7 @@
+# T1537-Transfer_Data_to_Cloud_Account-TCP  (sid 1092527)  PRESENCE-ONLY
+# Attack: The adversary moves files to another account through OneDrive sharing/sync; the transfer itself is ordinary HTTPS to the OneDrive service.
+# Signal: TLS ClientHello from client to server whose SNI is exactly onedrive.live.com; this is a presence-only rule (OneDrive is in use), not distinctive of misuse: benign OneDrive use carries the same SNI.
+# Sources: https://attack.mitre.org/techniques/T1537/ (technique); https://docs.suricata.io/en/suricata-7.0.0/rules/tls-keywords.html (tls.sni); detection: none found
+# References: ATT&CK T1537; CAPEC none found; CVE none found
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G3/g3-tls-c2
+alert tls any any -> any any (msg:"LOCAL-G3 POLICY T1537 PRESENCE-ONLY TLS SNI onedrive.live.com (cloud file transfer service in use)"; flow:established,to_server; tls.sni; content:"onedrive.live.com"; nocase; bsize:17; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1537/; metadata:mitre_technique_id T1537; sid:1092527; rev:1;)

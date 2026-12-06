@@ -1,0 +1,45 @@
+<beginning>
+<!-- Attack: Spearphishing link (T1566.002): the victim clicks a link in a phishing mail that leads to a cloned page and downloads a payload disguised as a document, e.g. invoice.pdf.exe, which then gives the attacker a session.
+     Signal: HTTP request, client to server, whose URI path (before any query) ends in a document or media extension followed by an executable or script extension (for example .pdf.exe, .doc.scr, .jpg.js). Distinctive because legitimate sites do not name downloads with two extensions where the visible one hides an executable; it is the double-extension masquerade ATT&CK lists as T1036.007.
+     Sources: https://attack.mitre.org/techniques/T1566/002/ (link that downloads applications, documents or executables); https://attack.mitre.org/techniques/T1036/007/ (double file extension, File.txt.exe); detection: https://attack.mitre.org/techniques/T1036/007/ (DET0366: benign-looking first extension followed by a dangerous second extension)
+     References: ATT&CK T1566.002, T1036.007; CAPEC CAPEC-163; CVE none found
+     Thresholds: none; one alert per matching request.
+     Evidence: lab/shared/G2 http-delivery phish-link-download.pcap (reimplementation of the SEToolkit clone plus payload chain, curl to Apache, lab capture); benign: http-delivery benign-browse.pcap and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="397" type_property="ATTACK"
+    description="Spearphishing link (T1566.002): HTTP request for a double-extension executable (document extension followed by executable extension)">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request whose URI path ends in a document extension followed by an executable extension"
+        boolean_expression="(#em_double_ext( http.uri ) == 1)"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline int em_ci( const char *p, size_t n, const char *lit ){
+	size_t i, m = strlen( lit );
+	if( n < m ) return 0;
+	for( i = 0; i < m; i++ ) if( tolower( (unsigned char) p[i] ) != lit[i] ) return 0;
+	return 1;
+}
+static inline int em_in_list( const char *p, size_t m, const char **lst, size_t cnt ){
+	size_t k;
+	for( k = 0; k < cnt; k++ ) if( strlen( lst[k] ) == m && em_ci( p, m, lst[k] ) ) return 1;
+	return 0;
+}
+static inline int em_double_ext( const char *uri ){
+	static const char *doc[] = { "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "rtf", "txt", "csv", "odt", "jpg", "jpeg", "png", "gif", "bmp", "mp3", "mp4", "avi", "zip", "rar" };
+	static const char *exe[] = { "exe", "scr", "pif", "com", "bat", "cmd", "js", "jse", "vbs", "vbe", "wsf", "hta", "msi", "lnk", "ps1", "jar", "cpl", "dll" };
+	size_t n = 0, d2, d1;
+	if( uri == NULL ) return 0;
+	while( uri[n] != 0 && uri[n] != '?' && uri[n] != '#' && n < 4096 ) n++;
+	for( d2 = n; d2 > 0 && uri[d2 - 1] != '.' && uri[d2 - 1] != '/'; d2-- );
+	if( d2 == 0 || uri[d2 - 1] != '.' || d2 >= n ) return 0;
+	if( ! em_in_list( uri + d2, n - d2, exe, sizeof exe / sizeof exe[0] ) ) return 0;
+	for( d1 = d2 - 1; d1 > 0 && uri[d1 - 1] != '.' && uri[d1 - 1] != '/'; d1-- );
+	if( d1 == 0 || uri[d1 - 1] != '.' ) return 0;
+	if( d1 >= 2 && uri[d1 - 2] == '/' ) return 0;
+	return em_in_list( uri + d1, d2 - 1 - d1, doc, sizeof doc / sizeof doc[0] );
+}
+]]></embedded_functions>
+</beginning>

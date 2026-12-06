@@ -1,0 +1,7 @@
+# T1496-Resource_Hijacking  (sid 1092525)
+# Attack: After downloading and running the XMRig miner, the hijacked host logs in to a mining pool over Stratum (line-delimited JSON-RPC on TCP) and submits shares, burning its CPU for the attacker.
+# Signal: TCP client to server, a JSON-RPC message with "method":"login" whose params carry an agent string starting XMRig/; distinctive because only the XMRig miner sends a Stratum login with its own user-agent, and generic JSON-RPC services do not use a login method with an agent field.
+# Sources: https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp (login request with login, pass, agent, rigid; compact rapidjson Writer); https://attack.mitre.org/techniques/T1496/ (technique); detection: none found
+# References: ATT&CK T1496; CAPEC none found; CVE none found
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G3/g3-xmrig-stratum
+alert tcp any any -> any any (msg:"LOCAL-G3 MINER T1496 XMRig Stratum login with XMRig agent"; flow:established,to_server; content:"\"agent\""; content:"XMRig/"; fast_pattern; pcre:"/\"method\"\s*:\s*\"login\"/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1496/; metadata:mitre_technique_id T1496; sid:1092525; rev:1;)

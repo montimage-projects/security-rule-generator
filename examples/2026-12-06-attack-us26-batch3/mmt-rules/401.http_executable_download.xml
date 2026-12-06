@@ -1,0 +1,29 @@
+<beginning>
+<!-- Attack: Drive-by compromise with an executable download (T1189): a page the victim browses to pushes a Windows executable (meta refresh, script redirect or a link), which the browser downloads and the user or an exploit runs.
+     Signal: HTTP, server to client: a 200 or 206 response whose body starts with the DOS/PE magic MZ right after the header block, in the segment that carries the status line. Class signal: it flags any Windows executable fetched over clear-text HTTP. Distinctive because browsing traffic is HTML, scripts, styles and media; a raw PE body over unencrypted HTTP is uncommon on user networks and is the payload step of a drive-by download.
+     Sources: https://attack.mitre.org/techniques/T1189/ (drive-by delivery to the browser, then download and execution); https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types (application/x-msdownload for exe, dll, msi); detection: https://attack.mitre.org/techniques/T1189/ (DET0176: suspicious resource fetches followed by unexpected file drops)
+     References: ATT&CK T1189; CAPEC none found; CVE none found
+     Thresholds: none; one alert per matching response.
+     Evidence: lab/shared/G2 http-delivery driveby-exe-download.pcap (reimplementation of the Shadyantra executable-download drive-by, inert MZ stub served by Apache, lab capture); benign: http-delivery benign-browse.pcap and the cyberlab benign-noise set. Intended overlap: phish-link-download (also an exe download). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="401" type_property="ATTACK"
+    description="Executable download over HTTP (T1189 drive-by payload): HTTP 200/206 response body starts with the PE magic MZ">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP response whose body begins with MZ right after the headers"
+        boolean_expression="((tcp.payload_len &gt; 16) &amp;&amp; (#em_pe_body( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_pe_body( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i;
+	if( p == NULL || n < 17 ) return 0;
+	if( memcmp( p, "HTTP/1.", 7 ) != 0 || p[8] != ' ' || p[9] != '2' || p[10] != '0' || ( p[11] != '0' && p[11] != '6' ) ) return 0;
+	for( i = 12; i + 5 < n && i < 8192; i++ )
+		if( p[i] == '\r' && p[i + 1] == '\n' && p[i + 2] == '\r' && p[i + 3] == '\n' )
+			return ( p[i + 4] == 'M' && p[i + 5] == 'Z' ) ? 1 : 0;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

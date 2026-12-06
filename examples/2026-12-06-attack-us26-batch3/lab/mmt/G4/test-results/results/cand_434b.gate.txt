@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   434.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : arp.ar_op (30.5), arp.ar_sip (30.7), arp.ar_tip (30.9), meta.utime (1.3)
+PASS runtime   nmap-sweep.pcap exit=0
+PASS attack    nmap-sweep.pcap: 1 alert(s) for rule 434 (need >= 1)
+     sample: 10,0,"",1796548487,434,"detected","attack","ARP host sweep (T1018): one sender asked for 20 distinct addresses within 5 s",{"event_1":{"timestamp":1796545418.721826,"counter":14,"attributes":[["meta.utime",1796545418.721826],["arp.ar_op",1],["arp.ar_sip","198.51.100.140"],["arp.ar_tip","198.51.100.138"]]},"event_2":{"timestamp":1796545418.721826,"counter":14,"attributes":[["arp.ar_sip","198.51.100
+PASS runtime   scan-benign.pcap exit=0
+PASS benign    scan-benign.pcap: 0 alerts
+RESULT PASS
+gate exit 0

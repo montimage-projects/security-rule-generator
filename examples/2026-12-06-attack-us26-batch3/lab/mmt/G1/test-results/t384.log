@@ -1,0 +1,115 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   384.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   gpo-discovery.pcap exit=0
+PASS attack    gpo-discovery.pcap: 1 alert(s) for rule 384 (need >= 1)
+     sample: 10,0,"",1796548216,384,"detected","attack","Group Policy discovery (T1615): LDAP subtree/one-level search for all groupPolicyContainer objects (objectClass or objectCategory)",{"event_1":{"timestamp":1796546336.351165,"counter":27,"attributes":[["tcp.dest_port",389],["tcp.payload_len",133],["tcp.p_payload","0.....c}.$CN=Policies,CN=System,DC=lab,DC=test....."]]},"event_2":{"timestamp":1796546336.3
+PASS runtime   gpo-objcat.pcap exit=0
+PASS attack    gpo-objcat.pcap: 1 alert(s) for rule 384 (need >= 1)
+     sample: 10,0,"",1796548217,384,"detected","attack","Group Policy discovery (T1615): LDAP subtree/one-level search for all groupPolicyContainer objects (objectClass or objectCategory)",{"event_1":{"timestamp":1796547173.957347,"counter":27,"attributes":[["tcp.dest_port",389],["tcp.payload_len",109],["tcp.p_payload","0k...cf..DC=lab,DC=test....."]]},"event_2":{"timestamp":1796547173.957347,"counter":27,"att
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   tls-retry-reset-nat.pcap exit=0
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   dcshadow.pcap exit=0
+PASS benign    dcshadow.pcap: 0 alerts
+PASS runtime   smb-collection-benign.pcap exit=0
+PASS benign    smb-collection-benign.pcap: 0 alerts
+PASS runtime   smb-collection.pcap exit=0
+PASS benign    smb-collection.pcap: 0 alerts
+PASS runtime   winreg-modify.pcap exit=0
+PASS benign    winreg-modify.pcap: 0 alerts
+PASS runtime   winreg-query.pcap exit=0
+PASS benign    winreg-query.pcap: 0 alerts
+PASS runtime   caldera-beacon.pcap exit=0
+PASS benign    caldera-beacon.pcap: 0 alerts
+PASS runtime   http-browse.pcap exit=0
+PASS benign    http-browse.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   dcsync-nopriv.pcap exit=0
+PASS benign    dcsync-nopriv.pcap: 0 alerts
+PASS runtime   dcsync.pcap exit=0
+PASS benign    dcsync.pcap: 0 alerts
+PASS runtime   psexec.pcap exit=0
+PASS benign    psexec.pcap: 0 alerts
+PASS runtime   qwinsta.pcap exit=0
+PASS benign    qwinsta.pcap: 0 alerts
+PASS runtime   share-removal.pcap exit=0
+PASS benign    share-removal.pcap: 0 alerts
+PASS runtime   trust-discovery.pcap exit=0
+PASS benign    trust-discovery.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   fixed-challenge.pcap exit=0
+PASS benign    fixed-challenge.pcap: 0 alerts
+PASS runtime   gpo-base-benign.pcap exit=0
+PASS benign    gpo-base-benign.pcap: 0 alerts
+PASS runtime   smb-files-benign.pcap exit=0
+PASS benign    smb-files-benign.pcap: 0 alerts
+PASS runtime   winreg-net-setvalue.pcap exit=0
+PASS benign    winreg-net-setvalue.pcap: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+PASS runtime   driveby-exe-download.pcap exit=0
+PASS benign    driveby-exe-download.pcap: 0 alerts
+PASS runtime   driveby-html-compiler.pcap exit=0
+PASS benign    driveby-html-compiler.pcap: 0 alerts
+PASS runtime   phish-link-download.pcap exit=0
+PASS benign    phish-link-download.pcap: 0 alerts
+PASS runtime   webshell.pcap exit=0
+PASS benign    webshell.pcap: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   email-bomb.pcap exit=0
+PASS benign    email-bomb.pcap: 0 alerts
+PASS runtime   email-enum.pcap exit=0
+PASS benign    email-enum.pcap: 0 alerts
+PASS runtime   internal-phish.pcap exit=0
+PASS benign    internal-phish.pcap: 0 alerts
+PASS runtime   phish-attachment.pcap exit=0
+PASS benign    phish-attachment.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   caldera.pcap exit=0
+PASS benign    caldera.pcap: 0 alerts
+PASS runtime   covenant.pcap exit=0
+PASS benign    covenant.pcap: 0 alerts
+PASS runtime   msf-http.pcap exit=0
+PASS benign    msf-http.pcap: 0 alerts
+PASS runtime   regsvr32.pcap exit=0
+PASS benign    regsvr32.pcap: 0 alerts
+PASS runtime   social.pcap exit=0
+PASS benign    social.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   cloud-gdrive.pcap exit=0
+PASS benign    cloud-gdrive.pcap: 0 alerts
+PASS runtime   cloud-onedrive.pcap exit=0
+PASS benign    cloud-onedrive.pcap: 0 alerts
+PASS runtime   msf-tls.pcap exit=0
+PASS benign    msf-tls.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS

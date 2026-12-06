@@ -1,0 +1,14 @@
+     WARNING: /in/rules.rules:186 1:1091555:1 has no service with ssl option
+     WARNING: /in/rules.rules:197 1:1091560:1 has no service with ssl option
+     WARNING: content based rule 1:1091600 has no eligible fast pattern
+     WARNING: port rule 1:1091600:1 has no fast pattern
+     WARNING: port rule 1:1091601:1 has no fast pattern
+     WARNING: port rule 1:1091615:1 has no fast pattern
+     WARNING: port rule 1:1091590:1 has no fast pattern
+     WARNING: http2 rule 1:1091485:1 has no fast pattern
+NOTE lint-perf rule 1:1091600:1 has no fast pattern
+NOTE lint-perf rule 1:1091601:1 has no fast pattern
+NOTE lint-perf rule 1:1091615:1 has no fast pattern
+NOTE lint-perf rule 1:1091590:1 has no fast pattern
+NOTE lint-perf rule 1:1091485:1 has no fast pattern
+PASS lint      38 rule(s) loaded: text rules 257 = baseline 219 + 38, exit 0

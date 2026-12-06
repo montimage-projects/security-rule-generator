@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "cloud-onedrive.pcap",
+  "sha256": "03c3f838a2c4706b33db365543d3dedeb031b38960fa9d9dd7e0c0daa6758c34",
+  "origin": "lab capture",
+  "frames": 44,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "pcapng",
+ "output": "cloud-onedrive.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 44,
+ "changed": {},
+ "sha256": "ba6960f447b0a44e4d6fb67db9bbfa52a885abf71320ece897006aee157dd4f6",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 44 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T08:30:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

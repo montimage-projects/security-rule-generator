@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   420.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   xmrig_compact.pcap exit=0
+PASS attack    xmrig_compact.pcap: 2 alert(s) for rule 420 (need >= 1)
+     sample: 10,0,"",1796548205,420,"detected","attack","Cryptomining (T1496): Stratum mining login (agent/pass) or share submit (job_id/nonce) in a TCP payload",{"event_1":{"timestamp":1796541000.039999,"counter":4,"attributes":[["tcp.payload_len",175],["tcp.p_payload","{.id.:1,.jsonrpc.:.2.0.,.method.:.login.,.params.:{.login.:.LAB-PLACEHOLDER-WALLET.,.pass.:.x.,.agent.:.XMRig/6.21.0 (Linux x86_64) libuv/1.4
+     sample: 10,0,"",1796548205,420,"detected","attack","Cryptomining (T1496): Stratum mining login (agent/pass) or share submit (job_id/nonce) in a TCP payload",{"event_1":{"timestamp":1796541000.119999,"counter":12,"attributes":[["tcp.payload_len",188],["tcp.p_payload","{.id.:2,.jsonrpc.:.2.0.,.method.:.submit.,.params.:{.id.:.lab-sess-1.,.job_id.:.lab-job-1.,.nonce.:.11223302.,.result.:.abababababababababab
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS

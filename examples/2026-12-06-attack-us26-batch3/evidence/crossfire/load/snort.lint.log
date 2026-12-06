@@ -1,0 +1,131 @@
+--------------------------------------------------
+WARNING: /in/rules.rules:186 1:1091555:1 has no service with ssl option
+WARNING: /in/rules.rules:197 1:1091560:1 has no service with ssl option
+o")~   Snort++ 3.7.3.0
+--------------------------------------------------
+Loading /etc/snort/snort.lua:
+Loading snort_defaults.lua:
+Finished snort_defaults.lua:
+	active
+	daq
+	host_cache
+	host_tracker
+	hosts
+	network
+	packets
+	process
+	search_engine
+	so_proxy
+	pop
+	rpc_decode
+	sip
+	ssh
+	ssl
+	telnet
+	cip
+	dnp3
+	iec104
+	mms
+	s7commplus
+	dce_smb
+	dce_tcp
+	dce_udp
+	dce_http_proxy
+	dce_http_server
+	gtp_inspect
+	port_scan
+	smtp
+	ftp_server
+	ftp_client
+	http2_inspect
+	js_norm
+	appid
+	wizard
+	binder
+	ips
+	classifications
+	file_policy
+	file_id
+	http_inspect
+	ftp_data
+	modbus
+	normalizer
+	netflow
+	imap
+	dns
+	back_orifice
+	arp_spoof
+	stream_file
+	stream_user
+	stream_udp
+	stream_tcp
+	stream_icmp
+	stream_ip
+	stream
+	alerts
+	output
+	references
+	decode
+	trace
+Finished /etc/snort/snort.lua:
+Loading file_id.rules_file:
+Loading file_magic.rules:
+Finished file_magic.rules:
+Finished file_id.rules_file:
+Loading rule args:
+Loading /in/rules.rules:
+Finished /in/rules.rules:
+Finished rule args:
+--------------------------------------------------WARNING: content based rule 1:1091600 has no eligible fast pattern
+WARNING: port rule 1:1091600:1 has no fast pattern
+WARNING: port rule 1:1091601:1 has no fast pattern
+WARNING: port rule 1:1091615:1 has no fast pattern
+WARNING: port rule 1:1091590:1 has no fast pattern
+
+pcre counts
+               pcre_rules: 23
+              pcre_native: 23
+--------------------------------------------------
+ips policies rule stats
+              id  loaded  shared enabled    file
+               0     257       0     257    /etc/snort/snort.lua
+--------------------------------------------------
+rule counts
+       total rules loaded: 257
+               text rules: 257
+            option chains: 257
+            chain headers: 13
+                 flowbits: 6
+--------------------------------------------------
+port rule counts
+             tcp     udp    icmp      ip
+     any      10       0       0       0
+     src       1       1       0       0
+     dst      10       2       0       0
+   total      21       3       0       0
+--------------------------------------------------
+service rule counts          to-srv  to-cli
+                  file_id:      219     219
+                     http:        8       4
+                    http2:        8       4
+                    http3:        8       4
+                      WARNING: http2 rule 1:1091485:1 has no fast pattern
+ssl:        2       0
+                    total:      245     231
+--------------------------------------------------
+fast pattern groups
+                      src: 4
+                      dst: 12
+                      any: 2
+                to_server: 17
+                to_client: 7
+--------------------------------------------------
+search engine (ac_bnfa)
+        fast pattern only: 11
+appid: MaxRss diff: 3016
+appid: patterns loaded: 300
+--------------------------------------------------
+pcap DAQ configured to passive.
+
+Snort successfully validated the configuration (with 8 warnings).
+o")~   Snort exiting

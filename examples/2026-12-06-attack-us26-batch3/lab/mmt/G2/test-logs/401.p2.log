@@ -1,0 +1,24 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   401.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   driveby-exe-download.pcapng exit=0
+PASS attack    driveby-exe-download.pcapng: 1 alert(s) for rule 401 (need >= 1)
+     sample: 10,0,"",1796546796,401,"detected","attack","Executable download over HTTP (T1189 drive-by payload): HTTP 200/206 response body starts with the PE magic MZ",{"event_1":{"timestamp":1796545557.538528,"counter":16,"attributes":[["tcp.payload_len",309],["tcp.p_payload","HTTP/1.1 200 OK..Date: Sun, 06 Dec 2026 08:25:57 GMT..Server: Apache/2.4.71 (Debian)..Last-Modified: Sun, 06 Dec 2026 08:24:31 GMT..E
+PASS runtime   driveby-exe-download.pcap exit=0
+PASS attack    driveby-exe-download.pcap: 1 alert(s) for rule 401 (need >= 1)
+     sample: 10,0,"",1796546796,401,"detected","attack","Executable download over HTTP (T1189 drive-by payload): HTTP 200/206 response body starts with the PE magic MZ",{"event_1":{"timestamp":1796545557.538528,"counter":16,"attributes":[["tcp.payload_len",309],["tcp.p_payload","HTTP/1.1 200 OK..Date: Sun, 06 Dec 2026 08:25:57 GMT..Server: Apache/2.4.71 (Debian)..Last-Modified: Sun, 06 Dec 2026 08:24:31 GMT..E
+PASS runtime   smtp-lookalike.pcap exit=0
+PASS benign    smtp-lookalike.pcap: 0 alerts
+PASS runtime   http-lookalike.pcap exit=0
+PASS benign    http-lookalike.pcap: 0 alerts
+PASS runtime   benign-mail.pcapng exit=0
+PASS benign    benign-mail.pcapng: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   benign-browse.pcapng exit=0
+PASS benign    benign-browse.pcapng: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+RESULT PASS
+exit 0

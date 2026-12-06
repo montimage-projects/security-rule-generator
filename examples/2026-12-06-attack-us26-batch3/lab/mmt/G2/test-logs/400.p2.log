@@ -1,0 +1,26 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   400.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.packet_count (153.4099), ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   driveby-html-compiler.pcapng exit=0
+PASS attack    driveby-html-compiler.pcapng: 2 alert(s) for rule 400 (need >= 1)
+     sample: 10,0,"",1796546792,400,"detected","attack","Drive-by HTA delivery (T1189/T1218.005): HTTP serves or requests an HTML Application (application/hta, hta:application tag or .hta URI)",{"event_1":{"timestamp":1796545541.603634,"counter":14,"attributes":[["http.packet_count",3],["tcp.payload_len",131],["tcp.p_payload","GET /update.hta HTTP/1.1..Host: victim..User-Agent: Mozilla/5.0 (Windows NT 10.0; Tr
+     sample: 10,0,"",1796546792,400,"detected","attack","Drive-by HTA delivery (T1189/T1218.005): HTTP serves or requests an HTML Application (application/hta, hta:application tag or .hta URI)",{"event_1":{"timestamp":1796545541.604441,"counter":16,"attributes":[["http.packet_count",4],["tcp.payload_len",620],["tcp.p_payload","HTTP/1.1 200 OK..Date: Sun, 06 Dec 2026 08:25:41 GMT..Server: Apache/2.4.71 (Debian)
+PASS runtime   driveby-html-compiler.pcap exit=0
+PASS attack    driveby-html-compiler.pcap: 2 alert(s) for rule 400 (need >= 1)
+     sample: 10,0,"",1796546792,400,"detected","attack","Drive-by HTA delivery (T1189/T1218.005): HTTP serves or requests an HTML Application (application/hta, hta:application tag or .hta URI)",{"event_1":{"timestamp":1796545541.603634,"counter":14,"attributes":[["http.packet_count",3],["tcp.payload_len",131],["tcp.p_payload","GET /update.hta HTTP/1.1..Host: victim..User-Agent: Mozilla/5.0 (Windows NT 10.0; Tr
+     sample: 10,0,"",1796546792,400,"detected","attack","Drive-by HTA delivery (T1189/T1218.005): HTTP serves or requests an HTML Application (application/hta, hta:application tag or .hta URI)",{"event_1":{"timestamp":1796545541.604441,"counter":16,"attributes":[["http.packet_count",4],["tcp.payload_len",620],["tcp.p_payload","HTTP/1.1 200 OK..Date: Sun, 06 Dec 2026 08:25:41 GMT..Server: Apache/2.4.71 (Debian)
+PASS runtime   smtp-lookalike.pcap exit=0
+PASS benign    smtp-lookalike.pcap: 0 alerts
+PASS runtime   http-lookalike.pcap exit=0
+PASS benign    http-lookalike.pcap: 0 alerts
+PASS runtime   benign-mail.pcapng exit=0
+PASS benign    benign-mail.pcapng: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   benign-browse.pcapng exit=0
+PASS benign    benign-browse.pcapng: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+RESULT PASS
+exit 0

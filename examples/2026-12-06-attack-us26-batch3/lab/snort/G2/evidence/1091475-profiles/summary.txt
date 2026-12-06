@@ -1,0 +1,42 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091475 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance driveby-html-compiler.pcap: lab capture, sha256 ec8dab1e71c2 matches, cyberlab verify 5 check(s) ok, lab http-delivery, 20 frames
+PASS provenance benign-browse.pcap: lab capture, sha256 961e9ecc056c matches, cyberlab verify 7 check(s) ok, lab http-delivery, 30 frames
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed
+PASS attack    driveby-html-compiler.pcap: 1 alert(s) for sid 1091475 (need >= 1)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed
+PASS benign    benign-browse.pcap: 0 alerts for sid 1091475
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed (-k all)
+NOTE profile   original default(-k all) driveby-html-compiler.pcap: 0 alert(s) for sid 1091475 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   original default(-k all) benign-browse.pcap: 0 alert(s) for sid 1091475, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad driveby-html-compiler.pcap: driveby-html-compiler.pcap, 20 frames, 20 tcp, sha256 af36985e7570 matches, source sha256 ec8dab1e71c2 matches, source verify PASS (5 checks)
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   checksum-bad/driveby-html-compiler.pcap default(-k all): 0 alert(s) for sid 1091475, same verdict as the original (< 1 alert(s))
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed
+PASS profile   checksum-bad/driveby-html-compiler.pcap -k none: 1 alert(s) for sid 1091475, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-browse.pcap: benign-browse.pcap, 30 frames, 30 tcp, sha256 6a9a219347ee matches, source sha256 961e9ecc056c matches, source verify PASS (7 checks)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   checksum-bad/benign-browse.pcap default(-k all): 0 alert(s) for sid 1091475, same verdict as the original (0 alerts)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed
+PASS profile   checksum-bad/benign-browse.pcap -k none: 0 alert(s) for sid 1091475, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng driveby-html-compiler.pcap: driveby-html-compiler.pcapng, 20 frames, format only, sha256 36ac9c7ee5ff matches, source sha256 ec8dab1e71c2 matches, source verify PASS (5 checks)
+PASS runtime   driveby-html-compiler.pcapng: exit 0, 20 packets analyzed (-k all)
+PASS profile   pcapng/driveby-html-compiler.pcapng default(-k all): 0 alert(s) for sid 1091475, same verdict as the original (< 1 alert(s))
+PASS runtime   driveby-html-compiler.pcapng: exit 0, 20 packets analyzed
+PASS profile   pcapng/driveby-html-compiler.pcapng -k none: 1 alert(s) for sid 1091475, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-browse.pcap: benign-browse.pcapng, 30 frames, format only, sha256 0a90f817bac6 matches, source sha256 961e9ecc056c matches, source verify PASS (7 checks)
+PASS runtime   benign-browse.pcapng: exit 0, 30 packets analyzed (-k all)
+PASS profile   pcapng/benign-browse.pcapng default(-k all): 0 alert(s) for sid 1091475, same verdict as the original (0 alerts)
+PASS runtime   benign-browse.pcapng: exit 0, 30 packets analyzed
+PASS profile   pcapng/benign-browse.pcapng -k none: 0 alert(s) for sid 1091475, same verdict as the original (0 alerts)
+SHA256 72ac557e36a7a7498d995e68b1028c9a13036f99f37f0336792053e45f1a5f38 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/rules/1091475.T1189-Drive-by_Compromise-HTTP1.rules
+SHA256 ec8dab1e71c21cada5b830f398f3280a79ccf02645638b2812d153ae96936729 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/driveby-html-compiler.pcap
+SHA256 961e9ecc056c73188e72c6aaef199743b600c21e673c96729bdfd34010e77983 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/benign-browse.pcap
+SHA256 af36985e75709869174c168d7013ac4539c6f0ef4f8669232f47dbbb0f34e0ba /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/checksum-bad/driveby-html-compiler.pcap
+SHA256 6a9a219347eec797bff4c6025cf323cde3aced0e69ff0ce38481bcc0c4e3af0b /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/checksum-bad/benign-browse.pcap
+SHA256 36ac9c7ee5ffe859e92d0e3be2e99b59879467e7e262be72e6a2a5ccdd3ae866 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/pcapng/driveby-html-compiler.pcapng
+SHA256 0a90f817bac618b7aaceb40a43fa8aa281b51d14b3eddfea3509679b1fcb6ec7 /home/montimage/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/http-delivery/out/profiles/pcapng/benign-browse.pcapng
+RESULT PASS

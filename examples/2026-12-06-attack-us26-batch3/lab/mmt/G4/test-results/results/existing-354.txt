@@ -1,0 +1,12 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   354.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+PASS runtime   nmap-scan.pcap exit=0
+PASS attack    nmap-scan.pcap: 1 alert(s) for rule 354 (need >= 1)
+     sample: 10,0,"",1796548595,354,"detected","attack","Vulnerability scan port discovery (T1595.002): one source probed 20 distinct TCP ports of one host within 5 s",{"event_1":{"timestamp":1796545447.421099,"counter":50,"attributes":[["meta.utime",1796545447.421099],["ip.src","198.51.100.140"],["ip.dst","198.51.100.130"],["tcp.dest_port",3389],["tcp.flags",2]]},"event_2":{"timestamp":1796545447.421099,"coun
+PASS runtime   nmap-sweep.pcap exit=0
+FAIL attack    nmap-sweep.pcap: 0 alert(s) for rule 354 (need >= 1)
+PASS runtime   scan-benign.pcap exit=0
+PASS benign    scan-benign.pcap: 0 alerts
+RESULT FAIL

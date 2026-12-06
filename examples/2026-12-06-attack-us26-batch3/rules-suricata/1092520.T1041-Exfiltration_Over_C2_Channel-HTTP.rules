@@ -1,0 +1,8 @@
+# T1041-Exfiltration_Over_C2_Channel-HTTP  (sid 1092520)
+# Attack: A Caldera Sandcat implant exfiltrates host data and command results over its HTTP C2 channel by POSTing base64-encoded JSON to the server's /beacon endpoint.
+# Signal: HTTP client to server, POST whose normalized URI is exactly /beacon and whose whole body is one base64 string of 16 or more characters; distinctive because Sandcat hard-codes API_BEACON = "/beacon" and base64-encodes every beacon body (profile and results), while ordinary POST bodies, analytics beacons included, are forms, JSON or text.
+# Sources: https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go (API_BEACON, base64 body); https://attack.mitre.org/techniques/T1041/ (technique); detection: none found
+# References: ATT&CK T1041; CAPEC none found; CVE none found
+# Evidence: lab g3-http-c2/caldera.pcap (reimplementation, 3 beacons); extra positive caldera-http/caldera-beacon.pcap (other lab, different UA and port 8888).
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G3/g3-http-c2
+alert http any any -> any any (msg:"LOCAL-G3 C2 T1041 Caldera Sandcat beacon - POST /beacon with base64 JSON body"; flow:established,to_server; http.method; content:"POST"; bsize:4; http.uri; content:"/beacon"; startswith; endswith; http.request_body; pcre:"/^[A-Za-z0-9+\/]{16,}={0,2}$/"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1041/; metadata:mitre_technique_id T1041; sid:1092520; rev:1;)

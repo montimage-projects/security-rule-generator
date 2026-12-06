@@ -1,0 +1,6 @@
+# Attack: an attacker-controlled (spoofed) TFTP server serves a modified network-device OS image that the device netboots, or the image is written to the server with a TFTP put (US26 T1542.005).
+# Signal: TFTP on UDP 69, client to server, a read (opcode 1) or write (opcode 2) request whose filename ends in an OS/firmware image extension (.bin, .img, .pkg, .tar, .tgz, .iso) in octet mode; distinctive because routine TFTP use is config and boot-loader files in netascii or small files, while an OS image request is a rare boot or upgrade event.
+# Sources: https://attack.mitre.org/techniques/T1542/005/; https://www.rfc-editor.org/rfc/rfc1350.txt; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-tftp.rules (GPL TFTP Get/Put opcode rules)
+# References: ATT&CK T1542.005; CAPEC none found; CVE none found
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G4 (tftp lab, modes tftp-os-image and tftp-os-upload, real tftp-hpa 5.2).
+alert udp any any -> any 69 (msg:"LOCAL US26 T1542.005 TFTP read/write request for an OS or firmware image (octet)"; content:"octet|00|"; nocase; fast_pattern; pcre:"/^\x00[\x01\x02][^\x00]{1,255}\.(?:bin|img|pkg|tar|tgz|iso)\x00octet\x00/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1542/005/; metadata:mitre_technique_id T1542.005; sid:1092593; rev:1;)

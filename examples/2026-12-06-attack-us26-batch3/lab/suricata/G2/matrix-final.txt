@@ -1,0 +1,20 @@
+smtp-delivery_benign-mail                     -
+smtp-delivery_email-bomb                      1092470:70
+smtp-delivery_email-enum                      1092465:2
+smtp-delivery_internal-phish                  1092450:1
+smtp-delivery_phish-attachment                1092455:1
+http-delivery_benign-browse                   -
+http-delivery_driveby-exe-download            1092480:1
+http-delivery_driveby-html-compiler           1092475:1 1092476:1
+http-delivery_phish-link-download             1092460:1 1092480:1
+http-delivery_webshell                        1092485:2 1092486:1 1092487:2
+benign-noise_browser-cdn-burst                -
+benign-noise_dns                              -
+benign-noise_internet-scan                    -
+benign-noise_rdp                              -
+benign-noise_smb                              -
+benign-noise_tls-retry-reset-nat              -
+benign-noise_tls-retry-reset                  -
+benign-noise_win-keepalive                    -
+http-benign2_benign-lookalike                 -
+smtp-benign2_benign-lookalike                 -

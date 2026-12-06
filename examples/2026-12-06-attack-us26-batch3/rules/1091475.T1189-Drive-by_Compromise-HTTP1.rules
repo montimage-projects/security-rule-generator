@@ -1,0 +1,6 @@
+# Attack: Drive-by compromise, HTML Application variant (ATT&CK T1189 delivering T1218.005): a page the victim browses hands the browser an HTA file that mshta.exe runs with full user rights (Shadyantra builds such HTA pages; lab: Apache serves an inert update.hta).
+# Signal: HTTP server->client response body containing the <HTA:APPLICATION element; distinctive because that element only exists in HTML Applications, which ordinary web pages never serve.
+# Sources: https://attack.mitre.org/techniques/T1189/; https://attack.mitre.org/techniques/T1218/005/ (Mshta / HTA); detection: ET Open 2024195 "HTA File Download Flowbit Set" (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1189, T1218.005; CAPEC none found; CVE none found
+# Lab: lab/shared/G2 http-delivery driveby-html-compiler.pcap (attack); benign-browse, snort-g2-http benign-hard, 8 benign-noise (benign).
+alert http (msg:"US26 T1189 drive-by - HTML Application (HTA) served to a browser"; flow:to_client,established; file_data; content:"<hta:application",nocase,fast_pattern; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1189/; reference:url,attack.mitre.org/techniques/T1218/005/; sid:1091475; rev:1;)

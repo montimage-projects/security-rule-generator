@@ -1,0 +1,98 @@
+<beginning>
+<!-- Attack: Email address validation (T1589.002): a verifier such as bulk-email-verifier or the SMTP check of theHarvester connects to the target's mail server and probes candidate mailboxes with RCPT TO (or VRFY/EXPN), aborting each transaction with RSET before DATA, and reads the 250 or 550 answer to learn which addresses exist.
+     Signal: SMTP on one client to server pair: either 3 recipient rejections from the server (reply 550, 551 or 553 with enhanced code 5.1.x, user-unknown text or the RFC 5321 text "mailbox unavailable") or 5 probes that never reach DATA (RCPT TO recipients abandoned by RSET or QUIT, plus each VRFY or EXPN command) within 60 s. Distinctive because a real sender delivers what it addresses: it reaches DATA after its RCPTs and rarely hits several unknown users in a minute.
+     Sources: https://attack.mitre.org/techniques/T1589/002/ (enumerating email addresses by probing services that reveal valid users); https://nmap.org/nsedoc/scripts/smtp-enum-users.html (RCPT TO, VRFY and EXPN user enumeration); https://www.rfc-editor.org/rfc/rfc3463.txt (X.1.1 bad destination mailbox); detection: https://attack.mitre.org/techniques/T1589/002/ (DET0814: monitor network traffic for probing of email addresses)
+     References: ATT&CK T1589.002; CAPEC none found; CVE none found
+     Thresholds: 3 rejections or 5 abandoned probes per (server, client) in a 60 s tumbling window from the first event, one alert per pair and window (MMT_SEC_SMTPENUM_REJECTS, MMT_SEC_SMTPENUM_PROBES). The lab verifier gave 5 rejections and 10 abandoned probes in 1.6 s.
+     Evidence: lab/shared/G2 smtp-delivery email-enum.pcap (reimplementation of the RCPT verify against real Postfix, lab capture); benign: smtp-delivery benign-mail.pcap, internal-phish, phish-attachment, email-bomb (accepted deliveries) and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="398" type_property="ATTACK"
+    description="SMTP mailbox enumeration (T1589.002): a client drew 3 recipient rejections or made 5 recipient probes without DATA within 60 s">
+    <event value="COMPUTE" event_id="1"
+        description="SMTP packet that completes the rejection or abandoned-probe threshold for its client and server"
+        boolean_expression="((smtp.packet_count &gt; 0) &amp;&amp; (#em_smtp_enum( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#define SE_SLOTS 4096
+#define SE_WAYS 4
+#define SE_WIN 60
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline int em_ci( const char *p, size_t n, const char *lit ){
+	size_t i, m = strlen( lit );
+	if( n < m ) return 0;
+	for( i = 0; i < m; i++ ) if( tolower( (unsigned char) p[i] ) != lit[i] ) return 0;
+	return 1;
+}
+static unsigned int se_need_rej = 3, se_need_probe = 5;
+void on_load(){
+	const char *v = getenv( "MMT_SEC_SMTPENUM_REJECTS" );
+	if( v != NULL && atoi( v ) > 0 ) se_need_rej = (unsigned int) atoi( v );
+	v = getenv( "MMT_SEC_SMTPENUM_PROBES" );
+	if( v != NULL && atoi( v ) > 0 ) se_need_probe = (unsigned int) atoi( v );
+}
+/* one slot per (server, client) pair, 4-way hashed, tumbling window SE_WIN s from its first event */
+struct em_se_slot { unsigned int s, c; long t0; unsigned int rej, probes, pending; int fired, used; };
+static struct em_se_slot em_se_tab[SE_SLOTS];
+static inline struct em_se_slot *em_se_get( unsigned int s, unsigned int c, long now ){
+	unsigned int h = ( s * 2654435761u ^ c * 40503u ) % SE_SLOTS, w;
+	struct em_se_slot *x;
+	for( w = 0; w < SE_WAYS; w++ ){
+		x = &em_se_tab[ ( h + w ) % SE_SLOTS ];
+		if( x->used && x->s == s && x->c == c ){
+			if( now - x->t0 >= SE_WIN ){ x->t0 = now; x->rej = 0; x->probes = 0; x->fired = 0; }
+			return x;
+		}
+	}
+	for( w = 0; w < SE_WAYS; w++ ){
+		x = &em_se_tab[ ( h + w ) % SE_SLOTS ];
+		if( ! x->used || now - x->t0 >= SE_WIN ) break;
+	}
+	if( w == SE_WAYS ) x = &em_se_tab[h];
+	x->used = 1; x->s = s; x->c = c; x->t0 = now; x->rej = 0; x->probes = 0; x->pending = 0; x->fired = 0;
+	return x;
+}
+static inline int em_rejected( const char *p, size_t n ){
+	size_t e;
+	if( n < 4 || p[0] != '5' || p[1] != '5' || ( p[2] != '0' && p[2] != '1' && p[2] != '3' ) || ( p[3] != ' ' && p[3] != '-' ) ) return 0;
+	for( e = 4; e < n && p[e] != '\n'; e++ ){
+		if( e + 4 <= n && p[e] == '5' && p[e + 1] == '.' && p[e + 2] == '1' && p[e + 3] == '.' ) return 1;
+		if( em_ci( p + e, n - e, "unknown" ) || em_ci( p + e, n - e, "no such" ) || em_ci( p + e, n - e, "not found" ) || em_ci( p + e, n - e, "does not exist" ) || em_ci( p + e, n - e, "mailbox unavailable" ) ) return 1;
+	}
+	return 0;
+}
+static inline int em_smtp_enum( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const char *p = (const char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len, i;
+	struct em_se_slot *e;
+	int from_server;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 4 || n > 65535 ) return 0;
+	/* a server reply line starts with a 3-digit code; anything else comes from the client */
+	from_server = ( p[0] >= '2' && p[0] <= '5' && p[1] >= '0' && p[1] <= '9' && p[2] >= '0' && p[2] <= '9' && ( p[3] == ' ' || p[3] == '-' ) );
+	(void) sport; (void) dport;
+	e = from_server ? em_se_get( em_ip4( src ), em_ip4( dst ), now->tv_sec ) : em_se_get( em_ip4( dst ), em_ip4( src ), now->tv_sec );
+	for( i = 0; i < n; i++ ){
+		if( i != 0 && p[i - 1] != '\n' ) continue;
+		if( from_server ){
+			if( em_rejected( p + i, n - i ) ) e->rej++;
+		} else if( em_ci( p + i, n - i, "rcpt to:" ) ) e->pending++;
+		else if( em_ci( p + i, n - i, "data" ) || em_ci( p + i, n - i, "bdat" ) || em_ci( p + i, n - i, "mail from:" ) ){
+			if( ! em_ci( p + i, n - i, "mail from:" ) ) e->pending = 0;
+		}
+		else if( em_ci( p + i, n - i, "rset" ) || em_ci( p + i, n - i, "quit" ) ){ e->probes += e->pending; e->pending = 0; }
+		else if( em_ci( p + i, n - i, "vrfy " ) || em_ci( p + i, n - i, "expn " ) ) e->probes++;
+	}
+	if( ! e->fired && ( e->rej >= se_need_rej || e->probes >= se_need_probe ) ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

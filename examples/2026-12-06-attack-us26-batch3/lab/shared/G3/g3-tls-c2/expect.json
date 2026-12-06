@@ -1,0 +1,95 @@
+{
+  "traces": {
+    "msf-tls.pcap": [
+      {
+        "filter": "tls.handshake.type == 1",
+        "min": 1,
+        "claim": "TLS ClientHello present"
+      },
+      {
+        "filter": "tls.handshake.type == 2",
+        "min": 1,
+        "claim": "ServerHello"
+      },
+      {
+        "filter": "tls.handshake.extensions_server_name",
+        "max": 0,
+        "claim": "T1573.002 no SNI (C2 over TLS, self-signed cert)"
+      },
+      {
+        "filter": "tls.handshake.certificate",
+        "min": 1,
+        "claim": "server Certificate readable (TLS1.2) — self-signed"
+      },
+      {
+        "filter": "tls.record.version == 0x0303",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "TLS1.2 records"
+      }
+    ],
+    "cloud-onedrive.pcap": [
+      {
+        "filter": "tls.handshake.type == 1",
+        "min": 1
+      },
+      {
+        "filter": "tls.handshake.extensions_server_name == \"onedrive.live.com\"",
+        "min": 1,
+        "claim": "T1537 OneDrive SNI in ClientHello"
+      },
+      {
+        "filter": "tls.handshake.certificate",
+        "min": 1,
+        "claim": "server Certificate (TLS1.2)"
+      },
+      {
+        "filter": "tls",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "cloud-gdrive.pcap": [
+      {
+        "filter": "tls.handshake.type == 1",
+        "min": 1
+      },
+      {
+        "filter": "tls.handshake.extensions_server_name == \"www.googleapis.com\"",
+        "min": 1,
+        "claim": "T1567.002 Google Drive SNI in ClientHello"
+      },
+      {
+        "filter": "tls.handshake.certificate",
+        "min": 1,
+        "claim": "server Certificate (TLS1.2)"
+      },
+      {
+        "filter": "tls",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "tls.handshake.type == 1",
+        "min": 1
+      },
+      {
+        "filter": "tls.handshake.extensions_server_name == \"www.example.com\"",
+        "min": 1,
+        "claim": "normal TLS to a normal site"
+      },
+      {
+        "filter": "tls.handshake.extensions_server_name == \"onedrive.live.com\" || tls.handshake.extensions_server_name == \"www.googleapis.com\"",
+        "max": 0,
+        "claim": "no cloud-exfil SNI"
+      },
+      {
+        "filter": "tls",
+        "min": 1,
+        "endpoints": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+ "smb-files-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "101 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 72 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 8' matches 6 frame(s), expected 3..\u221e [claim: three SMB2 READs of single copied files]"
+   }
+  ],
+  "frames": 101,
+  "linktype": "ether",
+  "duration": "3.179107 seconds",
+  "sha256": "36dadfba8c1fc3fd08cd4c4b177ced02b5aff3b1811e5d4c58f8f44555e1f1b7"
+ },
+ "gpo-objcat.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "32 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap' matches 5 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"groupPolicyContainer\" and ldap.protocolOp == 3' matches 1 frame(s), expected 1..\u221e [claim: LDAP subtree search (objectCategory=groupPolicyContainer)]"
+   }
+  ],
+  "frames": 32,
+  "linktype": "ether",
+  "duration": "3.082416 seconds",
+  "sha256": "394a008658e31d389f4450e9a0d286915b56fec83720b67db3efe46b9a28f5db"
+ },
+ "gpo-base-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "45 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ldap.scope == 0' matches 2 frame(s), expected 2..\u221e [claim: base-scope LDAP reads of GPO objects]"
+   }
+  ],
+  "frames": 45,
+  "linktype": "ether",
+  "duration": "3.104283 seconds",
+  "sha256": "c5af3814ff92adbf5690d2c5720944953684a0ec07d23eb02c85f1d8474b9fd7"
+ },
+ "winreg-net-setvalue.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "122 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 80 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 338cd001-2244-31f1-aaaa-900038001003' matches 2 frame(s), expected 1..\u221e [claim: WINREG bind by Samba net rpc registry]"
+   }
+  ],
+  "frames": 122,
+  "linktype": "ether",
+  "duration": "3.459906 seconds",
+  "sha256": "a62d1ede4662ebf1c5efeb8fdb68a777b0bb71bfbb6b10862b632005af6b37e2"
+ }
+}
