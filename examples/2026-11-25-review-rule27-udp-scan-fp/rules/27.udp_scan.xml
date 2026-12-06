@@ -1,4 +1,8 @@
 <beginning>
+<!-- Attack: UDP port scan, one datagram per port to many ports of one host, where closed ports answer ICMP port unreachable and open ports answer or stay silent.
+     Signal: UDP, sent by the host that opened the session, 4 distinct destination ports of one target in a row, each within 10 ms, to a single host (not broadcast, not multicast) and with a payload that does not start with the Tailscale disco magic 54 53 F0 9F 92 AC; distinctive because a scan probes one host's ports, while Tailscale path discovery carries the disco magic and LAN discovery goes to the broadcast address.
+     Sources: https://nmap.org/book/scan-methods-udp-scan.html; detection: none found
+     References: ATT&CK T1046; CVE none found -->
 <!-- Property 27: Probable UDP protocol scan (4 different attempts in a row on different ports).
      Each probe must come from the host that opened its session (ip.src == ip.client_addr; mmt-dpi takes the
      sender of a session's first packet as its client). A server answering several connections of one client

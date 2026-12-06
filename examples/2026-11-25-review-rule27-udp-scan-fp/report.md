@@ -13,6 +13,31 @@ Field evidence, read from the deployment's Loki: since the fork engine, every al
 
 Reproduced on edited traces made of the workstation's own disco pings (rung 4), crafted broadcasts (rung 4), lab UDP scans and a traceroute (rung 3), and the stock checks (rung 2). A 15-minute capture of the workstation's own UDP traffic holds the same disco pings (16 distinct ports of one peer) but in rounds of at most 3 ports within 10 ms, so the original stays silent on it (0 → 0).
 
+## How the attack works and how the rule detects it (added on 2026-12-06, after the run)
+
+_Added for [#62](https://github.com/montimage-projects/security-rule-generator/issues/62) when rebasing onto `main`, after the run: written from the rule file and this report, with sources limited to those already recorded in the repository. The rule file gained a matching `Attack:` / `Signal:` / `Sources:` / `References:` header comment; no rule logic changed._
+
+### Rule 27 — UDP port scan
+
+**Attack.** The scanner sends one UDP datagram to each of many ports of one target (nmap `-sU`). A closed port answers with ICMP port unreachable; an open port answers with protocol data or stays silent. The scanner learns which UDP services the target runs.
+
+**Signal.** UDP, from the host that opened the session (`ip.src == ip.client_addr`): 4 distinct destination ports of one target in a row, each within 10 ms of the previous. A datagram counts only when it goes to a single host (not 255.255.255.255, not 224.0.0.0/4) and its payload does not start with the 6-byte Tailscale disco magic `54 53 F0 9F 92 AC`. Distinctive because a scan probes one host's ports with ordinary payloads, while Tailscale path discovery always carries the disco magic and LAN discovery is broadcast.
+
+**Rule logic.** The original THEN chain of 4 events is unchanged. Each event adds the embedded function `em27_probe(udp.p_data, ip.dst)`, which returns 1 only for a datagram to a unicast IPv4 target whose UDP data does not start with the disco magic. It reads `udp.p_data` rather than `ip.p_payload` or `udp.p_payload` for the reasons in _Fix options_.
+
+**Look-alikes.** Tailscale disco rounds from the workstation's own pings (3 → 0, 13 → 0, 3 → 0) and LAN discovery broadcasts (1 → 0) no longer alert. A UDP traceroute still alerts (13 → 13, not addressed).
+
+**Evasions.** Measured: a scan whose every payload starts with the disco magic (1 → 0) and a scan sent to the broadcast address (1 → 0). Not tested: IPv6 (the rule is IPv4 only, as before), and a scan slower than 4 ports within 10 ms per step (as in the original).
+
+**Sources.**
+- Attack: https://nmap.org/book/scan-methods-udp-scan.html — describes the UDP scan: one datagram per port, ICMP port unreachable for closed ports, protocol payloads for known ports
+- Look-alike: https://tailscale.com/blog/how-nat-traversal-works — why a peer-to-peer VPN probes every candidate address and port of a peer at once
+- Detection: none found — searched: the run's report.md, research.md, README.md and brief.md, landing-page/data/attack-references.json
+
+**References.** Added on 2026-12-06, after the run: ids taken only from this bundle's files and `landing-page/data/attack-references.json`, without a web search.
+- ATT&CK: T1046 https://attack.mitre.org/techniques/T1046/ — Network Service Discovery
+- CVE: none found — searched: this bundle's report.md, research.md and rule files, landing-page/data/attack-references.json
+
 ## Root cause
 
 Class: `logic / missing state`.
