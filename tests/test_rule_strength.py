@@ -195,6 +195,7 @@ def test_signal_constants_without_a_constants_line_warn_but_pass(tmp_path: Path,
     ('# Constants: "/beacon" lab-only\n', "is lab-only without a justification"),
     ('# Constants: "/beacon" from the lab trace\n', "cites no source URL"),
     ('# Constants: "/beacon" https://github.com/mitre/sandcat/blob/abc/agent.go\n', "gives no source line"),
+    ('# Constants: |05 00 00| https://pubs.opengroup.org/onlinepubs/9629399/chap12.htm section 12.6\n', None),
 ])
 def test_constants_entries_are_checked(tmp_path: Path, capsys: pytest.CaptureFixture[str], line: str, warning: str | None) -> None:
     report, rule = bundle(tmp_path, line)

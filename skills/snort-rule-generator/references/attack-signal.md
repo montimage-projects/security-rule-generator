@@ -97,7 +97,7 @@ Filled in, for example: `References: ATT&CK T1498.001, T1499.001; CAPEC none fou
 The generator skills add two lines (montimage-projects/security-rule-generator#131, #132); the converters and reviews may add them:
 
 - `Strength:` says how much the match alone proves: `signature` (a constant of the attack or tool, from its source), `heuristic` (a shape benign traffic can also have), `threshold` (a count or rate in a window), `presence-only` (the use of a legitimate service) or `policy` (real activity whenever it fires). `; class <tag>` names the rule classes whose look-alike scenarios it must face (`dns-heuristic`, `tls-heuristic`, `file-download-policy`; the generators' `references/lab-traffic.md` → *Look-alike scenarios*). For example `Strength: heuristic; class dns-heuristic`.
-- `Constants:` gives, for each constant the rule matches, the source it comes from: a URL with its line (`#L42` or `line 42`), or `lab-only — <reason>` for a value seen only in a lab trace. Entries are separated by `;`. For example `Constants: "/beacon" https://github.com/mitre/sandcat/blob/<commit>/gocat/contact/http.go#L31; |05 00 00| https://pubs.opengroup.org/onlinepubs/9629399/chap12.htm line 1`.
+- `Constants:` gives, for each constant the rule matches, the source it comes from: a URL with its line (`#L42` or `line 42`; `section 4.1` for a specification), or `lab-only — <reason>` for a value seen only in a lab trace. Entries are separated by `;`. For example `Constants: "/beacon" https://github.com/mitre/sandcat/blob/<commit>/gocat/contact/http.go#L31; |05 00 00| https://pubs.opengroup.org/onlinepubs/9629399/chap12.htm line 1`.
 
 ## The check
 

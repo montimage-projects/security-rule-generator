@@ -88,7 +88,7 @@ BY_STRENGTH = re.compile(r"^##\s+Rules by strength\b.*$", re.IGNORECASE | re.MUL
 # #132: constants a Signal line names (quoted strings, |hex| bytes, code spans, 0x numbers) and where they come from.
 CONSTANT = re.compile(r'"[^"\n]{2,}"|\|[0-9A-Fa-f]{2}(?: ?[0-9A-Fa-f]{2})*\||`[^`\n]+`|\b0x[0-9A-Fa-f]{2,}\b')
 CONSTANTS_LINE = re.compile(r"\bConstants[ \t]*:[ \t]*(\S[^\n]*)")
-SOURCE_LINE = re.compile(r"#L\d+|\blines? \d+", re.IGNORECASE)
+SOURCE_LINE = re.compile(r"#L\d+|\blines? \d+|\bsection \d|§ ?\d", re.IGNORECASE)
 LAB_ONLY = re.compile(r"\blab-only\b\W*(.*)", re.IGNORECASE)
 
 
@@ -343,7 +343,7 @@ def check_constants(name: str, comments: str, out: list[tuple[str, str]]) -> Non
         elif not URL.search(entry):
             out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} cites no source URL (or lab-only with a reason)"))
         elif not SOURCE_LINE.search(entry):
-            out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} gives no source line (#L<n> or line <n>)"))
+            out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} gives no source line (#L<n>, line <n> or section <n>)"))
 
 
 def strength_rows(text: str) -> list[list[str]] | None:
