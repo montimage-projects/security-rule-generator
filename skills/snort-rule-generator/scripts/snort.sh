@@ -21,9 +21,14 @@
 #   snort.sh module <name>               help for an inspector or rule option, e.g. ftp_server, content
 #   snort.sh next-sid [--repo DIR] [--check SID]   next free local sid (>= 1000001) in rules/*.rules
 #   snort.sh <subcommand> --help         print this usage
+#   Any subcommand also takes --label K=V (repeatable) and --max-parallel N (scripts/srg_docker.sh).
 #
 # Container hardening (every run): --rm --network none --cap-drop ALL --security-opt no-new-privileges
 # --read-only --tmpfs /tmp --user <uid>:<gid>; inputs mounted :ro, only the replay out dir writable.
+# Labels: every container carries --label=security-rule-generator.skill=snort-rule-generator, plus the
+# k=v labels of SRG_DOCKER_LABEL (comma-separated) and of --label, so a shared host can tell whose it is.
+# Cap: SRG_MAX_CONTAINERS=N or --max-parallel N: at most N containers started through the skills'
+# wrappers run at once for this user; a run waits for a free slot (SRG_SLOT_WAIT seconds, default 1800).
 # Env: SNORT_IMAGE  use this local image instead of the pinned build (reported as "override").
 #      SNORT_RULE_GEN_CACHE  cache dir for the build lock and lint baselines
 #                            (default ${XDG_CACHE_HOME:-$HOME/.cache}/snort-rule-generator).
@@ -37,8 +42,13 @@ PINNED="snort-rule-generator/snort:3.7.3.0"
 LABEL="snort-rule-generator.dockerfile-sha256"
 CACHE="${SNORT_RULE_GEN_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/snort-rule-generator}"
 IMAGE=""; OVERRIDE=""; TMPS=(); TMPD=""; LOCK_HELD=""; BASE=""; NRULES=0
+[ -f "$HERE/srg_docker.sh" ] || die "missing $HERE/srg_docker.sh; reinstall the skill."
+. "$HERE/srg_docker.sh"
+srg_labels_init snort-rule-generator
+[ -z "${SRG_MAX_CONTAINERS:-}" ] || srg_max_set "$SRG_MAX_CONTAINERS"
 
 cleanup() {
+  srg_slot_release
   [ -n "$LOCK_HELD" ] && rm -rf "$LOCK_HELD"
   [ ${#TMPS[@]} -gt 0 ] && rm -rf "${TMPS[@]}"
   return 0
@@ -52,7 +62,7 @@ sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else sh
 
 # The only place a container is started. Callers add mounts, the image and Snort arguments.
 drun() {
-  docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp --user "$(id -u):$(id -g)" "$@"
+  srg_docker_run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp --user "$(id -u):$(id -g)" "$@"
 }
 
 need_docker() {
@@ -289,6 +299,7 @@ cmd_next_sid() {
 }
 
 usage() { awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; }
+srg_wrapper_opts "$@"; set -- ${SRG_REST[@]+"${SRG_REST[@]}"}
 # "snort.sh <subcommand> --help" prints the usage instead of running the subcommand
 case "${2:-}" in -h|--help) usage; exit 0;; esac
 case "${1:-}" in

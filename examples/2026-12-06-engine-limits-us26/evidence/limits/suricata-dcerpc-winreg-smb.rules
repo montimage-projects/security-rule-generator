@@ -1,0 +1,1 @@
+alert smb any any -> any any (msg:"probe dcerpc.iface winreg + opnum 22 over SMB"; flow:established,to_server; dcerpc.iface:338cd001-2244-31f1-aaaa-900038001003; dcerpc.opnum:22; sid:1097903; rev:1;)

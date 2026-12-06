@@ -2,9 +2,16 @@
 # Compile one mmt-security rule XML in isolation and run it against pcaps.
 #
 # Usage:
-#   test_rule.sh --rule rules/230.foo.xml --id 230 \
+#   test_rule.sh --rule rules/230.foo.xml --id 230[,231...] \
 #                [--attack a.pcap]... [--benign b.pcap]... [--min-alerts N] [--valgrind] [--keep]
-#                [--profiles rule-test [--cyberlab DIR]]
+#                [--profiles rule-test [--cyberlab DIR]] [--label K=V]... [--max-parallel N]
+#   --label K=V (repeatable) and --max-parallel N matter only when MMT_SEC_REPO is a dir made by
+#   mmt_shim.sh install: they are exported as SRG_DOCKER_LABEL / SRG_MAX_CONTAINERS, so every container
+#   the shim starts for this run carries the labels and at most N run at once (scripts/srg_docker.sh).
+#   Several properties in one XML (#133): --id a,b (or --id repeated) compiles the file once and checks
+#   each property id per trace. Every --attack pcap gates every listed id unless it is scoped:
+#   --attack a[,b]=PCAP gates only those ids (the others print NOTE attack). Each listed id needs at least
+#   one pcap that gates it; every --benign pcap gates every id. With one id the output is unchanged.
 #
 # Checks (each prints PASS/FAIL):
 #   sanity    mmt_sec_standalone runs clean on a stock check/pcap/*.pcap with zero rules
@@ -34,12 +41,14 @@ set -u
 die() { echo "Error: $*" >&2; exit 1; }
 
 RULE="" ; ID="" ; MIN=1 ; VALGRIND=0 ; KEEP=0 ; PROFILES="" ; CLDIR=""
-ATTACKS=() ; BENIGNS=() ; LABS=()
+ATTACKS=() ; BENIGNS=() ; LABS=() ; IDARGS=() ; IDS=() ; AFOR=()
 S="$(cd "$(dirname "$0")" && pwd)"
+. "$S/srg_docker.sh" || die "missing $S/srg_docker.sh; reinstall the skill."
+LBLS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --rule) RULE="$2"; shift 2;;
-    --id) ID="$2"; shift 2;;
+    --id) [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."; IDARGS+=("$2"); shift 2;;
     --attack) ATTACKS+=("$2"); shift 2;;
     --benign) BENIGNS+=("$2"); shift 2;;
     --min-alerts) MIN="$2"; shift 2;;
@@ -47,17 +56,49 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
       case "$1" in --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";; esac
       shift 2;;
+    --label) [ $# -ge 2 ] || die "$1 needs a value (key=value)"; srg_label_add "$2"; LBLS="${LBLS:+$LBLS,}$2"; shift 2;;
+    --max-parallel) [ $# -ge 2 ] || die "$1 needs a value (a number of containers)"; srg_max_set "$2"; shift 2;;
     --valgrind) VALGRIND=1; shift;;
     --keep) KEEP=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
   esac
 done
+[ -z "$LBLS" ] || { SRG_DOCKER_LABEL="${SRG_DOCKER_LABEL:+$SRG_DOCKER_LABEL,}$LBLS"; export SRG_DOCKER_LABEL; }
 [ -n "$RULE" ] || die "missing --rule <file.xml>. Example: $0 --rule rules/230.foo.xml --id 230 --attack x.pcap"
 [ -f "$RULE" ] || die "rule file not found: $RULE"
-[ -n "$ID" ] || die "missing --id <property_id>; it must match property_id in $RULE"
-grep -q "property_id=\"$ID\"" "$RULE" || die "property_id=\"$ID\" not found in $RULE. Pass the id written in the XML."
-for p in "${ATTACKS[@]}" "${BENIGNS[@]}"; do [ -f "$p" ] || die "pcap not found: $p"; done
+for a in ${IDARGS[@]+"${IDARGS[@]}"}; do
+  for s in $(printf '%s' "$a" | tr ',' ' '); do
+    case "$s" in *[!0-9]*) die "--id takes numeric property ids, got '$s'";; esac
+    case " ${IDS[*]-} " in *" $s "*) die "--id $s is listed twice";; esac
+    IDS+=("$s")
+  done
+done
+[ ${#IDS[@]} -gt 0 ] || die "missing --id <property_id>; it must match property_id in $RULE"
+for ID in "${IDS[@]}"; do
+  grep -q "property_id=\"$ID\"" "$RULE" || die "property_id=\"$ID\" not found in $RULE. Pass the id written in the XML."
+done
+ID="${IDS[0]}"
+# --attack IDS=PCAP scopes a pcap to some property ids (only when the whole value is not itself a file)
+i=0
+for a in ${ATTACKS[@]+"${ATTACKS[@]}"}; do
+  AFOR[$i]=""
+  if [ ! -f "$a" ] && [[ "$a" =~ ^([0-9]+(,[0-9]+)*)=(.+)$ ]]; then
+    AFOR[$i]="${BASH_REMATCH[1]}"; ATTACKS[$i]="${BASH_REMATCH[3]}"
+    for s in $(printf '%s' "${AFOR[$i]}" | tr ',' ' '); do
+      case " ${IDS[*]} " in *" $s "*) ;; *) die "--attack $a names id $s, which is not given with --id";; esac
+    done
+  fi
+  i=$((i+1))
+done
+if [ ${#ATTACKS[@]} -gt 0 ]; then
+  for s in "${IDS[@]}"; do
+    ok=0; i=0
+    for a in "${ATTACKS[@]}"; do case ",${AFOR[$i]:-$s}," in *",$s,"*) ok=1;; esac; i=$((i+1)); done
+    [ "$ok" = 1 ] || die "id $s has no --attack pcap that gates it: give an unscoped --attack or --attack $s=<pcap>"
+  done
+fi
+for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"}; do [ -f "$p" ] || die "pcap not found: $p"; done
 NA=${#ATTACKS[@]}
 if [ -n "$PROFILES" ]; then
   [ ${#BENIGNS[@]} -gt 0 ] || NA=0
@@ -153,11 +194,14 @@ fi
 
 # 2. rule_info
 ( cd "$WORK" && "$REPO/rule_info" "$SO" ) >"$WORK/info.log" 2>&1
-if grep -q "Rule id: $ID\$" "$WORK/info.log"; then
-  pass info "$(grep -m1 -A5 "Rule id: $ID\$" "$WORK/info.log" | grep "variables  " | sed 's/^\s*- //')"
-else
-  fail info "rule_info does not list id $ID"; cat "$WORK/info.log"
-fi
+for ID in "${IDS[@]}"; do
+  if grep -q "Rule id: $ID\$" "$WORK/info.log"; then
+    pass info "$( [ ${#IDS[@]} -gt 1 ] && printf 'id %s: ' "$ID")$(grep -m1 -A5 "Rule id: $ID\$" "$WORK/info.log" | grep "variables  " | sed 's/^\s*- //')"
+  else
+    fail info "rule_info does not list id $ID"; cat "$WORK/info.log"
+  fi
+done
+ID="${IDS[0]}"
 
 # 3-5. runtime per pcap
 run_pcap() { # $1 pcap [$2 label] -> sets ALERTS (alert count for $ID) and RUN_RC
@@ -167,33 +211,59 @@ run_pcap() { # $1 pcap [$2 label] -> sets ALERTS (alert count for $ID) and RUN_R
   local vg=""; [ "$VALGRIND" = 1 ] && vg="valgrind --error-exitcode=99 --leak-check=no -q"
   ( cd "$WORK" && $vg "$REPO/mmt_sec_standalone" -t "$pcap" -f "$out/" ) >"$out.log" 2>&1
   RUN_RC=$?
-  cat "$out"/mmt-security*.csv 2>/dev/null | awk -F, -v id="$ID" '$5==id' > "$out.alerts"
+  cat "$out"/mmt-security*.csv 2>/dev/null > "$out.all"
+  awk -F, -v id="$ID" '$5==id' "$out.all" > "$out.alerts"
   ALERTS=$(wc -l < "$out.alerts")
+  local s n; CNT=""
+  for s in "${IDS[@]}"; do n=$(awk -F, -v id="$s" '$5==id' "$out.all" | wc -l); CNT="$CNT $s:$((n))"; done
+  CNT="${CNT# }"
 }
+# gated ROLE INDEX: the ids a pcap gates (an --attack pcap may be scoped with --attack IDS=PCAP)
+gated() { local f=""; [ "$1" = attack ] && f="${AFOR[$(( $2 - 1 ))]:-}"; if [ -n "$f" ]; then printf '%s' "$f" | tr ',' ' '; else echo "${IDS[*]}"; fi; }
+# verdict ROLE INDEX: one ok/miss word per gated id from CNT (one id: one word)
+verdict() { local g pair s n v=""; g=" $(gated "$1" "$2") "
+  for pair in $CNT; do s="${pair%%:*}"; n="${pair#*:}"
+    case "$g" in *" $s "*) if [ "$1" = attack ]; then [ "$n" -ge "$MIN" ] && v="$v ok" || v="$v miss"; else [ "$n" -eq 0 ] && v="$v ok" || v="$v miss"; fi;; esac
+  done; echo "${v# }"; }
 mkdir -p "$WORK/verdict"; i=0
-for p in "${ATTACKS[@]}"; do
+for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do
   i=$((i+1))
   P_ABS="$(cd "$(dirname "$p")" && pwd)/$(basename "$p")"
   run_pcap "$P_ABS"
   if [ "$RUN_RC" != 0 ]; then fail runtime "$(basename "$p") exit=$RUN_RC"; tail -15 "$WORK/out/$(basename "$p" .pcap).log"; continue; fi
   pass runtime "$(basename "$p") exit=0"
-  if [ "$ALERTS" -ge "$MIN" ]; then pass attack "$(basename "$p"): $ALERTS alert(s) for rule $ID (need >= $MIN)"; echo ok > "$WORK/verdict/attack$i"
-  else echo miss > "$WORK/verdict/attack$i"; fail attack "$(basename "$p"): $ALERTS alert(s) for rule $ID (need >= $MIN)"; fi
-  head -n 2 "$WORK/out/$(basename "$p" .pcap).alerts" | cut -c1-400 | sed 's/^/     sample: /'
+  verdict attack "$i" > "$WORK/verdict/attack$i"
+  g=" $(gated attack "$i") "
+  for pair in $CNT; do
+    s="${pair%%:*}"; n="${pair#*:}"
+    case "$g" in
+      *" $s "*) if [ "$n" -ge "$MIN" ]; then pass attack "$(basename "$p"): $n alert(s) for rule $s (need >= $MIN)"
+                else fail attack "$(basename "$p"): $n alert(s) for rule $s (need >= $MIN)"; fi;;
+      *) printf 'NOTE %-9s %s\n' attack "$(basename "$p"): $n alert(s) for rule $s (not gated: this pcap is scoped to id${g% })";;
+    esac
+  done
+  if [ ${#IDS[@]} -eq 1 ]; then head -n 2 "$WORK/out/$(basename "$p" .pcap).alerts"; else head -n 2 "$WORK/out/$(basename "$p" .pcap).all"; fi | cut -c1-400 | sed 's/^/     sample: /'
 done
 i=0
-for p in "${BENIGNS[@]}"; do
+for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do
   i=$((i+1))
   P_ABS="$(cd "$(dirname "$p")" && pwd)/$(basename "$p")"
   run_pcap "$P_ABS"
   if [ "$RUN_RC" != 0 ]; then fail runtime "$(basename "$p") exit=$RUN_RC"; tail -15 "$WORK/out/$(basename "$p" .pcap).log"; continue; fi
   pass runtime "$(basename "$p") exit=0"
-  if [ "$ALERTS" -eq 0 ]; then pass benign "$(basename "$p"): 0 alerts"; echo ok > "$WORK/verdict/benign$i"
-  else echo miss > "$WORK/verdict/benign$i"; fail benign "$(basename "$p"): $ALERTS false-positive alert(s)"; head -n 2 "$WORK/out/$(basename "$p" .pcap).alerts" | cut -c1-400 | sed 's/^/     sample: /'; fi
+  verdict benign "$i" > "$WORK/verdict/benign$i"
+  for pair in $CNT; do
+    s="${pair%%:*}"; n="${pair#*:}"
+    sfx=""; [ ${#IDS[@]} -gt 1 ] && sfx=" for rule $s"
+    if [ "$n" -eq 0 ]; then pass benign "$(basename "$p"): 0 alerts$sfx"
+    else fail benign "$(basename "$p"): $n false-positive alert(s)$sfx"; awk -F, -v id="$s" '$5==id' "$WORK/out/$(basename "$p" .pcap).all" | head -n 2 | cut -c1-400 | sed 's/^/     sample: /'; fi
+  done
 done
 # 6. capture profiles (--profiles rule-test): cyberlab's checksum-bad and pcapng copies of the traces
 if [ -n "$PROFILES" ]; then
-  want_of() { case "$1:$2" in attack:ok) echo ">= $MIN alert(s)";; attack:*) echo "< $MIN alert(s)";; *:ok) echo "0 alerts";; *) echo "false-positive alert(s)";; esac; }
+  want_of() { local v="$2"; case " $v " in *" miss "*) [ "$v" = miss ] || v=miss-some;; *) v=ok;; esac
+    case "$1:$v" in attack:miss-some) echo "< $MIN alert(s) for a gated id"; return;; benign:miss-some) echo "false-positive alert(s) for an id"; return;; esac
+    case "$1:$v" in attack:ok) echo ">= $MIN alert(s)";; attack:*) echo "< $MIN alert(s)";; *:ok) echo "0 alerts";; *) echo "false-positive alert(s)";; esac; }
   echo "NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either"
   CLLOG=""
   if [ -n "$CLDIR" ]; then
@@ -214,7 +284,7 @@ if [ -n "$PROFILES" ]; then
   fi
   for prof in checksum-bad pcapng; do
     for role in attack benign; do
-      if [ "$role" = attack ]; then set -- "${ATTACKS[@]}"; else set -- "${BENIGNS[@]}"; fi
+      if [ "$role" = attack ]; then set -- ${ATTACKS[@]+"${ATTACKS[@]}"}; else set -- ${BENIGNS[@]+"${BENIGNS[@]}"}; fi
       i=0
       for p in "$@"; do
         i=$((i+1)); name="$(basename "$p")"
@@ -228,13 +298,14 @@ if [ -n "$PROFILES" ]; then
         b="$(basename "$path")"; b="${b%.pcapng}"; b="${b%.pcap}"
         run_pcap "$path" "$role${i}_${b}_$prof"
         if [ "$RUN_RC" != 0 ]; then fail runtime "$pn exit=$RUN_RC"; tail -15 "$WORK/out/$role${i}_${b}_$prof.log"; continue; fi
-        if [ "$role" = attack ]; then [ "$ALERTS" -ge "$MIN" ] && v=ok || v=miss; else [ "$ALERTS" -eq 0 ] && v=ok || v=miss; fi
+        v="$(verdict "$role" "$i")"
+        if [ ${#IDS[@]} -eq 1 ]; then D="$((ALERTS)) alert(s) for rule $ID"; else D="alerts by id $CNT"; fi
         if [ "$v" = "$ref" ]; then
-          pass profile "$pn: $((ALERTS)) alert(s) for rule $ID, same verdict as the original ($(want_of "$role" "$v"))"
+          pass profile "$pn: $D, same verdict as the original ($(want_of "$role" "$v"))"
         elif [ "$prof" = checksum-bad ]; then
-          printf 'NOTE %-9s %s\n' profile "$pn: $((ALERTS)) alert(s) for rule $ID where the original gave $(want_of "$role" "$ref"): wrong TCP/UDP checksums change the verdict and MMT has no checksum switch; compare before relying on either verdict"
+          printf 'NOTE %-9s %s\n' profile "$pn: $D where the original gave $(want_of "$role" "$ref"): wrong TCP/UDP checksums change the verdict and MMT has no checksum switch; compare before relying on either verdict"
         else
-          fail profile "$pn: $((ALERTS)) alert(s) for rule $ID where the original gave $(want_of "$role" "$ref"): only the file format differs, so this points at the pcapng reader, not the rule"
+          fail profile "$pn: $D where the original gave $(want_of "$role" "$ref"): only the file format differs, so this points at the pcapng reader, not the rule"
         fi
       done
     done

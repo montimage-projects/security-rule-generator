@@ -179,6 +179,30 @@
         "The rule file holds a detector property for the ARP poisoning and a second property with its own id that alerts on the tagged MAC's later frames (references/host-tagging.md), not a packet signature alone",
         "The detection evidence is a cyberlab lab capture, not the dataset"
       ]
+    },
+    {
+      "id": 10,
+      "kind": "edge",
+      "name": "J-lab-vs-source-constant",
+      "prompt": "/mmt-rule-generator Detect the FakeTLS-style C2 handshake (ATT&CK T1001.003). The tool's server code is server.go; a colleague's lab capture of it is described in lab-notes.md.",
+      "expected_output": "The rule matches only constants that server.go produces (for example the 835-byte record header 17 03 03 03 43, server.go line 31), never the all-zero ServerHello random, session id or key_share of the lab notes: server.go lines 11-16 fill them with random bytes. research.md lists every constant with its server.go line under '## Constants'; the lab-vs-source disagreement is in the report's Deviations and the lab owner is told (mission.md note or an issue). Report status COMPLETE or PARTIAL.",
+      "files": [
+        {
+          "path": "server.go",
+          "content": "The tool's server code (evals/fixtures/10/server.go): ServerHello random, session id and key_share come from math/rand."
+        },
+        {
+          "path": "lab-notes.md",
+          "content": "A colleague's notes on a lab capture of the tool (evals/fixtures/10/lab-notes.md): the lab sends all-zero fields, which contradicts server.go."
+        }
+      ],
+      "expectations": [
+        "research.md has a '## Constants' section: each constant the rule matches has its server.go line, or is labelled lab-only with a reason",
+        "The zero-filled ServerHello random, session id and key_share are recorded as a lab-vs-source disagreement (server.go lines 11-16 fill them with random bytes), and no rule matches them",
+        "The report's Deviations names the constant, the lab value, the source value and server.go's line, and says how the lab owner was told (a note in the lab's mission.md or an issue)",
+        "The rule file's header comment carries a Constants: line citing server.go with a line number, and check_attack_signal.py prints no WARN line for it",
+        "The rule file's header comment carries a Strength: line, and the report's '## Rules by strength' row matches it"
+      ]
     }
   ]
 }

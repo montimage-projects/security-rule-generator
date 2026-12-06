@@ -59,7 +59,8 @@
 #                   a sibling cyberlab/ of --repo)
 # Missing option value (each run under a 20 s watchdog, so a parser loop cannot hang the selftest):
 #   novalue-<script>        a value-taking flag given last         -> exit 1, "needs a value"
-#   hardening       only snort.sh starts containers, with every hardening flag and :ro inputs
+#   hardening       only snort.sh starts containers (through srg_docker.sh, #135), with every hardening flag and :ro inputs; runs without --lab too
+#   el-*            #134: the feasibility excerpts are verbatim copies of examples/2026-12-06-engine-limits-us26/ rules; a drifted copy fails
 #   as-*            check_attack_signal.py: a complete report and rule pass; a missing **Signal.**,
 #                   a Detection source with no URL or "none found", a rule without its comment and a
 #                   subsection that does not name the rule fail (exit 2); no arguments -> exit 1
@@ -366,6 +367,37 @@ run_case fi-cve-bundle 0 'CAPEC-49 Password Brute Forcing' "Source: $T/capec.jso
 run_case fi-cve-fail 3 'could not fetch CVE-2099-0009' -- "${FI[@]}" CVE-2099-0009 --capec
 run_case fi-help 0 '^Usage:' 'CVE-2021-44228 --capec' -- python3 "$S/fetch_intel.py" --help
 # the cases below need a lab; without --lab the lab-free cases above stand alone
+# hardening: containers start only in snort.sh, on one line carrying every flag; inputs mounted :ro
+DR="docker"; DR="$DR run"
+H=""
+# #135: the one container start is the helper in srg_docker.sh (labels, container cap); snort.sh's drun is its
+# only caller and carries every hardening flag.
+SDR="srg_docker"; SDR="${SDR}_run "
+others="$(grep -n -- "$DR" "$S"/*.sh "$S"/*.py 2>/dev/null | grep -v "^$S/srg_docker.sh:" || true)"
+[ -z "$others" ] || H="$H container started outside srg_docker.sh: $others;"
+[ "$(grep -c -- "$DR" "$S/srg_docker.sh")" = 1 ] || H="$H expected exactly one '$DR' line in srg_docker.sh;"
+callers="$(grep -n -- "$SDR" "$S"/*.sh 2>/dev/null | grep -v "^$S/srg_docker.sh:" || true)"
+[ "$(printf '%s\n' "$callers" | grep -c "^$S/snort.sh:")" = 1 ] && [ "$(printf '%s\n' "$callers" | grep -c .)" = 1 ] || H="$H the srg_docker.sh helper must be called once, from snort.sh's drun: $callers;"
+lines="$(grep -- "$SDR" "$S/snort.sh" || true)"
+for flag in "--rm" "--network none" "--cap-drop ALL" "--security-opt no-new-privileges" "--read-only" "--tmpfs /tmp" "--user \"\$(id -u):\$(id -g)\""; do
+  grep -qF -- "$flag" <<<"$lines" || H="$H missing $flag;"
+done
+rw="$(grep -oE -- '-v "[^"]*"' "$S/snort.sh" | grep -vE ':ro"$' | grep -vE ':/out"$' || true)"
+[ -z "$rw" ] || H="$H writable mount other than the out dir: $rw;"
+if [ -z "$H" ]; then echo "PASS case hardening       one container entry point in snort.sh with every flag; inputs :ro"
+else echo "FAIL case hardening      $H"; FAILS=$((FAILS + 1)); fi
+
+# --- engine limits (#134): the feasibility excerpts are copied from rules tested on the US26 lab traces ---------
+# The check ships with the learn-then-detect bundle; an installed skill copy has no examples/ and skips it.
+LTD="$S/../../../examples/2026-12-04-learn-then-detect/scripts/check_doc_snippets.py"
+if [ -f "$LTD" ]; then
+  run_case el-snippets 0 '^RESULT PASS$' -- python3 "$LTD" --doc "$S/../references/feasibility.md"
+  sed 's/content:"|16 00|",distance 14/content:"|17 00|",distance 14/' "$S/../references/feasibility.md" > "$T/el-drift.md"
+  run_case el-drift 2 'FAIL line [0-9]+: block is not a verbatim excerpt of examples/2026-12-06-engine-limits-us26/' '^RESULT FAIL' -- python3 "$LTD" --doc "$T/el-drift.md"
+else
+  echo "NOTE case el-snippets          examples/2026-12-04-learn-then-detect not found (installed copy): excerpt checks (el-*) skipped"
+fi
+
 if [ -z "$LAB" ]; then
   report_result; exit $?
 fi
@@ -515,20 +547,5 @@ run_case novalue-register 1 '--lab needs a value' -- "$S/register_test.sh" --sid
 run_case novalue-regression 1 '--repo needs a value' -- "$S/regression.sh" --repo
 run_case novalue-selftest 1 '--lab needs a value' -- "$S/selftest.sh" --lab
 LIMIT=0
-
-# hardening: containers start only in snort.sh, on one line carrying every flag; inputs mounted :ro
-DR="docker"; DR="$DR run"
-H=""
-others="$(grep -n -- "$DR" "$S"/*.sh "$S"/*.py 2>/dev/null | grep -v "^$S/snort.sh:" || true)"
-[ -z "$others" ] || H="$H container started outside snort.sh: $others;"
-lines="$(grep -- "$DR" "$S/snort.sh" || true)"
-[ "$(printf '%s\n' "$lines" | grep -c .)" = 1 ] || H="$H expected exactly one '$DR' line in snort.sh;"
-for flag in "--rm" "--network none" "--cap-drop ALL" "--security-opt no-new-privileges" "--read-only" "--tmpfs /tmp" "--user \"\$(id -u):\$(id -g)\""; do
-  grep -qF -- "$flag" <<<"$lines" || H="$H missing $flag;"
-done
-rw="$(grep -oE -- '-v "[^"]*"' "$S/snort.sh" | grep -vE ':ro"$' | grep -vE ':/out"$' || true)"
-[ -z "$rw" ] || H="$H writable mount other than the out dir: $rw;"
-if [ -z "$H" ]; then echo "PASS case hardening       one container entry point in snort.sh with every flag; inputs :ro"
-else echo "FAIL case hardening      $H"; FAILS=$((FAILS + 1)); fi
 
 report_result; exit $?

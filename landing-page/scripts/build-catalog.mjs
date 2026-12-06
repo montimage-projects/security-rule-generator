@@ -332,6 +332,7 @@ const NOT_IN_CATALOG = {
   "2026-11-30-engine-counters-multiplicity": "engine experiment: rules 901-903 probe counters and alert multiplicity, they are not detection rules",
   "2026-11-30-secrulegen-local-model-vllm": "secrulegen local-model run: its rule 230 duplicates stock rule 77 and is not proposed for merge",
   "2026-12-05-attack-us26-batch2": "US26 batch 2: rules written and lab-tested but not yet scored on the dataset (104 of its 110 pcaps are unpublished); catalog them once scored",
+  "2026-12-06-engine-limits-us26": "engine-limit measurements (#134): US26 batch-3 fallback rules copied with local sids as the tested excerpts of the Snort and Suricata feasibility docs, not new detection rules",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");

@@ -7,7 +7,7 @@ Read this in Step 8. Write the report to `$WORK/report.md`; it is also the PR bo
 | Status | When |
 |---|---|
 | `COMPLETE` | rule compiled, runtime clean, ≥1 alert on every variant's attack pcap, 0 alerts on a same-protocol benign pcap, registered in `check/`, every new regression failure classified, (PR opened if authorized), `check_attack_signal.py` RESULT PASS (`references/attack-signal.md`) |
-| `PARTIAL` | rule compiled and runs, but detection, any variant from `research.md`, or false positives are UNTESTED, or a workaround replaced a missing DPI field, or the PR step failed |
+| `PARTIAL` | rule compiled and runs, but detection, any variant from `research.md`, or false positives are UNTESTED, or a workaround replaced a missing DPI field, or the PR step failed, or a look-alike scenario its rule class requires is unavailable or still alerts (`references/lab-traffic.md` → *Look-alike scenarios*) |
 | `BLOCKED` | DPI gap with no accepted workaround, or the rule never passed compile/runtime within the iteration cap |
 
 A check that was not run is `UNTESTED`, never `PASS`. Do not call a rule "working" on the strength of compiling alone.
@@ -42,6 +42,13 @@ Dataset labelling: <attack packets | whole session | host period | relayed traff
 - ATT&CK: <technique id> <its attack.mitre.org url> — <technique name> (or: none found — searched: <where>)
 - CAPEC: <capec id> <its capec.mitre.org url> — <pattern name> (or: none found — searched: <where>; optional, drop the line if not looked up)
 - CVE: <cve id> <its cve.org or nvd url> — <what it is> (or: none found — searched: <where>)
+
+## Rules by strength
+| Rule | Strength | Class | Look-alike scenarios | Look-alike estimate |
+|---|---|---|---|---|
+| <rule id> | <signature, heuristic, threshold, presence-only or policy, as on its Strength: line> | <class tags, or —> | <each scenario of the class with its alert count and how it ran (--benign or --extra), or "<scenario> unavailable: <reason>", or —> | <which benign traffic of a real network matches the signal and how often; — for a signature or policy rule> |
+
+<One row per rule, signature rules first, then heuristic, threshold, presence-only and policy (`references/lab-traffic.md` → *Look-alike scenarios*).>
 
 ## Checks
 | Check | Command / evidence | Observed | Status |

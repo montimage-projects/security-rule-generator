@@ -25,6 +25,7 @@
 #   suricata.sh keywords [pattern]         list the rule keywords (sticky buffers included) Suricata knows
 #   suricata.sh next-sid [--repo DIR] [--check SID]   next free local sid (>= 1000001) in rules/*.rules
 #   suricata.sh <subcommand> --help        print this usage
+#   Any subcommand also takes --label K=V (repeatable) and --max-parallel N (scripts/srg_docker.sh).
 #
 # Variables: HOME_NET and EXTERNAL_NET are set to any (lab traffic is RFC 1918 on both sides);
 # --var NAME=VALUE overrides one (NAME ending in _PORTS -> a port group). lint and replay print
@@ -33,6 +34,10 @@
 # --read-only, the image's suricata uid:gid (fallback 65534), tmpfs for /tmp, /var/run/suricata,
 # /var/log/suricata and /var/lib/suricata; inputs mounted :ro, only the replay out dir writable.
 # Image: jasonish/suricata:7.0.17 pinned by digest (PINNED below), no Dockerfile: the digest is the pin.
+# Labels: every container carries --label=security-rule-generator.skill=suricata-rule-generator, plus the
+# k=v labels of SRG_DOCKER_LABEL (comma-separated) and of --label, so a shared host can tell whose it is.
+# Cap: SRG_MAX_CONTAINERS=N or --max-parallel N: at most N containers started through the skills'
+# wrappers run at once for this user; a run waits for a free slot (SRG_SLOT_WAIT seconds, default 1800).
 # Env: SURICATA_IMAGE  use this local image instead of the pinned one (reported as "override").
 # Exit: 0 ok, 1 usage/environment error, 2 a check failed.
 set -u
@@ -40,8 +45,13 @@ set -u
 die() { echo "Error: $*" >&2; exit 1; }
 PINNED="jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51"
 IMAGE=""; OVERRIDE=""; TMPS=(); TMPD=""; NRULES=0; RUSER=""; VARS=(); SETS=()
+HERE="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$HERE/srg_docker.sh" ] || die "missing $HERE/srg_docker.sh; reinstall the skill."
+. "$HERE/srg_docker.sh"
+srg_labels_init suricata-rule-generator
+[ -z "${SRG_MAX_CONTAINERS:-}" ] || srg_max_set "$SRG_MAX_CONTAINERS"
 
-cleanup() { [ ${#TMPS[@]} -gt 0 ] && rm -rf "${TMPS[@]}"; return 0; }
+cleanup() { srg_slot_release; [ ${#TMPS[@]} -gt 0 ] && rm -rf "${TMPS[@]}"; return 0; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 mktmp() { TMPD="$(mktemp -d "${TMPDIR:-/tmp}/suricata-rule-gen.XXXXXX")" || die "cannot create a temp dir in ${TMPDIR:-/tmp}"; TMPS+=("$TMPD"); }
@@ -75,7 +85,7 @@ ensure_image() {
 # The only place a container is started. Callers add mounts, the image and Suricata arguments
 # (ENTRY=id only for the uid/gid lookup in ensure_image).
 drun() {
-  docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --user "$RUSER" --tmpfs /tmp --tmpfs /var/run/suricata --tmpfs /var/log/suricata --tmpfs /var/lib/suricata --entrypoint "${ENTRY:-suricata}" "$@"
+  srg_docker_run --rm --network none --cap-drop ALL --security-opt no-new-privileges --read-only --user "$RUSER" --tmpfs /tmp --tmpfs /var/run/suricata --tmpfs /var/log/suricata --tmpfs /var/lib/suricata --entrypoint "${ENTRY:-suricata}" "$@"
 }
 
 image_line() {
@@ -300,6 +310,7 @@ cmd_next_sid() {
 }
 
 usage() { awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; }
+srg_wrapper_opts "$@"; set -- ${SRG_REST[@]+"${SRG_REST[@]}"}
 case "${2:-}" in -h|--help) usage; exit 0;; esac
 SUB="${1:-}"
 case "$SUB" in

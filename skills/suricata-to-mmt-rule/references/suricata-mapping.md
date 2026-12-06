@@ -86,6 +86,14 @@ Content and its modifiers:
 | `app-layer-protocol` with another protocol (`failed`, `smb`, ...) | GAP | no dissector mapping |
 | `noalert`, `tag`, any other keyword | GAP | — |
 
+**US26 fallbacks for DCE/RPC (montimage-projects/security-rule-generator#134).** Suricata 7.0.17 logs no DCE/RPC request after NTLM authentication over TCP, so a `dcerpc.iface`/`dcerpc.opnum` rule may give 0 alerts in the Suricata replay of `verify_conversion.sh` on an authenticated trace; that is the engine, not the conversion (`/suricata-rule-generator` `references/feasibility.md` → *DCE/RPC, HTTP and TLS limits measured in US26*). Its fallback, a `noalert` helper on the bind plus a raw header match, converts like any flowbits set: the helper becomes event 1, the detection rule event 2 of one THEN property, and each `content` at a fixed offset an `em_` check on `tcp.p_payload` (MMT-DPI has no DCE/RPC fields; WORKAROUND). A to_server helper with a to_client `file.data` rule (Suricata cannot mix the request URI and the response body in one rule) stays a GAP for the response body here (`file.data`, row above). The tested input:
+
+<!-- snippet: examples/2026-12-06-engine-limits-us26/rules-suricata/1097005.drsuapi_replica_add_raw_dcerpc.rules -->
+```text
+alert tcp any any -> any any (msg:"SRG-134 helper DRSUAPI bind"; flow:established,to_server; content:"|05 00|"; depth:2; pcre:"/^\x05\x00[\x0b\x0e]/"; content:"|35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2|"; distance:0; flowbits:set,srg134.drsuapi; flowbits:noalert; sid:1097006; rev:1;)
+alert tcp any any -> any any (msg:"SRG-134 DCShadow DRSUAPI IDL_DRSReplicaAdd (opnum 5) request"; flow:established,to_server; flowbits:isset,srg134.drsuapi; content:"|05 00 00|"; depth:3; content:"|10 00 00 00|"; offset:4; depth:4; content:"|05 00|"; offset:22; depth:2; reference:url,attack.mitre.org/techniques/T1207/; classtype:attempted-admin; sid:1097005; rev:1;)
+```
+
 ## Expected divergence
 
 Report each that applies under Uncertainty; none is a conversion bug.

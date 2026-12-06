@@ -53,6 +53,15 @@ The Kitsune column only shows what each class looks like. It was measured afterw
 
 **Record it.** Under `## Dataset labelling` in `research.md`: the class, the sentence of the paper or documentation that decides it, with its URL or path, and the rule shape. In `$WORK/brief.md`, one line: `Dataset labelling: <class> — <source> → <rule shape>`, or `Dataset labelling: not a labelled dataset` when the target is no labelled dataset. The report repeats that line (`references/final-report.md`).
 
+## Constants come from the source
+
+A rule keyed on a lab artefact passes every lab gate and misses the real attack. In US26 batch 3 the FakeTLS lab sent an all-zero ServerHello random where the tool's `server.go` fills it with random bytes, and a Suricata rule keyed on the zeros (montimage-projects/security-rule-generator#132). The writer who checked each constant against the tool source avoided that trap and three more (a stager URI length, a default User-Agent, certificate names).
+
+- **Every matched constant has a source.** A string, byte sequence, length, port, header value, URI or certificate field the rule matches comes from the tool's or exploit's code, a protocol specification or an advisory, fetched in this run. Record each under `## Constants` in `research.md`: `<constant> — <source URL>#L<line> (or "line <n>") — <what the source does with it>`.
+- **`lab-only`.** A constant seen only in a lab trace is labelled `lab-only`, with a justification: why it should hold outside this lab. Name it as a weak point under Look-alikes or Evasions. A field the source fills at random is never a constant, whatever the lab shows.
+- **Lab and source disagree: follow the source.** Key the rule on what the source produces, not on the lab bytes. Record the disagreement in the report's Deviations (constant, lab value, source value, source URL and line) and tell the lab owner: a note in the lab's `mission.md` and, for a cyberlab template, an issue (montimage-projects/cyberlab#78 asks reimplementation labs to assert documented constants against the source). Never fit the rule to the lab.
+- **In the rule file.** The header's `Constants:` line gives the sources in short (`references/attack-signal.md` → *In the rule file*). `check_attack_signal.py` prints `WARN` when the `Signal:` line names constants and no `Constants:` line cites them, or when an entry has no URL, no line or no reason for `lab-only`. A WARN never fails the check; fix it before Step 8 anyway.
+
 ## Benign traffic (false-positive check)
 
 The benign trace is the cyberlab `benign.pcap` of the **same protocol and server** as the attack, without the attack (e.g. one successful FTP login, a normal HTTP request set). A benign trace of another protocol is no substitute for it — say so if that is all you have.

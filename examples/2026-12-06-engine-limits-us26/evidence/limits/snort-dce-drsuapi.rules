@@ -1,0 +1,3 @@
+alert tcp any any -> any any ( msg:"probe dce_iface drsuapi + dce_opnum 5"; flow:to_server,established; dce_iface:uuid e3514235-4b06-11d1-ab04-00c04fc2dcd2; dce_opnum:"5"; sid:1096903; rev:1; )
+alert tcp any any -> any any ( msg:"probe dce_iface drsuapi + dce_opnum 5, service dcerpc"; flow:to_server,established; dce_iface:uuid e3514235-4b06-11d1-ab04-00c04fc2dcd2,any_frag; dce_opnum:"5"; service:dcerpc; sid:1096908; rev:1; )
+alert tcp any any -> any any ( msg:"probe dce_iface drsuapi alone, service dcerpc"; flow:to_server,established; dce_iface:uuid e3514235-4b06-11d1-ab04-00c04fc2dcd2,any_frag; service:dcerpc; sid:1096909; rev:1; )
