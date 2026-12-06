@@ -1,16 +1,18 @@
 ruleset,sid,fp_alerts,fp_flows,captures,alerts_on_repaired,repaired_captures_of_28,alerts_on_clean_desktop,clean_desktop_captures_of_10,alerts_both_private,et_file,et_default_enabled,msg
 snort,1091203,2265,276,8,4,1,0,0,0,,,LOCAL T1048.003 ICMP exfiltration - echo requests carrying non-ping data (hping3 -E style)
 snort,1091315,447,435,38,330,28,117,10,0,,,US26 T1210 EternalBlue MS17-010 - SMB1 NT_TRANSACT with function 0 and a >=64KiB FEA list
-suricata,1092342,17744,16996,74,6131,28,2794,10,0,,,ATTACK-US26 T1210 MS17-010 DoublePulsar knock: TRANS2 SESSION_SETUP
+suricata,1092342,17745,16997,74,6131,28,2794,10,0,,,ATTACK-US26 T1210 MS17-010 DoublePulsar knock: TRANS2 SESSION_SETUP
 suricata,1092341,16201,16094,74,5415,28,2520,10,0,,,ATTACK-US26 T1210 MS17-010 check: PeekNamedPipe on FID 0
-suricata,1092108,4905,2763,13,0,0,5,1,0,,,LOCAL-G1 DOS T1499.001 TCP SYN flood (hping3 spoofed SYN)
-suricata,1092107,4797,2718,13,0,0,5,1,0,,,"LOCAL-G1 DOS T1499.001 TCP SYN flood (spoofed source, Metasploit-style)"
-suricata,1092104,3854,3851,126,916,22,351,10,3854,,,LOCAL-G1 DOS T1498.002 DNS reflection/amplification - high-rate DNS responses to one host
+suricata,1092108,3898,1998,4,0,0,0,0,0,,,LOCAL-G1 DOS T1499.001 TCP SYN flood (hping3 spoofed SYN)
+suricata,1092107,3785,1937,4,0,0,0,0,0,,,"LOCAL-G1 DOS T1499.001 TCP SYN flood (spoofed source, Metasploit-style)"
+suricata,1092104,3545,3542,115,956,25,296,10,3545,,,LOCAL-G1 DOS T1498.002 DNS reflection/amplification - high-rate DNS responses to one host
 suricata,1092203,1893,230,6,4,1,0,0,0,,,ATTACK-US26 T1048.003 ICMP echo requests carrying non-ping data (hping3 -E file exfiltration)
-suricata,1092106,712,4,2,0,0,0,0,0,,,LOCAL-G1 DOS T1498.002 Smurf - ICMP echo-request flood
+suricata,1092106,1021,5,3,0,0,0,0,0,,,LOCAL-G1 DOS T1498.002 Smurf - ICMP echo-request flood
 suricata,1092340,447,435,38,330,28,117,10,0,,,ATTACK-US26 T1210 MS17-010 EternalBlue NT_TRANSACT function 0 with oversized FEA data
-suricata,1092101,143,143,7,85,3,29,1,143,,,LOCAL-G1 DOS T1498.001 UDP direct network flood - high-rate UDP to one destination
-suricata,1092113,9,8,1,0,0,0,0,0,,,LOCAL-G1 DOS T1499.002 SYN-ACK reflection flood
+suricata,1092101,163,163,5,159,3,0,0,163,,,LOCAL-G1 DOS T1498.001 UDP direct network flood - high-rate UDP to one destination
+suricata,1092113,33,21,1,0,0,0,0,0,,,LOCAL-G1 DOS T1499.002 SYN-ACK reflection flood
+suricata,1092222,8,8,2,0,0,0,0,8,,,ATTACK-US26 T1595.003 HTTP 404 burst to one client (DIRB-style wordlist scan)
+suricata,1092223,8,8,2,0,0,0,0,8,,,ATTACK-US26 T1595.003 HTTP 404 burst to one client (gobuster-style wordlist scan)
 suricata,1092207,1,1,1,0,0,0,0,1,,,ATTACK-US26 T1133 OpenVPN UDP session start (client and server hard reset)
 mmt,341,272,48,3,0,0,0,0,0,,,ICMP exfiltration (T1048.003): echo requests whose data is not a standard ping fill (hping3 -E file style)
 mmt,320,137,2,1,0,0,0,0,0,,,UDP flood (T1498.001): 300+ UDP datagrams from one source to one server port within 1 s (hping3/Caldera/LOIC UDP)

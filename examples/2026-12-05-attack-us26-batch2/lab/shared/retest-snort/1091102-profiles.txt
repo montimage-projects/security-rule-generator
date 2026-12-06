@@ -1,0 +1,35 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091102 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance udp.pcap: lab capture, sha256 0ec4d485b375 matches, cyberlab verify 6 check(s) ok, lab loic, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 23229ba10642 matches, cyberlab verify 7 check(s) ok, lab loic, 50 frames
+PASS runtime   udp.pcap: exit 0, 200 packets analyzed
+PASS attack    udp.pcap: 197 alert(s) for sid 1091102 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 50 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091102
+PASS runtime   udp.pcap: exit 0, 200 packets analyzed (-k all)
+NOTE profile   original default(-k all) udp.pcap: 0 alert(s) for sid 1091102 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 50 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091102, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad udp.pcap: udp.pcap, 200 frames, 200 udp, sha256 76e468c7cb75 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS runtime   udp.pcap: exit 0, 200 packets analyzed (-k all)
+PASS profile   checksum-bad/udp.pcap default(-k all): 0 alert(s) for sid 1091102, same verdict as the original (< 1 alert(s))
+PASS runtime   udp.pcap: exit 0, 200 packets analyzed
+PASS profile   checksum-bad/udp.pcap -k none: 197 alert(s) for sid 1091102, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 50 frames, 50 tcp, sha256 eb5d2748bbdd matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 50 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091102, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 50 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091102, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng udp.pcap: udp.pcapng, 200 frames, format only, sha256 752d98df1147 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS runtime   udp.pcapng: exit 0, 200 packets analyzed (-k all)
+PASS profile   pcapng/udp.pcapng default(-k all): 0 alert(s) for sid 1091102, same verdict as the original (< 1 alert(s))
+PASS runtime   udp.pcapng: exit 0, 200 packets analyzed
+PASS profile   pcapng/udp.pcapng -k none: 197 alert(s) for sid 1091102, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 50 frames, format only, sha256 e42a1989621b matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 50 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091102, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 50 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091102, same verdict as the original (0 alerts)
+RESULT PASS

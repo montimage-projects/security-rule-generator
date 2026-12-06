@@ -47,6 +47,17 @@ snort,1091311,T1569.002,batch2,mmt/G3/pcap/369.svc_create_renamed.attack.pcap,at
 snort,1091330,T1586.001,batch2,mmt/G3/pcap/370.hydra_ua.attack.pcap,attack,T1586.001,20,same
 snort,1091331,T1586.001,batch2,mmt/G3/pcap/370.hydra_ua.attack.pcap,attack,T1586.001,6,same
 snort,1091331,T1586.001,batch2,mmt/G3/pcap/371.http_bruteforce_customua.attack.pcap,attack,T1586.001,6,same
+snort,1091335,T1187,batch2,shared/forced-auth/out/fixed-challenge-smb1.pcap,attack,T1187,1,same
+snort,1091335,T1187,batch2,shared/forced-auth/out/fixed-challenge.pcap,attack,T1187,1,same
+snort,1091335,T1187,batch2,shared/forced-auth/out/wan-fixed-challenge-smb1.pcap,attack,T1187,1,same
+snort,1091335,T1187,batch2,shared/forced-auth/out/wan-fixed-challenge.pcap,attack,T1187,1,same
+snort,1091335,T1187,batch2,shared/forced-auth/out/wan-stock-challenge.pcap,attack,T1187,1,same
+snort,1091102,T1498.001,batch2,shared/loic/out/udp.pcap,attack,T1498.001,197,same
+snort,1091301,T1003.006,batch2,shared/samba-ad/out/dcsync.pcap,attack,T1003.006,1,same
+snort,1091310,T1569.002,batch2,shared/samba-ad/out/psexec.pcap,attack,T1569.002,3,same
+snort,1091311,T1569.002,batch2,shared/samba-ad/out/psexec.pcap,attack,T1569.002,2,same
+snort,1091306,T1033,batch2,shared/samba-ad/out/qwinsta.pcap,attack,T1033,1,same
+snort,1091340,T1482,batch2,shared/samba-ad/out/trust-discovery.pcap,attack,T1482,1,same
 snort,1091101,T1498.001,batch2,snort/G1/hping3-dos/out/chargen.pcap,attack,T1498.002,1000,related
 snort,1091110,T1498.002,batch2,snort/G1/hping3-dos/out/chargen.pcap,attack,T1498.002,1100,same
 snort,1091132,T1499.002,batch2,snort/G1/hping3-dos/out/dhcp.pcap,attack,T1499.002,950,same
@@ -216,6 +227,17 @@ suricata,1092351,T1569.002,batch2,mmt/G3/pcap/368_369.psexec.attack.pcap,attack,
 suricata,1092301,T1586.001,batch2,mmt/G3/pcap/370.hydra_ua.attack.pcap,attack,T1586.001,20,same
 suricata,1092302,T1586.001,batch2,mmt/G3/pcap/370.hydra_ua.attack.pcap,attack,T1586.001,6,same
 suricata,1092302,T1586.001,batch2,mmt/G3/pcap/371.http_bruteforce_customua.attack.pcap,attack,T1586.001,6,same
+suricata,1092381,T1187,batch2,shared/forced-auth/out/wan-fixed-challenge-smb1.pcap,attack,T1187,1,same
+suricata,1092380,T1187,batch2,shared/forced-auth/out/wan-fixed-challenge.pcap,attack,T1187,1,same
+suricata,1092380,T1187,batch2,shared/forced-auth/out/wan-random-challenge.pcap,attack,T1187,1,same
+suricata,1092380,T1187,batch2,shared/forced-auth/out/wan-stock-challenge.pcap,attack,T1187,1,same
+suricata,1092102,T1498.001,batch2,shared/loic/out/udp.pcap,attack,T1498.001,200,same
+suricata,1092103,T1498.001,batch2,shared/loic/out/udp.pcap,attack,T1498.001,200,same
+suricata,1092360,T1003.006,batch2,shared/samba-ad/out/dcsync.pcap,attack,T1003.006,1,same
+suricata,1092350,T1569.002,batch2,shared/samba-ad/out/psexec.pcap,attack,T1569.002,2,same
+suricata,1092351,T1569.002,batch2,shared/samba-ad/out/psexec.pcap,attack,T1569.002,3,same
+suricata,1092371,T1033,batch2,shared/samba-ad/out/qwinsta.pcap,attack,T1033,1,same
+suricata,1092390,T1482,batch2,shared/samba-ad/out/trust-discovery.pcap,attack,T1482,1,same
 suricata,1092107,T1499.001,batch2,snort/G1/hping3-dos/out/benign_burst.pcap,benign,,500,benign-trace
 suricata,1092108,T1499.001,batch2,snort/G1/hping3-dos/out/benign_burst.pcap,benign,,500,benign-trace
 suricata,1092113,T1499.002,batch2,snort/G1/hping3-dos/out/benign_burst.pcap,benign,,200,benign-trace
@@ -236,10 +258,10 @@ suricata,1092113,T1499.002,batch2,snort/G1/hping3-dos/out/synack.pcap,attack,T14
 suricata,1092114,T1499.002,batch2,snort/G1/hping3-dos/out/synack.pcap,attack,T1499.001,1900,related
 suricata,1092101,T1498.001,batch2,snort/G1/hping3-dos/out/udp.pcap,attack,T1498.001,2700,same
 suricata,1092104,T1498.002,batch2,snort/G1/hping3-dos/out/udp.pcap,attack,T1498.001,1400,related
-suricata,1092107,T1499.001,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,13,related
-suricata,1092108,T1499.001,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,11,related
+suricata,1092107,T1499.001,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,77,related
+suricata,1092108,T1499.001,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,77,related
 suricata,1092110,T1499.002,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,204,same
-suricata,1092113,T1499.002,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,1,same
+suricata,1092113,T1499.002,batch2,snort/G1/http-dos/out/slowhttptest.pcap,attack,T1499.002,71,same
 suricata,1092107,T1499.001,batch2,snort/G1/http-dos/out/slowloris.pcap,attack,T1499.002,50,related
 suricata,1092108,T1499.001,batch2,snort/G1/http-dos/out/slowloris.pcap,attack,T1499.002,50,related
 suricata,1092111,T1499.002,batch2,snort/G1/http-dos/out/slowloris.pcap,attack,T1499.002,140,same
@@ -348,8 +370,8 @@ suricata,1092350,T1569.002,batch2,suricata/G3/labs/t1569-psexec/out/attack.pcap,
 suricata,1092351,T1569.002,batch2,suricata/G3/labs/t1569-psexec/out/attack.pcap,attack,T1569.002,2,same
 suricata,1092301,T1586.001,batch2,suricata/G3/labs/t1586-hydra/out/attack.pcap,attack,T1586.001,31,same
 suricata,1092302,T1586.001,batch2,suricata/G3/labs/t1586-hydra/out/attack.pcap,attack,T1586.001,15,same
-suricata,1092107,T1499.001,pilot,mmt/pcap/265.port_scan.attack.pcap,attack,T1046,908,cross
-suricata,1092108,T1499.001,pilot,mmt/pcap/265.port_scan.attack.pcap,attack,T1046,908,cross
+suricata,1092107,T1499.001,pilot,mmt/pcap/265.port_scan.attack.pcap,attack,T1046,823,cross
+suricata,1092108,T1499.001,pilot,mmt/pcap/265.port_scan.attack.pcap,attack,T1046,823,cross
 suricata,1092217,T1595.002,pilot,mmt/pcap/265.port_scan.attack.pcap,attack,T1046,4,related
 suricata,1092218,T1595.002,pilot,mmt/pcap/265.port_scan.attack.pcap,attack,T1046,1,related
 suricata,1092222,T1595.003,pilot,mmt/pcap/265.port_scan.benign.pcap,benign,,30,benign-trace
@@ -358,12 +380,12 @@ suricata,1092107,T1499.001,pilot,mmt/pcap/276.loic_http_flood.attack.pcap,attack
 suricata,1092108,T1499.001,pilot,mmt/pcap/276.loic_http_flood.attack.pcap,attack,T1498.001(pilot LOIC),550,related
 suricata,1092113,T1499.002,pilot,mmt/pcap/276.loic_http_flood.attack.pcap,attack,T1498.001(pilot LOIC),550,related
 suricata,1092114,T1499.002,pilot,mmt/pcap/276.loic_http_flood.attack.pcap,attack,T1498.001(pilot LOIC),384,related
-suricata,1092107,T1499.001,pilot,snort/traces/1091001.network_service_discovery/attack.pcap,attack,T1046,787,cross
-suricata,1092108,T1499.001,pilot,snort/traces/1091001.network_service_discovery/attack.pcap,attack,T1046,787,cross
+suricata,1092107,T1499.001,pilot,snort/traces/1091001.network_service_discovery/attack.pcap,attack,T1046,740,cross
+suricata,1092108,T1499.001,pilot,snort/traces/1091001.network_service_discovery/attack.pcap,attack,T1046,740,cross
 suricata,1092217,T1595.002,pilot,snort/traces/1091001.network_service_discovery/attack.pcap,attack,T1046,4,related
 suricata,1092218,T1595.002,pilot,snort/traces/1091001.network_service_discovery/attack.pcap,attack,T1046,1,related
-suricata,1092115,T1499.003,pilot,snort/traces/1091010.dvwa_sqli/attack.pcap,attack,T1190,81,cross
-suricata,1092116,T1499.003,pilot,snort/traces/1091010.dvwa_sqli/attack.pcap,attack,T1190,81,cross
+suricata,1092115,T1499.003,pilot,snort/traces/1091010.dvwa_sqli/attack.pcap,attack,T1190,95,cross
+suricata,1092116,T1499.003,pilot,snort/traces/1091010.dvwa_sqli/attack.pcap,attack,T1190,95,cross
 suricata,1092107,T1499.001,pilot,snort/traces/1091050.loic_http_flood/attack-v2010.pcap,attack,T1498.001(pilot LOIC),200,related
 suricata,1092108,T1499.001,pilot,snort/traces/1091050.loic_http_flood/attack-v2010.pcap,attack,T1498.001(pilot LOIC),200,related
 suricata,1092113,T1499.002,pilot,snort/traces/1091050.loic_http_flood/attack-v2010.pcap,attack,T1498.001(pilot LOIC),200,related
@@ -428,7 +450,7 @@ mmt,332,T1499.003,batch2,mmt/G2/pcap/355-web-dirscan.gobuster.pcap,attack,T1595.
 mmt,355,T1595.003,batch2,mmt/G2/pcap/355-web-dirscan.gobuster.pcap,attack,T1595.003,1,same
 mmt,356,T1595.003,batch2,mmt/G2/pcap/355-web-dirscan.gobuster.pcap,attack,T1595.003,1,same
 mmt,360,T1003.006,batch2,mmt/G3/pcap/360.dcsync.attack.pcap,attack,T1003.006,2,same
-mmt,361,T1033,batch2,mmt/G3/pcap/361.session_enum.attack.pcap,attack,T1033,2,same
+mmt,361,T1033,batch2,mmt/G3/pcap/361.session_enum.attack.pcap,attack,T1033,4,same
 mmt,362,T1187,batch2,mmt/G3/pcap/362.forced_auth.attack.pcap,attack,T1187,2,same
 mmt,363,T1204.001,batch2,mmt/G3/pcap/363.wget_exec.attack.pcap,attack,T1204.001,4,same
 mmt,364,T1210,batch2,mmt/G3/pcap/364.vsftpd_backdoor.attack.pcap,attack,T1210,1,same
@@ -441,6 +463,17 @@ mmt,369,T1569.002,batch2,mmt/G3/pcap/369.svc_create_renamed.attack.pcap,attack,T
 mmt,370,T1586.001,batch2,mmt/G3/pcap/370.hydra_ua.attack.pcap,attack,T1586.001,20,same
 mmt,371,T1586.001,batch2,mmt/G3/pcap/370.hydra_ua.attack.pcap,attack,T1586.001,1,same
 mmt,371,T1586.001,batch2,mmt/G3/pcap/371.http_bruteforce_customua.attack.pcap,attack,T1586.001,1,same
+mmt,362,T1187,batch2,shared/forced-auth/out/fixed-challenge-smb1.pcap,attack,T1187,1,same
+mmt,362,T1187,batch2,shared/forced-auth/out/fixed-challenge.pcap,attack,T1187,1,same
+mmt,362,T1187,batch2,shared/forced-auth/out/wan-fixed-challenge-smb1.pcap,attack,T1187,1,same
+mmt,362,T1187,batch2,shared/forced-auth/out/wan-fixed-challenge.pcap,attack,T1187,1,same
+mmt,362,T1187,batch2,shared/forced-auth/out/wan-stock-challenge.pcap,attack,T1187,1,same
+mmt,321,T1498.001,batch2,shared/loic/out/udp.pcap,attack,T1498.001,200,same
+mmt,360,T1003.006,batch2,shared/samba-ad/out/dcsync.pcap,attack,T1003.006,1,same
+mmt,368,T1569.002,batch2,shared/samba-ad/out/psexec.pcap,attack,T1569.002,3,same
+mmt,369,T1569.002,batch2,shared/samba-ad/out/psexec.pcap,attack,T1569.002,2,same
+mmt,361,T1033,batch2,shared/samba-ad/out/qwinsta.pcap,attack,T1033,1,same
+mmt,367,T1482,batch2,shared/samba-ad/out/trust-discovery.pcap,attack,T1482,1,same
 mmt,330,T1499.002,batch2,snort/G1/hping3-dos/out/benign_burst.pcap,benign,,1,benign-trace
 mmt,332,T1499.003,batch2,snort/G1/hping3-dos/out/benign_burst.pcap,benign,,1,benign-trace
 mmt,320,T1498.001,batch2,snort/G1/hping3-dos/out/chargen.pcap,attack,T1498.002,1,related
@@ -475,9 +508,9 @@ mmt,352,T1571,batch2,snort/G2/labs/1091219.sg2_ssh_nonstd/out/attack.pcap,attack
 mmt,351,T1565.002,batch2,snort/G2/labs/sg2-benign-mix/out/mix.pcap,benign,,1,benign-trace
 mmt,360,T1003.006,batch2,snort/G3/traces/1091301.dcsync_drsuapi/attack-tcp-sealed.pcap,attack,T1003.006,2,same
 mmt,360,T1003.006,batch2,snort/G3/traces/1091301.dcsync_drsuapi/attack-tcp.pcap,attack,T1003.006,2,same
-mmt,361,T1033,batch2,snort/G3/traces/1091305.tsts_session_enum/attack-legacy-sealed.pcap,attack,T1033,1,same
-mmt,361,T1033,batch2,snort/G3/traces/1091305.tsts_session_enum/attack-legacy.pcap,attack,T1033,1,same
-mmt,361,T1033,batch2,snort/G3/traces/1091305.tsts_session_enum/attack-lsm.pcap,attack,T1033,2,same
+mmt,361,T1033,batch2,snort/G3/traces/1091305.tsts_session_enum/attack-legacy-sealed.pcap,attack,T1033,2,same
+mmt,361,T1033,batch2,snort/G3/traces/1091305.tsts_session_enum/attack-legacy.pcap,attack,T1033,2,same
+mmt,361,T1033,batch2,snort/G3/traces/1091305.tsts_session_enum/attack-lsm.pcap,attack,T1033,4,same
 mmt,369,T1569.002,batch2,snort/G3/traces/1091310.psexec_service/attack-renamed.pcap,attack,T1569.002,1,same
 mmt,368,T1569.002,batch2,snort/G3/traces/1091310.psexec_service/attack-sealed.pcap,attack,T1569.002,6,same
 mmt,369,T1569.002,batch2,snort/G3/traces/1091310.psexec_service/attack-sealed.pcap,attack,T1569.002,1,same
@@ -491,6 +524,8 @@ mmt,370,T1586.001,batch2,snort/G3/traces/1091330.hydra_http_form/attack-basic.pc
 mmt,371,T1586.001,batch2,snort/G3/traces/1091330.hydra_http_form/attack-ua.pcap,attack,T1586.001,1,same
 mmt,370,T1586.001,batch2,snort/G3/traces/1091330.hydra_http_form/attack.pcap,attack,T1586.001,83,same
 mmt,371,T1586.001,batch2,snort/G3/traces/1091330.hydra_http_form/attack.pcap,attack,T1586.001,1,same
+mmt,362,T1187,batch2,snort/G3/traces/1091335.ntlm_static_challenge/attack-smb1.pcap,attack,T1187,1,same
+mmt,362,T1187,batch2,snort/G3/traces/1091335.ntlm_static_challenge/attack-smb2.pcap,attack,T1187,2,same
 mmt,367,T1482,batch2,snort/G3/traces/1091340.ldap_trusted_domain/attack.pcap,attack,T1482,3,same
 mmt,329,T1499.002,batch2,suricata/G1/dhcp_starvation/out/attack.pcap,attack,T1499.002,1,same
 mmt,349,T1557.003,batch2,suricata/G1/dhcp_starvation/out/attack.pcap,attack,T1499.002,1,related
@@ -527,8 +562,8 @@ mmt,352,T1571,batch2,suricata/G2/labs/g2suri-ssh2200/out/attack.pcap,attack,T157
 mmt,346,T1219,batch2,suricata/G2/labs/g2suri-teamviewer/out/attack-tcp.pcap,attack,T1219,1,same
 mmt,347,T1219,batch2,suricata/G2/labs/g2suri-teamviewer/out/attack-udp.pcap,attack,T1219,1,same
 mmt,360,T1003.006,batch2,suricata/G3/labs/t1003-dcsync/out/attack.pcap,attack,T1003.006,2,same
-mmt,361,T1033,batch2,suricata/G3/labs/t1033-qwinsta/out/attack-legacy.pcap,attack,T1033,1,same
-mmt,361,T1033,batch2,suricata/G3/labs/t1033-qwinsta/out/attack-lsm.pcap,attack,T1033,1,same
+mmt,361,T1033,batch2,suricata/G3/labs/t1033-qwinsta/out/attack-legacy.pcap,attack,T1033,2,same
+mmt,361,T1033,batch2,suricata/G3/labs/t1033-qwinsta/out/attack-lsm.pcap,attack,T1033,2,same
 mmt,363,T1204.001,batch2,suricata/G3/labs/t1204-wget/out/attack.pcap,attack,T1204.001,1,same
 mmt,366,T1210,batch2,suricata/G3/labs/t1210-eternalblue/out/attack-exploit.pcap,attack,T1210,1,same
 mmt,365,T1210,batch2,suricata/G3/labs/t1210-ftp/out/attack-modcopy.pcap,attack,T1210,4,same

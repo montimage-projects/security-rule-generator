@@ -1,0 +1,47 @@
+[gen] waiting for DC 203.0.113.10 (LDAP 389 + SMB 445)
+[gen] DC reachable after 1s
+### Terminal-Services session enumeration (TSTS): qwinsta / quser. Samba lacks TermSrv; bind/request is the marker.
++ imp tstool LAB.TEST/Administrator:Passw0rd!Lab123@203.0.113.10 qwinsta
+  Traceback (most recent call last):
+    File "/opt/venv/lib/python3.11/site-packages/impacket/smbconnection.py", line 524, in openFile
+      return self._SMBConnection.create(treeId, pathName, desiredAccess, shareMode, creationOption,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/venv/lib/python3.11/site-packages/impacket/smb3.py", line 1312, in create
+      if ans.isValidAnswer(STATUS_SUCCESS):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/venv/lib/python3.11/site-packages/impacket/smb3structs.py", line 460, in isValidAnswer
+      raise smb3.SessionError(self['Status'], self)
+  impacket.smb3.SessionError: SMB SessionError: STATUS_OBJECT_NAME_NOT_FOUND(The object name is not found.)
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/opt/venv/bin/tstool.py", line 658, in <module>
+      tsHandler.run(remoteName, options.target_ip)
+    File "/opt/venv/bin/tstool.py", line 85, in run
+      getattr(self,'do_'+self.__action)()
+    File "/opt/venv/bin/tstool.py", line 152, in do_qwinsta
+      self.get_session_list()
+    File "/opt/venv/bin/tstool.py", line 89, in get_session_list
+      with TSTS.TermSrvEnumeration(self.__smbConnection, self.__options.target_ip, self.__doKerberos) as lsm:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/venv/lib/python3.11/site-packages/impacket/dcerpc/v5/tsts.py", line 3738, in __init__
+      super().__init__(smb, target_ip,
+    File "/opt/venv/lib/python3.11/site-packages/impacket/dcerpc/v5/tsts.py", line 3678, in __init__
+      self._bind()
+    File "/opt/venv/lib/python3.11/site-packages/impacket/dcerpc/v5/tsts.py", line 3690, in _bind
+      self._dce.connect()
+    File "/opt/venv/lib/python3.11/site-packages/impacket/dcerpc/v5/rpcrt.py", line 805, in connect
+      return self._transport.connect()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/venv/lib/python3.11/site-packages/impacket/dcerpc/v5/transport.py", line 520, in connect
+      self.__handle = self.__smb_connection.openFile(self.__tid, self.__filename)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/venv/lib/python3.11/site-packages/impacket/smbconnection.py", line 528, in openFile
+      raise SessionError(e.get_error_code(), e.get_error_packet())
+  impacket.smbconnection.SessionError: SMB SessionError: code: 0xc0000034 - STATUS_OBJECT_NAME_NOT_FOUND - The object name is not found.
+  Impacket v0.12.0 - Copyright Fortra, LLC and its affiliated companies 
+  
+  [-] SMB SessionError: code: 0xc0000034 - STATUS_OBJECT_NAME_NOT_FOUND - The object name is not found.
+  (rc=0)
+[gen] mode qwinsta complete

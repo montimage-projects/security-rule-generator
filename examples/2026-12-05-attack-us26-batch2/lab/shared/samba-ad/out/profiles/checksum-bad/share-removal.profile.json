@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "share-removal.pcap",
+  "sha256": "bc36bf0e3be9674ae58e1664182b14d11107667ca5c23e5fb39c43b06450badf",
+  "origin": "lab capture",
+  "frames": 95,
+  "verify": "PASS (4 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "share-removal.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 95,
+ "changed": {
+  "tcp": 90
+ },
+ "sha256": "2097b632890c238bf749a55809e26473426bb46f08c57cee794f4d47afa2c9d6",
+ "checkable_bad_checksums": 90,
+ "checks": [
+  "PASS capinfos reads 95 frames (pcap)",
+  "PASS tshark flags 90 bad TCP/UDP checksum(s), expected 90"
+ ],
+ "created_at": "2026-12-05T23:52:13Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

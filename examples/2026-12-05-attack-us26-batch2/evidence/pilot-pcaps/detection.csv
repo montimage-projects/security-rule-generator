@@ -9,11 +9,11 @@ T1203-Exploitation_for_Client_Execution,T1203,-,snort,0,34041,0,0,0,0,116,0,0,0.
 T1203-Exploitation_for_Client_Execution,T1203,-,suricata,0,34041,0,0,0,0,116,0,0,0.000000,0.000000,0,0,0,0,0,0,0,csv-type
 T1203-Exploitation_for_Client_Execution,T1203,-,mmt,0,?,0,0,0,0,116,0,0,0.000000,0.000000,0,0,0,0,0,0,0,csv-type
 T1210-Exploitation_of_Remote_Services-HTTP,T1210,-,snort,0,34788,0,0,0,0,260,0,0,0.000000,0.000000,0,0,0,0,0,0,0,csv-type
-T1210-Exploitation_of_Remote_Services-HTTP,T1210,-,suricata,0,34788,6080,6080,1,1,260,220,260,0.846154,1.000000,0,0,6080,0,0,0,0,csv-type
+T1210-Exploitation_of_Remote_Services-HTTP,T1210,-,suricata,0,34788,6005,6005,1,1,260,229,260,0.880769,1.000000,0,0,6005,0,0,0,0,csv-type
 T1210-Exploitation_of_Remote_Services-HTTP,T1210,-,mmt,0,?,125,125,1,1,260,123,260,0.473077,1.000000,0,0,125,0,0,0,0,csv-type
 T1498.001-Network_Denial_of_Service-HTTP,T1498,T1498.001,snort,0,2601271,0,0,0,0,289328,0,0,0.000000,0.000000,0,0,0,0,0,0,0,typeless->P
-T1498.001-Network_Denial_of_Service-HTTP,T1498,T1498.001,suricata,0,2601271,242474,242474,3,1,289328,122806,289328,0.424453,1.000000,0,0,242474,0,0,0,0,typeless->P
+T1498.001-Network_Denial_of_Service-HTTP,T1498,T1498.001,suricata,0,2601271,232952,232952,3,1,289328,116860,289328,0.403901,1.000000,0,0,232952,0,0,0,0,typeless->P
 T1498.001-Network_Denial_of_Service-HTTP,T1498,T1498.001,mmt,0,?,0,0,0,0,289328,0,0,0.000000,0.000000,0,0,0,0,0,0,0,typeless->P
 T1498.001-Network_Denial_of_Service-TCP,T1498,T1498.001,snort,0,10749179,0,0,0,0,659764,0,0,0.000000,0.000000,0,0,0,0,0,0,0,typeless->P
-T1498.001-Network_Denial_of_Service-TCP,T1498,T1498.001,suricata,0,10749179,2615600,2615600,5,1,659764,596336,659764,0.903863,1.000000,0,0,1649090,0,966510,0,0,typeless->P
+T1498.001-Network_Denial_of_Service-TCP,T1498,T1498.001,suricata,0,10749179,2665628,2665628,5,1,659764,596523,659764,0.904146,1.000000,0,0,1678910,0,986718,0,0,typeless->P
 T1498.001-Network_Denial_of_Service-TCP,T1498,T1498.001,mmt,0,?,0,0,0,0,659764,0,0,0.000000,0.000000,0,0,0,0,0,0,0,typeless->P

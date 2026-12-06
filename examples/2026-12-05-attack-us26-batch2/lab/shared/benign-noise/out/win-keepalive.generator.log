@@ -1,0 +1,3 @@
+generator: 6 pooled HTTP connection(s) idle; keep-alive after 45 s
+generator: sent 6 one-byte keep-alive probe(s)
+generator: the server closed all 6 idle connection(s)

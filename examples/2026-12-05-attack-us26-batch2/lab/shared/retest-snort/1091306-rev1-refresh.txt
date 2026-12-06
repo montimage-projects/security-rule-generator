@@ -1,0 +1,14 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091306 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance qwinsta.pcap: lab capture, sha256 5e80d2ec63a0 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 40 frames
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance benign.pcap: lab capture, sha256 b18c55305595 matches, cyberlab verify 4 check(s) ok, lab forced-auth, 58 frames
+PASS runtime   qwinsta.pcap: exit 0, 40 packets analyzed
+FAIL attack    qwinsta.pcap: 0 alert(s) for sid 1091306 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091306
+PASS runtime   benign.pcap: exit 0, 58 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091306
+RESULT FAIL

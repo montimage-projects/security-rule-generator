@@ -1,0 +1,134 @@
+{
+ "tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "960 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80' matches 120 frame(s), expected 100..\u221e [claim: a TCP connect flood of at least 100 connections to the victim on port 80]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"Low Orbit Ion Cannon\"' matches 120 frame(s), expected 100..\u221e [claim: each flood connection carries LOIC's signature message in its TCP payload (LOIC-distinct, not a generic flood)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2' matches 120 frame(s) with 1 distinct ip.src value(s), expected 0..1 [claim: the flood comes from a single LOIC source]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated, no egress)]"
+   }
+  ],
+  "frames": 960,
+  "linktype": "ether",
+  "duration": "3.648832 seconds",
+  "sha256": "431446e7fa7f9f5e6e61873ff677c4796dfca54dae6ad09224cdae81634b0acd"
+ },
+ "udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==80 && ip.dst==198.51.100.2' matches 200 frame(s), expected 150..\u221e [claim: a UDP datagram flood of at least 150 datagrams to the victim on port 80]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.payload contains \"Low Orbit Ion Cannon\"' matches 200 frame(s), expected 150..\u221e [claim: each datagram carries LOIC's signature message (LOIC-distinct, not a generic flood)]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==3' matches 0 frame(s), expected 0..0 [claim: the UDP sink absorbs the datagrams, so no ICMP port-unreachable is generated]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated, no egress)]"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "2.053600 seconds",
+  "sha256": "0ec4d485b375d6f4944867ccd47c2573f0f4af9d58372ce17a5a0fb9dbeed288"
+ },
+ "http.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1200 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 120 frame(s), expected 100..\u221e [claim: an HTTP GET flood of at least 100 requests to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"Low_Orbit_Ion_Cannon\"' matches 120 frame(s), expected 100..\u221e [claim: each GET carries LOIC's signature token in the query string (LOIC-distinct)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code==200 && ip.src==198.51.100.2' matches 120 frame(s), expected 100..\u221e [claim: the victim nginx answers the flood with HTTP 200]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated, no egress)]"
+   }
+  ],
+  "frames": 1200,
+  "linktype": "ether",
+  "duration": "3.665747 seconds",
+  "sha256": "bece6d2fc2125e9a0a60aca5a6c0b577b2f4ba157a40dc24170f5a296ff2cd02"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "50 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 5 frame(s), expected 1..\u221e [claim: the benign client sends a few ordinary HTTP GETs]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"Low_Orbit_Ion_Cannon\"' matches 0 frame(s), expected 0..0 [claim: no LOIC signature token in benign traffic]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"Low Orbit Ion Cannon\"' matches 0 frame(s), expected 0..0 [claim: no LOIC signature message in benign traffic]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2' matches 5 frame(s), expected 0..15 [claim: benign stays well below the flood connection count]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27]"
+   }
+  ],
+  "frames": 50,
+  "linktype": "ether",
+  "duration": "4.004023 seconds",
+  "sha256": "23229ba106425fc09b7bd608cb5442d2d8987b7e2ac3964c39ae87866d07afcf"
+ }
+}

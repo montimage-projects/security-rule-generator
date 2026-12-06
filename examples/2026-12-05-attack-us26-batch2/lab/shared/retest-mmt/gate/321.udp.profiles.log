@@ -1,0 +1,20 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   321.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), udp.len (376.3), udp.p_payload (376.4098)
+PASS runtime   udp.pcap exit=0
+PASS attack    udp.pcap: 200 alert(s) for rule 321 (need >= 1)
+     sample: 10,0,"",1796515853,321,"detected","attack","LOIC UDP flood (T1498.001): UDP datagram payload carries LOIC default message 'U dun goofed'",{"event_1":{"timestamp":1796512251.056233,"counter":1,"attributes":[["udp.len",60],["udp.p_payload","Low Orbit Ion Cannon -- U dun goofed. desudesudesu~."]]},"event_2":{"timestamp":1796512251.056233,"counter":1,"attributes":[["ip.src","198.51.100.3"],["ip.dst","
+     sample: 10,0,"",1796515853,321,"detected","attack","LOIC UDP flood (T1498.001): UDP datagram payload carries LOIC default message 'U dun goofed'",{"event_1":{"timestamp":1796512251.066432,"counter":2,"attributes":[["udp.len",60],["udp.p_payload","Low Orbit Ion Cannon -- U dun goofed. desudesudesu~."]]},"event_2":{"timestamp":1796512251.066432,"counter":2,"attributes":[["ip.src","198.51.100.3"],["ip.dst","
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad udp.pcap: udp.pcap, 200 frames, 200 udp, sha256 76e468c7cb75 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/udp.pcap: 200 alert(s) for rule 321, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 50 frames, 50 tcp, sha256 eb5d2748bbdd matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 321, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng udp.pcap: udp.pcapng, 200 frames, format only, sha256 752d98df1147 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS profile   pcapng/udp.pcapng: 200 alert(s) for rule 321, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 50 frames, format only, sha256 e42a1989621b matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 321, same verdict as the original (0 alerts)
+RESULT PASS

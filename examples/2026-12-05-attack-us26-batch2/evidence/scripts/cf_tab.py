@@ -1,5 +1,5 @@
 import os,glob,csv,sys
-E=os.path.expanduser("~/experiments/attack-us26-b2/eval")
+E=os.environ.get("E") or os.path.expanduser("~/experiments/attack-us26-b2/eval")
 w=csv.writer(sys.stdout,delimiter="\t")
 w.writerow(["engine","trace","rc","analyzed","sid","alerts"])
 for rs in ("snort","suricata","mmt"):

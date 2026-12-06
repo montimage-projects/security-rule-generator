@@ -1,0 +1,18 @@
+[gen] 3: eth0@if8709: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default  link-netnsid 0
+[gen]     inet 192.0.2.32/24 brd 192.0.2.255 scope global eth0
+[gen]        valid_lft forever preferred_lft forever
+[gen]     inet 10.20.0.32/32 scope global eth0
+[gen]        valid_lft forever preferred_lft forever
+[gen] route 192.0.2.0/24 dev eth0 proto kernel scope link src 192.0.2.32 
+[gen] route 192.0.2.10 dev eth0 scope link src 10.20.0.32 
+[gen] waiting for SMB server 192.0.2.10:445
+[gen] server up after 1s
+### smbclient SMB1 (NT1) -> rogue impacket smbserver (fixed challenge)
++ smbclient //192.0.2.10/PUBLIC -U LAB\alice%Passw0rd!Lab123 -m NT1 --option=client min protocol=NT1 --option=client max protocol=NT1 --option=client ipc min protocol=NT1 -c ls; quit
+    .                                   D     4096  Sun Dec  6 00:26:19 2026
+    ..                                  D     4096  Sun Dec  6 00:26:19 2026
+    readme.txt                         AN       16  Sun Dec  6 00:26:19 2026
+  
+  		148529400 blocks of size 7680. 148529400 blocks available
+  (rc=0)
+[gen] mode wan-fixed-challenge-smb1 complete

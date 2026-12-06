@@ -1,14 +1,15 @@
 <beginning>
 <!-- Attack: Forced authentication (T1187): a victim is made to open an SMB resource on an attacker host (UNC path in a document, shortcut or link); Windows sends NTLM authentication automatically and the attacker capture server records the NetNTLM response for offline cracking.
-     Signal: NTLMSSP CHALLENGE message (NTLMSSP signature, message type 2) in TCP payload, server to client, whose 8-byte ServerChallenge is 41 41 41 41 41 41 41 41 (AAAAAAAA), the hard-coded default of the impacket SMB server used as a hash-capture server. Distinctive because a real Windows or Samba server draws a random challenge for every session; a fixed AAAAAAAA challenge is a capture tool.
-     Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/smbserver.py (default challenge b'A' * 8, ServerGuid b'A' * 16); https://raw.githubusercontent.com/lgandx/Responder/master/servers/SMB.py (Responder uses RandomChallenge(), so it is not covered); detection: https://attack.mitre.org/techniques/T1187/ (monitor SMB traffic to unexpected hosts and outbound authentication)
+     Signal: NTLMSSP CHALLENGE message (NTLMSSP signature, message type 2) in TCP payload, server to client, whose 8-byte ServerChallenge is one of the fixed values of capture tools: 41 41 41 41 41 41 41 41 (AAAAAAAA, impacket SMBSERVER without a challenge option), AA AA AA AA AA AA AA AA (impacket SimpleSMBServer / smbserver.py default, config challenge "A"*16 read as hex) or 11 22 33 44 55 66 77 88 (legacy Responder.conf default; impacket hard-codes it for SMB1 basic security). Distinctive because a real Windows or Samba server draws a random challenge for every session; a fixed challenge is a capture tool. Current Responder (Challenge = Random) and random-challenge relays are not covered.
+     Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/smbserver.py (default challenge b'A' * 8, ServerGuid b'A' * 16); https://raw.githubusercontent.com/fortra/impacket/impacket_0_12_0/impacket/smbserver.py (processConfigFile fallback b'A' * 8 at line 4656, SimpleSMBServer challenge "A" * 16 at line 4886, SMB1 challenge 1122334455667788 at line 2728); https://raw.githubusercontent.com/SpiderLabs/Responder/master/Responder.conf (Challenge = 1122334455667788); https://raw.githubusercontent.com/lgandx/Responder/master/servers/SMB.py (Responder uses RandomChallenge(), so it is not covered); detection: https://attack.mitre.org/techniques/T1187/ (monitor SMB traffic to unexpected hosts and outbound authentication)
      References: ATT&CK T1187; CAPEC none found; CVE none found
-     Thresholds: none: one alert per challenge message.
-     Evidence: lab/mmt/G3/pcap/362.forced_auth.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/362.forced_auth.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+     Thresholds: none: one alert per challenge message carrying one of the three fixed values.
+     Evidence: lab/mmt/G3/pcap/362.forced_auth.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/362.forced_auth.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients). Refresh 2026-12-06: lab/shared/forced-auth/out/fixed-challenge.pcap (SMB2) and fixed-challenge-smb1.pcap (lab captures, Samba 4.19.5 smbclient against an impacket 0.12.0 SimpleSMBServer set to 1122334455667788) 1 alert each; random-challenge.pcap 0 (not covered by design); forced-auth benign (real Samba smbd), samba-ad benign and the cyberlab benign-noise set 0. Forced-auth with private->outside addressing (lab/shared/forced-auth wan-* modes): wan-stock-challenge (stock impacket 0.12.0 smbserver.py, AA x 8), wan-fixed-challenge and wan-fixed-challenge-smb1 1 alert each; wan-random-challenge and wan-benign 0.
+     Revision: 2 (2026-12-06, issue #91 refresh): rev 1 matched only 41 x 8 and gave 0 alerts on the real fixed-challenge captures (1122334455667788); rev 2 matches 41 x 8, AA x 8 and 1122334455667788. -->
 <property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="362" type_property="ATTACK"
-    description="Forced authentication capture server (T1187): NTLM CHALLENGE with the fixed server challenge AAAAAAAA of the impacket SMB server">
+    description="Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)">
     <event value="COMPUTE" event_id="1"
-        description="NTLMSSP type-2 message with ServerChallenge AAAAAAAA"
+        description="NTLMSSP type-2 message with ServerChallenge 4141414141414141, AAAAAAAAAAAAAAAA or 1122334455667788"
         boolean_expression="((tcp.payload_len &gt; 32)&amp;&amp;(#em_fixed_chal(tcp.p_payload, tcp.payload_len) == 1))"/>
     <event value="COMPUTE" event_id="2"
         description="addresses"
@@ -22,6 +23,8 @@ static inline int em_fixed_chal( const void *payload, double len ){
 	for( i = 0; i + 32 <= n; i++ ){
 		if( p[i] != 'N' || memcmp( p + i, "NTLMSSP\0\2\0\0\0", 12 ) != 0 ) continue;
 		if( memcmp( p + i + 24, "AAAAAAAA", 8 ) == 0 ) return 1;
+		if( memcmp( p + i + 24, "\xaa\xaa\xaa\xaa\xaa\xaa\xaa\xaa", 8 ) == 0 ) return 1;
+		if( memcmp( p + i + 24, "\x11\x22\x33\x44\x55\x66\x77\x88", 8 ) == 0 ) return 1;
 	}
 	return 0;
 }

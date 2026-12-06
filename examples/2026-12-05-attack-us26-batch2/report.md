@@ -15,10 +15,10 @@ captures. Everything needed to score them is in place: the rules, the arm64 harn
 
 | | MMT-Security 1.2.20 | Snort 3.7.3.0 | Suricata 7.0.17 |
 |---|---:|---:|---:|
-| Alerting rules (helpers not counted) | 40 (ids 320–371) | 47 (+7 flowbits helpers) | 55 (+6 helpers) |
+| Alerting rules (helpers not counted) | 40 (ids 320–371) | 47 (+6 flowbits helpers) | 55 (+5 helpers) |
 | Captures with at least one rule, of 41 | 37 | 39 | 40 |
-| Benign FPR per flow (CSE-CIC-IDS2018 subset, 4,259,831 flows) | 0.0000167 | 0.000167 | 0.00956 |
-| FP flows / raw alerts / distinct sids on the subset | 71 / 430 / 5 | 711 / 2,712 / 2 | 40,740 / 50,706 / 11 |
+| Benign FPR per flow (CSE-CIC-IDS2018 subset, 4,259,831 flows) | 0.0000167 | 0.000167 | 0.00928 |
+| FP flows / raw alerts / distinct sids on the subset | 71 / 430 / 5 | 711 / 2,712 / 2 | 39,522 / 48,748 / 13 |
 
 For scale, the paper reports a per-flow FPR of 4.31% (RS1, Talos) to 12.04% (RS6) on the full 78.7M-flow benign set
 (Table 5). The pilot's ET Open re-runs on this same subset gave 13.5% (default) and 37.6% (max). Two caveats: a subset
@@ -88,7 +88,7 @@ destinations. Snort 1091112: `dsize:28` query with the google.com A question at 
 destination. Suricata 1092104: DNS responses (source port 53) flooding one destination; 1092105: UDP to port 19 by
 destination; 1092106: ICMP echo requests by destination (detection_filter in each).
 
-**Look-alikes.** A busy internal resolver answers many queries: Suricata 1092104 fired on 3,851 benign flows of
+**Look-alikes.** A busy internal resolver answers many queries: Suricata 1092104 fired on 3,542 benign flows of
 resolver answers between private hosts (section 6), a genuine false positive whose threshold is too low. Chargen and
 broadcast pings have almost no benign use.
 
@@ -126,7 +126,7 @@ Snort text rules cannot compare source and destination; the decoder rule 116:151
 SYN, window 4096 or less and TTL 128 or more, above 300/s per destination. Suricata 1092107 and 1092108: SYN without ACK,
 rate by destination; 1092109: SYN with `sameip`.
 
-**Look-alikes.** Internet SYN scanners also send many option-less SYNs: Suricata 1092107 and 1092108 fired on about 2.7k
+**Look-alikes.** Internet SYN scanners also send many option-less SYNs: Suricata 1092107 and 1092108 fired on about 2.0k
 benign-subset flows each, mostly scans to :3128 (section 6). A host opening hundreds of connections per second would
 cross the rate. LAND has no benign look-alike.
 
@@ -681,6 +681,8 @@ Snort 1091305/1091306: helpers 1091307 (LegacyApi) and 1091308 (TermSrvEnumerati
 us26.tsts_enum on the bind; the checkers match a request PDU header and byte_test opnum 3-5 or 0; ports 139 and 445.
 Suricata 1092370/1092371: helpers 1092372/1092373 set g3.tsts.legacy / g3.tsts.enum; the checkers need opnum 3 or 0; raw
 bytes because Suricata 7.0.17 parses DCERPC in SMB only for a fixed list of pipe names that excludes both pipes.
+Rev 2 (2026-12-06, section 4.1): MMT 361, Snort 1091306 and Suricata 1092371 match the `LSM_API_service` pipe-open request
+itself, because Samba refuses the pipe before any bind. Helpers 1091308 and 1092373 were removed.
 
 **Look-alikes.** Remote Desktop Services Manager, Task Manager "Users" on a remote server and RDS brokers bind the same
 interfaces and alert. net view, srvsvc, wkssvc, lsarpc and samr traffic (Samba lab captures, crafted traces) stayed
@@ -922,7 +924,7 @@ record.
 
 **Look-alikes.** NT_TRANSACT NOTIFY_CHANGE, RAP NetShareEnum, TRANS2 FIND_FIRST2 and Samba SMB1 logons stayed silent in
 the labs. On the CSE-CIC-IDS2018 benign subset (section 6), Snort 1091315 and Suricata 1092340 fired on 435 flows and
-Suricata 1092341 and 1092342 on 16,094 and 16,996: inbound probes to :445 from the Internet, probably real MS17-010
+Suricata 1092341 and 1092342 on 16,094 and 16,997: inbound probes to :445 from the Internet, probably real MS17-010
 scanning in the benign capture.
 
 **Evasions.** Variants that send the FEA list with another first command, several SMB messages packed in one segment
@@ -1195,18 +1197,56 @@ its look-alikes and its evasions are in the rule headers and `rulegen/<engine>-<
 - **Crafted traces** that carry the on-the-wire markers but no working exploit or credential material: the
   Windows/AD techniques (DCSync, qwinsta/quser, PsExec, EternalBlue, forced authentication in some engines) and
   TeamViewer. Writers were told not to build working offensive labs. Rules that rest only on crafted traces are PARTIAL
-  under the skills' status rules.
+  under the skills' status rules. Section 4.1 replaces most of the Windows-protocol crafted evidence with real traffic.
+
+### 4.1 Linux-only real-protocol refresh (2026-12-06)
+
+After the first run, the crafted-only evidence was replaced with real protocol traffic wherever open-source Linux tools
+can produce it (`lab/shared/README.md`, `MANIFEST.tsv`). Everything ran in cyberlab v1.8.0 (123cef8, the current
+main) on the DGX. No Windows host was needed.
+
+- **samba-ad:** a Samba 4.19.5 AD domain controller (synthetic realm LAB.TEST) with impacket 0.12.0 clients. Both tool
+  versions fall inside the US26 collection period (2024-01 to 2026-05). The modes:
+  - DCSync: a sealed DRSUAPI GetNCChanges request;
+  - PsExec: SVCCTL OpenSCManager (opnum 15) and CreateService (opnum 12) carrying `PSEXESVC`;
+  - qwinsta: an `LSM_API_service` pipe open;
+  - trust discovery: cleartext and GSSAPI-sealed LDAP;
+  - share removal;
+  - benign domain activity.
+  Samba refuses some of these requests, but the client requests the rules key on are real.
+- **forced-auth:** smbclient authenticating to impacket's `smbserver.py` with its stock 0xAA×8 challenge, a fixed
+  `1122334455667788` challenge (SMB2 and SMB1) and a random challenge. It runs both inside one subnet and from an
+  RFC 1918 client to a public-looking capture server.
+- **loic:** cyberlab's clean-room LOIC reimplementation (tcp, udp, http, benign).
+- **Default benign set:** cyberlab's 8 `benign-noise` scenarios, run once and replayed against every rule in every engine.
+
+**Results** (`rulegen/{mmt,snort,suricata}-refresh.md`):
+- **Real attack traffic:** every DCSync, PsExec, qwinsta, trust-discovery, forced-authentication and LOIC-UDP rule fires
+  on its real trace.
+- **Benign traffic:** no rule fires on any benign trace, and every rule gives 0 alerts on all 8 default benign scenarios.
+- **Expected misses:**
+  - the sealed LDAP search (all engines);
+  - the random-challenge capture server (MMT 362 and Snort 1091335, which key on fixed challenges);
+  - unsealed DCSync (Samba refuses it, so it never reaches the wire).
+- **Four rules were revised** because real traffic showed gaps:
+  - MMT 361, Snort 1091306 and Suricata 1092371 (qwinsta) now match the `LSM_API_service` pipe-open request, since
+    Samba refuses the pipe before the bind. Snort helper 1091308 and Suricata helper 1092373 were dropped.
+  - MMT 362 now matches impacket's real challenge values (0xAA×8 and `1122334455667788`) as well as 0x41×8.
+  - These revisions were made on lab traffic only, never on dataset or benign-subset traffic.
+- **Still crafted-only:** EternalBlue (it needs exploit code), TeamViewer (proprietary), the legacy session-enumeration
+  interface rules (1091305, 1092370), and the FTP exploit and browser-extension captures.
 
 ## 5. Combined load and cross-fire (`evidence/crossfire/`)
 
 **Combined load.**
-- **Snort 3:** all 54 rules load in one configuration, with no duplicate sid. The lint warns that 1091110 has no
+- **Snort 3:** all 53 rules load in one configuration, with no duplicate sid. The lint warns that 1091110 has no
   detection option (only a port plus `detection_filter`) and that 8 rules have no fast pattern.
-- **Suricata:** all 61 rules load, none fails.
+- **Suricata:** all 60 rules load, none fails.
 - **MMT:** all 40 XML rules compile with `-Werror`, and one `mmt_sec_standalone` run loads them all.
 
-**Cross-fire.** Each full ruleset ran on all 293 lab traces (236 from batch 2, 57 from the pilot labs) with checksums off:
-879 replays, all rc=0. Every alerting rule fired at least once. Rules that fire on another writer's benign trace are worth
+**Cross-fire.** The 2026-12-06 re-run (`evidence/refresh-diff.md`) ran each full ruleset on all 321 lab traces (264
+from batch 2, including the 28 real-protocol traces of section 4.1, and 57 from the pilot labs) with checksums off: 963
+replays, all rc=0. The 12 new benign traces add no hit. Every alerting rule fired at least once. Rules that fire on another writer's benign trace are worth
 fixing before scoring:
 
 - **DNS spoof rules:** Suricata 1092215 and MMT 351 match ordinary local resolvers (dnsmasq TTL-0 answers) on 5–6 benign
@@ -1233,18 +1273,22 @@ of the run.
 |---|---:|---:|---:|---:|---:|---:|
 | MMT (batch 2) | 71 | 0.0000167 | 0.0000314 | 430 | 5 | 0.0000007 |
 | Snort 3 (batch 2) | 711 | 0.000167 | 0.000319 | 2,712 | 2 | 0.0112 |
-| Suricata 7 (batch 2) | 40,740 | 0.00956 | 0.0182 | 50,706 | 11 | 0.000415 |
+| Suricata 7 (batch 2) | 39,522 | 0.00928 | 0.0177 | 48,748 | 13 | 0.000415 |
 | ET Open default, Snort 2 (pilot) | | 0.135 | | | | |
 | ET Open max, Snort 2 (pilot) | | 0.376 | | | | |
 
+These are the 2026-12-06 numbers with the revised rules. Snort and MMT are identical to the first run. Suricata's drop of
+1,218 FP flows is run-to-run variance in its `detection_filter` rules: a control run of the unchanged 2026-12-05 rules
+gave 39,601 FP flows (`evidence/refresh-diff.md`).
+
 Top rules by FP flows (`fp/per_sid.csv`; the readings come from alert direction and ports):
 
-- **Suricata 1092342 and 1092341, MS17-010 DoublePulsar knock and PeekNamedPipe check:** 16,996 and 16,094 FP flows,
-  about 33k of Suricata's 40.7k. These are inbound probes to :445 from the Internet. By the benchmark's definition they
+- **Suricata 1092342 and 1092341, MS17-010 DoublePulsar knock and PeekNamedPipe check:** 16,997 and 16,094 FP flows,
+  about 33k of Suricata's 39.5k. These are inbound probes to :445 from the Internet. By the benchmark's definition they
   are false positives, but they are probably real MS17-010 scanning that the benign capture happens to contain. Snort
   1091315 and Suricata 1092340 (EternalBlue NT_TRANS framing) fire on 435 flows of the same kind.
-- **Suricata 1092107 and 1092108, SYN flood:** about 2.7k FP flows each, from Internet SYN scanners (mostly to :3128).
-- **Suricata 1092104, DNS reflection:** 3,851 FP flows of ordinary resolver answers between private hosts. A genuine
+- **Suricata 1092107 and 1092108, SYN flood:** about 2.0k FP flows each, from Internet SYN scanners (mostly to :3128).
+- **Suricata 1092104, DNS reflection:** 3,542 FP flows of ordinary resolver answers between private hosts. A genuine
   false positive; the threshold is too low for a busy resolver.
 - **Snort 1091203, Suricata 1092203 and MMT 341, ICMP exfiltration:** 276, 230 and 48 FP flows of inbound pings with
   non-standard payloads.
@@ -1263,10 +1307,10 @@ The 6 published pcaps belong to pilot techniques. The batch-2 rules were replaye
 as a cross-capture check. Their hits are not batch-2 detections:
 
 - **T1210 HTTP (DVWA brute force + web attacks):** Suricata 1092302 (Hydra-style login brute force, written for
-  T1586.001) fires 6,080 times, with strict recall 220 of 260 Type-P pairs. MMT 371 (distinct-password brute force)
+  T1586.001) fires 6,005 times, with strict recall 229 of 260 Type-P pairs (6,080 and 220 on 2026-12-05: `detection_filter` run-to-run variance). MMT 371 (distinct-password brute force)
   fires 125 times, 123 of 260.
 - **T1498.001 HTTP flood and TCP flood:** Suricata's SYN-flood (1092107/1092108) and SYN-ACK (1092113) rules fire on
-  both; the HTTP-flood rules (1092115/1092116) fire only on the TCP flood. Strict recall is 0.42 (HTTP) and 0.90 (TCP).
+  both; the HTTP-flood rules (1092115/1092116) fire only on the TCP flood. Strict recall is 0.40 (HTTP) and 0.90 (TCP).
   These pcaps belong to T1498, a batch-2 technique, but not to the captures the writers targeted.
 - **T1046, T1190, T1203:** no batch-2 rule fires. No batch-2 Snort rule fires on any of the 6 pcaps.
 
@@ -1284,8 +1328,8 @@ as a cross-capture check. Their hits are not batch-2 detections:
   raw bytes instead.
 - **Encrypted transports defeat several rules.** `dsquery` signs and seals LDAP by default, so the trust-discovery rules
   (MMT 367, Snort 1091340, Suricata 1092390) will likely miss the dataset capture. The wget rules cannot see HTTPS.
-- **Default benign set not run.** cyberlab's `benign-noise` set needs 12–15 containers, and the writers were capped at 3
-  on a shared host. The writers' own benign traces and the cross-fire run partly stand in for it.
+- **Default benign set.** The writers could not run cyberlab's `benign-noise` set (12–15 containers against a cap of 3).
+  The refresh ran it once and replayed every rule against it: 0 alerts in all three engines (section 4.1).
 - **Harness.** The pilot's `run_one.sh` is fixed here (section 3). One known race remains: parallel lanes regenerate
   `.snort-att.sh` through the same temporary file, so start lanes one at a time or run that step once first.
 

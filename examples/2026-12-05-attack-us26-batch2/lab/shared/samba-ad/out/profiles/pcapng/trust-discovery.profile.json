@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "trust-discovery.pcap",
+  "sha256": "67ce1a7ff2f38e1e565a883b13d64704c25aee485434fb1ed54571657fc7aaa5",
+  "origin": "lab capture",
+  "frames": 87,
+  "verify": "PASS (4 checks)"
+ },
+ "profile": "pcapng",
+ "output": "trust-discovery.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 87,
+ "changed": {},
+ "sha256": "6b5175c937cbc77255e25c368261a08a1267c5d656d9170e7140519b75db3e1d",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 87 frames (pcapng)"
+ ],
+ "created_at": "2026-12-05T23:52:13Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

@@ -1,0 +1,26 @@
+[gen] waiting for DC 203.0.113.10 (LDAP 389 + SMB 445)
+[gen] DC reachable after 1s
+### Remote service create over SVCCTL (pipe svcctl): OpenSCManagerW + CreateServiceW. Samba may refuse; request is the marker.
++ imp services LAB.TEST/Administrator:Passw0rd!Lab123@203.0.113.10 create -name PSEXESVC -display PSEXESVC -path %SystemRoot%\PSEXESVC.exe
+  Impacket v0.12.0 - Copyright Fortra, LLC and its affiliated companies 
+  
+  [*] Creating service PSEXESVC
+  [-] nca_s_op_rng_error
+  (rc=0)
++ imp services LAB.TEST/Administrator:Passw0rd!Lab123@203.0.113.10 create -name LabSvc -display Lab Service -path C:\Windows\labsvc.exe
+  Impacket v0.12.0 - Copyright Fortra, LLC and its affiliated companies 
+  
+  [*] Creating service LabSvc
+  [-] nca_s_op_rng_error
+  (rc=0)
++ imp services LAB.TEST/Administrator:Passw0rd!Lab123@203.0.113.10 status -name PSEXESVC
+  Impacket v0.12.0 - Copyright Fortra, LLC and its affiliated companies 
+  
+  [-] SCMR SessionError: code: 0x424 - ERROR_SERVICE_DOES_NOT_EXIST - The specified service does not exist as an installed service.
+  (rc=0)
++ imp services LAB.TEST/Administrator:Passw0rd!Lab123@203.0.113.10 delete -name PSEXESVC
+  Impacket v0.12.0 - Copyright Fortra, LLC and its affiliated companies 
+  
+  [-] SCMR SessionError: code: 0x424 - ERROR_SERVICE_DOES_NOT_EXIST - The specified service does not exist as an installed service.
+  (rc=0)
+[gen] mode psexec complete

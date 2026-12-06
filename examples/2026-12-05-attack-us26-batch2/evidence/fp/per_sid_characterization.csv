@@ -1,16 +1,18 @@
 ruleset,sid,fp_alerts,fp_flows,captures,direction,proto,top_dst_ports,reading (inferred from aggregate direction/proto/ports of alerts.tsv.gz on the DGX; not packet-inspected with tshark)
 snort,1091203,2265,276,8,pub->priv 100%,ICMP,-,inbound echo requests with non-ping payloads from Internet hosts
 snort,1091315,447,435,38,pub->priv 100%,TCP,445,Internet MS17-010 exploitation attempts (real hostile traffic labelled benign; cf. pilot ET 2025649)
-suricata,1092342,17744,16996,74,pub->priv 100%,TCP,445,Internet DoublePulsar knocks (hostile background labelled benign)
+suricata,1092342,17745,16997,74,pub->priv 100%,TCP,445,Internet DoublePulsar knocks (hostile background labelled benign)
 suricata,1092341,16201,16094,74,pub->priv 100%,TCP,445,Internet MS17-010 checks (hostile background labelled benign)
-suricata,1092108,4905,2763,13,pub->priv 100%,TCP,3128 (73%) 23 27017 3389,Internet SYN scanners (one fixed source port ~8%); SYN-rate rule without flood shape check
-suricata,1092107,4797,2718,13,pub->priv 100%,TCP,3128 (75%) 23 3389 27017,same as 1092108
-suricata,1092104,3854,3851,126,priv->priv 100% (sport 53),UDP,ephemeral,ordinary VPC resolver answers: genuine FP
+suricata,1092108,3898,1998,4,pub->priv 100%,TCP,3128 (71%) 23 27017 3389,Internet SYN scanners (one fixed source port ~12%); SYN-rate rule without flood shape check
+suricata,1092107,3785,1937,4,pub->priv 100%,TCP,3128 (71%) 23 27017 3389,same as 1092108
+suricata,1092104,3545,3542,115,priv->priv 100% (sport 53),UDP,ephemeral,ordinary VPC resolver answers: genuine FP
 suricata,1092203,1893,230,6,pub->priv 100%,ICMP,-,inbound echo requests with non-ping payloads
-suricata,1092106,712,4,2,pub->priv 100%,ICMP,-,inbound ICMP echo bursts from Internet hosts
+suricata,1092106,1021,5,3,pub->priv 100%,ICMP,-,inbound ICMP echo bursts from Internet hosts
 suricata,1092340,447,435,38,pub->priv 100%,TCP,445,Internet MS17-010 exploitation attempts (same alerts as snort 1091315)
-suricata,1092101,143,143,7,priv->priv 100%,UDP,53,DNS client/resolver traffic: genuine FP
-suricata,1092113,9,8,1,pub->priv 100% (sport 80/443),TCP,ephemeral,web server SYN-ACKs to a client: genuine FP
+suricata,1092101,163,163,5,priv->priv 100%,UDP,53,DNS client/resolver traffic: genuine FP
+suricata,1092113,33,21,1,pub->priv 100% (sport 80),TCP,ephemeral,web server SYN-ACKs to a client: genuine FP
+suricata,1092222,8,8,2,priv->priv 100% (sport 80),TCP,ephemeral,"HTTP 404 responses from an internal web server to one client that crossed the 30-in-10 s detection_filter in this run only (absent on 2026-12-05 and in the 2026-12-06 control run): genuine FP, run-dependent"
+suricata,1092223,8,8,2,priv->priv 100% (sport 80),TCP,ephemeral,same alerts as 1092222
 suricata,1092207,1,1,1,priv->priv (sport 53),UDP,ephemeral,a DNS answer matched the OpenVPN reset bytes: genuine FP
 mmt,341,272,48,3,pub->priv 100%,ICMP,-,inbound echo requests with non-ping payloads
 mmt,320,137,2,1,priv<->pub,UDP,3389 and its reverse,RDP over UDP at high rate: genuine FP

@@ -1,0 +1,47 @@
+[gen] waiting for DC 203.0.113.10 (LDAP 389 + SMB 445)
+[gen] DC reachable after 1s
+### Domain trust discovery via LDAP (objectClass=trustedDomain)
+-- cleartext simple bind (plaintext creds, as dsquery can):
++ ldapsearch -x -H ldap://203.0.113.10 -D Administrator@LAB.TEST -w Passw0rd!Lab123 -b CN=System,DC=lab,DC=test (objectClass=trustedDomain) trustPartner trustDirection trustType flatName
+  # extended LDIF
+  #
+  # LDAPv3
+  # base <CN=System,DC=lab,DC=test> with scope subtree
+  # filter: (objectClass=trustedDomain)
+  # requesting: trustPartner trustDirection trustType flatName 
+  #
+  
+  # search result
+  search: 2
+  result: 0 Success
+  
+  # numResponses: 1
+  (rc=0)
+-- SASL GSSAPI sign+seal (dsquery default; filter encrypted on the wire):
+  Password for Administrator@LAB.TEST: 
++ ldapsearch -Y GSSAPI -H ldap://dc.lab.test -b CN=System,DC=lab,DC=test (objectClass=trustedDomain) trustPartner
+  SASL/GSSAPI authentication started
+  SASL username: Administrator@LAB.TEST
+  SASL SSF: 256
+  SASL data security layer installed.
+  # extended LDIF
+  #
+  # LDAPv3
+  # base <CN=System,DC=lab,DC=test> with scope subtree
+  # filter: (objectClass=trustedDomain)
+  # requesting: trustPartner 
+  #
+  
+  # search result
+  search: 4
+  result: 0 Success
+  
+  # numResponses: 1
+  (rc=0)
+-- impacket GetADUsers (LDAP) for contrast:
++ imp GetADUsers -all LAB.TEST/Administrator:Passw0rd!Lab123 -dc-ip 203.0.113.10
+  Impacket v0.12.0 - Copyright Fortra, LLC and its affiliated companies 
+  
+  [-] list index out of range
+  (rc=0)
+[gen] mode trust-discovery complete

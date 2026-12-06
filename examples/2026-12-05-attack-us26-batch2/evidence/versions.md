@@ -1,4 +1,33 @@
-# Batch-2 evaluation: versions and provenance (issue #91, 2026-12-05)
+# Batch-2 evaluation: versions and provenance (issue #91, 2026-12-05; re-run 2026-12-06)
+
+## 2026-12-06 re-evaluation (revised rules, new real-protocol traces)
+
+The files in `crossfire/`, `fp/`, `pilot-pcaps/` and `replay/` now come from the **2026-12-06** re-run. `refresh-diff.md` compares them with the 2026-12-05 run. The host, engines, images, dataset, benign subset and checksum mode are the ones listed below, unchanged. The work dir was `~/experiments/attack-us26-b2/eval2` (0700), with scripts `scripts/reeval.sh` and `scripts/env-eval2.sh`.
+
+- **Rules:** the current `rules/`, `rules-suricata/` and `mmt-rules/` (working tree on 2026-12-06). The revisions against 2026-12-05 are:
+  - MMT 361 and 362 rev 2;
+  - Snort 1091306 rev 2, with the flowbits helper 1091308 removed (53 rules loaded, was 54);
+  - Suricata 1092371 rev 2, with the noalert helper 1092373 removed (60 rules loaded, was 61);
+  - `mmt-rules/328`: a comment-only edit that was committed after the 2026-12-05 run.
+- **Replay files:** made with the 2026-12-05 recipe, `cat rules/*.rules` and `cat rules-suricata/*.rules` in C-locale glob order.
+  - `replay/snort.rules` sha256 `c32aa29ce0e0ffabaecd632f5ad6300b3527429950627fdb0f45c9633a99d778`.
+  - `replay/suricata.rules` sha256 `b4683774ec26a7ce9fd8de84440ff177777769fdada85ce2a4de5e7807884236`.
+  - The same hashes come out on the Mac (zsh, `LC_ALL=C`) and on the DGX.
+  - The recipe was checked first against HEAD: the rule lines of HEAD's `rules/` and `rules-suricata/` equal those of the 2026-12-05 replay files (sorted non-comment lines identical).
+  - The 2026-12-05 files had different file names (`T….rules`, renamed to `<sid>.T….rules` before the commit) and three comment-only pointer files. Their byte hashes therefore cannot be rebuilt from HEAD.
+- **`mmt-rules/*.xml`:** the sha256 of the `shasum -a 256 *.xml` list is `6f4610a0f1058011a391c5815ed1ce14ae60543c597e0dd19b041ebb5ff4eeaf`, the same on the Mac and the DGX. The 40 rules compile clean with `-Werror`.
+  - The `.so` hashes (`crossfire/load/mmt_so.sha256`) all differ from 2026-12-05, unchanged rules included, because the build is not byte-reproducible.
+- **Traces:** the cross-fire added the 28 real-protocol traces of `lab/shared/*/out/*.pcap` (`lab/shared/MANIFEST.tsv`), for 321 traces in all (264 batch-2 + 57 pilot). They are:
+  - `samba-ad`: 7;
+  - `forced-auth`: 9, of which 5 are the new private->outside `wan-*` modes (lab def sha256: `docker-compose.yml` f09b0768…, `expect.json` d16653a4…);
+  - `loic`: 4;
+  - `benign-noise`: 8.
+  The 293 earlier traces gave identical packet counts in both runs.
+- **Control run (`scripts/ctl.sh`):** the 2026-12-05 `suricata.rules` (sha256 `bfc8441f…`) replayed again on 2026-12-06 over the FP subset and the 6 dataset pcaps. It separates Suricata's run-to-run variance from the rule changes (see `refresh-diff.md`).
+- **Bundle copy on the DGX:** the harness bundle (`harness/srg/examples/2026-12-05-attack-us26-batch2`) was re-synced from this checkout (`rules/`, `rules-suricata/`, `mmt-rules/` with `--delete`, `lab/` without). The old `T….rules` copies there were replaced by the `<sid>.T….rules` names.
+- **Load:** Snort lint text rules 272 = 219 + 53; Suricata 60 loaded, 0 failed; MMT `mmt_sec_standalone -l` found 40 rules. No duplicate sid or flowbits error.
+
+The sections below describe the 2026-12-05 run. Everything in them still applies to the re-run, except the rule hashes above.
 
 Everything in `evidence/` was produced on the DGX (ssh alias `dgx-spark-remote`). No engine ran on macOS. Only aggregate files were copied back: per-sid counts, summaries and rule hashes. Pcaps, flow CSVs, alert tables (`alerts.tsv.gz`, `tuples.tsv`), engine logs and per-capture tables stay on the DGX (CC BY-NC-ND / CIC addresses).
 

@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "dcsync-nopriv.pcap",
+  "sha256": "ebf970e05ab680208c37bf004895bf2604e042434c6bcef6ef30f49ea4a42170",
+  "origin": "lab capture",
+  "frames": 46,
+  "verify": "PASS (4 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "dcsync-nopriv.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 46,
+ "changed": {
+  "tcp": 41
+ },
+ "sha256": "361d2d71d522c415198b42605420997026223d25dbe18bb8dba0b78309a80a9d",
+ "checkable_bad_checksums": 41,
+ "checks": [
+  "PASS capinfos reads 46 frames (pcap)",
+  "PASS tshark flags 41 bad TCP/UDP checksum(s), expected 41"
+ ],
+ "created_at": "2026-12-05T23:52:13Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

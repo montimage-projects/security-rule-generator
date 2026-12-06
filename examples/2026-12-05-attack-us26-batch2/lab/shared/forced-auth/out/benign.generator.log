@@ -1,0 +1,12 @@
+[gen] waiting for SMB server 192.0.2.10:445
+[gen] server up after 1s
+### benign smbclient -> Samba file server (valid labuser, normal session + file read)
++ smbclient //192.0.2.10/public -U LAB\labuser%Passw0rd!Lab123 -m SMB3 -c ls; get readme.txt /tmp/r.txt; quit
+  getting file \readme.txt of size 16 as /tmp/r.txt (5.2 KiloBytes/sec) (average 5.2 KiloBytes/sec)
+    .                                   D        0  Sat Dec  5 23:47:08 2026
+    ..                                  D        0  Sat Dec  5 23:47:08 2026
+    readme.txt                          N       16  Sat Dec  5 23:47:08 2026
+  
+  		3937374564 blocks of size 1024. 1850846312 blocks available
+  (rc=0)
+[gen] mode benign complete

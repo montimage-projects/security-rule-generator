@@ -1,0 +1,19 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   360.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   dcsync.pcap exit=0
+PASS attack    dcsync.pcap: 1 alert(s) for rule 360 (need >= 1)
+     sample: 10,0,"",1796515838,360,"detected","attack","DCSync (T1003.006): DRSUAPI DRSGetNCChanges (opnum 3) request on a connection bound to the directory replication interface",{"event_1":{"timestamp":1796514307.039281,"counter":117,"attributes":[["meta.utime",1796514307.039281],["ip.src","203.0.113.32"],["ip.dst","203.0.113.10"],["tcp.src_port",57438],["tcp.dest_port",49153],["tcp.payload_len",284],["tcp.
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad dcsync.pcap: dcsync.pcap, 125 frames, 120 tcp, sha256 353fcb8ffc44 matches, source sha256 87298b341850 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/dcsync.pcap: 1 alert(s) for rule 360, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 360, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng dcsync.pcap: dcsync.pcapng, 125 frames, format only, sha256 b4f11870815c matches, source sha256 87298b341850 matches, source verify PASS (5 checks)
+PASS profile   pcapng/dcsync.pcapng: 1 alert(s) for rule 360, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 360, same verdict as the original (0 alerts)
+RESULT PASS

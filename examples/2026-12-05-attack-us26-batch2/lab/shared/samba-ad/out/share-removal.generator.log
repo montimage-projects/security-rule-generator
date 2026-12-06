@@ -1,0 +1,17 @@
+[gen] waiting for DC 203.0.113.10 (LDAP 389 + SMB 445)
+[gen] DC reachable after 1s
+### SMB tree connect to a share then disconnect (net use /delete equivalent)
++ smbclient //203.0.113.10/netlogon -U LAB.TEST\Administrator%Passw0rd!Lab123 -c ls; quit
+    .                                   D        0  Sat Dec  5 23:46:30 2026
+    ..                                  D        0  Sat Dec  5 23:46:30 2026
+  
+  		3937374564 blocks of size 1024. 1851204184 blocks available
+  (rc=0)
++ smbclient //203.0.113.10/sysvol -U LAB.TEST\Administrator%Passw0rd!Lab123 -c ls; quit
+    .                                   D        0  Sat Dec  5 23:46:32 2026
+    ..                                  D        0  Sat Dec  5 23:46:32 2026
+    lab.test                            D        0  Sat Dec  5 23:46:31 2026
+  
+  		3937374564 blocks of size 1024. 1851204168 blocks available
+  (rc=0)
+[gen] mode share-removal complete

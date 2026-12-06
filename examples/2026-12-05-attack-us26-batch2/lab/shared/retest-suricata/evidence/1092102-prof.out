@@ -1,0 +1,35 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092102 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance udp.pcap: lab capture, sha256 0ec4d485b375 matches, cyberlab verify 6 check(s) ok, lab loic, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 23229ba10642 matches, cyberlab verify 7 check(s) ok, lab loic, 50 frames
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    udp.pcap: 200 alert(s) for sid 1092102 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092102
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) udp.pcap: 200 alert(s) for sid 1092102, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092102, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad udp.pcap: udp.pcap, 200 frames, 200 udp, sha256 76e468c7cb75 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/udp.pcap default(checksum-checks auto): 200 alert(s) for sid 1092102, same verdict as the original (>= 1 alert(s))
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/udp.pcap -k none: 200 alert(s) for sid 1092102, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 50 frames, 50 tcp, sha256 eb5d2748bbdd matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092102, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092102, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng udp.pcap: udp.pcapng, 200 frames, format only, sha256 752d98df1147 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS runtime   udp.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/udp.pcapng default(checksum-checks auto): 200 alert(s) for sid 1092102, same verdict as the original (>= 1 alert(s))
+PASS runtime   udp.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/udp.pcapng -k none: 200 alert(s) for sid 1092102, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 50 frames, format only, sha256 e42a1989621b matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092102, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092102, same verdict as the original (0 alerts)
+RESULT PASS

@@ -1,0 +1,35 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091306 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance qwinsta.pcap: lab capture, sha256 5e80d2ec63a0 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 40 frames
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS runtime   qwinsta.pcap: exit 0, 40 packets analyzed
+PASS attack    qwinsta.pcap: 1 alert(s) for sid 1091306 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091306
+PASS runtime   qwinsta.pcap: exit 0, 40 packets analyzed (-k all)
+NOTE profile   original default(-k all) qwinsta.pcap: 0 alert(s) for sid 1091306 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091306, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad qwinsta.pcap: qwinsta.pcap, 40 frames, 35 tcp, sha256 984797e40952 matches, source sha256 5e80d2ec63a0 matches, source verify PASS (4 checks)
+PASS runtime   qwinsta.pcap: exit 0, 40 packets analyzed (-k all)
+PASS profile   checksum-bad/qwinsta.pcap default(-k all): 0 alert(s) for sid 1091306, same verdict as the original (< 1 alert(s))
+PASS runtime   qwinsta.pcap: exit 0, 40 packets analyzed
+PASS profile   checksum-bad/qwinsta.pcap -k none: 1 alert(s) for sid 1091306, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091306, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091306, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng qwinsta.pcap: qwinsta.pcapng, 40 frames, format only, sha256 776a8e79a488 matches, source sha256 5e80d2ec63a0 matches, source verify PASS (4 checks)
+PASS runtime   qwinsta.pcapng: exit 0, 40 packets analyzed (-k all)
+PASS profile   pcapng/qwinsta.pcapng default(-k all): 0 alert(s) for sid 1091306, same verdict as the original (< 1 alert(s))
+PASS runtime   qwinsta.pcapng: exit 0, 40 packets analyzed
+PASS profile   pcapng/qwinsta.pcapng -k none: 1 alert(s) for sid 1091306, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 159 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091306, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 159 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091306, same verdict as the original (0 alerts)
+RESULT PASS

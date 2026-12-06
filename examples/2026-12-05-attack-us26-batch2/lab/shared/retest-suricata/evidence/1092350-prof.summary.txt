@@ -1,0 +1,43 @@
+# test_rule.sh --rule /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-pertest/1092350.svcctl_remote_create_service.rules --sid 1092350 --attack /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/psexec.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/benign.pcap --profiles rule-test --evidence /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/evidence/1092350-prof, 2026-12-06T00:12:23Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092350 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance psexec.pcap: lab capture, sha256 7e3361542465 matches, cyberlab verify 5 check(s) ok, lab samba-ad, 167 frames
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS runtime   psexec.pcap: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    psexec.pcap: 2 alert(s) for sid 1092350 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092350
+PASS runtime   psexec.pcap: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) psexec.pcap: 0 alert(s) for sid 1092350 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092350, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad psexec.pcap: psexec.pcap, 167 frames, 162 tcp, sha256 6ee655856741 matches, source sha256 7e3361542465 matches, source verify PASS (5 checks)
+PASS runtime   psexec.pcap: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/psexec.pcap default(checksum-checks auto): 0 alert(s) for sid 1092350, same verdict as the original (< 1 alert(s))
+PASS runtime   psexec.pcap: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/psexec.pcap -k none: 2 alert(s) for sid 1092350, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092350, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092350, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng psexec.pcap: psexec.pcapng, 167 frames, format only, sha256 e312ec36e87c matches, source sha256 7e3361542465 matches, source verify PASS (5 checks)
+PASS runtime   psexec.pcapng: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/psexec.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092350, same verdict as the original (< 1 alert(s))
+PASS runtime   psexec.pcapng: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/psexec.pcapng -k none: 2 alert(s) for sid 1092350, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092350, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092350, same verdict as the original (0 alerts)
+SHA256 c919478a7608a4559b67052ad8f2d27e734727c27b125423aa2965fbc341eaea /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-pertest/1092350.svcctl_remote_create_service.rules
+SHA256 7e336154246502e0a38b917c1dd767ed2467a8a7bc937de88056b9e7e136e9f4 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/psexec.pcap
+SHA256 f381a0104c0640a03aef3d9010bca4c940124c5494079e08afd2e12adf72eff3 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/benign.pcap
+SHA256 6ee655856741cfced5c88882673967b48ee714c5609994ec4969b9cbec9e2582 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/checksum-bad/psexec.pcap
+SHA256 ea46f6f9061e3bf082ca877ca4b4535086a47c5d58e874db18a0f7c626faa00c /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/checksum-bad/benign.pcap
+SHA256 e312ec36e87c409e1d6d76020c318f87fcc2c5875fca0a98e2ba097442b858c1 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/pcapng/psexec.pcapng
+SHA256 8e5d38fd5f16a235b283948845930a222768d3cc560f97bc729157150b6c5be2 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/pcapng/benign.pcapng
+RESULT PASS

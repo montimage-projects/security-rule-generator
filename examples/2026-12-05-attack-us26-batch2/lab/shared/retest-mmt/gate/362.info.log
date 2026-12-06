@@ -1,0 +1,10 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   362.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   random-challenge.pcap exit=0
+PASS benign    random-challenge.pcap: 0 alerts
+NOTE attack    no --attack pcap given: detection is UNTESTED
+RESULT PASS

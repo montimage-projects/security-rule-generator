@@ -1,0 +1,282 @@
+{
+ "fixed-challenge.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "44 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 2' matches 1 frame(s), expected 1..\u221e [claim: NTLMSSP CHALLENGE from the rogue SMB server]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88' matches 1 frame(s), expected 1..\u221e [claim: the fixed NTLM server challenge 1122334455667788 (Responder/impacket rogue-capture-server marker, ATT&CK T1187)]"
+   }
+  ],
+  "frames": 44,
+  "linktype": "ether",
+  "duration": "2.081656 seconds",
+  "sha256": "7b449a15a8b4e990632d898ec9fddf204653a5300caad6603d6ef5c28111e856"
+ },
+ "fixed-challenge-smb1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "33 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2 [claim: SMB1 (NT1) dialect negotiated]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88' matches 1 frame(s), expected 1..\u221e [claim: the fixed NTLM server challenge 1122334455667788 over SMB1 (ATT&CK T1187)]"
+   }
+  ],
+  "frames": 33,
+  "linktype": "ether",
+  "duration": "2.068076 seconds",
+  "sha256": "c43aaf9aee215c697b26d741ce74e381d26fcbe5cd9cce6169816cf5dc1267d8"
+ },
+ "random-challenge.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "43 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 2' matches 1 frame(s), expected 1..\u221e [claim: NTLMSSP CHALLENGE from the capture server]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88' matches 0 frame(s), expected 0..0 [claim: the challenge is random, NOT the fixed 1122334455667788 (contrast trace)]"
+   }
+  ],
+  "frames": 43,
+  "linktype": "ether",
+  "duration": "2.085893 seconds",
+  "sha256": "175d437d7203a85d5caf21cf3f1e83db234b1b4ce81d6691541a34e2aaa1fa57"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "58 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 38 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2 [claim: normal SMB session to the Samba file server]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88' matches 0 frame(s), expected 0..0 [claim: no fixed-challenge rogue server in benign traffic]"
+   }
+  ],
+  "frames": 58,
+  "linktype": "ether",
+  "duration": "2.098633 seconds",
+  "sha256": "b18c5530559583e612b245e4359ce31571a22f961eed849f8989bb0a0e02ceaa"
+ },
+ "wan-fixed-challenge.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "46 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 2' matches 1 frame(s), expected 1..\u221e [claim: NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88' matches 1 frame(s), expected 1..\u221e [claim: the fixed NTLM server challenge 1122334455667788 over SMB2 (ATT&CK T1187)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3' matches 1 frame(s), expected 1..\u221e [claim: the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 192.0.2.32 && tcp' matches 0 frame(s), expected 0..0 [claim: no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias]"
+   }
+  ],
+  "frames": 46,
+  "linktype": "ether",
+  "duration": "2.097103 seconds",
+  "sha256": "b0109188676b733a8c14e03c72c000b86521d50450135ec02482f109acdd33c4"
+ },
+ "wan-stock-challenge.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "45 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 2' matches 1 frame(s), expected 1..\u221e [claim: NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa' matches 1 frame(s), expected 1..\u221e [claim: stock impacket 0.12.0 smbserver.py default challenge: SimpleSMBServer sets challenge 'A'*16 hex = 0xAA x8 on the wire]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3' matches 1 frame(s), expected 1..\u221e [claim: the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 192.0.2.32 && tcp' matches 0 frame(s), expected 0..0 [claim: no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias]"
+   }
+  ],
+  "frames": 45,
+  "linktype": "ether",
+  "duration": "2.096521 seconds",
+  "sha256": "2aa7b9c9082b54f4d888a0189805f280a0826d159f5b794d8885705f7e24d581"
+ },
+ "wan-fixed-challenge-smb1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "36 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 2' matches 1 frame(s), expected 1..\u221e [claim: NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88' matches 1 frame(s), expected 1..\u221e [claim: the fixed NTLM server challenge 1122334455667788 over SMB1 (NT1) (ATT&CK T1187)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3' matches 1 frame(s), expected 1..\u221e [claim: the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 192.0.2.32 && tcp' matches 0 frame(s), expected 0..0 [claim: no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias]"
+   }
+  ],
+  "frames": 36,
+  "linktype": "ether",
+  "duration": "2.076982 seconds",
+  "sha256": "bcf7d01537425b831209d691e3ac10c064cb4745d4c6a40ed33b4eded19b64b3"
+ },
+ "wan-random-challenge.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "46 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 2' matches 1 frame(s), expected 1..\u221e [claim: NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88 || ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa || ntlmssp.ntlmserverchallenge == 41:41:41:41:41:41:41:41' matches 0 frame(s), expected 0..0 [claim: the challenge is random, none of the fixed capture-tool values (contrast trace)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3' matches 1 frame(s), expected 1..\u221e [claim: the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 192.0.2.32 && tcp' matches 0 frame(s), expected 0..0 [claim: no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias]"
+   }
+  ],
+  "frames": 46,
+  "linktype": "ether",
+  "duration": "2.099710 seconds",
+  "sha256": "1da1454c3a77ff2fdd3ec10f9f62cb6d351b4150129ee4226bfccaab638ba3f8"
+ },
+ "wan-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "60 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 38 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2 [claim: normal SMB session to the internal Samba file server]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src == 10.20.0.32 && ip.dst == 10.20.0.20 && ntlmssp.messagetype == 3' matches 1 frame(s), expected 1..\u221e [claim: the client authenticates from 10.20.0.32 to the internal file server 10.20.0.20 (private -> private)]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.addr == 192.0.2.10 && tcp' matches 0 frame(s), expected 0..0 [claim: no session to the fake-WAN server]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88 || ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa' matches 0 frame(s), expected 0..0 [claim: no fixed-challenge rogue server in benign traffic]"
+   }
+  ],
+  "frames": 60,
+  "linktype": "ether",
+  "duration": "2.082201 seconds",
+  "sha256": "e439790b7aad421227bc9b4ff03041fb9f755d36182b69d622c42102273c219d"
+ }
+}

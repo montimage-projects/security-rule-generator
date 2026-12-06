@@ -1,0 +1,42 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091340 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance trust-discovery.pcap: lab capture, sha256 67ce1a7ff2f3 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 87 frames
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS runtime   trust-discovery.pcap: exit 0, 87 packets analyzed
+PASS attack    trust-discovery.pcap: 1 alert(s) for sid 1091340 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091340
+PASS runtime   trust-discovery.pcap: exit 0, 87 packets analyzed (-k all)
+NOTE profile   original default(-k all) trust-discovery.pcap: 0 alert(s) for sid 1091340 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091340, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad trust-discovery.pcap: trust-discovery.pcap, 87 frames, 82 tcp, sha256 1ccc3bf97a32 matches, source sha256 67ce1a7ff2f3 matches, source verify PASS (4 checks)
+PASS runtime   trust-discovery.pcap: exit 0, 87 packets analyzed (-k all)
+PASS profile   checksum-bad/trust-discovery.pcap default(-k all): 0 alert(s) for sid 1091340, same verdict as the original (< 1 alert(s))
+PASS runtime   trust-discovery.pcap: exit 0, 87 packets analyzed
+PASS profile   checksum-bad/trust-discovery.pcap -k none: 1 alert(s) for sid 1091340, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091340, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091340, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng trust-discovery.pcap: trust-discovery.pcapng, 87 frames, format only, sha256 6b5175c937cb matches, source sha256 67ce1a7ff2f3 matches, source verify PASS (4 checks)
+PASS runtime   trust-discovery.pcapng: exit 0, 87 packets analyzed (-k all)
+PASS profile   pcapng/trust-discovery.pcapng default(-k all): 0 alert(s) for sid 1091340, same verdict as the original (< 1 alert(s))
+PASS runtime   trust-discovery.pcapng: exit 0, 87 packets analyzed
+PASS profile   pcapng/trust-discovery.pcapng -k none: 1 alert(s) for sid 1091340, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 159 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091340, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 159 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091340, same verdict as the original (0 alerts)
+SHA256 2bee793ef7dcd6301c54b1d6cb81ef8edbaadc78d2e4b14bb91a914bdcb60809 /home/montimage/experiments/attack-us26-b2/refresh/retest-snort/rules-work/1091340.ldap_trusted_domain_search.rules
+SHA256 67ce1a7ff2f38e1e565a883b13d64704c25aee485434fb1ed54571657fc7aaa5 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/trust-discovery.pcap
+SHA256 f381a0104c0640a03aef3d9010bca4c940124c5494079e08afd2e12adf72eff3 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/benign.pcap
+SHA256 1ccc3bf97a323adf78143c635fe90ffa3ffd455bfa9982785fbcd3611593e1d4 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/checksum-bad/trust-discovery.pcap
+SHA256 ea46f6f9061e3bf082ca877ca4b4535086a47c5d58e874db18a0f7c626faa00c /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/checksum-bad/benign.pcap
+SHA256 6b5175c937cbc77255e25c368261a08a1267c5d656d9170e7140519b75db3e1d /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/pcapng/trust-discovery.pcapng
+SHA256 8e5d38fd5f16a235b283948845930a222768d3cc560f97bc729157150b6c5be2 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/pcapng/benign.pcapng
+RESULT PASS

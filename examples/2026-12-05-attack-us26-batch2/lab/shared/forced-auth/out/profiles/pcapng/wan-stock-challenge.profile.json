@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "wan-stock-challenge.pcap",
+  "sha256": "2aa7b9c9082b54f4d888a0189805f280a0826d159f5b794d8885705f7e24d581",
+  "origin": "lab capture",
+  "frames": 45,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "pcapng",
+ "output": "wan-stock-challenge.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 45,
+ "changed": {},
+ "sha256": "f984cf28c975dfc8c7615f1230f1bcf5ad0f97dd9460b36d6e336527b713c2d9",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 45 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T00:28:30Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

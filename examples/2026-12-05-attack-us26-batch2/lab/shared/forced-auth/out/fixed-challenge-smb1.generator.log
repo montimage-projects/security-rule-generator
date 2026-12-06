@@ -1,0 +1,11 @@
+[gen] waiting for SMB server 192.0.2.10:445
+[gen] server up after 1s
+### smbclient SMB1 (NT1) -> rogue impacket smbserver (fixed challenge)
++ smbclient //192.0.2.10/PUBLIC -U LAB\alice%Passw0rd!Lab123 -m NT1 --option=client min protocol=NT1 --option=client max protocol=NT1 --option=client ipc min protocol=NT1 -c ls; quit
+    .                                   D     4096  Sat Dec  5 23:47:08 2026
+    ..                                  D     4096  Sat Dec  5 23:47:08 2026
+    readme.txt                         AN       16  Sat Dec  5 23:47:08 2026
+  
+  		148529400 blocks of size 7680. 148529400 blocks available
+  (rc=0)
+[gen] mode fixed-challenge-smb1 complete

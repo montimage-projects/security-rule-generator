@@ -1,44 +1,147 @@
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1003.006-OS_Credential_Dumping-DCERPC
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1003.006 - mimikatz lsadump::dcsync impersonates a domain controller and asks a DC to replicate the krbtgt account (its password hashes) with MS-DRSR IDL_DRSGetNCChanges.
-# Signal: DCERPC over TCP (dynamic port), client to server, a bind to the drsuapi interface e3514235-4b06-11d1-ab04-00c04fc2dcd2 (helper 1092361 sets a flowbit), then a request PDU (type 0, data representation 0x10) with opnum 3 IDL_DRSGetNCChanges; distinctive because only domain controllers replicate, so GetNCChanges from any other host is DCSync
-# Sources: https://attack.mitre.org/techniques/T1003/006/; https://blogs.redwan.work/2026/09/active-directory-dcsync-deconstructing.html; detection: https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz (Stamus MS-DRSUAPI IDL_DRSGetNCChanges)
-# References: ATT&CK T1003.006; CAPEC none found; CVE none found
-# Thresholds: none. Raw-byte match instead of dcerpc.iface: with an authenticated (packet privacy) bind and AUTH3, Suricata 7.0.17 does not attach the interface to the requests (lab finding). Also fires on DC-to-DC replication: set the source to non-DC hosts where the DC list is known.
-# Evidence: lab/suricata/G3/labs/t1003-dcsync (cyberlab crafted, synthetic, NTLMSSP packet privacy): out/attack.pcap fires 1 (2 requests in one stream chunk); out/benign.pcap (DRSBind + DRSCrackNames) 0
-alert tcp any any -> any any (msg:"ATTACK-US26 T1003.006 helper: DCERPC bind to drsuapi"; flow:established,to_server; content:"|05 00 0b|"; content:"|35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2|"; distance:29; within:120; flowbits:set,g3.drsuapi.bind; flowbits:noalert; sid:1092361; rev:1;)
-alert tcp any any -> any any (msg:"ATTACK-US26 T1003.006 DCSync: DRSUAPI IDL_DRSGetNCChanges request"; flow:established,to_server; flowbits:isset,g3.drsuapi.bind; content:"|05 00 00|"; content:"|10 00 00 00|"; distance:1; within:4; content:"|03 00|"; distance:14; within:2; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1003/006/; metadata:mitre_technique_id T1003.006; sid:1092360; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1033-System_Owner-DCERPC
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1033 - qwinsta / quser /server:HOST list the user sessions of a remote host through the Terminal Services legacy RPC interface on \PIPE\Ctx_WinStation_API_service (RpcWinStationEnumerate).
-# Signal: SMB named-pipe DCERPC, client to server, a bind to MS-TSTS LegacyApi 5ca4a760-ebb1-11cf-8611-00a0245420ed (helper 1092372 sets a flowbit), then a request PDU with opnum 3 RpcWinStationEnumerate; distinctive because remote session enumeration is an administrator or attacker action, not background traffic
-# Sources: https://attack.mitre.org/techniques/T1033/; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/4f5ff568-2887-4c50-8b36-38bb85170b58; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/fa654a9c-a67f-4e58-9fa7-5dd0ae6305a1; detection: none found
-# References: ATT&CK T1033; CAPEC CAPEC-577; CVE none found
-# Thresholds: none. Raw-byte match: Suricata 7.0.17 parses DCERPC inside SMB only for a fixed list of pipe names (svcctl, srvsvc, lsarpc, samr, ...), not Ctx_WinStation_API_service. The opnum is not tied to the pipe, so opnum 3 on another pipe of the same SMB connection after a LegacyApi bind also fires.
-# Evidence: lab/suricata/G3/labs/t1033-qwinsta (cyberlab crafted, synthetic): out/attack-legacy.pcap fires 1; out/attack-lsm.pcap and out/benign.pcap 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1033 helper: DCERPC bind to MS-TSTS LegacyApi"; flow:established,to_server; content:"|05 00 0b|"; content:"|60 a7 a4 5c b1 eb cf 11 86 11 00 a0 24 54 20 ed|"; distance:29; within:120; flowbits:set,g3.tsts.legacy; flowbits:noalert; sid:1092372; rev:1;)
-alert smb any any -> any any (msg:"ATTACK-US26 T1033 Remote session enumeration (MS-TSTS RpcWinStationEnumerate, qwinsta/quser)"; flow:established,to_server; flowbits:isset,g3.tsts.legacy; content:"|05 00 00|"; content:"|10 00 00 00|"; distance:1; within:4; content:"|03 00|"; distance:14; within:2; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; reference:url,capec.mitre.org/data/definitions/577.html; metadata:mitre_technique_id T1033; sid:1092370; rev:1;)
-
-# Attack: T1033 - qwinsta / quser (and impacket tstool qwinsta) list the sessions of a remote host through the MS-TSTS TermSrvEnumeration interface on \PIPE\LSM_API_service (RpcOpenEnum, RpcGetEnumResult).
-# Signal: SMB named-pipe DCERPC, client to server, a bind to TermSrvEnumeration 88143fd0-c28d-4b2b-8fef-8d882f6a9390 (helper 1092373 sets a flowbit), then a request PDU with opnum 0 RpcOpenEnum; distinctive because remote session enumeration is an administrator or attacker action
-# Sources: https://attack.mitre.org/techniques/T1033/; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/635a479c-7213-426f-b6be-ffbe381c6302; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/4f5ff568-2887-4c50-8b36-38bb85170b58; detection: none found
-# References: ATT&CK T1033; CAPEC CAPEC-577; CVE none found
-# Thresholds: none. Raw-byte match for the same reason as 1092370 (LSM_API_service is not in Suricata 7.0.17 pipe list).
-# Evidence: lab/suricata/G3/labs/t1033-qwinsta (cyberlab crafted, synthetic): out/attack-lsm.pcap fires 1; out/attack-legacy.pcap and out/benign.pcap 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1033 helper: DCERPC bind to MS-TSTS TermSrvEnumeration"; flow:established,to_server; content:"|05 00 0b|"; content:"|d0 3f 14 88 8d c2 2b 4b 8f ef 8d 88 2f 6a 93 90|"; distance:29; within:120; flowbits:set,g3.tsts.enum; flowbits:noalert; sid:1092373; rev:1;)
-alert smb any any -> any any (msg:"ATTACK-US26 T1033 Remote session enumeration (MS-TSTS TermSrvEnumeration RpcOpenEnum)"; flow:established,to_server; flowbits:isset,g3.tsts.enum; content:"|05 00 00|"; content:"|10 00 00 00|"; distance:1; within:4; content:"|00 00|"; distance:14; within:2; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; reference:url,capec.mitre.org/data/definitions/577.html; metadata:mitre_technique_id T1033; sid:1092371; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), T1048.003-Exfiltration_Over_Alternative_Protocol-ICMP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
-# One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
-
-# Attack: T1048.003 Exfiltration Over Unencrypted Non-C2 Protocol - hping3 -1 -E {file} -d {size} sends ICMP echo requests whose data is read from a file (datafiller.c), so a file leaves the network a slice per ping.
-# Signal: ICMP echo request (type 8 code 0) with 32 bytes or more of data that holds none of the fill patterns ping tools use (iputils/BSD byte counter 10..17, Windows "abcdefghijklmnopqrstuvw", zero or 0xff padding), 5 or more from one source within 60 s; distinctive because system ping utilities always fill echo data with these fixed patterns, while file data has none.
-# Sources: https://attack.mitre.org/techniques/T1048/003/; https://github.com/antirez/hping/blob/3547c7691742c6eaa31f8402e0ccbb81387c1b99/datafiller.c; detection: none found
-# References: ATT&CK T1048.003; CVE none found
-# Thresholds: detection_filter count 5 / 60 s, track by_src (a file needs many slices; a single odd ping stays below it).
-# Evidence: lab/suricata/G2/labs/g2suri-icmp-exfil (cyberlab lab capture, real hping3 3.0.0-alpha-2): attack-text.pcap (/etc/passwd, -d 100) and attack-binary.pcap (tar.gz, -d 1000) fire; benign.pcap (iputils and busybox ping, 56/500/1000 bytes, -p ff) silent
-alert icmp any any -> any any (msg:"ATTACK-US26 T1048.003 ICMP echo requests carrying non-ping data (hping3 -E file exfiltration)"; itype:8; icode:0; dsize:>31; content:!"|10 11 12 13 14 15 16 17|"; content:!"abcdefghijklmnopqrstuvw"; content:!"|00 00 00 00 00 00 00 00|"; content:!"|ff ff ff ff ff ff ff ff|"; detection_filter:track by_src, count 5, seconds 60; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; metadata:mitre_technique_id T1048.003; sid:1092203; rev:1;)
+# T1498.001-Network_Denial_of_Service-UDP  (sid 1092101)
+# Attack: UDP direct network flood (Caldera / hping3 --udp) saturating a target with high-rate UDP datagrams.
+# Signal: High rate of UDP datagrams to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendudp.c); https://attack.mitre.org/techniques/T1498/001/ (ATT&CK T1498.001); detection: none found
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: count 150 / 2 s by_dst (volumetric; set above normal UDP bursts).
+# Evidence: lab raw_floods/udpflood.pcap (hping3 UDP flood, >=300 datagrams).
+# Lab: lab/suricata/G1/raw_floods/
+alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL-G1 DOS T1498.001 UDP direct network flood - high-rate UDP to one destination"; detection_filter:track by_dst, count 150, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092101; rev:1;)
+# T1498.001-Network_Denial_of_Service-UDP1  (sid 1092102)
+# Attack: LOIC (Low Orbit Ion Cannon) UDP flood carrying its default/configurable signature message.
+# Signal: LOIC signature string 'Low Orbit Ion Cannon' in the UDP payload (tool-faithful content).
+# Sources: https://github.com/NewEraCracker/LOIC (txtData default message); cyberlab loic template; https://attack.mitre.org/techniques/T1498/001/ (ATT&CK T1498.001); detection: none found
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: none (signature content; deterministic, LOIC-specific).
+# Evidence: lab loic_udp/udp.pcap (LOIC reimpl UDP flood, >=150 signed datagrams).
+# Lab: lab/suricata/G1/loic_udp/
+alert udp any any -> any any (msg:"LOCAL-G1 DOS T1498.001 LOIC UDP flood - signature payload Low Orbit Ion Cannon"; content:"Low Orbit Ion Cannon"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092102; rev:1;)
+# T1498.001-Network_Denial_of_Service-UDP2  (sid 1092103)
+# Attack: LOIC UDP flood (second LOIC capture) carrying its signature message.
+# Signal: LOIC signature string 'Low Orbit Ion Cannon' in the UDP payload.
+# Sources: https://github.com/NewEraCracker/LOIC; cyberlab loic template; https://attack.mitre.org/techniques/T1498/001/ (ATT&CK T1498.001); detection: none found
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: none (signature content).
+# Evidence: lab loic_udp/udp.pcap (LOIC reimpl UDP flood).
+# Lab: lab/suricata/G1/loic_udp/
+alert udp any any -> any any (msg:"LOCAL-G1 DOS T1498.001 LOIC UDP flood - signature payload Low Orbit Ion Cannon"; content:"Low Orbit Ion Cannon"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092103; rev:1;)
+# T1498.002-Network_Denial_of_Service-DNS  (sid 1092104)
+# Attack: DNS reflection/amplification (dnsdrdos): spoofed queries to resolvers, response flood at the victim.
+# Signal: High rate of DNS responses (UDP src port 53) to one destination host (detection_filter by_dst).
+# Sources: https://github.com/Seabreg/dnsdrdos (dnsdrdos); https://attack.mitre.org/techniques/T1498/002/ (ATT&CK T1498.002); detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy resolvers - see residual risk).
+# Evidence: lab dns_reflection/attack.pcap (dnsdrdos spoofed-source flood, reflected responses to the victim).
+# Lab: lab/suricata/G1/dns_reflection/
+alert udp any 53 -> any any (msg:"LOCAL-G1 DOS T1498.002 DNS reflection/amplification - high-rate DNS responses to one host"; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092104; rev:1;)
+# T1498.002-Network_Denial_of_Service-Chargen  (sid 1092105)
+# Attack: Fraggle attack (hping3): UDP flood to the chargen service (UDP/19), amplified by chargen replies.
+# Signal: High rate of UDP datagrams to destination port 19 (chargen) (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendudp.c); https://attack.mitre.org/techniques/T1498/002/ (ATT&CK T1498.002); detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 50 / 2 s by_dst (chargen traffic is rare; low FP).
+# Evidence: lab raw_floods/fraggle.pcap (hping3 UDP flood to :19, >=300).
+# Lab: lab/suricata/G1/raw_floods/
+alert udp $EXTERNAL_NET any -> $HOME_NET 19 (msg:"LOCAL-G1 DOS T1498.002 Fraggle - UDP flood to chargen/19"; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092105; rev:1;)
+# T1498.002-Network_Denial_of_Service-ICMP  (sid 1092106)
+# Attack: Smurf attack (hping3): spoofed ICMP echo requests to a broadcast, echo-reply flood at the victim.
+# Signal: High rate of ICMP echo requests (itype 8) to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendicmp.c, DEFAULT_ICMP_TYPE 8); https://attack.mitre.org/techniques/T1498/002/ (ATT&CK T1498.002); detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric).
+# Evidence: lab raw_floods/smurf.pcap (hping3 ICMP echo flood, >=300 echo requests).
+# Lab: lab/suricata/G1/raw_floods/
+alert icmp any any -> any any (msg:"LOCAL-G1 DOS T1498.002 Smurf - ICMP echo-request flood"; itype:8; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092106; rev:1;)
+# T1499.001-Endpoint_Denial_of_Service-TCP1  (sid 1092107)
+# Attack: TCP SYN flood against a web server (Metasploit auxiliary/dos/tcp/synflood): spoofed-source SYNs.
+# Signal: High rate of TCP SYN (no ACK) to one destination (detection_filter by_dst).
+# Sources: https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/dos/tcp/synflood.rb (spoofed src, rand ttl/win); https://attack.mitre.org/techniques/T1499/001/ (ATT&CK T1499.001); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy servers - see residual risk).
+# Evidence: lab raw_floods/msfsyn.pcap (hping3 --rand-source SYN flood, source-faithful emulator of the MSF module) and syn.pcap.
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 TCP SYN flood (spoofed source, Metasploit-style)"; flags:S,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092107; rev:1;)
+# T1499.001-Endpoint_Denial_of_Service-TCP2  (sid 1092108)
+# Attack: Spoofed SYN flood (hping3 -S): high-rate half-open connection attempts, window 512.
+# Signal: High rate of TCP SYN (no ACK) to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendtcp.c, DEFAULT_SRCWINSIZE 512); https://attack.mitre.org/techniques/T1499/001/ (ATT&CK T1499.001); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric).
+# Evidence: lab raw_floods/syn.pcap (hping3 SYN flood, >=300 SYNs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 TCP SYN flood (hping3 spoofed SYN)"; flags:S,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092108; rev:1;)
+# T1499.001-Endpoint_Denial_of_Service-TCP3  (sid 1092109)
+# Attack: LAND attack (hping3): TCP SYN with source IP/port == destination IP/port, wedging the stack.
+# Signal: TCP SYN where source IP == destination IP (sameip) - deterministic, never benign.
+# Sources: https://github.com/antirez/hping (hping3); classic LAND; https://attack.mitre.org/techniques/T1499/001/ (ATT&CK T1499.001); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: none (any LAND packet is malicious).
+# Evidence: lab raw_floods/land.pcap (hping3 -a victim -s 80 -k -p 80 -S victim, >=40 sameip SYNs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 LAND attack - TCP SYN with source IP == destination IP"; flags:S,12; sameip; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092109; rev:1;)
+# T1499.002-Endpoint_Denial_of_Service-TCP3  (sid 1092110)
+# Attack: Low-rate HTTP request attack (slowhttptest): slow-header/slow-POST connections held open.
+# Signal: slowhttptest default 'Referer: TESTING_PURPOSES_ONLY' header on the request stream (tool-faithful).
+# Sources: https://github.com/shekyan/slowhttptest (referer[] constant); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: none (deterministic tool-specific string; very low FP).
+# Evidence: lab http_floods/slowhttptest.pcap (slowhttptest -H, >=20 TESTING_PURPOSES_ONLY).
+# Lab: lab/suricata/G1/http_floods/
+alert tcp any any -> any [80,8080] (msg:"LOCAL-G1 DOS T1499.002 slowhttptest - default Referer TESTING_PURPOSES_ONLY"; flow:to_server,established; content:"Referer|3a| TESTING_PURPOSES_ONLY"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092110; rev:1;)
+# T1499.002-Endpoint_Denial_of_Service-TCP4  (sid 1092111)
+# Attack: Partial HTTP request attack (Slowloris): many connections kept open with trickled partial headers.
+# Signal: Repeated 'X-a:' keep-alive partial headers on to_server stream (Slowloris-specific), rate-gated.
+# Sources: https://github.com/gkbrk/slowloris and GHubgenius/slowloris.pl ("X-a:" keep-alive header); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 10 / 60 s by_dst (X-a is distinctive; gate limits any rare benign X-a use).
+# Evidence: lab http_floods/slowloris.pcap (gkbrk slowloris, >=50 X-a headers over >=60 connections).
+# Lab: lab/suricata/G1/http_floods/
+alert tcp any any -> any [80,8080] (msg:"LOCAL-G1 DOS T1499.002 Slowloris - repeated X-a keep-alive partial headers"; flow:to_server,established; content:"|0d 0a|X-a|3a| "; detection_filter:track by_dst, count 10, seconds 60; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092111; rev:1;)
+# T1499.002-Endpoint_Denial_of_Service-DHCP  (sid 1092112)
+# Attack: DHCP flood / starvation (DHCPig, yersinia): DISCOVER flood with random client MACs exhausts the pool.
+# Signal: DHCP DISCOVER (magic cookie 63 82 53 63 + option 53 = 01) flood to UDP/67 (detection_filter by_dst).
+# Sources: https://github.com/kamorin/DHCPig (pig.py); yersinia dhcp.c (LIBNET_DHCP_MSGDISCOVER); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 20 / 5 s by_dst (normal DHCP has few DISCOVERs; low FP).
+# Evidence: lab dhcp_starvation/attack.pcap (DHCPig DISCOVER flood, >=50 from >=20 MACs).
+# Lab: lab/suricata/G1/dhcp_starvation/
+alert udp any 68 -> any 67 (msg:"LOCAL-G1 DOS T1499.002 DHCP starvation - DISCOVER flood"; content:"|63 82 53 63|"; content:"|35 01 01|"; distance:0; detection_filter:track by_dst, count 20, seconds 5; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092112; rev:1;)
+# T1499.002-Endpoint_Denial_of_Service-TCP1  (sid 1092113)
+# Attack: SYN-ACK reflection attack (hping3 -SA): victim receives a flood of unsolicited SYN-ACKs.
+# Signal: High rate of TCP SYN-ACK to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy clients - see residual risk).
+# Evidence: lab raw_floods/synack.pcap (hping3 -SA flood, >=300 SYN-ACKs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.002 SYN-ACK reflection flood"; flags:SA,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092113; rev:1;)
+# T1499.002-Endpoint_Denial_of_Service-TCP2  (sid 1092114)
+# Attack: TCP connection reset attack (ettercap, netwox, nping): high-rate RST packets tearing down/choking connections.
+# Signal: High rate of TCP RST to one destination (detection_filter by_dst).
+# Sources: https://github.com/nmap/nmap (nping); hping3 -R as the RST emulator for ettercap/netwox/nping; https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric).
+# Evidence: lab raw_floods/rst.pcap (hping3 -R flood, >=300 RSTs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.002 TCP RST flood / connection-reset attack"; flags:R,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092114; rev:1;)
+# T1499.003-Endpoint_Denial_of_Service-HTTP1  (sid 1092115)
+# Attack: HTTP application-exhaustion flood (GoldenEye): many keep-alive GET/POST with no-cache and random query strings.
+# Signal: no-cache / max-age=0 Cache-Control header burst to one server (http.header + detection_filter by_dst).
+# Sources: https://github.com/jseidl/GoldenEye (generateRandomHeaders: Cache-Control no-cache/max-age=0); https://attack.mitre.org/techniques/T1499/003/ (ATT&CK T1499.003); detection: none found
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: count 50 / 2 s by_dst (behavioural; FP risk - legit clients send no-cache; see residual risk).
+# Evidence: lab http_floods/goldeneye.pcap (GoldenEye flood, >=100 requests).
+# Lab: lab/suricata/G1/http_floods/
+alert http any any -> any any (msg:"LOCAL-G1 DOS T1499.003 GoldenEye HTTP flood - no-cache Cache-Control burst"; flow:to_server,established; http.header; content:"Cache-Control|3a| "; nocase; pcre:"/Cache-Control\x3a\s*(no-cache|max-age=0)/Hi"; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1092115; rev:1;)
+# T1499.003-Endpoint_Denial_of_Service-HTTP2  (sid 1092116)
+# Attack: HTTP application-exhaustion flood (HULK): high-rate GET with no-cache, random query params and user-agents.
+# Signal: Cache-Control: no-cache header burst to one server (http.header + detection_filter by_dst).
+# Sources: https://github.com/grafov/hulk (httpcall: Cache-Control no-cache, random query); https://attack.mitre.org/techniques/T1499/003/ (ATT&CK T1499.003); detection: none found
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: count 50 / 2 s by_dst (behavioural; FP risk - see residual risk).
+# Evidence: lab http_floods/hulk.pcap (HULK flood, >=100 requests).
+# Lab: lab/suricata/G1/http_floods/
+alert http any any -> any any (msg:"LOCAL-G1 DOS T1499.003 HULK HTTP flood - no-cache Cache-Control burst"; flow:to_server,established; http.header; content:"Cache-Control|3a| no-cache"; nocase; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1092116; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1048.003-Exfiltration_Over_Alternative_Protocol-TCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -49,6 +152,16 @@ alert icmp any any -> any any (msg:"ATTACK-US26 T1048.003 ICMP echo requests car
 # Thresholds: none (one alert per upload command).
 # Evidence: lab/suricata/G2/labs/g2suri-ftp-exfil (cyberlab lab capture, the ability's linux command run verbatim against vsftpd): attack.pcap and attack-gpg.pcap fire; benign.pcap silent; lookalike-archive.pcap (plain backup upload) silent
 alert ftp any any -> any any (msg:"ATTACK-US26 T1048.003 Caldera FTP exfiltration upload name (STOR {timestamp}-exfil-{paw}-{file})"; flow:established,to_server; content:"STOR "; depth:5; content:"-exfil-"; distance:14; within:7; pcre:"/^STOR\x20\d{14}-exfil-[^\x20\r\n\x2d]+-[^\r\n]+\r?\n/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; reference:url,github.com/mitre/stockpile/blob/master/data/abilities/exfiltration/d754878c-17dd-46dc-891c-a993f8a10336.yml; metadata:mitre_technique_id T1048.003; sid:1092201; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), T1048.003-Exfiltration_Over_Alternative_Protocol-ICMP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
+# One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
+
+# Attack: T1048.003 Exfiltration Over Unencrypted Non-C2 Protocol - hping3 -1 -E {file} -d {size} sends ICMP echo requests whose data is read from a file (datafiller.c), so a file leaves the network a slice per ping.
+# Signal: ICMP echo request (type 8 code 0) with 32 bytes or more of data that holds none of the fill patterns ping tools use (iputils/BSD byte counter 10..17, Windows "abcdefghijklmnopqrstuvw", zero or 0xff padding), 5 or more from one source within 60 s; distinctive because system ping utilities always fill echo data with these fixed patterns, while file data has none.
+# Sources: https://attack.mitre.org/techniques/T1048/003/; https://github.com/antirez/hping/blob/3547c7691742c6eaa31f8402e0ccbb81387c1b99/datafiller.c; detection: none found
+# References: ATT&CK T1048.003; CVE none found
+# Thresholds: detection_filter count 5 / 60 s, track by_src (a file needs many slices; a single odd ping stays below it).
+# Evidence: lab/suricata/G2/labs/g2suri-icmp-exfil (cyberlab lab capture, real hping3 3.0.0-alpha-2): attack-text.pcap (/etc/passwd, -d 100) and attack-binary.pcap (tar.gz, -d 1000) fire; benign.pcap (iputils and busybox ping, 56/500/1000 bytes, -p ff) silent
+alert icmp any any -> any any (msg:"ATTACK-US26 T1048.003 ICMP echo requests carrying non-ping data (hping3 -E file exfiltration)"; itype:8; icode:0; dsize:>31; content:!"|10 11 12 13 14 15 16 17|"; content:!"abcdefghijklmnopqrstuvw"; content:!"|00 00 00 00 00 00 00 00|"; content:!"|ff ff ff ff ff ff ff ff|"; detection_filter:track by_src, count 5, seconds 60; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; metadata:mitre_technique_id T1048.003; sid:1092203; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1071.004-Application_Layer_Protocol-DNS - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -87,63 +200,6 @@ alert udp any any -> any any (msg:"ATTACK-US26 T1133 OpenVPN UDP session start (
 # Evidence: lab/suricata/G2/labs/g2suri-openvpn (cyberlab lab capture, real OpenVPN 2.6.19): attack-tcp.pcap fires; benign.pcap silent
 alert tcp any any -> any any (msg:"ATTACK-US26 T1133 OpenVPN TCP client hard reset seen (helper)"; flow:established,to_server; stream_size:client,<,300; dsize:15<>1200; content:"|00|"; depth:1; content:"|38|"; offset:2; depth:1; flowbits:set,g2.ovpn.tcp.reset; flowbits:noalert; classtype:policy-violation; sid:1092282; rev:1;)
 alert tcp any any -> any any (msg:"ATTACK-US26 T1133 OpenVPN TCP session start (client and server hard reset)"; flow:established,to_client; stream_size:server,<,300; dsize:15<>1200; content:"|00|"; depth:1; content:"|40|"; offset:2; depth:1; flowbits:isset,g2.ovpn.tcp.reset; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1133/; metadata:mitre_technique_id T1133; sid:1092208; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1176-Browser_Extensions-HTTP
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1176 - a malicious Chrome extension (nigamaviral/Malicious-Browser-Extension) reads chrome.history on every navigation and uploads the visited URLs, search-engine queries included, to the attacker's Elasticsearch.
-# Signal: HTTP POST, client to server, URI starting "/history/data/" and JSON body starting {"url":[" followed by a 10-13 digit millisecond timestamp, a colon and three spaces before the URL (background.js getHistory); distinctive because the timestamp-colon-three-spaces history encoding and the /history/data/ index path are the tool's own, legitimate Elasticsearch writes use _doc/_bulk and real JSON fields
-# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
-# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
-# Thresholds: none, one alert per upload (one per completed page load in the extension).
-# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture, requests replayed from background.js to an nginx stand-in on TCP 9200): out/attack.pcap fires 2; out/benign.pcap 0
-alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension browsing history upload (/history/data/)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/history/data/"; startswith; http.request_body; content:"{|22|url|22|:[|22|"; startswith; fast_pattern; pcre:"/^\{\x22url\x22:\[\x22\d{10,13}:   [a-z][a-z0-9+.-]*:/i"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092310; rev:1;)
-
-# Attack: T1176 - the same malicious Chrome extension uploads every Cookie request header and every password typed into a form to the attacker's Elasticsearch.
-# Signal: HTTP POST, client to server, URI starting "/cookies/data/" or "/credentials/data/" and JSON body starting {"data":{"userid":" with a "cookie", "password", "phishing" or "scriptphish" key (background.js onSendHeaders and port listeners); distinctive because those index paths with that document shape are the tool's
-# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
-# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
-# Thresholds: none, one alert per upload.
-# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 2; out/benign.pcap 0
-alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension cookie or credential upload (/cookies|credentials/data/)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/data/"; pcre:"/^\/(?:cookies|credentials)\/data\//"; http.request_body; content:"{|22|data|22|:{|22|userid|22|:|22|"; startswith; fast_pattern; pcre:"/\x22(?:cookie|password|phishing|scriptphish)\x22:/"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092311; rev:1;)
-
-# Attack: T1176 - the same malicious Chrome extension polls its Elasticsearch every 30-60 s for redirect rules and for JavaScript/DOM to inject into the active tab.
-# Signal: HTTP GET, client to server, URI "/router/data/_search" or "/js/data/_search?q=data.userid:" or "/dom/data/_search?q=data.userid:" (background.js timerEvent, injectionEvent, tabs.onUpdated); distinctive because the index names router/js/dom with a data.userid query are the tool's command channel
-# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
-# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
-# Thresholds: threshold type limit, track by_src, count 1, seconds 300 (the extension polls every 30-60 s).
-# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 1 (limit); out/benign.pcap 0
-alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension order poll (router/js/dom _search)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/data/_search"; fast_pattern; pcre:"/^\/(?:router\/data\/_search(?:$|\?)|(?:js|dom)\/data\/_search\?q=data\.userid:)/"; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092312; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1187-Forced_Authentication-SMB1
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1187 (SMB1 variant) - the attacker makes a victim open a UNC path on an SMB server it controls; Windows logs on with NTLM and the attacker captures the NTLMv2 response from the traffic (NTLMssp-Extract) to crack it.
-# Signal: SMB1 SESSION_SETUP_ANDX (header 0xFF "SMB" command 0x73), client to server, an NTLMSSP_AUTH message ("NTLMSSP" 0x00, type 3) sent from an RFC 1918 address to a non-RFC 1918 address; distinctive because internal clients authenticate to internal file servers, and SMB logons to outside hosts are the trace of a forced authentication
-# Sources: https://attack.mitre.org/techniques/T1187/; https://github.com/sinnaj-r/NTLMssp-Extract; detection: https://rules.evebox.org/pub/et/open/2044665 (ET INFO Outbound SMB NTLM Auth Attempt to External Address)
-# References: ATT&CK T1187; CAPEC none found; CVE none found
-# Thresholds: none. Sibling rule 1092380 covers SMB2; the two together equal one version-independent rule. The RFC 1918 ranges are written into the rule instead of $HOME_NET, because the #91 harness replays our Suricata rules with the default HOME_NET=any (run_one.sh passes no --var for this lane) and "!any" would not load; a forced logon to an internal attacker host is missed.
-# Evidence: lab/suricata/G3/labs/t1187-forced-auth (cyberlab crafted, synthetic; 198.51.100.66 stands for the outside server): out/attack-smb1.pcap fires 1; out/benign-smb1.pcap and out/benign-smb2.pcap (same logon to 10.0.0.20) 0, out/attack-smb2.pcap 0 (SMB2 is 1092380)
-alert smb [10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any -> ![10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any (msg:"ATTACK-US26 T1187 SMB1 NTLM authentication to an outside server (forced authentication)"; flow:established,to_server; content:"|ff|SMB|73|"; content:"NTLMSSP|00 03 00 00 00|"; distance:0; fast_pattern; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; metadata:mitre_technique_id T1187; sid:1092381; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1187-Forced_Authentication-SMB2
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1187 (SMB2 variant) - the attacker makes a victim open a UNC path on an SMB server it controls; Windows logs on with NTLM and the attacker captures the NTLMv2 response from the traffic (NTLMssp-Extract) to crack it.
-# Signal: SMB2 (header 0xFE "SMB"), client to server, an NTLMSSP_AUTH message ("NTLMSSP" 0x00, type 3) sent from an RFC 1918 address to a non-RFC 1918 address; distinctive because internal clients authenticate to internal file servers, and SMB logons to outside hosts are the trace of a forced authentication
-# Sources: https://attack.mitre.org/techniques/T1187/; https://github.com/sinnaj-r/NTLMssp-Extract; detection: https://rules.evebox.org/pub/et/open/2044665 (ET INFO Outbound SMB NTLM Auth Attempt to External Address)
-# References: ATT&CK T1187; CAPEC none found; CVE none found
-# Thresholds: none. Sibling rule 1092381 covers SMB1; the two together equal one version-independent rule. The RFC 1918 ranges are written into the rule instead of $HOME_NET, because the #91 harness replays our Suricata rules with the default HOME_NET=any (run_one.sh passes no --var for this lane) and "!any" would not load; a forced logon to an internal attacker host is missed.
-# Evidence: lab/suricata/G3/labs/t1187-forced-auth (cyberlab crafted, synthetic; 198.51.100.66 stands for the outside server): out/attack-smb2.pcap fires 1; out/benign-smb2.pcap and out/benign-smb1.pcap (same logon to 10.0.0.20) 0, out/attack-smb1.pcap 0 (SMB1 is 1092381)
-alert smb [10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any -> ![10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any (msg:"ATTACK-US26 T1187 SMB2 NTLM authentication to an outside server (forced authentication)"; flow:established,to_server; content:"|fe|SMB"; content:"NTLMSSP|00 03 00 00 00|"; distance:0; fast_pattern; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; metadata:mitre_technique_id T1187; sid:1092380; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1204.001-User_Execution-TCP
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1204.001 - a user is lured into running a malicious link with GNU Wget, which downloads a Windows or Linux executable.
-# Signal: HTTP response, server to client, body starting with an executable magic ("MZ" or 0x7f "ELF"), in a flow whose request carried a User-Agent starting "Wget/" (GNU Wget default), on any port; distinctive because Wget mostly fetches documents and packages, and browsers fetching executables do not send a Wget User-Agent
-# Sources: https://attack.mitre.org/techniques/T1204/001/; https://www.gnu.org/software/wget/manual/wget.html; detection: ET Open Wget User-Agent rules (e.g. 2002823, emerging.rules.tar.gz)
-# References: ATT&CK T1204.001; CAPEC none found; CVE none found
-# Thresholds: none, one alert per executable response. Helper 1092321 (noalert) marks the flow when the request comes from Wget.
-# Evidence: lab/suricata/G3/labs/t1204-wget (cyberlab lab capture, real GNU Wget 1.21.3 vs nginx, inert PE/ELF stand-ins): out/attack.pcap fires 2 (TCP 80 and 8080); out/benign.pcap 0
-alert http any any -> any any (msg:"ATTACK-US26 T1204.001 helper: request from Wget"; flow:established,to_server; http.user_agent; content:"Wget/"; startswith; flowbits:set,g3.wget.request; flowbits:noalert; sid:1092321; rev:1;)
-alert http any any -> any any (msg:"ATTACK-US26 T1204.001 Executable (PE/ELF) downloaded by Wget"; flow:established,to_client; flowbits:isset,g3.wget.request; file.data; pcre:"/^(?:MZ|\x7fELF)/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1204/001/; metadata:mitre_technique_id T1204.001; sid:1092320; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1205.001-Traffic_Signaling-TCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -154,58 +210,6 @@ alert http any any -> any any (msg:"ATTACK-US26 T1204.001 Executable (PE/ELF) do
 # Thresholds: detection_filter count 2 / 5 s, track by_dst (the client, in the reply direction): fires from the 3rd refused knock in 5 s (knockd seq_timeout = 5). Two earlier designs were dropped. An ordered xbits chain changed its verdict from run to run. A SYN burst to the three ports fired 26 times on ordinary parallel HTTP to a web app on 8000/9000 (g2suri-web8000).
 # Evidence: lab/suricata/G2/labs/g2suri-knock (cyberlab lab capture, real knockd/knock 0.8): attack.pcap and attack-delay.pcap fire; benign.pcap (the same ports touched 6 s apart, ssh) silent; lab/suricata/G2/labs/g2suri-web8000 benign-web.pcap (parallel HTTP to services on 8000 and 9000) silent
 alert tcp any [7000,8000,9000] -> any any (msg:"ATTACK-US26 T1205.001 knockd default port-knock burst (refused SYNs on 7000/8000/9000 within 5 s)"; flow:to_client; flags:RA; detection_filter:track by_dst, count 2, seconds 5; classtype:misc-activity; reference:url,attack.mitre.org/techniques/T1205/001/; reference:url,github.com/jvinet/knock; metadata:mitre_technique_id T1205.001; sid:1092209; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1210-Exploitation_of_Remote_Services-FTP
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1210 - Metasploit vsftpd_234_backdoor sends a USER name ending in ":)" to trigger the backdoor planted in the vsftpd 2.3.4 source tarball (CVE-2011-2523), which opens a root shell on TCP 6200.
-# Signal: FTP command, client to server, a USER line whose argument ends in ":)" (vsftpd_234_backdoor.rb: "#{rand_text_alphanumeric}:)"); distinctive because valid user names never end in a smiley
-# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2011-2523; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz (ET EXPLOIT VSFTPD Backdoor User Login Smiley, sid 2013188, disabled by default, alert ftp)
-# References: ATT&CK T1210; CAPEC none found; CVE CVE-2011-2523
-# Thresholds: none, one alert per USER line. Raw TCP to port 21 (Metasploit RPORT default), not app-layer ftp: Suricata 7.0.17 labels a session ftp only when the client opens with a known command, and the sibling triggers (HELP, SITE) left the lab sessions as app_proto failed.
-# Evidence: lab/suricata/G3/labs/t1210-ftp (cyberlab lab capture vs a real, patched ProFTPD): out/attack-vsftpd.pcap fires 1; out/benign.pcap, attack-proftpd.pcap, attack-modcopy.pcap 0
-alert tcp any any -> any 21 (msg:"ATTACK-US26 T1210 vsftpd 2.3.4 backdoor trigger (USER ending in :))"; flow:established,to_server; content:"USER "; nocase; content:":)"; distance:0; fast_pattern; pcre:"/^USER\s[^\r\n]*:\)\r?$/mi"; classtype:attempted-admin; reference:cve,2011-2523; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092330; rev:1;)
-
-# Attack: T1210 - Metasploit proftpd_133c_backdoor sends "HELP ACIDBITCHEZ" to the backdoor planted in the ProFTPD 1.3.3c source tarball, which spawns a root shell on the control connection.
-# Signal: FTP command, client to server, the line "HELP ACIDBITCHEZ" (proftpd_133c_backdoor.rb); distinctive because no FTP help topic has that name
-# Sources: https://attack.mitre.org/techniques/T1210/; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/proftpd_133c_backdoor.rb; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz (ET FTP ProFTPD Backdoor Inbound Backdoor Open Request (ACIDBITCHEZ), disabled by default)
-# References: ATT&CK T1210; CAPEC none found; CVE none found
-# Thresholds: none, one alert per command. Raw TCP on any port: a session that opens with HELP is not recognised as ftp by Suricata 7.0.17 (lab: app_proto failed), so an alert ftp rule never fired (iteration 1).
-# Evidence: lab/suricata/G3/labs/t1210-ftp (cyberlab lab capture): out/attack-proftpd.pcap fires 1 (2 commands in one stream chunk); out/benign.pcap and the other attack traces 0
-alert tcp any any -> any any (msg:"ATTACK-US26 T1210 ProFTPD 1.3.3c backdoor trigger (HELP ACIDBITCHEZ)"; flow:established,to_server; content:"HELP ACIDBITCHEZ"; nocase; fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1210/; reference:url,github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/proftpd_133c_backdoor.rb; metadata:mitre_technique_id T1210; sid:1092331; rev:1;)
-
-# Attack: T1210 - Metasploit proftpd_modcopy_exec abuses ProFTPD mod_copy SITE CPFR/CPTO without login (CVE-2015-3306): it copies /proc/self/cmdline into a file named after PHP code and then copies that file into the web root.
-# Signal: FTP command, client to server, a SITE CPFR or SITE CPTO line whose path contains "/proc/self/" or "<?php" (proftpd_modcopy_exec.rb); distinctive because file copies on an FTP server do not read /proc/self or carry PHP code in the path
-# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2015-3306; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/proftpd_modcopy_exec.rb; detection: none found
-# References: ATT&CK T1210; CAPEC none found; CVE CVE-2015-3306
-# Thresholds: none, one alert per matching command. Raw TCP on any port: an unauthenticated session that opens with SITE is not recognised as ftp by Suricata 7.0.17 (lab: app_proto failed), so an alert ftp rule never fired (iteration 1).
-# Evidence: lab/suricata/G3/labs/t1210-ftp (cyberlab lab capture): out/attack-modcopy.pcap fires 1; out/benign.pcap (SITE CHMOD look-alike) 0
-alert tcp any any -> any any (msg:"ATTACK-US26 T1210 ProFTPD mod_copy SITE CPFR/CPTO remote code execution attempt"; flow:established,to_server; content:"SITE"; nocase; content:"CP"; nocase; distance:0; pcre:"/^SITE\s+CP(?:FR|TO)\s+[^\r\n]*(?:\/proc\/self\/|<\?php)/mi"; classtype:attempted-admin; reference:cve,2015-3306; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092332; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1210-Exploitation_of_Remote_Services-SMB
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1210 - Metasploit ms17_010_eternalblue (EternalBlue, CVE-2017-0144) overflows the SMB1 server by sending an OS/2 FEA list larger than 0x10000 bytes in an NT_TRANSACT request with function 0, completed by TRANS2_SECONDARY messages.
-# Signal: SMB1 request, client to server, command NT_TRANSACT (0xA0) with Function 0 and TotalDataCount above 0xFFFF (ms17_010_eternalblue.rb send_big_trans2); distinctive because NT_TRANSACT function codes start at 1 and normal NT transactions carry small data counts
-# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb; detection: ET Open ETERNALBLUE rules (2024297 family, emerging.rules.tar.gz)
-# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
-# Thresholds: none. Offsets assume the NT_TRANSACT starts its own NetBIOS record in the segment (the usual case).
-# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic; zero data, no FEA list): out/attack-exploit.pcap fires 1; out/benign.pcap (NOTIFY_CHANGE NT_TRANSACT) 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 EternalBlue NT_TRANSACT function 0 with oversized FEA data"; flow:established,to_server; content:"|ff|SMB|a0|"; offset:4; depth:5; fast_pattern; byte_test:2,=,0,73,little; byte_test:4,>,65535,44,little; classtype:attempted-admin; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092340; rev:1;)
-
-# Attack: T1210 - before EternalBlue, Metasploit checks MS17-010 with a TRANSACTION PeekNamedPipe on FID 0 over IPC$; an unpatched server answers STATUS_INSUFF_SERVER_RESOURCES.
-# Signal: SMB1 request, client to server, command TRANSACTION (0x25) with setup words 0x0023 (PeekNamedPipe) and FID 0 and the name "\PIPE\" (smb_ms17_010.rb make_smb_trans_ms17_010); distinctive because clients peek pipes they opened, never FID 0
-# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/scanner/smb/smb_ms17_010.rb; detection: ET Open "ETERNALBLUE Probe MS17-010" rules (emerging.rules.tar.gz)
-# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
-# Thresholds: none.
-# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic): out/attack-check.pcap fires 1; out/benign.pcap (RAP NetShareEnum transaction) 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 check: PeekNamedPipe on FID 0"; flow:established,to_server; content:"|ff|SMB|25|"; offset:4; depth:5; content:"|23 00 00 00|"; offset:65; depth:4; content:"|5c|PIPE|5c 00|"; distance:0; fast_pattern; classtype:attempted-recon; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092341; rev:1;)
-
-# Attack: T1210 - Metasploit's MS17-010 tooling knocks for the DoublePulsar implant with a TRANS2 SESSION_SETUP request (MID 65); an infected server answers with MID 81.
-# Signal: SMB1 request, client to server, command TRANSACTION2 (0x32) with setup word 0x000E (TRANS2_SESSION_SETUP) (smb_ms17_010.rb make_smb_trans2_doublepulsar); distinctive because TRANS2_SESSION_SETUP is reserved and not sent by normal clients
-# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/scanner/smb/smb_ms17_010.rb; detection: ET Open ETERNALBLUE M3 rule (emerging.rules.tar.gz)
-# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
-# Thresholds: none.
-# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic): out/attack-check.pcap fires 1; out/benign.pcap (TRANS2 FIND_FIRST2) 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 DoublePulsar knock: TRANS2 SESSION_SETUP"; flow:established,to_server; content:"|ff|SMB|32|"; offset:4; depth:5; fast_pattern; content:"|0e 00|"; offset:65; depth:2; classtype:attempted-recon; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092342; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1219-Remote_Access_Software-TCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -226,160 +230,6 @@ alert tcp any any -> any 5938 (msg:"ATTACK-US26 T1219 TeamViewer protocol on TCP
 # Thresholds: none.
 # Evidence: lab/suricata/G2/labs/g2suri-teamviewer (cyberlab crafted (synthetic) traces built from the nDPI and ET byte patterns; no real TeamViewer client could run offline): attack-udp.pcap fires; benign-udp.pcap silent
 alert udp any any <> any 5938 (msg:"ATTACK-US26 T1219 TeamViewer protocol on UDP 5938 (17 24 magic at offset 11)"; dsize:>13; content:"|17 24|"; offset:11; depth:2; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; reference:url,github.com/ntop/nDPI/blob/dev/src/lib/protocols/teamviewer.c; metadata:mitre_technique_id T1219; sid:1092213; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1482-Domain_Trust_Discovery-LDAP
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1482 - dsquery * -filter "(objectClass=trustedDomain)" (or an LDAP tool doing the same) lists the domain trusts stored as trustedDomain objects in Active Directory.
-# Signal: LDAP over TCP 389 or 3268, client to server, a BER equality filter whose attribute is objectClass or objectCategory and whose value is "trustedDomain" (bytes 04 0b objectClass 04 0d trustedDomain); distinctive because normal directory clients search users, groups and computers, not trust objects
-# Sources: https://attack.mitre.org/techniques/T1482/; https://learn.microsoft.com/en-us/windows/win32/adschema/c-trusteddomain; detection: none found
-# References: ATT&CK T1482; CAPEC none found; CVE none found
-# Thresholds: none. Blind to SASL-sealed LDAP (Kerberos sealing via ADS_USE_SEALING) and LDAPS; Suricata 7.0.17 has no LDAP parser, so the rule reads raw TCP payload.
-# Evidence: lab/suricata/G3/labs/t1482-trustdisc (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap 0
-alert tcp any any -> any [389,3268] (msg:"ATTACK-US26 T1482 LDAP search for trustedDomain objects (domain trust discovery)"; flow:established,to_server; content:"trustedDomain"; nocase; fast_pattern; pcre:"/\x04(?:\x0bobjectClass|\x0eobjectCategory)\x04\x0dtrustedDomain/i"; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1482/; metadata:mitre_technique_id T1482; sid:1092390; rev:1;)
-# T1498.001-Network_Denial_of_Service-UDP1  (sid 1092102)
-# Attack: LOIC (Low Orbit Ion Cannon) UDP flood carrying its default/configurable signature message.
-# Signal: LOIC signature string 'Low Orbit Ion Cannon' in the UDP payload (tool-faithful content).
-# Sources: NewEraCracker/LOIC (txtData default message); cyberlab loic template; ATT&CK T1498.001.
-# References: T1498.001
-# Thresholds: none (signature content; deterministic, LOIC-specific).
-# Evidence: lab loic_udp/udp.pcap (LOIC reimpl UDP flood, >=150 signed datagrams).
-# Lab: lab/suricata/G1/loic_udp/
-alert udp any any -> any any (msg:"LOCAL-G1 DOS T1498.001 LOIC UDP flood - signature payload Low Orbit Ion Cannon"; content:"Low Orbit Ion Cannon"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092102; rev:1;)
-# T1498.001-Network_Denial_of_Service-UDP2  (sid 1092103)
-# Attack: LOIC UDP flood (second LOIC capture) carrying its signature message.
-# Signal: LOIC signature string 'Low Orbit Ion Cannon' in the UDP payload.
-# Sources: NewEraCracker/LOIC; cyberlab loic template; ATT&CK T1498.001.
-# References: T1498.001
-# Thresholds: none (signature content).
-# Evidence: lab loic_udp/udp.pcap (LOIC reimpl UDP flood).
-# Lab: lab/suricata/G1/loic_udp/
-alert udp any any -> any any (msg:"LOCAL-G1 DOS T1498.001 LOIC UDP flood - signature payload Low Orbit Ion Cannon"; content:"Low Orbit Ion Cannon"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092103; rev:1;)
-# T1498.001-Network_Denial_of_Service-UDP  (sid 1092101)
-# Attack: UDP direct network flood (Caldera / hping3 --udp) saturating a target with high-rate UDP datagrams.
-# Signal: High rate of UDP datagrams to one destination (detection_filter by_dst).
-# Sources: hping3 antirez/hping (sendudp.c); ATT&CK T1498.001.
-# References: T1498.001
-# Thresholds: count 150 / 2 s by_dst (volumetric; set above normal UDP bursts).
-# Evidence: lab raw_floods/udpflood.pcap (hping3 UDP flood, >=300 datagrams).
-# Lab: lab/suricata/G1/raw_floods/
-alert udp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL-G1 DOS T1498.001 UDP direct network flood - high-rate UDP to one destination"; detection_filter:track by_dst, count 150, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092101; rev:1;)
-# T1498.002-Network_Denial_of_Service-Chargen  (sid 1092105)
-# Attack: Fraggle attack (hping3): UDP flood to the chargen service (UDP/19), amplified by chargen replies.
-# Signal: High rate of UDP datagrams to destination port 19 (chargen) (detection_filter by_dst).
-# Sources: hping3 antirez/hping (sendudp.c); ATT&CK T1498.002.
-# References: T1498.002
-# Thresholds: count 50 / 2 s by_dst (chargen traffic is rare; low FP).
-# Evidence: lab raw_floods/fraggle.pcap (hping3 UDP flood to :19, >=300).
-# Lab: lab/suricata/G1/raw_floods/
-alert udp $EXTERNAL_NET any -> $HOME_NET 19 (msg:"LOCAL-G1 DOS T1498.002 Fraggle - UDP flood to chargen/19"; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092105; rev:1;)
-# T1498.002-Network_Denial_of_Service-DNS  (sid 1092104)
-# Attack: DNS reflection/amplification (dnsdrdos): spoofed queries to resolvers, response flood at the victim.
-# Signal: High rate of DNS responses (UDP src port 53) to one destination host (detection_filter by_dst).
-# Sources: Seabreg/dnsdrdos; ATT&CK T1498.002.
-# References: T1498.002
-# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy resolvers - see residual risk).
-# Evidence: lab dns_reflection/attack.pcap (dnsdrdos spoofed-source flood, reflected responses to the victim).
-# Lab: lab/suricata/G1/dns_reflection/
-alert udp any 53 -> any any (msg:"LOCAL-G1 DOS T1498.002 DNS reflection/amplification - high-rate DNS responses to one host"; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092104; rev:1;)
-# T1498.002-Network_Denial_of_Service-ICMP  (sid 1092106)
-# Attack: Smurf attack (hping3): spoofed ICMP echo requests to a broadcast, echo-reply flood at the victim.
-# Signal: High rate of ICMP echo requests (itype 8) to one destination (detection_filter by_dst).
-# Sources: hping3 antirez/hping (sendicmp.c, DEFAULT_ICMP_TYPE 8); ATT&CK T1498.002.
-# References: T1498.002
-# Thresholds: count 100 / 2 s by_dst (volumetric).
-# Evidence: lab raw_floods/smurf.pcap (hping3 ICMP echo flood, >=300 echo requests).
-# Lab: lab/suricata/G1/raw_floods/
-alert icmp any any -> any any (msg:"LOCAL-G1 DOS T1498.002 Smurf - ICMP echo-request flood"; itype:8; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092106; rev:1;)
-# T1499.001-Endpoint_Denial_of_Service-TCP1  (sid 1092107)
-# Attack: TCP SYN flood against a web server (Metasploit auxiliary/dos/tcp/synflood): spoofed-source SYNs.
-# Signal: High rate of TCP SYN (no ACK) to one destination (detection_filter by_dst).
-# Sources: rapid7/metasploit-framework synflood.rb (spoofed src, rand ttl/win); ATT&CK T1499.001.
-# References: T1499.001
-# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy servers - see residual risk).
-# Evidence: lab raw_floods/msfsyn.pcap (hping3 --rand-source SYN flood, source-faithful emulator of the MSF module) and syn.pcap.
-# Lab: lab/suricata/G1/raw_floods/
-alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 TCP SYN flood (spoofed source, Metasploit-style)"; flags:S,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092107; rev:1;)
-# T1499.001-Endpoint_Denial_of_Service-TCP2  (sid 1092108)
-# Attack: Spoofed SYN flood (hping3 -S): high-rate half-open connection attempts, window 512.
-# Signal: High rate of TCP SYN (no ACK) to one destination (detection_filter by_dst).
-# Sources: hping3 antirez/hping (sendtcp.c, DEFAULT_SRCWINSIZE 512); ATT&CK T1499.001.
-# References: T1499.001
-# Thresholds: count 100 / 2 s by_dst (volumetric).
-# Evidence: lab raw_floods/syn.pcap (hping3 SYN flood, >=300 SYNs).
-# Lab: lab/suricata/G1/raw_floods/
-alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 TCP SYN flood (hping3 spoofed SYN)"; flags:S,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092108; rev:1;)
-# T1499.001-Endpoint_Denial_of_Service-TCP3  (sid 1092109)
-# Attack: LAND attack (hping3): TCP SYN with source IP/port == destination IP/port, wedging the stack.
-# Signal: TCP SYN where source IP == destination IP (sameip) - deterministic, never benign.
-# Sources: hping3 antirez/hping; classic LAND; ATT&CK T1499.001.
-# References: T1499.001
-# Thresholds: none (any LAND packet is malicious).
-# Evidence: lab raw_floods/land.pcap (hping3 -a victim -s 80 -k -p 80 -S victim, >=40 sameip SYNs).
-# Lab: lab/suricata/G1/raw_floods/
-alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 LAND attack - TCP SYN with source IP == destination IP"; flags:S,12; sameip; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092109; rev:1;)
-# T1499.002-Endpoint_Denial_of_Service-DHCP  (sid 1092112)
-# Attack: DHCP flood / starvation (DHCPig, yersinia): DISCOVER flood with random client MACs exhausts the pool.
-# Signal: DHCP DISCOVER (magic cookie 63 82 53 63 + option 53 = 01) flood to UDP/67 (detection_filter by_dst).
-# Sources: kamorin/DHCPig (pig.py), yersinia dhcp.c (LIBNET_DHCP_MSGDISCOVER); ATT&CK T1499.002.
-# References: T1499.002
-# Thresholds: count 20 / 5 s by_dst (normal DHCP has few DISCOVERs; low FP).
-# Evidence: lab dhcp_starvation/attack.pcap (DHCPig DISCOVER flood, >=50 from >=20 MACs).
-# Lab: lab/suricata/G1/dhcp_starvation/
-alert udp any 68 -> any 67 (msg:"LOCAL-G1 DOS T1499.002 DHCP starvation - DISCOVER flood"; content:"|63 82 53 63|"; content:"|35 01 01|"; distance:0; detection_filter:track by_dst, count 20, seconds 5; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092112; rev:1;)
-# T1499.002-Endpoint_Denial_of_Service-TCP1  (sid 1092113)
-# Attack: SYN-ACK reflection attack (hping3 -SA): victim receives a flood of unsolicited SYN-ACKs.
-# Signal: High rate of TCP SYN-ACK to one destination (detection_filter by_dst).
-# Sources: hping3 antirez/hping; ATT&CK T1499.002.
-# References: T1499.002
-# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy clients - see residual risk).
-# Evidence: lab raw_floods/synack.pcap (hping3 -SA flood, >=300 SYN-ACKs).
-# Lab: lab/suricata/G1/raw_floods/
-alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.002 SYN-ACK reflection flood"; flags:SA,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092113; rev:1;)
-# T1499.002-Endpoint_Denial_of_Service-TCP2  (sid 1092114)
-# Attack: TCP connection reset attack (ettercap, netwox, nping): high-rate RST packets tearing down/choking connections.
-# Signal: High rate of TCP RST to one destination (detection_filter by_dst).
-# Sources: hping3 -R (emulator for ettercap/netwox/nping RST); nmap nping; ATT&CK T1499.002.
-# References: T1499.002
-# Thresholds: count 100 / 2 s by_dst (volumetric).
-# Evidence: lab raw_floods/rst.pcap (hping3 -R flood, >=300 RSTs).
-# Lab: lab/suricata/G1/raw_floods/
-alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.002 TCP RST flood / connection-reset attack"; flags:R,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092114; rev:1;)
-# T1499.002-Endpoint_Denial_of_Service-TCP3  (sid 1092110)
-# Attack: Low-rate HTTP request attack (slowhttptest): slow-header/slow-POST connections held open.
-# Signal: slowhttptest default 'Referer: TESTING_PURPOSES_ONLY' header on the request stream (tool-faithful).
-# Sources: shekyan/slowhttptest (referer[] constant); ATT&CK T1499.002.
-# References: T1499.002
-# Thresholds: none (deterministic tool-specific string; very low FP).
-# Evidence: lab http_floods/slowhttptest.pcap (slowhttptest -H, >=20 TESTING_PURPOSES_ONLY).
-# Lab: lab/suricata/G1/http_floods/
-alert tcp any any -> any [80,8080] (msg:"LOCAL-G1 DOS T1499.002 slowhttptest - default Referer TESTING_PURPOSES_ONLY"; flow:to_server,established; content:"Referer|3a| TESTING_PURPOSES_ONLY"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092110; rev:1;)
-# T1499.002-Endpoint_Denial_of_Service-TCP4  (sid 1092111)
-# Attack: Partial HTTP request attack (Slowloris): many connections kept open with trickled partial headers.
-# Signal: Repeated 'X-a:' keep-alive partial headers on to_server stream (Slowloris-specific), rate-gated.
-# Sources: gkbrk/slowloris and GHubgenius/slowloris.pl ("X-a:" keep-alive header); ATT&CK T1499.002.
-# References: T1499.002
-# Thresholds: count 10 / 60 s by_dst (X-a is distinctive; gate limits any rare benign X-a use).
-# Evidence: lab http_floods/slowloris.pcap (gkbrk slowloris, >=50 X-a headers over >=60 connections).
-# Lab: lab/suricata/G1/http_floods/
-alert tcp any any -> any [80,8080] (msg:"LOCAL-G1 DOS T1499.002 Slowloris - repeated X-a keep-alive partial headers"; flow:to_server,established; content:"|0d 0a|X-a|3a| "; detection_filter:track by_dst, count 10, seconds 60; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092111; rev:1;)
-# T1499.003-Endpoint_Denial_of_Service-HTTP1  (sid 1092115)
-# Attack: HTTP application-exhaustion flood (GoldenEye): many keep-alive GET/POST with no-cache and random query strings.
-# Signal: no-cache / max-age=0 Cache-Control header burst to one server (http.header + detection_filter by_dst).
-# Sources: jseidl/GoldenEye (generateRandomHeaders: Cache-Control no-cache/max-age=0); ATT&CK T1499.003.
-# References: T1499.003
-# Thresholds: count 50 / 2 s by_dst (behavioural; FP risk - legit clients send no-cache; see residual risk).
-# Evidence: lab http_floods/goldeneye.pcap (GoldenEye flood, >=100 requests).
-# Lab: lab/suricata/G1/http_floods/
-alert http any any -> any any (msg:"LOCAL-G1 DOS T1499.003 GoldenEye HTTP flood - no-cache Cache-Control burst"; flow:to_server,established; http.header; content:"Cache-Control|3a| "; nocase; pcre:"/Cache-Control\x3a\s*(no-cache|max-age=0)/Hi"; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1092115; rev:1;)
-# T1499.003-Endpoint_Denial_of_Service-HTTP2  (sid 1092116)
-# Attack: HTTP application-exhaustion flood (HULK): high-rate GET with no-cache, random query params and user-agents.
-# Signal: Cache-Control: no-cache header burst to one server (http.header + detection_filter by_dst).
-# Sources: grafov/hulk (httpcall: Cache-Control no-cache, random query); ATT&CK T1499.003.
-# References: T1499.003
-# Thresholds: count 50 / 2 s by_dst (behavioural; FP risk - see residual risk).
-# Evidence: lab http_floods/hulk.pcap (HULK flood, >=100 requests).
-# Lab: lab/suricata/G1/http_floods/
-alert http any any -> any any (msg:"LOCAL-G1 DOS T1499.003 HULK HTTP flood - no-cache Cache-Control burst"; flow:to_server,established; http.header; content:"Cache-Control|3a| no-cache"; nocase; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1092116; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1557.003-Adversary-in-the-Middle-DHCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -400,24 +250,6 @@ alert udp any 68 -> any 67 (msg:"ATTACK-US26 T1557.003 DHCPig starvation DISCOVE
 # Thresholds: none.
 # Evidence: lab/suricata/G2/labs/g2suri-dnschef (cyberlab lab capture, real dnschef 0.4): attack.pcap fires; benign.pcap (unbound local-data) silent; lookalike-dnsmasq.pcap (dnsmasq --address, same AA+RA+TTL 0) also fires, reported as a known look-alike
 alert udp any 53 -> any any (msg:"ATTACK-US26 T1565.002 DNS answer with AA+RA and TTL 0 (dnschef spoofed response)"; dsize:>28; byte_test:1,&,0x80,2; byte_test:1,&,0x04,2; byte_test:1,&,0x80,3; byte_test:2,>,0,6; content:"|c0 0c|"; offset:12; content:"|00 01 00 00 00 00|"; distance:2; within:6; classtype:bad-unknown; reference:url,attack.mitre.org/techniques/T1565/002/; reference:url,github.com/iphelix/dnschef; metadata:mitre_technique_id T1565.002; sid:1092215; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1569.002-System_Services-SVCCTL
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1569.002 - PsExec (and impacket psexec/smbexec, remote sc create) create a Windows service on a remote host through the Service Control Manager RPC interface to run a command.
-# Signal: DCERPC over SMB (\PIPE\svcctl), client to server, a request on interface MS-SCMR 367abb81-9844-35f1-ad32-98f038001003 with opnum 12 RCreateServiceW, 24 RCreateServiceA, 44 or 45 RCreateServiceWOW64; distinctive because workstations and servers query services remotely but almost never create them
-# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz (Stamus MS-SCMR RCreateServiceW)
-# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
-# Thresholds: none, one alert per create request. Suricata parses DCERPC only on the svcctl pipe name (it is in its fixed list).
-# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap (OpenSCManager/OpenService/QueryServiceStatus) 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 Remote service creation over SMB (svcctl RCreateService)"; flow:established,to_server; dcerpc.iface:367abb81-9844-35f1-ad32-98f038001003; dcerpc.opnum:12,24,44,45; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092350; rev:1;)
-
-# Attack: T1569.002 - Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, installs the PSEXESVC service and talks to it over pipes named PSEXESVC and PSEXESVC-HOST-PID-stdin/stdout/stderr.
-# Signal: SMB, client to server, the UTF-16LE name "PSEXESVC" in a request (SMB2 CREATE of the binary or a pipe, svcctl CreateService service name); distinctive because the name belongs to PsExec's service
-# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements (PSEXESVC artefacts)
-# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
-# Thresholds: none. Missed when PsExec renames its service (-r) and for impacket psexec (random names).
-# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 2; out/benign.pcap 0
-alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 PsExec PSEXESVC service binary or pipe over SMB"; flow:established,to_server; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|"; nocase; fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092351; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1571-Non-Standard_Port-SSH - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -428,24 +260,6 @@ alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 PsExec PSEXESVC service
 # Thresholds: threshold type limit 1 per 300 s per source (one alert per client and session burst).
 # Evidence: lab/suricata/G2/labs/g2suri-ssh2200 (cyberlab lab capture, OpenSSH 9.6 client and server): attack.pcap (port 2200) fires; benign.pcap (port 22) silent
 alert ssh any any -> any !22 (msg:"ATTACK-US26 T1571 SSH session on a non-standard port"; flow:established,to_server; ssh.proto; content:"2.0"; threshold:type limit, track by_src, count 1, seconds 300; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1571/; metadata:mitre_technique_id T1571; sid:1092216; rev:1;)
-# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1586.001-Compromise_Accounts-HTTP
-# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
-
-# Attack: T1586.001 (dataset label; the behaviour is T1110.001 password guessing) - THC-Hydra brute-forces a web login (http-post-form, http-get) to take over an account.
-# Signal: HTTP request, client to server, User-Agent starting "Mozilla" and containing "(Hydra" (hydra-http-form.c: "Mozilla/5.0 (Hydra)", proxy variants "(Hydra Proxy)"; hydra-http.c: "Mozilla/4.0 (Hydra)"); distinctive because browsers and libraries never name the cracking tool in their User-Agent
-# Sources: https://attack.mitre.org/techniques/T1586/001/; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c; detection: ET Open sid 2011497 "ET SCAN Hydra User-Agent" (emerging.rules.tar.gz)
-# References: ATT&CK T1586.001, T1110.001; CAPEC CAPEC-49; CVE none found
-# Thresholds: none, one alert per request. Missed when the operator overrides the header (H=User-Agent: ...).
-# Evidence: lab/suricata/G3/labs/t1586-hydra (cyberlab lab capture, emulator of Hydra request shapes vs nginx): out/attack.pcap fires 31; out/benign.pcap 0
-alert http any any -> any any (msg:"ATTACK-US26 T1586.001 THC-Hydra HTTP login cracker User-Agent"; flow:established,to_server; http.user_agent; content:"Mozilla"; startswith; content:"(Hydra"; distance:0; fast_pattern; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,github.com/vanhauser-thc/thc-hydra; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092301; rev:1;)
-
-# Attack: T1586.001 (dataset label; the behaviour is T1110.001 password guessing) - a cracker such as THC-Hydra http-post-form posts one password guess per request to a web login form.
-# Signal: HTTP POST, client to server, request body with a form field whose name contains "pass" (password=, passwd=, pass=), at least 10 such posts from one source in 60 s; distinctive because a person logs in a few times, not ten times a minute
-# Sources: https://attack.mitre.org/techniques/T1110/001/; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c; detection: none found
-# References: ATT&CK T1586.001, T1110.001; CAPEC CAPEC-49; CVE none found
-# Thresholds: detection_filter track by_src, count 10, seconds 60 (alerts once the count of 10 is exceeded). Slower guessing (under 10 a minute) or JSON logins are missed; NAT gateways that aggregate many users can reach it.
-# Evidence: lab/suricata/G3/labs/t1586-hydra (cyberlab lab capture): out/attack.pcap fires 15 (25 posts in about 6 s; alerts from the 11th post on); out/benign.pcap 0 (3 password posts)
-alert http any any -> any any (msg:"ATTACK-US26 T1586.001 HTTP login form brute force (10 password posts in 60 s from one source)"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"pass"; nocase; pcre:"/(?:^|&)[^=&]*pass[^=&]*=/i"; detection_filter:track by_src, count 10, seconds 60; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092302; rev:1;)
 # ATTACK-US26 batch 2 (issue #91), T1595.002-Active_Scanning-TCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
 # One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
 
@@ -508,3 +322,188 @@ alert http any any -> any any (msg:"ATTACK-US26 T1595.003 gobuster default User-
 # Thresholds: detection_filter count 30 / 10 s, track by_dst (the client, in the response direction).
 # Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx): gobuster.pcap fires; benign.pcap silent
 alert http any any -> any any (msg:"ATTACK-US26 T1595.003 HTTP 404 burst to one client (gobuster-style wordlist scan)"; flow:established,to_client; http.stat_code; content:"404"; detection_filter:track by_dst, count 30, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092223; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1586.001-Compromise_Accounts-HTTP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1586.001 (dataset label; the behaviour is T1110.001 password guessing) - THC-Hydra brute-forces a web login (http-post-form, http-get) to take over an account.
+# Signal: HTTP request, client to server, User-Agent starting "Mozilla" and containing "(Hydra" (hydra-http-form.c: "Mozilla/5.0 (Hydra)", proxy variants "(Hydra Proxy)"; hydra-http.c: "Mozilla/4.0 (Hydra)"); distinctive because browsers and libraries never name the cracking tool in their User-Agent
+# Sources: https://attack.mitre.org/techniques/T1586/001/; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http.c; detection: ET Open sid 2011497 "ET SCAN Hydra User-Agent" (emerging.rules.tar.gz)
+# References: ATT&CK T1586.001, T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: none, one alert per request. Missed when the operator overrides the header (H=User-Agent: ...).
+# Evidence: lab/suricata/G3/labs/t1586-hydra (cyberlab lab capture, emulator of Hydra request shapes vs nginx): out/attack.pcap fires 31; out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1586.001 THC-Hydra HTTP login cracker User-Agent"; flow:established,to_server; http.user_agent; content:"Mozilla"; startswith; content:"(Hydra"; distance:0; fast_pattern; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,github.com/vanhauser-thc/thc-hydra; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092301; rev:1;)
+
+# Attack: T1586.001 (dataset label; the behaviour is T1110.001 password guessing) - a cracker such as THC-Hydra http-post-form posts one password guess per request to a web login form.
+# Signal: HTTP POST, client to server, request body with a form field whose name contains "pass" (password=, passwd=, pass=), at least 10 such posts from one source in 60 s; distinctive because a person logs in a few times, not ten times a minute
+# Sources: https://attack.mitre.org/techniques/T1110/001/; https://github.com/vanhauser-thc/thc-hydra/blob/master/hydra-http-form.c; detection: none found
+# References: ATT&CK T1586.001, T1110.001; CAPEC CAPEC-49; CVE none found
+# Thresholds: detection_filter track by_src, count 10, seconds 60 (alerts once the count of 10 is exceeded). Slower guessing (under 10 a minute) or JSON logins are missed; NAT gateways that aggregate many users can reach it.
+# Evidence: lab/suricata/G3/labs/t1586-hydra (cyberlab lab capture): out/attack.pcap fires 15 (25 posts in about 6 s; alerts from the 11th post on); out/benign.pcap 0 (3 password posts)
+alert http any any -> any any (msg:"ATTACK-US26 T1586.001 HTTP login form brute force (10 password posts in 60 s from one source)"; flow:established,to_server; http.method; content:"POST"; http.request_body; content:"pass"; nocase; pcre:"/(?:^|&)[^=&]*pass[^=&]*=/i"; detection_filter:track by_src, count 10, seconds 60; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1586/001/; reference:url,attack.mitre.org/techniques/T1110/001/; reference:url,capec.mitre.org/data/definitions/49.html; metadata:mitre_technique_id T1110.001; sid:1092302; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1176-Browser_Extensions-HTTP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1176 - a malicious Chrome extension (nigamaviral/Malicious-Browser-Extension) reads chrome.history on every navigation and uploads the visited URLs, search-engine queries included, to the attacker's Elasticsearch.
+# Signal: HTTP POST, client to server, URI starting "/history/data/" and JSON body starting {"url":[" followed by a 10-13 digit millisecond timestamp, a colon and three spaces before the URL (background.js getHistory); distinctive because the timestamp-colon-three-spaces history encoding and the /history/data/ index path are the tool's own, legitimate Elasticsearch writes use _doc/_bulk and real JSON fields
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: none, one alert per upload (one per completed page load in the extension).
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture, requests replayed from background.js to an nginx stand-in on TCP 9200): out/attack.pcap fires 2; out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension browsing history upload (/history/data/)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/history/data/"; startswith; http.request_body; content:"{|22|url|22|:[|22|"; startswith; fast_pattern; pcre:"/^\{\x22url\x22:\[\x22\d{10,13}:   [a-z][a-z0-9+.-]*:/i"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092310; rev:1;)
+
+# Attack: T1176 - the same malicious Chrome extension uploads every Cookie request header and every password typed into a form to the attacker's Elasticsearch.
+# Signal: HTTP POST, client to server, URI starting "/cookies/data/" or "/credentials/data/" and JSON body starting {"data":{"userid":" with a "cookie", "password", "phishing" or "scriptphish" key (background.js onSendHeaders and port listeners); distinctive because those index paths with that document shape are the tool's
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: none, one alert per upload.
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 2; out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension cookie or credential upload (/cookies|credentials/data/)"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/data/"; pcre:"/^\/(?:cookies|credentials)\/data\//"; http.request_body; content:"{|22|data|22|:{|22|userid|22|:|22|"; startswith; fast_pattern; pcre:"/\x22(?:cookie|password|phishing|scriptphish)\x22:/"; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092311; rev:1;)
+
+# Attack: T1176 - the same malicious Chrome extension polls its Elasticsearch every 30-60 s for redirect rules and for JavaScript/DOM to inject into the active tab.
+# Signal: HTTP GET, client to server, URI "/router/data/_search" or "/js/data/_search?q=data.userid:" or "/dom/data/_search?q=data.userid:" (background.js timerEvent, injectionEvent, tabs.onUpdated); distinctive because the index names router/js/dom with a data.userid query are the tool's command channel
+# Sources: https://attack.mitre.org/techniques/T1176/; https://github.com/nigamaviral/Malicious-Browser-Extension/blob/master/extension/background.js; detection: none found
+# References: ATT&CK T1176; CAPEC CAPEC-698; CVE none found
+# Thresholds: threshold type limit, track by_src, count 1, seconds 300 (the extension polls every 30-60 s).
+# Evidence: lab/suricata/G3/labs/t1176-extension (cyberlab lab capture): out/attack.pcap fires 1 (limit); out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1176 Malicious-Browser-Extension order poll (router/js/dom _search)"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/data/_search"; fast_pattern; pcre:"/^\/(?:router\/data\/_search(?:$|\?)|(?:js|dom)\/data\/_search\?q=data\.userid:)/"; threshold:type limit, track by_src, count 1, seconds 300; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1176/; reference:url,github.com/nigamaviral/Malicious-Browser-Extension; reference:url,capec.mitre.org/data/definitions/698.html; metadata:mitre_technique_id T1176; sid:1092312; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1204.001-User_Execution-TCP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1204.001 - a user is lured into running a malicious link with GNU Wget, which downloads a Windows or Linux executable.
+# Signal: HTTP response, server to client, body starting with an executable magic ("MZ" or 0x7f "ELF"), in a flow whose request carried a User-Agent starting "Wget/" (GNU Wget default), on any port; distinctive because Wget mostly fetches documents and packages, and browsers fetching executables do not send a Wget User-Agent
+# Sources: https://attack.mitre.org/techniques/T1204/001/; https://www.gnu.org/software/wget/manual/wget.html; detection: ET Open Wget User-Agent rules (e.g. 2002823, emerging.rules.tar.gz)
+# References: ATT&CK T1204.001; CAPEC none found; CVE none found
+# Thresholds: none, one alert per executable response. Helper 1092321 (noalert) marks the flow when the request comes from Wget.
+# Evidence: lab/suricata/G3/labs/t1204-wget (cyberlab lab capture, real GNU Wget 1.21.3 vs nginx, inert PE/ELF stand-ins): out/attack.pcap fires 2 (TCP 80 and 8080); out/benign.pcap 0
+alert http any any -> any any (msg:"ATTACK-US26 T1204.001 helper: request from Wget"; flow:established,to_server; http.user_agent; content:"Wget/"; startswith; flowbits:set,g3.wget.request; flowbits:noalert; sid:1092321; rev:1;)
+alert http any any -> any any (msg:"ATTACK-US26 T1204.001 Executable (PE/ELF) downloaded by Wget"; flow:established,to_client; flowbits:isset,g3.wget.request; file.data; pcre:"/^(?:MZ|\x7fELF)/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1204/001/; metadata:mitre_technique_id T1204.001; sid:1092320; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1210-Exploitation_of_Remote_Services-FTP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1210 - Metasploit vsftpd_234_backdoor sends a USER name ending in ":)" to trigger the backdoor planted in the vsftpd 2.3.4 source tarball (CVE-2011-2523), which opens a root shell on TCP 6200.
+# Signal: FTP command, client to server, a USER line whose argument ends in ":)" (vsftpd_234_backdoor.rb: "#{rand_text_alphanumeric}:)"); distinctive because valid user names never end in a smiley
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2011-2523; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz (ET EXPLOIT VSFTPD Backdoor User Login Smiley, sid 2013188, disabled by default, alert ftp)
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2011-2523
+# Thresholds: none, one alert per USER line. Raw TCP to port 21 (Metasploit RPORT default), not app-layer ftp: Suricata 7.0.17 labels a session ftp only when the client opens with a known command, and the sibling triggers (HELP, SITE) left the lab sessions as app_proto failed.
+# Evidence: lab/suricata/G3/labs/t1210-ftp (cyberlab lab capture vs a real, patched ProFTPD): out/attack-vsftpd.pcap fires 1; out/benign.pcap, attack-proftpd.pcap, attack-modcopy.pcap 0
+alert tcp any any -> any 21 (msg:"ATTACK-US26 T1210 vsftpd 2.3.4 backdoor trigger (USER ending in :))"; flow:established,to_server; content:"USER "; nocase; content:":)"; distance:0; fast_pattern; pcre:"/^USER\s[^\r\n]*:\)\r?$/mi"; classtype:attempted-admin; reference:cve,2011-2523; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092330; rev:1;)
+
+# Attack: T1210 - Metasploit proftpd_133c_backdoor sends "HELP ACIDBITCHEZ" to the backdoor planted in the ProFTPD 1.3.3c source tarball, which spawns a root shell on the control connection.
+# Signal: FTP command, client to server, the line "HELP ACIDBITCHEZ" (proftpd_133c_backdoor.rb); distinctive because no FTP help topic has that name
+# Sources: https://attack.mitre.org/techniques/T1210/; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/proftpd_133c_backdoor.rb; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging.rules.tar.gz (ET FTP ProFTPD Backdoor Inbound Backdoor Open Request (ACIDBITCHEZ), disabled by default)
+# References: ATT&CK T1210; CAPEC none found; CVE none found
+# Thresholds: none, one alert per command. Raw TCP on any port: a session that opens with HELP is not recognised as ftp by Suricata 7.0.17 (lab: app_proto failed), so an alert ftp rule never fired (iteration 1).
+# Evidence: lab/suricata/G3/labs/t1210-ftp (cyberlab lab capture): out/attack-proftpd.pcap fires 1 (2 commands in one stream chunk); out/benign.pcap and the other attack traces 0
+alert tcp any any -> any any (msg:"ATTACK-US26 T1210 ProFTPD 1.3.3c backdoor trigger (HELP ACIDBITCHEZ)"; flow:established,to_server; content:"HELP ACIDBITCHEZ"; nocase; fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1210/; reference:url,github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/proftpd_133c_backdoor.rb; metadata:mitre_technique_id T1210; sid:1092331; rev:1;)
+
+# Attack: T1210 - Metasploit proftpd_modcopy_exec abuses ProFTPD mod_copy SITE CPFR/CPTO without login (CVE-2015-3306): it copies /proc/self/cmdline into a file named after PHP code and then copies that file into the web root.
+# Signal: FTP command, client to server, a SITE CPFR or SITE CPTO line whose path contains "/proc/self/" or "<?php" (proftpd_modcopy_exec.rb); distinctive because file copies on an FTP server do not read /proc/self or carry PHP code in the path
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2015-3306; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/unix/ftp/proftpd_modcopy_exec.rb; detection: none found
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2015-3306
+# Thresholds: none, one alert per matching command. Raw TCP on any port: an unauthenticated session that opens with SITE is not recognised as ftp by Suricata 7.0.17 (lab: app_proto failed), so an alert ftp rule never fired (iteration 1).
+# Evidence: lab/suricata/G3/labs/t1210-ftp (cyberlab lab capture): out/attack-modcopy.pcap fires 1; out/benign.pcap (SITE CHMOD look-alike) 0
+alert tcp any any -> any any (msg:"ATTACK-US26 T1210 ProFTPD mod_copy SITE CPFR/CPTO remote code execution attempt"; flow:established,to_server; content:"SITE"; nocase; content:"CP"; nocase; distance:0; pcre:"/^SITE\s+CP(?:FR|TO)\s+[^\r\n]*(?:\/proc\/self\/|<\?php)/mi"; classtype:attempted-admin; reference:cve,2015-3306; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092332; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1210-Exploitation_of_Remote_Services-SMB
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1210 - Metasploit ms17_010_eternalblue (EternalBlue, CVE-2017-0144) overflows the SMB1 server by sending an OS/2 FEA list larger than 0x10000 bytes in an NT_TRANSACT request with function 0, completed by TRANS2_SECONDARY messages.
+# Signal: SMB1 request, client to server, command NT_TRANSACT (0xA0) with Function 0 and TotalDataCount above 0xFFFF (ms17_010_eternalblue.rb send_big_trans2); distinctive because NT_TRANSACT function codes start at 1 and normal NT transactions carry small data counts
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb; detection: ET Open ETERNALBLUE rules (2024297 family, emerging.rules.tar.gz)
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
+# Thresholds: none. Offsets assume the NT_TRANSACT starts its own NetBIOS record in the segment (the usual case).
+# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic; zero data, no FEA list): out/attack-exploit.pcap fires 1; out/benign.pcap (NOTIFY_CHANGE NT_TRANSACT) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 EternalBlue NT_TRANSACT function 0 with oversized FEA data"; flow:established,to_server; content:"|ff|SMB|a0|"; offset:4; depth:5; fast_pattern; byte_test:2,=,0,73,little; byte_test:4,>,65535,44,little; classtype:attempted-admin; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092340; rev:1;)
+
+# Attack: T1210 - before EternalBlue, Metasploit checks MS17-010 with a TRANSACTION PeekNamedPipe on FID 0 over IPC$; an unpatched server answers STATUS_INSUFF_SERVER_RESOURCES.
+# Signal: SMB1 request, client to server, command TRANSACTION (0x25) with setup words 0x0023 (PeekNamedPipe) and FID 0 and the name "\PIPE\" (smb_ms17_010.rb make_smb_trans_ms17_010); distinctive because clients peek pipes they opened, never FID 0
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/scanner/smb/smb_ms17_010.rb; detection: ET Open "ETERNALBLUE Probe MS17-010" rules (emerging.rules.tar.gz)
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
+# Thresholds: none.
+# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic): out/attack-check.pcap fires 1; out/benign.pcap (RAP NetShareEnum transaction) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 check: PeekNamedPipe on FID 0"; flow:established,to_server; content:"|ff|SMB|25|"; offset:4; depth:5; content:"|23 00 00 00|"; offset:65; depth:4; content:"|5c|PIPE|5c 00|"; distance:0; fast_pattern; classtype:attempted-recon; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092341; rev:1;)
+
+# Attack: T1210 - Metasploit's MS17-010 tooling knocks for the DoublePulsar implant with a TRANS2 SESSION_SETUP request (MID 65); an infected server answers with MID 81.
+# Signal: SMB1 request, client to server, command TRANSACTION2 (0x32) with setup word 0x000E (TRANS2_SESSION_SETUP) (smb_ms17_010.rb make_smb_trans2_doublepulsar); distinctive because TRANS2_SESSION_SETUP is reserved and not sent by normal clients
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/scanner/smb/smb_ms17_010.rb; detection: ET Open ETERNALBLUE M3 rule (emerging.rules.tar.gz)
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
+# Thresholds: none.
+# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic): out/attack-check.pcap fires 1; out/benign.pcap (TRANS2 FIND_FIRST2) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 DoublePulsar knock: TRANS2 SESSION_SETUP"; flow:established,to_server; content:"|ff|SMB|32|"; offset:4; depth:5; fast_pattern; content:"|0e 00|"; offset:65; depth:2; classtype:attempted-recon; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092342; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1569.002-System_Services-SVCCTL
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1569.002 - PsExec (and impacket psexec/smbexec, remote sc create) create a Windows service on a remote host through the Service Control Manager RPC interface to run a command.
+# Signal: DCERPC over SMB (\PIPE\svcctl), client to server, a request on interface MS-SCMR 367abb81-9844-35f1-ad32-98f038001003 with opnum 12 RCreateServiceW, 24 RCreateServiceA, 44 or 45 RCreateServiceWOW64; distinctive because workstations and servers query services remotely but almost never create them
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz (Stamus MS-SCMR RCreateServiceW)
+# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
+# Thresholds: none, one alert per create request. Suricata parses DCERPC only on the svcctl pipe name (it is in its fixed list).
+# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap (OpenSCManager/OpenService/QueryServiceStatus) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 Remote service creation over SMB (svcctl RCreateService)"; flow:established,to_server; dcerpc.iface:367abb81-9844-35f1-ad32-98f038001003; dcerpc.opnum:12,24,44,45; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092350; rev:1;)
+
+# Attack: T1569.002 - Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, installs the PSEXESVC service and talks to it over pipes named PSEXESVC and PSEXESVC-HOST-PID-stdin/stdout/stderr.
+# Signal: SMB, client to server, the UTF-16LE name "PSEXESVC" in a request (SMB2 CREATE of the binary or a pipe, svcctl CreateService service name); distinctive because the name belongs to PsExec's service
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements (PSEXESVC artefacts)
+# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
+# Thresholds: none. Missed when PsExec renames its service (-r) and for impacket psexec (random names).
+# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 2; out/benign.pcap 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 PsExec PSEXESVC service binary or pipe over SMB"; flow:established,to_server; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|"; nocase; fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092351; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1003.006-OS_Credential_Dumping-DCERPC
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1003.006 - mimikatz lsadump::dcsync impersonates a domain controller and asks a DC to replicate the krbtgt account (its password hashes) with MS-DRSR IDL_DRSGetNCChanges.
+# Signal: DCERPC over TCP (dynamic port), client to server, a bind to the drsuapi interface e3514235-4b06-11d1-ab04-00c04fc2dcd2 (helper 1092361 sets a flowbit), then a request PDU (type 0, data representation 0x10) with opnum 3 IDL_DRSGetNCChanges; distinctive because only domain controllers replicate, so GetNCChanges from any other host is DCSync
+# Sources: https://attack.mitre.org/techniques/T1003/006/; https://blogs.redwan.work/2026/09/active-directory-dcsync-deconstructing.html; detection: https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz (Stamus MS-DRSUAPI IDL_DRSGetNCChanges)
+# References: ATT&CK T1003.006; CAPEC none found; CVE none found
+# Thresholds: none. Raw-byte match instead of dcerpc.iface: with an authenticated (packet privacy) bind and AUTH3, Suricata 7.0.17 does not attach the interface to the requests (lab finding). Also fires on DC-to-DC replication: set the source to non-DC hosts where the DC list is known.
+# Evidence: lab/suricata/G3/labs/t1003-dcsync (cyberlab crafted, synthetic, NTLMSSP packet privacy): out/attack.pcap fires 1 (2 requests in one stream chunk); out/benign.pcap (DRSBind + DRSCrackNames) 0
+alert tcp any any -> any any (msg:"ATTACK-US26 T1003.006 helper: DCERPC bind to drsuapi"; flow:established,to_server; content:"|05 00 0b|"; content:"|35 42 51 e3 06 4b d1 11 ab 04 00 c0 4f c2 dc d2|"; distance:29; within:120; flowbits:set,g3.drsuapi.bind; flowbits:noalert; sid:1092361; rev:1;)
+alert tcp any any -> any any (msg:"ATTACK-US26 T1003.006 DCSync: DRSUAPI IDL_DRSGetNCChanges request"; flow:established,to_server; flowbits:isset,g3.drsuapi.bind; content:"|05 00 00|"; content:"|10 00 00 00|"; distance:1; within:4; content:"|03 00|"; distance:14; within:2; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1003/006/; metadata:mitre_technique_id T1003.006; sid:1092360; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1033-System_Owner-DCERPC
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1033 - qwinsta / quser /server:HOST list the user sessions of a remote host through the Terminal Services legacy RPC interface on \PIPE\Ctx_WinStation_API_service (RpcWinStationEnumerate).
+# Signal: SMB named-pipe DCERPC, client to server, a bind to MS-TSTS LegacyApi 5ca4a760-ebb1-11cf-8611-00a0245420ed (helper 1092372 sets a flowbit), then a request PDU with opnum 3 RpcWinStationEnumerate; distinctive because remote session enumeration is an administrator or attacker action, not background traffic
+# Sources: https://attack.mitre.org/techniques/T1033/; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/4f5ff568-2887-4c50-8b36-38bb85170b58; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/fa654a9c-a67f-4e58-9fa7-5dd0ae6305a1; detection: none found
+# References: ATT&CK T1033; CAPEC CAPEC-577; CVE none found
+# Thresholds: none. Raw-byte match: Suricata 7.0.17 parses DCERPC inside SMB only for a fixed list of pipe names (svcctl, srvsvc, lsarpc, samr, ...), not Ctx_WinStation_API_service. The opnum is not tied to the pipe, so opnum 3 on another pipe of the same SMB connection after a LegacyApi bind also fires.
+# Evidence: lab/suricata/G3/labs/t1033-qwinsta (cyberlab crafted, synthetic): out/attack-legacy.pcap fires 1; out/attack-lsm.pcap and out/benign.pcap 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1033 helper: DCERPC bind to MS-TSTS LegacyApi"; flow:established,to_server; content:"|05 00 0b|"; content:"|60 a7 a4 5c b1 eb cf 11 86 11 00 a0 24 54 20 ed|"; distance:29; within:120; flowbits:set,g3.tsts.legacy; flowbits:noalert; sid:1092372; rev:1;)
+alert smb any any -> any any (msg:"ATTACK-US26 T1033 Remote session enumeration (MS-TSTS RpcWinStationEnumerate, qwinsta/quser)"; flow:established,to_server; flowbits:isset,g3.tsts.legacy; content:"|05 00 00|"; content:"|10 00 00 00|"; distance:1; within:4; content:"|03 00|"; distance:14; within:2; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; reference:url,capec.mitre.org/data/definitions/577.html; metadata:mitre_technique_id T1033; sid:1092370; rev:1;)
+
+# Attack: T1033 - qwinsta / quser (and impacket tstool qwinsta) list the sessions of a remote host through the MS-TSTS TermSrvEnumeration interface on \PIPE\LSM_API_service (RpcOpenEnum, RpcGetEnumResult).
+# Signal: SMB, client to server, the UTF-16LE pipe name "LSM_API_service" in a request (the SMB2 CREATE or SMB1 NT_CREATE_ANDX that opens the TermSrvEnumeration pipe, sent before any DCERPC bind); distinctive because only Terminal Services session management (qwinsta/quser, RDS administration tools) opens this pipe from another host
+# Sources: https://attack.mitre.org/techniques/T1033/; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/635a479c-7213-426f-b6be-ffbe381c6302; https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsts/4f5ff568-2887-4c50-8b36-38bb85170b58; detection: none found
+# References: ATT&CK T1033; CAPEC CAPEC-577; CVE none found
+# Thresholds: none. rev 2 (2026-12-06 Linux-only refresh, rulegen/suricata-refresh.md): rev 1 needed the TermSrvEnumeration bind (88143fd0-c28d-4b2b-8fef-8d882f6a9390, helper 1092373) then a request with opnum 0 RpcOpenEnum, and gave 0 alerts on real impacket 0.12.0 tstool qwinsta against Samba 4.19.5, which refused the pipe open (STATUS_OBJECT_NAME_NOT_FOUND) so no bind followed; the pipe open is the first step on a Windows target too. Raw-byte match: Suricata 7.0.17 leaves smb.named_pipe empty for this pipe and does not parse DCERPC on it (lab finding). Also fires when the open is refused, and on RDS administration tools that open the same pipe.
+# Evidence: lab/shared/samba-ad (cyberlab lab capture, impacket 0.12.0 vs Samba 4.19.5 AD DC): out/qwinsta.pcap fires 1; out/benign.pcap, dcsync, dcsync-nopriv, psexec, trust-discovery, share-removal 0; lab/suricata/G3/labs/t1033-qwinsta (cyberlab crafted, synthetic): out/attack-lsm.pcap fires 1, out/attack-legacy.pcap and out/benign.pcap 0; lab/shared/benign-noise (8 scenarios) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1033 Remote session enumeration (MS-TSTS TermSrvEnumeration pipe LSM_API_service open, qwinsta/quser)"; flow:established,to_server; content:"L|00|S|00|M|00|_|00|A|00|P|00|I|00|_|00|s|00|e|00|r|00|v|00|i|00|c|00|e|00|"; nocase; fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1033/; reference:url,capec.mitre.org/data/definitions/577.html; metadata:mitre_technique_id T1033; sid:1092371; rev:2;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1187-Forced_Authentication-SMB2
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1187 (SMB2 variant) - the attacker makes a victim open a UNC path on an SMB server it controls; Windows logs on with NTLM and the attacker captures the NTLMv2 response from the traffic (NTLMssp-Extract) to crack it.
+# Signal: SMB2 (header 0xFE "SMB"), client to server, an NTLMSSP_AUTH message ("NTLMSSP" 0x00, type 3) sent from an RFC 1918 address to a non-RFC 1918 address; distinctive because internal clients authenticate to internal file servers, and SMB logons to outside hosts are the trace of a forced authentication
+# Sources: https://attack.mitre.org/techniques/T1187/; https://github.com/sinnaj-r/NTLMssp-Extract; detection: https://rules.evebox.org/pub/et/open/2044665 (ET INFO Outbound SMB NTLM Auth Attempt to External Address)
+# References: ATT&CK T1187; CAPEC none found; CVE none found
+# Thresholds: none. Sibling rule 1092381 covers SMB1; the two together equal one version-independent rule. The RFC 1918 ranges are written into the rule instead of $HOME_NET, because the #91 harness replays our Suricata rules with the default HOME_NET=any (run_one.sh passes no --var for this lane) and "!any" would not load; a forced logon to an internal attacker host is missed.
+# Evidence: lab/suricata/G3/labs/t1187-forced-auth (cyberlab crafted, synthetic; 198.51.100.66 stands for the outside server): out/attack-smb2.pcap fires 1; out/benign-smb2.pcap and out/benign-smb1.pcap (same logon to 10.0.0.20) 0, out/attack-smb1.pcap 0 (SMB1 is 1092381)
+alert smb [10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any -> ![10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any (msg:"ATTACK-US26 T1187 SMB2 NTLM authentication to an outside server (forced authentication)"; flow:established,to_server; content:"|fe|SMB"; content:"NTLMSSP|00 03 00 00 00|"; distance:0; fast_pattern; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; metadata:mitre_technique_id T1187; sid:1092380; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1187-Forced_Authentication-SMB1
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1187 (SMB1 variant) - the attacker makes a victim open a UNC path on an SMB server it controls; Windows logs on with NTLM and the attacker captures the NTLMv2 response from the traffic (NTLMssp-Extract) to crack it.
+# Signal: SMB1 SESSION_SETUP_ANDX (header 0xFF "SMB" command 0x73), client to server, an NTLMSSP_AUTH message ("NTLMSSP" 0x00, type 3) sent from an RFC 1918 address to a non-RFC 1918 address; distinctive because internal clients authenticate to internal file servers, and SMB logons to outside hosts are the trace of a forced authentication
+# Sources: https://attack.mitre.org/techniques/T1187/; https://github.com/sinnaj-r/NTLMssp-Extract; detection: https://rules.evebox.org/pub/et/open/2044665 (ET INFO Outbound SMB NTLM Auth Attempt to External Address)
+# References: ATT&CK T1187; CAPEC none found; CVE none found
+# Thresholds: none. Sibling rule 1092380 covers SMB2; the two together equal one version-independent rule. The RFC 1918 ranges are written into the rule instead of $HOME_NET, because the #91 harness replays our Suricata rules with the default HOME_NET=any (run_one.sh passes no --var for this lane) and "!any" would not load; a forced logon to an internal attacker host is missed.
+# Evidence: lab/suricata/G3/labs/t1187-forced-auth (cyberlab crafted, synthetic; 198.51.100.66 stands for the outside server): out/attack-smb1.pcap fires 1; out/benign-smb1.pcap and out/benign-smb2.pcap (same logon to 10.0.0.20) 0, out/attack-smb2.pcap 0 (SMB2 is 1092380)
+alert smb [10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any -> ![10.0.0.0/8,172.16.0.0/12,192.168.0.0/16] any (msg:"ATTACK-US26 T1187 SMB1 NTLM authentication to an outside server (forced authentication)"; flow:established,to_server; content:"|ff|SMB|73|"; content:"NTLMSSP|00 03 00 00 00|"; distance:0; fast_pattern; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; metadata:mitre_technique_id T1187; sid:1092381; rev:1;)
+# ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1482-Domain_Trust_Discovery-LDAP
+# Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+
+# Attack: T1482 - dsquery * -filter "(objectClass=trustedDomain)" (or an LDAP tool doing the same) lists the domain trusts stored as trustedDomain objects in Active Directory.
+# Signal: LDAP over TCP 389 or 3268, client to server, a BER equality filter whose attribute is objectClass or objectCategory and whose value is "trustedDomain" (bytes 04 0b objectClass 04 0d trustedDomain); distinctive because normal directory clients search users, groups and computers, not trust objects
+# Sources: https://attack.mitre.org/techniques/T1482/; https://learn.microsoft.com/en-us/windows/win32/adschema/c-trusteddomain; detection: none found
+# References: ATT&CK T1482; CAPEC none found; CVE none found
+# Thresholds: none. Blind to SASL-sealed LDAP (Kerberos sealing via ADS_USE_SEALING) and LDAPS; Suricata 7.0.17 has no LDAP parser, so the rule reads raw TCP payload.
+# Evidence: lab/suricata/G3/labs/t1482-trustdisc (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap 0
+alert tcp any any -> any [389,3268] (msg:"ATTACK-US26 T1482 LDAP search for trustedDomain objects (domain trust discovery)"; flow:established,to_server; content:"trustedDomain"; nocase; fast_pattern; pcre:"/\x04(?:\x0bobjectClass|\x0eobjectCategory)\x04\x0dtrustedDomain/i"; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1482/; metadata:mitre_technique_id T1482; sid:1092390; rev:1;)

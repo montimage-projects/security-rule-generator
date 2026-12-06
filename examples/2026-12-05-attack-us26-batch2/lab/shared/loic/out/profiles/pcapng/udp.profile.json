@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "udp.pcap",
+  "sha256": "0ec4d485b375d6f4944867ccd47c2573f0f4af9d58372ce17a5a0fb9dbeed288",
+  "origin": "lab capture",
+  "frames": 200,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "pcapng",
+ "output": "udp.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 200,
+ "changed": {},
+ "sha256": "752d98df1147de777901f4f0c1de4f1316dade872d8de0d115a44de793bccbb5",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 200 frames (pcapng)"
+ ],
+ "created_at": "2026-12-05T23:52:12Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

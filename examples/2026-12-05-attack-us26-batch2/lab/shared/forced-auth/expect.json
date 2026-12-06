@@ -1,0 +1,196 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "fixed-challenge.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ntlmssp.messagetype == 2",
+        "min": 1,
+        "claim": "NTLMSSP CHALLENGE from the rogue SMB server"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88",
+        "min": 1,
+        "claim": "the fixed NTLM server challenge 1122334455667788 (Responder/impacket rogue-capture-server marker, ATT&CK T1187)"
+      }
+    ],
+    "fixed-challenge-smb1.pcap": [
+      {
+        "filter": "smb",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "SMB1 (NT1) dialect negotiated"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88",
+        "min": 1,
+        "claim": "the fixed NTLM server challenge 1122334455667788 over SMB1 (ATT&CK T1187)"
+      }
+    ],
+    "random-challenge.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ntlmssp.messagetype == 2",
+        "min": 1,
+        "claim": "NTLMSSP CHALLENGE from the capture server"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88",
+        "max": 0,
+        "claim": "the challenge is random, NOT the fixed 1122334455667788 (contrast trace)"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "normal SMB session to the Samba file server"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88",
+        "max": 0,
+        "claim": "no fixed-challenge rogue server in benign traffic"
+      }
+    ],
+    "wan-stock-challenge.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ntlmssp.messagetype == 2",
+        "min": 1,
+        "claim": "NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa",
+        "min": 1,
+        "claim": "stock impacket 0.12.0 smbserver.py default challenge: SimpleSMBServer sets challenge 'A'*16 hex = 0xAA x8 on the wire"
+      },
+      {
+        "filter": "ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3",
+        "min": 1,
+        "claim": "the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)"
+      },
+      {
+        "filter": "ip.src == 192.0.2.32 && tcp",
+        "max": 0,
+        "claim": "no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias"
+      }
+    ],
+    "wan-fixed-challenge.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ntlmssp.messagetype == 2",
+        "min": 1,
+        "claim": "NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88",
+        "min": 1,
+        "claim": "the fixed NTLM server challenge 1122334455667788 over SMB2 (ATT&CK T1187)"
+      },
+      {
+        "filter": "ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3",
+        "min": 1,
+        "claim": "the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)"
+      },
+      {
+        "filter": "ip.src == 192.0.2.32 && tcp",
+        "max": 0,
+        "claim": "no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias"
+      }
+    ],
+    "wan-fixed-challenge-smb1.pcap": [
+      {
+        "filter": "smb",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ntlmssp.messagetype == 2",
+        "min": 1,
+        "claim": "NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88",
+        "min": 1,
+        "claim": "the fixed NTLM server challenge 1122334455667788 over SMB1 (NT1) (ATT&CK T1187)"
+      },
+      {
+        "filter": "ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3",
+        "min": 1,
+        "claim": "the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)"
+      },
+      {
+        "filter": "ip.src == 192.0.2.32 && tcp",
+        "max": 0,
+        "claim": "no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias"
+      }
+    ],
+    "wan-random-challenge.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ntlmssp.messagetype == 2",
+        "min": 1,
+        "claim": "NTLMSSP CHALLENGE from the rogue SMB server (fake-WAN 192.0.2.10)"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88 || ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa || ntlmssp.ntlmserverchallenge == 41:41:41:41:41:41:41:41",
+        "max": 0,
+        "claim": "the challenge is random, none of the fixed capture-tool values (contrast trace)"
+      },
+      {
+        "filter": "ip.src == 10.20.0.32 && ip.dst == 192.0.2.10 && ntlmssp.messagetype == 3",
+        "min": 1,
+        "claim": "the coerced client's NTLMSSP AUTHENTICATE goes from the RFC 1918 alias 10.20.0.32 to the fake-WAN server 192.0.2.10 (private -> outside)"
+      },
+      {
+        "filter": "ip.src == 192.0.2.32 && tcp",
+        "max": 0,
+        "claim": "no TCP from the client's TEST-NET address: every session uses the RFC 1918 alias"
+      }
+    ],
+    "wan-benign.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "normal SMB session to the internal Samba file server"
+      },
+      {
+        "filter": "ip.src == 10.20.0.32 && ip.dst == 10.20.0.20 && ntlmssp.messagetype == 3",
+        "min": 1,
+        "claim": "the client authenticates from 10.20.0.32 to the internal file server 10.20.0.20 (private -> private)"
+      },
+      {
+        "filter": "ip.addr == 192.0.2.10 && tcp",
+        "max": 0,
+        "claim": "no session to the fake-WAN server"
+      },
+      {
+        "filter": "ntlmssp.ntlmserverchallenge == 11:22:33:44:55:66:77:88 || ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa",
+        "max": 0,
+        "claim": "no fixed-challenge rogue server in benign traffic"
+      }
+    ]
+  }
+}

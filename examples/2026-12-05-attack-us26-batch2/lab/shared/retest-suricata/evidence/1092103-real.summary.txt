@@ -1,0 +1,55 @@
+# test_rule.sh --rule /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-pertest/1092103.T1498.001-Network_Denial_of_Service-UDP2.rules --sid 1092103 --attack /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/udp.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/benign.pcap --extra /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/tcp.pcap --extra /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/http.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/win-keepalive.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/browser-cdn-burst.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/dns.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/rdp.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/smb.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/internet-scan.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset-nat.pcap --evidence /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/evidence/1092103-real, 2026-12-06T00:11:48Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092103 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance udp.pcap: lab capture, sha256 0ec4d485b375 matches, cyberlab verify 6 check(s) ok, lab loic, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 23229ba10642 matches, cyberlab verify 7 check(s) ok, lab loic, 50 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 147da406c508 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 74 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 b1d3d022d854 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 78de9bf19e02 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 1d113e5ef945 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 c78cfbf63541 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 c92490b5f4f9 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 9d7d5bc3b8e4 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 45 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 9ca2a98ae898 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+NOTE provenance tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance http.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    udp.pcap: 200 alert(s) for sid 1092103 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092103
+PASS runtime   win-keepalive.pcap: exit 0, 74 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1092103
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092103
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092103
+PASS runtime   dns.pcap: exit 0, 20 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dns.pcap: 0 alerts for sid 1092103
+PASS runtime   rdp.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    rdp.pcap: 0 alerts for sid 1092103
+PASS runtime   smb.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    smb.pcap: 0 alerts for sid 1092103
+PASS runtime   internet-scan.pcap: exit 0, 45 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    internet-scan.pcap: 0 alerts for sid 1092103
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092103
+PASS runtime   tcp.pcap: exit 0, 960 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     tcp.pcap: 0 alert(s) for sid 1092103 (not cyberlab evidence)
+PASS runtime   http.pcap: exit 0, 1200 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     http.pcap: 0 alert(s) for sid 1092103 (not cyberlab evidence)
+SHA256 9edbf68487aa8bae42f8f11c20bba7af9c9971a856e21c052011b737ef46bdee /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-pertest/1092103.T1498.001-Network_Denial_of_Service-UDP2.rules
+SHA256 0ec4d485b375d6f4944867ccd47c2573f0f4af9d58372ce17a5a0fb9dbeed288 /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/udp.pcap
+SHA256 23229ba106425fc09b7bd608cb5442d2d8987b7e2ac3964c39ae87866d07afcf /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/benign.pcap
+SHA256 147da406c508bcfc2cf46aa7de06770c2b3bc537f7fd1e8ebc2c1a4d154b5acb /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/win-keepalive.pcap
+SHA256 b1d3d022d8549b40ad71dc595d04c4dcc08ab85f23c83742e9158fd8d1a53c60 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset.pcap
+SHA256 78de9bf19e0254c249b2d4a4a59ce0199fdd4c160e2003d891eb6acf89bbab0c /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/browser-cdn-burst.pcap
+SHA256 1d113e5ef94541aa6df43ed5a7a36e06e969f7ddfc5b9a578dfc18da6d023dd5 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/dns.pcap
+SHA256 c78cfbf6354169f03f7b91e5be11a9519c99c23f3d67607200ed9255b1417f6d /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/rdp.pcap
+SHA256 c92490b5f4f9c26c7889ed7cbd635f8b82f09c8bdd84caed6d29b931fae31748 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/smb.pcap
+SHA256 9d7d5bc3b8e428044aa2f0121452a972649ca0a52a85de5c298e672ecef63378 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/internet-scan.pcap
+SHA256 9ca2a98ae8981ef83031d6d39185cdd0b6493de0ed14ea40256bcd33a00b2d25 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset-nat.pcap
+SHA256 431446e7fa7f9f5e6e61873ff677c4796dfca54dae6ad09224cdae81634b0acd /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/tcp.pcap
+SHA256 bece6d2fc2125e9a0a60aca5a6c0b577b2f4ba157a40dc24170f5a296ff2cd02 /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/http.pcap
+RESULT PASS

@@ -1,5 +1,6 @@
 b2__mmt__G2__pcap__340-ftp-exfil.attack.pcap 4
 b2__mmt__G2__pcap__340-ftp-exfil.benign.pcap 2
+b2__shared__samba-ad__out__dcsync.pcap 2
 b2__suricata__G2__labs__g2suri-openvpn__out__benign.pcap 1
 pilot__mmt__pcap__276.loic_http_flood.benign.pcap 14
 pilot__mmt__pcap__277.loic_tcp_flood.benign.pcap 15

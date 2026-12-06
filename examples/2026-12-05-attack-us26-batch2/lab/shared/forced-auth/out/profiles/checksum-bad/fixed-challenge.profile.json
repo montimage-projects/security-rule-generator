@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "fixed-challenge.pcap",
+  "sha256": "7b449a15a8b4e990632d898ec9fddf204653a5300caad6603d6ef5c28111e856",
+  "origin": "lab capture",
+  "frames": 44,
+  "verify": "PASS (5 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "fixed-challenge.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 44,
+ "changed": {
+  "tcp": 39
+ },
+ "sha256": "d058d18b1c6be5d4b7cb76a599c97bf0e9bbe90220fe0a5dc5b0b1c8022793b2",
+ "checkable_bad_checksums": 39,
+ "checks": [
+  "PASS capinfos reads 44 frames (pcap)",
+  "PASS tshark flags 39 bad TCP/UDP checksum(s), expected 39"
+ ],
+ "created_at": "2026-12-06T00:28:30Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

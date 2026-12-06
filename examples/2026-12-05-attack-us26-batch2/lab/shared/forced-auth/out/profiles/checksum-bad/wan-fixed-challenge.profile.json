@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "wan-fixed-challenge.pcap",
+  "sha256": "b0109188676b733a8c14e03c72c000b86521d50450135ec02482f109acdd33c4",
+  "origin": "lab capture",
+  "frames": 46,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "wan-fixed-challenge.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 46,
+ "changed": {
+  "tcp": 39
+ },
+ "sha256": "2a4ea90b42cc20f1a8ab001c34e1a9510e008c2c243d099fd0cba8c9fb574b59",
+ "checkable_bad_checksums": 39,
+ "checks": [
+  "PASS capinfos reads 46 frames (pcap)",
+  "PASS tshark flags 39 bad TCP/UDP checksum(s), expected 39"
+ ],
+ "created_at": "2026-12-06T00:28:30Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

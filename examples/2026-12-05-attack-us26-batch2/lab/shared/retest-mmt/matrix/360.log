@@ -1,0 +1,53 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   360.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   benign-noise__browser-cdn-burst.pcap exit=0
+PASS benign    benign-noise__browser-cdn-burst.pcap: 0 alerts
+PASS runtime   benign-noise__dns.pcap exit=0
+PASS benign    benign-noise__dns.pcap: 0 alerts
+PASS runtime   benign-noise__internet-scan.pcap exit=0
+PASS benign    benign-noise__internet-scan.pcap: 0 alerts
+PASS runtime   benign-noise__rdp.pcap exit=0
+PASS benign    benign-noise__rdp.pcap: 0 alerts
+PASS runtime   benign-noise__smb.pcap exit=0
+PASS benign    benign-noise__smb.pcap: 0 alerts
+PASS runtime   benign-noise__tls-retry-reset-nat.pcap exit=0
+PASS benign    benign-noise__tls-retry-reset-nat.pcap: 0 alerts
+PASS runtime   benign-noise__tls-retry-reset.pcap exit=0
+PASS benign    benign-noise__tls-retry-reset.pcap: 0 alerts
+PASS runtime   benign-noise__win-keepalive.pcap exit=0
+PASS benign    benign-noise__win-keepalive.pcap: 0 alerts
+PASS runtime   forced-auth__benign.pcap exit=0
+PASS benign    forced-auth__benign.pcap: 0 alerts
+PASS runtime   forced-auth__fixed-challenge.pcap exit=0
+PASS benign    forced-auth__fixed-challenge.pcap: 0 alerts
+PASS runtime   forced-auth__fixed-challenge-smb1.pcap exit=0
+PASS benign    forced-auth__fixed-challenge-smb1.pcap: 0 alerts
+PASS runtime   forced-auth__random-challenge.pcap exit=0
+PASS benign    forced-auth__random-challenge.pcap: 0 alerts
+PASS runtime   loic__benign.pcap exit=0
+PASS benign    loic__benign.pcap: 0 alerts
+PASS runtime   loic__http.pcap exit=0
+PASS benign    loic__http.pcap: 0 alerts
+PASS runtime   loic__tcp.pcap exit=0
+PASS benign    loic__tcp.pcap: 0 alerts
+PASS runtime   loic__udp.pcap exit=0
+PASS benign    loic__udp.pcap: 0 alerts
+PASS runtime   samba-ad__benign.pcap exit=0
+PASS benign    samba-ad__benign.pcap: 0 alerts
+PASS runtime   samba-ad__dcsync-nopriv.pcap exit=0
+PASS benign    samba-ad__dcsync-nopriv.pcap: 0 alerts
+PASS runtime   samba-ad__dcsync.pcap exit=0
+FAIL benign    samba-ad__dcsync.pcap: 1 false-positive alert(s)
+     sample: 10,0,"",1796515476,360,"detected","attack","DCSync (T1003.006): DRSUAPI DRSGetNCChanges (opnum 3) request on a connection bound to the directory replication interface",{"event_1":{"timestamp":1796514307.039281,"counter":117,"attributes":[["meta.utime",1796514307.039281],["ip.src","203.0.113.32"],["ip.dst","203.0.113.10"],["tcp.src_port",57438],["tcp.dest_port",49153],["tcp.payload_len",284],["tcp.
+PASS runtime   samba-ad__psexec.pcap exit=0
+PASS benign    samba-ad__psexec.pcap: 0 alerts
+PASS runtime   samba-ad__qwinsta.pcap exit=0
+PASS benign    samba-ad__qwinsta.pcap: 0 alerts
+PASS runtime   samba-ad__share-removal.pcap exit=0
+PASS benign    samba-ad__share-removal.pcap: 0 alerts
+PASS runtime   samba-ad__trust-discovery.pcap exit=0
+PASS benign    samba-ad__trust-discovery.pcap: 0 alerts
+NOTE attack    no --attack pcap given: detection is UNTESTED
+RESULT FAIL

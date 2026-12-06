@@ -1,0 +1,34 @@
+# summary: Forced authentication (T1187): smbclient (SMB2 and SMB1/NT1) coerced to NTLM-authenticate to a
+# rogue impacket smbserver with a FIXED challenge (1122334455667788, Responder/impacket marker) and to a
+# capture server with a RANDOM challenge, plus a benign smbclient session to a real Samba file server.
+# wan-* modes: the client sends from an RFC 1918 alias (10.20.0.32) to the fake-WAN server 192.0.2.10 (private -> outside);
+# wan-benign targets the internal file-server alias 10.20.0.20 (private -> private). Aliases are added at run time (NET_ADMIN).
+# Run: cyberlab run forced-auth <mode>  modes: fixed-challenge fixed-challenge-smb1 random-challenge benign
+#      wan-stock-challenge wan-fixed-challenge wan-fixed-challenge-smb1 wan-random-challenge wan-benign
+name: cyberlab-forced-auth
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 192.0.2.0/24 } ] }   # RFC 5737 TEST-NET
+services:
+  victim:
+    build: ./server-image
+    hostname: smbsrv
+    cap_add: [NET_ADMIN]   # wan-* modes: route to / alias in 10.20.0.0/24 on the isolated lab bridge
+    environment: { MODE: "${MODE:-fixed-challenge}" }
+    networks: { lab: { ipv4_address: 192.0.2.10 } }
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-fixed-challenge}.pcap host 192.0.2.32 or host 10.20.0.32
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-fixed-challenge}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./client-image
+    cap_add: [NET_ADMIN]   # wan-* modes: RFC 1918 source alias 10.20.0.32
+    networks: { lab: { ipv4_address: 192.0.2.32 } }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    command: ["victim", "${MODE:-fixed-challenge}"]

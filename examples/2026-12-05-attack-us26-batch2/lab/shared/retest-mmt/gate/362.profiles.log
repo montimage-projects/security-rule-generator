@@ -1,0 +1,26 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   362.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   fixed-challenge.pcap exit=0
+PASS attack    fixed-challenge.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796515800,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796514632.187363,"counter":21,"attributes":[["tcp.payload_len",275],["tcp.p_payload",""]]},"event_2":{"timestamp":1796514632.187363,"counter":21,"attributes":[["ip.s
+PASS runtime   fixed-challenge-smb1.pcap exit=0
+PASS attack    fixed-challenge-smb1.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796515801,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796514654.902716,"counter":20,"attributes":[["tcp.payload_len",282],["tcp.p_payload",""]]},"event_2":{"timestamp":1796514654.902716,"counter":20,"attributes":[["ip.s
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad fixed-challenge.pcap: fixed-challenge.pcap, 44 frames, 39 tcp, sha256 d058d18b1c6b matches, source sha256 7b449a15a8b4 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/fixed-challenge.pcap: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad fixed-challenge-smb1.pcap: fixed-challenge-smb1.pcap, 33 frames, 28 tcp, sha256 c04013a6a26b matches, source sha256 c43aaf9aee21 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/fixed-challenge-smb1.pcap: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 58 frames, 53 tcp, sha256 608c6d574f3c matches, source sha256 b18c55305595 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 362, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng fixed-challenge.pcap: fixed-challenge.pcapng, 44 frames, format only, sha256 19b861e71886 matches, source sha256 7b449a15a8b4 matches, source verify PASS (5 checks)
+PASS profile   pcapng/fixed-challenge.pcapng: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng fixed-challenge-smb1.pcap: fixed-challenge-smb1.pcapng, 33 frames, format only, sha256 3fbd54658d27 matches, source sha256 c43aaf9aee21 matches, source verify PASS (4 checks)
+PASS profile   pcapng/fixed-challenge-smb1.pcapng: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 58 frames, format only, sha256 b20d29714fb4 matches, source sha256 b18c55305595 matches, source verify PASS (4 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 362, same verdict as the original (0 alerts)
+RESULT PASS
