@@ -1,0 +1,74 @@
+{
+ "dns-cdn.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==0 && dns.qry.type==1 && ip.src==198.51.100.163 && udp.dstport==53' matches 6 frame(s), expected 6..\u221e [claim: each of the 3 CDN names is resolved twice (A), once and again after its TTL has expired]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==0 && dns.qry.type==28 && ip.src==198.51.100.163' matches 6 frame(s), expected 6..\u221e [claim: an AAAA query before every A query (RFC 8305 section 3)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==0' matches 12 frame(s) with 3 distinct dns.qry.name value(s), expected 3..\u221e [claim: 3 distinct CDN names]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && dns.flags.rcode==0 && dns.count.answers==8 && ip.src==198.51.100.162' matches 6 frame(s), expected 6..\u221e [claim: every A answer carries CDN_RECORDS=8 A records, the most a Route 53 multivalue answer returns]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && dns.a && dns.resp.ttl==60' matches 6 frame(s), expected 6..\u221e [claim: the A records carry the load balancer's TTL, CDN_TTL=60 s]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.a && (dns.resp.ttl > 60 || dns.resp.ttl < 60)' matches 0 frame(s), expected 0..0 [claim: no A answer carries another TTL (minimal responses: no authority or additional records)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && dns.qry.name==\"www.shop.cdn.invalid\" && dns.a' matches 2 frame(s) with 12 distinct dns.a value(s), expected 12..\u221e [claim: the address set rotates: the second lookup of a name returns 4 addresses the first did not, 12 distinct over 2 lookups]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && dns.qry.name==\"api.app.cdn.invalid\" && dns.a' matches 2 frame(s) with 12 distinct dns.a value(s), expected 12..\u221e [claim: every name rotates the same way (12 distinct addresses over 2 lookups)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==1 && dns.count.answers>=5 && ip.dst==198.51.100.163' matches 6 frame(s), at most 6 in any 120 s window, expected 3..\u221e in 120 s [claim: 3 or more multi-record answers reach the workstation within 120 s (one lookup round of 3 names)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 24 frame(s), expected 24..\u221e; 2 distinct source(s), expected >= 2 [claim: queries and answers in both directions]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name && !(dns.qry.name matches \"\\\\.invalid$\")' matches 0 frame(s), expected 0..0 [claim: every queried name is under .invalid (safety rule 3)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.a && !(dns.a==203.0.113.0/24) && !(dns.a==198.51.100.162)' matches 0 frame(s), expected 0..0 [claim: every answered address is a TEST-NET-3 stand-in for a CDN edge (RFC 5737)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 0 frame(s), expected 0..0 [claim: the trace holds DNS only]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.160/27)' matches 0 frame(s), expected 0..0 [claim: no source address outside the lab /27 appears (isolated network)]"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "61.233068 seconds",
+  "sha256": "2c8715dff03d6b5464735fbc3ef2ccf2661a9c862986329af384c67f7f7c03f4"
+ }
+}

@@ -1,0 +1,109 @@
+{
+  "traces": {
+    "internal-phish.pcap": [
+      {
+        "filter": "smtp.req.command == \"DATA\"",
+        "min": 1,
+        "claim": "phishing message body sent"
+      },
+      {
+        "filter": "smtp.response.code == 250",
+        "min": 1,
+        "claim": "server accepted the phishing mail"
+      },
+      {
+        "filter": "smtp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "phish-attachment.pcap": [
+      {
+        "filter": "smtp.req.command == \"DATA\"",
+        "min": 1,
+        "claim": "message with attachment sent"
+      },
+      {
+        "filter": "smtp.response.code == 250",
+        "min": 1,
+        "claim": "server accepted the mail"
+      },
+      {
+        "filter": "smtp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "email-enum.pcap": [
+      {
+        "filter": "smtp.req.command == \"RCPT\"",
+        "min": 5,
+        "claim": "multiple recipient probes"
+      },
+      {
+        "filter": "smtp.response.code == 550",
+        "min": 1,
+        "claim": "invalid recipient rejected (enumeration oracle)"
+      },
+      {
+        "filter": "smtp.response.code == 250",
+        "min": 1,
+        "claim": "valid recipient accepted"
+      },
+      {
+        "filter": "smtp.req.command == \"DATA\"",
+        "max": 0,
+        "claim": "no message body (enumeration only)"
+      },
+      {
+        "filter": "smtp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "email-bomb.pcap": [
+      {
+        "filter": "smtp.req.command == \"MAIL\"",
+        "min": 50,
+        "claim": "high volume of messages (flood)"
+      },
+      {
+        "filter": "smtp.req.command == \"DATA\"",
+        "min": 50,
+        "claim": "many message bodies"
+      },
+      {
+        "filter": "smtp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "benign-mail.pcap": [
+      {
+        "filter": "smtp.req.command == \"DATA\"",
+        "min": 1,
+        "claim": "one normal message"
+      },
+      {
+        "filter": "smtp.response.code == 250",
+        "min": 1,
+        "claim": "accepted"
+      },
+      {
+        "filter": "smtp.req.command == \"RCPT\"",
+        "max": 2,
+        "claim": "single recipient"
+      },
+      {
+        "filter": "smtp.response.code == 550",
+        "max": 0,
+        "claim": "no rejects"
+      },
+      {
+        "filter": "smtp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "covenant.pcap",
+  "sha256": "737a54b624caaf31eb27f9822c5adefe547ccfde6efca9c4084c0fc6ac91d5d2",
+  "origin": "lab capture",
+  "frames": 32,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "pcapng",
+ "output": "covenant.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 32,
+ "changed": {},
+ "sha256": "662cf411facb612d44aeb2da1e38f5a8a1db57b043a8892a5e3dc1189df3e342",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 32 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T08:25:40Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

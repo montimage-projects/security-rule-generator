@@ -1,0 +1,35 @@
+# summary: Caldera Sandcat HTTP C2 reimplementation: an isolated agent beacons to a Caldera-stub /beacon
+# server and is tasked a domain-account-discovery command (net user /domain), returning an inert canned
+# listing; plus a benign HTTP-browse mode. For the batch-3 ATT&CK T1087.002 (Account Discovery over HTTP)
+# detection rules (security-rule-generator #91 G1). NOT the real Caldera; reproduces the documented wire
+# markers only (URI /beacon, default sandcat User-Agent, base64(JSON) profile body).
+# Run: cyberlab run caldera-http <mode>   modes: caldera-beacon http-browse
+name: cyberlab-attack-us26-b3-g1-caldera-http
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 203.0.113.96/27 } ] }   # RFC 5737 TEST-NET
+services:
+  victim:
+    build: ./server-image
+    hostname: c2
+    networks: { lab: { ipv4_address: 203.0.113.102 } }
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import socket; socket.create_connection(('127.0.0.1',8888),2)\""]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-caldera-beacon}.pcap host 203.0.113.112
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-caldera-beacon}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./agent-image
+    networks: { lab: { ipv4_address: 203.0.113.112 } }
+    depends_on:
+      victim: { condition: service_healthy }
+      capture: { condition: service_healthy }
+    command: ["victim", "${MODE:-caldera-beacon}"]

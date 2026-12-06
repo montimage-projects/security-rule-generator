@@ -1,0 +1,150 @@
+{
+ "ftp-c2-download.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "67 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 220 && ftp.response.arg contains \"FTP Server Ready\"' matches 1 frame(s), expected 1..\u221e [claim: Metasploit FtpServer banner (ftp_server.rb)]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 331 && ftp.response.arg contains \"User name okay, need password...\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230 && ftp.response.arg contains \"Login OK\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"RETR\" && ftp.request.arg == \"tool.exe\"' matches 1 frame(s), expected 1..\u221e [claim: download of a .exe tool]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 150 && ftp.response.arg contains \"Opening BINARY mode data connection for tool.exe\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"LAB-INERT-STUB\"' matches 1 frame(s), expected 1..\u221e [claim: inert MZ stub in the data connection]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 33 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 67,
+  "linktype": "ether",
+  "duration": "3.119361 seconds",
+  "sha256": "8cbf359a84dac0dde7b520d558074a8fbab2c259f50324e275b9a2204ed5177f"
+ },
+ "ftp-lateral-upload.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "72 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\" && ftp.request.arg == \"lateral_tool.exe\"' matches 1 frame(s), expected 1..\u221e [claim: upload of a .exe tool to another host]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.arg contains \"vsFTPd\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 226' matches 2 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"LAB-INERT-STUB\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 35 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 72,
+  "linktype": "ether",
+  "duration": "3.113625 seconds",
+  "sha256": "25d9d36a8d9e59f311830b4e9836c0142b68961a43d50268a2462d1f5d26895e"
+ },
+ "ftp-lateral-download.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "58 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"RETR\" && ftp.request.arg == \"tool.exe\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.arg contains \"vsFTPd\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"LAB-INERT-STUB\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 32 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 58,
+  "linktype": "ether",
+  "duration": "3.126124 seconds",
+  "sha256": "b2705304d26cd64bcda50e460fedb18fabdc81e93ddf8526054ff6270e8ece0b"
+ },
+ "ftp-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "89 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"RETR\" && ftp.request.arg == \"report-2025-q1.txt\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 42 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.arg contains \".exe\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"LAB-INERT-STUB\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 89,
+  "linktype": "ether",
+  "duration": "3.113486 seconds",
+  "sha256": "ece2011d2938c306ceadc0803caba96ce0e12ff4d9b9e62bb2e1c60a49e7092a"
+ }
+}

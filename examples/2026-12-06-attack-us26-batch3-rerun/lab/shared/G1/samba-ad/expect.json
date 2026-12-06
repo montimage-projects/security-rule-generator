@@ -1,0 +1,136 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "smb-collection.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "smb2.cmd == 3",
+        "min": 1,
+        "claim": "SMB2 TREE_CONNECT (net use to the \\\\dc\\data share, T1039)"
+      },
+      {
+        "filter": "smb2.cmd == 5",
+        "min": 3,
+        "claim": "several SMB2 CREATE: bulk opening of multiple files of interest (collection, T1039)"
+      },
+      {
+        "filter": "smb2.cmd == 8",
+        "min": 1,
+        "claim": "SMB2 READ of file content (download from the share, T1039)"
+      }
+    ],
+    "smb-collection-benign.pcap": [
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "smb2.cmd == 3",
+        "min": 1,
+        "claim": "SMB2 TREE_CONNECT to the share (normal file access)"
+      }
+    ],
+    "winreg-modify.pcap": [
+      {
+        "filter": "dcerpc",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "dcerpc.cn_bind_to_uuid == 338cd001-2244-31f1-aaaa-900038001003",
+        "min": 1,
+        "claim": "WINREG (MS-RRP) interface bind over \\\\pipe\\\\winreg (remote registry, T1112)"
+      },
+      {
+        "filter": "winreg.opnum == 22",
+        "min": 1,
+        "claim": "BaseRegSetValue (MS-RRP opnum 22): remote registry value write (Modify Registry, T1112)"
+      }
+    ],
+    "winreg-query.pcap": [
+      {
+        "filter": "dcerpc",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "dcerpc.cn_bind_to_uuid == 338cd001-2244-31f1-aaaa-900038001003",
+        "min": 1,
+        "claim": "WINREG (MS-RRP) interface bind: remote registry read (benign)"
+      }
+    ],
+    "dcshadow.pcap": [
+      {
+        "filter": "ldap",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "frame contains \"nTDSDSA\"",
+        "min": 1,
+        "claim": "LDAP add of a rogue nTDSDSA object: DCShadow rogue-DC registration (T1207)"
+      },
+      {
+        "filter": "dcerpc.cn_bind_to_uuid == e3514235-4b06-11d1-ab04-00c04fc2dcd2",
+        "min": 1,
+        "claim": "DRSUAPI (MS-DRSR) bind for the replication push (T1207)"
+      },
+      {
+        "filter": "drsuapi.opnum == 5",
+        "min": 1,
+        "claim": "IDL_DRSReplicaAdd (MS-DRSR opnum 5): DCShadow replication-push request (T1207)"
+      }
+    ],
+    "gpo-discovery.pcap": [
+      {
+        "filter": "ldap",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "frame contains \"groupPolicyContainer\"",
+        "min": 1,
+        "claim": "LDAP search filter (objectClass=groupPolicyContainer): Group Policy discovery (T1615)"
+      },
+      {
+        "filter": "smb2",
+        "min": 1,
+        "claim": "SMB2 read of the SYSVOL GPO template (gpt.ini)"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "kerberos",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "Kerberos AS/TGS logon"
+      },
+      {
+        "filter": "smb2",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "normal SMB share access"
+      },
+      {
+        "filter": "ldap",
+        "min": 1,
+        "claim": "LDAP user lookup"
+      },
+      {
+        "filter": "frame contains \"groupPolicyContainer\"",
+        "max": 0,
+        "claim": "no Group Policy discovery filter in benign traffic"
+      },
+      {
+        "filter": "dcerpc.cn_bind_to_uuid == 338cd001-2244-31f1-aaaa-900038001003",
+        "max": 0,
+        "claim": "no WINREG remote registry in benign traffic"
+      }
+    ]
+  }
+}
