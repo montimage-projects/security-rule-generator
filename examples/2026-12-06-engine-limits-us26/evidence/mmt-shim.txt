@@ -1,0 +1,23 @@
+# #135 MMT Docker shim on the DGX (arm64): mmt_shim.sh install, then test_rule.sh through it, labelled and capped.
+# Rule 383 is the US26 batch-3 MMT rule (copied by exact name from the batch-3 bundle); traces as in run.sh.
+
+OK check/pcap copied from attack-us26-b2/mmt:1.2.20:/opt/mmt-security
+OK src/dpi/mmt_dpi.h copied
+OK shim dir /home/montimage/experiments/us26-improve/skills/mmt-sec: export MMT_SEC_REPO=/home/montimage/experiments/us26-improve/skills/mmt-sec MMT_IMAGE=attack-us26-b2/mmt:1.2.20
+### test_rule.sh through the shim
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   383.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   dcshadow.pcap exit=0
+PASS attack    dcshadow.pcap: 1 alert(s) for rule 383 (need >= 1)
+     sample: 10,0,"",1796561738,383,"detected","attack","Rogue domain controller (T1207, DCShadow): DRSUAPI DRSReplicaAdd (opnum 5) or DRSAddEntry (opnum 17) request on a connection bound to the replication interface",{"event_1":{"timestamp":1796545821.023619,"counter":56,"attributes":[["meta.utime",1796545821.023619],["ip.src","203.0.113.110"],["ip.dst","203.0.113.100"],["tcp.src_port",44132],["tcp.dest_port"
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   winreg-modify.pcap exit=0
+PASS benign    winreg-modify.pcap: 0 alerts
+RESULT PASS
+exit 0
+### containers started with the label (docker events)
+      4 attack-us26-b2/mmt:1.2.20 skill=mmt-rule-generator
+left running: 0
