@@ -2,11 +2,18 @@
 # Test one Suricata rule file: shape, lint, cyberlab provenance, runtime, attack and benign alert counts.
 #
 # Usage:
-#   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack A [--attack A2]... --benign B [--benign B2]...
-#                [--min-alerts N] [--extra X]... [--var NAME=VALUE]... [--evidence DIR] [--keep]
+#   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid>[,<sid>...] --attack A [--attack A2]... --benign B [--benign B2]...
+#                [--min-alerts N] [--label K=V]... [--max-parallel N] [--extra X]... [--var NAME=VALUE]... [--evidence DIR] [--keep]
 #                [--profiles rule-test [--cyberlab DIR]]
-#   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap). --var binds a
-#   rule variable for lint and replay (default HOME_NET=any EXTERNAL_NET=any, see suricata.sh).
+#   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap).
+#   Several alerting rules in one file (#133): --sid a,b,c (or --sid repeated) tests them all with one
+#   replay of the whole file per trace and a verdict per sid. Every --attack trace gates every listed sid
+#   unless it is scoped: --attack a[,b]=PCAP gates only those sids (the others print NOTE attack, never
+#   FAIL). Each listed sid needs at least one trace that gates it; every --benign trace gates every sid.
+#   noalert helpers are recognised and never need to alert. With one sid the output is unchanged.
+#   --label K=V (repeatable) labels every container this run starts and --max-parallel N caps how many run
+#   at once (both exported to suricata.sh as SRG_DOCKER_LABEL / SRG_MAX_CONTAINERS, see scripts/srg_docker.sh).
+#   --var binds a rule variable for lint and replay (default HOME_NET=any EXTERNAL_NET=any, see suricata.sh).
 #
 # Checks, one "PASS|FAIL|NOTE <check> <detail>" line each, after an "INFO image ..." line:
 #   rule        one alerting rule with sid:<sid>; and rev:, plus only noalert helper rules (flowbits:noalert or noalert;)
@@ -19,8 +26,8 @@
 #               sha256 = the pcap's and every check ok; without one, the sidecar must carry
 #               "cyberlab_verify": "pass" (written by register_test.sh on tests/ copies). --extra pcaps never count.
 #   runtime     suricata.sh replay: exit 0, packets read > 0, no pcap read error (one container per pcap)
-#   attack      every --attack pcap: alerts with gid 1 and exactly sid <sid> >= N (default 1)
-#   benign      every --benign pcap: 0 such alerts
+#   attack      every --attack pcap: alerts with gid 1 and exactly sid <sid> >= N (default 1), per gated sid
+#   benign      every --benign pcap: 0 such alerts, per sid
 # Capture profiles (--profiles rule-test, cyberlab skills/cyberlab/references/capture-profiles.md):
 #   needs --attack and --benign traces in a cyberlab <lab>/out/ dir. With --cyberlab DIR (the cyberlab
 #   scripts dir, $CL from cyberlab_deps.sh acquire) it first runs 'DIR/cyberlab profile <lab> --set
@@ -50,27 +57,59 @@ set -u
 
 die() { echo "Error: $*" >&2; exit 1; }
 S="$(cd "$(dirname "$0")" && pwd)"
+. "$S/srg_docker.sh" || die "missing $S/srg_docker.sh; reinstall the skill."
+LBLS=""
 CMDLINE="$(basename "$0")$(printf ' %q' "$@")"
 RULE=""; SID=""; MIN=1; EVID=""; KEEP=0; PROFILES=""; CLDIR=""
-ATTACKS=(); BENIGNS=(); EXTRAS=(); VARGS=(); LABS=(); PROFILED=()
+ATTACKS=(); BENIGNS=(); EXTRAS=(); SIDARGS=(); SIDS=(); AFOR=(); VARGS=(); LABS=(); PROFILED=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --rule|--sid|--attack|--benign|--extra|--min-alerts|--evidence|--var|--profiles|--cyberlab)
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
       case "$1" in
-        --rule) RULE="$2";; --sid) SID="$2";; --attack) ATTACKS+=("$2");; --benign) BENIGNS+=("$2");;
+        --rule) RULE="$2";; --sid) SIDARGS+=("$2");; --attack) ATTACKS+=("$2");; --benign) BENIGNS+=("$2");;
         --extra) EXTRAS+=("$2");; --min-alerts) MIN="$2";; --evidence) EVID="$2";; --var) VARGS+=(--var "$2");;
         --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";;
       esac
       shift 2;;
+    --label) [ $# -ge 2 ] || die "$1 needs a value (key=value)"; srg_label_add "$2"; LBLS="${LBLS:+$LBLS,}$2"; shift 2;;
+    --max-parallel) [ $# -ge 2 ] || die "$1 needs a value (a number of containers)"; srg_max_set "$2"; shift 2;;
     --keep) KEEP=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
   esac
 done
+[ -z "$LBLS" ] || { SRG_DOCKER_LABEL="${SRG_DOCKER_LABEL:+$SRG_DOCKER_LABEL,}$LBLS"; export SRG_DOCKER_LABEL; }
 [ -n "$RULE" ] || die "missing --rule <file.rules>. Example: $0 --rule rules/1000001.ftp_bruteforce.rules --sid 1000001 --attack labs/1000001.ftp_bruteforce/out/attack.pcap --benign labs/1000001.ftp_bruteforce/out/benign.pcap"
 [ -f "$RULE" ] || die "rule file not found: $RULE"
-case "$SID" in ''|*[!0-9]*) die "--sid must be the numeric sid written in $RULE, got '${SID}'";; esac
+for a in ${SIDARGS[@]+"${SIDARGS[@]}"}; do
+  for s in $(printf '%s' "$a" | tr ',' ' '); do
+    case "$s" in ''|*[!0-9]*) die "--sid must be the numeric sid written in $RULE, got '${s}'";; esac
+    case " ${SIDS[*]-} " in *" $s "*) die "--sid $s is listed twice";; esac
+    SIDS+=("$s")
+  done
+done
+[ ${#SIDS[@]} -gt 0 ] || die "--sid must be the numeric sid written in $RULE, got ''"
+SID="${SIDS[0]}"
+# --attack SIDS=PCAP scopes a trace to some sids (only when the whole value is not itself a file)
+i=0
+for a in ${ATTACKS[@]+"${ATTACKS[@]}"}; do
+  AFOR[$i]=""
+  if [ ! -f "$a" ] && [[ "$a" =~ ^([0-9]+(,[0-9]+)*)=(.+)$ ]]; then
+    AFOR[$i]="${BASH_REMATCH[1]}"; ATTACKS[$i]="${BASH_REMATCH[3]}"
+    for s in $(printf '%s' "${AFOR[$i]}" | tr ',' ' '); do
+      case " ${SIDS[*]} " in *" $s "*) ;; *) die "--attack $a names sid $s, which is not given with --sid";; esac
+    done
+  fi
+  i=$((i+1))
+done
+if [ ${#ATTACKS[@]} -gt 0 ]; then
+  for s in "${SIDS[@]}"; do
+    ok=0; i=0
+    for a in "${ATTACKS[@]}"; do case ",${AFOR[$i]:-$s}," in *",$s,"*) ok=1;; esac; i=$((i+1)); done
+    [ "$ok" = 1 ] || die "sid $s has no --attack trace that gates it: give an unscoped --attack or --attack $s=<pcap>"
+  done
+fi
 case "$MIN" in ''|*[!0-9]*|0) die "--min-alerts must be a positive integer, got '$MIN'";; esac
 NA=${#ATTACKS[@]}; NB=${#BENIGNS[@]}
 if [ "$NA" -gt 0 ] && [ "$NB" -eq 0 ]; then die "--attack given without --benign: pass both (cyberlab attack.pcap and benign.pcap), or neither for no-lab mode."; fi
@@ -106,28 +145,35 @@ relay() { local out rc; out="$("$@")"; rc=$?; [ -n "$out" ] && say "$out"; [ "$r
 relay "$S/suricata.sh" info || exit 1
 
 # 1. rule shape
-SHAPE="$(awk -v sid="$SID" '
+SHAPE="$(awk -v sids="$(IFS=,; echo "${SIDS[*]}")" '
+  BEGIN { k = split(sids, want, ","); for (j = 1; j <= k; j++) listed[want[j]] = 1 }
   /^[[:space:]]*(#|$)/ { next }
   { n++; if ($0 ~ /\\[[:space:]]*$/) cont=1
-    if ($0 ~ ("sid:[[:space:]]*" sid "[[:space:]]*;")) { t++; if ($0 !~ /rev:[[:space:]]*[0-9]+/) norev=1; if ($0 ~ /(flowbits:[[:space:]]*noalert|[;(][[:space:]]*noalert[[:space:]]*;)/) tnoalert=1; next }
+    s = ""; if (match($0, /sid:[[:space:]]*[0-9]+[[:space:]]*;/)) { s=substr($0, RSTART, RLENGTH); gsub(/[^0-9]/, "", s) }
+    if (s != "" && (s in listed)) { t[s]++; if ($0 !~ /rev:[[:space:]]*[0-9]+/) norev[s]=1; if ($0 ~ /(flowbits:[[:space:]]*noalert|[;(][[:space:]]*noalert[[:space:]]*;)/) tnoalert[s]=1; next }
     if ($0 !~ /(flowbits:[[:space:]]*noalert|[;(][[:space:]]*noalert[[:space:]]*;)/) other++
     if (match($0, /sid:[[:space:]]*[0-9]+/)) { s=substr($0, RSTART, RLENGTH); gsub(/[^0-9]/, "", s); if (s+0 < 1000000) lowhelper=s }
     else nosid++ }
   END {
     if (n == 0) { print "FAIL no rule in the file"; exit }
     if (cont) { print "FAIL a line ends with \\ : write each rule on one line"; exit }
-    if (t != 1) { print "FAIL " t+0 " rule(s) with sid:" sid "; need exactly one"; exit }
-    if (norev) { print "FAIL the sid:" sid " rule has no rev:"; exit }
-    if (tnoalert) { print "FAIL the sid:" sid " rule has noalert, so it can never alert"; exit }
-    if (other) { print "FAIL " other " other alerting rule(s); extra rules must be noalert helpers"; exit }
+    for (j = 1; j <= k; j++) { sid = want[j]
+      if (t[sid] != 1) { print "FAIL " t[sid]+0 " rule(s) with sid:" sid "; need exactly one"; exit }
+      if (norev[sid]) { print "FAIL the sid:" sid " rule has no rev:"; exit }
+      if (tnoalert[sid]) { print "FAIL the sid:" sid " rule has noalert, so it can never alert"; exit } }
+    if (other) { print "FAIL " other " other alerting rule(s); extra rules must be noalert helpers" (k > 1 ? " or a sid given with --sid" : ""); exit }
     if (nosid) { print "FAIL " nosid " helper rule(s) without sid"; exit }
     if (lowhelper != "") { print "FAIL helper sid " lowhelper " is below 1000000; use local sids"; exit }
-    print "PASS 1 detection rule sid:" sid " + " n-1 " noalert helper(s)" }' "$RULE")"
+    if (k == 1) print "PASS 1 detection rule sid:" sids " + " n-1 " noalert helper(s)"
+    else print "PASS " k " detection rules sid:" sids " + " n-k " noalert helper(s)" }' "$RULE")"
 case "$SHAPE" in
   PASS*) pass rule "${SHAPE#PASS }";;
   *) fail rule "${SHAPE#FAIL }";;
 esac
-[ "$SID" -lt 1000000 ] && note rule "sid $SID is below 1000000 (reserved for published rulesets); use a local sid from suricata.sh next-sid"
+for SID in "${SIDS[@]}"; do
+  [ "$SID" -lt 1000000 ] && note rule "sid $SID is below 1000000 (reserved for published rulesets); use a local sid from suricata.sh next-sid"
+done
+SID="${SIDS[0]}"
 
 # 2. lint
 LINT_OK=1
@@ -193,21 +239,45 @@ for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do note provenance "$(basename "$p"): none
 
 # 4-6. runtime, attack, benign
 mkdir -p "$WORK/run" "$WORK/verdict"
+# gated ROLE INDEX: the sids a trace gates (an --attack trace may be scoped with --attack SIDS=PCAP)
+gated() { local f=""; [ "$1" = attack ] && f="${AFOR[$(( $2 - 1 ))]:-}"; if [ -n "$f" ]; then printf '%s' "$f" | tr ',' ' '; else echo "${SIDS[*]}"; fi; }
+verdict_of() { case "$1" in attack) [ "$2" -ge "$MIN" ] && echo ok || echo miss;; *) [ "$2" -eq 0 ] && echo ok || echo miss;; esac; }
+# tally ROLE INDEX ALERTS: CNT = "sid:n" for every listed sid, V = the verdict of each gated sid (one
+# "ok"/"miss" word per gated sid, so one sid gives one word), D = how the counts are shown, N = the first sid's count
+tally() {
+  local s n g; CNT=""; V=""
+  g=" $(gated "$1" "$2") "
+  for s in "${SIDS[@]}"; do
+    n="$("$S/suricata.sh" count --alerts "$3" --sid "$s")" || die "counting alerts failed for $(basename "$(dirname "$3")")"
+    CNT="$CNT $s:$n"
+    case "$g" in *" $s "*) V="$V $(verdict_of "$1" "$n")";; esac
+  done
+  CNT="${CNT# }"; V="${V# }"; N="${CNT%% *}"; N="${N#*:}"
+  if [ ${#SIDS[@]} -eq 1 ]; then D="$N alert(s) for sid $SID"; else D="alerts by sid $CNT"; fi
+}
 run_one() { # $1 role, $2 index, $3 pcap
-  local role="$1" label name
+  local role="$1" label name g pair s n missed=0
   label="$1$2_$(basename "$3" .pcap)"; name="$(basename "$3")"
   if [ "$LINT_OK" = 0 ]; then note "$role" "$name: not replayed (lint failed)"; return; fi
   relay "$S/suricata.sh" replay --rules "$RULE" --pcap "$3" --out "$WORK/run/$label" ${VARGS[@]+"${VARGS[@]}"} || { FAILED=1; return; }
-  local n; n="$("$S/suricata.sh" count --alerts "$WORK/run/$label/eve.json" --sid "$SID")" || die "counting alerts failed for $name"
-  case "$role" in attack) [ "$n" -ge "$MIN" ] && echo ok || echo miss;; benign) [ "$n" -eq 0 ] && echo ok || echo miss;; *) false;; esac > "$WORK/verdict/$role$2.none" || rm -f "$WORK/verdict/$role$2.none"
-  case "$role" in
-    attack) if [ "$n" -ge "$MIN" ]; then pass attack "$name: $n alert(s) for sid $SID (need >= $MIN)"
-            else fail attack "$name: $n alert(s) for sid $SID (need >= $MIN)"
-                 "$S/suricata.sh" count --alerts "$WORK/run/$label/eve.json" | sed 's/^/     alerts by gid:sid: /'; fi;;
-    benign) if [ "$n" -eq 0 ]; then pass benign "$name: 0 alerts for sid $SID"
-            else fail benign "$name: $n false-positive alert(s) for sid $SID"; grep -F '"event_type":"alert"' "$WORK/run/$label/eve.json" | head -n 2 | cut -c1-300 | sed 's/^/     sample: /'; fi;;
-    extra)  note extra "$name: $n alert(s) for sid $SID (not cyberlab evidence)";;
-  esac
+  tally "$role" "$2" "$WORK/run/$label/eve.json"
+  [ "$role" = extra ] || echo "$V" > "$WORK/verdict/$role$2.none"
+  g=" $(gated "$role" "$2") "
+  for pair in $CNT; do
+    s="${pair%%:*}"; n="${pair#*:}"
+    case "$role" in
+      attack) case "$g" in
+                *" $s "*) if [ "$n" -ge "$MIN" ]; then pass attack "$name: $n alert(s) for sid $s (need >= $MIN)"
+                          else fail attack "$name: $n alert(s) for sid $s (need >= $MIN)"; missed=1; fi;;
+                *) note attack "$name: $n alert(s) for sid $s (not gated: this trace is scoped to sid${g% })";;
+              esac;;
+      benign) if [ "$n" -eq 0 ]; then pass benign "$name: 0 alerts for sid $s"
+              else fail benign "$name: $n false-positive alert(s) for sid $s"; grep -F '"event_type":"alert"' "$WORK/run/$label/eve.json" | head -n 2 | cut -c1-300 | sed 's/^/     sample: /'; fi;;
+      extra)  note extra "$name: $n alert(s) for sid $s (not cyberlab evidence)";;
+    esac
+  done
+  [ "$missed" = 1 ] && "$S/suricata.sh" count --alerts "$WORK/run/$label/eve.json" | sed 's/^/     alerts by gid:sid: /'
+  return 0
 }
 i=0; for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do i=$((i+1)); run_one attack "$i" "$p"; done
 i=0; for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do i=$((i+1)); run_one benign "$i" "$p"; done
@@ -216,13 +286,15 @@ i=0; for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do i=$((i+1)); run_one extra "$i" "$p
 # 7. capture profiles (--profiles rule-test): cyberlab's checksum-bad and pcapng copies of the traces
 PROF_SET="checksum-bad pcapng"; DEF_CK=auto
 ckname() { case "$1" in none) echo "-k none";; auto) echo "default(checksum-checks auto)";; *) echo "-k $1";; esac; }
-verdict_of() { case "$1" in attack) [ "$2" -ge "$MIN" ] && echo ok || echo miss;; *) [ "$2" -eq 0 ] && echo ok || echo miss;; esac; }
-want_of() { case "$1:$2" in attack:ok) echo ">= $MIN alert(s)";; attack:*) echo "< $MIN alert(s)";; *:ok) echo "0 alerts";; *) echo "false-positive alert(s)";; esac; }
+# want_of ROLE VERDICT: the verdict in words; with several sids, all "ok" reads as one "ok"
+want_of() { local v="$2"; case " $v " in *" miss "*) [ "$v" = miss ] || v=miss-some;; *) v=ok;; esac
+  case "$1:$v" in attack:miss-some) echo "< $MIN alert(s) for a gated sid"; return;; benign:miss-some) echo "false-positive alert(s) for a sid"; return;; esac
+  case "$1:$v" in attack:ok) echo ">= $MIN alert(s)";; attack:*) echo "< $MIN alert(s)";; *:ok) echo "0 alerts";; *) echo "false-positive alert(s)";; esac; }
 pstem() { local b; b="$(basename "$1")"; b="${b%.pcapng}"; echo "${b%.pcap}"; }
-# preplay LABEL PCAP MODE: replay in checksum MODE; N = alerts for $SID; returns 2 when the replay failed
+# preplay LABEL PCAP MODE ROLE INDEX: replay in checksum MODE; tally sets V, D and N; returns 2 when the replay failed
 preplay() {
   relay "$S/suricata.sh" replay --rules "$RULE" --pcap "$2" --out "$WORK/run/$1" --checksum "$3" ${VARGS[@]+"${VARGS[@]}"} || return 2
-  N="$("$S/suricata.sh" count --alerts "$WORK/run/$1/eve.json" --sid "$SID")" || die "counting alerts failed for $(basename "$2")"
+  tally "$4" "$5" "$WORK/run/$1/eve.json"
 }
 profiles() {
   local prof role i p name ref v out status path mode pn hint l rc names CLLOG=""
@@ -235,10 +307,10 @@ profiles() {
       i=$((i+1)); name="$(basename "$p")"
       ref="$(cat "$WORK/verdict/$role$i.none" 2>/dev/null)"
       [ -n "$ref" ] || { note profile "$name: profiles not replayed (the original's replay failed)"; continue; }
-      preplay "$role${i}_$(pstem "$p")_original_$DEF_CK" "$p" "$DEF_CK" || { FAILED=1; continue; }
-      v="$(verdict_of "$role" "$N")"; echo "$v" > "$WORK/verdict/$role$i.$DEF_CK"
-      if [ "$v" = "$ref" ]; then pass profile "original $(ckname "$DEF_CK") $name: $N alert(s) for sid $SID, same verdict as -k none ($(want_of "$role" "$v"))"
-      else note profile "original $(ckname "$DEF_CK") $name: $N alert(s) for sid $SID where -k none gave $(want_of "$role" "$ref"): the lab trace itself fails the checksum checks; the profile runs below compare like with like"; fi
+      preplay "$role${i}_$(pstem "$p")_original_$DEF_CK" "$p" "$DEF_CK" "$role" "$i" || { FAILED=1; continue; }
+      v="$V"; echo "$v" > "$WORK/verdict/$role$i.$DEF_CK"
+      if [ "$v" = "$ref" ]; then pass profile "original $(ckname "$DEF_CK") $name: $D, same verdict as -k none ($(want_of "$role" "$v"))"
+      else note profile "original $(ckname "$DEF_CK") $name: $D where -k none gave $(want_of "$role" "$ref"): the lab trace itself fails the checksum checks; the profile runs below compare like with like"; fi
     done
   done
   if [ -n "$CLDIR" ]; then
@@ -271,20 +343,20 @@ profiles() {
         for mode in "$DEF_CK" none; do
           ref="$(cat "$WORK/verdict/$role$i.$mode" 2>/dev/null)"
           [ -n "$ref" ] || { note profile "$pn $(ckname "$mode"): not replayed (no verdict on the original in this mode)"; continue; }
-          preplay "$role${i}_$(pstem "$p")_${prof}_$mode" "$path" "$mode" || { FAILED=1; continue; }
-          v="$(verdict_of "$role" "$N")"
+          preplay "$role${i}_$(pstem "$p")_${prof}_$mode" "$path" "$mode" "$role" "$i" || { FAILED=1; continue; }
+          v="$V"
           if [ "$v" = "$ref" ]; then
-            pass profile "$pn $(ckname "$mode"): $N alert(s) for sid $SID, same verdict as the original ($(want_of "$role" "$v"))"
+            pass profile "$pn $(ckname "$mode"): $D, same verdict as the original ($(want_of "$role" "$v"))"
           elif [ "$mode" = none ]; then
             hint="the verdict changes with checksum checks off"; [ "$prof" = pcapng ] && hint="$hint; a pcapng miss points at the reader, not the rule"
-            fail profile "$pn $(ckname "$mode"): $N alert(s) for sid $SID where the original gave $(want_of "$role" "$ref"): $hint"
+            fail profile "$pn $(ckname "$mode"): $D where the original gave $(want_of "$role" "$ref"): $hint"
           else
             case "$prof" in
               checksum-bad) hint="Suricata's default checksum-checks: auto judged this short trace's checksums and skipped its packets; the full dataset may be judged differently, so run the evaluation with -k none (and try -k all for the strict behaviour)";;
               pcapng) hint="only the file format differs: check the engine's pcapng reader";;
               *) hint="the profile changes the verdict in the default checksum mode";;
             esac
-            note profile "$pn $(ckname "$mode"): $N alert(s) for sid $SID where the original gave $(want_of "$role" "$ref") in the same mode: $hint"
+            note profile "$pn $(ckname "$mode"): $D where the original gave $(want_of "$role" "$ref") in the same mode: $hint"
           fi
         done
       done

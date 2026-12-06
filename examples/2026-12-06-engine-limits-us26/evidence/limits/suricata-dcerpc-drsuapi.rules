@@ -1,0 +1,2 @@
+alert dcerpc any any -> any any (msg:"probe dcerpc.iface drsuapi + opnum 5"; flow:established,to_server; dcerpc.iface:e3514235-4b06-11d1-ab04-00c04fc2dcd2; dcerpc.opnum:5; sid:1097901; rev:1;)
+alert tcp any any -> any any (msg:"probe dcerpc.iface drsuapi + opnum 5 on tcp"; flow:established,to_server; dcerpc.iface:e3514235-4b06-11d1-ab04-00c04fc2dcd2; dcerpc.opnum:5; sid:1097902; rev:1;)

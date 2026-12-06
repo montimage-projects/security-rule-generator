@@ -1390,5 +1390,146 @@
         "why": "ATT&CK entry for service scanning, the Mirai scan whose detection by rule 302 tags the infected host"
       }
     ]
+  },
+  "cic-ids2017": {
+    "note": "CIC-IDS2017 (Sharafaldin, Habibi Lashkari, Ghorbani, ICISSP 2018) is a public intrusion detection dataset of five days of labelled traffic. These rules were scored on its Thursday 2017-07-06 capture: web login brute force, cross-site scripting and SQL injection against DVWA, and an infiltration with a Metasploit session and an internal port scan. Flows are scored against the original CIC labels and the CNS2022 corrected labels, next to the Snort and Suricata results of Asad, Adhikari and Gashi (International Journal of Information Security, 2024, doi:10.1007/s10207-023-00794-9).",
+    "tags": [
+      {
+        "label": "Brute force",
+        "aliases": [
+          "login brute force",
+          "password guessing",
+          "web login",
+          "dvwa"
+        ]
+      },
+      {
+        "label": "Injection",
+        "aliases": [
+          "sql injection",
+          "sqli",
+          "cross-site scripting",
+          "xss"
+        ]
+      },
+      {
+        "label": "Port scan",
+        "aliases": [
+          "nmap",
+          "internal port scan",
+          "network service discovery",
+          "os detection"
+        ]
+      },
+      {
+        "label": "C2",
+        "aliases": [
+          "meterpreter",
+          "metasploit",
+          "reverse shell",
+          "infiltration"
+        ]
+      },
+      {
+        "label": "Benchmark dataset",
+        "aliases": [
+          "evaluation dataset",
+          "labelled pcaps",
+          "intrusion detection dataset",
+          "cic-ids2017",
+          "cns2022"
+        ]
+      }
+    ],
+    "refs": [
+      {
+        "title": "Intrusion Detection Evaluation Dataset (CIC-IDS2017)",
+        "publisher": "Canadian Institute for Cybersecurity, UNB (Sharafaldin, Habibi Lashkari, Ghorbani, ICISSP 2018)",
+        "type": "research",
+        "date": null,
+        "url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+        "why": "Dataset the rules are evaluated on: the Thursday 2017-07-06 capture and its original flow labels"
+      },
+      {
+        "title": "Error Prevalence in NIDS datasets: A Case Study on CIC-IDS-2017 and CSE-CIC-IDS-2018",
+        "publisher": "IEEE CNS 2022 (Liu, Engelen, Lynar, Essam, Joosen)",
+        "type": "research",
+        "date": null,
+        "url": "https://intrusion-detection.distrinet-research.be/CNS2022/",
+        "why": "Corrected CIC-IDS2017 labels (CNS2022), the primary label set the run scores against"
+      },
+      {
+        "title": "Brute Force: Password Guessing, Sub-technique T1110.001",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1110/001/",
+        "why": "ATT&CK sub-technique of the DVWA login brute force the brute-force rules detect"
+      },
+      {
+        "title": "Exploit Public-Facing Application, Technique T1190",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1190/",
+        "why": "ATT&CK technique of the SQL injection and cross-site scripting against DVWA"
+      },
+      {
+        "title": "Command and Scripting Interpreter: JavaScript, Sub-technique T1059.007",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1059/007/",
+        "why": "ATT&CK sub-technique of the injected script the XSS rules detect"
+      },
+      {
+        "title": "Network Service Discovery, Technique T1046",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1046/",
+        "why": "ATT&CK technique of the internal port scan the scan rules detect"
+      },
+      {
+        "title": "Command and Scripting Interpreter: Windows Command Shell, Sub-technique T1059.003",
+        "publisher": "MITRE ATT&CK",
+        "type": "mitre",
+        "date": null,
+        "url": "https://attack.mitre.org/techniques/T1059/003/",
+        "why": "ATT&CK sub-technique of the Windows command reverse shell the infiltration rules detect"
+      },
+      {
+        "title": "CAPEC-49: Password Brute Forcing",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/49.html",
+        "why": "Attack-pattern entry for the login brute force"
+      },
+      {
+        "title": "CAPEC-66: SQL Injection",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/66.html",
+        "why": "Attack-pattern entry for the SQL injection the SQLi rules detect"
+      },
+      {
+        "title": "CAPEC-63: Cross-Site Scripting (XSS)",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/63.html",
+        "why": "Attack-pattern entry for the cross-site scripting the XSS rules detect"
+      },
+      {
+        "title": "CAPEC-300: Port Scanning",
+        "publisher": "MITRE CAPEC",
+        "type": "mitre",
+        "date": null,
+        "url": "https://capec.mitre.org/data/definitions/300.html",
+        "why": "Attack-pattern entry for the port scans the scan rules detect"
+      }
+    ]
   }
 }

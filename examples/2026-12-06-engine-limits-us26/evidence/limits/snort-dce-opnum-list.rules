@@ -1,0 +1,1 @@
+alert tcp any any -> any [139,445] ( msg:"probe dce_opnum list"; flow:to_server,established; dce_iface:uuid 338cd001-2244-31f1-aaaa-900038001003; dce_opnum:"6,22"; service:netbios-ssn; sid:1096902; rev:1; )

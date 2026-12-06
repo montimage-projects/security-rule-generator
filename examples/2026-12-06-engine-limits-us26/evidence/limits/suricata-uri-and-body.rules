@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"probe http.uri with to_client file.data"; flow:established,to_client; http.uri; content:"/beacon"; file.data; content:"eyJ"; startswith; sid:1097904; rev:1;)

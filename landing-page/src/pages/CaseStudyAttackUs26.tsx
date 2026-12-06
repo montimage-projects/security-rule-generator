@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 import { OWN_RULES, ownHit as ownFired } from "@/lib/attack-us26";
 import data from "@/generated/attack-us26.json";
 
-// Every result on this page is generated from examples/2026-12-02-attack-us26/evidence/ by
-// scripts/build-attack-us26-data.mjs (detection.csv, scores.csv, table4_compare.csv, fp/*.csv,
+// Every result on this page is generated from examples/2026-12-02-attack-us26/evidence/ (the pilot) and
+// examples/2026-12-05-attack-us26-batch2/ (the Batch 2 section) by scripts/build-attack-us26-data.mjs (detection.csv, scores.csv, table4_compare.csv, fp/*.csv,
 // captures.tsv, runs/*/*/counts.tsv). Typed by hand: the paper's Table 4 cells and Table 5 rows
 // (Muñoz-Calle et al., Computers & Security 172, 2027, as quoted in report.md and issue #91), the
 // CSE-CIC-IDS2018 schedule slots (report.md section 5), and which rule was written for which pcap
@@ -179,6 +179,28 @@ const hoicSessions = firedOf("et2-max", tcpFlood.name).find((x) => x.id === "200
 const tcpRate = hoicSessions / (tcpFlood.lastTs - tcpFlood.firstTs) / FLOOD_ATTACKERS;
 const xss = (rs: string) => firedOf(rs, "T1203-Exploitation_for_Client_Execution");
 
+// ---- Batch 2 (examples/2026-12-05-attack-us26-batch2/): rules for captures the archive does not hold, so no
+// detection is shown. Everything below comes from data.batch2 (selection.tsv, fp/*.csv, lab/shared/MANIFEST.tsv,
+// refresh-diff.md and report.md section 4.1, read by scripts/build-attack-us26-data.mjs).
+const RUN2 = "2026-12-05-attack-us26-batch2";
+const RUN2_URL = EXAMPLES_URL + "/" + RUN2;
+const blob2 = (f: string) => REPO_URL + "/blob/main/examples/" + RUN2 + "/" + f;
+const B2 = data.batch2;
+const B2N = B2.captures.length;
+const B2_ENGINES = [
+  { key: "mmt" as const, label: "mmt-security" },
+  { key: "snort" as const, label: "Snort 3" },
+  { key: "suricata" as const, label: "Suricata 7" },
+];
+const ENGINE_LABEL: Record<string, string> = { mmt: "mmt-security", snort: "Snort 3", suricata: "Suricata 7" };
+const fp2Of = (rs: string) => B2.fp.find((f) => f.ruleset === rs)!;
+const RS3_LABEL: Record<string, string> = { hit: "hit", miss: "miss", partial: "partial" };
+const rs3Count = (s: string) => B2.captures.filter((c) => c.rs3 === s).length;
+const b2Sids = (rs: string) => B2.fpSids.filter((s) => s.ruleset === rs);
+const b2Sum = (rs: string, n: number) => b2Sids(rs).slice(0, n).reduce((a, s) => a + s.fpFlows, 0);
+const fpr = (v: number) => (v >= 0.01 ? pct(v) : sig(100 * v, 2) + " %");
+const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
+
 const STATS = [
   { v: N + " of " + data.datasetCaptures, k: "pcaps published", d: "the archive lists " + data.datasetCaptures + " captures but holds " + N + ", and none of the paper's Snort configurations" },
   { v: String(RULES_TOTAL), k: "rules written blind", d: data.rules.mmt.length + " mmt-security, " + data.rules.snort.length + " Snort 3 and " + data.rules.suricata.length + " Suricata 7, from each pcap's ATT&CK id and one-line description" },
@@ -196,7 +218,8 @@ const STEPS = [
 ];
 
 const CAVEATS = [
-  "**" + N + " pcaps, " + word(TECHNIQUES) + " techniques.** No conclusion about the paper's 76 techniques follows. The captures made for the dataset itself, where the paper finds the real gaps in the default rule sets, are not published.",
+  "**" + N + " pcaps, " + word(TECHNIQUES) + " techniques scored.** No conclusion about the paper's 76 techniques follows. The captures made for the dataset itself, where the paper finds the real gaps in the default rule sets, are not published.",
+  "**Batch 2 has no detection result.** Its rules for " + B2.techniques + " techniques and " + B2N + " captures were tested only on lab traffic and on the benign subset. Until the authors publish those captures, nothing on this page says whether they detect the dataset's attacks.",
   "**Metadata against content.** " + word(MISMATCH)[0].toUpperCase() + word(MISMATCH).slice(1) + " of the " + word(N) + " pcaps do not hold the attack their metadata names. The writers followed the metadata, as the fairness rule requires, so their rules target nmap scans, Ares and LOIC in TCP mode, which are not in the captures.",
   "**No frozen rule sets.** The ET baselines use ET Open of 2026-12-01, not the paper's April 2026 sets, which are not in the archive. Talos (RS1, RS4) was not run.",
   "**The benign subset is small.** One day of ten, department hosts only (none of the server hosts our web rules target), " + data.benignFlows.toLocaleString("en-US").replace(/,/g, " ") + " flows against the paper's " + int(PAPER_BENIGN_FLOWS) + ". Only FPR compares directly with Table 5.",
@@ -333,7 +356,11 @@ function Hero() {
             <strong className="font-semibold text-warn">
               Pilot on {N} of {data.datasetCaptures} pcaps.
             </strong>{" "}
-            The published archive holds only {N} of the dataset's {data.datasetCaptures} captures, and no <code className="font-mono text-[14px]">snort/</code> directory with the paper's rule sets. This covers {word(TECHNIQUES)} techniques. It is not the paper's benchmark, and {word(MISMATCH)} of the {word(N)} pcaps do not hold the attack their label names.{" "}
+            The published archive holds only {N} of the dataset's {data.datasetCaptures} captures, and no <code className="font-mono text-[14px]">snort/</code> directory with the paper's rule sets. This covers {word(TECHNIQUES)} techniques. It is not the paper's benchmark, and {word(MISMATCH)} of the {word(N)} pcaps do not hold the attack their label names. Batch 2 adds rules for {B2N} more captures, which the archive does not hold, so they are{" "}
+            <a href="#batch2" className={LINK}>
+              not scored yet
+            </a>
+            .{" "}
             <a href="#gap" className={LINK}>
               What is missing
             </a>
@@ -384,7 +411,7 @@ function Gap() {
           ))}
         </Table>
       </div>
-      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-subtle">This run uses the {N} available pcaps as a pilot. The full benchmark needs the remaining captures and the snort/ directory from the authors.</p>
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-subtle">The pilot scores the {N} available pcaps. Batch 2 wrote rules for {B2N} unpublished captures ({B2.techniques} techniques) and measured only their false positives. The full benchmark needs the remaining captures and the snort/ directory from the authors.</p>
     </Section>
   );
 }
@@ -758,6 +785,178 @@ function Contents() {
   );
 }
 
+function RuleIds({ ids }: { ids: string[] }) {
+  if (!ids.length) return <span className="text-[13px] text-subtle">none</span>;
+  return <span className={cn(MONO, "text-muted")}>{ids.join(", ")}</span>;
+}
+
+function Batch2() {
+  const sur = fp2Of("suricata");
+  const [s1, s2] = b2Sids("suricata");
+  const fpRows: { name: string; f: { fpFlows: number; fpr: number; fpAlertsRaw: number; sids: number }; strong?: boolean; note?: string }[] = [
+    ...B2_ENGINES.map((e) => ({ name: e.label + ", batch 2", f: fp2Of(e.key), strong: true })),
+    ...OURS.map((r) => ({ name: r.label + ", pilot", f: fpOf(r.id) })),
+    ...["et2-default", "et2-max", "et-suricata"].map((rs) => ({ name: LABEL[rs], f: fpOf(rs) })),
+  ];
+  return (
+    <Section id="batch2" eyebrow="Batch 2" title={"Rules for " + B2.techniques + " more techniques and " + B2N + " captures the archive does not hold"} intro="The second batch takes every technique the paper's RS3 (Talos + ET Open default) misses or detects only partly, then spreads across tactics. The same three skills wrote the rules blind, from each capture's ATT&CK id and one-line metadata, and tested them on their own lab traffic.">
+      <div role="note" className="mt-8 flex max-w-3xl gap-3 rounded-xl border border-warn/50 bg-warn/5 p-5">
+        <CircleAlert className="mt-0.5 size-5 shrink-0 text-warn" aria-hidden />
+        <p className="text-[15px] leading-relaxed text-ink/90">
+          <strong className="font-semibold text-warn">Detection is not scored yet.</strong> None of the {B2N} batch-2 captures is among the {N} the archive publishes, so this section has no detection or recall figure. It shows which captures have a rule, next to the paper's cells, and the rules' false positives on the pilot's benign subset. The scorer is ready for the day the authors publish the captures.
+        </p>
+      </div>
+      <dl className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+        {B2_ENGINES.map((e) => (
+          <div key={e.key} className="bg-ground p-5">
+            <dt className="text-sm text-subtle">{e.label}</dt>
+            <dd className="mt-2 font-display text-4xl font-bold tracking-[-0.04em] text-ink tabular-nums">{B2.counts[e.key].rules}</dd>
+            <dd className="mt-1 text-sm leading-snug text-muted">
+              alerting rules (helpers not counted); a rule for {B2.counts[e.key].captures} of {B2N} captures
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <h3 className="mt-16 font-display text-2xl font-semibold tracking-[-0.02em]">Which captures have a rule, next to the paper</h3>
+      <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-muted">
+        Paper cells as in Table 4: ● every pcap of the technique detected, ○ none, k/n partly. RS3 status: {rs3Count("miss")} captures are RS3 misses, {rs3Count("partial")} partial, {rs3Count("hit")} hits. The engine columns list the rules written for the capture, not detections.
+      </p>
+      <div className="mt-6">
+        <Table caption="Batch-2 captures: tactic, the paper's Table 4 cells and the rules written per engine (rules written, not detections)" head={["Capture", "Tactic", "Paper RS3 status", ...RS.map((r) => "Paper " + r), "mmt-security rules", "Snort 3 rules", "Suricata 7 rules"]} min="96rem">
+          {B2.captures.map((c) => (
+            <tr key={c.name} className="transition-colors hover:bg-panel/60">
+              <th scope="row" className="px-4 py-3 text-left font-normal">
+                <span className="block whitespace-nowrap font-mono text-[13px] text-ink/90">{c.name}</span>
+                <span className="mt-0.5 block min-w-[16rem] text-[12.5px] leading-snug text-subtle">{c.attack}</span>
+              </th>
+              <td className="whitespace-nowrap px-4 py-3 text-[13.5px] text-muted">{c.tactic}</td>
+              <td className={cn(TD, "text-[13px]", c.rs3 === "miss" ? "text-warn" : c.rs3 === "partial" ? "text-muted" : "text-subtle")}>
+                {RS3_LABEL[c.rs3]}
+                {c.rs3 === "partial" ? " " + c.rs[2] : ""}
+              </td>
+              {c.rs.map((v, i) => (
+                <td key={RS[i]} className={TD}>
+                  <Paper v={v} />
+                </td>
+              ))}
+              {B2_ENGINES.map((e) => (
+                <td key={e.key} className="px-4 py-3 align-top">
+                  <RuleIds ids={c.rules[e.key]} />
+                </td>
+              ))}
+            </tr>
+          ))}
+          <Row name={"Captures with a rule, of " + B2N} strong>
+            <td colSpan={8} className="px-4 py-3 text-[13px] text-subtle">
+              Not a detection count.
+            </td>
+            {B2_ENGINES.map((e) => (
+              <td key={e.key} className={cn(TD, MONO, "font-semibold text-ink")}>
+                {B2.counts[e.key].captures}
+              </td>
+            ))}
+          </Row>
+        </Table>
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-subtle">
+        <Rich text={"Batch-2 rules are not in the catalog until they are scored; the ids are in the [run folder](" + RUN2_URL + ") (`mmt-rules/`, `rules/`, `rules-suricata/`). T1070.005 (`net use /delete`) has no rule in any engine: on the wire it is an ordinary SMB2 share close. Why some captures have no rule in one engine is in [report.md section 2](" + blob2("report.md") + ")."} />
+      </p>
+
+      <h3 className="mt-16 font-display text-2xl font-semibold tracking-[-0.02em]">False positives on the same benign subset</h3>
+      <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-muted">
+        All batch-2 rules of an engine replayed together on the pilot's {fpOf("snort").pcaps} CSE-CIC-IDS2018 host captures ({int(B2.benignFlows)} flows, the same denominators as the pilot). Every alert counts as a false positive. FTTAR and GM need true positives, so they wait for the captures.
+      </p>
+      <div className="mt-6 max-w-4xl">
+        <Table caption="False positives on the CSE-CIC-IDS2018 benign subset: batch-2 rules, pilot rules and ET Open" head={["Ruleset", "FP flows", "FPR (per flow)", "Raw alerts", "Distinct sids"]} min="40rem">
+          {fpRows.map((r) => (
+            <Row key={r.name} name={r.name} strong={r.strong}>
+              <td className={cn(TD, MONO)}>{int(r.f.fpFlows)}</td>
+              <td className={cn(TD, MONO, r.strong ? "text-ink" : "text-muted")}>{fpr(r.f.fpr)}</td>
+              <td className={cn(TD, MONO, "text-muted")}>{int(r.f.fpAlertsRaw)}</td>
+              <td className={cn(TD, MONO, "text-muted")}>{r.f.sids}</td>
+            </Row>
+          ))}
+          {TABLE5.map((t) => (
+            <Row key={t.id} name={<em>{t.label}</em>}>
+              <td className={cn(TD, MONO, "italic text-subtle")}>{int(t.fpFlows)}</td>
+              <td className={cn(TD, MONO, "italic text-subtle")}>{pct(t.fpr)}</td>
+              <td className={cn(TD, MONO, "italic text-subtle")}>{int(t.fpAlertsRaw)}</td>
+              <td className={cn(TD, MONO, "italic text-subtle")}>{t.sids}</td>
+            </Row>
+          ))}
+        </Table>
+      </div>
+      <ul className="mt-8 max-w-4xl space-y-4">
+        {[
+          ...(Math.max(...B2.fp.map((f) => f.fpr)) < Math.min(fpOf("et2-default").fpr, fpOf("et-suricata").fpr)
+            ? ["**Every batch-2 engine stays below ET Open on this subset.** The highest, Suricata 7 at " + fpr(sur.fpr) + ", compares with " + pct(fpOf("et2-default").fpr) + " for ET Open default and " + pct(fpOf("et-suricata").fpr) + " for ET Open on Suricata."]
+            : []),
+          "**Two MS17-010 rules make most of Suricata's.** " + s1.sid + " and " + s2.sid + " (" + s1.msg + "; " + s2.msg + ") account for " + int(b2Sum("suricata", 2)) + " of " + int(sur.fpFlows) + " FP flows, on inbound SMB probes from the Internet that the benign day contains.",
+          "**Not the pilot's noise.** " +
+            OURS.map((r) => r.label + " " + int(fp2Of(r.id).fpFlows) + " FP flows against the pilot's " + int(fpOf(r.id).fpFlows)).join("; ") +
+            ". The pilot's Snort 3 false positives were one keep-alive rule, " + snortTop.sid + "; batch 2's come from flood, ICMP-exfiltration and SMB-exploit rules (per rule below).",
+        ].map((c) => (
+          <li key={c} className="flex gap-3 text-[15.5px] leading-relaxed text-muted">
+            <CircleAlert className="mt-1 size-4 shrink-0 text-warn" aria-hidden />
+            <span>
+              <Rich text={c} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <More title="Every batch-2 rule that raised a false positive">
+        <Table caption="False-positive alerts and flows per batch-2 rule on the benign subset" head={["Engine", "Rule", "Message", "FP alerts", "FP flows", "Captures with alerts"]} min="60rem">
+          {B2.fpSids.map((s) => (
+            <Row key={s.ruleset + s.sid} name={ENGINE_LABEL[s.ruleset]}>
+              <td className={cn(TD, MONO)}>{s.sid}</td>
+              <td className="min-w-[22rem] px-4 py-3 text-[13px] leading-snug text-muted">{s.msg}</td>
+              <td className={cn(TD, MONO, "text-muted")}>{int(s.fpAlerts)}</td>
+              <td className={cn(TD, MONO, "text-muted")}>{int(s.fpFlows)}</td>
+              <td className={cn(TD, MONO, "text-muted")}>
+                {s.captures} of {fp2Of(s.ruleset).pcaps}
+              </td>
+            </Row>
+          ))}
+        </Table>
+      </More>
+
+      <h3 className="mt-16 font-display text-2xl font-semibold tracking-[-0.02em]">Crafted evidence replaced with real protocol traffic</h3>
+      <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-muted">
+        The writers were told not to build working offensive labs, so the Windows and Active Directory rules first rested on crafted traces. A Linux-only refresh replaced most of them with traffic from real open-source tools in cyberlab: a Samba AD domain controller driven by impacket, an impacket capture server, and cyberlab's LOIC reimplementation, with cyberlab's default benign set replayed against every rule.
+      </p>
+      <div className="mt-6 max-w-4xl">
+        <Table caption="Real-protocol lab traces of the batch-2 refresh" head={["Lab", "Traces", "Traffic", "Techniques"]} min="36rem">
+          {B2.refresh.labs.map((l) => (
+            <Row key={l.lab} name={<span className="font-mono text-[13px]">{l.lab}</span>}>
+              <td className={cn(TD, MONO, "text-muted")}>{l.traces}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-[13.5px] text-muted">{l.kind}</td>
+              <td className={cn(TD, MONO, "text-muted")}>{l.techniques.length ? l.techniques.join(", ") : "benign only"}</td>
+            </Row>
+          ))}
+        </Table>
+      </div>
+      <ul className="mt-8 grid max-w-5xl gap-4 md:grid-cols-2">
+        {[
+          "**Real attack traffic:** " + B2.refresh.results[0],
+          "**Benign traffic:** " + B2.refresh.results[1],
+          "**Revised on lab traffic only:** " + list(B2.refresh.revised.map((r) => ENGINE_LABEL[r.engine] + " " + r.id)) + "; helpers " + list(B2.refresh.removed.map((r) => ENGINE_LABEL[r.engine] + " " + r.id)) + " dropped. No dataset or benign-subset traffic was used.",
+          "**Added:** " + B2.refresh.addedNote,
+          "**Expected misses:** " + B2.refresh.expectedMisses.map((m) => m.replace(/[;.]$/, "")).join("; ") + ".",
+          "**Still crafted-only:** " + B2.refresh.craftedOnly,
+        ].map((t) => (
+          <li key={t} className="rounded-xl border border-line bg-panel p-6 text-[15px] leading-relaxed text-muted">
+            <Rich text={t} />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-subtle">
+        <Rich text={"[Batch-2 report](" + blob2("report.md") + "): selection, rules per capture, the cross-fire, false positives per rule and the refresh (section 4.1); [the re-evaluation diff](" + blob2("evidence/refresh-diff.md") + ") compares the runs before and after the revisions."} />
+      </p>
+    </Section>
+  );
+}
+
 function Caveats() {
   return (
     <Section id="limits" eyebrow="Read the numbers with these" title="Limits">
@@ -850,10 +1049,13 @@ function Reproduce() {
         <CodeBlock code={REPRODUCE} title="reproduce" label="Reproduction commands" />
         <ul className="space-y-3 text-[15px] leading-relaxed text-muted">
           <li>
-            <Rich text={"[Report](" + blob("report.md") + "): the dataset gap, the fairness rule, every table on this page, the post-hoc look at the pcaps and the limits."} />
+            <Rich text={"[Pilot report](" + blob("report.md") + "): the dataset gap, the fairness rule, every pilot table on this page, the post-hoc look at the pcaps and the limits."} />
           </li>
           <li>
-            <Rich text={"[Run folder](" + RUN_URL + "): the rules, each engine's generation notes, the lab traces, the harness and the scored CSVs this page is generated from."} />
+            <Rich text={"[Pilot run folder](" + RUN_URL + "): the rules, each engine's generation notes, the lab traces, the harness and the scored CSVs the pilot sections are generated from."} />
+          </li>
+          <li>
+            <Rich text={"[Batch-2 report](" + blob2("report.md") + ") and [run folder](" + RUN2_URL + "): the selection, the rules, the lab and real-protocol traces, and the false-positive CSVs the Batch 2 section is generated from."} />
           </li>
         </ul>
       </div>
@@ -883,6 +1085,7 @@ export default function CaseStudyAttackUs26() {
       <Baseline />
       <FalsePositives />
       <Contents />
+      <Batch2 />
       <Caveats />
       <Rules />
       <Citation />
