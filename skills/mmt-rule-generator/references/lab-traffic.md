@@ -2,7 +2,7 @@
 
 Read this in Step 6 to get the generated traces for every variant (external traces found in Step 2 are tested in addition, and replace a lab trace only when cyberlab is unavailable or BLOCKED), or in Step 4 when a DPI request needs one. The `cyberlab` skill owns the lab: it picks the generator, builds an isolated Docker lab, captures, verifies the traces against expectations, and tears the lab down. This skill writes the request, then consumes the traces and their provenance. Never build a Docker lab by hand.
 
-Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Default benign set](#default-benign-set) · [Provenance](#provenance-in-the-report) · [Without cyberlab](#without-cyberlab)
+Contents: [What the rule needs](#what-the-rule-needs) · [Request a mission](#request-a-mission) · [Consume the result](#consume-the-result) · [Default benign set](#default-benign-set) · [Look-alike scenarios](#look-alike-scenarios) · [Provenance](#provenance-in-the-report) · [Without cyberlab](#without-cyberlab)
 
 ## What the rule needs
 
@@ -88,6 +88,35 @@ Attached = every scenario whose row does not name the rule's class. Each attache
 **Lab traffic only.** The scenario traces are lab captures. Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures; a re-run against them is reported as post-hoc.
 
 In the report, under *Results per trace* (never as a Checks row), each scenario trace gets its own provenance row (`lab capture`, `check/lab/benign-noise/`, sha256, frames, its `RESULT PASS` line) and its alert count, marked attached or excluded.
+
+## Look-alike scenarios
+
+The default benign set holds noise that tidy lab traces lack, but it cannot show a heuristic's base rate. In US26 batch 3 the fast-flux DNS rules and a rule on TLS without SNI passed every lab gate, then flagged 0.2–10% of the CSE-CIC-IDS2018 benign flows: CDN answers and RDP over TLS (montimage-projects/security-rule-generator#131). cyberlab's `benign-noise` lab therefore adds look-alike scenarios (montimage-projects/cyberlab#77): `dns-cdn`, `rdp-tls`, `tls-nosni` and `http-exe-download`. Each is the benign traffic a rule class is most often confused with. Run them like the other scenarios (`$CL/cyberlab run <benign-noise lab> <scenario>`); the exclusion table above does not apply to them.
+
+**Strength and class.** Every rule's header carries a `Strength:` line (`references/attack-signal.md` → *In the rule file*):
+
+- `signature`: a constant of the attack or tool, taken from its source;
+- `heuristic`: a shape benign traffic can also have (no SNI, short TTLs, sizes, entropy);
+- `threshold`: a count or rate in a window;
+- `presence-only`: the use of a legitimate service or protocol, such as a cloud-storage SNI;
+- `policy`: an event that is real activity whenever it fires, such as an executable over clear-text HTTP.
+
+A rule whose signal falls in a class below adds `; class <tag>` to that line. Decide both before the first test run and record them under `## Benign scenarios` in `research.md`.
+
+| Rule-class tag | Signal it covers | Look-alike scenarios (`out/<scenario>.pcap`) |
+|---|---|---|
+| `dns-heuristic` | DNS answer shape: several A records, short TTLs, rotating addresses (fast flux, DGA and tunnelling heuristics) | `dns-cdn` |
+| `tls-heuristic` | TLS handshake shape with no tool constant: no SNI, a self-signed or SAN-less certificate, a default subject | `tls-nosni`, `rdp-tls` |
+| `file-download-policy` | a file type delivered over clear-text HTTP or FTP (executables, scripts, macro documents) | `http-exe-download` |
+
+What the scenarios gate:
+
+- A `heuristic`, `threshold` or `presence-only` rule with a class tag runs each scenario of its row as one more `--benign`: 0 alerts. An alert there is a false positive: fix the rule if the look-alike can be told apart. Otherwise keep it, move that scenario to the separate informational run (MMT's `test_rule.sh` has no `--extra`), and put its alert count in the look-alike estimate. A rule kept with an alerting look-alike is at most PARTIAL.
+- A `policy` rule with a class tag alerts on its scenario by design: the count is its base rate. Run it in the separate informational run and report the count.
+- Every `heuristic`, `threshold` and `presence-only` rule, tagged or not, gets a written **look-alike estimate**: which benign traffic of a real network matches the signal, and how often (for example "every internal resolver relaying CDN answers: thousands of flows a day"). It goes in the report's *Rules by strength* row (`references/final-report.md`).
+- A `signature` rule needs no scenario beyond the default set.
+
+**Missing scenario.** Before montimage-projects/cyberlab#77 lands, the `benign-noise` template may lack these modes, and a scenario run can be BLOCKED. Then write `<scenario> unavailable: <reason>` in the *Rules by strength* row and in Uncertainty: the run is at most PARTIAL, and `check_attack_signal.py --require-strength` prints `RESULT PARTIAL` (exit 3). Never tune a rule on the scenario after seeing it alert, and never on the US26 or CIC-IDS2018 evaluation captures.
 
 ## Provenance in the report
 

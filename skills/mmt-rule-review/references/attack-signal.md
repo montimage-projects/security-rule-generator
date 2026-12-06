@@ -76,7 +76,9 @@ mmt-security (XML comment right after `<beginning>`; never put `--` inside a com
 <!-- Attack: <one sentence>.
      Signal: <protocol, direction, field/value, window>; distinctive because <reason>.
      Sources: <attack URL>; <detection URL, or "detection: none found">
-     References: ATT&CK <technique ids, comma-separated, or none found>; CAPEC <capec ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found> -->
+     References: ATT&CK <technique ids, comma-separated, or none found>; CAPEC <capec ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found>
+     Strength: <signature|heuristic|threshold|presence-only|policy>[; class <dns-heuristic|tls-heuristic|file-download-policy>]
+     Constants: <constant> <source URL>#L<line>; <constant> lab-only — <why it holds outside the lab> -->
 ```
 
 Snort and Suricata (`#` lines before the rule):
@@ -86,9 +88,16 @@ Snort and Suricata (`#` lines before the rule):
 # Signal: <protocol, direction, field/value, threshold>; distinctive because <reason>.
 # Sources: <attack URL>; <detection URL or "detection: none found">
 # References: ATT&CK <technique ids, comma-separated, or none found>; CAPEC <capec ids, comma-separated, or none found>; CVE <cve ids, comma-separated, or none found>
+# Strength: <signature|heuristic|threshold|presence-only|policy>[; class <dns-heuristic|tls-heuristic|file-download-policy>]
+# Constants: <constant> <source URL>#L<line>; <constant> lab-only — <why it holds outside the lab>
 ```
 
 Filled in, for example: `References: ATT&CK T1498.001, T1499.001; CAPEC none found; CVE none found`, `References: ATT&CK T1110.001; CAPEC CAPEC-49; CVE none found` or `References: ATT&CK T1190; CVE CVE-2021-44228`. The CAPEC part is optional: drop it, with its `;`, when the run did not look. Each part opens with its keyword (`ATT&CK`, `CAPEC`, `CVE`) and parts are separated by `;`, so separate the places in a `searched:` list with commas. `References` is capitalised; a lowercase `reference:` line copied from an original rule does not count.
+
+The generator skills add two lines (montimage-projects/security-rule-generator#131, #132); the converters and reviews may add them:
+
+- `Strength:` says how much the match alone proves: `signature` (a constant of the attack or tool, from its source), `heuristic` (a shape benign traffic can also have), `threshold` (a count or rate in a window), `presence-only` (the use of a legitimate service) or `policy` (real activity whenever it fires). `; class <tag>` names the rule classes whose look-alike scenarios it must face (`dns-heuristic`, `tls-heuristic`, `file-download-policy`; the generators' `references/lab-traffic.md` → *Look-alike scenarios*). For example `Strength: heuristic; class dns-heuristic`.
+- `Constants:` gives, for each constant the rule matches, the source it comes from: a URL with its line (`#L42` or `line 42`), or `lab-only — <reason>` for a value seen only in a lab trace. Entries are separated by `;`. For example `Constants: "/beacon" https://github.com/mitre/sandcat/blob/<commit>/gocat/contact/http.go#L31; |05 00 00| https://pubs.opengroup.org/onlinepubs/9629399/chap12.htm line 1`.
 
 ## The check
 
@@ -102,6 +111,8 @@ It prints a `PASS` or `FAIL` line per item and then `RESULT PASS` (exit 0) or `R
 - `**References.**` has an `ATT&CK:` line and a `CVE:` line, each with well-formed ids (`T1234` or `T1234.001`; `CVE-YYYY-NNNN`) and the attack.mitre.org or cve.org/nvd.nist.gov URL, or `none found — searched: …`; a malformed id such as `T104` or `CVE-21-1` fails; a `CAPEC:` line, when present, is checked the same way (`CAPEC-123`, a capec.mitre.org/data/definitions/ URL), and `CAPEC-049` fails;
 - each rule file's comments hold `Attack:`, `Signal:` and `Sources:` with text, the `Sources:` line gives at least the attack URL, and an XML rule still parses;
 - each rule file's comments hold a `References:` line with an `ATT&CK` part and a `CVE` part, and optionally a `CAPEC` part, each giving well-formed ids or `none found`, and every id it names, CAPEC ids included, appears in the report's `**References.**` for that rule;
-- nothing still holds a template placeholder such as `<one sentence>`, `<URL fetched in this run>` or `<technique ids, comma-separated, or none found>`.
+- nothing still holds a template placeholder such as `<one sentence>`, `<URL fetched in this run>` or `<technique ids, comma-separated, or none found>`;
+- a `Strength:` line, when present, gives one of the five values and only known class tags; with `--require-strength` (the generators' Step 8) every rule needs one, and the report needs a `## Rules by strength` row per rule whose strength matches, with a look-alike estimate for a heuristic, threshold or presence-only rule. A look-alike scenario of the rule's class missing from that row prints `PARTIAL` and `RESULT PARTIAL` (exit 3);
+- a `Signal:` line that names constants (quoted strings, `|hex|` bytes, code spans, `0x` numbers) with no `Constants:` line, or a `Constants:` entry with no URL, no line or no reason for `lab-only`, prints `WARN`. A WARN never changes the result.
 
 The rule id is the leading number of the rule file name (`230.ftp_password_guessing.xml` → 230).

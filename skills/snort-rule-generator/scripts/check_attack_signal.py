@@ -7,11 +7,18 @@ CVE ids of the attack (each with its URL), or says "none found — searched: …
 file's comment carries a References line naming the same ids, or "none found": an ATT&CK part and a
 CVE part, plus an optional CAPEC part, keyed by their leading word in any order.
 
+A rule comment may also carry a Strength line (#131: signature, heuristic, threshold, presence-only or
+policy, plus "class <tag>" for the rule classes whose look-alike scenarios it must face) and a Constants line
+(#132: where each matched constant comes from). Strength is checked when present and required with
+--require-strength, which also reads the report's "## Rules by strength" table. Constants never changes the
+result: a Signal line that names constants without a Constants line that cites a source prints WARN.
+
 Usage:
-  check_attack_signal.py --report REPORT.md --rule RULE [--rule RULE ...]
+  check_attack_signal.py --report REPORT.md --rule RULE [--rule RULE ...] [--require-strength]
   check_attack_signal.py --explanation attack-signal.md
 
-Prints PASS/FAIL per item, then RESULT PASS (exit 0) or RESULT FAIL (exit 2). Exit 1: usage error.
+Prints PASS/FAIL (and WARN, PARTIAL) per item, then RESULT PASS (exit 0), RESULT FAIL (exit 2) or, with
+--require-strength only, RESULT PARTIAL (exit 3: a required look-alike scenario is missing). Exit 1: usage error.
 Standard library only. The same file is shipped in every skill's scripts/.
 """
 
@@ -64,6 +71,25 @@ CAPEC_PART = re.compile(r"(?:\s*:\s*|\s+)(?:CAPEC-|\d|none\b)", re.IGNORECASE)
 # How a required part was found before CAPEC parts existed: anywhere on the line, up to the next ";".
 # Kept as a fallback so a line written that way ("ATT&CK T1046, CVE none found") still passes.
 LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)")}
+
+# #131: how much the match alone proves. A heuristic, threshold or presence-only rule must face the benign
+# look-alike scenarios of its rule classes (cyberlab benign-noise, references/lab-traffic.md) and carry a
+# written look-alike estimate; policy rules alert on real activity by design and report a base rate.
+STRENGTHS = ("signature", "heuristic", "threshold", "presence-only", "policy")
+NEEDS_ESTIMATE = ("heuristic", "threshold", "presence-only")
+RULE_CLASSES = {
+    "dns-heuristic": ("dns-cdn",),
+    "tls-heuristic": ("tls-nosni", "rdp-tls"),
+    "file-download-policy": ("http-exe-download",),
+}
+STRENGTH_LINE = re.compile(r"\bStrength[ \t]*:[ \t]*(\S[^\n]*)")
+CLASS_PART = re.compile(r"\bclass(?:es)?\b[ \t]*:?[ \t]*([^;]*)", re.IGNORECASE)
+BY_STRENGTH = re.compile(r"^##\s+Rules by strength\b.*$", re.IGNORECASE | re.MULTILINE)
+# #132: constants a Signal line names (quoted strings, |hex| bytes, code spans, 0x numbers) and where they come from.
+CONSTANT = re.compile(r'"[^"\n]{2,}"|\|[0-9A-Fa-f]{2}(?: ?[0-9A-Fa-f]{2})*\||`[^`\n]+`|\b0x[0-9A-Fa-f]{2,}\b')
+CONSTANTS_LINE = re.compile(r"\bConstants[ \t]*:[ \t]*(\S[^\n]*)")
+SOURCE_LINE = re.compile(r"#L\d+|\blines? \d+", re.IGNORECASE)
+LAB_ONLY = re.compile(r"\blab-only\b\W*(.*)", re.IGNORECASE)
 
 
 def ref_ids(kind: str, text: str) -> tuple[list[str], list[str]]:
@@ -118,7 +144,7 @@ def label_texts(block: str) -> dict[str, str]:
     return texts
 
 
-def check_block(where: str, block: str, out: list[tuple[bool, str]]) -> None:
+def check_block(where: str, block: str, out: list[tuple[bool | str, str]]) -> None:
     texts = label_texts(block)
     for label in LABELS:
         text = texts.get(label.lower(), "")
@@ -195,7 +221,7 @@ def reference_parts(line: str) -> dict[str, str]:
     return parts
 
 
-def check_rule_references(name: str, comments: str, report_ids: set[str] | None, out: list[tuple[bool, str]]) -> None:
+def check_rule_references(name: str, comments: str, report_ids: set[str] | None, out: list[tuple[bool | str, str]]) -> None:
     """The comment line "References: ATT&CK <ids or none found>; [CAPEC <ids or none found>;] CVE <ids or none found>"."""
     m = re.search(r"\bReferences[ \t]*:[ \t]*(\S[^\n]*)", comments)
     if not m:
@@ -242,7 +268,7 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
         out.append((ok, f"{name}: comment References: {detail}"))
 
 
-def check_rule(path: Path, out: list[tuple[bool, str]], report_ids: set[str] | None = None) -> None:
+def check_rule(path: Path, out: list[tuple[bool | str, str]], report_ids: set[str] | None = None) -> None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.suffix == ".xml":
         try:
@@ -260,6 +286,110 @@ def check_rule(path: Path, out: list[tuple[bool, str]], report_ids: set[str] | N
             ok, detail = False, "needs at least the URL of a page that explains the attack"
         out.append((ok, f"{path.name}: comment {key}: {detail}"))
     check_rule_references(path.name, comments, report_ids, out)
+    check_constants(path.name, comments, out)
+
+
+def rule_strength(comments: str) -> tuple[str, list[str]] | None:
+    """(strength, class tags) from a rule's Strength comment line, or None when there is none."""
+    m = STRENGTH_LINE.search(comments)
+    if not m:
+        return None
+    line = m.group(1).strip()
+    value = re.split(r"[\s;,(]", line, maxsplit=1)[0].lower()
+    tags_part = CLASS_PART.search(line)
+    tags = [t.strip().lower() for t in re.split(r"[,\s]+", tags_part.group(1)) if t.strip()] if tags_part else []
+    return value, tags
+
+
+def check_strength(name: str, comments: str, required: bool, out: list[tuple[str, str]]) -> tuple[str, list[str]] | None:
+    """The comment line "Strength: <signature|heuristic|threshold|presence-only|policy>[; class <tag>[, <tag>]]"."""
+    found = rule_strength(comments)
+    if found is None:
+        if required:
+            out.append(("FAIL", f"{name}: comment Strength: missing (one of {'|'.join(STRENGTHS)}; references/attack-signal.md)"))
+        return None
+    value, tags = found
+    if re.search(r"<[^<>\n]+>", STRENGTH_LINE.search(comments).group(1)):
+        out.append(("FAIL", f"{name}: comment Strength: holds an unfilled placeholder"))
+        return None
+    if value not in STRENGTHS:
+        out.append(("FAIL", f"{name}: comment Strength: unknown strength {value!r} (want {'|'.join(STRENGTHS)})"))
+        return None
+    bad = [t for t in tags if t not in RULE_CLASSES]
+    if bad:
+        out.append(("FAIL", f"{name}: comment Strength: unknown rule class {bad[0]!r} (want {', '.join(RULE_CLASSES)})"))
+        return None
+    out.append(("PASS", f"{name}: comment Strength: {value}" + (f" (class {', '.join(tags)})" if tags else "")))
+    return value, tags
+
+
+def check_constants(name: str, comments: str, out: list[tuple[str, str]]) -> None:
+    """#132, warnings only: the constants a Signal line names should come with a Constants line citing their source."""
+    sig = re.search(r"\bSignal[ \t]*:[ \t]*(\S[^\n]*)", comments)
+    named = CONSTANT.findall(URL.sub(" ", sig.group(1))) if sig else []
+    m = CONSTANTS_LINE.search(comments)
+    if not m:
+        if named:
+            shown = ", ".join(dict.fromkeys(named[:3]))
+            out.append(("WARN", f"{name}: comment Signal: names constants ({shown}) but no Constants: line cites their source (tool source URL and line, or lab-only with a reason; references/research-and-evidence.md)"))
+        return
+    for entry in (e.strip() for e in m.group(1).split(";")):
+        if not entry:
+            continue
+        lab = LAB_ONLY.search(entry)
+        if lab:
+            if len(lab.group(1).strip()) < 10:
+                out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} is lab-only without a justification"))
+        elif not URL.search(entry):
+            out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} cites no source URL (or lab-only with a reason)"))
+        elif not SOURCE_LINE.search(entry):
+            out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} gives no source line (#L<n> or line <n>)"))
+
+
+def strength_rows(text: str) -> list[list[str]] | None:
+    """The table rows (cells) of the report's "## Rules by strength" section, or None when it has none."""
+    m = BY_STRENGTH.search(text)
+    if not m:
+        return None
+    nxt = re.search(r"^##\s", text[m.end():], re.MULTILINE)
+    body = text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+    rows = []
+    for line in body.splitlines():
+        if not line.strip().startswith("|") or re.fullmatch(r"\s*\|[\s|:-]+\|\s*", line):
+            continue
+        rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    return rows[1:] if rows else []
+
+
+def check_strength_row(report: str, rule: Path, found: tuple[str, list[str]], rows: list[list[str]] | None, out: list[tuple[str, str]]) -> None:
+    """The rule's row in "## Rules by strength": | Rule | Strength | Class | Look-alike scenarios | Look-alike estimate |."""
+    value, tags = found
+    rid = rule_id(rule)
+    if rows is None:
+        out.append(("FAIL", f"{report}: no '## Rules by strength' section (references/final-report.md)"))
+        return
+    row = next((r for r in rows if r and rid and re.search(rf"(?<!\d){rid}(?!\d)", r[0])), None)
+    if row is None or len(row) < 5:
+        out.append(("FAIL", f"{report}: '## Rules by strength' has no 5-column row for rule {rid or rule.name}"))
+        return
+    if row[1].strip("`* ").lower() != value:
+        out.append(("FAIL", f"{report}: rule {rid} is {row[1]!r} under Rules by strength but {value!r} in its Strength: line"))
+        return
+    estimate = row[4]
+    if value in NEEDS_ESTIMATE and (len(re.sub(r"\s+", " ", estimate)) < MIN_TEXT or PLACEHOLDER.search(estimate) or estimate in {"—", "-"}):
+        out.append(("FAIL", f"{report}: rule {rid} ({value}) needs a written look-alike estimate under Rules by strength"))
+        return
+    out.append(("PASS", f"{report}: rule {rid} listed as {value} under Rules by strength"))
+    if value not in NEEDS_ESTIMATE and value != "policy":
+        return
+    for tag in tags:
+        for scenario in RULE_CLASSES[tag]:
+            cell = row[3]
+            hit = re.search(rf"`?{re.escape(scenario)}`?([^,;]*)", cell)
+            if not hit or re.search(r"unavailable|untested|missing|not run", hit.group(1), re.IGNORECASE):
+                out.append(("PARTIAL", f"{report}: rule {rid} ({tag}) has no {scenario} look-alike result: the run is at most PARTIAL (references/lab-traffic.md)"))
+            else:
+                out.append(("PASS", f"{report}: rule {rid} faced {scenario}{hit.group(1).rstrip()}"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -267,11 +397,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", type=Path)
     ap.add_argument("--rule", type=Path, action="append", default=[])
     ap.add_argument("--explanation", type=Path)
+    ap.add_argument("--require-strength", action="store_true", help="#131: every rule needs a Strength line and a Rules by strength row")
     args = ap.parse_args(argv)
     if not args.explanation and not (args.report and args.rule):
         print("Error: give --explanation FILE, or --report FILE with at least one --rule FILE.", file=sys.stderr)
         return 1
-    out: list[tuple[bool, str]] = []
+    out: list[tuple[bool | str, str]] = []
     rule_refs: dict[Path, set[str] | None] = {}
     for p in [args.explanation, args.report, *args.rule]:
         if p is not None and not p.is_file():
@@ -301,13 +432,24 @@ def main(argv: list[str] | None = None) -> int:
                 if heading not in done:
                     check_block(f"{args.report.name} [{heading}]", block, out)
                     done.add(heading)
+    rows = strength_rows(args.report.read_text(encoding="utf-8")) if args.report else None
     for rule in args.rule:
         check_rule(rule, out, rule_refs.get(rule))
-    for ok, line in out:
-        print(("PASS " if ok else "FAIL ") + line)
-    passed = all(ok for ok, _ in out)
-    print("RESULT PASS" if passed else "RESULT FAIL")
-    return 0 if passed else 2
+        text = rule.read_text(encoding="utf-8", errors="replace")
+        found = check_strength(rule.name, rule_comments(rule, text), args.require_strength, out)
+        if found and args.require_strength and args.report:
+            check_strength_row(args.report.name, rule, found, rows, out)
+    status = [("PASS" if s is True else "FAIL" if s is False else s) for s, _ in out]
+    for s, (_, line) in zip(status, out):
+        print(f"{s} {line}")
+    if "FAIL" in status:
+        print("RESULT FAIL")
+        return 2
+    if "PARTIAL" in status:
+        print("RESULT PARTIAL")
+        return 3
+    print("RESULT PASS")
+    return 0
 
 
 if __name__ == "__main__":
