@@ -1,0 +1,30 @@
+<beginning>
+<!-- Attack: a DNS reflection/amplification attack (T1498.002) spoofs the victim's address as the source of DNS queries sent to many open resolvers, which reply with larger answers to the victim. The dnsdrdos tool builds raw UDP DNS queries with a spoofed source, a fixed IP TTL of 64, a UDP checksum field left at 0, and one question (qdcount 1) to port 53.
+     Signal: UDP to destination port 53 carrying a DNS query (qdcount 1) whose UDP checksum is exactly 0 and whose IP TTL is exactly 64, at a flood rate (300+ per 1 s bucket to the resolver); distinctive because real stub/recursive resolvers compute a non-zero UDP checksum and set OS-dependent TTLs, and do not emit hundreds of identical spoofed queries per second.
+     Sources: https://github.com/nullsecuritynet/tools/blob/master/dos/dnsdrdos/release/dnsdrdos.c (ip ttl 64, udp check 0, qtype A, qdcount 1); https://attack.mitre.org/techniques/T1498/002/; detection: https://attack.mitre.org/techniques/T1498/002/ (AN1141 spoofed outbound to amplifier ports)
+     References: ATT&CK T1498.002; CAPEC CAPEC-490; CVE none found
+     Thresholds: 300 matching queries per spoofed source address (the victim, constant while the tool round-robins resolvers) per 1 s bucket, one alert per bucket. MMT_SEC_DNSDRDOS_NEED overrides.
+     Evidence: pcap/dnsdrdos.pcap (source-faithful dnsdrdos emulator; raw-socket spoofing in an isolated no-egress lab). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="322" type_property="ATTACK"
+    description="DNS reflection query flood (T1498.002): zero-UDP-checksum, TTL-64 DNS queries to port 53 at flood rate (dnsdrdos)">
+    <event value="COMPUTE" event_id="1"
+        description="DNS query to port 53 with udp checksum 0 and IP TTL 64; counts per spoofed source (victim)/second, fires at threshold"
+        boolean_expression="((udp.dest_port == 53) &amp;&amp; ((udp.checksum == 0) &amp;&amp; ((ip.proto_ttl == 64) &amp;&amp; ((dns.qdcount == 1) &amp;&amp; (#em_dns_flood( ip.src, meta.utime ) == 1)))))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define DF_SLOTS 4096
+static int DF_NEED = 300;
+static inline unsigned int em_df_ip4( const void *p ){ const unsigned char *d=(const unsigned char*)p;
+	unsigned int a=d[0]; a=a*256u+d[1]; a=a*256u+d[2]; return a*256u+d[3]; }
+struct em_df_slot { unsigned int d; long sec; unsigned int n; int fired; };
+static struct em_df_slot em_df_tab[DF_SLOTS];
+void on_load(){ const char *e=getenv("MMT_SEC_DNSDRDOS_NEED"); if(e){ int v=atoi(e); if(v>0) DF_NEED=v; } mmt_info("dns_flood need=%d", DF_NEED); }
+static inline int em_dns_flood( const void *dst, const void *tv ){
+	const struct timeval *now=(const struct timeval*)tv; unsigned int d,h; struct em_df_slot *e;
+	if( dst==0 || now==0 ) return 0; d=em_df_ip4(dst); h=(d*2654435761u)%DF_SLOTS; e=&em_df_tab[h];
+	if( e->d!=d || e->sec!=now->tv_sec ){ e->d=d; e->sec=now->tv_sec; e->n=0; e->fired=0; }
+	e->n++; if( !e->fired && e->n>=(unsigned int)DF_NEED ){ e->fired=1; return 1; } return 0;
+}
+]]></embedded_functions>
+</beginning>

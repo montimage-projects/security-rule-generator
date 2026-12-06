@@ -1,0 +1,19 @@
+victim=172.29.0.1 mode=benign
+PING 172.29.0.1 (172.29.0.1) 56(84) bytes of data.
+64 bytes from 172.29.0.1: icmp_seq=1 ttl=64 time=0.103 ms
+64 bytes from 172.29.0.1: icmp_seq=2 ttl=64 time=0.062 ms
+64 bytes from 172.29.0.1: icmp_seq=3 ttl=64 time=0.040 ms
+64 bytes from 172.29.0.1: icmp_seq=4 ttl=64 time=0.057 ms
+64 bytes from 172.29.0.1: icmp_seq=5 ttl=64 time=0.048 ms
+
+--- 172.29.0.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 2020ms
+rtt min/avg/max/mdev = 0.040/0.062/0.103/0.021 ms
+PING 172.29.0.1 (172.29.0.1) 1200(1228) bytes of data.
+1208 bytes from 172.29.0.1: icmp_seq=1 ttl=64 time=0.034 ms
+1208 bytes from 172.29.0.1: icmp_seq=2 ttl=64 time=0.047 ms
+1208 bytes from 172.29.0.1: icmp_seq=3 ttl=64 time=0.051 ms
+
+--- 172.29.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 1008ms
+rtt min/avg/max/mdev = 0.034/0.044/0.051/0.007 ms

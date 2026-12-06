@@ -1,0 +1,21 @@
+# T1595.002-Active_Scanning-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091221 - T1595.002 nmap NSE vulnerability scanning (snort-G2, issue #91 batch 2)
+# Attack: nmap -sV --script vuln (NSE "vuln" category) probing a web service (dataset: "Vulnerability scanning", tool nmap)
+# Signal: HTTP request User-Agent containing "Nmap Scripting Engine" (NSE http library default, "Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)")
+# Sources: attack: https://attack.mitre.org/techniques/T1595/002/ (fetched 2026-12-05); tool: https://github.com/nmap/nmap nselib/http.lua (master, fetched 2026-12-05: USER_AGENT default) and https://nmap.org/book/nse-usage.html (fetched 2026-12-05); detection: ET Open 2009358 (fetched 2026-12-05)
+# References: ATT&CK T1595.002; CVE none found; CAPEC none found - searched fetch_intel.py T1595.002 --capec
+# Thresholds: none (one alert per NSE request; rate-limit with event_filter at deployment)
+# Evidence: lab capture labs/1091221.sg2_nmap_vuln (nmap 7.99 vs nginx 1.30): 1180 NSE requests
+alert http any any -> any any ( msg:"LOCAL T1595.002 Nmap Scripting Engine HTTP User-Agent (nmap NSE scan)"; flow:to_server,established; http_header:field user-agent; content:"Nmap Scripting Engine",fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/002/; metadata:policy security-ips; sid:1091221; rev:1; )
+
+# 1091222 - T1595.002 nmap NSE vulnerability scanning (snort-G2, issue #91 batch 2)
+# Attack: nmap -sV --script vuln (NSE "vuln" category) probing a web service (dataset: "Vulnerability scanning", tool nmap)
+# Signal: HTTP request URI starting "/nmaplowercheck" (NSE http.lua 404-fingerprint probe, sent even when the User-Agent is overridden)
+# Sources: attack: https://attack.mitre.org/techniques/T1595/002/ (fetched 2026-12-05); tool: https://github.com/nmap/nmap nselib/http.lua (master, fetched 2026-12-05: URL_404_1 = "/nmaplowercheck" .. os.time()); detection: ET Open 2009358 (fetched 2026-12-05)
+# References: ATT&CK T1595.002; CVE none found; CAPEC none found - searched fetch_intel.py T1595.002 --capec
+# Thresholds: none
+# Evidence: lab capture labs/1091221.sg2_nmap_vuln (nmap 7.99 vs nginx 1.30): 1180 NSE requests
+alert http any any -> any any ( msg:"LOCAL T1595.002 Nmap NSE nmaplowercheck 404-probe URI"; flow:to_server,established; http_uri; content:"/nmaplowercheck",depth 15,nocase,fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/002/; metadata:policy security-ips; sid:1091222; rev:1; )
+

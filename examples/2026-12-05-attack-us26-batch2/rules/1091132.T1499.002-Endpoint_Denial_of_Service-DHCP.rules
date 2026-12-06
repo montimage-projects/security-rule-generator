@@ -1,0 +1,7 @@
+# Attack: DHCP flood / starvation (ATT&CK T1499.002). DHCPig and yersinia flood DHCP DISCOVER messages, each with a fresh client MAC and xid, to exhaust the address pool (DHCPig pig.py: broadcast DISCOVER, option 53=discover, param_req_list, max_dhcp_size 1500).
+# Signal: DHCP DISCOVER (magic cookie 63 82 53 63 then option 53 len 1 value 1) to UDP/67 above 50/s per destination; distinctive because a host requests a lease rarely, so a sustained DISCOVER flood is starvation.
+# Sources: https://github.com/kamorin/DHCPig (pig.py DISCOVER options); https://www.rfc-editor.org/rfc/rfc2131; detection: none found (searched ET Open 11346 for DHCP starvation: only CVE/policy DHCP rules)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: 50 DISCOVER/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — dhcp.pcap fires (950 alerts, 1000 distinct MACs); benign.pcap (no DHCP) silent.
+alert udp any any -> any 67 (msg:"US26 T1499.002 DHCP starvation DISCOVER flood"; content:"|63 82 53 63 35 01 01|"; detection_filter:track by_dst, count 50, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091132; rev:1;)

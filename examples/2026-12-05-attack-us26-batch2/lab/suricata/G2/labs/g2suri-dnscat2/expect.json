@@ -1,0 +1,42 @@
+{
+ "traces": {
+  "attack-domain.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name contains \".c2.example.test\"",
+    "min": 20,
+    "claim": "hex-encoded dnscat2 packets under the domain"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.count.answers > 0",
+    "min": 10,
+    "claim": "server answers (session established)"
+   },
+   {
+    "filter": "dns.qry.name contains \"dnscat.\"",
+    "max": 0
+   }
+  ],
+  "attack-direct.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name matches \"^dnscat\\\\.\"",
+    "min": 20,
+    "claim": "WILDCARD_PREFIX dnscat. when no domain is set"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.count.answers > 0",
+    "min": 10
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.flags.response == 0",
+    "min": 20
+   },
+   {
+    "filter": "dns",
+    "min": 1,
+    "endpoints": 2
+   }
+  ]
+ }
+}

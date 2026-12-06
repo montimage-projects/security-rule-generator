@@ -1,0 +1,24 @@
+
+-----------------
+DIRB v2.22    
+By The Dark Raver
+-----------------
+
+START_TIME: Sat Dec  5 21:02:56 2026
+URL_BASE: http://victim/
+WORDLIST_FILES: /usr/share/dirb/wordlists/small.txt
+OPTION: Not Recursive
+OPTION: Silent Mode
+
+-----------------
+
+GENERATED WORDS: 959
+
+---- Scanning URL: http://victim/ ----
+==> DIRECTORY: http://victim/admin/
+==> DIRECTORY: http://victim/docs/
+==> DIRECTORY: http://victim/images/
+
+-----------------
+END_TIME: Sat Dec  5 21:02:56 2026
+DOWNLOADED: 959 - FOUND: 0

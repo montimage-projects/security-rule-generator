@@ -1,0 +1,9 @@
+victim=172.29.0.1 mode=attack
+WARNING: No route found for IPv4 destination 0.0.0.0 (no default route?)
+;....N........!....[==] What this run did, step by step  (RUN_SUMMARY)
+[==] 1 host(s) were on this segment, and what happened to each  (NEIGHBORS_OBSERVED)
+[==] A new client could still obtain an address after the run  (DHCP_STARVATION_NOT_ATTAINED)
+
+.NN[--] done: leases=0 servers=1 naks=0 releases=0 arp_conflicts=0
+[==] verdict: PASS — A new client could still obtain an address after the run
+[==] 3 finding(s); see the report for full evidence

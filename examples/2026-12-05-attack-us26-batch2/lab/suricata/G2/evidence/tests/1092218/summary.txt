@@ -1,0 +1,129 @@
+# test_rule.sh --rule rules/1092218.nmap_nse_404_probe_uri.rules --sid 1092218 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/nmap-vuln.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ssh2200/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnschef/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-tcp.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-udp.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil/out/attack.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil/out/attack-gpg.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-text.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-binary.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2/out/attack-direct.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2/out/attack-domain.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-udp.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-udp-tlscrypt.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-tcp.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack-delay.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/attack-tcp.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/attack-udp.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/attack.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnschef/out/attack.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ssh2200/out/attack.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/dirb.pcap --extra /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/gobuster.pcap --evidence evidence/tests/1092218, 2026-12-05T21:17:35Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092218 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance nmap-vuln.pcap: lab capture, sha256 0556815309ae matches, cyberlab verify 4 check(s) ok, lab g2suri-http-scan, 13284 frames
+PASS provenance benign.pcap: lab capture, sha256 7f9a0122b72f matches, cyberlab verify 5 check(s) ok, lab g2suri-ssh2200, 89 frames
+PASS provenance benign.pcap: lab capture, sha256 c62d7f7df6ef matches, cyberlab verify 5 check(s) ok, lab g2suri-http-scan, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 6a1c7ff3c286 matches, cyberlab verify 6 check(s) ok, lab g2suri-ftp-exfil, 101 frames
+PASS provenance benign.pcap: lab capture, sha256 4e4fb8b40548 matches, cyberlab verify 4 check(s) ok, lab g2suri-icmp-exfil, 42 frames
+PASS provenance benign.pcap: lab capture, sha256 df29665ed485 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnscat2, 21 frames
+PASS provenance benign.pcap: lab capture, sha256 4b84aca4c081 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnschef, 12 frames
+PASS provenance benign.pcap: lab capture, sha256 ebe635a3ac90 matches, cyberlab verify 5 check(s) ok, lab g2suri-dhcp, 28 frames
+PASS provenance benign.pcap: lab capture, sha256 de2c4c5d57dc matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 48 frames
+PASS provenance benign.pcap: lab capture, sha256 38bd87ffdde9 matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 29 frames
+PASS provenance benign-tcp.pcap: crafted (synthetic), sha256 28f0705fd93c matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 10 frames
+NOTE crafted    benign-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-udp.pcap: crafted (synthetic), sha256 40d5dbf19e58 matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 2 frames
+NOTE crafted    benign-udp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-gpg.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-text.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-binary.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-direct.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-domain.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp-tlscrypt.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-delay.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance dirb.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance gobuster.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   nmap-vuln.pcap: exit 0, 13284 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    nmap-vuln.pcap: 1 alert(s) for sid 1092218 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 12 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092218
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-tcp.pcap: 0 alerts for sid 1092218
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-udp.pcap: 0 alerts for sid 1092218
+PASS runtime   attack.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-gpg.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-gpg.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-text.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-text.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-binary.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-binary.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-direct.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-direct.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-domain.pcap: exit 0, 52 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-domain.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-udp.pcap: exit 0, 63 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-udp.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-udp-tlscrypt.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-udp-tlscrypt.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-tcp.pcap: exit 0, 83 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-tcp.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 19 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-delay.pcap: exit 0, 13 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-delay.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-tcp.pcap: exit 0, 18 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-tcp.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack-udp.pcap: exit 0, 4 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack-udp.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 12 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     attack.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   dirb.pcap: exit 0, 1930 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     dirb.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+PASS runtime   gobuster.pcap: exit 0, 2024 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     gobuster.pcap: 0 alert(s) for sid 1092218 (not cyberlab evidence)
+SHA256 3307daeff63875e47e4c1d32c7bfd71b6ee7eb82812bd8475b0b0c69f823941a rules/1092218.nmap_nse_404_probe_uri.rules
+SHA256 0556815309ae6c0fbb6c5430afd01abf3b63b787bd2b567c599267e25224b2f7 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/nmap-vuln.pcap
+SHA256 7f9a0122b72f78b09c7bb733d66759c002747a29dc16933cfae7e63eb8dd90c9 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ssh2200/out/benign.pcap
+SHA256 c62d7f7df6ef0def1e0552c0bed1b4ea5de01751d07ad314939c060ba3693617 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/benign.pcap
+SHA256 6a1c7ff3c2866cd3e927e01436667baeb5a1e08ca9a777e066080c9d5edb4f27 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil/out/benign.pcap
+SHA256 4e4fb8b40548bde42b323f74fce12415674e9d1ce6db4bc00b41c273cb417e35 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/benign.pcap
+SHA256 df29665ed485788d7d29f56b3b8d262870b585b4a491acc71965a8f99227232d /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2/out/benign.pcap
+SHA256 4b84aca4c081fd118ca4d3b699686bba991d17060c629c3462e9aa5acd8434ab /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnschef/out/benign.pcap
+SHA256 ebe635a3ac90cab15c17e528ab403c60eab73a1a0d03488e5427aa9a41a78580 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/benign.pcap
+SHA256 de2c4c5d57dc454058a6a3b34faf5072ef3fbc4796a5fee57721706893e7b6a0 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/benign.pcap
+SHA256 38bd87ffdde926039444075fa37dcb732dabadd641dec8abcd2c02b2c71216fa /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/benign.pcap
+SHA256 28f0705fd93cba126e58be70ff7a0b806f61064a0772d9811e5bb51e51d049f1 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-tcp.pcap
+SHA256 40d5dbf19e58016410517ae8891938d348fd3958ed63dfaa5724693d77fbdf8b /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/benign-udp.pcap
+SHA256 f1a58ac67b233850e3d8a419c3d2f37065212848b49e1cab2543f9865448199c /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil/out/attack.pcap
+SHA256 1cd64272098ae77f5bcfabb47fd7009aac5ddc9b4dc3e1f7a8ef72f2df1d19f2 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ftp-exfil/out/attack-gpg.pcap
+SHA256 d344055dcf3f212b3a6f15ee893dca55fcc89de41daf91ccc72ecb34d454dbb9 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-text.pcap
+SHA256 c7ec733902dd02d32d96741cf0918e63947a433d52b56e2891ec4db2447fe2ce /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-icmp-exfil/out/attack-binary.pcap
+SHA256 ac0776e71596bd14e42a38dcb871b1a84b1403423e883f21cba0461a30f49b8a /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2/out/attack-direct.pcap
+SHA256 485ad0eae8e759ff40147f879704aa477f0f9dbdd062c387e2f766d2ab83cd21 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnscat2/out/attack-domain.pcap
+SHA256 b11713131a80c9508fb387755c1fce5ed1eda0b4a9844fe00035f818eb3c3c4a /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-udp.pcap
+SHA256 a1fe45c7c5ea748e12c85d481a0965e72254ebf33c815e9dbaec7677ce8c02fc /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-udp-tlscrypt.pcap
+SHA256 05fd3952e91381ed584b422b37a7b3c29e7220e5826c743bec192596a8f11d74 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-openvpn/out/attack-tcp.pcap
+SHA256 d54e4f1baf3bf5b91bf07b34e12a2b50f1b4f52099e4c06fa3fce435c6d71e41 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack.pcap
+SHA256 e489c97befea635a20f0ecc4a3550384ad79c9a8dda6022f8b8212e21f5e5789 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-knock/out/attack-delay.pcap
+SHA256 8bbc8f3afcfdafc04b049c541b0e2c1255709fc7973926f56c3dc05840f533be /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/attack-tcp.pcap
+SHA256 8fe95ef7d7fa9db5dd6f0bd3a105f92b66c094a9425814f9b28c8b2a8de15c68 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-teamviewer/out/attack-udp.pcap
+SHA256 a09a7b5440701c56d17954e96cccfe82145382b82da29f0e533717e3529adc02 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/attack.pcap
+SHA256 6ac7aac094e4c506b0f07c7afc5e0e6fac3504561040d27527eae95f12aceefd /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dnschef/out/attack.pcap
+SHA256 7dadb7f7ace228f2cbb86b2d943a76280edc49e4cdbb9894bc3799fe7b3b7a31 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ssh2200/out/attack.pcap
+SHA256 495072ebd6323eeccd02eccc14ce0ff5783196e0aa3ba195b21599c0de2704a7 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/dirb.pcap
+SHA256 c5e30edbca8c0d5b68b0e663bf9dfdd8623284179521955d48494e0a684a9cea /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-http-scan/out/gobuster.pcap
+RESULT PASS

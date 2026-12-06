@@ -1,0 +1,100 @@
+# test_rule.sh --rule /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-rev/1092371.tsts_lsm_session_enumeration.rules --sid 1092371 --attack /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/qwinsta.pcap --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/attack-lsm.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/benign.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/attack-legacy.pcap --profiles rule-test --evidence /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/evidence/1092371-rev2-prof, 2026-12-06T00:12:51Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092371 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance qwinsta.pcap: lab capture, sha256 5e80d2ec63a0 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 40 frames
+PASS provenance attack-lsm.pcap: crafted (synthetic), sha256 5cdb069ca13b matches, cyberlab verify 6 check(s) ok, lab t1033-qwinsta, 58 frames
+NOTE crafted    attack-lsm.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance benign.pcap: crafted (synthetic), sha256 a1921a3d400f matches, cyberlab verify 5 check(s) ok, lab t1033-qwinsta, 70 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-legacy.pcap: crafted (synthetic), sha256 299873dee70e matches, cyberlab verify 6 check(s) ok, lab t1033-qwinsta, 58 frames
+NOTE crafted    attack-legacy.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS runtime   qwinsta.pcap: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    qwinsta.pcap: 1 alert(s) for sid 1092371 (need >= 1)
+PASS runtime   attack-lsm.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-lsm.pcap: 1 alert(s) for sid 1092371 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092371
+PASS runtime   benign.pcap: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092371
+PASS runtime   attack-legacy.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-legacy.pcap: 0 alerts for sid 1092371
+PASS runtime   qwinsta.pcap: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) qwinsta.pcap: 0 alert(s) for sid 1092371 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   attack-lsm.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-lsm.pcap: 1 alert(s) for sid 1092371, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092371, same verdict as -k none (0 alerts)
+PASS runtime   benign.pcap: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092371, same verdict as -k none (0 alerts)
+PASS runtime   attack-legacy.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack-legacy.pcap: 0 alert(s) for sid 1092371, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad qwinsta.pcap: qwinsta.pcap, 40 frames, 35 tcp, sha256 984797e40952 matches, source sha256 5e80d2ec63a0 matches, source verify PASS (4 checks)
+PASS runtime   qwinsta.pcap: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/qwinsta.pcap default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (< 1 alert(s))
+PASS runtime   qwinsta.pcap: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/qwinsta.pcap -k none: 1 alert(s) for sid 1092371, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad attack-lsm.pcap: attack-lsm.pcap, 58 frames, 58 tcp, sha256 8c456a1d43ee matches, source sha256 5cdb069ca13b matches, source verify PASS (6 checks)
+PASS runtime   attack-lsm.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   checksum-bad/attack-lsm.pcap default(checksum-checks auto): 0 alert(s) for sid 1092371 where the original gave >= 1 alert(s) in the same mode: Suricata's default checksum-checks: auto judged this short trace's checksums and skipped its packets; the full dataset may be judged differently, so run the evaluation with -k none (and try -k all for the strict behaviour)
+PASS runtime   attack-lsm.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-lsm.pcap -k none: 1 alert(s) for sid 1092371, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 70 frames, 70 tcp, sha256 f2c677a4f9b4 matches, source sha256 a1921a3d400f matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad attack-legacy.pcap: attack-legacy.pcap, 58 frames, 58 tcp, sha256 80c11a35aab0 matches, source sha256 299873dee70e matches, source verify PASS (6 checks)
+PASS runtime   attack-legacy.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-legacy.pcap default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS runtime   attack-legacy.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-legacy.pcap -k none: 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng qwinsta.pcap: qwinsta.pcapng, 40 frames, format only, sha256 776a8e79a488 matches, source sha256 5e80d2ec63a0 matches, source verify PASS (4 checks)
+PASS runtime   qwinsta.pcapng: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/qwinsta.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (< 1 alert(s))
+PASS runtime   qwinsta.pcapng: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/qwinsta.pcapng -k none: 1 alert(s) for sid 1092371, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack-lsm.pcap: attack-lsm.pcapng, 58 frames, format only, sha256 fd49eb37fb4d matches, source sha256 5cdb069ca13b matches, source verify PASS (6 checks)
+PASS runtime   attack-lsm.pcapng: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-lsm.pcapng default(checksum-checks auto): 1 alert(s) for sid 1092371, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-lsm.pcapng: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-lsm.pcapng -k none: 1 alert(s) for sid 1092371, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 70 frames, format only, sha256 fc56c7bd595e matches, source sha256 a1921a3d400f matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-legacy.pcap: attack-legacy.pcapng, 58 frames, format only, sha256 77f75e001403 matches, source sha256 299873dee70e matches, source verify PASS (6 checks)
+PASS runtime   attack-legacy.pcapng: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-legacy.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+PASS runtime   attack-legacy.pcapng: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-legacy.pcapng -k none: 0 alert(s) for sid 1092371, same verdict as the original (0 alerts)
+SHA256 8b06b157caca7c086d9418a7ac6240d9d6d620e08241497eafa4773306823ad1 /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-rev/1092371.tsts_lsm_session_enumeration.rules
+SHA256 5e80d2ec63a0dbdb002ba72ee951dc6e6b949bee6fe5f8b019fd89a5a845cf78 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/qwinsta.pcap
+SHA256 5cdb069ca13bd09f87b657172f296dc69ceddf0f41012287834d7e1a03cab615 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/attack-lsm.pcap
+SHA256 f381a0104c0640a03aef3d9010bca4c940124c5494079e08afd2e12adf72eff3 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/benign.pcap
+SHA256 a1921a3d400ff2c33f0394681aa6beefa97a8f7bae638565281c661799c20a5d /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/benign.pcap
+SHA256 299873dee70e0a1404ef65e8e6fa62ce7fc3c9b60ff0d98c8927bebdde90c9f2 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/attack-legacy.pcap
+SHA256 984797e40952c6bc683ef44ed725a71189b15105eacc3f45bdaa54561eef31ae /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/checksum-bad/qwinsta.pcap
+SHA256 8c456a1d43ee1eb9588791980a7edb5585f8d27d0e88dedcc88ba36c5cfff371 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/profiles/checksum-bad/attack-lsm.pcap
+SHA256 ea46f6f9061e3bf082ca877ca4b4535086a47c5d58e874db18a0f7c626faa00c /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/checksum-bad/benign.pcap
+SHA256 f2c677a4f9b49406104bc39667495dd68f4403824efcfbbad0982e5be4a02020 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/profiles/checksum-bad/benign.pcap
+SHA256 80c11a35aab0fcc0042aeec367009f773473f3c7bcd36ca621ac4d96e693b03c /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/profiles/checksum-bad/attack-legacy.pcap
+SHA256 776a8e79a488c4834da401ec6f3ee1a827ce687ff5c321db25d5603de8638708 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/pcapng/qwinsta.pcapng
+SHA256 fd49eb37fb4daff683f993694e239994904bb56cba319ca1d990fc629bcb651b /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/profiles/pcapng/attack-lsm.pcapng
+SHA256 8e5d38fd5f16a235b283948845930a222768d3cc560f97bc729157150b6c5be2 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/profiles/pcapng/benign.pcapng
+SHA256 fc56c7bd595efbf253d377b6ee10044d6077834113860a3e7c039ea9bd3d2c91 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/profiles/pcapng/benign.pcapng
+SHA256 77f75e001403cc10ba7ab08c4d92588f9024aa15a78e73c961cf018d3a4a3e15 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G3/repo/labs/t1033-qwinsta/out/profiles/pcapng/attack-legacy.pcapng
+RESULT PASS

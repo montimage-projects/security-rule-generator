@@ -1,0 +1,226 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092382 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance fixed-challenge.pcap: lab capture, sha256 7b449a15a8b4 matches, cyberlab verify 5 check(s) ok, lab forced-auth, 44 frames
+PASS provenance fixed-challenge-smb1.pcap: lab capture, sha256 c43aaf9aee21 matches, cyberlab verify 4 check(s) ok, lab forced-auth, 33 frames
+PASS provenance wan-stock-challenge.pcap: lab capture, sha256 2aa7b9c9082b matches, cyberlab verify 7 check(s) ok, lab forced-auth, 45 frames
+PASS provenance wan-fixed-challenge.pcap: lab capture, sha256 b0109188676b matches, cyberlab verify 7 check(s) ok, lab forced-auth, 46 frames
+PASS provenance wan-fixed-challenge-smb1.pcap: lab capture, sha256 bcf7d0153742 matches, cyberlab verify 7 check(s) ok, lab forced-auth, 36 frames
+PASS provenance attack-smb2.pcap: lab capture, sha256 e2a4748ec15d matches, cyberlab verify 4 check(s) ok, lab 1091335.ntlm_static_challenge, 64 frames
+PASS provenance attack-smb1.pcap: lab capture, sha256 7ab4d0441462 matches, cyberlab verify 4 check(s) ok, lab 1091335.ntlm_static_challenge, 22 frames
+PASS provenance benign.pcap: lab capture, sha256 b18c55305595 matches, cyberlab verify 4 check(s) ok, lab forced-auth, 58 frames
+PASS provenance wan-benign.pcap: lab capture, sha256 e439790b7aad matches, cyberlab verify 6 check(s) ok, lab forced-auth, 60 frames
+PASS provenance random-challenge.pcap: lab capture, sha256 175d437d7203 matches, cyberlab verify 5 check(s) ok, lab forced-auth, 43 frames
+PASS provenance wan-random-challenge.pcap: lab capture, sha256 1da1454c3a77 matches, cyberlab verify 7 check(s) ok, lab forced-auth, 46 frames
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance dcsync.pcap: lab capture, sha256 87298b341850 matches, cyberlab verify 5 check(s) ok, lab samba-ad, 125 frames
+PASS provenance dcsync-nopriv.pcap: lab capture, sha256 ebf970e05ab6 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 46 frames
+PASS provenance psexec.pcap: lab capture, sha256 7e3361542465 matches, cyberlab verify 6 check(s) ok, lab samba-ad, 167 frames
+PASS provenance qwinsta.pcap: lab capture, sha256 5e80d2ec63a0 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 40 frames
+PASS provenance trust-discovery.pcap: lab capture, sha256 67ce1a7ff2f3 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 87 frames
+PASS provenance share-removal.pcap: lab capture, sha256 bc36bf0e3be9 matches, cyberlab verify 4 check(s) ok, lab samba-ad, 95 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 147da406c508 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 74 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 b1d3d022d854 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 78de9bf19e02 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 1d113e5ef945 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 c78cfbf63541 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 9d7d5bc3b8e4 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 45 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 9ca2a98ae898 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+PASS provenance smb.pcap: lab capture, sha256 c92490b5f4f9 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+PASS provenance benign.pcap: lab capture, sha256 23229ba10642 matches, cyberlab verify 7 check(s) ok, lab loic, 50 frames
+PASS provenance benign.pcap: lab capture, sha256 ebe635a3ac90 matches, cyberlab verify 5 check(s) ok, lab g2suri-dhcp, 28 frames
+PASS provenance benign.pcap: lab capture, sha256 df29665ed485 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnscat2, 21 frames
+PASS provenance benign.pcap: lab capture, sha256 4b84aca4c081 matches, cyberlab verify 4 check(s) ok, lab g2suri-dnschef, 12 frames
+PASS provenance benign.pcap: lab capture, sha256 6a1c7ff3c286 matches, cyberlab verify 6 check(s) ok, lab g2suri-ftp-exfil, 101 frames
+PASS provenance benign.pcap: lab capture, sha256 c62d7f7df6ef matches, cyberlab verify 5 check(s) ok, lab g2suri-http-scan, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 4e4fb8b40548 matches, cyberlab verify 4 check(s) ok, lab g2suri-icmp-exfil, 42 frames
+PASS provenance benign.pcap: lab capture, sha256 38bd87ffdde9 matches, cyberlab verify 4 check(s) ok, lab g2suri-knock, 29 frames
+PASS provenance benign.pcap: lab capture, sha256 de2c4c5d57dc matches, cyberlab verify 5 check(s) ok, lab g2suri-openvpn, 48 frames
+PASS provenance benign.pcap: lab capture, sha256 7f9a0122b72f matches, cyberlab verify 5 check(s) ok, lab g2suri-ssh2200, 89 frames
+PASS provenance benign-tcp.pcap: crafted (synthetic), sha256 28f0705fd93c matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 10 frames
+NOTE crafted    benign-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-udp.pcap: crafted (synthetic), sha256 40d5dbf19e58 matches, cyberlab verify 4 check(s) ok, lab g2suri-teamviewer, 2 frames
+NOTE crafted    benign-udp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-web.pcap: lab capture, sha256 d2d9c61ffc17 matches, cyberlab verify 6 check(s) ok, lab g2suri-web8000, 344 frames
+PASS provenance lookalike-dnsmasq.pcap: lab capture, sha256 53c5a17d7a5e matches, cyberlab verify 3 check(s) ok, lab g2suri-dnschef, 12 frames
+PASS provenance lookalike-archive.pcap: lab capture, sha256 18d384812d0e matches, cyberlab verify 3 check(s) ok, lab g2suri-ftp-exfil, 33 frames
+PASS provenance benign.pcap: crafted (synthetic), sha256 2efb96d0314b matches, cyberlab verify 6 check(s) ok, lab t1003-dcsync, 34 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 a1921a3d400f matches, cyberlab verify 5 check(s) ok, lab t1033-qwinsta, 70 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 f7b9ec672ba1 matches, cyberlab verify 6 check(s) ok, lab t1176-extension, 80 frames
+PASS provenance benign-smb1.pcap: crafted (synthetic), sha256 cd4769c5cfb9 matches, cyberlab verify 5 check(s) ok, lab t1187-forced-auth, 22 frames
+NOTE crafted    benign-smb1.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-smb2.pcap: crafted (synthetic), sha256 647d33dad9d4 matches, cyberlab verify 5 check(s) ok, lab t1187-forced-auth, 26 frames
+NOTE crafted    benign-smb2.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 b47b78d65afb matches, cyberlab verify 7 check(s) ok, lab t1204-wget, 48 frames
+PASS provenance benign.pcap: crafted (synthetic), sha256 0da6befff038 matches, cyberlab verify 7 check(s) ok, lab t1210-eternalblue, 34 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 d2803feffbff matches, cyberlab verify 7 check(s) ok, lab t1210-ftp, 54 frames
+PASS provenance benign.pcap: crafted (synthetic), sha256 e11f4c8e9ed1 matches, cyberlab verify 5 check(s) ok, lab t1482-trustdisc, 24 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 cd486ca6bbd0 matches, cyberlab verify 7 check(s) ok, lab t1569-psexec, 82 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 4583510661fa matches, cyberlab verify 7 check(s) ok, lab t1586-hydra, 86 frames
+PASS provenance attack.pcap: crafted (synthetic), sha256 ad8678f3f0ad matches, cyberlab verify 7 check(s) ok, lab t1003-dcsync, 50 frames
+NOTE crafted    attack.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-legacy.pcap: crafted (synthetic), sha256 299873dee70e matches, cyberlab verify 6 check(s) ok, lab t1033-qwinsta, 58 frames
+NOTE crafted    attack-legacy.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-lsm.pcap: crafted (synthetic), sha256 5cdb069ca13b matches, cyberlab verify 6 check(s) ok, lab t1033-qwinsta, 58 frames
+NOTE crafted    attack-lsm.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-smb1.pcap: crafted (synthetic), sha256 f0e530e59b40 matches, cyberlab verify 4 check(s) ok, lab t1187-forced-auth, 22 frames
+NOTE crafted    attack-smb1.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-smb2.pcap: crafted (synthetic), sha256 b8e42fd233af matches, cyberlab verify 4 check(s) ok, lab t1187-forced-auth, 26 frames
+NOTE crafted    attack-smb2.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-check.pcap: crafted (synthetic), sha256 591ec78185a2 matches, cyberlab verify 5 check(s) ok, lab t1210-eternalblue, 30 frames
+NOTE crafted    attack-check.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack-exploit.pcap: crafted (synthetic), sha256 a04f40230dee matches, cyberlab verify 5 check(s) ok, lab t1210-eternalblue, 36 frames
+NOTE crafted    attack-exploit.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance attack.pcap: crafted (synthetic), sha256 77163eddee2d matches, cyberlab verify 7 check(s) ok, lab t1569-psexec, 114 frames
+NOTE crafted    attack.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign-smb1.pcap: lab capture, sha256 10f7a6ebbba6 matches, cyberlab verify 5 check(s) ok, lab smb-benign.samba, 93 frames
+PASS provenance benign-smb2.pcap: lab capture, sha256 5ba30e775b65 matches, cyberlab verify 6 check(s) ok, lab smb-benign.samba, 259 frames
+NOTE provenance 362.forced_auth.attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance 362.forced_auth.benign.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance realtools.benign.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance udp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance http.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   fixed-challenge.pcap: exit 0, 44 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    fixed-challenge.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   fixed-challenge-smb1.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    fixed-challenge-smb1.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   wan-stock-challenge.pcap: exit 0, 45 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    wan-stock-challenge.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   wan-fixed-challenge.pcap: exit 0, 46 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    wan-fixed-challenge.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   wan-fixed-challenge-smb1.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    wan-fixed-challenge-smb1.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   attack-smb2.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-smb2.pcap: 2 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   attack-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-smb1.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   wan-benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    wan-benign.pcap: 0 alerts for sid 1092382
+PASS runtime   random-challenge.pcap: exit 0, 43 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    random-challenge.pcap: 0 alerts for sid 1092382
+PASS runtime   wan-random-challenge.pcap: exit 0, 46 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    wan-random-challenge.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   dcsync.pcap: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dcsync.pcap: 0 alerts for sid 1092382
+PASS runtime   dcsync-nopriv.pcap: exit 0, 46 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dcsync-nopriv.pcap: 0 alerts for sid 1092382
+PASS runtime   psexec.pcap: exit 0, 167 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    psexec.pcap: 0 alerts for sid 1092382
+PASS runtime   qwinsta.pcap: exit 0, 40 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    qwinsta.pcap: 0 alerts for sid 1092382
+PASS runtime   trust-discovery.pcap: exit 0, 87 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    trust-discovery.pcap: 0 alerts for sid 1092382
+PASS runtime   share-removal.pcap: exit 0, 95 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    share-removal.pcap: 0 alerts for sid 1092382
+PASS runtime   win-keepalive.pcap: exit 0, 74 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1092382
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092382
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092382
+PASS runtime   dns.pcap: exit 0, 20 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    dns.pcap: 0 alerts for sid 1092382
+PASS runtime   rdp.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    rdp.pcap: 0 alerts for sid 1092382
+PASS runtime   internet-scan.pcap: exit 0, 45 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    internet-scan.pcap: 0 alerts for sid 1092382
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092382
+PASS runtime   smb.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    smb.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 21 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 12 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 101 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 42 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 29 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-tcp.pcap: exit 0, 10 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-tcp.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-udp.pcap: exit 0, 2 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-udp.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-web.pcap: exit 0, 344 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-web.pcap: 0 alerts for sid 1092382
+PASS runtime   lookalike-dnsmasq.pcap: exit 0, 12 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    lookalike-dnsmasq.pcap: 0 alerts for sid 1092382
+PASS runtime   lookalike-archive.pcap: exit 0, 33 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    lookalike-archive.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 70 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 80 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-smb1.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-smb2.pcap: exit 0, 26 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-smb2.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 48 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 34 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 54 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 24 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 82 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   benign.pcap: exit 0, 86 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092382
+PASS runtime   attack.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-legacy.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-legacy.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-lsm.pcap: exit 0, 58 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-lsm.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-smb1.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-smb2.pcap: exit 0, 26 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-smb2.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-check.pcap: exit 0, 30 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-check.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-exploit.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack-exploit.pcap: 0 alerts for sid 1092382
+PASS runtime   attack.pcap: exit 0, 114 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    attack.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-smb1.pcap: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-smb1.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-smb2.pcap: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-smb2.pcap: 0 alerts for sid 1092382
+PASS runtime   362.forced_auth.attack.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     362.forced_auth.attack.pcap: 2 alert(s) for sid 1092382 (not cyberlab evidence)
+PASS runtime   362.forced_auth.benign.pcap: exit 0, 82 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     362.forced_auth.benign.pcap: 0 alert(s) for sid 1092382 (not cyberlab evidence)
+PASS runtime   realtools.benign.pcap: exit 0, 539 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     realtools.benign.pcap: 0 alert(s) for sid 1092382 (not cyberlab evidence)
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     udp.pcap: 0 alert(s) for sid 1092382 (not cyberlab evidence)
+PASS runtime   tcp.pcap: exit 0, 960 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     tcp.pcap: 0 alert(s) for sid 1092382 (not cyberlab evidence)
+PASS runtime   http.pcap: exit 0, 1200 packets read (HOME_NET=any EXTERNAL_NET=any)
+NOTE extra     http.pcap: 0 alert(s) for sid 1092382 (not cyberlab evidence)
+RESULT PASS

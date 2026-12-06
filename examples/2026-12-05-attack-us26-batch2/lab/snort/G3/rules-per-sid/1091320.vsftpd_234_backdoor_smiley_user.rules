@@ -1,0 +1,8 @@
+# Attack: The backdoored vsftpd 2.3.4 opens a root shell on TCP 6200 when a USER name ends in ":)"; Metasploit vsftpd_234_backdoor sends such a name.
+# Signal: FTP client to server: USER command whose argument ends with ":)"; distinctive because user names never end in a smiley.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb; https://www.cve.org/CVERecord?id=CVE-2011-2523; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET EXPLOIT VSFTPD Backdoor User Login Smiley, sid 2013188)
+# References: ATT&CK T1210; CVE CVE-2011-2523
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab trace, lab 1091320.ftp_msf_exploits: attack-vsftpd 1 alert; benign 0 on benign.pcap (crafted), ftp-benign.proftpd benign and attack (lab captures: ProFTPD login and 8-try brute force), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091320.ftp_msf_exploits (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any 21 (msg:"US26 T1210 vsftpd 2.3.4 backdoor trigger - USER name ending in :)"; flow:to_server,established; content:"USER ",depth 5,nocase; content:":)",distance 0,fast_pattern; pcre:"/^USER\s[^\r\n]*\x3a\x29\s*\r?$/smi"; classtype:attempted-admin; reference:cve,2011-2523; reference:url,attack.mitre.org/techniques/T1210/; sid:1091320; rev:1;)

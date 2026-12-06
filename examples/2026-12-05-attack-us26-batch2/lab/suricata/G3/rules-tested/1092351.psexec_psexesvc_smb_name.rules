@@ -1,0 +1,7 @@
+# Attack: T1569.002 - Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, installs the PSEXESVC service and talks to it over pipes named PSEXESVC and PSEXESVC-HOST-PID-stdin/stdout/stderr.
+# Signal: SMB, client to server, the UTF-16LE name "PSEXESVC" in a request (SMB2 CREATE of the binary or a pipe, svcctl CreateService service name); distinctive because the name belongs to PsExec's service
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements (PSEXESVC artefacts)
+# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
+# Thresholds: none. Missed when PsExec renames its service (-r) and for impacket psexec (random names).
+# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 2; out/benign.pcap 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 PsExec PSEXESVC service binary or pipe over SMB"; flow:established,to_server; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|"; nocase; fast_pattern; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092351; rev:1;)

@@ -1,0 +1,106 @@
+{
+ "attack-smb2.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "26 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2 && ntlmssp.messagetype == 0x00000003 && ip.dst == 198.51.100.66' matches 1 frame(s), expected 1..\u221e [claim: SMB2 NTLMSSP_AUTH from an RFC 1918 client to an outside server (198.51.100.66 stands for the attacker host)]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 26,
+  "linktype": "ether",
+  "duration": "0.025000 seconds",
+  "sha256": "b8e42fd233af06ba4012527a52a658a77ba511b27b14de63dca2fa102f515a3b"
+ },
+ "attack-smb1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "22 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb && ntlmssp.messagetype == 0x00000003 && ip.dst == 198.51.100.66' matches 1 frame(s), expected 1..\u221e [claim: SMB1 SessionSetupAndX NTLMSSP_AUTH to an outside server]"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 8 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 22,
+  "linktype": "ether",
+  "duration": "0.021000 seconds",
+  "sha256": "f0e530e59b4005a03645915dfc2a443d6469916df46f22fa9807e4fdabe258af"
+ },
+ "benign-smb2.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "26 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2 && ntlmssp.messagetype == 0x00000003 && ip.dst == 10.0.0.20' matches 1 frame(s), expected 1..\u221e [claim: SMB2 NTLM logon to an internal file server]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.dst == 198.51.100.66' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 26,
+  "linktype": "ether",
+  "duration": "0.025000 seconds",
+  "sha256": "647d33dad9d495ad8eff9760472cb23c6b6797c0b468e72d252d7eb7959b98e6"
+ },
+ "benign-smb1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "22 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb && ntlmssp.messagetype == 0x00000003 && ip.dst == 10.0.0.20' matches 1 frame(s), expected 1..\u221e [claim: SMB1 NTLM logon to an internal file server]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.dst == 198.51.100.66' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 8 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 22,
+  "linktype": "ether",
+  "duration": "0.021000 seconds",
+  "sha256": "cd4769c5cfb93959a3f5d9ff9237cdae44aff271490d619f331f10122fae9b3f"
+ }
+}

@@ -1,0 +1,19 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   367.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   trust-discovery.pcap exit=0
+PASS attack    trust-discovery.pcap: 1 alert(s) for rule 367 (need >= 1)
+     sample: 10,0,"",1796515842,367,"detected","attack","Domain trust discovery (T1482): LDAP search filter (objectClass=trustedDomain) or (objectCategory=trustedDomain)",{"event_1":{"timestamp":1796514380.857388,"counter":27,"attributes":[["tcp.dest_port",389],["tcp.payload_len",132],["tcp.p_payload","0.....c|..CN=System,DC=lab,DC=test....."]]},"event_2":{"timestamp":1796514380.857388,"counter":27,"attributes
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad trust-discovery.pcap: trust-discovery.pcap, 87 frames, 82 tcp, sha256 1ccc3bf97a32 matches, source sha256 67ce1a7ff2f3 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/trust-discovery.pcap: 1 alert(s) for rule 367, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 367, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng trust-discovery.pcap: trust-discovery.pcapng, 87 frames, format only, sha256 6b5175c937cb matches, source sha256 67ce1a7ff2f3 matches, source verify PASS (4 checks)
+PASS profile   pcapng/trust-discovery.pcapng: 1 alert(s) for rule 367, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 367, same verdict as the original (0 alerts)
+RESULT PASS

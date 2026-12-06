@@ -1,0 +1,9 @@
+# T1498.002-Network_Denial_of_Service-ICMP  (sid 1092106)
+# Attack: Smurf attack (hping3): spoofed ICMP echo requests to a broadcast, echo-reply flood at the victim.
+# Signal: High rate of ICMP echo requests (itype 8) to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendicmp.c, DEFAULT_ICMP_TYPE 8); https://attack.mitre.org/techniques/T1498/002/ (ATT&CK T1498.002); detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric).
+# Evidence: lab raw_floods/smurf.pcap (hping3 ICMP echo flood, >=300 echo requests).
+# Lab: lab/suricata/G1/raw_floods/
+alert icmp any any -> any any (msg:"LOCAL-G1 DOS T1498.002 Smurf - ICMP echo-request flood"; itype:8; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092106; rev:1;)

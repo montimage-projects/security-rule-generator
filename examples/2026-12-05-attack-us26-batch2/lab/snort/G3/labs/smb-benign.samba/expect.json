@@ -1,0 +1,44 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "benign-smb2.pcap": [
+   {
+    "filter": "ntlmssp.messagetype == 0x00000002",
+    "min": 1,
+    "claim": "NTLM challenge from Samba"
+   },
+   {
+    "filter": "ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa",
+    "max": 0,
+    "claim": "random challenge"
+   },
+   {
+    "filter": "smb2.cmd == 5",
+    "min": 3,
+    "claim": "file and pipe opens"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0",
+    "min": 3,
+    "claim": "RPC requests over SMB"
+   }
+  ],
+  "benign-smb1.pcap": [
+   {
+    "filter": "smb.cmd == 0x73",
+    "min": 1,
+    "claim": "SMB1 session setup"
+   },
+   {
+    "filter": "smb.cmd == 0x33",
+    "max": 0,
+    "claim": "no TRANS2 secondary"
+   },
+   {
+    "filter": "smb.cmd == 0x2e || smb.cmd == 0xa2",
+    "min": 1,
+    "claim": "file access"
+   }
+  ]
+ }
+}

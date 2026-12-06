@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "90 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 2200 && tcp.payload contains \"SSH-2.0-\"' matches 2 frame(s), expected 2..\u221e [claim: client SSH banner sent to port 2200]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 2200 && tcp.payload contains \"SSH-2.0-OpenSSH\"' matches 2 frame(s), expected 2..\u221e [claim: OpenSSH server banner from port 2200]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 22' matches 0 frame(s), expected 0..0 [claim: nothing on the standard port]"
+   }
+  ],
+  "frames": 90,
+  "linktype": "ether",
+  "duration": "1.343208 second",
+  "sha256": "7dadb7f7ace228f2cbb86b2d943a76280edc49e4cdbb9894bc3799fe7b3b7a31"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "89 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.payload contains \"SSH-2.0-\"' matches 2 frame(s), expected 2..\u221e [claim: client SSH banner sent to port 22]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport == 22 && tcp.payload contains \"SSH-2.0-OpenSSH\"' matches 2 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 2200' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 89,
+  "linktype": "ether",
+  "duration": "1.347405 second",
+  "sha256": "7f9a0122b72f78b09c7bb733d66759c002747a29dc16933cfae7e63eb8dd90c9"
+ }
+}

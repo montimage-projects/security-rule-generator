@@ -1,0 +1,15 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091203 + 0 flowbits:noalert helper(s)
+     WARNING: port rule 1:1091203:1 has negated fast pattern
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 11a32b37d600 matches, cyberlab verify 5 check(s) ok, lab 1091203.sg2_hping3_icmp_exfil, 24 frames
+PASS provenance benign.pcap: lab capture, sha256 bcce66770b61 matches, cyberlab verify 6 check(s) ok, lab 1091203.sg2_hping3_icmp_exfil, 30 frames
+PASS runtime   attack.pcap: exit 0, 24 packets analyzed
+PASS attack    attack.pcap: 7 alert(s) for sid 1091203 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 30 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091203
+SHA256 5f6da2db8853b5211f958e9aadedb91f9a4e85b0e38983d30b6bfaa90cdd5272 rules/1091203.sg2_icmp_echo_exfil.rules
+SHA256 11a32b37d6004b4497fccaf1eb58f526dc66acbfb1e01e2c0665e6c495712fdc labs/1091203.sg2_hping3_icmp_exfil/out/attack.pcap
+SHA256 bcce66770b6109a823071c3f2212117c9009cb92feeb92cd5a7975cac3e30464 labs/1091203.sg2_hping3_icmp_exfil/out/benign.pcap
+RESULT PASS

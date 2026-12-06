@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: a Smurf attack (T1498.002) spoofs the victim's source address and sends ICMP echo requests to a network broadcast address; every host that answers sends an echo reply to the victim, reflecting and amplifying the traffic. hping3 ICMP mode with a spoofed source and a broadcast destination produces it.
+     Signal: an ICMP echo request (icmp.type 8) whose layer-2 destination is the Ethernet broadcast address ff:ff:ff:ff:ff:ff; The rule also matches a directed broadcast seen upstream as unicast-L2 to an x.x.x.255 address. Distinctive because normal pings are unicast to a specific host, not sent to the link broadcast address.
+     Sources: https://github.com/antirez/hping (ICMP mode, spoofed source, broadcast destination); https://attack.mitre.org/techniques/T1498/002/; detection: https://attack.mitre.org/techniques/T1498/002/
+     References: ATT&CK T1498.002; CAPEC CAPEC-490; CVE none found
+     Thresholds: single-packet signature (echo request to broadcast); one alert per packet.
+     Evidence: pcap/smurf.pcap (lab capture, real hping3 3.0.0 ICMP to broadcast). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="324" type_property="ATTACK"
+    description="Smurf attack (T1498.002): ICMP echo request to Ethernet broadcast (hping3)">
+    <event value="COMPUTE" event_id="1" description="ICMP echo request with broadcast L2 destination"
+        boolean_expression="((icmp.type == 8) &amp;&amp; ((#em_is_bcast( ethernet.dst ) == 1) || (#em_is_ip_bcast( ip.dst ) == 1)))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_is_ip_bcast( const void *ip ){
+	const unsigned char *a=(const unsigned char*)ip;
+	if( a==0 ) return 0;
+	if( a[0]==255 && a[1]==255 && a[2]==255 && a[3]==255 ) return 1;   /* 255.255.255.255 */
+	if( a[3]==255 ) return 1;                                          /* a /24 directed broadcast */
+	return 0;
+}
+static inline int em_is_bcast( const void *mac ){
+	const unsigned char *m=(const unsigned char*)mac; int i;
+	if( m==0 ) return 0; for( i=0; i<6; i++ ) if( m[i]!=0xff ) return 0; return 1;
+}
+]]></embedded_functions>
+</beginning>

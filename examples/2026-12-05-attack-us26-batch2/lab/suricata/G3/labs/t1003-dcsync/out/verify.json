@@ -1,0 +1,70 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "50 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 135 && dcerpc.cn_bind_to_uuid == e1af8308-5d1f-11c9-91a4-08002b14a0fa' matches 1 frame(s), expected 1..\u221e [claim: endpoint-mapper bind on TCP 135]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == e3514235-4b06-11d1-ab04-00c04fc2dcd2' matches 1 frame(s), expected 1..\u221e [claim: MS-DRSR drsuapi bind (e3514235-4b06-11d1-ab04-00c04fc2dcd2 v4.0) on the dynamic port]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 2 frame(s), expected 2..\u221e [claim: IDL_DRSGetNCChanges requests (opnum 3)]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.auth_level == 6' matches 15 frame(s), expected 2..\u221e [claim: packet privacy: the stub is opaque]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc' matches 19 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 50,
+  "linktype": "ether",
+  "duration": "0.049000 seconds",
+  "sha256": "ad8678f3f0ada73560d70c34b5327cddb8ca445b7c9a58647492b49fc095705f"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "34 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == e3514235-4b06-11d1-ab04-00c04fc2dcd2' matches 1 frame(s), expected 1..\u221e [claim: drsuapi bind by a client]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 1 frame(s), expected 1..\u221e [claim: look-alike: IDL_DRSCrackNames name translation]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 0 frame(s), expected 0..0 [claim: no GetNCChanges]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc' matches 11 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 34,
+  "linktype": "ether",
+  "duration": "0.033000 seconds",
+  "sha256": "2efb96d0314b668389c39cffd7e31e2ae5748890dadf8e8df38539f2b826db0b"
+ }
+}

@@ -317,6 +317,9 @@ const ATTACK_OF = {
   "2026-12-02-attack-us26": "attack-us26",
   "2026-12-02-attack-us26/mmt-rules": "attack-us26",
   "2026-12-02-attack-us26/rules-suricata": "attack-us26",
+  "2026-12-03-cic-ids2017": "cic-ids2017",
+  "2026-12-03-cic-ids2017/mmt-rules": "cic-ids2017",
+  "2026-12-03-cic-ids2017/rules-suricata": "cic-ids2017",
   "2026-12-04-learn-then-detect": "learn-then-detect",
   "2026-12-04-learn-then-detect/mmt-rules": "learn-then-detect",
   "2026-12-04-host-tagging": "host-tagging",
@@ -328,6 +331,7 @@ const ATTACK_OF = {
 const NOT_IN_CATALOG = {
   "2026-11-30-engine-counters-multiplicity": "engine experiment: rules 901-903 probe counters and alert multiplicity, they are not detection rules",
   "2026-11-30-secrulegen-local-model-vllm": "secrulegen local-model run: its rule 230 duplicates stock rule 77 and is not proposed for merge",
+  "2026-12-05-attack-us26-batch2": "US26 batch 2: rules written and lab-tested but not yet scored on the dataset (104 of its 110 pcaps are unpublished); catalog them once scored",
 };
 const REF_GROUP = { advisory: 0, cve: 0, cert: 0, kev: 0, research: 1, news: 1, mitre: 2, "rule-doc": 2 };
 const normUrl = (u) => u.replace(/\/+$/, "");

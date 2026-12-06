@@ -1,0 +1,35 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092360 + 1 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      2 rule(s) loaded, 0 failed, exit 0
+PASS provenance dcsync.pcap: lab capture, sha256 87298b341850 matches, cyberlab verify 5 check(s) ok, lab samba-ad, 125 frames
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS runtime   dcsync.pcap: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    dcsync.pcap: 1 alert(s) for sid 1092360 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092360
+PASS runtime   dcsync.pcap: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) dcsync.pcap: 0 alert(s) for sid 1092360 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092360, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad dcsync.pcap: dcsync.pcap, 125 frames, 120 tcp, sha256 353fcb8ffc44 matches, source sha256 87298b341850 matches, source verify PASS (5 checks)
+PASS runtime   dcsync.pcap: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/dcsync.pcap default(checksum-checks auto): 0 alert(s) for sid 1092360, same verdict as the original (< 1 alert(s))
+PASS runtime   dcsync.pcap: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/dcsync.pcap -k none: 1 alert(s) for sid 1092360, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092360, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092360, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng dcsync.pcap: dcsync.pcapng, 125 frames, format only, sha256 b4f11870815c matches, source sha256 87298b341850 matches, source verify PASS (5 checks)
+PASS runtime   dcsync.pcapng: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/dcsync.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092360, same verdict as the original (< 1 alert(s))
+PASS runtime   dcsync.pcapng: exit 0, 125 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/dcsync.pcapng -k none: 1 alert(s) for sid 1092360, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092360, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 159 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092360, same verdict as the original (0 alerts)
+RESULT PASS

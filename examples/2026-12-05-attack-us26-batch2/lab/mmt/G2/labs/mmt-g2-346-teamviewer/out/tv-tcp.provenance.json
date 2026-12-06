@@ -1,0 +1,24 @@
+{
+ "trace": "tv-tcp.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen_tv.py tv-tcp",
+ "lab": "mmt-g2-346-teamviewer",
+ "created_at": "2026-12-05T21:23:05Z",
+ "frames": 66,
+ "sha256": "e58e1c70b21e4c270b93f9704df884bfd68ef46063c8c3e313f9ca7dc8750b04",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> tv-tcp.pcap --script gen_tv.py -- tv-tcp",
+ "inputs": {
+  "gen_tv.py": "95b5a07def45239b9030e4d9efd561d686f9e8c9d4bb2ea87780a18675ef6891"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

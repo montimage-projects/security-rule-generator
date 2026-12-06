@@ -1,0 +1,31 @@
+benign-noise browser-cdn-burst HOME_NET=198.51.100.160/28 exit=0 
+benign-noise browser-cdn-burst HOME_NET=any exit=0 
+benign-noise dns HOME_NET=198.51.100.160/28 exit=0 
+benign-noise dns HOME_NET=any exit=0 
+benign-noise internet-scan HOME_NET=198.51.100.160/28 exit=0 
+benign-noise internet-scan HOME_NET=any exit=0 
+benign-noise rdp HOME_NET=198.51.100.160/28 exit=0 
+benign-noise rdp HOME_NET=any exit=0 
+benign-noise smb HOME_NET=198.51.100.160/28 exit=0 
+benign-noise smb HOME_NET=any exit=0 
+benign-noise tls-retry-reset HOME_NET=198.51.100.160/28 exit=0 
+benign-noise tls-retry-reset HOME_NET=any exit=0 
+benign-noise tls-retry-reset-nat HOME_NET=198.51.100.160/28 exit=0 
+benign-noise tls-retry-reset-nat HOME_NET=any exit=0 
+benign-noise win-keepalive HOME_NET=198.51.100.160/28 exit=0 
+benign-noise win-keepalive HOME_NET=any exit=0 
+forced-auth benign HOME_NET=any exit=0 
+forced-auth fixed-challenge HOME_NET=any exit=0 
+forced-auth fixed-challenge-smb1 HOME_NET=any exit=0 
+forced-auth random-challenge HOME_NET=any exit=0 
+loic benign HOME_NET=any exit=0 
+loic http HOME_NET=any exit=0 
+loic tcp HOME_NET=any exit=0 
+loic udp HOME_NET=any exit=0 1:1092102 200 1:1092103 200 
+samba-ad benign HOME_NET=any exit=0 
+samba-ad dcsync HOME_NET=any exit=0 1:1092360 1 
+samba-ad dcsync-nopriv HOME_NET=any exit=0 
+samba-ad psexec HOME_NET=any exit=0 1:1092350 2 1:1092351 3 
+samba-ad qwinsta HOME_NET=any exit=0 1:1092371 1 
+samba-ad share-removal HOME_NET=any exit=0 
+samba-ad trust-discovery HOME_NET=any exit=0 1:1092390 1 

@@ -1,0 +1,7 @@
+# Attack: T1565.002 Transmitted Data Manipulation - dnschef answers the victim's DNS queries for chosen names with an attacker-chosen address, redirecting the victim to a malicious host.
+# Signal: DNS response over UDP from port 53 with QR, AA and RA all set, at least one answer, and the first answer record (name pointer c0 0c) carrying TTL 0; distinctive because dnschef builds DNSHeader(qr=1, aa=1, ra=1) and passes no ttl to dnslib's RR(), which defaults to 0, while recursive resolvers clear AA and authoritative servers send non-zero TTLs.
+# Sources: https://attack.mitre.org/techniques/T1565/002/; https://github.com/iphelix/dnschef/blob/a395411ae1f5c262d0b80d06a45a445f696f3243/dnschef.py; detection: none found
+# References: ATT&CK T1565.002; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-dnschef (cyberlab lab capture, real dnschef 0.4): attack.pcap fires; benign.pcap (unbound local-data) silent; lookalike-dnsmasq.pcap (dnsmasq --address, same AA+RA+TTL 0) also fires, reported as a known look-alike
+alert udp any 53 -> any any (msg:"ATTACK-US26 T1565.002 DNS answer with AA+RA and TTL 0 (dnschef spoofed response)"; dsize:>28; byte_test:1,&,0x80,2; byte_test:1,&,0x04,2; byte_test:1,&,0x80,3; byte_test:2,>,0,6; content:"|c0 0c|"; offset:12; content:"|00 01 00 00 00 00|"; distance:2; within:6; classtype:bad-unknown; reference:url,attack.mitre.org/techniques/T1565/002/; reference:url,github.com/iphelix/dnschef; metadata:mitre_technique_id T1565.002; sid:1092215; rev:1;)

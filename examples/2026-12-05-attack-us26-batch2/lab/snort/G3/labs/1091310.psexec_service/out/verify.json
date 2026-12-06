@@ -1,0 +1,114 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "114 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename contains \"PSEXESVC\"' matches 5 frame(s), expected 2..\u221e [claim: PSEXESVC file and pipe names]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 367abb81-9844-35f1-ad32-98f038001003' matches 1 frame(s), expected 1..\u221e [claim: svcctl bind]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 1 frame(s), expected 1..\u221e [claim: RCreateServiceW]"
+   }
+  ],
+  "frames": 114,
+  "linktype": "ether",
+  "duration": "0.083494 seconds",
+  "sha256": "5b5857d35e41cf3b23ca98e581ebcd0fd910f929864c57dce0428f0883aa877f"
+ },
+ "attack-renamed.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "114 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename contains \"PSEXESVC\"' matches 0 frame(s), expected 0..0 [claim: renamed service]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename contains \"WinUpdSvc\"' matches 5 frame(s), expected 1..\u221e [claim: renamed binary]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 1 frame(s), expected 1..\u221e [claim: RCreateServiceW]"
+   }
+  ],
+  "frames": 114,
+  "linktype": "ether",
+  "duration": "0.083494 seconds",
+  "sha256": "64a174bc5a83390f4286c59e5b19fe36941d44544087ac519dad1ff117b323bd"
+ },
+ "attack-sealed.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "114 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.auth_level == 6' matches 10 frame(s), expected 2..\u221e [claim: packet privacy]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 1 frame(s), expected 1..\u221e [claim: RCreateServiceW]"
+   }
+  ],
+  "frames": 114,
+  "linktype": "ether",
+  "duration": "0.083494 seconds",
+  "sha256": "7b49aa32901b5235eab151788a884e57f1ce323a6b749bfd159b7a0dfb88498c"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "87 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 367abb81-9844-35f1-ad32-98f038001003' matches 1 frame(s), expected 1..\u221e [claim: svcctl bind]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 14' matches 1 frame(s), expected 1..\u221e [claim: EnumServicesStatusW]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 0 frame(s), expected 0..0 [claim: no service created]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename contains \"PSEXESVC\"' matches 0 frame(s), expected 0..0 [claim: no PsExec names]"
+   }
+  ],
+  "frames": 87,
+  "linktype": "ether",
+  "duration": "0.063495 seconds",
+  "sha256": "e772fb6c640a7d3bd67512cb0d231e5ac01ba0599ea7b3f63397c27f48523348"
+ }
+}

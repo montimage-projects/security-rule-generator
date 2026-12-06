@@ -1,0 +1,31 @@
+# summary: Caldera stockpile ability d754878c (Exfil Compressed Archive to FTP Server) run verbatim against vsftpd vs normal FTP use
+name: cyberlab-g2suri-ftp-exfil
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: g2suri/tools:1
+    pull_policy: never
+    networks: [lab]
+    hostname: victim
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./victim.sh:/lab/victim.sh:ro"]
+    command: ["bash", "/lab/victim.sh", "${MODE:-attack}"]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: g2suri/tools:1
+    pull_policy: never
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    environment: { MODE: "${MODE:-attack}" }
+    volumes: ["./gen.sh:/lab/gen.sh:ro"]
+    command: ["bash", "/lab/gen.sh", "${MODE:-attack}"]

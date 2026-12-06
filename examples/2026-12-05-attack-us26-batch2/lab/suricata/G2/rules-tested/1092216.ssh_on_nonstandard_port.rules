@@ -1,0 +1,7 @@
+# Attack: T1571 Non-Standard Port - the adversary runs sshd on another port (here 2200) and connects to it, so port-based policy and monitoring that watch tcp/22 miss the remote shell.
+# Signal: Suricata's SSH parser recognises an SSH-2.0 session (banner exchange) on a TCP destination port other than 22, client to server; distinctive because SSH is detected from the protocol itself, so only a server deliberately moved off 22 matches.
+# Sources: https://attack.mitre.org/techniques/T1571/; https://man.openbsd.org/sshd_config; detection: none found
+# References: ATT&CK T1571; CVE none found
+# Thresholds: threshold type limit 1 per 300 s per source (one alert per client and session burst).
+# Evidence: lab/suricata/G2/labs/g2suri-ssh2200 (cyberlab lab capture, OpenSSH 9.6 client and server): attack.pcap (port 2200) fires; benign.pcap (port 22) silent
+alert ssh any any -> any !22 (msg:"ATTACK-US26 T1571 SSH session on a non-standard port"; flow:established,to_server; ssh.proto; content:"2.0"; threshold:type limit, track by_src, count 1, seconds 300; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1571/; metadata:mitre_technique_id T1571; sid:1092216; rev:1;)

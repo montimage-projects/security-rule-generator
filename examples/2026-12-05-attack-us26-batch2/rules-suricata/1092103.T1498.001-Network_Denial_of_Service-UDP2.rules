@@ -1,0 +1,9 @@
+# T1498.001-Network_Denial_of_Service-UDP2  (sid 1092103)
+# Attack: LOIC UDP flood (second LOIC capture) carrying its signature message.
+# Signal: LOIC signature string 'Low Orbit Ion Cannon' in the UDP payload.
+# Sources: https://github.com/NewEraCracker/LOIC; cyberlab loic template; https://attack.mitre.org/techniques/T1498/001/ (ATT&CK T1498.001); detection: none found
+# References: ATT&CK T1498.001; CVE none found
+# Thresholds: none (signature content).
+# Evidence: lab loic_udp/udp.pcap (LOIC reimpl UDP flood).
+# Lab: lab/suricata/G1/loic_udp/
+alert udp any any -> any any (msg:"LOCAL-G1 DOS T1498.001 LOIC UDP flood - signature payload Low Orbit Ion Cannon"; content:"Low Orbit Ion Cannon"; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/001/; sid:1092103; rev:1;)

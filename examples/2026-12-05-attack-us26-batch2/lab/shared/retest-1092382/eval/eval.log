@@ -1,0 +1,6 @@
+[2026-12-06T08:39:31+01:00] fp run: ALLDONE 2026-12-06T08:39:31+01:00 failed_status=0 rules_changed_during_run=0
+[2026-12-06T08:39:42+01:00] fp_score rc=0
+[2026-12-06T08:41:25+01:00] crossfire jobs=321 rc!=0: 0
+[2026-12-06T08:41:26+01:00] crossfire traces with 1092382 alerts: 8
+[2026-12-06T08:41:42+01:00] ds: T1046-Network_Service_Discovery1	0	rc=0 T1190-Exploit_Public-Facing_Application-HTTP1	0	rc=0 T1203-Exploitation_for_Client_Execution	0	rc=0 T1210-Exploitation_of_Remote_Services-HTTP	0	rc=0 T1498.001-Network_Denial_of_Service-HTTP	0	rc=0 T1498.001-Network_Denial_of_Service-TCP	0	rc=0 
+[2026-12-06T08:41:42+01:00] ALLDONE

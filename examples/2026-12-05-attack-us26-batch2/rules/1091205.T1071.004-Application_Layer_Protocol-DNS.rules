@@ -1,0 +1,21 @@
+# T1071.004-Application_Layer_Protocol-DNS - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091205 - T1071.004 dnscat2 direct-mode DNS tunnel query (snort-G2, issue #91 batch 2)
+# Attack: dnscat2 C2 over DNS sent straight to the server address without a domain (dataset: "Command and Control over DNS", tool dnscat2)
+# Signal: DNS query (QR=0) whose QNAME starts with the label "dnscat" - the marker dnscat2 prepends to every query when no domain is configured
+# Sources: attack: https://attack.mitre.org/techniques/T1071/004/ (fetched 2026-12-05); tool: https://github.com/iagox86/dnscat2 README.md ("all domains are prefixed with dnscat.") and doc/protocol.md (fetched 2026-12-05); dnscat2 0.07 client run in the lab
+# References: ATT&CK T1071.004; CVE none found; CAPEC none found - searched fetch_intel.py T1071.004 --capec
+# Thresholds: none (each tunnel query alerts; rate-limit with event_filter at deployment)
+# Evidence: lab capture labs/1091205.sg2_dnscat2 attack-direct.pcap (dnscat2 0.07 client)
+alert udp any any -> any 53 ( msg:"LOCAL T1071.004 dnscat2 DNS tunnel query (dnscat. prefix, direct mode)"; content:"|06|dnscat",offset 12,depth 7,nocase,fast_pattern; byte_test:1,!&,0x80,2; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1071/004/; metadata:policy security-ips; sid:1091205; rev:1; )
+
+# 1091206 - T1071.004 DNS tunnel: repeated queries with a long hex first label (snort-G2, issue #91 batch 2)
+# Attack: dnscat2 C2 over DNS in domain mode: every tunnel packet is hex-encoded into the labels of {hex}.{attacker domain} (dataset: "Command and Control over DNS", tool dnscat2)
+# Signal: DNS query (QR=0, one question, no answer/authority) whose first label is 16-63 bytes and starts with 16 hex digits (a dnscat2 MSG header alone is 9 bytes = 18 hex digits), more than 10 such queries from one source in 60 s (dnscat2 polls about once a second)
+# Sources: attack: https://attack.mitre.org/techniques/T1071/004/ (fetched 2026-12-05); tool: https://github.com/iagox86/dnscat2 doc/protocol.md (hex encoding; MSG header 9 bytes = 18 hex digits; fetched 2026-12-05); dnscat2 0.07 client and server run in the lab
+# References: ATT&CK T1071.004; CVE none found; CAPEC none found - searched fetch_intel.py T1071.004 --capec
+# Thresholds: detection_filter track by_src, count 10, seconds 60 - single hash-reputation lookups (MD5/SHA-256 labels) stay below
+# Evidence: lab capture labs/1091205.sg2_dnscat2 attack-plain.pcap (unencrypted session: exec output then 18-hex-digit polls) and attack.pcap (encrypted SYN retransmissions); benign.pcap carries 3 hex-hash lookups
+alert udp any any -> any 53 ( msg:"LOCAL T1071.004 DNS tunnel - repeated queries with long hex-encoded first label (dnscat2 domain mode)"; content:"|00 01 00 00 00 00|",offset 4,depth 6; byte_test:1,!&,0x80,2; pcre:"/^.{12}[\x10-\x3f][0-9a-f]{16}/si"; detection_filter:track by_src, count 10, seconds 60; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1071/004/; metadata:policy security-ips; sid:1091206; rev:1; )
+

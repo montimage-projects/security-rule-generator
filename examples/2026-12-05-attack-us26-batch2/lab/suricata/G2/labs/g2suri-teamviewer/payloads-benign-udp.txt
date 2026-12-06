@@ -1,0 +1,3 @@
+# benign UDP to 5938 without the TeamViewer marker (random-looking bytes)
+c:9a3f5c11e2077d4b0c8813aa55ee0102030405
+s:4b7e2210d3099f6a1b2233445566778899aabb

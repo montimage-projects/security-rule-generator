@@ -1,0 +1,39 @@
+{
+ "traces": {
+  "attack-text.pcap": [
+   {
+    "filter": "icmp.type == 8 && data.len == 100",
+    "min": 15,
+    "claim": "hping3 -d 100: 100-byte echo payloads"
+   },
+   {
+    "filter": "icmp.type == 8 && data.data contains \"root:x:0:0\"",
+    "min": 1,
+    "claim": "the file content (/etc/passwd) rides in the payload"
+   }
+  ],
+  "attack-binary.pcap": [
+   {
+    "filter": "icmp.type == 8 && data.len == 1000",
+    "min": 15,
+    "claim": "hping3 -d 1000"
+   },
+   {
+    "filter": "icmp.type == 8 && data.data[0:2] == 1f:8b",
+    "min": 1,
+    "claim": "gzip archive content"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "icmp.type == 8",
+    "min": 20
+   },
+   {
+    "filter": "icmp.type == 0",
+    "min": 20,
+    "claim": "replies"
+   }
+  ]
+ }
+}

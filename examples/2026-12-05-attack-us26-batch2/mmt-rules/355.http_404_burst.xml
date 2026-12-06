@@ -1,0 +1,58 @@
+<beginning>
+<!-- Attack: web content discovery with a wordlist (dirb, gobuster, DirBuster): the scanner requests one path per word of a list, hundreds per second on a LAN, and keeps the paths that do not answer 404.
+     Signal: TCP, server to client, HTTP responses with status 404 (payload starts "HTTP/1." and the status code is 404): 30 of them from one server to one client within 10 s. Distinctive because a browser or API client asks for paths it was given by links or code, so only a few of its requests miss; a wordlist scan misses on almost every request.
+     Sources: https://attack.mitre.org/techniques/T1595/003/ (Dirb, DirBuster, GoBuster with wordlists); https://github.com/OJ/gobuster/blob/master/libgobuster/helpers.go (gobuster request defaults); detection: https://attack.mitre.org/techniques/T1595/003/ (DET0868 Detection of Wordlist Scanning: large quantities of requests originating from a single source)
+     References: ATT&CK T1595.003; CAPEC none found; CVE none found
+     Thresholds: 30 404 responses per (server, client) in a 10 s tumbling window from the first 404, one alert per pair and window. dirb on the lab LAN returned about 900 404s in under 10 s; a throttled scan (dirb -z, gobuster delay option) slower than 3 per second stays under it.
+     Evidence: lab/mmt/G2/labs/mmt-g2-355-web-dirscan (cyberlab lab capture, real dirb 2.22 and gobuster against nginx). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="355" type_property="ATTACK"
+    description="Web wordlist scan (T1595.003): one server answered 30 HTTP 404s to one client within 10 s">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP 404 response; the 30th from this server to this client in 10 s"
+        boolean_expression="((tcp.payload_len &gt; 12) &amp;&amp; (#em_http404_burst( tcp.p_payload, tcp.payload_len, ip.src, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define HB_SLOTS 4096
+#define HB_WAYS 4
+#define HB_NEED 30
+#define HB_WIN 10
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+/* one slot per (server, client) pair, 4-way hashed; tumbling window of HB_WIN s from the first 404; one alert per pair and window */
+struct em_hb_slot { unsigned int s, c; long t0; unsigned int n; int fired; };
+static struct em_hb_slot em_hb_tab[HB_SLOTS];
+static inline int em_http404_burst( const void *payload, double len, const void *src, const void *dst, const void *tv ){
+	const char *p = (const char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, c, h, w;
+	struct em_hb_slot *e = NULL, *x;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || len < 13 ) return 0;
+	if( memcmp( p, "HTTP/1.", 7 ) != 0 || p[8] != ' ' || p[9] != '4' || p[10] != '0' || p[11] != '4' ) return 0;
+	s = em_ip4( src ); c = em_ip4( dst );
+	h = ( s * 2654435761u ^ c * 40503u ) % HB_SLOTS;
+	for( w = 0; w < HB_WAYS && e == NULL; w++ ){
+		x = &em_hb_tab[ ( h + w ) % HB_SLOTS ];
+		if( x->s == s && x->c == c && x->n > 0 && now->tv_sec - x->t0 < HB_WIN ) e = x;
+	}
+	if( e == NULL ){
+		for( w = 0; w < HB_WAYS && e == NULL; w++ ){
+			x = &em_hb_tab[ ( h + w ) % HB_SLOTS ];
+			if( x->n == 0 || now->tv_sec - x->t0 >= HB_WIN ) e = x;
+		}
+		if( e == NULL ) e = &em_hb_tab[ h ];
+		e->s = s; e->c = c; e->t0 = now->tv_sec; e->n = 0; e->fired = 0;
+	}
+	e->n++;
+	if( e->n >= HB_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,7 @@
+# Attack: T1569.002 - PsExec (and impacket psexec/smbexec, remote sc create) create a Windows service on a remote host through the Service Control Manager RPC interface to run a command.
+# Signal: DCERPC over SMB (\PIPE\svcctl), client to server, a request on interface MS-SCMR 367abb81-9844-35f1-ad32-98f038001003 with opnum 12 RCreateServiceW, 24 RCreateServiceA, 44 or 45 RCreateServiceWOW64; distinctive because workstations and servers query services remotely but almost never create them
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://hackthebox.com/blog/how-to-detect-psexec-and-lateral-movements; detection: https://ti.stamus-networks.io/open/stamus-lateral-rules.tar.gz (Stamus MS-SCMR RCreateServiceW)
+# References: ATT&CK T1569.002, T1021.002; CAPEC none found; CVE none found
+# Thresholds: none, one alert per create request. Suricata parses DCERPC only on the svcctl pipe name (it is in its fixed list).
+# Evidence: lab/suricata/G3/labs/t1569-psexec (cyberlab crafted, synthetic): out/attack.pcap fires 1; out/benign.pcap (OpenSCManager/OpenService/QueryServiceStatus) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1569.002 Remote service creation over SMB (svcctl RCreateService)"; flow:established,to_server; dcerpc.iface:367abb81-9844-35f1-ad32-98f038001003; dcerpc.opnum:12,24,44,45; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1021/002/; metadata:mitre_technique_id T1569.002; sid:1092350; rev:1;)

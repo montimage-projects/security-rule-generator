@@ -1,0 +1,5 @@
+GNU Wget 1.21.3 built on linux-gnu.
+2026-12-05 20:55:03 URL:http://victim/readme.txt [33/33] -> "readme.txt" [1]
+2026-12-05 20:55:03 URL:http://victim/index.html [77/77] -> "index.html" [1]
+2026-12-05 20:55:03 URL:http://victim:8080/report.pdf [32/32] -> "report.pdf" [1]
+2026-12-05 20:55:03 URL:http://victim/invoice-2026-12.exe [512/512] -> "browser-dl.exe" [1]

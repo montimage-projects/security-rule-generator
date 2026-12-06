@@ -1,0 +1,125 @@
++ S=172.31.99.10
++ smbclient -L //172.31.99.10 -U 'alice%Passw0rd!' -m SMB3
+
+	Sharename       Type      Comment
+	---------       ----      -------
+	share           Disk      
+	IPC$            IPC       IPC Service (Samba 4.17.12-Debian)
+SMB1 disabled -- no workgroup available
++ smbclient //172.31.99.10/share -U 'alice%Passw0rd!' -m SMB3 -c 'put /etc/hostname notes.txt; get notes.txt /tmp/n; ls; mkdir tools; put /etc/os-release tools/setup.exe; ls tools/*'
+putting file /etc/hostname as \notes.txt (2.1 kb/s) (average 2.1 kb/s)
+getting file \notes.txt of size 13 as /tmp/n (6.3 KiloBytes/sec) (average 6.3 KiloBytes/sec)
+putting file /etc/os-release as \tools\setup.exe (2670000.0 kb/s) (average 45.6 kb/s)
+  .                                   D        0  Sat Dec  5 20:40:26 2026
+  ..                                  D        0  Sat Dec  5 20:40:03 2026
+  notes.txt                           A       13  Sat Dec  5 20:40:26 2026
+
+		3937374564 blocks of size 1024. 1881784632 blocks available
+  .                                   D        0  Sat Dec  5 20:40:26 2026
+  ..                                  D        0  Sat Dec  5 20:40:26 2026
+  setup.exe                           A      267  Sat Dec  5 20:40:26 2026
+
+		3937374564 blocks of size 1024. 1881784624 blocks available
++ smbclient //172.31.99.10/share -U 'alice%Passw0rd!' -m NT1 -c ls
+lp_load_ex: Max protocol NT1 is less than min protocol SMB2_02.
+protocol negotiation failed: NT_STATUS_INVALID_PARAMETER_MIX
++ true
++ rpcclient -U 'alice%Passw0rd!' 172.31.99.10 -c 'srvinfo;netshareenumall;netsessenum;netfileenum;enumdomusers;lsaquery;getdompwinfo'
+	FS1            Wk Sv PrQ Unx NT SNT Samba 4.17.12-Debian
+	platform_id     :	500
+	os version      :	6.1
+	server type     :	0x809a03
+netname: share
+	remark:	
+	path:	C:\srv\share
+	password:	
+netname: IPC$
+	remark:	IPC Service (Samba 4.17.12-Debian)
+	path:	C:\tmp
+	password:	
+trying level: 1
+result was WERR_ACCESS_DENIED
+result was WERR_ACCESS_DENIED
+user:[alice] rid:[0x3e8]
+Domain Name: WORKGROUP
+Domain Sid: (NULL SID)
+min_password_length: 5
+password_properties: 0x00000000
++ net rpc service list -S 172.31.99.10 -U 'alice%Passw0rd!'
+Spooler                 "Print Spooler"
+NETLOGON                "Net Logon"
+RemoteRegistry          "Remote Registry Service"
+WINS                    "Windows Internet Name Service (WINS)"
++ net rpc service status smbd -S 172.31.99.10 -U 'alice%Passw0rd!'
+Failed to open service.  [WERR_SERVICE_DOES_NOT_EXIST]
++ true
++ smbclient //172.31.99.10/share -U wrong%wrong -m SMB3 -c ls
+session setup failed: NT_STATUS_LOGON_FAILURE
++ true
++ ldapsearch -x -H ldap://172.31.99.10 -b '' -s base namingContexts
+# extended LDIF
+#
+# LDAPv3
+# base <> with scope baseObject
+# filter: (objectclass=*)
+# requesting: namingContexts 
+#
+
+#
+dn:
+namingContexts: dc=nodomain
+
+# search result
+search: 2
+result: 0 Success
+
+# numResponses: 2
+# numEntries: 1
++ ldapsearch -x -H ldap://172.31.99.10 -b dc=nodomain '(objectClass=*)' dn
+# extended LDIF
+#
+# LDAPv3
+# base <dc=nodomain> with scope subtree
+# filter: (objectClass=*)
+# requesting: dn 
+#
+
+# nodomain
+dn: dc=nodomain
+
+# search result
+search: 2
+result: 0 Success
+
+# numResponses: 2
+# numEntries: 1
++ ldapsearch -x -H ldap://172.31.99.10 -b dc=nodomain '(objectClass=organizationalUnit)' ou
+# extended LDIF
+#
+# LDAPv3
+# base <dc=nodomain> with scope subtree
+# filter: (objectClass=organizationalUnit)
+# requesting: ou 
+#
+
+# search result
+search: 2
+result: 0 Success
+
+# numResponses: 1
++ python3 -
+550 SITE CHMOD command failed.
+530 Login incorrect.
++ wget -q -O /dev/null http://172.31.99.10:8000/index.html
++ wget -q -O /dev/null http://172.31.99.10:8000/pkg.tar.gz
++ curl -s -o /dev/null http://172.31.99.10:8000/setup.exe
++ for i in 1 2 3
++ curl -s -o /dev/null -d 'username=alice&password=Passw0rd!' http://172.31.99.10:8000/login
++ sleep 0.3
++ for i in 1 2 3
++ curl -s -o /dev/null -d 'username=alice&password=Passw0rd!' http://172.31.99.10:8000/login
++ sleep 0.3
++ for i in 1 2 3
++ curl -s -o /dev/null -d 'username=alice&password=Passw0rd!' http://172.31.99.10:8000/login
++ sleep 0.3
++ sleep 1

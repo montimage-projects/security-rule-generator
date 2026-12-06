@@ -1,0 +1,8 @@
+diag sid 1092380 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/fixed-challenge.pcap: 1 alert(s)
+diag sid 1092380 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/fixed-challenge-smb1.pcap: 0 alert(s)
+diag sid 1092380 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/random-challenge.pcap: 1 alert(s)
+diag sid 1092380 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/benign.pcap: 1 alert(s)
+diag sid 1092381 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/fixed-challenge.pcap: 0 alert(s)
+diag sid 1092381 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/fixed-challenge-smb1.pcap: 1 alert(s)
+diag sid 1092381 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/random-challenge.pcap: 0 alert(s)
+diag sid 1092381 rule copy with header 'alert smb any any -> any any' (address filter removed), forced-auth/benign.pcap: 0 alert(s)

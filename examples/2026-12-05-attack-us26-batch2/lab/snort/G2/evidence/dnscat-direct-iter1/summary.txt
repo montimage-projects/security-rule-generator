@@ -1,0 +1,18 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091205 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-direct.pcap: lab capture, sha256 50bbc7e91dd4 matches, cyberlab verify 4 check(s) ok, lab 1091205.sg2_dnscat2, 42 frames
+PASS provenance benign.pcap: lab capture, sha256 c4a855efb87e matches, cyberlab verify 6 check(s) ok, lab 1091205.sg2_dnscat2, 60 frames
+PASS provenance attack.pcap: lab capture, sha256 8d928a206976 matches, cyberlab verify 5 check(s) ok, lab 1091205.sg2_dnscat2, 42 frames
+PASS runtime   attack-direct.pcap: exit 0, 42 packets analyzed
+PASS attack    attack-direct.pcap: 21 alert(s) for sid 1091205 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091205
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed
+PASS benign    attack.pcap: 0 alerts for sid 1091205
+SHA256 1ba55f2248e197e064782eef9c02b81450fd8c2c2ba5e1cafc0eefd34ec6c5d8 rules/1091205.sg2_dnscat2_direct.rules
+SHA256 50bbc7e91dd475f2a00fba689405377c1a3c405250c992d8b73b5710fb6c6412 labs/1091205.sg2_dnscat2/out/attack-direct.pcap
+SHA256 c4a855efb87ecdc6818a1e6197f03be5b4ae4289a5d57adc53d2abf01d6a9006 labs/1091205.sg2_dnscat2/out/benign.pcap
+SHA256 8d928a20697616257545f52d684595c20ca0adf18b35681ea892f435dcfa732f labs/1091205.sg2_dnscat2/out/attack.pcap
+RESULT PASS

@@ -1,0 +1,7 @@
+hitting tcp 172.27.0.1:7000
+hitting tcp 172.27.0.1:8000
+hitting tcp 172.27.0.1:9000
+Connection to victim (172.27.0.1) 22 port [tcp/ssh] succeeded!
+hitting tcp 172.27.0.1:9000
+hitting tcp 172.27.0.1:8000
+hitting tcp 172.27.0.1:7000

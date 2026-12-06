@@ -1,0 +1,28 @@
+# suricata-G1 DHCP starvation lab: DHCPig (pig.py, legacy-final) floods DHCP DISCOVERs at a dnsmasq server.
+name: cyberlab-${CYBERLAB_PROJECT_SUFFIX:-g1suri-dhcp}
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 203.0.113.0/27 } ] }
+services:
+  victim:
+    image: g1suri-dnsmasq:test
+    cap_add: [NET_ADMIN]
+    networks: { lab: { ipv4_address: 203.0.113.2 } }
+    command: ["dnsmasq","-k","-d","--interface=eth0","--bind-interfaces","--port=0","--no-resolv","--dhcp-authoritative","--dhcp-range=203.0.113.100,203.0.113.120,2m"]
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap udp port 67 or udp port 68
+    healthcheck: { test: ["CMD","sh","-c","test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: g1suri-dosgen:test
+    cap_add: [NET_RAW, NET_ADMIN]
+    networks: { lab: { ipv4_address: 203.0.113.3 } }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./dhcp_driver.sh:/lab/dhcp_driver.sh:ro","./dhcp_flood.py:/lab/dhcp_flood.py:ro"]
+    command: ["bash","/lab/dhcp_driver.sh","${MODE:-attack}"]

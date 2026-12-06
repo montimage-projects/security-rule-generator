@@ -1,0 +1,12 @@
+# T1571-Non-Standard_Port-SSH - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091219 - T1571 SSH on a non-standard port (snort-G2, issue #91 batch 2)
+# Attack: an SSH session served on a TCP port other than 22 (dataset: "SSH session on port 2200", tool ssh)
+# Signal: first client payload of an established TCP flow to a port other than 22 is an RFC 4253 identification string "SSH-{protoversion}-"
+# Sources: attack: https://attack.mitre.org/techniques/T1571/ (fetched 2026-12-05); protocol: https://www.rfc-editor.org/rfc/rfc4253 s4.2 (fetched 2026-12-05); detection: ET 2023753 (protocol on non-standard port pattern, ET Open fetched 2026-12-05)
+# References: ATT&CK T1571; CVE none found; CAPEC none found - searched fetch_intel.py T1571 --capec
+# Thresholds: none (one alert per SSH flow to a non-22 port)
+# Evidence: lab capture labs/1091219.sg2_ssh_nonstd (OpenSSH 10.6p2 sshd -p 2200 vs -p 22)
+alert tcp any any -> any !22 ( msg:"LOCAL T1571 SSH client identification string to a non-standard port"; flow:to_server,established; content:"SSH-",depth 4; pcre:"/^SSH-(2\.0|1\.99|1\.[0-9])-/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1571/; metadata:policy security-ips; sid:1091219; rev:1; )
+

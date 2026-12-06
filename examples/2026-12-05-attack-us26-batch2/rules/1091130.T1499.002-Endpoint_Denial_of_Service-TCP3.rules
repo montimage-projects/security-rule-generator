@@ -1,0 +1,7 @@
+# Attack: Low-rate / slow HTTP request attack (ATT&CK T1499.002). slowhttptest (-H) opens many connections and dribbles partial headers to exhaust the connection table; every request carries a fixed "Referer: TESTING_PURPOSES_ONLY" header (slowhttptest.cc).
+# Signal: client->server HTTP request containing "Referer: TESTING_PURPOSES_ONLY"; distinctive because no client sends that referer, it is slowhttptest's built-in constant. Matched on the to_server stream so it fires on the first (incomplete) request.
+# Sources: https://github.com/shekyan/slowhttptest (src/slowhttptest.cc static referer[]); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: none (the referer string is a unique tool fingerprint).
+# Evidence: cyberlab lab capture labs/http-dos — slowhttptest.pcap fires (204 alerts); benign.pcap silent.
+alert tcp any any -> any any (msg:"US26 T1499.002 slowhttptest slow HTTP (TESTING_PURPOSES_ONLY referer)"; flow:to_server,established; content:"Referer: TESTING_PURPOSES_ONLY",fast_pattern; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1091130; rev:1;)

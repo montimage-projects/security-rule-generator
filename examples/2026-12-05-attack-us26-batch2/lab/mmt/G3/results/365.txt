@@ -1,0 +1,13 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   365.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   365.proftpd_modcopy.attack.pcap exit=0
+PASS attack    365.proftpd_modcopy.attack.pcap: 4 alert(s) for rule 365 (need >= 1)
+     sample: 10,0,"",1796503697,365,"detected","attack","FTP exploitation (T1210): ProFTPD mod_copy SITE CPFR/CPTO command (CVE-2015-3306)",{"event_1":{"timestamp":1700000000.012001,"counter":6,"attributes":[["tcp.dest_port",21],["tcp.payload_len",30],["tcp.p_payload","SITE CPFR /proc/self/cmdline.."]]},"event_2":{"timestamp":1700000000.012001,"counter":6,"attributes":[["ip.src","10.20.0.11"],["ip.dst","10.20.
+     sample: 10,0,"",1796503697,365,"detected","attack","FTP exploitation (T1210): ProFTPD mod_copy SITE CPFR/CPTO command (CVE-2015-3306)",{"event_1":{"timestamp":1700000000.020001,"counter":10,"attributes":[["tcp.dest_port",21],["tcp.payload_len",47],["tcp.p_payload","SITE CPTO /tmp/.<?php passthru($_GET['a']);?>.."]]},"event_2":{"timestamp":1700000000.020001,"counter":10,"attributes":[["ip.src","10.20.0.11"
+PASS runtime   364_365.ftp.benign.pcap exit=0
+PASS benign    364_365.ftp.benign.pcap: 0 alerts
+PASS runtime   realtools.benign.pcap exit=0
+PASS benign    realtools.benign.pcap: 0 alerts
+RESULT PASS

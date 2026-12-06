@@ -1,0 +1,17 @@
+<beginning>
+<!-- Attack: Password guessing against a web application (T1586.001 account compromise via T1110.001 brute force) with THC Hydra http-get, http-post-form or http-get-form modules.
+     Signal: HTTP request, client to server, whose User-Agent contains (Hydra: Hydra sends Mozilla/4.0 (Hydra) from hydra-http.c and Mozilla/5.0 (Hydra) from hydra-http-form.c unless the operator overrides it with a custom header. Distinctive because no browser or library uses that token.
+     Sources: https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http.c (User-Agent: Mozilla/4.0 (Hydra)); https://raw.githubusercontent.com/vanhauser-thc/thc-hydra/master/hydra-http-form.c (default User-Agent Mozilla/5.0 (Hydra)); detection: https://attack.mitre.org/techniques/T1110/001/ (many failed authentication attempts from one source)
+     References: ATT&CK T1586, T1586.001, T1110.001; CAPEC none found; CVE none found
+     Thresholds: none: one alert per request (a Hydra run gives one per attempt).
+     Evidence: lab/mmt/G3/pcap/370.hydra_ua.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/370_371.http_login.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="370" type_property="ATTACK"
+    description="Web login brute force with THC Hydra (T1586.001/T1110.001): HTTP User-Agent contains (Hydra">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request whose User-Agent contains (Hydra"
+        boolean_expression="(#strstr(http.user_agent, '(Hydra') != 0)"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

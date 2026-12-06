@@ -1,0 +1,139 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "syn.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80",
+        "min": 250,
+        "claim": "a TCP SYN flood of >=250 SYNs to the victim :80"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ],
+    "msfsyn.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80",
+        "min": 250,
+        "claim": "a spoofed-source SYN flood (Metasploit-style) of >=250 SYNs"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2",
+        "distinct": "ip.src",
+        "min": 20,
+        "claim": "many distinct spoofed source addresses"
+      }
+    ],
+    "synack.pcap": [
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==1 && ip.dst==198.51.100.2",
+        "min": 250,
+        "claim": "a SYN-ACK flood (reflection payload) of >=250 to the victim"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ],
+    "rst.pcap": [
+      {
+        "filter": "tcp.flags.reset==1 && ip.dst==198.51.100.2",
+        "min": 250,
+        "claim": "a TCP RST flood of >=250 to the victim"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ],
+    "udpflood.pcap": [
+      {
+        "filter": "udp.dstport==80 && ip.dst==198.51.100.2",
+        "min": 250,
+        "claim": "a UDP flood of >=250 datagrams to the victim :80"
+      },
+      {
+        "filter": "icmp.type==3",
+        "max": 0,
+        "claim": "sink absorbs UDP: no ICMP port-unreachable"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ],
+    "fraggle.pcap": [
+      {
+        "filter": "udp.dstport==19 && ip.dst==198.51.100.2",
+        "min": 250,
+        "claim": "a Fraggle UDP flood of >=250 to chargen/19"
+      },
+      {
+        "filter": "icmp.type==3",
+        "max": 0,
+        "claim": "sink absorbs UDP/19: no ICMP port-unreachable"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ],
+    "smurf.pcap": [
+      {
+        "filter": "icmp.type==8 && ip.dst==198.51.100.2",
+        "min": 250,
+        "claim": "an ICMP echo-request flood (Smurf payload) of >=250 to the victim"
+      },
+      {
+        "filter": "icmp.type==0 && ip.src==198.51.100.2",
+        "min": 1,
+        "claim": "the victim answers with ICMP echo-reply"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ],
+    "land.pcap": [
+      {
+        "filter": "ip.src==198.51.100.2 && ip.dst==198.51.100.2 && tcp.flags.syn==1",
+        "min": 40,
+        "claim": "a LAND flood: >=40 SYNs with src IP == dst IP == victim"
+      },
+      {
+        "filter": "tcp.srcport==80 && tcp.dstport==80",
+        "min": 40,
+        "claim": "src port == dst port (80)"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request && ip.dst==198.51.100.2",
+        "min": 1,
+        "claim": "the benign client sends a few ordinary HTTP GETs"
+      },
+      {
+        "filter": "tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2",
+        "max": 15,
+        "claim": "benign stays well below the flood connection count"
+      },
+      {
+        "filter": "icmp.type==8",
+        "max": 10,
+        "claim": "a few normal pings only"
+      },
+      {
+        "filter": "ip.src && !(ip.src==198.51.100.0/27)",
+        "max": 0,
+        "claim": "no source outside the lab /27 (isolated)"
+      }
+    ]
+  }
+}

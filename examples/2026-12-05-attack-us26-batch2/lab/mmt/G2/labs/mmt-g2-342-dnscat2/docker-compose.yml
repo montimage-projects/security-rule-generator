@@ -1,0 +1,26 @@
+# summary: real dnscat2 (iagox86, pinned commit) C client and Ruby server tunnelling over DNS: tag mode ("dnscat." prefix) and domain mode (tunnel.example); benign = ordinary lookups
+name: cyberlab-mmt-g2-342-dnscat2
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    build: ./victim-image
+    networks: [lab]
+    stdin_open: true
+    command: ruby /opt/dnscat2/server/dnscat2.rb --dns host=0.0.0.0,port=53,domain=tunnel.example --secret=labsecret0 --no-cache
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-tag}.pcap udp port 53
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-tag}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./generator-image
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./gen.sh:/lab/gen.sh:ro"]
+    command: sh /lab/gen.sh victim ${MODE:-tag}

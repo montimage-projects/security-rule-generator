@@ -1,0 +1,82 @@
+{
+ "tag.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "40 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name matches \"^dnscat\\\\.[0-9a-fA-F.]+$\"' matches 20 frame(s), expected 10..\u221e [claim: tag mode: dnscat.<hex> queries]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0' matches 20 frame(s), at most 10 in any 10 s window, expected 10..\u221e in 10 s [claim: client polls at least once per second]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 40,
+  "linktype": "ether",
+  "duration": "19.083947 seconds",
+  "sha256": "c7466ebd3993017ded649103006def1033b3b277adc23536ea9ddf1395f36980"
+ },
+ "domain.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "40 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name matches \"^[0-9a-fA-F.]{24,}\\\\.tunnel\\\\.example$\"' matches 20 frame(s), expected 10..\u221e [claim: domain mode: <hex>.tunnel.example queries]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 40,
+  "linktype": "ether",
+  "duration": "19.054721 seconds",
+  "sha256": "a6559bd1527e905ff09825515869595aa5e3d438faf66a0ab7accc4f5f2452bc"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "26 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0' matches 25 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name contains \"dnscat\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name contains \"tunnel.example\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 26,
+  "linktype": "ether",
+  "duration": "23.423859 seconds",
+  "sha256": "9bceae0114eaa07ea56dc4f1ac5876dee0cc0116dfd9a73ce892f9f0b507cfb0"
+ }
+}

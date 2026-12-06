@@ -1,0 +1,9 @@
+# T1499.001-Endpoint_Denial_of_Service-TCP3  (sid 1092109)
+# Attack: LAND attack (hping3): TCP SYN with source IP/port == destination IP/port, wedging the stack.
+# Signal: TCP SYN where source IP == destination IP (sameip) - deterministic, never benign.
+# Sources: https://github.com/antirez/hping (hping3); classic LAND; https://attack.mitre.org/techniques/T1499/001/ (ATT&CK T1499.001); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: none (any LAND packet is malicious).
+# Evidence: lab raw_floods/land.pcap (hping3 -a victim -s 80 -k -p 80 -S victim, >=40 sameip SYNs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 LAND attack - TCP SYN with source IP == destination IP"; flags:S,12; sameip; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092109; rev:1;)

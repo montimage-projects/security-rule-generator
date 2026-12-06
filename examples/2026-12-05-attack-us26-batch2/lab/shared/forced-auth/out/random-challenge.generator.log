@@ -1,0 +1,9 @@
+[gen] waiting for SMB server 192.0.2.10:445
+[gen] server up after 1s
+### smbclient SMB2 -> rogue capture server (random challenge, Responder/ntlmrelayx-style)
++ smbclient //192.0.2.10/PUBLIC -U LAB\alice%Passw0rd!Lab123 -m SMB3 -c ls; quit
+    readme.txt                         AN       16  Sat Dec  5 23:47:08 2026
+  
+  		148529400 blocks of size 1024. 14851044 blocks available
+  (rc=0)
+[gen] mode random-challenge complete

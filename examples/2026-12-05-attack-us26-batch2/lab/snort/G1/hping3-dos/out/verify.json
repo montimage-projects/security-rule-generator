@@ -1,0 +1,346 @@
+{
+ "udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "3030 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==53 && ip.dst==203.0.113.2' matches 1500 frame(s), expected 1000..\u221e [claim: UDP flood of >=1000 datagrams to the victim on port 53 (hping3 --udp)]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.length==8 && ip.dst==203.0.113.2' matches 1500 frame(s), expected 1000..\u221e [claim: the flood datagrams carry no payload (hping3 default data_size 0): UDP length == 8]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==203.0.113.0/28)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /28 (isolated, no egress)]"
+   }
+  ],
+  "frames": 3030,
+  "linktype": "ether",
+  "duration": "4.318125 seconds",
+  "sha256": "37008a6e3d03d2498fdc58edf0dbdf8b0951387e00bd06b9055785ffc624499c"
+ },
+ "chargen.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2430 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==19 && ip.dst==203.0.113.2' matches 1200 frame(s), expected 800..\u221e [claim: Fraggle: >=800 spoofed UDP requests to chargen port 19]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.srcport==19' matches 1206 frame(s), expected 1..\u221e [claim: the chargen service answers (amplified replies present)]"
+   }
+  ],
+  "frames": 2430,
+  "linktype": "ether",
+  "duration": "4.555961 seconds",
+  "sha256": "a835068d0c19dfcc00710d27648dacfa5b0a7de8a511e9452220c912a06aa82b"
+ },
+ "icmp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1224 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==8 && ip.dst==203.0.113.2' matches 1200 frame(s), expected 800..\u221e [claim: Smurf: >=800 ICMP echo requests directed at the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==8 && ip.src==203.0.113.2' matches 1200 frame(s), expected 800..\u221e [claim: the echo requests are spoofed with the victim as source]"
+   }
+  ],
+  "frames": 1224,
+  "linktype": "ether",
+  "duration": "4.483276 seconds",
+  "sha256": "4e56a37381328a90bc805ee47725a899f088d46bd9bd3ee8c80129b89d42f9f6"
+ },
+ "syn.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2024 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.2 && tcp.dstport==80' matches 2000 frame(s), expected 1500..\u221e [claim: spoofed SYN flood: >=1500 SYNs to the victim on port 80]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==512 && ip.dst==203.0.113.2' matches 2000 frame(s), expected 1500..\u221e [claim: every SYN carries hping3's default TCP window 512 and no TCP options]"
+   }
+  ],
+  "frames": 2024,
+  "linktype": "ether",
+  "duration": "4.035403 seconds",
+  "sha256": "10c710272849927689929241067f9500c27d89ed9b0b675308aa2aad0511074b"
+ },
+ "land.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1524 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && ip.src==203.0.113.2 && ip.dst==203.0.113.2' matches 1500 frame(s), expected 1000..\u221e [claim: LAND: >=1000 SYNs whose source and destination are both the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.srcport==80 && tcp.dstport==80 && ip.src==203.0.113.2 && ip.dst==203.0.113.2' matches 1500 frame(s), expected 1000..\u221e [claim: source port equals destination port (80) as in a LAND attack]"
+   }
+  ],
+  "frames": 1524,
+  "linktype": "ether",
+  "duration": "4.384080 seconds",
+  "sha256": "1e70a65a400f254a9350daa195b12d73bb933f347b5510b6b01dfce7cb47510f"
+ },
+ "synack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "4023 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==1 && ip.dst==203.0.113.2' matches 2000 frame(s), expected 1500..\u221e [claim: SYN-ACK reflection: >=1500 unsolicited SYN-ACK segments reaching the victim]"
+   }
+  ],
+  "frames": 4023,
+  "linktype": "ether",
+  "duration": "4.392555 seconds",
+  "sha256": "4fb33522b537b5722a101f66fc7e98215eeae8363deeb97f5296d25ee889739c"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "46 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==203.0.113.2' matches 1 frame(s), expected 1..\u221e [claim: a normal HTTP GET to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==53 && ip.dst==203.0.113.2' matches 3 frame(s), expected 1..\u221e [claim: a normal DNS-style UDP query]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==8' matches 3 frame(s), expected 1..\u221e [claim: a few ordinary pings]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0' matches 1 frame(s), expected 0..50 [claim: benign stays far below the SYN flood count]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.length==8' matches 0 frame(s), expected 0..5 [claim: benign UDP carries payload (not the empty-payload flood)]"
+   }
+  ],
+  "frames": 46,
+  "linktype": "ether",
+  "duration": "4.131255 seconds",
+  "sha256": "9b0a87b160f47da7b8c680a27fc7bba29bd6cc60c2bd0ec9742e21fee7d51877"
+ },
+ "rst.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1524 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset==1 && ip.dst==203.0.113.2' matches 1500 frame(s), expected 1200..\u221e [claim: TCP reset flood: >=1200 RST segments to the victim (nping)]"
+   }
+  ],
+  "frames": 1524,
+  "linktype": "ether",
+  "duration": "4.930960 seconds",
+  "sha256": "58c36d4bc0aa638b0715f6b7263edb24d5da05de44ce27f3990e718bfb225724"
+ },
+ "dhcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1024 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'bootp.option.dhcp==1' matches 1000 frame(s), expected 800..\u221e [claim: DHCP starvation: >=800 DHCP DISCOVER messages]"
+   },
+   {
+    "ok": true,
+    "check": "'bootp.hw.mac_addr' matches 1000 frame(s) with 1000 distinct bootp.hw.mac_addr value(s), expected 500..\u221e [claim: each DISCOVER uses a fresh client MAC (starvation, not one client)]"
+   }
+  ],
+  "frames": 1024,
+  "linktype": "ether",
+  "duration": "4.524922 seconds",
+  "sha256": "d87cbcdc689ea40b1a644f52ffefb638855f89a3b23789313916efeb822c03c3"
+ },
+ "loic_udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1630 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==80 && ip.dst==203.0.113.2' matches 1606 frame(s), expected 1200..\u221e [claim: LOIC UDP flood: >=1200 datagrams to the victim]"
+   },
+   {
+    "ok": true,
+    "check": "'udp contains \"U dun goofed\"' matches 1606 frame(s), expected 1200..\u221e [claim: each datagram carries LOIC's default message 'U dun goofed']"
+   }
+  ],
+  "frames": 1630,
+  "linktype": "ether",
+  "duration": "4.582097 seconds",
+  "sha256": "c05b86321bb5beae080a273b2e15c9fd7e34aadcc74254f0fa29d081689b2555"
+ },
+ "dns.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1624 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name==\"google.com\" && dns.flags.response==0 && ip.dst==203.0.113.2' matches 1600 frame(s), expected 1200..\u221e [claim: dnsdrdos: >=1200 DNS A queries for google.com to the resolver]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src==203.0.113.9' matches 1600 frame(s), expected 1200..\u221e [claim: the queries are spoofed from the victim stand-in 203.0.113.9]"
+   }
+  ],
+  "frames": 1624,
+  "linktype": "ether",
+  "duration": "3.930197 seconds",
+  "sha256": "20b19a47a99bbfc93e77e7b9b41e884aa544c9ae1394e5ed8f6fdba079884211"
+ },
+ "dns_benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "38 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response==0 && ip.dst==203.0.113.2' matches 6 frame(s), expected 1..\u221e [claim: a few ordinary DNS A lookups]"
+   }
+  ],
+  "frames": 38,
+  "linktype": "ether",
+  "duration": "7.705046 seconds",
+  "sha256": "61d5fef79420c9603e1f25a21290a97be227b1e6757f21613179180f24ec6bd5"
+ },
+ "metasploit.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1624 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==203.0.113.2 && tcp.dstport==80' matches 1600 frame(s), expected 1200..\u221e [claim: Metasploit SYN flood: >=1200 SYNs]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.window_size_value>4096' matches 0 frame(s), expected 0..0 [claim: every SYN uses a small window 1-4096 (never >4096), unlike modern clients]"
+   }
+  ],
+  "frames": 1624,
+  "linktype": "ether",
+  "duration": "4.992006 seconds",
+  "sha256": "1d49f12cb329265c7ab3a2b7896d60d21137bc8b4f93884a4b5fa173bc354210"
+ },
+ "benign_burst.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "3856 frames (1..40000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==203.0.113.2' matches 300 frame(s), expected 100..\u221e [claim: a burst of ordinary HTTP GETs]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset==1 && tcp.flags.ack==1' matches 300 frame(s), expected 100..\u221e [claim: closed-port connects produce RST+ACK (not bare RST)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && tcp.window_size_value==512' matches 0 frame(s), expected 0..0 [claim: no window-512 SYNs in benign]"
+   }
+  ],
+  "frames": 3856,
+  "linktype": "ether",
+  "duration": "3.878595 seconds",
+  "sha256": "47c40eddaafcbeb71928cd60839c12a3e370011422606d66041aa66d276ece78"
+ }
+}

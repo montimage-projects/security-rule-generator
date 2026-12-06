@@ -1,0 +1,9 @@
+# T1498.002-Network_Denial_of_Service-Chargen  (sid 1092105)
+# Attack: Fraggle attack (hping3): UDP flood to the chargen service (UDP/19), amplified by chargen replies.
+# Signal: High rate of UDP datagrams to destination port 19 (chargen) (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendudp.c); https://attack.mitre.org/techniques/T1498/002/ (ATT&CK T1498.002); detection: none found
+# References: ATT&CK T1498.002; CVE none found
+# Thresholds: count 50 / 2 s by_dst (chargen traffic is rare; low FP).
+# Evidence: lab raw_floods/fraggle.pcap (hping3 UDP flood to :19, >=300).
+# Lab: lab/suricata/G1/raw_floods/
+alert udp $EXTERNAL_NET any -> $HOME_NET 19 (msg:"LOCAL-G1 DOS T1498.002 Fraggle - UDP flood to chargen/19"; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1498/002/; sid:1092105; rev:1;)

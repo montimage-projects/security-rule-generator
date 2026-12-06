@@ -1,0 +1,27 @@
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **Attack.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **Signal.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **Rule logic.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **Look-alikes.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **Evasions.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **Sources.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: **References.** has text
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: Sources Attack: URL
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: References ATT&CK: T1033
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: References CVE: none found — searched
+PASS suricata-refresh.md [### Rule 1092371 rev 2 (delivery file 1092370.T1033-System_Owner-DCERPC.rules, which also holds 1092370): remote session enumeration (T1033)]: References CAPEC: CAPEC-577
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment Attack: present
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment Signal: present
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment Sources: present
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment References ATT&CK: T1033
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment References CVE: none found
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment References CAPEC: CAPEC-577
+PASS 1092370.T1033-System_Owner-DCERPC.rules: comment References: ids match the report
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment Attack: present
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment Signal: present
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment Sources: present
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References ATT&CK: T1033
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References CVE: none found
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References CAPEC: CAPEC-577
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References: ids match the report
+RESULT PASS

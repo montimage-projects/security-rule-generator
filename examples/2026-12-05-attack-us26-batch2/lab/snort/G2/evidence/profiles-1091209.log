@@ -1,0 +1,38 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091209 + 0 flowbits:noalert helper(s)
+     WARNING: port rule 1:1091209:1 has no fast pattern
+NOTE lint-perf rule 1:1091209:1 has no fast pattern
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 39489b5d9b6a matches, cyberlab verify 5 check(s) ok, lab 1091209.sg2_knockd, 27 frames
+PASS provenance benign.pcap: lab capture, sha256 535be344729e matches, cyberlab verify 6 check(s) ok, lab 1091209.sg2_knockd, 93 frames
+PASS runtime   attack.pcap: exit 0, 27 packets analyzed
+PASS attack    attack.pcap: 6 alert(s) for sid 1091209 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 93 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091209
+PASS runtime   attack.pcap: exit 0, 27 packets analyzed (-k all)
+NOTE profile   original default(-k all) attack.pcap: 0 alert(s) for sid 1091209 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 93 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091209, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091209.sg2_knockd --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 27 frames, 27 tcp, sha256 ccd83542b802 matches, source sha256 39489b5d9b6a matches, source verify PASS (5 checks)
+PASS runtime   attack.pcap: exit 0, 27 packets analyzed (-k all)
+PASS profile   checksum-bad/attack.pcap default(-k all): 0 alert(s) for sid 1091209, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 27 packets analyzed
+PASS profile   checksum-bad/attack.pcap -k none: 6 alert(s) for sid 1091209, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 93 frames, 93 tcp, sha256 397b7bd5c13d matches, source sha256 535be344729e matches, source verify PASS (6 checks)
+PASS runtime   benign.pcap: exit 0, 93 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091209, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 93 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091209, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 27 frames, format only, sha256 e1cc85c8b913 matches, source sha256 39489b5d9b6a matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 27 packets analyzed (-k all)
+PASS profile   pcapng/attack.pcapng default(-k all): 0 alert(s) for sid 1091209, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 27 packets analyzed
+PASS profile   pcapng/attack.pcapng -k none: 6 alert(s) for sid 1091209, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 93 frames, format only, sha256 28d1675d5229 matches, source sha256 535be344729e matches, source verify PASS (6 checks)
+PASS runtime   benign.pcapng: exit 0, 93 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091209, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 93 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091209, same verdict as the original (0 alerts)
+RESULT PASS

@@ -1,0 +1,75 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091305 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance attack-legacy.pcap: crafted (synthetic), sha256 bdf1686d476b matches, cyberlab verify 5 check(s) ok, lab 1091305.tsts_session_enum, 66 frames
+NOTE crafted    attack-legacy.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 f381a0104c06 matches, cyberlab verify 7 check(s) ok, lab samba-ad, 159 frames
+PASS provenance benign.pcap: lab capture, sha256 b18c55305595 matches, cyberlab verify 4 check(s) ok, lab forced-auth, 58 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 147da406c508 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 74 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 b1d3d022d854 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 78de9bf19e02 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 1d113e5ef945 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 c78cfbf63541 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 9d7d5bc3b8e4 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 45 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 9ca2a98ae898 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+NOTE provenance psexec.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance qwinsta.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance trust-discovery.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance share-removal.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance dcsync.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance dcsync-nopriv.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance smb.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack-legacy.pcap: exit 0, 66 packets analyzed
+PASS attack    attack-legacy.pcap: 3 alert(s) for sid 1091305 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 159 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091305
+PASS runtime   benign.pcap: exit 0, 58 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091305
+PASS runtime   win-keepalive.pcap: exit 0, 74 packets analyzed
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1091305
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1091305
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1091305
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS benign    dns.pcap: 0 alerts for sid 1091305
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS benign    rdp.pcap: 0 alerts for sid 1091305
+PASS runtime   internet-scan.pcap: exit 0, 45 packets analyzed
+PASS benign    internet-scan.pcap: 0 alerts for sid 1091305
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1091305
+PASS runtime   psexec.pcap: exit 0, 167 packets analyzed
+NOTE extra     psexec.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+PASS runtime   qwinsta.pcap: exit 0, 40 packets analyzed
+NOTE extra     qwinsta.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+PASS runtime   trust-discovery.pcap: exit 0, 87 packets analyzed
+NOTE extra     trust-discovery.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+PASS runtime   share-removal.pcap: exit 0, 95 packets analyzed
+NOTE extra     share-removal.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+PASS runtime   dcsync.pcap: exit 0, 125 packets analyzed
+NOTE extra     dcsync.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+PASS runtime   dcsync-nopriv.pcap: exit 0, 46 packets analyzed
+NOTE extra     dcsync-nopriv.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+NOTE extra     smb.pcap: 0 alert(s) for sid 1091305 (not cyberlab evidence)
+SHA256 56c722320850c2893a86a1c9087d6b897bf5576ff86d6157384ce4bed30e8d32 /home/montimage/experiments/attack-us26-b2/refresh/retest-snort/rules-work/1091305.tsts_legacy_winstation_enum.rules
+SHA256 bdf1686d476bc19c786f1c69412bf64433914d0c5806b05ae9d166e21296ef7b /home/montimage/experiments/attack-us26-b2/rulegen/snort-G3/repo/labs/1091305.tsts_session_enum/out/attack-legacy.pcap
+SHA256 f381a0104c0640a03aef3d9010bca4c940124c5494079e08afd2e12adf72eff3 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/benign.pcap
+SHA256 b18c5530559583e612b245e4359ce31571a22f961eed849f8989bb0a0e02ceaa /home/montimage/experiments/attack-us26-b2/refresh/labs/forced-auth/out/benign.pcap
+SHA256 147da406c508bcfc2cf46aa7de06770c2b3bc537f7fd1e8ebc2c1a4d154b5acb /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/win-keepalive.pcap
+SHA256 b1d3d022d8549b40ad71dc595d04c4dcc08ab85f23c83742e9158fd8d1a53c60 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset.pcap
+SHA256 78de9bf19e0254c249b2d4a4a59ce0199fdd4c160e2003d891eb6acf89bbab0c /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/browser-cdn-burst.pcap
+SHA256 1d113e5ef94541aa6df43ed5a7a36e06e969f7ddfc5b9a578dfc18da6d023dd5 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/dns.pcap
+SHA256 c78cfbf6354169f03f7b91e5be11a9519c99c23f3d67607200ed9255b1417f6d /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/rdp.pcap
+SHA256 9d7d5bc3b8e428044aa2f0121452a972649ca0a52a85de5c298e672ecef63378 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/internet-scan.pcap
+SHA256 9ca2a98ae8981ef83031d6d39185cdd0b6493de0ed14ea40256bcd33a00b2d25 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset-nat.pcap
+SHA256 7e336154246502e0a38b917c1dd767ed2467a8a7bc937de88056b9e7e136e9f4 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/psexec.pcap
+SHA256 5e80d2ec63a0dbdb002ba72ee951dc6e6b949bee6fe5f8b019fd89a5a845cf78 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/qwinsta.pcap
+SHA256 67ce1a7ff2f38e1e565a883b13d64704c25aee485434fb1ed54571657fc7aaa5 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/trust-discovery.pcap
+SHA256 bc36bf0e3be9674ae58e1664182b14d11107667ca5c23e5fb39c43b06450badf /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/share-removal.pcap
+SHA256 87298b3418504eef019185cc4bd92141c11601ec14ec5b62a934d35128ca871d /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/dcsync.pcap
+SHA256 ebf970e05ab680208c37bf004895bf2604e042434c6bcef6ef30f49ea4a42170 /home/montimage/experiments/attack-us26-b2/refresh/labs/samba-ad/out/dcsync-nopriv.pcap
+SHA256 c92490b5f4f9c26c7889ed7cbd635f8b82f09c8bdd84caed6d29b931fae31748 /home/montimage/experiments/attack-us26-b2/refresh/labs/benign-noise/out/smb.pcap
+RESULT PASS

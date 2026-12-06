@@ -1,0 +1,8 @@
+# Attack: dsquery * -filter "(objectClass=trustedDomain)" (and AdFind, PowerView, ldapsearch) asks a domain controller over LDAP for its trustedDomain objects to map domain trusts.
+# Signal: LDAP client to server (389, 3268): a searchRequest filter naming objectClass or objectCategory with the value "trustedDomain" (BER |04 0d|trustedDomain); distinctive because ordinary clients do not query trust objects.
+# Sources: https://attack.mitre.org/techniques/T1482/; detection: none found (searched ET Open emerging-all, Snort 3 community)
+# References: ATT&CK T1482; CVE none found
+# Thresholds: none.
+# Evidence: lab capture, lab 1091340.ldap_trusted_domain (real ldapsearch to OpenLDAP, cleartext): attack 3 alerts; benign 0 on benign.pcap (6 ordinary searches), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091340.ldap_trusted_domain (cyberlab lab capture); snort-G3, issue #91 batch 2
+alert tcp any any -> any [389,3268] (msg:"US26 T1482 domain trust discovery - LDAP search filter for trustedDomain objects"; flow:to_server,established; content:"objectC",nocase; content:"|04 0d|trustedDomain",nocase,distance 0,within 24,fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1482/; sid:1091340; rev:1;)

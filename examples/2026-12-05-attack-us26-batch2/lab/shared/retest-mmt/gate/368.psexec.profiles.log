@@ -1,0 +1,20 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   368.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   psexec.pcap exit=0
+PASS attack    psexec.pcap: 3 alert(s) for rule 368 (need >= 1)
+     sample: 10,0,"",1796515845,368,"detected","attack","Service execution (T1569.002): PsExec PSEXESVC service binary or pipe name in SMB traffic",{"event_1":{"timestamp":1796514343.350629,"counter":49,"attributes":[["tcp.dest_port",445],["tcp.payload_len",336],["tcp.p_payload",""]]},"event_2":{"timestamp":1796514343.350629,"counter":49,"attributes":[["ip.src","203.0.113.32"],["ip.dst","203.0.113.10"]]}}
+     sample: 10,0,"",1796515845,368,"detected","attack","Service execution (T1569.002): PsExec PSEXESVC service binary or pipe name in SMB traffic",{"event_1":{"timestamp":1796514343.833244,"counter":121,"attributes":[["tcp.dest_port",445],["tcp.payload_len",196],["tcp.p_payload",""]]},"event_2":{"timestamp":1796514343.833244,"counter":121,"attributes":[["ip.src","203.0.113.32"],["ip.dst","203.0.113.10"]]}}
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad psexec.pcap: psexec.pcap, 167 frames, 162 tcp, sha256 6ee655856741 matches, source sha256 7e3361542465 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/psexec.pcap: 3 alert(s) for rule 368, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 ea46f6f9061e matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 368, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng psexec.pcap: psexec.pcapng, 167 frames, format only, sha256 e312ec36e87c matches, source sha256 7e3361542465 matches, source verify PASS (5 checks)
+PASS profile   pcapng/psexec.pcapng: 3 alert(s) for rule 368, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 8e5d38fd5f16 matches, source sha256 f381a0104c06 matches, source verify PASS (7 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 368, same verdict as the original (0 alerts)
+RESULT PASS

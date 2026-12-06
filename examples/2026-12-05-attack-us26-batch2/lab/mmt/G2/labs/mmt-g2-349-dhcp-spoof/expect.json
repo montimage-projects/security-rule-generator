@@ -1,0 +1,68 @@
+{
+ "traces": {
+  "starvation.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "distinct": "dhcp.hw.mac_addr",
+    "min": 20,
+    "claim": "DHCPig: DISCOVERs from many random client MACs"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "window": 10,
+    "min": 20,
+    "claim": "more than 20 DISCOVERs in 10 s"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 2 && ip.src == 192.0.2.66",
+    "min": 5,
+    "claim": "the legitimate server hands out its pool"
+   },
+   {
+    "filter": "dhcp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "rogue.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 2 && dhcp.option.dhcp_server_id == 192.0.2.66",
+    "min": 5,
+    "claim": "legitimate OFFERs during the starvation"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 2 && dhcp.option.dhcp_server_id == 192.0.2.67",
+    "min": 2,
+    "claim": "rogue OFFERs from a second server"
+   },
+   {
+    "filter": "dhcp.option.dhcp == 5 && dhcp.option.dhcp_server_id == 192.0.2.67",
+    "min": 2,
+    "claim": "rogue ACKs"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dhcp.option.dhcp == 1",
+    "min": 3,
+    "max": 6
+   },
+   {
+    "filter": "dhcp.option.dhcp == 5",
+    "min": 3,
+    "claim": "three leases acknowledged"
+   },
+   {
+    "filter": "dhcp",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "dhcp.option.dhcp == 2",
+    "distinct": "dhcp.option.dhcp_server_id",
+    "max": 1,
+    "claim": "one DHCP server"
+   }
+  ]
+ }
+}

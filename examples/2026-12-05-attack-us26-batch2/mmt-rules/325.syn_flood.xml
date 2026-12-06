@@ -1,0 +1,39 @@
+<beginning>
+<!-- Attack: a TCP SYN flood (T1499.001) exhausts a server's connection state table by sending many SYN packets and never completing the handshake; the Metasploit auxiliary/dos/tcp/synflood module and hping3 -S flood mode emits bare option-less SYNs, often with a spoofed source, to one (address, port).
+     Signal: TCP SYN-only packets (tcp.flags 2) with no TCP options (data offset 5 = 20-byte header), at least 200 to the same (destination address, destination port) within one 1 s bucket; distinctive because modern client stacks always negotiate MSS, SACK and window scale, so a real SYN carries options (data offset &gt; 5), and a legitimate client does not open hundreds of connections per second to one port.
+     Sources: https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/dos/tcp/synflood.rb (PacketFu TCP SYN, random source, no options); https://github.com/antirez/hping; detection: https://attack.mitre.org/techniques/T1499/001/ (AN1012 burst of incomplete handshakes)
+     References: ATT&CK T1499.001; CAPEC CAPEC-482; CVE none found
+     Thresholds: 200 option-less SYNs per (destination, dest port) per 1 s bucket (keyed on the destination so a spoofed/random source flood still aggregates), one alert per bucket. hping3 -S at i u1500 sent ~500/s in the lab. MMT_SEC_SYNFLOOD_NEED overrides.
+     Evidence: pcap/synflood.pcap (lab capture, real hping3 3.0.0 SYN flood; data offset 5, TTL 64, window 512 confirmed). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="325" type_property="ATTACK"
+    description="TCP SYN flood (T1499.001): 200+ option-less SYNs to one server port within 1 s (Metasploit/hping3)">
+    <event value="COMPUTE" event_id="1"
+        description="option-less TCP SYN; counts per source/destination/dest-port/second and fires at threshold"
+        boolean_expression="((tcp.flags == 2) &amp;&amp; ((tcp.data_offset == 5) &amp;&amp; (#em_syn_flood( ip.dst, tcp.dest_port, meta.utime ) == 1)))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define SF_SLOTS 8192
+#define SF_WAYS 4
+static int SF_NEED = 200;
+static inline unsigned int em_sf_ip4( const void *p ){ const unsigned char *d=(const unsigned char*)p;
+	unsigned int a=d[0]; a=a*256u+d[1]; a=a*256u+d[2]; return a*256u+d[3]; }
+struct em_sf_slot { unsigned int s,d,port; long sec; unsigned int n; int fired; };
+static struct em_sf_slot em_sf_tab[SF_SLOTS];
+void on_load(){ const char *e=getenv("MMT_SEC_SYNFLOOD_NEED"); if(e){ int v=atoi(e); if(v>0) SF_NEED=v; } mmt_info("syn_flood need=%d", SF_NEED); }
+static inline int em_syn_flood( const void *dst, double port, const void *tv ){
+	/* keyed on (destination, destination port) only: a spoofed or random-source SYN flood puts a new
+	   source on every packet, so per-source counting would never cross the threshold. The data_offset==5
+	   (option-less SYN) filter in the rule keeps legitimate client SYNs (which carry MSS/SACK/wscale
+	   options) out of this aggregate, so counting all sources to one port stays low false-positive. */
+	const struct timeval *now=(const struct timeval*)tv; unsigned int d,h,w; struct em_sf_slot *e=0,*c;
+	if( dst==0 || now==0 ) return 0; d=em_sf_ip4(dst);
+	h=( d*2654435761u ^ ((unsigned int)port)*97u )%SF_SLOTS;
+	for( w=0; w<SF_WAYS; w++ ){ c=&em_sf_tab[(h+w)%SF_SLOTS];
+		if( c->d==d && c->port==(unsigned int)port && c->sec==now->tv_sec ){ e=c; break; } }
+	if( e==0 ){ for( w=0; w<SF_WAYS; w++ ){ c=&em_sf_tab[(h+w)%SF_SLOTS]; if( c->sec!=now->tv_sec ){ e=c; break; } }
+		if( e==0 ) e=&em_sf_tab[h]; e->s=0; e->d=d; e->port=(unsigned int)port; e->sec=now->tv_sec; e->n=0; e->fired=0; }
+	e->n++; if( !e->fired && e->n>=(unsigned int)SF_NEED ){ e->fired=1; return 1; } return 0;
+}
+]]></embedded_functions>
+</beginning>

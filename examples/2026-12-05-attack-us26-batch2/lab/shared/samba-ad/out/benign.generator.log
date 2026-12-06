@@ -1,0 +1,60 @@
+[gen] waiting for DC 203.0.113.10 (LDAP 389 + SMB 445)
+[gen] DC reachable after 1s
+### Benign domain activity: Kerberos logon, SMB listing + file read/write, LDAP user lookup, samba-tool query
+  Password for Administrator@LAB.TEST: 
++ klist
+  Ticket cache: FILE:/tmp/krb5cc_0
+  Default principal: Administrator@LAB.TEST
+  
+  Valid starting     Expires            Service principal
+  12/05/26 23:46:57  12/06/26 09:46:57  krbtgt/LAB.TEST@LAB.TEST
+  	renew until 12/06/26 23:46:57
+  (rc=0)
++ smbclient //203.0.113.10/sysvol -U LAB.TEST\Administrator%Passw0rd!Lab123 -c ls
+    .                                   D        0  Sat Dec  5 23:46:50 2026
+    ..                                  D        0  Sat Dec  5 23:46:50 2026
+    lab.test                            D        0  Sat Dec  5 23:46:49 2026
+  
+  		3937374564 blocks of size 1024. 1850960868 blocks available
+  (rc=0)
++ smbclient //203.0.113.10/sysvol -U LAB.TEST\Administrator%Passw0rd!Lab123 -c cd lab.test; put /tmp/hello.txt hello.txt; get hello.txt /tmp/back.txt; ls
+  putting file /tmp/hello.txt as \lab.test\hello.txt (19.0 kb/s) (average 19.0 kb/s)
+  getting file \lab.test\hello.txt of size 39 as /tmp/back.txt (390000.0 KiloBytes/sec) (average inf KiloBytes/sec)
+    .                                   D        0  Sat Dec  5 23:46:57 2026
+    ..                                  D        0  Sat Dec  5 23:46:50 2026
+    Policies                            D        0  Sat Dec  5 23:46:49 2026
+    scripts                             D        0  Sat Dec  5 23:46:48 2026
+    hello.txt                           A       39  Sat Dec  5 23:46:57 2026
+  
+  		3937374564 blocks of size 1024. 1850960836 blocks available
+  (rc=0)
++ ldapsearch -x -H ldap://203.0.113.10 -D Administrator@LAB.TEST -w Passw0rd!Lab123 -b CN=Users,DC=lab,DC=test (sAMAccountName=labuser) cn sAMAccountName userPrincipalName
+  # extended LDIF
+  #
+  # LDAPv3
+  # base <CN=Users,DC=lab,DC=test> with scope subtree
+  # filter: (sAMAccountName=labuser)
+  # requesting: cn sAMAccountName userPrincipalName 
+  #
+  
+  # Lab User, Users, lab.test
+  dn: CN=Lab User,CN=Users,DC=lab,DC=test
+  cn: Lab User
+  sAMAccountName: labuser
+  userPrincipalName: labuser@lab.test
+  
+  # search result
+  search: 2
+  result: 0 Success
+  
+  # numResponses: 2
+  # numEntries: 1
+  (rc=0)
+  ERROR(ldb): uncaught exception - 00002020: Operation unavailable without authentication
+    File "/usr/lib/python3/dist-packages/samba/netcmd/__init__.py", line 185, in _run
+      return self.run(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3/dist-packages/samba/netcmd/user.py", line 505, in run
+      res = samdb.search(search_dn,
+            ^^^^^^^^^^^^^^^^^^^^^^^
+[gen] mode benign complete

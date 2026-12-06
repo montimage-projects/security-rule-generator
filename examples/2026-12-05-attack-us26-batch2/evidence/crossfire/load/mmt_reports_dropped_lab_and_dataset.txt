@@ -1,0 +1,16 @@
+b2__mmt__G2__pcap__340-ftp-exfil.attack.pcap 4
+b2__mmt__G2__pcap__340-ftp-exfil.benign.pcap 2
+b2__shared__samba-ad__out__dcsync.pcap 2
+b2__suricata__G2__labs__g2suri-openvpn__out__benign.pcap 1
+pilot__mmt__pcap__276.loic_http_flood.benign.pcap 14
+pilot__mmt__pcap__277.loic_tcp_flood.benign.pcap 15
+pilot__snort__traces__1091010.dvwa_sqli__attack.pcap 1
+pilot__snort__traces__1091010.dvwa_sqli__benign.pcap 1
+pilot__snort__traces__1091020.dvwa_web_attacks__attack-brute.pcap 2
+pilot__snort__traces__1091020.dvwa_web_attacks__attack-cmdi.pcap 1
+pilot__snort__traces__1091020.dvwa_web_attacks__attack-lfi.pcap 1
+pilot__snort__traces__1091020.dvwa_web_attacks__attack-xss.pcap 1
+pilot__snort__traces__1091020.dvwa_web_attacks__benign.pcap 3
+pilot__suricata__labs__t1498-loic__out__benign.pcap 10
+T1046-Network_Service_Discovery1 1
+T1190-Exploit_Public-Facing_Application-HTTP1 3

@@ -1,0 +1,68 @@
+{
+ "max_frames": 5000,
+ "traces": {
+  "attack-legacy.pcap": [
+   {
+    "filter": "dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed",
+    "min": 1,
+    "claim": "LegacyApi bind"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 3",
+    "min": 1,
+    "claim": "RpcWinStationEnumerate"
+   },
+   {
+    "filter": "smb2.cmd == 3",
+    "min": 1,
+    "claim": "IPC$ tree connect"
+   }
+  ],
+  "attack-legacy-sealed.pcap": [
+   {
+    "filter": "dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed",
+    "min": 1,
+    "claim": "LegacyApi bind"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 3",
+    "min": 1,
+    "claim": "RpcWinStationEnumerate"
+   },
+   {
+    "filter": "dcerpc.auth_level == 6",
+    "min": 2,
+    "claim": "packet privacy"
+   }
+  ],
+  "attack-lsm.pcap": [
+   {
+    "filter": "dcerpc.cn_bind_to_uuid == 88143fd0-c28d-4b2b-8fef-8d882f6a9390",
+    "min": 1,
+    "claim": "TermSrvEnumeration bind"
+   },
+   {
+    "filter": "dcerpc.pkt_type == 0 && dcerpc.opnum == 5",
+    "min": 1,
+    "claim": "RpcGetEnumResult"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dcerpc.pkt_type == 0",
+    "min": 4,
+    "claim": "ordinary RPC requests over SMB2 pipes"
+   },
+   {
+    "filter": "dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed || dcerpc.cn_bind_to_uuid == 88143fd0-c28d-4b2b-8fef-8d882f6a9390",
+    "max": 0,
+    "claim": "no Terminal Services interface"
+   },
+   {
+    "filter": "smb2.cmd == 8",
+    "min": 1,
+    "claim": "file read"
+   }
+  ]
+ }
+}

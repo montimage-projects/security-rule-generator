@@ -1,0 +1,201 @@
+victim=172.28.0.1 mode=benign
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 A www.examplebank.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 24603
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;www.examplebank.com.		IN	A
+
+;; ANSWER SECTION:
+www.examplebank.com.	0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:35 UTC 2026
+;; MSG SIZE  rcvd: 64
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 +noedns A www.examplebank.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 37403
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;www.examplebank.com.		IN	A
+
+;; ANSWER SECTION:
+www.examplebank.com.	0	IN	A	192.0.2.20
+
+;; Query time: 1 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:36 UTC 2026
+;; MSG SIZE  rcvd: 53
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 A login.microsoftonline.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 1427
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;login.microsoftonline.com.	IN	A
+
+;; ANSWER SECTION:
+login.microsoftonline.com. 0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:36 UTC 2026
+;; MSG SIZE  rcvd: 70
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 +noedns A login.microsoftonline.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 13609
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;login.microsoftonline.com.	IN	A
+
+;; ANSWER SECTION:
+login.microsoftonline.com. 0	IN	A	192.0.2.20
+
+;; Query time: 1 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:36 UTC 2026
+;; MSG SIZE  rcvd: 59
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 A update.microsoft.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 56388
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;update.microsoft.com.		IN	A
+
+;; ANSWER SECTION:
+update.microsoft.com.	0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:37 UTC 2026
+;; MSG SIZE  rcvd: 65
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 +noedns A update.microsoft.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 17044
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;update.microsoft.com.		IN	A
+
+;; ANSWER SECTION:
+update.microsoft.com.	0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:37 UTC 2026
+;; MSG SIZE  rcvd: 54
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 A intranet.corp.example
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 57765
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;intranet.corp.example.		IN	A
+
+;; ANSWER SECTION:
+intranet.corp.example.	0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:37 UTC 2026
+;; MSG SIZE  rcvd: 66
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 +noedns A intranet.corp.example
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 23936
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;intranet.corp.example.		IN	A
+
+;; ANSWER SECTION:
+intranet.corp.example.	0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:37 UTC 2026
+;; MSG SIZE  rcvd: 55
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 A www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31933
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; ANSWER SECTION:
+www.google.com.		0	IN	A	192.0.2.20
+
+;; Query time: 0 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:38 UTC 2026
+;; MSG SIZE  rcvd: 59
+
+
+; <<>> DiG 9.20.31-1-Debian <<>> +time=2 +tries=1 @172.28.0.1 +noedns A www.google.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 34877
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; QUESTION SECTION:
+;www.google.com.			IN	A
+
+;; ANSWER SECTION:
+www.google.com.		0	IN	A	192.0.2.20
+
+;; Query time: 1 msec
+;; SERVER: 172.28.0.1#53(172.28.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:48:38 UTC 2026
+;; MSG SIZE  rcvd: 48
+

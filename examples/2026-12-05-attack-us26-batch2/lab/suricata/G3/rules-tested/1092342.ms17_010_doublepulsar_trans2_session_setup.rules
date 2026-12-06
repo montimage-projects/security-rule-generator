@@ -1,0 +1,7 @@
+# Attack: T1210 - Metasploit's MS17-010 tooling knocks for the DoublePulsar implant with a TRANS2 SESSION_SETUP request (MID 65); an infected server answers with MID 81.
+# Signal: SMB1 request, client to server, command TRANSACTION2 (0x32) with setup word 0x000E (TRANS2_SESSION_SETUP) (smb_ms17_010.rb make_smb_trans2_doublepulsar); distinctive because TRANS2_SESSION_SETUP is reserved and not sent by normal clients
+# Sources: https://attack.mitre.org/techniques/T1210/; https://www.cve.org/CVERecord?id=CVE-2017-0144; https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/scanner/smb/smb_ms17_010.rb; detection: ET Open ETERNALBLUE M3 rule (emerging.rules.tar.gz)
+# References: ATT&CK T1210; CAPEC none found; CVE CVE-2017-0144
+# Thresholds: none.
+# Evidence: lab/suricata/G3/labs/t1210-eternalblue (cyberlab crafted, synthetic): out/attack-check.pcap fires 1; out/benign.pcap (TRANS2 FIND_FIRST2) 0
+alert smb any any -> any any (msg:"ATTACK-US26 T1210 MS17-010 DoublePulsar knock: TRANS2 SESSION_SETUP"; flow:established,to_server; content:"|ff|SMB|32|"; offset:4; depth:5; fast_pattern; content:"|0e 00|"; offset:65; depth:2; classtype:attempted-recon; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; metadata:mitre_technique_id T1210; sid:1092342; rev:1;)

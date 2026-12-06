@@ -1,0 +1,8 @@
+# Normal Elasticsearch use on the same port: health check, indexing (an index named "history" included), bulk, Kibana searches.
+{"name":"cluster-health","method":"GET","path":"/_cluster/health","headers":{"User-Agent":"elastic-transport-python/8.15.0"}}
+{"name":"index-doc-history","method":"POST","path":"/history/_doc","headers":{"User-Agent":"elastic-transport-python/8.15.0","Content-Type":"application/json"},"body":"{\"url\":\"https://www.example.org/docs\",\"visited\":\"2026-12-05T10:00:00Z\",\"user\":\"svc-crawler\"}"}
+{"name":"index-doc-logs","method":"POST","path":"/logs-2026.12.05/_doc","headers":{"User-Agent":"Filebeat/8.15.0","Content-Type":"application/json"},"body":"{\"message\":\"GET /search?q=payroll 200\",\"host\":{\"name\":\"web01\"}}"}
+{"name":"bulk","method":"POST","path":"/_bulk","headers":{"User-Agent":"Logstash/8.15.0","Content-Type":"application/x-ndjson"},"body":"{\"index\":{\"_index\":\"user\"}}\n{\"userid\":\"u1\",\"status\":\"online\"}\n"}
+{"name":"kibana-search-users","method":"GET","path":"/user/_search?size=20","headers":{"User-Agent":"Kibana/8.15.0","Content-Type":"application/json","Authorization":"Basic a2liYW5hOmxhYi1vbmx5"}}
+{"name":"kibana-search-data","method":"POST","path":"/history/data/_search","headers":{"User-Agent":"Kibana/8.15.0","Content-Type":"application/json","Authorization":"Basic a2liYW5hOmxhYi1vbmx5"},"body":"{\"query\":{\"match_all\":{}}}"}
+{"name":"browser-telemetry","method":"POST","path":"/api/telemetry/v2/clusters/_stats","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36","Content-Type":"application/json","Origin":"http://kibana.lab.invalid:5601"},"body":"{\"unencrypted\":true}"}

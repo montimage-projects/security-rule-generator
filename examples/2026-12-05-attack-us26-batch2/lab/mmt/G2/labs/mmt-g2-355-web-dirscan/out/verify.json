@@ -1,0 +1,90 @@
+{
+ "dirb.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1930 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 961 frame(s), at most 961 in any 10 s window, expected 31..\u221e in 10 s [claim: dirb wordlist requests answered 404, more than 30 in 10 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 961 frame(s), expected 500..\u221e [claim: small.txt has 959 words]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 1922 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 1930,
+  "linktype": "ether",
+  "duration": "0.067558 seconds",
+  "sha256": "ff459b483b0409612dc7293bd6a026423298302b153ac22d3229ccb4eb6f9d41"
+ },
+ "gobuster.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2018 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 960 frame(s), at most 960 in any 10 s window, expected 31..\u221e in 10 s [claim: gobuster wordlist requests answered 404, more than 30 in 10 s]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"gobuster/\"' matches 961 frame(s), expected 500..\u221e [claim: default User-Agent gobuster/<version> (libgobuster DefaultUserAgent)]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 1922 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 2018,
+  "linktype": "ether",
+  "duration": "0.018124 seconds",
+  "sha256": "294b8148eecdebc8f703f32082cc40286072b6fdd4add68d141bc1e3368d36be"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "192 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 17 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 34 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 6 frame(s), at most 6 in any 10 s window, expected 0..30 in 10 s [claim: rule 355 threshold not reached]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"gobuster\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 192,
+  "linktype": "ether",
+  "duration": "5.100018 seconds",
+  "sha256": "a437eff87383aab8347dc5c2f94445a7b9e87ed60731dc1d36d41337a577d87a"
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "ftp.request.command == \"STOR\" && ftp.request.arg matches \"^[0-9]{14}-exfil-xqkzvd-staged\\\\.tar\\\\.gz$\"",
+    "min": 1,
+    "claim": "Caldera RemoteName <yyyymmddHHMMSS>-exfil-<paw>-<basename>"
+   },
+   {
+    "filter": "ftp.response.code == 226",
+    "min": 1,
+    "claim": "upload completed"
+   },
+   {
+    "filter": "ftp-data",
+    "min": 1
+   }
+  ],
+  "attack-gpg.pcap": [
+   {
+    "filter": "ftp.request.command == \"STOR\" && ftp.request.arg contains \"-exfil-xqkzvd-staged.tar.gz.gpg\"",
+    "min": 1
+   },
+   {
+    "filter": "ftp.response.code == 226",
+    "min": 1
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "ftp.request.command == \"STOR\"",
+    "min": 1
+   },
+   {
+    "filter": "ftp.request.command == \"RETR\"",
+    "min": 1
+   },
+   {
+    "filter": "ftp",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "ftp.request.arg contains \"-exfil-\"",
+    "max": 0
+   }
+  ],
+  "lookalike-archive.pcap": [
+   {
+    "filter": "ftp.request.command == \"STOR\" && ftp.request.arg contains \".tar.gz\"",
+    "min": 1,
+    "claim": "a benign archive upload (look-alike)"
+   }
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+# T1499.002-Endpoint_Denial_of_Service-DHCP  (sid 1092112)
+# Attack: DHCP flood / starvation (DHCPig, yersinia): DISCOVER flood with random client MACs exhausts the pool.
+# Signal: DHCP DISCOVER (magic cookie 63 82 53 63 + option 53 = 01) flood to UDP/67 (detection_filter by_dst).
+# Sources: https://github.com/kamorin/DHCPig (pig.py); yersinia dhcp.c (LIBNET_DHCP_MSGDISCOVER); https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 20 / 5 s by_dst (normal DHCP has few DISCOVERs; low FP).
+# Evidence: lab dhcp_starvation/attack.pcap (DHCPig DISCOVER flood, >=50 from >=20 MACs).
+# Lab: lab/suricata/G1/dhcp_starvation/
+alert udp any 68 -> any 67 (msg:"LOCAL-G1 DOS T1499.002 DHCP starvation - DISCOVER flood"; content:"|63 82 53 63|"; content:"|35 01 01|"; distance:0; detection_filter:track by_dst, count 20, seconds 5; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092112; rev:1;)

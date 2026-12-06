@@ -1,0 +1,94 @@
+{
+ "attack-legacy.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "58 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename == \"Ctx_WinStation_API_service\"' matches 1 frame(s), expected 1..\u221e [claim: MS-TSTS legacy pipe \\PIPE\\Ctx_WinStation_API_service]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed' matches 1 frame(s), expected 1..\u221e [claim: LegacyApi interface 5ca4a760-ebb1-11cf-8611-00a0245420ed]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 1 frame(s), expected 1..\u221e [claim: RpcWinStationEnumerate (opnum 3)]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 26 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 58,
+  "linktype": "ether",
+  "duration": "0.057000 seconds",
+  "sha256": "299873dee70e0a1404ef65e8e6fa62ce7fc3c9b60ff0d98c8927bebdde90c9f2"
+ },
+ "attack-lsm.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "58 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.filename == \"LSM_API_service\"' matches 1 frame(s), expected 1..\u221e [claim: MS-TSTS pipe \\PIPE\\LSM_API_service]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 88143fd0-c28d-4b2b-8fef-8d882f6a9390' matches 1 frame(s), expected 1..\u221e [claim: TermSrvEnumeration interface 88143fd0-c28d-4b2b-8fef-8d882f6a9390]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 0' matches 1 frame(s), expected 1..\u221e [claim: RpcOpenEnum (opnum 0)]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 26 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 58,
+  "linktype": "ether",
+  "duration": "0.057000 seconds",
+  "sha256": "5cdb069ca13bd09f87b657172f296dc69ceddf0f41012287834d7e1a03cab615"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "70 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 4b324fc8-1670-01d3-1278-5a47bf6ee188' matches 1 frame(s), expected 1..\u221e [claim: srvsvc bind (net view)]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed || dcerpc.cn_bind_to_uuid == 88143fd0-c28d-4b2b-8fef-8d882f6a9390' matches 0 frame(s), expected 0..0 [claim: no MS-TSTS interface]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 32 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 70,
+  "linktype": "ether",
+  "duration": "0.069000 seconds",
+  "sha256": "a1921a3d400ff2c33f0394681aa6beefa97a8f7bae638565281c661799c20a5d"
+ }
+}

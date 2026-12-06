@@ -1,0 +1,9 @@
+# T1499.003-Endpoint_Denial_of_Service-HTTP1  (sid 1092115)
+# Attack: HTTP application-exhaustion flood (GoldenEye): many keep-alive GET/POST with no-cache and random query strings.
+# Signal: no-cache / max-age=0 Cache-Control header burst to one server (http.header + detection_filter by_dst).
+# Sources: https://github.com/jseidl/GoldenEye (generateRandomHeaders: Cache-Control no-cache/max-age=0); https://attack.mitre.org/techniques/T1499/003/ (ATT&CK T1499.003); detection: none found
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: count 50 / 2 s by_dst (behavioural; FP risk - legit clients send no-cache; see residual risk).
+# Evidence: lab http_floods/goldeneye.pcap (GoldenEye flood, >=100 requests).
+# Lab: lab/suricata/G1/http_floods/
+alert http any any -> any any (msg:"LOCAL-G1 DOS T1499.003 GoldenEye HTTP flood - no-cache Cache-Control burst"; flow:to_server,established; http.header; content:"Cache-Control|3a| "; nocase; pcre:"/Cache-Control\x3a\s*(no-cache|max-age=0)/Hi"; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1092115; rev:1;)

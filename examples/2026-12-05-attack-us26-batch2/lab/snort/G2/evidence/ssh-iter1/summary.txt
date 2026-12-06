@@ -1,0 +1,14 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091219 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 03c19a6ab5d2 matches, cyberlab verify 6 check(s) ok, lab 1091219.sg2_ssh_nonstd, 125 frames
+PASS provenance benign.pcap: lab capture, sha256 bef63ef0aee6 matches, cyberlab verify 5 check(s) ok, lab 1091219.sg2_ssh_nonstd, 124 frames
+PASS runtime   attack.pcap: exit 0, 125 packets analyzed
+PASS attack    attack.pcap: 3 alert(s) for sid 1091219 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 124 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+SHA256 3ec513f0391e5ab77a3174cc52156f3b319f6d07658dfba039c85801f00fcfc0 rules/1091219.sg2_ssh_nonstd.rules
+SHA256 03c19a6ab5d2b9eea8cb4b34cbdb64d50ecb5fed0a420693d91c7716df7422d9 labs/1091219.sg2_ssh_nonstd/out/attack.pcap
+SHA256 bef63ef0aee6e5e26e09af9652fa3178e89f5f8f121d05d8f8ddd7b2f4140948 labs/1091219.sg2_ssh_nonstd/out/benign.pcap
+RESULT PASS

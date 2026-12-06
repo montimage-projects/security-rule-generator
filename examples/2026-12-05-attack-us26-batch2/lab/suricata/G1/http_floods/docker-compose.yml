@@ -1,0 +1,25 @@
+# suricata-G1 application-layer HTTP DoS lab: slowloris, slowhttptest, GoldenEye, HULK against one nginx victim.
+name: cyberlab-${CYBERLAB_PROJECT_SUFFIX:-g1suri-httpfloods}
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 198.51.100.0/27 } ] }
+services:
+  victim:
+    image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    networks: { lab: { ipv4_address: 198.51.100.2 } }
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 262144 --immediate-mode -U -w /cap/${PCAP:-slowloris}.pcap tcp port 80
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-slowloris}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: g1suri-dosgen:test
+    networks: { lab: { ipv4_address: 198.51.100.3 } }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./http_driver.sh:/lab/http_driver.sh:ro"]
+    command: ["bash", "/lab/http_driver.sh", "${MODE:-slowloris}", "198.51.100.2"]

@@ -1,0 +1,58 @@
+<beginning>
+<!-- Attack: DHCP spoofing with a rogue server (T1557.003): once the legitimate pool is exhausted (DHCPig) or simply by answering faster, the attacker's DHCP server offers clients a lease whose router and DNS server are the attacker, putting it in the middle of their traffic.
+     Signal: DHCPv4 over UDP from port 67: OFFER or ACK messages (BOOTP op 2, option 53 = 2 or 5) from a server identifier (option 54, else the IPv4 source) different from another server identifier that sent an OFFER or ACK in the previous 300 s. Distinctive because a LAN segment normally has one DHCP server (or one relay); a second one answering clients is the rogue server.
+     Sources: https://attack.mitre.org/techniques/T1557/003/ (rogue DHCP server providing adversary-owned gateway and DNS); https://capec.mitre.org/data/definitions/697.html (CAPEC-697 DHCP Spoofing); detection: https://attack.mitre.org/techniques/T1557/003/ (DET0468 AN1291: packet capture or IDS can detect multiple competing DHCP OFFERs from non-authorized servers)
+     References: ATT&CK T1557.003; CAPEC CAPEC-697; CVE none found
+     Thresholds: a second server identifier within 300 s of another; one alert per server identifier per 300 s, up to 8 servers tracked. Networks with two cooperating DHCP servers (failover pairs) alert (look-alike); a rogue server alone on a quiet segment is caught only once the legitimate one answers within 300 s.
+     Evidence: lab/mmt/G2/labs/mmt-g2-349-dhcp-spoof rogue trace (cyberlab lab capture: real DHCPig against dnsmasq, then a scapy rogue-server emulator answering two new clients). WORKAROUND: BOOTP parsed from udp.p_payload (lab/mmt/G2/dpi-requests/349.dhcp_fields.md). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="350" type_property="ATTACK"
+    description="Rogue DHCP server (T1557.003): OFFER/ACK from a second DHCP server identifier within 300 s">
+    <event value="COMPUTE" event_id="1"
+        description="DHCP OFFER or ACK whose server id differs from another server seen in the last 300 s"
+        boolean_expression="((udp.src_port == 67) &amp;&amp; (#em_dhcp_rogue( udp.p_payload, udp.len, ip.src, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define DR_MAX 8
+#define DR_WIN 300
+/* DHCP option lookup in a BOOTP message: returns the offset of the option's value, or -1 */
+static inline long em_dhcp_opt( const unsigned char *p, long n, unsigned char code ){
+	long o = 240;
+	if( n < 241 || p[236] != 0x63 || p[237] != 0x82 || p[238] != 0x53 || p[239] != 0x63 ) return -1;
+	while( o < n ){
+		if( p[o] == 255 ) return -1;
+		if( p[o] == 0 ){ o++; continue; }
+		if( o + 1 >= n || o + 2 + p[o + 1] > n ) return -1;
+		if( p[o] == code ) return o + 2;
+		o += 2 + p[o + 1];
+	}
+	return -1;
+}
+struct em_dr_srv { unsigned int id; long seen; long fired; };
+static struct em_dr_srv em_dr_tab[DR_MAX];
+static inline int em_dhcp_rogue( const void *payload, double ulen, const void *src, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload, *s = (const unsigned char *) src;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8, o;
+	unsigned int id, i, others = 0;
+	struct em_dr_srv *me = NULL, *old = NULL;
+	if( p == NULL || s == NULL || now == NULL || n < 244 || p[0] != 2 ) return 0;
+	o = em_dhcp_opt( p, n, 53 );
+	if( o < 0 || ( p[o] != 2 && p[o] != 5 ) ) return 0;
+	o = em_dhcp_opt( p, n, 54 );
+	if( o >= 0 && p[o - 1] == 4 ) id = ( (unsigned int) p[o] << 24 ) | ( (unsigned int) p[o + 1] << 16 ) | ( (unsigned int) p[o + 2] << 8 ) | p[o + 3];
+	else id = ( (unsigned int) s[0] << 24 ) | ( (unsigned int) s[1] << 16 ) | ( (unsigned int) s[2] << 8 ) | s[3];
+	for( i = 0; i < DR_MAX; i++ ){
+		if( em_dr_tab[i].seen != 0 && em_dr_tab[i].id == id ) me = &em_dr_tab[i];
+		else if( em_dr_tab[i].seen != 0 && now->tv_sec - em_dr_tab[i].seen < DR_WIN ) others++;
+		if( old == NULL || em_dr_tab[i].seen < old->seen ) old = &em_dr_tab[i];
+	}
+	if( me == NULL ){ me = old; me->id = id; me->fired = 0; }
+	me->seen = now->tv_sec;
+	if( others > 0 && ( me->fired == 0 || now->tv_sec - me->fired >= DR_WIN ) ){ me->fired = now->tv_sec; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

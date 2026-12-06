@@ -1,0 +1,52 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.resp.ttl == 0 && dns.a == 192.0.2.66",
+    "min": 12,
+    "claim": "dnschef cooked answers: AA set, TTL 0 (dnslib RR default), fake IP"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.count.add_rr == 0",
+    "min": 12,
+    "claim": "no additional records even for EDNS queries"
+   },
+   {
+    "filter": "dns",
+    "min": 1,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.a",
+    "min": 12
+   },
+   {
+    "filter": "dns",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "dns.resp.ttl == 0",
+    "max": 0
+   }
+  ],
+  "lookalike.pcap": [
+   {
+    "filter": "dns.flags.response == 1 && dns.a",
+    "min": 12
+   },
+   {
+    "filter": "dns",
+    "min": 1,
+    "endpoints": 2
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.resp.ttl == 0",
+    "min": 1,
+    "claim": "dnsmasq default local-ttl 0: the known look-alike"
+   }
+  ]
+ }
+}

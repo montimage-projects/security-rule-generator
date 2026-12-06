@@ -1,0 +1,21 @@
+ruleset,sid,fp_alerts,fp_flows,captures,alerts_on_repaired,repaired_captures_of_28,alerts_on_clean_desktop,clean_desktop_captures_of_10,alerts_both_private,et_file,et_default_enabled,msg
+snort,1091203,2265,276,8,4,1,0,0,0,,,LOCAL T1048.003 ICMP exfiltration - echo requests carrying non-ping data (hping3 -E style)
+snort,1091315,447,435,38,330,28,117,10,0,,,US26 T1210 EternalBlue MS17-010 - SMB1 NT_TRANSACT with function 0 and a >=64KiB FEA list
+suricata,1092342,17745,16997,74,6131,28,2794,10,0,,,ATTACK-US26 T1210 MS17-010 DoublePulsar knock: TRANS2 SESSION_SETUP
+suricata,1092341,16201,16094,74,5415,28,2520,10,0,,,ATTACK-US26 T1210 MS17-010 check: PeekNamedPipe on FID 0
+suricata,1092108,3898,1998,4,0,0,0,0,0,,,LOCAL-G1 DOS T1499.001 TCP SYN flood (hping3 spoofed SYN)
+suricata,1092107,3785,1937,4,0,0,0,0,0,,,"LOCAL-G1 DOS T1499.001 TCP SYN flood (spoofed source, Metasploit-style)"
+suricata,1092104,3545,3542,115,956,25,296,10,3545,,,LOCAL-G1 DOS T1498.002 DNS reflection/amplification - high-rate DNS responses to one host
+suricata,1092203,1893,230,6,4,1,0,0,0,,,ATTACK-US26 T1048.003 ICMP echo requests carrying non-ping data (hping3 -E file exfiltration)
+suricata,1092106,1021,5,3,0,0,0,0,0,,,LOCAL-G1 DOS T1498.002 Smurf - ICMP echo-request flood
+suricata,1092340,447,435,38,330,28,117,10,0,,,ATTACK-US26 T1210 MS17-010 EternalBlue NT_TRANSACT function 0 with oversized FEA data
+suricata,1092101,163,163,5,159,3,0,0,163,,,LOCAL-G1 DOS T1498.001 UDP direct network flood - high-rate UDP to one destination
+suricata,1092113,33,21,1,0,0,0,0,0,,,LOCAL-G1 DOS T1499.002 SYN-ACK reflection flood
+suricata,1092222,8,8,2,0,0,0,0,8,,,ATTACK-US26 T1595.003 HTTP 404 burst to one client (DIRB-style wordlist scan)
+suricata,1092223,8,8,2,0,0,0,0,8,,,ATTACK-US26 T1595.003 HTTP 404 burst to one client (gobuster-style wordlist scan)
+suricata,1092207,1,1,1,0,0,0,0,1,,,ATTACK-US26 T1133 OpenVPN UDP session start (client and server hard reset)
+mmt,341,272,48,3,0,0,0,0,0,,,ICMP exfiltration (T1048.003): echo requests whose data is not a standard ping fill (hping3 -E file style)
+mmt,320,137,2,1,0,0,0,0,0,,,UDP flood (T1498.001): 300+ UDP datagrams from one source to one server port within 1 s (hping3/Caldera/LOIC UDP)
+mmt,332,14,14,12,7,5,6,6,0,,,HTTP request flood (T1499.003): 80+ HTTP requests from one source to one server within 1 s (GoldenEye/HULK)
+mmt,345,5,5,3,1,1,0,0,0,,,"Port knocking (T1205.001): SYNs to 3-10 dead ports, then a first SYN-ACK on another port for the same client within 30 s"
+mmt,350,2,2,2,0,0,0,0,2,,,Rogue DHCP server (T1557.003): OFFER/ACK from a second DHCP server identifier within 300 s

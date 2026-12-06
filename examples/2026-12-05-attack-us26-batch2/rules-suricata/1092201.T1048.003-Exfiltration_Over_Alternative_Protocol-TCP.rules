@@ -1,0 +1,10 @@
+# ATTACK-US26 batch 2 (issue #91), T1048.003-Exfiltration_Over_Alternative_Protocol-TCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
+# One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
+
+# Attack: T1048.003 Exfiltration Over Unencrypted Non-C2 Protocol - the Caldera stockpile ability "Exfil Compressed Archive to FTP Server" (d754878c) uploads the staged archive with curl -T (linux) or FtpWebRequest (windows) under the name {yyyymmddHHMMSS}-exfil-{paw}-{archive name}.
+# Signal: FTP control channel, client to server: a STOR command whose argument is 14 digits, "-exfil-", the agent paw, "-" and the file name; distinctive because the ability hard-codes this RemoteName pattern and no FTP client or backup tool names uploads that way.
+# Sources: https://attack.mitre.org/techniques/T1048/003/; https://github.com/mitre/stockpile/blob/996ec41cd1c5d1c7cc09e620fc55dabe5aefd9cc/data/abilities/exfiltration/d754878c-17dd-46dc-891c-a993f8a10336.yml; detection: none found
+# References: ATT&CK T1048.003; CVE none found
+# Thresholds: none (one alert per upload command).
+# Evidence: lab/suricata/G2/labs/g2suri-ftp-exfil (cyberlab lab capture, the ability's linux command run verbatim against vsftpd): attack.pcap and attack-gpg.pcap fire; benign.pcap silent; lookalike-archive.pcap (plain backup upload) silent
+alert ftp any any -> any any (msg:"ATTACK-US26 T1048.003 Caldera FTP exfiltration upload name (STOR {timestamp}-exfil-{paw}-{file})"; flow:established,to_server; content:"STOR "; depth:5; content:"-exfil-"; distance:14; within:7; pcre:"/^STOR\x20\d{14}-exfil-[^\x20\r\n\x2d]+-[^\r\n]+\r?\n/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1048/003/; reference:url,github.com/mitre/stockpile/blob/master/data/abilities/exfiltration/d754878c-17dd-46dc-891c-a993f8a10336.yml; metadata:mitre_technique_id T1048.003; sid:1092201; rev:1;)

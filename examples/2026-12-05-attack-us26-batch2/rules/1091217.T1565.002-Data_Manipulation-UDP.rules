@@ -1,0 +1,13 @@
+# T1565.002-Data_Manipulation-UDP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091217 - T1565.002 spoofed DNS answer in dnschef form (snort-G2, issue #91 batch 2)
+# Attack: a rogue resolver (dnschef) answers the victim's A queries with an attacker address (dataset: "Spoof a DNS response over UDP to redirect the victim to a malicious IP address", tool dnschef)
+# Signal: answer to a query that carried an EDNS OPT record, built the dnschef/dnslib way: QR+AA+RA set, exactly 1 answer and 0 authority/additional records (OPT dropped), A record with TTL 0
+# Sources: attack: https://attack.mitre.org/techniques/T1565/002/ (fetched 2026-12-05); tool: https://github.com/iphelix/dnschef dnschef.py (master, fetched 2026-12-05: DNSHeader(qr=1, aa=1, ra=1)) and Kali dnschef 0.4 (dnslib RR default ttl=0); protocol: https://www.rfc-editor.org/rfc/rfc6891 s7 (fetched 2026-12-05)
+# References: ATT&CK T1565.002; CVE none found; CAPEC none found - searched fetch_intel.py T1565.002 --capec
+# Thresholds: none; helper sid 1091218 marks the UDP flow when the query carried OPT
+# Evidence: lab capture labs/1091217.sg2_dnschef (dnschef 0.4 --fakeip vs dnsmasq answering the same queries)
+alert udp any any -> any 53 ( msg:"helper DNS query with EDNS OPT record"; content:"|00 00 29|"; byte_test:1,!&,0x80,2; byte_test:2,>,0,10; flowbits:set,sg2.dns_edns_query; flowbits:noalert; sid:1091218; rev:1; )
+alert udp any 53 -> any any ( msg:"LOCAL T1565.002 spoofed DNS answer - dnschef form (AA+RA, TTL 0, OPT dropped)"; flowbits:isset,sg2.dns_edns_query; content:"|00 01 00 01 00 00 00 00|",offset 4,depth 8; byte_test:1,&,0x80,2; byte_test:1,&,0x04,2; byte_test:1,&,0x80,3; content:"|C0 0C 00 01 00 01 00 00 00 00 00 04|",distance 0,fast_pattern; classtype:bad-unknown; reference:url,attack.mitre.org/techniques/T1565/002/; metadata:policy security-ips; sid:1091217; rev:1; )
+

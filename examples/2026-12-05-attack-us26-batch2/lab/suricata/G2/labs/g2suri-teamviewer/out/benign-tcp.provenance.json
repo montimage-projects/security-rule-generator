@@ -1,0 +1,27 @@
+{
+ "trace": "benign-tcp.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "craft_pcap.py --parent tcp:dport=443 --payloads-file payloads-benign-tcp.txt",
+ "lab": "g2suri-teamviewer",
+ "created_at": "2026-12-05T21:06:16Z",
+ "frames": 10,
+ "sha256": "28f0705fd93cba126e58be70ff7a0b806f61064a0772d9811e5bb51e51d049f1",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> benign-tcp.pcap -- --parent tcp:dport=443 --payloads-file payloads-benign-tcp.txt",
+ "inputs": {
+  "payloads-benign-tcp.txt": "6a043dd25ed5e3161f043cc1f13d71e4151f38ef24be30d5fe9b73c477875eb0",
+  "payloads-benign-udp.txt": "f0efe3e729eeb54a91f27ed0be30c7664a3e8487f386c2317cd3fc214b1edd99",
+  "payloads-tcp.txt": "3d6ad6dc4c75bf270648ae2fc75fca212ad65e2d0fa7438355f3bb25fcf10b96",
+  "payloads-udp.txt": "e9daa1181511b687fee333f1c684ad51b03aba54b4384534d4c56d1c982d7e85"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

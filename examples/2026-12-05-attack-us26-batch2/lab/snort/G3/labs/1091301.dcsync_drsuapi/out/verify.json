@@ -1,0 +1,86 @@
+{
+ "attack-tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "48 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == e3514235-4b06-11d1-ab04-00c04fc2dcd2' matches 1 frame(s), expected 1..\u221e [claim: DRSUAPI bind]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 2 frame(s), expected 2..\u221e [claim: IDL_DRSGetNCChanges requests (opnum 3)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 135 && dcerpc.pkt_type == 11' matches 1 frame(s), expected 1..\u221e [claim: endpoint mapper bind]"
+   }
+  ],
+  "frames": 48,
+  "linktype": "ether",
+  "duration": "0.032498 seconds",
+  "sha256": "24e0371adfcae07ef752b61290ac7cd600da415e524f5f811b1e12ac264a7c1c"
+ },
+ "attack-tcp-sealed.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "48 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == e3514235-4b06-11d1-ab04-00c04fc2dcd2' matches 1 frame(s), expected 1..\u221e [claim: DRSUAPI bind]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 2 frame(s), expected 2..\u221e [claim: IDL_DRSGetNCChanges requests]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.auth_level == 6' matches 14 frame(s), expected 4..\u221e [claim: packet privacy auth level]"
+   }
+  ],
+  "frames": 48,
+  "linktype": "ether",
+  "duration": "0.032498 seconds",
+  "sha256": "d168bb144eae815aecc92af2ffa518ab313945d75d7536409e194793a66c55bf"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "80 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == e3514235-4b06-11d1-ab04-00c04fc2dcd2' matches 2 frame(s), expected 2..\u221e [claim: DRSUAPI binds]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 12' matches 3 frame(s), expected 2..\u221e [claim: DRSCrackNames]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 49667 && dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 0 frame(s), expected 0..0 [claim: no DRSGetNCChanges]"
+   }
+  ],
+  "frames": 80,
+  "linktype": "ether",
+  "duration": "0.053496 seconds",
+  "sha256": "72ef72d0b819588e4a854de1801ca3d195a759279c88f27fee50826de9361879"
+ }
+}

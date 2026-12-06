@@ -1,0 +1,66 @@
+<beginning>
+<!-- Attack: port knocking (knockd and similar): the client sends a connection attempt to each port of a secret sequence of closed ports (knockd example: 7000, 8000, 9000 within 5 s); the daemon, sniffing the interface, then opens a hidden port (for example SSH) for that source, and the client connects to it.
+     Signal: TCP between one client and one server: SYN-only segments from the client to 3 to 10 distinct ports that never got a SYN-ACK, then, within 30 s of the first of them, a SYN-ACK from the server to that client on another port. Distinctive because a normal client connects to a port it knows is open; failed connects retry the same port (SYN retransmissions), so several distinct dead ports right before a first successful handshake are the knock pattern. More than 10 dead ports is a port scan, not a knock.
+     Sources: https://github.com/jvinet/knock/blob/master/knockd.conf (openSSH sequence 7000,8000,9000, seq_timeout 5, tcpflags syn); https://github.com/jvinet/knock/blob/master/src/knock.c (one non-blocking connect per port, closed at once); detection: https://attack.mitre.org/techniques/T1205/001/ (DET0302: a source touches a short sequence of closed ports, then completes the first successful handshake)
+     References: ATT&CK T1205.001; CAPEC none found; CVE none found
+     Thresholds: 3 to 10 distinct unanswered SYN ports from the client to the server in the 30 s before a SYN-ACK on another port; one alert per pair per 30 s. Knocks spread over more than 30 s, UDP knocks (knock -u) and knocks to a port that is later opened are missed.
+     Evidence: lab/mmt/G2/labs/mmt-g2-345-knockd (cyberlab lab capture, real knockd 0.8 with iptables and the knock client, then OpenSSH on 22). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="345" type_property="ATTACK"
+    description="Port knocking (T1205.001): SYNs to 3-10 dead ports, then a first SYN-ACK on another port for the same client within 30 s">
+    <event value="COMPUTE" event_id="1"
+        description="SYN (record knock candidate) or SYN-ACK (check the client's dead ports in the last 30 s)"
+        boolean_expression="(((tcp.flags == 2) || (tcp.flags == 18)) &amp;&amp; (#em_knock( ip.src, ip.dst, tcp.src_port, tcp.dest_port, tcp.flags, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define KN_SLOTS 4096
+#define KN_PORTS 16
+#define KN_MIN 3
+#define KN_MAX 10
+#define KN_WIN 30
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+/* one slot per (client, server) pair, hashed (a collision restarts the pair's state) */
+struct em_kn_slot { unsigned int c, s; unsigned int n; unsigned short p[KN_PORTS]; long t[KN_PORTS]; int over; long fired; };
+static struct em_kn_slot em_kn_tab[KN_SLOTS];
+static inline struct em_kn_slot *em_kn_get( unsigned int c, unsigned int s ){
+	struct em_kn_slot *e = &em_kn_tab[ ( c * 2654435761u ^ s * 40503u ) % KN_SLOTS ];
+	if( e->c != c || e->s != s ){ memset( e, 0, sizeof( *e ) ); e->c = c; e->s = s; }
+	return e;
+}
+static inline int em_knock( const void *src, const void *dst, double sport, double dport, double flags, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	struct em_kn_slot *e;
+	unsigned int i, j, live = 0;
+	unsigned short port;
+	if( src == NULL || dst == NULL || now == NULL ) return 0;
+	if( (int) flags == 2 ){
+		e = em_kn_get( em_ip4( src ), em_ip4( dst ) );
+		port = (unsigned short) dport;
+		for( i = 0; i < e->n; i++ ) if( e->p[i] == port ){ return 0; }
+		for( i = 0, j = 0; i < e->n; i++ ) if( now->tv_sec - e->t[i] < KN_WIN ){ e->p[j] = e->p[i]; e->t[j] = e->t[i]; j++; }
+		if( j < e->n ) e->over = 0;
+		e->n = j;
+		if( e->n < KN_PORTS ){ e->p[e->n] = port; e->t[e->n] = now->tv_sec; e->n++; } else e->over = 1;
+		return 0;
+	}
+	/* SYN-ACK from server (src) to client (dst) on server port sport */
+	e = em_kn_get( em_ip4( dst ), em_ip4( src ) );
+	port = (unsigned short) sport;
+	for( i = 0, j = 0; i < e->n; i++ ) if( e->p[i] != port && now->tv_sec - e->t[i] < KN_WIN ){ e->p[j] = e->p[i]; e->t[j] = e->t[i]; j++; }
+	e->n = j; live = j;
+	if( live >= KN_MIN && live <= KN_MAX && ! e->over && ( e->fired == 0 || now->tv_sec - e->fired >= KN_WIN ) ){
+		e->fired = now->tv_sec; e->n = 0;
+		return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

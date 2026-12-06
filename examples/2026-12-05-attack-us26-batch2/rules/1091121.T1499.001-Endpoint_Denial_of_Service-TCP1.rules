@@ -1,0 +1,7 @@
+# Attack: Denial-of-service against a web server with Metasploit (ATT&CK T1499.001). auxiliary/dos/tcp/synflood floods SYNs, randomizing source, source port, sequence, IP TTL (128-255) and TCP window (1-4096) to evade signatures.
+# Signal: pure SYN with small TCP window (<=4096) and IP TTL >=128 above 300/s per destination; distinctive because modern clients advertise a large scaled initial window (8k-64k), and the window+TTL combination separates it from hping3's window 512 / TTL 64 (sid 1091120).
+# Sources: https://github.com/rapid7/metasploit-framework (modules/auxiliary/dos/tcp/synflood.rb); detection: none found (searched ET Open 11346)
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: 300 SYN/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — metasploit.pcap fires (1114 alerts); benign.pcap, benign_burst.pcap and hping3 syn.pcap (--extra) all silent.
+alert tcp any any -> any any (msg:"US26 T1499.001 Metasploit synflood (small window, high TTL)"; flags:S; window:<4097; ttl:>127; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1091121; rev:1;)

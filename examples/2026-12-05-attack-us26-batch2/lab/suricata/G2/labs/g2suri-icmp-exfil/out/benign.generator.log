@@ -1,0 +1,47 @@
+PING 172.28.0.1 (172.28.0.1) 56(84) bytes of data.
+64 bytes from 172.28.0.1: icmp_seq=1 ttl=64 time=0.099 ms
+64 bytes from 172.28.0.1: icmp_seq=2 ttl=64 time=0.047 ms
+64 bytes from 172.28.0.1: icmp_seq=3 ttl=64 time=0.043 ms
+64 bytes from 172.28.0.1: icmp_seq=4 ttl=64 time=0.044 ms
+64 bytes from 172.28.0.1: icmp_seq=5 ttl=64 time=0.048 ms
+
+--- 172.28.0.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 831ms
+rtt min/avg/max/mdev = 0.043/0.056/0.099/0.021 ms
+PING 172.28.0.1 (172.28.0.1) 1000(1028) bytes of data.
+1008 bytes from 172.28.0.1: icmp_seq=1 ttl=64 time=0.028 ms
+1008 bytes from 172.28.0.1: icmp_seq=2 ttl=64 time=0.054 ms
+1008 bytes from 172.28.0.1: icmp_seq=3 ttl=64 time=0.038 ms
+1008 bytes from 172.28.0.1: icmp_seq=4 ttl=64 time=0.043 ms
+1008 bytes from 172.28.0.1: icmp_seq=5 ttl=64 time=0.054 ms
+
+--- 172.28.0.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 831ms
+rtt min/avg/max/mdev = 0.028/0.043/0.054/0.009 ms
+PING 172.28.0.1 (172.28.0.1): 56 data bytes
+64 bytes from 172.28.0.1: seq=0 ttl=64 time=0.040 ms
+64 bytes from 172.28.0.1: seq=1 ttl=64 time=0.056 ms
+64 bytes from 172.28.0.1: seq=2 ttl=64 time=0.058 ms
+64 bytes from 172.28.0.1: seq=3 ttl=64 time=0.060 ms
+64 bytes from 172.28.0.1: seq=4 ttl=64 time=0.063 ms
+
+--- 172.28.0.1 ping statistics ---
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 0.040/0.055/0.063 ms
+PING 172.28.0.1 (172.28.0.1): 500 data bytes
+508 bytes from 172.28.0.1: seq=0 ttl=64 time=0.028 ms
+508 bytes from 172.28.0.1: seq=1 ttl=64 time=0.054 ms
+508 bytes from 172.28.0.1: seq=2 ttl=64 time=0.059 ms
+
+--- 172.28.0.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.028/0.047/0.059 ms
+PATTERN: 0xff
+PING 172.28.0.1 (172.28.0.1) 56(84) bytes of data.
+64 bytes from 172.28.0.1: icmp_seq=1 ttl=64 time=0.046 ms
+64 bytes from 172.28.0.1: icmp_seq=2 ttl=64 time=0.040 ms
+64 bytes from 172.28.0.1: icmp_seq=3 ttl=64 time=0.039 ms
+
+--- 172.28.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 412ms
+rtt min/avg/max/mdev = 0.039/0.041/0.046/0.003 ms

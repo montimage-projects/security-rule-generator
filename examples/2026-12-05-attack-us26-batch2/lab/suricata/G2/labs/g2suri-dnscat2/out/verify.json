@@ -1,0 +1,78 @@
+{
+ "attack-domain.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "52 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name contains \".c2.example.test\"' matches 26 frame(s), expected 20..\u221e [claim: hex-encoded dnscat2 packets under the domain]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.count.answers > 0' matches 26 frame(s), expected 10..\u221e [claim: server answers (session established)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name contains \"dnscat.\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 52,
+  "linktype": "ether",
+  "duration": "24.065923 seconds",
+  "sha256": "485ad0eae8e759ff40147f879704aa477f0f9dbdd062c387e2f766d2ab83cd21"
+ },
+ "attack-direct.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "52 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name matches \"^dnscat\\\\.\"' matches 26 frame(s), expected 20..\u221e [claim: WILDCARD_PREFIX dnscat. when no domain is set]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.count.answers > 0' matches 26 frame(s), expected 10..\u221e"
+   }
+  ],
+  "frames": 52,
+  "linktype": "ether",
+  "duration": "24.068196 seconds",
+  "sha256": "ac0776e71596bd14e42a38dcb871b1a84b1403423e883f21cba0461a30f49b8a"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "21 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0' matches 20 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 21 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 21,
+  "linktype": "ether",
+  "duration": "18.327308 seconds",
+  "sha256": "df29665ed485788d7d29f56b3b8d262870b585b4a491acc71965a8f99227232d"
+ }
+}

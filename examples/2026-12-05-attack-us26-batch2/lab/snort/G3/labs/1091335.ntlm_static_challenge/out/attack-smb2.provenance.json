@@ -1,0 +1,140 @@
+{
+ "trace": "attack-smb2.pcap",
+ "origin": "lab capture",
+ "generator": "1091335.ntlm_static_challenge mode attack-smb2",
+ "lab": "1091335.ntlm_static_challenge",
+ "created_at": "2026-12-05T21:04:18Z",
+ "frames": 64,
+ "sha256": "e2a4748ec15d898a93c6e7f91db0d1d9de10e3d75e5258fe1f990678856c1da4",
+ "project": "cyberlab-g3-1091335-ntlm",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-g3-1091335-ntlm-generator:latest@sha256:701211eb76bf",
+  "cyberlab-g3-1091335-ntlm-victim:latest@sha256:8185286beac6",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.28.0.2",
+   "ipv6": "",
+   "mac": "82:b2:24:70:73:5f"
+  },
+  "victim": {
+   "ipv4": "172.28.0.1",
+   "ipv6": "",
+   "mac": "26:1e:23:7c:d2:c8"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> attack-smb2",
+ "env": {
+  "MODE": "attack-smb2",
+  "PCAP": "attack-smb2",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "4ba335ca20f9e4474e901a0c69698adb95a8166e51ca587cf54323cb53aead43",
+  "client-image/Dockerfile": "4b6049b975ccf436b27865af3b68736ca3492f322e1f3ea8097ccea01dd68236",
+  "gen/run.sh": "8d84ee8df01771f3adc5e8738cb41066c662c808f71130e6fcebfb5198d4865e",
+  "server-image/Dockerfile": "c792aed66bcfaf90cc4d2a6df64297b35ad8c0cbac9d26063a875926953f6d17"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack-smb2.pcap",
+    "tcp",
+    "port",
+    "445"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "command": [
+    "sh",
+    "/lab/run.sh"
+   ],
+   "environment": {
+    "MODE": "attack-smb2"
+   }
+  },
+  "victim": {
+   "build": "server-image",
+   "command": [
+    "sh",
+    "-c",
+    "mkdir -p /srv/share && echo hello > /srv/share/readme.txt && smbserver.py -smb2support SHARE /srv/share"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:701211eb76bf2c5ed1f06de8dbe22bab92cefc093d283813a380841cd5b27dc8",
+   "tags": [
+    "cyberlab-g3-1091335-ntlm-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:56:53.394605707+01:00"
+  },
+  {
+   "id": "sha256:8185286beac62bfb9d574fb08899af755630f90b39abd70f18d123fbffa2a386",
+   "tags": [
+    "cyberlab-g3-1091335-ntlm-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T22:03:53.682743974+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.22",
+   "id": "",
+   "repo_digests": []
+  },
+  {
+   "ref": "python:3.12-slim",
+   "id": "sha256:ff710677e697054c516f12c53c92166f1aef075f21b2a593f4c615e522112b4e",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:aa943ce411423c7582288f18707ff66eddcbaeb510502d747a72aeb34f30d159"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-10-28T02:10:06.229032226Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

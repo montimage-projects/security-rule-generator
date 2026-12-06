@@ -1,0 +1,110 @@
+{
+ "attack-legacy.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "66 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed' matches 1 frame(s), expected 1..\u221e [claim: LegacyApi bind]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 1 frame(s), expected 1..\u221e [claim: RpcWinStationEnumerate]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 3' matches 2 frame(s), expected 1..\u221e [claim: IPC$ tree connect]"
+   }
+  ],
+  "frames": 66,
+  "linktype": "ether",
+  "duration": "0.047497 seconds",
+  "sha256": "bdf1686d476bc19c786f1c69412bf64433914d0c5806b05ae9d166e21296ef7b"
+ },
+ "attack-legacy-sealed.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "66 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed' matches 1 frame(s), expected 1..\u221e [claim: LegacyApi bind]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 3' matches 1 frame(s), expected 1..\u221e [claim: RpcWinStationEnumerate]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.auth_level == 6' matches 12 frame(s), expected 2..\u221e [claim: packet privacy]"
+   }
+  ],
+  "frames": 66,
+  "linktype": "ether",
+  "duration": "0.047497 seconds",
+  "sha256": "9c5150f939eb7ae5c592056f6300e4d5c91297425ae3c40192a3a6bdd94ecf33"
+ },
+ "attack-lsm.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "86 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 88143fd0-c28d-4b2b-8fef-8d882f6a9390' matches 1 frame(s), expected 1..\u221e [claim: TermSrvEnumeration bind]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0 && dcerpc.opnum == 5' matches 1 frame(s), expected 1..\u221e [claim: RpcGetEnumResult]"
+   }
+  ],
+  "frames": 86,
+  "linktype": "ether",
+  "duration": "0.062495 seconds",
+  "sha256": "647241d2ddf1167dd90f9fcad1cc07ff21ebce47dc64d529ceb51a0186c1992f"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "114 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0' matches 4 frame(s), expected 4..\u221e [claim: ordinary RPC requests over SMB2 pipes]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.cn_bind_to_uuid == 5ca4a760-ebb1-11cf-8611-00a0245420ed || dcerpc.cn_bind_to_uuid == 88143fd0-c28d-4b2b-8fef-8d882f6a9390' matches 0 frame(s), expected 0..0 [claim: no Terminal Services interface]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 8' matches 8 frame(s), expected 1..\u221e [claim: file read]"
+   }
+  ],
+  "frames": 114,
+  "linktype": "ether",
+  "duration": "0.083494 seconds",
+  "sha256": "258254fbac9a874df2b07ee69138770c9ffd6df705f06a80a6c5074351676a57"
+ }
+}

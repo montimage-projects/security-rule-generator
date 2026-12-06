@@ -1,0 +1,65 @@
+victim=172.27.0.1 mode=mix
+body{}
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+body{}
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+<html>
+<head><title>404 Not Found</title></head>
+<body>
+<center><h1>404 Not Found</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+Warning: Permanently added '172.27.0.1' (ED25519) to the list of known hosts.
+ 21:05:40 up 3 days, 10:51,  0 users,  load average: 15.71, 12.20, 8.41
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         3.7T  1.8T  1.8T  50% /
+tmpfs            64M     0   64M   0% /dev
+shm              64M   24K   64M   1% /dev/shm
+/dev/nvme0n1p2  3.7T  1.8T  1.8T  50% /lab/victim.sh
+tmpfs            60G     0   60G   0% /proc/acpi
+tmpfs            60G     0   60G   0% /proc/asound
+tmpfs            60G     0   60G   0% /proc/scsi
+tmpfs            60G     0   60G   0% /sys/firmware
+PING 172.27.0.1 (172.27.0.1) 56(84) bytes of data.
+64 bytes from 172.27.0.1: icmp_seq=1 ttl=64 time=0.032 ms
+64 bytes from 172.27.0.1: icmp_seq=2 ttl=64 time=0.034 ms
+64 bytes from 172.27.0.1: icmp_seq=3 ttl=64 time=0.039 ms
+64 bytes from 172.27.0.1: icmp_seq=4 ttl=64 time=0.063 ms
+
+--- 172.27.0.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 1511ms
+rtt min/avg/max/mdev = 0.032/0.042/0.063/0.012 ms

@@ -1,0 +1,43 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091217 + 1 flowbits:noalert helper(s)
+PASS lint      2 rule(s) loaded: text rules 221 = baseline 219 + 2, exit 0
+PASS provenance attack.pcap: lab capture, sha256 1f24c5ba3290 matches, cyberlab verify 5 check(s) ok, lab 1091217.sg2_dnschef, 20 frames
+PASS provenance benign.pcap: lab capture, sha256 72cfd0a056e2 matches, cyberlab verify 5 check(s) ok, lab 1091217.sg2_dnschef, 20 frames
+PASS runtime   attack.pcap: exit 0, 20 packets analyzed
+PASS attack    attack.pcap: 5 alert(s) for sid 1091217 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 20 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091217
+PASS runtime   attack.pcap: exit 0, 20 packets analyzed (-k all)
+NOTE profile   original default(-k all) attack.pcap: 0 alert(s) for sid 1091217 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091217, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091217.sg2_dnschef --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 20 frames, 20 udp, sha256 e3062582bc95 matches, source sha256 1f24c5ba3290 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   checksum-bad/attack.pcap default(-k all): 0 alert(s) for sid 1091217, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 20 packets analyzed
+PASS profile   checksum-bad/attack.pcap -k none: 5 alert(s) for sid 1091217, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 20 frames, 20 udp, sha256 b559bab16f2d matches, source sha256 72cfd0a056e2 matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091217, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 20 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091217, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 20 frames, format only, sha256 e2b094a53a6f matches, source sha256 1f24c5ba3290 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 20 packets analyzed (-k all)
+PASS profile   pcapng/attack.pcapng default(-k all): 0 alert(s) for sid 1091217, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 20 packets analyzed
+PASS profile   pcapng/attack.pcapng -k none: 5 alert(s) for sid 1091217, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 20 frames, format only, sha256 f44f20d49adf matches, source sha256 72cfd0a056e2 matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 20 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091217, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 20 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091217, same verdict as the original (0 alerts)
+SHA256 0327dd0c9a40d46cbc3ee29b3c290118975f5a69078c3e1e72f3563a906639a4 rules/1091217.sg2_dnschef_spoof.rules
+SHA256 1f24c5ba3290c226bfdfca50f656ef15109a99057e7f294409ecf37c7ced185f labs/1091217.sg2_dnschef/out/attack.pcap
+SHA256 72cfd0a056e293b862e0ee4e1a0e09189a6c7b897860d3720062e107adaa6f72 labs/1091217.sg2_dnschef/out/benign.pcap
+SHA256 e3062582bc95a71d1afff691e4e072254f83da67baf039337bfd05d20a1045d1 /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091217.sg2_dnschef/out/profiles/checksum-bad/attack.pcap
+SHA256 b559bab16f2db3f59e487bdf1736f02a25c9ac44a47e76e87e952abac4a6d86d /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091217.sg2_dnschef/out/profiles/checksum-bad/benign.pcap
+SHA256 e2b094a53a6f2354c2bd47076b60c4ef876172de68e1d0b39907f1241658a2eb /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091217.sg2_dnschef/out/profiles/pcapng/attack.pcapng
+SHA256 f44f20d49adf158ca2094064efb35e0f5569321842b44cc943827899473c7f41 /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091217.sg2_dnschef/out/profiles/pcapng/benign.pcapng
+RESULT PASS

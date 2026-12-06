@@ -1,0 +1,43 @@
+{
+ "max_frames": 2000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport in {7000,8000,9000}",
+    "min": 6,
+    "claim": "open and close knock sequences (7000,8000,9000 and reverse)"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport in {12345,54321,24680,13579}",
+    "min": 4,
+    "claim": "openHTTPS knock sequence"
+   },
+   {
+    "filter": "tcp",
+    "min": 10,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 8000",
+    "min": 6,
+    "claim": "six web connections to 8000"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 9000",
+    "min": 1,
+    "max": 1
+   },
+   {
+    "filter": "tcp.dstport in {7000,12345,54321,24680,13579}",
+    "max": 0
+   },
+   {
+    "filter": "tcp",
+    "min": 20,
+    "endpoints": 2
+   }
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+dn: dc=lab,dc=local
+objectClass: dcObject
+objectClass: organization
+o: lab
+dc: lab
+
+dn: ou=people,dc=lab,dc=local
+objectClass: organizationalUnit
+ou: people
+
+dn: uid=alice,ou=people,dc=lab,dc=local
+objectClass: inetOrgPerson
+uid: alice
+cn: Alice
+sn: Lab

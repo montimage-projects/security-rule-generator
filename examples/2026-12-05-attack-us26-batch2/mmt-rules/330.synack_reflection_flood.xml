@@ -1,0 +1,30 @@
+<beginning>
+<!-- Attack: a SYN-ACK reflection attack (T1499.002) spoofs the victim as the source of SYNs to many TCP servers, which each answer the victim with a SYN-ACK; the victim is flooded with unsolicited SYN-ACKs. hping3 -SA flood mode to the victim produces the same wire effect: a high rate of SYN-ACK segments arriving at one host.
+     Signal: TCP SYN-ACK packets (tcp.flags 18), at least 200 to the same destination address within one 1 s bucket; distinctive because a host normally receives one SYN-ACK per connection it initiated, so hundreds of SYN-ACKs per second to one host are unsolicited reflections.
+     Sources: https://github.com/antirez/hping; https://attack.mitre.org/techniques/T1499/002/; detection: https://attack.mitre.org/techniques/T1499/002/ (AN0490 excessive inbound connections)
+     References: ATT&CK T1499.002; CAPEC CAPEC-482; CVE none found
+     Thresholds: 200 SYN-ACK segments per destination per 1 s bucket, one alert per bucket. MMT_SEC_SYNACK_NEED overrides. Residual FP risk: a host legitimately opening hundreds of outbound connections per second (rare for a client).
+     Evidence: pcap/synackflood.pcap (lab capture, real hping3 3.0.0 SYN-ACK flood). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="330" type_property="ATTACK"
+    description="SYN-ACK reflection flood (T1499.002): 200+ unsolicited SYN-ACKs to one host within 1 s (hping3)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP SYN-ACK; counts per destination/second and fires at threshold"
+        boolean_expression="((tcp.flags == 18) &amp;&amp; (#em_synack( ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define SA_SLOTS 4096
+static int SA_NEED = 200;
+static inline unsigned int em_sa_ip4( const void *p ){ const unsigned char *d=(const unsigned char*)p;
+	unsigned int a=d[0]; a=a*256u+d[1]; a=a*256u+d[2]; return a*256u+d[3]; }
+struct em_sa_slot { unsigned int d; long sec; unsigned int n; int fired; };
+static struct em_sa_slot em_sa_tab[SA_SLOTS];
+void on_load(){ const char *e=getenv("MMT_SEC_SYNACK_NEED"); if(e){ int v=atoi(e); if(v>0) SA_NEED=v; } mmt_info("synack need=%d", SA_NEED); }
+static inline int em_synack( const void *dst, const void *tv ){
+	const struct timeval *now=(const struct timeval*)tv; unsigned int d,h; struct em_sa_slot *e;
+	if( dst==0 || now==0 ) return 0; d=em_sa_ip4(dst); h=(d*2654435761u)%SA_SLOTS; e=&em_sa_tab[h];
+	if( e->d!=d || e->sec!=now->tv_sec ){ e->d=d; e->sec=now->tv_sec; e->n=0; e->fired=0; }
+	e->n++; if( !e->fired && e->n>=(unsigned int)SA_NEED ){ e->fired=1; return 1; } return 0;
+}
+]]></embedded_functions>
+</beginning>

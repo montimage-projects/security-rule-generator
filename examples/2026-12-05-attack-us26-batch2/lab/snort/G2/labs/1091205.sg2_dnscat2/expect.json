@@ -1,0 +1,71 @@
+{
+ "max_frames": 50000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name contains \"updates.example.net\"",
+    "min": 20,
+    "claim": "tunnel queries under the dnscat2 domain"
+   },
+   {
+    "filter": "dns.qry.type == 16 || dns.qry.type == 5 || dns.qry.type == 15",
+    "min": 20,
+    "claim": "TXT/CNAME/MX query types (dnscat2 default types)"
+   },
+   {
+    "filter": "dns",
+    "min": 40,
+    "endpoints": 2
+   }
+  ],
+  "attack-direct.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name matches \"^dnscat\\\\.\"",
+    "min": 20,
+    "claim": "direct mode: every query name starts with dnscat."
+   },
+   {
+    "filter": "dns",
+    "min": 40,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.flags.response == 0",
+    "min": 25,
+    "claim": "ordinary lookups (A, AAAA, MX, TXT, SRV, PTR, CNAME)"
+   },
+   {
+    "filter": "dns.flags.response == 1",
+    "min": 25
+   },
+   {
+    "filter": "dns.qry.name contains \"dnscat\"",
+    "max": 0
+   },
+   {
+    "filter": "dns",
+    "min": 50,
+    "endpoints": 2
+   }
+  ],
+  "attack-plain.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name contains \"updates.example.net\"",
+    "min": 20,
+    "claim": "tunnel queries under the dnscat2 domain"
+   },
+   {
+    "filter": "dns.flags.response == 1 && dns.flags.rcode == 0",
+    "min": 10,
+    "claim": "the server answers (session established, unlike the encrypted runs)"
+   },
+   {
+    "filter": "dns",
+    "min": 40,
+    "endpoints": 2
+   }
+  ]
+ }
+}

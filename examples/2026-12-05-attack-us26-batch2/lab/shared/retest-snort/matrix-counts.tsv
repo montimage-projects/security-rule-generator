@@ -1,0 +1,23 @@
+benign-noise-browser-cdn-burst	none
+benign-noise-dns	none
+benign-noise-internet-scan	none
+benign-noise-rdp	none
+benign-noise-smb	none
+benign-noise-tls-retry-reset	none
+benign-noise-tls-retry-reset-nat	none
+benign-noise-win-keepalive	none
+forced-auth-benign	none
+forced-auth-fixed-challenge	1:1091335 1 
+forced-auth-fixed-challenge-smb1	1:1091335 1 
+forced-auth-random-challenge	none
+loic-benign	none
+loic-http	none
+loic-tcp	none
+loic-udp	1:1091102 197 
+samba-ad-benign	none
+samba-ad-dcsync	1:1091301 1 
+samba-ad-dcsync-nopriv	none
+samba-ad-psexec	1:1091310 3 1:1091311 2 
+samba-ad-qwinsta	none
+samba-ad-share-removal	none
+samba-ad-trust-discovery	1:1091340 1 

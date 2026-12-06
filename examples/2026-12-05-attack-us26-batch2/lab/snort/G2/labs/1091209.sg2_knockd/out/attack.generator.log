@@ -1,0 +1,12 @@
+victim=172.27.0.1 mode=attack
+hitting tcp 172.27.0.1:7000
+hitting tcp 172.27.0.1:8000
+hitting tcp 172.27.0.1:9000
+Connection to 172.27.0.1 22 port [tcp/ssh] succeeded!
+hitting tcp 172.27.0.1:9000
+hitting tcp 172.27.0.1:8000
+hitting tcp 172.27.0.1:7000
+hitting tcp 172.27.0.1:12345
+hitting tcp 172.27.0.1:54321
+hitting tcp 172.27.0.1:24680
+hitting tcp 172.27.0.1:13579

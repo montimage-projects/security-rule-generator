@@ -1,0 +1,9 @@
+# T1499.002-Endpoint_Denial_of_Service-TCP2  (sid 1092114)
+# Attack: TCP connection reset attack (ettercap, netwox, nping): high-rate RST packets tearing down/choking connections.
+# Signal: High rate of TCP RST to one destination (detection_filter by_dst).
+# Sources: https://github.com/nmap/nmap (nping); hping3 -R as the RST emulator for ettercap/netwox/nping; https://attack.mitre.org/techniques/T1499/002/ (ATT&CK T1499.002); detection: none found
+# References: ATT&CK T1499.002; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric).
+# Evidence: lab raw_floods/rst.pcap (hping3 -R flood, >=300 RSTs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.002 TCP RST flood / connection-reset attack"; flags:R,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/002/; sid:1092114; rev:1;)

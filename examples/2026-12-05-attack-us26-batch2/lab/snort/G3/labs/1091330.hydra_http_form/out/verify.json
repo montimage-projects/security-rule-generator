@@ -1,0 +1,106 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1077 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"(Hydra)\"' matches 83 frame(s), expected 20..\u221e [claim: Hydra default http-form User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 41 frame(s), expected 20..\u221e [claim: password guesses]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 41 frame(s), at most 41 in any 10 s window, expected 11..\u221e in 10 s [claim: more than 10 POSTs in 10 s (rule 1091331 threshold)]"
+   }
+  ],
+  "frames": 1077,
+  "linktype": "ether",
+  "duration": "2.884728 seconds",
+  "sha256": "8441c2ab2dbdb3292c82cdaaef3140673587fd17f9356b34ee900cd04fbba968"
+ },
+ "attack-basic.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "532 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"(Hydra)\"' matches 41 frame(s), expected 10..\u221e [claim: Hydra http-get User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.authorization' matches 41 frame(s), expected 10..\u221e [claim: Basic guesses]"
+   }
+  ],
+  "frames": 532,
+  "linktype": "ether",
+  "duration": "1.112861 second",
+  "sha256": "0c6687321fca372a195fb8446466329117319639f317ce16cd506fc5db15066a"
+ },
+ "attack-ua.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1077 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Hydra\"' matches 0 frame(s), expected 0..0 [claim: custom User-Agent replaces the default]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 41 frame(s), at most 41 in any 10 s window, expected 11..\u221e in 10 s [claim: more than 10 POSTs in 10 s]"
+   }
+  ],
+  "frames": 1077,
+  "linktype": "ether",
+  "duration": "2.995516 seconds",
+  "sha256": "e374399c461a80a82b8955f2efa102ffa9e96af184084fc8b1a491715f2a57fc"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "187 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 4 frame(s), expected 4..\u221e [claim: human logins]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 4 frame(s), at most 2 in any 10 s window, expected 0..3 in 10 s [claim: human pace]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Hydra\"' matches 0 frame(s), expected 0..0 [claim: no Hydra]"
+   }
+  ],
+  "frames": 187,
+  "linktype": "ether",
+  "duration": "21.222540 seconds",
+  "sha256": "7b00cb46912818b59799a72cf49689e8f99550bb4c467f9a67f989e12756462a"
+ }
+}

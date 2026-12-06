@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "36 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Wget/\"' matches 3 frame(s), expected 3..\u221e [claim: GNU wget requests]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \".exe\"' matches 2 frame(s), expected 1..\u221e [claim: a Windows executable link]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 3 frame(s), expected 3..\u221e [claim: files served]"
+   }
+  ],
+  "frames": 36,
+  "linktype": "ether",
+  "duration": "2.011318 seconds",
+  "sha256": "6b3a2eb6e2b9cbe19cc5b7d1d1f76a40d665d0f31cf82e18d5cd4f36d72ca302"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "61 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 5 frame(s), expected 5..\u221e [claim: HTTP downloads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Wget/\"' matches 3 frame(s), expected 3..\u221e [claim: wget fetching non-executables]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"curl/\"' matches 1 frame(s), expected 1..\u221e [claim: curl fetching the .exe]"
+   }
+  ],
+  "frames": 61,
+  "linktype": "ether",
+  "duration": "4.104318 seconds",
+  "sha256": "42cd0dd49546b22a4867982ea8abf962485ab185978952a08750f5622339a9b3"
+ }
+}

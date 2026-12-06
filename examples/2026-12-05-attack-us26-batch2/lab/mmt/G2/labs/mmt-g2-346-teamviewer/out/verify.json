@@ -1,0 +1,98 @@
+{
+ "tv-tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "66 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 5938 && tcp.payload[0:2] == 17:24' matches 4 frame(s), expected 2..\u221e [claim: nDPI: TCP payload starts 0x17 0x24 on 5938]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 5938 && tcp.payload == 17:24:1b:00:00' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: ET 2008794/2008795 keep-alive both ways]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 443 && (tcp.payload[0:2] == 17:24 || tcp.payload[0:2] == 11:30)' matches 10 frame(s), expected 4..\u221e [claim: fallback port, same framing]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"DynGate\"' matches 1 frame(s), expected 1..\u221e [claim: ET 2009475 DynGate User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name matches \"^(master|router)[0-9]+\\\\.teamviewer\\\\.com$\"' matches 4 frame(s), expected 2..\u221e [claim: TeamViewer KB: master*/router*.teamviewer.com]"
+   }
+  ],
+  "frames": 66,
+  "linktype": "ether",
+  "duration": "1.259999 second",
+  "sha256": "e58e1c70b21e4c270b93f9704df884bfd68ef46063c8c3e313f9ca7dc8750b04"
+ },
+ "tv-udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "28 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.port == 5938 && udp.payload[11:2] == 17:24' matches 12 frame(s), expected 6..\u221e; 2 distinct source(s), expected >= 2 [claim: nDPI: UDP payload[11..12] = 0x17 0x24 on 5938]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.port == 40122 && udp.payload[11:2] == 17:24' matches 12 frame(s), expected 6..\u221e [claim: same framing on a dynamic peer port]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name matches \"^(master|router)[0-9]+\\\\.teamviewer\\\\.com$\"' matches 4 frame(s), expected 2..\u221e"
+   }
+  ],
+  "frames": 28,
+  "linktype": "ether",
+  "duration": "4.640001 seconds",
+  "sha256": "da804c95870fe3ef4fd598ea9b29ed725552578db2817405f06c699233d7ada1"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "330 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp' matches 306 frame(s), expected 300..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.len > 0' matches 6 frame(s), expected 6..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name' matches 6 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 5938 || udp.port == 5938' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 330,
+  "linktype": "ether",
+  "duration": "6.519994 seconds",
+  "sha256": "a514a88d59b0d8ebacc0833c72ae56f114cd5038b00d7f399e863c44b906f683"
+ }
+}

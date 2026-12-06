@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "benign-smb1.pcap",
+  "sha256": "cd4769c5cfb93959a3f5d9ff9237cdae44aff271490d619f331f10122fae9b3f",
+  "origin": "crafted (synthetic)",
+  "frames": 22,
+  "verify": "PASS (5 checks)"
+ },
+ "profile": "pcapng",
+ "output": "benign-smb1.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 22,
+ "changed": {},
+ "sha256": "7cf8a28597512a4be06c746cbd49791b514bba5b45afcbeca8d37cba0452fec9",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 22 frames (pcapng)"
+ ],
+ "created_at": "2026-12-05T21:32:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test attack-smb1.pcap benign-smb1.pcap benign-smb2.pcap attack-smb2.pcap"
+}

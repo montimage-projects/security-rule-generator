@@ -1,0 +1,9 @@
+# T1499.001-Endpoint_Denial_of_Service-TCP2  (sid 1092108)
+# Attack: Spoofed SYN flood (hping3 -S): high-rate half-open connection attempts, window 512.
+# Signal: High rate of TCP SYN (no ACK) to one destination (detection_filter by_dst).
+# Sources: https://github.com/antirez/hping (hping3, sendtcp.c, DEFAULT_SRCWINSIZE 512); https://attack.mitre.org/techniques/T1499/001/ (ATT&CK T1499.001); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric).
+# Evidence: lab raw_floods/syn.pcap (hping3 SYN flood, >=300 SYNs).
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 TCP SYN flood (hping3 spoofed SYN)"; flags:S,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092108; rev:1;)

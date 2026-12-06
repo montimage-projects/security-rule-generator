@@ -1,0 +1,30 @@
+# snort-G2 lab (issue #91 batch 2). Run: cyberlab run <lab> <mode>  -> out/<mode>.pcap
+# Shared tool image snortg2/kali-tools:20261205 (Dockerfile: ../../img/Dockerfile, Kali rolling pinned by digest, packages pinned by version).
+name: cyberlab-sg2-benign-mix
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+services:
+  victim:
+    image: snortg2/kali-tools:20261205
+    pull_policy: never
+    networks: [lab]
+    volumes: ["./victim.sh:/lab/victim.sh:ro"]
+    command: bash /lab/victim.sh ${MODE:-attack}
+    stop_grace_period: 2s
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap ip or arp
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: snortg2/kali-tools:20261205
+    pull_policy: never
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./gen.sh:/lab/gen.sh:ro"]
+    command: bash /lab/gen.sh victim ${MODE:-attack}

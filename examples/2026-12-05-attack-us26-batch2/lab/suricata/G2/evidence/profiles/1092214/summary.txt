@@ -1,0 +1,44 @@
+# test_rule.sh --rule rules/1092214.dhcpig_discover_fingerprint.rules --sid 1092214 --attack /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/attack.pcap --benign /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts --evidence evidence/profiles/1092214, 2026-12-05T21:25:24Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092214 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 a09a7b544070 matches, cyberlab verify 5 check(s) ok, lab g2suri-dhcp, 243 frames
+PASS provenance benign.pcap: lab capture, sha256 ebe635a3ac90 matches, cyberlab verify 5 check(s) ok, lab g2suri-dhcp, 28 frames
+PASS runtime   attack.pcap: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 71 alert(s) for sid 1092214 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092214
+PASS runtime   attack.pcap: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) attack.pcap: 71 alert(s) for sid 1092214, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092214, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 243 frames, 220 udp, sha256 b27774ed001e matches, source sha256 a09a7b544070 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcap: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack.pcap default(checksum-checks auto): 71 alert(s) for sid 1092214, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack.pcap -k none: 71 alert(s) for sid 1092214, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 28 frames, 9 udp, sha256 2be4154f0b14 matches, source sha256 ebe635a3ac90 matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092214, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092214, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 243 frames, format only, sha256 f0d2444ae5d8 matches, source sha256 a09a7b544070 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack.pcapng default(checksum-checks auto): 71 alert(s) for sid 1092214, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 243 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack.pcapng -k none: 71 alert(s) for sid 1092214, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 28 frames, format only, sha256 c1a11f8fb371 matches, source sha256 ebe635a3ac90 matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092214, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 28 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092214, same verdict as the original (0 alerts)
+SHA256 7470b5ac06e19f4bf8de1ca6255c16629d671ee5c678077222548b16bf8b8a06 rules/1092214.dhcpig_discover_fingerprint.rules
+SHA256 a09a7b5440701c56d17954e96cccfe82145382b82da29f0e533717e3529adc02 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/attack.pcap
+SHA256 ebe635a3ac90cab15c17e528ab403c60eab73a1a0d03488e5427aa9a41a78580 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/benign.pcap
+SHA256 b27774ed001eae66f4e00da181604d01db7868b78f048fc93b63135b7fcbeed9 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/profiles/checksum-bad/attack.pcap
+SHA256 2be4154f0b14dd656cacfe0de3e0088dae076aea1138431ad60289c99b29f400 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/profiles/checksum-bad/benign.pcap
+SHA256 f0d2444ae5d897a69b7f2d13afcb579a5b3d165556b8877441a7095a355ccd24 /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/profiles/pcapng/attack.pcapng
+SHA256 c1a11f8fb3719fa1060f699a16c590ddc2fcaba28a581b0db71b05665822e89c /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-dhcp/out/profiles/pcapng/benign.pcapng
+RESULT PASS

@@ -1,0 +1,49 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091321 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-modcopy.pcap: crafted (synthetic), sha256 7e486002b02a matches, cyberlab verify 4 check(s) ok, lab 1091320.ftp_msf_exploits, 24 frames
+NOTE crafted    attack-modcopy.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 1763a8eed18d matches, cyberlab verify 5 check(s) ok, lab 1091320.ftp_msf_exploits, 80 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 b2a3908ddf86 matches, cyberlab verify 6 check(s) ok, lab ftp-benign.proftpd, 23 frames
+PASS provenance attack.pcap: lab capture, sha256 54ccea8feb4c matches, cyberlab verify 6 check(s) ok, lab ftp-benign.proftpd, 110 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 cccb0354294c matches, cyberlab verify 11 check(s) ok, lab benign-noise, 72 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 3b63363f6de7 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 a127c9e53403 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 bd4c28dd6595 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 18c02b5e8222 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 2e02830251cc matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 b9cfa2dcdffd matches, cyberlab verify 11 check(s) ok, lab benign-noise, 43 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 5452faa12cf8 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+NOTE provenance attack-vsftpd.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-acid.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack-modcopy.pcap: exit 0, 24 packets analyzed
+PASS attack    attack-modcopy.pcap: 4 alert(s) for sid 1091321 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 80 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091321
+PASS runtime   benign.pcap: exit 0, 23 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091321
+PASS runtime   attack.pcap: exit 0, 110 packets analyzed
+PASS benign    attack.pcap: 0 alerts for sid 1091321
+PASS runtime   win-keepalive.pcap: exit 0, 72 packets analyzed
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1091321
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1091321
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1091321
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS benign    dns.pcap: 0 alerts for sid 1091321
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS benign    rdp.pcap: 0 alerts for sid 1091321
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+PASS benign    smb.pcap: 0 alerts for sid 1091321
+PASS runtime   internet-scan.pcap: exit 0, 43 packets analyzed
+PASS benign    internet-scan.pcap: 0 alerts for sid 1091321
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1091321
+PASS runtime   attack-vsftpd.pcap: exit 0, 16 packets analyzed
+NOTE extra     attack-vsftpd.pcap: 0 alert(s) for sid 1091321 (not cyberlab evidence)
+PASS runtime   attack-acid.pcap: exit 0, 12 packets analyzed
+NOTE extra     attack-acid.pcap: 0 alert(s) for sid 1091321 (not cyberlab evidence)
+RESULT PASS

@@ -1,0 +1,29 @@
+{
+  "max_frames": 40000,
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "dns.flags.response==0 && udp.dstport==53 && ip.src==192.0.2.4",
+        "min": 200,
+        "claim": "a spoofed-source DNS query flood (src = victim) to the resolver"
+      },
+      {
+        "filter": "dns.flags.response==1 && ip.dst==192.0.2.4",
+        "min": 200,
+        "claim": "DNS responses reflected at the victim (>=200)"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "dns.flags.response==0 && udp.dstport==53",
+        "min": 1,
+        "claim": "a few ordinary DNS queries"
+      },
+      {
+        "filter": "dns.flags.response==1 && ip.dst==192.0.2.4",
+        "max": 0,
+        "claim": "no reflected responses at the victim in benign"
+      }
+    ]
+  }
+}

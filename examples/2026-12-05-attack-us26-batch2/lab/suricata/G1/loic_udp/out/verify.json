@@ -1,0 +1,70 @@
+{
+ "udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport==80 && ip.dst==198.51.100.2' matches 200 frame(s), expected 150..\u221e [claim: a UDP datagram flood of at least 150 datagrams to the victim on port 80]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.payload contains \"Low Orbit Ion Cannon\"' matches 200 frame(s), expected 150..\u221e [claim: each datagram carries LOIC's signature message (LOIC-distinct, not a generic flood)]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type==3' matches 0 frame(s), expected 0..0 [claim: the UDP sink absorbs the datagrams, so no ICMP port-unreachable is generated]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27 (isolated, no egress)]"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "2.049294 seconds",
+  "sha256": "c4c91c899bd7f4406955f07ced96242950c47bbcb760a72f065d42e63d6e6756"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "50 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 5 frame(s), expected 1..\u221e [claim: the benign client sends a few ordinary HTTP GETs]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"Low_Orbit_Ion_Cannon\"' matches 0 frame(s), expected 0..0 [claim: no LOIC signature token in benign traffic]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.payload contains \"Low Orbit Ion Cannon\"' matches 0 frame(s), expected 0..0 [claim: no LOIC signature message in benign traffic]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2' matches 5 frame(s), expected 0..15 [claim: benign stays well below the flood connection count]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.0/27)' matches 0 frame(s), expected 0..0 [claim: no source outside the lab /27]"
+   }
+  ],
+  "frames": 50,
+  "linktype": "ether",
+  "duration": "4.004486 seconds",
+  "sha256": "dacc4f6c6452126d06f6d7e70bc16da9d0c9049dd18bf6b35990a29a84d7d9ff"
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "trace": "attack.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen_eternalblue.py attack",
+ "lab": "1091315.eternalblue_smb1",
+ "created_at": "2026-12-05T20:51:02Z",
+ "frames": 112,
+ "sha256": "17685016c473634992df3cc1dcd99b15c17be0025a130d553bc5a9516152e327",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> attack.pcap --script gen_eternalblue.py -- attack",
+ "inputs": {
+  "gen_eternalblue.py": "aaec932813ba9d8aaad177127753fcb183cbf85583680e2b5b3344d3983cb676",
+  "wire.py": "4e5cb3f7612143fa269fbbce6e55878c6d6cdd84e976fdf554d0a33d0417fdd2"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

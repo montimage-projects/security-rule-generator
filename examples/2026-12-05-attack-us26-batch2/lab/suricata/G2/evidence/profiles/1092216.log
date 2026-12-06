@@ -1,0 +1,36 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092216 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack.pcap: lab capture, sha256 7dadb7f7ace2 matches, cyberlab verify 5 check(s) ok, lab g2suri-ssh2200, 90 frames
+PASS provenance benign.pcap: lab capture, sha256 7f9a0122b72f matches, cyberlab verify 5 check(s) ok, lab g2suri-ssh2200, 89 frames
+PASS runtime   attack.pcap: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack.pcap: 1 alert(s) for sid 1092216 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092216
+PASS runtime   attack.pcap: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack.pcap: 0 alert(s) for sid 1092216 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092216, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/suricata-G2/labs/g2suri-ssh2200 --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 90 frames, 90 tcp, sha256 4bfbf98d6f62 matches, source sha256 7dadb7f7ace2 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcap: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack.pcap default(checksum-checks auto): 0 alert(s) for sid 1092216, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcap: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack.pcap -k none: 1 alert(s) for sid 1092216, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 89 frames, 89 tcp, sha256 752ae6a9e832 matches, source sha256 7f9a0122b72f matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092216, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092216, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 90 frames, format only, sha256 5bcc9d9baf7c matches, source sha256 7dadb7f7ace2 matches, source verify PASS (5 checks)
+PASS runtime   attack.pcapng: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092216, same verdict as the original (< 1 alert(s))
+PASS runtime   attack.pcapng: exit 0, 90 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack.pcapng -k none: 1 alert(s) for sid 1092216, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 89 frames, format only, sha256 9194dae5ac79 matches, source sha256 7f9a0122b72f matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092216, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 89 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092216, same verdict as the original (0 alerts)
+RESULT PASS

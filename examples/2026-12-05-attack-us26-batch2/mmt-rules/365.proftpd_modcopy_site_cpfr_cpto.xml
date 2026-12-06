@@ -1,0 +1,32 @@
+<beginning>
+<!-- Attack: Exploitation of remote services (T1210), FTP variant: the Metasploit module exploit/unix/ftp/proftpd_modcopy_exec abuses ProFTPD 1.3.5 mod_copy (CVE-2015-3306): unauthenticated SITE CPFR / SITE CPTO copy a PHP payload into the web root, which is then requested over HTTP.
+     Signal: FTP control channel, client to server (TCP 21): a SITE CPFR or SITE CPTO command. Distinctive because mod_copy is rarely enabled or used in practice and the exploit needs these two commands; ordinary FTP clients never send them.
+     Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/proftpd_modcopy_exec.rb (SITE CPFR /proc/self/cmdline, SITE CPTO with a PHP payload); https://www.cve.org/CVERecord?id=CVE-2015-3306; detection: https://attack.mitre.org/techniques/T1210/ (monitor for exploitation of remote services)
+     References: ATT&CK T1210; CAPEC none found; CVE CVE-2015-3306
+     Thresholds: none: one alert per SITE CPFR/CPTO command (a legitimate copy also alerts).
+     Evidence: lab/mmt/G3/pcap/365.proftpd_modcopy.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/364_365.ftp.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="365" type_property="ATTACK"
+    description="FTP exploitation (T1210): ProFTPD mod_copy SITE CPFR/CPTO command (CVE-2015-3306)">
+    <event value="COMPUTE" event_id="1"
+        description="FTP SITE CPFR or SITE CPTO command"
+        boolean_expression="((tcp.dest_port == 21)&amp;&amp;(#em_site_cp(tcp.p_payload, tcp.payload_len) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline int em_site_cp( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	char b[16];
+	size_t n = (size_t) len, i, j = 0;
+	if( p == NULL || n < 9 ) return 0;
+	for( i = 0; i < n && j < sizeof b - 1 && p[i] != '\r' && p[i] != '\n'; i++ ){
+		if( p[i] == ' ' && j > 0 && b[j-1] == ' ' ) continue;
+		b[j++] = (char) toupper( (unsigned char) p[i] );
+	}
+	b[j] = 0;
+	return ( strncmp( b, "SITE CPFR", 9 ) == 0 || strncmp( b, "SITE CPTO", 9 ) == 0 ) ? 1 : 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,62 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "24 frames (1..2000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.data contains \"Passw0rd\"' matches 12 frame(s), expected 3..\u221e [claim: file content (credential CSV) carried in echo-request data]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8' matches 12 frame(s), expected 10..\u221e [claim: 12 echo requests (-c 12)]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 24 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 24,
+  "linktype": "ether",
+  "duration": "5.501314 seconds",
+  "sha256": "11a32b37d6004b4497fccaf1eb58f526dc66acbfb1e01e2c0665e6c495712fdc"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "30 frames (1..2000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8' matches 15 frame(s), expected 15..\u221e [claim: Linux, Windows-style and BSD-style pings]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 0' matches 15 frame(s), expected 8..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'data.data contains \"Passw0rd\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 30 frame(s), expected 20..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 30,
+  "linktype": "ether",
+  "duration": "6.490269 seconds",
+  "sha256": "bcce66770b6109a823071c3f2212117c9009cb92feeb92cd5a7975cac3e30464"
+ }
+}

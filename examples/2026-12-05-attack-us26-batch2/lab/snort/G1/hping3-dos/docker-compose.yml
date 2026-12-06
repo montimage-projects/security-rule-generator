@@ -1,0 +1,32 @@
+# hping3 DoS lab: one python victim that answers the flooded services, one capture sidecar,
+# one hping3 generator (NET_RAW, spoofing confined to lab TEST-NET except --rand-source SYN).
+# 3 containers total. Set CYBERLAB_PROJECT_SUFFIX for parallel runs. Images pinned by digest.
+name: cyberlab-${CYBERLAB_PROJECT_SUFFIX:-g1s-hping3-dos}
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 203.0.113.0/28 } ] }
+services:
+  victim:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    networks: { lab: { ipv4_address: 203.0.113.2 } }
+    volumes: ["./victim_responder.py:/lab/victim_responder.py:ro"]
+    command: python /lab/victim_responder.py
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-udp}.pcap tcp or udp or icmp
+    healthcheck: { test: ["CMD","sh","-c","test -s /cap/${PCAP:-udp}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./generator-image
+    cap_add: [NET_RAW]
+    networks: { lab: { ipv4_address: 203.0.113.3 } }
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    environment:
+      VICTIM_IP: 203.0.113.2
+    volumes: ["./hping3_driver.py:/lab/hping3_driver.py:ro", "./dhcp_flood.py:/lab/dhcp_flood.py:ro", "./loic_udp.py:/lab/loic_udp.py:ro", "./msf_synflood.py:/lab/msf_synflood.py:ro"]
+    command: python3 /lab/hping3_driver.py ${MODE:-udp}

@@ -1,0 +1,78 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "60 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.len == 64' matches 30 frame(s), expected 25..\u221e [claim: hping3 -1 -d 64: 64-byte echo data read from the file]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.data contains \"db_password\"' matches 2 frame(s), expected 1..\u221e [claim: file content in the echo data]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 60 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 60,
+  "linktype": "ether",
+  "duration": "5.802927 seconds",
+  "sha256": "07701e53fe4ee2d6e3b94a54eceb9bc3161ae4ef651dae26e1853d0a35ed4304"
+ },
+ "attack-xfill.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "20 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.data contains \"XXXXXXXXXXXXXXXX\"' matches 10 frame(s), expected 8..\u221e [claim: hping3 default fill 'X']"
+   }
+  ],
+  "frames": 20,
+  "linktype": "ether",
+  "duration": "1.800909 second",
+  "sha256": "96ba5388075c50c3745a132fcbbcadb444390ff41d3da9c4b6091645cf390da5"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "28 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8' matches 14 frame(s), expected 14..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 28 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8 && data.data contains \"abcdefghijklmnopqrstuvw\"' matches 7 frame(s), expected 4..\u221e [claim: Windows-pattern echo]"
+   }
+  ],
+  "frames": 28,
+  "linktype": "ether",
+  "duration": "4.733531 seconds",
+  "sha256": "ab141e401ccb5b1b27d5717b70d4ca3158f7f2424ca3469e10a412c1bf6d973b"
+ }
+}

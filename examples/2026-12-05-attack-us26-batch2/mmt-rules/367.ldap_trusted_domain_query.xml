@@ -1,0 +1,36 @@
+<beginning>
+<!-- Attack: Domain trust discovery (T1482): dsquery * -filter "(objectClass=trustedDomain)" (or AdFind, PowerView) searches Active Directory over LDAP for trustedDomain objects to map the domain trusts.
+     Signal: LDAP over TCP 389 or 3268 (global catalog), client to server: a search filter equality assertion whose attribute is objectClass or objectCategory and whose value is trustedDomain (case-insensitive), BER-encoded as OCTET STRING objectClass/objectCategory followed by OCTET STRING trustedDomain. Distinctive because ordinary clients and applications do not enumerate trust objects; trust discovery tools do.
+     Sources: https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc732952(v=ws.11) (dsquery * with an LDAP -filter); https://www.rfc-editor.org/rfc/rfc4511.txt (SearchRequest, Filter equalityMatch [3] AttributeValueAssertion); detection: https://attack.mitre.org/techniques/T1482/ (monitor LDAP queries for trustedDomain objects)
+     References: ATT&CK T1482; CAPEC none found; CVE none found
+     Thresholds: none: one alert per LDAP segment carrying the assertion.
+     Evidence: lab/mmt/G3/pcap/367.ldap_trust.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/367.ldap_trust.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="367" type_property="ATTACK"
+    description="Domain trust discovery (T1482): LDAP search filter (objectClass=trustedDomain) or (objectCategory=trustedDomain)">
+    <event value="COMPUTE" event_id="1"
+        description="LDAP search with an objectClass/objectCategory = trustedDomain assertion"
+        boolean_expression="(((tcp.dest_port == 389)||(tcp.dest_port == 3268))&amp;&amp;(#em_ldap_trust(tcp.p_payload, tcp.payload_len) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline int em_ci_eq( const unsigned char *a, const char *b, size_t m ){
+	size_t i;
+	for( i = 0; i < m; i++ ) if( tolower( a[i] ) != b[i] ) return 0;
+	return 1;
+}
+static inline int em_ldap_trust( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t n = (size_t) len, j;
+	if( p == NULL || n < 30 || p[0] != 0x30 ) return 0;
+	for( j = 13; j + 15 <= n; j++ ){
+		if( p[j] != 0x04 || p[j+1] != 13 || ! em_ci_eq( p + j + 2, "trusteddomain", 13 ) ) continue;
+		if( j >= 13 && p[j-13] == 0x04 && p[j-12] == 11 && em_ci_eq( p + j - 11, "objectclass", 11 ) ) return 1;
+		if( j >= 16 && p[j-16] == 0x04 && p[j-15] == 14 && em_ci_eq( p + j - 14, "objectcategory", 14 ) ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

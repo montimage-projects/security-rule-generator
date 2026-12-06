@@ -1,0 +1,131 @@
+{
+ "trace": "attack-basic.pcap",
+ "origin": "lab capture",
+ "generator": "1091330.hydra_http_form mode attack-basic",
+ "lab": "1091330.hydra_http_form",
+ "created_at": "2026-12-05T20:55:36Z",
+ "frames": 532,
+ "sha256": "0c6687321fca372a195fb8446466329117319639f317ce16cd506fc5db15066a",
+ "project": "cyberlab-g3-1091330-hydra",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-g3-1091330-hydra-generator:latest@sha256:7346f7520a35",
+  "cyberlab/tools:local@sha256:38d34b50f18b",
+  "python:3.12-alpine@sha256:99019a77a487"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "172.31.0.2",
+   "ipv6": "",
+   "mac": "fa:79:b0:a5:d8:b6"
+  },
+  "victim": {
+   "ipv4": "172.31.0.1",
+   "ipv6": "",
+   "mac": "36:48:e5:d0:27:50"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> attack-basic",
+ "env": {
+  "MODE": "attack-basic",
+  "PCAP": "attack-basic",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "b716bfb8c20070b1d621434b1c944e726cd041687ee4f14a61f84562dc021159",
+  "app/login_app.py": "fea440ef2b78bcb772f95625f4aac9b92d5d410c735ee3b33108280aff053332",
+  "gen/human.py": "db3951cb068deb182509dbed81ee93263c68fe6e2fdb8b9b48e946fa86e44ebf",
+  "gen/passwords.txt": "19be97cce98c6868eea8e3f5cff471ac7baead0293f212ae94bdeeb0e450ba37",
+  "gen/run.sh": "b78ec426d5a5d5c863fb5501a94a56389a1424b2c38979abbf72646d27bd6cd6",
+  "generator-image/Dockerfile": "dd00d72e254d35cd644cb47017b7cc5100c0a2e62009923be300f5069b0879fd"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack-basic.pcap",
+    "tcp",
+    "port",
+    "80"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "generator-image",
+   "command": [
+    "sh",
+    "/lab/run.sh"
+   ],
+   "environment": {
+    "MODE": "attack-basic"
+   }
+  },
+  "victim": {
+   "image": "python:3.12-alpine",
+   "command": [
+    "python",
+    "/app/login_app.py"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:7346f7520a352662bf0bdf35108756f1f51ec0786488e1b4d3107ad8758fda73",
+   "tags": [
+    "cyberlab-g3-1091330-hydra-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:54:51.679300563+01:00"
+  },
+  {
+   "id": "sha256:99019a77a48761e19493d1e77dc7891b9e390f783ac9ea5798264372a688185f",
+   "tags": [
+    "python:3.12-alpine"
+   ],
+   "repo_digests": [
+    "python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-05T19:30:28.987103186Z"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "alpine:3.22",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

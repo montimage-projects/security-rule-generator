@@ -1,0 +1,7 @@
+# Attack: T1595.003 Wordlist Scanning - gobuster dir requests every wordlist word under the target URL from many goroutines and reports what exists.
+# Signal: HTTP User-Agent starting with "gobuster/" (gobuster/{version}); distinctive because libgobuster DefaultUserAgent() returns fmt.Sprintf("gobuster/%s", VERSION) for every request unless -a or --random-agent is used.
+# Sources: https://attack.mitre.org/techniques/T1595/003/; https://github.com/OJ/gobuster/blob/c77583fbb8824058d74d38240896eff610683c8e/libgobuster/helpers.go; detection: none found
+# References: ATT&CK T1595.003; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-http-scan (cyberlab lab capture against nginx), real gobuster 3.6 dir mode: gobuster.pcap fires; benign.pcap silent
+alert http any any -> any any (msg:"ATTACK-US26 T1595.003 gobuster default User-Agent"; flow:established,to_server; http.user_agent; content:"gobuster/"; startswith; fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:mitre_technique_id T1595.003; sid:1092221; rev:1;)

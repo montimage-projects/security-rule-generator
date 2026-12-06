@@ -1,0 +1,75 @@
+<beginning>
+<!-- Attack: dnscat2 (and DNS tunnels like it) in domain mode: the client hex-encodes each message into the labels of a name under the attacker's domain (HEX.HEX.attacker-domain), so recursive resolvers deliver it to the attacker's authoritative server; the client polls about once per second.
+     Signal: DNS over UDP, client to server (destination port 53), queries (QR=0) whose labels before the last two are hex digits only, 18 or more of them in total, with at least one label of 16 or more (an idle encrypted dnscat2 poll is 17 bytes = 34 hex digits, an unencrypted one 9 bytes = 18); 10 such queries from one client for one base domain (last two labels) within 60 s. Distinctive because hostnames are words, not long hex strings, and a resolver repeats a legitimate name from its cache instead of asking a new hex name every second. Names under in-addr.arpa and ip6.arpa never qualify (one-character labels), nor _msdcs GUIDs (dashes).
+     Sources: https://github.com/iagox86/dnscat2/blob/master/doc/protocol.md (hex encoding, periods ignored, domain postfix, polling); detection: https://attack.mitre.org/techniques/T1071/004/ (DET0400: unusually long or high-entropy query names, high query volume to one domain)
+     References: ATT&CK T1071.004; CAPEC none found; CVE none found
+     Thresholds: 10 qualifying queries per (client, base domain) in a 60 s tumbling window, one alert per window. A tunnel slowed below 10 queries per minute stays under it; base32 or base64 encodings (iodine) do not qualify.
+     Evidence: lab/mmt/G2/labs/mmt-g2-342-dnscat2 (cyberlab lab capture, real dnscat2 42f8d78 client, domain mode, 20 queries in 20 s). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="343" type_property="ATTACK"
+    description="DNS tunnel (T1071.004): 10 queries with long hex-encoded labels to one domain from one client within 60 s">
+    <event value="COMPUTE" event_id="1"
+        description="UDP/53 query with 18+ hex characters in its labels before the base domain; 10th for this client and domain in 60 s"
+        boolean_expression="((udp.dest_port == 53) &amp;&amp; (#em_hex_tunnel( udp.p_payload, udp.len, ip.src, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define HT_SLOTS 4096
+#define HT_NEED 10
+#define HT_WIN 60
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+/* copies the query name of a DNS message into out as lowercase dotted text; returns its length, or -1 */
+static inline int em_qname( const unsigned char *p, long n, char *out, int cap ){
+	long o = 12;
+	int k = 0, l, j;
+	while( o < n && p[o] != 0 ){
+		l = p[o];
+		if( ( l & 0xc0 ) != 0 || o + 1 + l > n || k + l + 1 >= cap ) return -1;
+		if( k > 0 ) out[k++] = '.';
+		for( j = 0; j < l; j++ ){ char c = (char) p[o + 1 + j]; out[k++] = ( c >= 'A' && c <= 'Z' ) ? (char) ( c + 32 ) : c; }
+		o += 1 + l;
+	}
+	if( o >= n ) return -1;
+	out[k] = 0;
+	return k;
+}
+static inline int em_ishex( char c ){ return ( c >= '0' && c <= '9' ) || ( c >= 'a' && c <= 'f' ); }
+struct em_ht_slot { unsigned int k; long t0; unsigned int n; int fired; };
+static struct em_ht_slot em_ht_tab[HT_SLOTS];
+static inline int em_hex_tunnel( const void *payload, double ulen, const void *src, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8;
+	char name[256];
+	int k, i, dots = 0, base = -1, second = -1, hex = 0, run = 0, longest = 0;
+	unsigned int h = 2166136261u, key;
+	struct em_ht_slot *e;
+	if( p == NULL || src == NULL || now == NULL || n < 12 + 24 ) return 0;
+	if( ( p[2] & 0x80 ) != 0 || p[4] != 0 || p[5] != 1 ) return 0;
+	k = em_qname( p, n, name, sizeof( name ) );
+	if( k < 24 ) return 0;
+	for( i = k - 1; i >= 0; i-- ) if( name[i] == '.' ){ dots++; if( dots == 1 ) second = i; if( dots == 2 ){ base = i; break; } }
+	if( base <= 0 || second <= base ) return 0;
+	for( i = 0; i < base; i++ ){
+		if( name[i] == '.' ){ run = 0; continue; }
+		if( ! em_ishex( name[i] ) ) return 0;
+		hex++; run++; if( run > longest ) longest = run;
+	}
+	if( hex < 18 || longest < 16 ) return 0;
+	for( i = base + 1; i < k; i++ ) h = ( h ^ (unsigned char) name[i] ) * 16777619u;
+	key = em_ip4( src ) * 2654435761u ^ h;
+	e = &em_ht_tab[ key % HT_SLOTS ];
+	if( e->k != key || e->n == 0 || now->tv_sec - e->t0 >= HT_WIN ){ e->k = key; e->t0 = now->tv_sec; e->n = 0; e->fired = 0; }
+	e->n++;
+	if( e->n >= HT_NEED && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

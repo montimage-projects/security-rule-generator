@@ -1,0 +1,50 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091335 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance fixed-challenge.pcap: lab capture, sha256 7b449a15a8b4 matches, cyberlab verify 5 check(s) ok, lab forced-auth, 44 frames
+PASS provenance fixed-challenge-smb1.pcap: lab capture, sha256 c43aaf9aee21 matches, cyberlab verify 4 check(s) ok, lab forced-auth, 33 frames
+PASS provenance benign.pcap: lab capture, sha256 b18c55305595 matches, cyberlab verify 4 check(s) ok, lab forced-auth, 58 frames
+PASS runtime   fixed-challenge.pcap: exit 0, 44 packets analyzed
+PASS attack    fixed-challenge.pcap: 1 alert(s) for sid 1091335 (need >= 1)
+PASS runtime   fixed-challenge-smb1.pcap: exit 0, 33 packets analyzed
+PASS attack    fixed-challenge-smb1.pcap: 1 alert(s) for sid 1091335 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 58 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091335
+PASS runtime   fixed-challenge.pcap: exit 0, 44 packets analyzed (-k all)
+NOTE profile   original default(-k all) fixed-challenge.pcap: 0 alert(s) for sid 1091335 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   fixed-challenge-smb1.pcap: exit 0, 33 packets analyzed (-k all)
+NOTE profile   original default(-k all) fixed-challenge-smb1.pcap: 0 alert(s) for sid 1091335 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign.pcap: exit 0, 58 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091335, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad fixed-challenge.pcap: fixed-challenge.pcap, 44 frames, 39 tcp, sha256 d058d18b1c6b matches, source sha256 7b449a15a8b4 matches, source verify PASS (5 checks)
+PASS runtime   fixed-challenge.pcap: exit 0, 44 packets analyzed (-k all)
+PASS profile   checksum-bad/fixed-challenge.pcap default(-k all): 0 alert(s) for sid 1091335, same verdict as the original (< 1 alert(s))
+PASS runtime   fixed-challenge.pcap: exit 0, 44 packets analyzed
+PASS profile   checksum-bad/fixed-challenge.pcap -k none: 1 alert(s) for sid 1091335, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad fixed-challenge-smb1.pcap: fixed-challenge-smb1.pcap, 33 frames, 28 tcp, sha256 c04013a6a26b matches, source sha256 c43aaf9aee21 matches, source verify PASS (4 checks)
+PASS runtime   fixed-challenge-smb1.pcap: exit 0, 33 packets analyzed (-k all)
+PASS profile   checksum-bad/fixed-challenge-smb1.pcap default(-k all): 0 alert(s) for sid 1091335, same verdict as the original (< 1 alert(s))
+PASS runtime   fixed-challenge-smb1.pcap: exit 0, 33 packets analyzed
+PASS profile   checksum-bad/fixed-challenge-smb1.pcap -k none: 1 alert(s) for sid 1091335, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 58 frames, 53 tcp, sha256 608c6d574f3c matches, source sha256 b18c55305595 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcap: exit 0, 58 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091335, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 58 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091335, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng fixed-challenge.pcap: fixed-challenge.pcapng, 44 frames, format only, sha256 19b861e71886 matches, source sha256 7b449a15a8b4 matches, source verify PASS (5 checks)
+PASS runtime   fixed-challenge.pcapng: exit 0, 44 packets analyzed (-k all)
+PASS profile   pcapng/fixed-challenge.pcapng default(-k all): 0 alert(s) for sid 1091335, same verdict as the original (< 1 alert(s))
+PASS runtime   fixed-challenge.pcapng: exit 0, 44 packets analyzed
+PASS profile   pcapng/fixed-challenge.pcapng -k none: 1 alert(s) for sid 1091335, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng fixed-challenge-smb1.pcap: fixed-challenge-smb1.pcapng, 33 frames, format only, sha256 3fbd54658d27 matches, source sha256 c43aaf9aee21 matches, source verify PASS (4 checks)
+PASS runtime   fixed-challenge-smb1.pcapng: exit 0, 33 packets analyzed (-k all)
+PASS profile   pcapng/fixed-challenge-smb1.pcapng default(-k all): 0 alert(s) for sid 1091335, same verdict as the original (< 1 alert(s))
+PASS runtime   fixed-challenge-smb1.pcapng: exit 0, 33 packets analyzed
+PASS profile   pcapng/fixed-challenge-smb1.pcapng -k none: 1 alert(s) for sid 1091335, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 58 frames, format only, sha256 b20d29714fb4 matches, source sha256 b18c55305595 matches, source verify PASS (4 checks)
+PASS runtime   benign.pcapng: exit 0, 58 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091335, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 58 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091335, same verdict as the original (0 alerts)
+RESULT PASS

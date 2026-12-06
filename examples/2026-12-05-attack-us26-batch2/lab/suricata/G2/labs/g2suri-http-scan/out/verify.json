@@ -1,0 +1,110 @@
+{
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 20 frame(s), expected 15..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 6 frame(s), expected 1..10 [claim: a few missing files, no burst]"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "3.106077 seconds",
+  "sha256": "c62d7f7df6ef0def1e0552c0bed1b4ea5de01751d07ad314939c060ba3693617"
+ },
+ "gobuster.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "2024 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"gobuster/\"' matches 961 frame(s), expected 900..\u221e [claim: gobuster DefaultUserAgent gobuster/<version>]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 957 frame(s), at most 957 in any 10 s window, expected 50..\u221e in 10 s [claim: a 404 burst]"
+   }
+  ],
+  "frames": 2024,
+  "linktype": "ether",
+  "duration": "0.044163 seconds",
+  "sha256": "c5e30edbca8c0d5b68b0e663bf9dfdd8623284179521955d48494e0a684a9cea"
+ },
+ "dirb.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "1930 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/randomfile1\"' matches 1 frame(s), expected 1..\u221e [claim: dirb calcula_nec() NEC probe 1]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/frand2\"' matches 1 frame(s), expected 1..\u221e [claim: dirb calcula_nec() NEC probe 2]"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent == \"Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1)\"' matches 961 frame(s), expected 900..\u221e [claim: dirb AGENT_STRING on every word of small.txt]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 958 frame(s), at most 958 in any 10 s window, expected 50..\u221e in 10 s [claim: a 404 burst]"
+   }
+  ],
+  "frames": 1930,
+  "linktype": "ether",
+  "duration": "0.088746 seconds",
+  "sha256": "495072ebd6323eeccd02eccc14ce0ff5783196e0aa3ba195b21599c0de2704a7"
+ },
+ "nmap-vuln.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "13284 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"Nmap Scripting Engine\"' matches 1170 frame(s), expected 20..\u221e [claim: NSE scripts send the default NSE User-Agent]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 1484 frame(s), expected 20..\u221e"
+   }
+  ],
+  "frames": 13284,
+  "linktype": "ether",
+  "duration": "67.559174 seconds",
+  "sha256": "0556815309ae6c0fbb6c5430afd01abf3b63b787bd2b567c599267e25224b2f7"
+ }
+}

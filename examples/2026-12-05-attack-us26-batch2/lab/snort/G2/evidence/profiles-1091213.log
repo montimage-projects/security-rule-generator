@@ -1,0 +1,38 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091213 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-dns.pcap: crafted (synthetic), sha256 6f05b29226a6 matches, cyberlab verify 4 check(s) ok, lab 1091211.sg2_teamviewer, 6 frames
+NOTE crafted    attack-dns.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 aec876043472 matches, cyberlab verify 7 check(s) ok, lab 1091211.sg2_teamviewer, 36 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS runtime   attack-dns.pcap: exit 0, 6 packets analyzed
+PASS attack    attack-dns.pcap: 3 alert(s) for sid 1091213 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091213
+PASS runtime   attack-dns.pcap: exit 0, 6 packets analyzed (-k all)
+PASS profile   original default(-k all) attack-dns.pcap: 3 alert(s) for sid 1091213, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091213, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091211.sg2_teamviewer --set rule-test attack-dns.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-dns.pcap: attack-dns.pcap, 6 frames, 6 udp, sha256 61fa56e22969 matches, source sha256 6f05b29226a6 matches, source verify PASS (4 checks)
+PASS runtime   attack-dns.pcap: exit 0, 6 packets analyzed (-k all)
+NOTE profile   checksum-bad/attack-dns.pcap default(-k all): 0 alert(s) for sid 1091213 where the original gave >= 1 alert(s) in the same mode: Snort's default checksum mode skips packets whose TCP/UDP checksum is wrong (NIC offload): the evaluation needs -k none (config checksum_mode: none)
+PASS runtime   attack-dns.pcap: exit 0, 6 packets analyzed
+PASS profile   checksum-bad/attack-dns.pcap -k none: 3 alert(s) for sid 1091213, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 36 frames, 24 tcp, 12 udp, sha256 6c1d1a309cce matches, source sha256 aec876043472 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091213, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091213, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-dns.pcap: attack-dns.pcapng, 6 frames, format only, sha256 0220d68084cd matches, source sha256 6f05b29226a6 matches, source verify PASS (4 checks)
+PASS runtime   attack-dns.pcapng: exit 0, 6 packets analyzed (-k all)
+PASS profile   pcapng/attack-dns.pcapng default(-k all): 3 alert(s) for sid 1091213, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-dns.pcapng: exit 0, 6 packets analyzed
+PASS profile   pcapng/attack-dns.pcapng -k none: 3 alert(s) for sid 1091213, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 36 frames, format only, sha256 9c1597b0e511 matches, source sha256 aec876043472 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 36 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091213, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 36 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091213, same verdict as the original (0 alerts)
+RESULT PASS

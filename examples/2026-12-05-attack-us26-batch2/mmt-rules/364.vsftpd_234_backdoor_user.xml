@@ -1,0 +1,27 @@
+<beginning>
+<!-- Attack: Exploitation of remote services (T1210), FTP variant: the Metasploit module exploit/unix/ftp/vsftpd_234_backdoor sends a USER name ending in :) to a backdoored vsftpd 2.3.4 (CVE-2011-2523), which opens a root shell on TCP 6200.
+     Signal: FTP control channel, client to server (TCP 21): a USER command whose argument contains the two characters :) . Distinctive because user names never contain a smiley; the backdoor trigger needs it.
+     Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb (USER rand:) then connect to 6200); https://www.cve.org/CVERecord?id=CVE-2011-2523 (backdoor shell on 6200/tcp); detection: https://attack.mitre.org/techniques/T1210/ (monitor for exploitation of remote services)
+     References: ATT&CK T1210; CAPEC none found; CVE CVE-2011-2523
+     Thresholds: none: one alert per USER command.
+     Evidence: lab/mmt/G3/pcap/364.vsftpd_backdoor.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/364_365.ftp.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="364" type_property="ATTACK"
+    description="FTP exploitation (T1210): vsftpd 2.3.4 backdoor trigger, USER name containing :) (CVE-2011-2523)">
+    <event value="COMPUTE" event_id="1"
+        description="FTP USER command with :) in the user name"
+        boolean_expression="((tcp.dest_port == 21)&amp;&amp;(#em_ftp_smiley(tcp.p_payload, tcp.payload_len) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_ftp_smiley( const void *payload, double len ){
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i;
+	if( p == NULL || n < 7 ) return 0;
+	if( ! ( ( p[0] == 'U' || p[0] == 'u' ) && ( p[1] == 'S' || p[1] == 's' ) && ( p[2] == 'E' || p[2] == 'e' ) && ( p[3] == 'R' || p[3] == 'r' ) && p[4] == ' ' ) ) return 0;
+	for( i = 5; i + 1 < n && p[i] != '\r' && p[i] != '\n'; i++ ) if( p[i] == ':' && p[i+1] == ')' ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

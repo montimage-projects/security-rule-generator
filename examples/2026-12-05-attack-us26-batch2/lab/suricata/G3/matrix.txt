@@ -1,0 +1,28 @@
+t1003-dcsync/out/attack.pcap: 1:1092360 1 
+t1003-dcsync/out/benign.pcap: 
+t1033-qwinsta/out/attack-legacy.pcap: 1:1092370 1 
+t1033-qwinsta/out/attack-lsm.pcap: 1:1092371 1 
+t1033-qwinsta/out/benign.pcap: 
+t1176-extension/out/attack.pcap: 1:1092310 2 1:1092311 2 1:1092312 1 
+t1176-extension/out/benign.pcap: 
+t1187-forced-auth/out/attack-smb1.pcap: 1:1092381 1 
+t1187-forced-auth/out/attack-smb2.pcap: 1:1092380 1 
+t1187-forced-auth/out/benign-smb1.pcap: 
+t1187-forced-auth/out/benign-smb2.pcap: 
+t1204-wget/out/attack.pcap: 1:1092320 2 
+t1204-wget/out/benign.pcap: 
+t1210-eternalblue/out/attack-check.pcap: 1:1092341 1 1:1092342 1 
+t1210-eternalblue/out/attack-exploit.pcap: 1:1092340 1 
+t1210-eternalblue/out/benign.pcap: 
+t1210-ftp/out/attack-modcopy.pcap: 1:1092332 1 
+t1210-ftp/out/attack-proftpd.pcap: 1:1092331 1 
+t1210-ftp/out/attack-vsftpd.pcap: 1:1092330 1 
+t1210-ftp/out/benign.pcap: 
+t1482-trustdisc/out/attack.pcap: 1:1092390 1 
+t1482-trustdisc/out/benign.pcap: 
+t1569-psexec/out/attack.pcap: 1:1092350 1 1:1092351 2 
+t1569-psexec/out/benign.pcap: 
+t1586-hydra/out/attack.pcap: 1:1092301 31 1:1092302 15 
+t1586-hydra/out/benign.pcap: 
+PASS lint      24 rule(s) loaded, 0 failed, exit 0
+PASS lint      24 rule(s) loaded, 0 failed, exit 0

@@ -1,0 +1,62 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "66 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\" && ftp.request.arg contains \"-exfil-\"' matches 2 frame(s), expected 2..\u221e [claim: Caldera RemoteName <yyyymmddHHMMSS>-exfil-<paw>-staged.tar.gz (2 agents)]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 226' matches 2 frame(s), expected 2..\u221e [claim: uploads complete]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 32 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 66,
+  "linktype": "ether",
+  "duration": "2.026741 seconds",
+  "sha256": "5692e3b93debad71119db065fbe637a98ae3019ae87d2862d5b67389dc0e4b9f"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "137 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\"' matches 2 frame(s), expected 2..\u221e [claim: two ordinary uploads]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"RETR\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.arg contains \"-exfil-\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 66 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 137,
+  "linktype": "ether",
+  "duration": "0.032155 seconds",
+  "sha256": "5727673dd6fd25767fa26d2a2f6b6a4f1c07aff2874d8f2479146e5f5b1acec2"
+ }
+}

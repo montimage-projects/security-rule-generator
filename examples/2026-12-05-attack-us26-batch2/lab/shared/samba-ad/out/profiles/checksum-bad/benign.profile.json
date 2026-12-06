@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "benign.pcap",
+  "sha256": "f381a0104c0640a03aef3d9010bca4c940124c5494079e08afd2e12adf72eff3",
+  "origin": "lab capture",
+  "frames": 159,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "benign.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 159,
+ "changed": {
+  "tcp": 154
+ },
+ "sha256": "ea46f6f9061e3bf082ca877ca4b4535086a47c5d58e874db18a0f7c626faa00c",
+ "checkable_bad_checksums": 154,
+ "checks": [
+  "PASS capinfos reads 159 frames (pcap)",
+  "PASS tshark flags 154 bad TCP/UDP checksum(s), expected 154"
+ ],
+ "created_at": "2026-12-06T00:29:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test psexec.pcap benign.pcap"
+}

@@ -1,0 +1,74 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "102 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 9200 && http.request' matches 9 frame(s), expected 9..\u221e [claim: all requests go to the Elasticsearch port 9200]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http.request.uri == \"/history/data/\"' matches 2 frame(s), expected 2..\u221e [claim: getHistory: browsing history (search URLs) posted to /history/data/]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/cookies/data/\" || http.request.uri contains \"/credentials/data/\"' matches 2 frame(s), expected 2..\u221e [claim: cookie and credential uploads]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/router/data/_search\" || http.request.uri contains \"/js/data/_search\" || http.request.uri contains \"/dom/data/_search\"' matches 3 frame(s), expected 3..\u221e [claim: timerEvent and injectionEvent polls]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response' matches 9 frame(s), expected 9..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 18 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 102,
+  "linktype": "ether",
+  "duration": "1.607616 second",
+  "sha256": "cea31a9e572b8ace327d50dbac8417fa33c40c7326757a6f2357319f3b2dcc36"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "80 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 9200 && http.request' matches 7 frame(s), expected 7..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri == \"/history/data/\" || http.request.uri contains \"/cookies/data/\" || http.request.uri contains \"/credentials/data/\" || http.request.uri contains \"/router/data/_search\"' matches 0 frame(s), expected 0..0 [claim: none of the extension endpoints]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/history/\"' matches 2 frame(s), expected 2..\u221e [claim: look-alike: a legitimate history index]"
+   }
+  ],
+  "frames": 80,
+  "linktype": "ether",
+  "duration": "1.206262 second",
+  "sha256": "f7b9ec672ba1131155b858c62624338101885fd7dc6a2721add839f1a9436a0e"
+ }
+}

@@ -1,0 +1,32 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   362.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   wan-stock-challenge.pcap exit=0
+PASS attack    wan-stock-challenge.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796517124,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796516812.017013,"counter":22,"attributes":[["tcp.payload_len",275],["tcp.p_payload",""]]},"event_2":{"timestamp":1796516812.017013,"counter":22,"attributes":[["ip.s
+PASS runtime   wan-fixed-challenge.pcap exit=0
+PASS attack    wan-fixed-challenge.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796517124,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796516785.106950,"counter":23,"attributes":[["tcp.payload_len",275],["tcp.p_payload",""]]},"event_2":{"timestamp":1796516785.106950,"counter":23,"attributes":[["ip.s
+PASS runtime   wan-fixed-challenge-smb1.pcap exit=0
+PASS attack    wan-fixed-challenge-smb1.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796517125,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796516835.268861,"counter":23,"attributes":[["tcp.payload_len",282],["tcp.p_payload",""]]},"event_2":{"timestamp":1796516835.268861,"counter":23,"attributes":[["ip.s
+PASS runtime   wan-benign.pcap exit=0
+PASS benign    wan-benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+PASS runtime   tls-retry-reset-nat.pcap exit=0
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts
+RESULT PASS

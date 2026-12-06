@@ -1,0 +1,25 @@
+{
+ "traces": {
+  "benign-web.pcap": [
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 8000",
+    "window": 5,
+    "min": 6,
+    "claim": "parallel connections to an app on 8000"
+   },
+   {
+    "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 9000",
+    "min": 6
+   },
+   {
+    "filter": "http.response.code == 200",
+    "min": 20
+   },
+   {
+    "filter": "tcp.flags.reset == 1",
+    "max": 0,
+    "claim": "listening services: no RST"
+   }
+  ]
+ }
+}

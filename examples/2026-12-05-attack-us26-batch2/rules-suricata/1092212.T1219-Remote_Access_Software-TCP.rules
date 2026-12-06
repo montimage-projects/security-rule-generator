@@ -1,0 +1,10 @@
+# ATTACK-US26 batch 2 (issue #91), T1219-Remote_Access_Software-TCP - Suricata 7.0.17 rules, writer suricata-G2 (blind).
+# One rule per block; each block's own header names its signal, sources and lab evidence. Test files: lab/suricata/G2/rules/{sid}.{name}.rules
+
+# Attack: T1219 Remote Access Tools - the adversary installs TeamViewer as an alternate command channel; the client keeps an outbound TCP connection to TeamViewer servers on port 5938 (its preferred port).
+# Signal: TCP to port 5938, client to server, payload starting with the TeamViewer magic 0x17 0x24 (keep-alive 17 24 1B 00 00 and command packets); distinctive because port 5938 is TeamViewer's registered port and nDPI and ET identify the protocol by this magic.
+# Sources: https://attack.mitre.org/techniques/T1219/; https://www.teamviewer.com/en-us/global/support/knowledge-base/teamviewer-remote/troubleshooting/ports-used-by-teamviewer/; detection: https://raw.githubusercontent.com/ntop/nDPI/dev/src/lib/protocols/teamviewer.c
+# References: ATT&CK T1219; CVE none found
+# Thresholds: none.
+# Evidence: lab/suricata/G2/labs/g2suri-teamviewer (cyberlab crafted (synthetic) traces built from the nDPI and ET byte patterns; no real TeamViewer client could run offline): attack-tcp.pcap fires; benign-tcp.pcap silent
+alert tcp any any -> any 5938 (msg:"ATTACK-US26 T1219 TeamViewer protocol on TCP 5938 (17 24 magic)"; flow:established,to_server; dsize:>2; content:"|17 24|"; depth:2; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1219/; reference:url,github.com/ntop/nDPI/blob/dev/src/lib/protocols/teamviewer.c; metadata:mitre_technique_id T1219; sid:1092212; rev:1;)

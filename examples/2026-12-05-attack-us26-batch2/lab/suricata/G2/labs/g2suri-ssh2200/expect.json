@@ -1,0 +1,36 @@
+{
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "tcp.dstport == 2200 && tcp.payload contains \"SSH-2.0-\"",
+    "min": 2,
+    "claim": "client SSH banner sent to port 2200"
+   },
+   {
+    "filter": "tcp.srcport == 2200 && tcp.payload contains \"SSH-2.0-OpenSSH\"",
+    "min": 2,
+    "claim": "OpenSSH server banner from port 2200"
+   },
+   {
+    "filter": "tcp.port == 22",
+    "max": 0,
+    "claim": "nothing on the standard port"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "tcp.dstport == 22 && tcp.payload contains \"SSH-2.0-\"",
+    "min": 2,
+    "claim": "client SSH banner sent to port 22"
+   },
+   {
+    "filter": "tcp.srcport == 22 && tcp.payload contains \"SSH-2.0-OpenSSH\"",
+    "min": 2
+   },
+   {
+    "filter": "tcp.port == 2200",
+    "max": 0
+   }
+  ]
+ }
+}

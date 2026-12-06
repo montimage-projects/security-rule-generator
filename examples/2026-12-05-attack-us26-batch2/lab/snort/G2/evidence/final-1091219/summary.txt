@@ -1,0 +1,111 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091219 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack.pcap: lab capture, sha256 03c19a6ab5d2 matches, cyberlab verify 6 check(s) ok, lab 1091219.sg2_ssh_nonstd, 125 frames
+PASS provenance benign.pcap: lab capture, sha256 bef63ef0aee6 matches, cyberlab verify 5 check(s) ok, lab 1091219.sg2_ssh_nonstd, 124 frames
+PASS provenance benign.pcap: lab capture, sha256 bac706101520 matches, cyberlab verify 6 check(s) ok, lab 1091221.sg2_nmap_vuln, 180 frames
+PASS provenance benign.pcap: lab capture, sha256 afc9789e6b40 matches, cyberlab verify 5 check(s) ok, lab 1091223.sg2_web_dirscan, 180 frames
+PASS provenance benign.pcap: lab capture, sha256 c4a855efb87e matches, cyberlab verify 6 check(s) ok, lab 1091205.sg2_dnscat2, 60 frames
+PASS provenance benign.pcap: lab capture, sha256 72cfd0a056e2 matches, cyberlab verify 5 check(s) ok, lab 1091217.sg2_dnschef, 20 frames
+PASS provenance benign.pcap: lab capture, sha256 bcce66770b61 matches, cyberlab verify 6 check(s) ok, lab 1091203.sg2_hping3_icmp_exfil, 30 frames
+PASS provenance benign.pcap: lab capture, sha256 5727673dd6fd matches, cyberlab verify 6 check(s) ok, lab 1091201.sg2_caldera_ftp_exfil, 137 frames
+PASS provenance benign.pcap: lab capture, sha256 d47306bdf3eb matches, cyberlab verify 6 check(s) ok, lab 1091215.sg2_dhcpig, 17 frames
+PASS provenance benign.pcap: lab capture, sha256 535be344729e matches, cyberlab verify 6 check(s) ok, lab 1091209.sg2_knockd, 93 frames
+PASS provenance benign.pcap: crafted (synthetic), sha256 aec876043472 matches, cyberlab verify 7 check(s) ok, lab 1091211.sg2_teamviewer, 36 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance mix.pcap: lab capture, sha256 e5f9b61eb2c0 matches, cyberlab verify 8 check(s) ok, lab sg2-benign-mix, 401 frames
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-direct.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-plain.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-tcp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-udp.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-dns.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-dirb.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-gobuster.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 125 packets analyzed
+PASS attack    attack.pcap: 3 alert(s) for sid 1091219 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 124 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 180 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 180 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 60 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 20 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 30 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 137 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 17 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 93 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091219
+PASS runtime   mix.pcap: exit 0, 401 packets analyzed
+PASS benign    mix.pcap: 0 alerts for sid 1091219
+PASS runtime   attack.pcap: exit 0, 66 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 24 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-direct.pcap: exit 0, 42 packets analyzed
+NOTE extra     attack-direct.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-plain.pcap: exit 0, 78 packets analyzed
+NOTE extra     attack-plain.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 42 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 27 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-tcp.pcap: exit 0, 22 packets analyzed
+NOTE extra     attack-tcp.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-udp.pcap: exit 0, 12 packets analyzed
+NOTE extra     attack-udp.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-dns.pcap: exit 0, 6 packets analyzed
+NOTE extra     attack-dns.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 1066 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 20 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack.pcap: exit 0, 13354 packets analyzed
+NOTE extra     attack.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-dirb.pcap: exit 0, 9271 packets analyzed
+NOTE extra     attack-dirb.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+PASS runtime   attack-gobuster.pcap: exit 0, 9339 packets analyzed
+NOTE extra     attack-gobuster.pcap: 0 alert(s) for sid 1091219 (not cyberlab evidence)
+SHA256 66655d4d8fe5af8edaa34666302f396ce6e342581072e737ebec5b02b7f55923 rules/1091219.sg2_ssh_nonstd.rules
+SHA256 03c19a6ab5d2b9eea8cb4b34cbdb64d50ecb5fed0a420693d91c7716df7422d9 labs/1091219.sg2_ssh_nonstd/out/attack.pcap
+SHA256 bef63ef0aee6e5e26e09af9652fa3178e89f5f8f121d05d8f8ddd7b2f4140948 labs/1091219.sg2_ssh_nonstd/out/benign.pcap
+SHA256 bac7061015200d26681fa9a5790517219b38bee693217ee7a413d7091bec16ad labs/1091221.sg2_nmap_vuln/out/benign.pcap
+SHA256 afc9789e6b40d5dd80b61009d77d4ddde955139164d98f0242f899a4a65de623 labs/1091223.sg2_web_dirscan/out/benign.pcap
+SHA256 c4a855efb87ecdc6818a1e6197f03be5b4ae4289a5d57adc53d2abf01d6a9006 labs/1091205.sg2_dnscat2/out/benign.pcap
+SHA256 72cfd0a056e293b862e0ee4e1a0e09189a6c7b897860d3720062e107adaa6f72 labs/1091217.sg2_dnschef/out/benign.pcap
+SHA256 bcce66770b6109a823071c3f2212117c9009cb92feeb92cd5a7975cac3e30464 labs/1091203.sg2_hping3_icmp_exfil/out/benign.pcap
+SHA256 5727673dd6fd25767fa26d2a2f6b6a4f1c07aff2874d8f2479146e5f5b1acec2 labs/1091201.sg2_caldera_ftp_exfil/out/benign.pcap
+SHA256 d47306bdf3eb29e776d0e10967fa7fa756a50762312b534e6176822afcba18e1 labs/1091215.sg2_dhcpig/out/benign.pcap
+SHA256 535be344729e2616928e3cdfdf74ffede9005258e6a3d718413f041d5e4ac211 labs/1091209.sg2_knockd/out/benign.pcap
+SHA256 aec876043472120d3ca0041012b4bb4590b444b6dc423ec81714367d27e95534 labs/1091211.sg2_teamviewer/out/benign.pcap
+SHA256 e5f9b61eb2c0d59000c03c089725f2011de9909db87371061f7614e6eea5e5bd labs/sg2-benign-mix/out/mix.pcap
+SHA256 5692e3b93debad71119db065fbe637a98ae3019ae87d2862d5b67389dc0e4b9f labs/1091201.sg2_caldera_ftp_exfil/out/attack.pcap
+SHA256 11a32b37d6004b4497fccaf1eb58f526dc66acbfb1e01e2c0665e6c495712fdc labs/1091203.sg2_hping3_icmp_exfil/out/attack.pcap
+SHA256 50bbc7e91dd475f2a00fba689405377c1a3c405250c992d8b73b5710fb6c6412 labs/1091205.sg2_dnscat2/out/attack-direct.pcap
+SHA256 cc2f642ccac334e855c4a264057be1f91e3abaac28f85ad11945f0da749976b0 labs/1091205.sg2_dnscat2/out/attack-plain.pcap
+SHA256 8d928a20697616257545f52d684595c20ca0adf18b35681ea892f435dcfa732f labs/1091205.sg2_dnscat2/out/attack.pcap
+SHA256 39489b5d9b6ad21b52d5a9240d3393b9c7ea4602096ddfe8c4a6731762ddb465 labs/1091209.sg2_knockd/out/attack.pcap
+SHA256 61477b20f76a3a558660c39d8fb2e299dde6dd41f39a113b370bd47a8225d9b4 labs/1091211.sg2_teamviewer/out/attack-tcp.pcap
+SHA256 1adf896b99fada8efeb855202817622c68f0d0852946efb763e343d659e83d54 labs/1091211.sg2_teamviewer/out/attack-udp.pcap
+SHA256 6f05b29226a66f663394aa0bd883c9b9ef94bc23aff5612b9a7f4a2e282eeacd labs/1091211.sg2_teamviewer/out/attack-dns.pcap
+SHA256 48709c3eac16ef70a700cc0416d329fb5e1f6d634de26369e010eb899f2d32c1 labs/1091215.sg2_dhcpig/out/attack.pcap
+SHA256 1f24c5ba3290c226bfdfca50f656ef15109a99057e7f294409ecf37c7ced185f labs/1091217.sg2_dnschef/out/attack.pcap
+SHA256 ae29cf53eb2e7664960346201b1e83b0e9f5f8cf92c2af587bdcf58d2a24c0ea labs/1091221.sg2_nmap_vuln/out/attack.pcap
+SHA256 4fb97a07e16f9435c46de4b0eb09555d6dbb944e2da75113f3a0757e17836823 labs/1091223.sg2_web_dirscan/out/attack-dirb.pcap
+SHA256 cc17e8075b19f076ed9f18393c18788d1d23c3f5cf7f9992643f8a5d4198f3d9 labs/1091223.sg2_web_dirscan/out/attack-gobuster.pcap
+RESULT PASS

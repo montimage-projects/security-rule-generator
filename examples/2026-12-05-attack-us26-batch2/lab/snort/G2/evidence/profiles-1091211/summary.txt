@@ -1,0 +1,45 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091211 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-tcp.pcap: crafted (synthetic), sha256 61477b20f76a matches, cyberlab verify 5 check(s) ok, lab 1091211.sg2_teamviewer, 22 frames
+NOTE crafted    attack-tcp.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 aec876043472 matches, cyberlab verify 7 check(s) ok, lab 1091211.sg2_teamviewer, 36 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS runtime   attack-tcp.pcap: exit 0, 22 packets analyzed
+PASS attack    attack-tcp.pcap: 3 alert(s) for sid 1091211 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091211
+PASS runtime   attack-tcp.pcap: exit 0, 22 packets analyzed (-k all)
+PASS profile   original default(-k all) attack-tcp.pcap: 3 alert(s) for sid 1091211, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091211, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091211.sg2_teamviewer --set rule-test attack-tcp.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-tcp.pcap: attack-tcp.pcap, 22 frames, 22 tcp, sha256 753f51ac7644 matches, source sha256 61477b20f76a matches, source verify PASS (5 checks)
+PASS runtime   attack-tcp.pcap: exit 0, 22 packets analyzed (-k all)
+NOTE profile   checksum-bad/attack-tcp.pcap default(-k all): 0 alert(s) for sid 1091211 where the original gave >= 1 alert(s) in the same mode: Snort's default checksum mode skips packets whose TCP/UDP checksum is wrong (NIC offload): the evaluation needs -k none (config checksum_mode: none)
+PASS runtime   attack-tcp.pcap: exit 0, 22 packets analyzed
+PASS profile   checksum-bad/attack-tcp.pcap -k none: 3 alert(s) for sid 1091211, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 36 frames, 24 tcp, 12 udp, sha256 6c1d1a309cce matches, source sha256 aec876043472 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091211, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 36 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091211, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-tcp.pcap: attack-tcp.pcapng, 22 frames, format only, sha256 1844809e70f3 matches, source sha256 61477b20f76a matches, source verify PASS (5 checks)
+PASS runtime   attack-tcp.pcapng: exit 0, 22 packets analyzed (-k all)
+PASS profile   pcapng/attack-tcp.pcapng default(-k all): 3 alert(s) for sid 1091211, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-tcp.pcapng: exit 0, 22 packets analyzed
+PASS profile   pcapng/attack-tcp.pcapng -k none: 3 alert(s) for sid 1091211, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 36 frames, format only, sha256 9c1597b0e511 matches, source sha256 aec876043472 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 36 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091211, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 36 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091211, same verdict as the original (0 alerts)
+SHA256 68cca805d92264e0ee8a7e4f589197e52e16a501de8e7d46fa8e3cb54aef58be rules/1091211.sg2_teamviewer_tcp.rules
+SHA256 61477b20f76a3a558660c39d8fb2e299dde6dd41f39a113b370bd47a8225d9b4 labs/1091211.sg2_teamviewer/out/attack-tcp.pcap
+SHA256 aec876043472120d3ca0041012b4bb4590b444b6dc423ec81714367d27e95534 labs/1091211.sg2_teamviewer/out/benign.pcap
+SHA256 753f51ac7644a7f05ec88573009aecddf60ccbf1fd6cfd7f7fbbdab83ae0c923 /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091211.sg2_teamviewer/out/profiles/checksum-bad/attack-tcp.pcap
+SHA256 6c1d1a309cce07788281670d6a0dd7d33da65656a47668922e01d31c9089995a /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091211.sg2_teamviewer/out/profiles/checksum-bad/benign.pcap
+SHA256 1844809e70f3645e074bd53a3aeb4433f19135b092a6188a29c110cae34e3228 /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091211.sg2_teamviewer/out/profiles/pcapng/attack-tcp.pcapng
+SHA256 9c1597b0e511585bbd230d117a538a7a16e68ad62b952234325ead261554483f /home/montimage/experiments/attack-us26-b2/rulegen/snort-G2/repo/labs/1091211.sg2_teamviewer/out/profiles/pcapng/benign.pcapng
+RESULT PASS

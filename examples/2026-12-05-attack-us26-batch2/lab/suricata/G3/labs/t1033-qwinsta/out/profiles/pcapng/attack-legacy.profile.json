@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "attack-legacy.pcap",
+  "sha256": "299873dee70e0a1404ef65e8e6fa62ce7fc3c9b60ff0d98c8927bebdde90c9f2",
+  "origin": "crafted (synthetic)",
+  "frames": 58,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "pcapng",
+ "output": "attack-legacy.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 58,
+ "changed": {},
+ "sha256": "77f75e001403cc10ba7ab08c4d92588f9024aa15a78e73c961cf018d3a4a3e15",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 58 frames (pcapng)"
+ ],
+ "created_at": "2026-12-05T21:31:02Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test attack-lsm.pcap benign.pcap attack-legacy.pcap"
+}

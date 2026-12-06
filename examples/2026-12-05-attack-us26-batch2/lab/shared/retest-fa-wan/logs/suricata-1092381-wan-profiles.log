@@ -1,0 +1,35 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092381 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance wan-fixed-challenge-smb1.pcap: lab capture, sha256 bcf7d0153742 matches, cyberlab verify 7 check(s) ok, lab forced-auth, 36 frames
+PASS provenance wan-benign.pcap: lab capture, sha256 e439790b7aad matches, cyberlab verify 6 check(s) ok, lab forced-auth, 60 frames
+PASS runtime   wan-fixed-challenge-smb1.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    wan-fixed-challenge-smb1.pcap: 1 alert(s) for sid 1092381 (need >= 1)
+PASS runtime   wan-benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    wan-benign.pcap: 0 alerts for sid 1092381
+PASS runtime   wan-fixed-challenge-smb1.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) wan-fixed-challenge-smb1.pcap: 0 alert(s) for sid 1092381 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   wan-benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) wan-benign.pcap: 0 alert(s) for sid 1092381, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad wan-fixed-challenge-smb1.pcap: wan-fixed-challenge-smb1.pcap, 36 frames, 29 tcp, sha256 fa33d4c51cc0 matches, source sha256 bcf7d0153742 matches, source verify PASS (7 checks)
+PASS runtime   wan-fixed-challenge-smb1.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/wan-fixed-challenge-smb1.pcap default(checksum-checks auto): 0 alert(s) for sid 1092381, same verdict as the original (< 1 alert(s))
+PASS runtime   wan-fixed-challenge-smb1.pcap: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/wan-fixed-challenge-smb1.pcap -k none: 1 alert(s) for sid 1092381, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad wan-benign.pcap: wan-benign.pcap, 60 frames, 53 tcp, sha256 2cbcb6c0ede6 matches, source sha256 e439790b7aad matches, source verify PASS (6 checks)
+PASS runtime   wan-benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/wan-benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092381, same verdict as the original (0 alerts)
+PASS runtime   wan-benign.pcap: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/wan-benign.pcap -k none: 0 alert(s) for sid 1092381, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng wan-fixed-challenge-smb1.pcap: wan-fixed-challenge-smb1.pcapng, 36 frames, format only, sha256 7e68f515e068 matches, source sha256 bcf7d0153742 matches, source verify PASS (7 checks)
+PASS runtime   wan-fixed-challenge-smb1.pcapng: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/wan-fixed-challenge-smb1.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092381, same verdict as the original (< 1 alert(s))
+PASS runtime   wan-fixed-challenge-smb1.pcapng: exit 0, 36 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/wan-fixed-challenge-smb1.pcapng -k none: 1 alert(s) for sid 1092381, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng wan-benign.pcap: wan-benign.pcapng, 60 frames, format only, sha256 f3dd16b95b78 matches, source sha256 e439790b7aad matches, source verify PASS (6 checks)
+PASS runtime   wan-benign.pcapng: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/wan-benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092381, same verdict as the original (0 alerts)
+PASS runtime   wan-benign.pcapng: exit 0, 60 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/wan-benign.pcapng -k none: 0 alert(s) for sid 1092381, same verdict as the original (0 alerts)
+RESULT PASS

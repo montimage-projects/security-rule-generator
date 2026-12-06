@@ -1,0 +1,70 @@
+{
+ "max_frames": 500,
+ "traces": {
+  "attack-tcp.pcap": [
+   {
+    "filter": "tcp.dstport == 5938 && tcp.payload[0:2] == 17:24",
+    "min": 2,
+    "claim": "client segments start 17 24 (nDPI)"
+   },
+   {
+    "filter": "tcp.payload == 17:24:1b:00:00",
+    "min": 4,
+    "claim": "ET keep-alive both directions"
+   },
+   {
+    "filter": "tcp",
+    "min": 10,
+    "endpoints": 2
+   }
+  ],
+  "attack-udp.pcap": [
+   {
+    "filter": "udp.port == 5938 && udp.payload[11:2] == 17:24",
+    "min": 12,
+    "claim": "UDP 5938 payload bytes 11-12 = 17 24 (nDPI)"
+   },
+   {
+    "filter": "udp",
+    "min": 12,
+    "endpoints": 2
+   }
+  ],
+  "attack-dns.pcap": [
+   {
+    "filter": "dns.flags.response == 0 && dns.qry.name matches \"\\\\.teamviewer\\\\.com$\"",
+    "min": 3,
+    "claim": "lookups of TeamViewer master/router/ping servers"
+   },
+   {
+    "filter": "dns",
+    "min": 6,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "dns.qry.name == \"www.teamviewer.com\"",
+    "min": 1,
+    "claim": "web visit look-alike"
+   },
+   {
+    "filter": "tcp.port == 443",
+    "min": 5
+   },
+   {
+    "filter": "udp.port == 5938",
+    "max": 0
+   },
+   {
+    "filter": "tcp.dstport == 5938 && tcp.payload[0:2] == 17:24",
+    "max": 0
+   },
+   {
+    "filter": "ip",
+    "min": 20,
+    "endpoints": 2
+   }
+  ]
+ }
+}

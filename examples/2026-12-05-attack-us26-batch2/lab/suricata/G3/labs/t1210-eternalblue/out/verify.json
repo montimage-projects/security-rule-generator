@@ -1,0 +1,94 @@
+{
+ "attack-check.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "30 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x25 && smb.nt_status == 0xc0000205' matches 1 frame(s), expected 1..\u221e [claim: smb_ms17_010.rb: TRANSACTION PeekNamedPipe FID 0 answered STATUS_INSUFF_SERVER_RESOURCES]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x32 && smb.mid == 65' matches 2 frame(s), expected 2..\u221e [claim: DoublePulsar knock: TRANS2 SESSION_SETUP with MID 65]"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 12 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 30,
+  "linktype": "ether",
+  "duration": "0.029000 seconds",
+  "sha256": "591ec78185a2e116d3bd394ef4e89db306c8326f12ef35f1b49196013ee06665"
+ },
+ "attack-exploit.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "36 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0xa0 && smb.flags.response == 0' matches 1 frame(s), expected 1..\u221e [claim: ms17_010_eternalblue.rb send_big_trans2: NT_TRANSACT with a TotalDataCount above 0x10000]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x33' matches 2 frame(s), expected 2..\u221e [claim: TRANS2_SECONDARY fragments]"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 12 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 36,
+  "linktype": "ether",
+  "duration": "0.035000 seconds",
+  "sha256": "a04f40230deea8fcf01676c0224237f556523c254f86e9bf420fe1480a3272ca"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "34 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x25' matches 2 frame(s), expected 2..\u221e [claim: look-alike: RAP NetShareEnum over \\PIPE\\LANMAN]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x32' matches 2 frame(s), expected 2..\u221e [claim: look-alike: TRANS2 FIND_FIRST2]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0xa0' matches 2 frame(s), expected 2..\u221e [claim: look-alike: NT_TRANSACT NOTIFY_CHANGE]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x33 || smb.nt_status == 0xc0000205' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'smb' matches 14 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 34,
+  "linktype": "ether",
+  "duration": "0.033000 seconds",
+  "sha256": "0da6befff0389b6cc7f46a368fcb56e91df7c0c88362dbe4cf97cf5bf8caa750"
+ }
+}

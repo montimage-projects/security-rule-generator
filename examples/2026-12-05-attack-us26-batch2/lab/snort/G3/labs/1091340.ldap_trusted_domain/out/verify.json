@@ -1,0 +1,50 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "39 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap.protocolOp == 3' matches 3 frame(s), expected 3..\u221e [claim: searchRequests]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"trustedDomain\"' matches 3 frame(s), expected 3..\u221e [claim: trustedDomain filters]"
+   }
+  ],
+  "frames": 39,
+  "linktype": "ether",
+  "duration": "0.006972 seconds",
+  "sha256": "aae0c0646de39d73c18beff621532e1057394f6dee3b5c72ace14138f2206061"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "86 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap.protocolOp == 3' matches 6 frame(s), expected 5..\u221e [claim: ordinary searches]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"trustedDomain\"' matches 0 frame(s), expected 0..0 [claim: no trust discovery]"
+   }
+  ],
+  "frames": 86,
+  "linktype": "ether",
+  "duration": "0.013253 seconds",
+  "sha256": "5d12ea4446b01c4070c227e75e0bdc95b556de8fc3a934795b5abcbc1a31943c"
+ }
+}

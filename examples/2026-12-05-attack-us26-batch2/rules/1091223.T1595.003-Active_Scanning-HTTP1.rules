@@ -1,0 +1,21 @@
+# T1595.003-Active_Scanning-HTTP1 - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091223 - T1595.003 Dirb not-found calibration probe (snort-G2, issue #91 batch 2)
+# Attack: dirb wordlist web scan (dataset: "Web application scanning", tool Dirb)
+# Signal: request URI exactly "/randomfile1": dirb requests /randomfile1 and /frand2 in every directory it scans to learn the server's not-found answer, before the wordlist
+# Sources: attack: https://attack.mitre.org/techniques/T1595/003/ (fetched 2026-12-05); tool: https://dirb.sourceforge.net/ (fetched 2026-12-05) and dirb 2.22 run in the lab (the /randomfile1, /frand2 probes are observed in the lab capture, not documented on that page); detection: ET Open 2011914/2008186 DirBuster rules (fetched 2026-12-05) as the pattern
+# References: ATT&CK T1595.003; CVE none found; CAPEC none found - searched fetch_intel.py T1595.003 --capec
+# Thresholds: none (one alert per scanned directory)
+# Evidence: lab capture labs/1091223.sg2_web_dirscan attack-dirb.pcap (4614 GETs, first URIs /randomfile1 then /frand2)
+alert http any any -> any any ( msg:"LOCAL T1595.003 Dirb scanner not-found probe /randomfile1"; flow:to_server,established; http_uri; content:"/randomfile1",fast_pattern; isdataat:!1,relative; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:policy security-ips; sid:1091223; rev:1; )
+
+# 1091224 - T1595.003 burst of HTTP 404 answers to one client (snort-G2, issue #91 batch 2)
+# Attack: wordlist web content discovery (Dirb, GoBuster, DirBuster, ffuf...): one request per word, almost all answered 404
+# Signal: server responses with status 404, more than 50 to the same client address within 10 s (tool-independent behaviour)
+# Sources: attack: https://attack.mitre.org/techniques/T1595/003/ (fetched 2026-12-05); tools: dirb 2.22 and gobuster 3.8.2 run in the lab; detection: ET Open 2011914/2008186 DirBuster scan rules (fetched 2026-12-05) as the pattern
+# References: ATT&CK T1595.003; CVE none found; CAPEC none found - searched fetch_intel.py T1595.003 --capec
+# Thresholds: detection_filter track by_dst (the scanning client), count 50, seconds 10 - a page view with a few missing resources stays far below
+# Evidence: lab captures labs/1091223.sg2_web_dirscan attack-dirb.pcap / attack-gobuster.pcap (4607 404s each); benign.pcap 2x2 404s
+alert http any any -> any any ( msg:"LOCAL T1595.003 Web content discovery - burst of HTTP 404 responses to one client"; flow:to_client,established; http_stat_code; content:"404",depth 3; detection_filter:track by_dst, count 50, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:policy security-ips; sid:1091224; rev:1; )
+

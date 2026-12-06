@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "112 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0xa0' matches 4 frame(s), expected 2..\u221e [claim: NT_TRANSACT requests and responses]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x33' matches 17 frame(s), expected 10..\u221e [claim: TRANSACTION2_SECONDARY fragments]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x75' matches 4 frame(s), expected 2..\u221e [claim: IPC$ tree connects]"
+   }
+  ],
+  "frames": 112,
+  "linktype": "ether",
+  "duration": "0.088994 seconds",
+  "sha256": "17685016c473634992df3cc1dcd99b15c17be0025a130d553bc5a9516152e327"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "50 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x32' matches 6 frame(s), expected 3..\u221e [claim: TRANS2 requests]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x33' matches 0 frame(s), expected 0..0 [claim: no secondary fragments]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0xa0' matches 2 frame(s), expected 1..\u221e [claim: a small NT_TRANSACT]"
+   }
+  ],
+  "frames": 50,
+  "linktype": "ether",
+  "duration": "0.035497 seconds",
+  "sha256": "231a5bc6524f80cc4103adf2d2798a5104990e88c36d52ddf4c5ea7e7167567d"
+ }
+}

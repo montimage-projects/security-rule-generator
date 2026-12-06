@@ -1,0 +1,8 @@
+# Attack: Metasploit ms17_010_eternalblue sends the rest of its oversized FEA list as SMB_COM_TRANSACTION2_SECONDARY fragments of 4096 bytes, the transaction-type confusion at the heart of MS17-010.
+# Signal: SMB1 client to server: command 0x33 with DataCount >= 4096 (offset 47); distinctive because modern clients do not split transactions into 4 KiB secondaries.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET EXPLOIT Possible ETERNALBLUE MS17-010 Heap Spray, sid 2024217)
+# References: ATT&CK T1210; CVE CVE-2017-0144, CVE-2017-0143
+# Thresholds: none (every fragment alerts; 17 per exploit attempt in the crafted trace).
+# Evidence: crafted (synthetic, inert filler) cyberlab trace, lab 1091315.eternalblue_smb1: attack 17 alerts; benign 0 on benign.pcap (crafted), smb-benign.samba benign-smb2/benign-smb1 (lab captures), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091315.eternalblue_smb1 (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1210 EternalBlue MS17-010 - SMB1 TRANSACTION2_SECONDARY data fragment (FEA list continuation)"; flow:to_server,established; content:"|FF|SMB|33|",offset 4,depth 5,fast_pattern; byte_test:2,>=,4096,47,little; classtype:attempted-admin; reference:cve,2017-0144; reference:url,attack.mitre.org/techniques/T1210/; sid:1091316; rev:1;)

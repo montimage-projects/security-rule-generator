@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "benign-smb2.pcap",
+  "sha256": "647d33dad9d495ad8eff9760472cb23c6b6797c0b468e72d252d7eb7959b98e6",
+  "origin": "crafted (synthetic)",
+  "frames": 26,
+  "verify": "PASS (5 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "benign-smb2.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 26,
+ "changed": {
+  "tcp": 26
+ },
+ "sha256": "a5386a3a11e3f2ae218a494138975fa831995b86a45f0526840ae99f5656c7cd",
+ "checkable_bad_checksums": 26,
+ "checks": [
+  "PASS capinfos reads 26 frames (pcap)",
+  "PASS tshark flags 26 bad TCP/UDP checksum(s), expected 26"
+ ],
+ "created_at": "2026-12-05T21:32:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test attack-smb1.pcap benign-smb1.pcap benign-smb2.pcap attack-smb2.pcap"
+}

@@ -1,0 +1,16 @@
+[gen] 3: eth0@if8704: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default  link-netnsid 0
+[gen]     inet 192.0.2.32/24 brd 192.0.2.255 scope global eth0
+[gen]        valid_lft forever preferred_lft forever
+[gen]     inet 10.20.0.32/32 scope global eth0
+[gen]        valid_lft forever preferred_lft forever
+[gen] route 192.0.2.0/24 dev eth0 proto kernel scope link src 192.0.2.32 
+[gen] route 192.0.2.10 dev eth0 scope link src 10.20.0.32 
+[gen] waiting for SMB server 192.0.2.10:445
+[gen] server up after 1s
+### smbclient SMB2 -> stock impacket smbserver.py -smb2support (default challenge)
++ smbclient //192.0.2.10/PUBLIC -U LAB\alice%Passw0rd!Lab123 -m SMB3 -c ls; quit
+    readme.txt                         AN       16  Sun Dec  6 00:26:19 2026
+  
+  		148529400 blocks of size 1024. 14851044 blocks available
+  (rc=0)
+[gen] mode wan-stock-challenge complete

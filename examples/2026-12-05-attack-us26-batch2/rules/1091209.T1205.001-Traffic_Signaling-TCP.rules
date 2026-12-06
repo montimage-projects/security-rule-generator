@@ -1,0 +1,12 @@
+# T1205.001-Traffic_Signaling-TCP - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091209 - T1205.001 port knocking on knockd default knock ports (snort-G2, issue #91 batch 2)
+# Attack: a knock client sends SYNs to a sequence of closed ports so knockd opens a hidden service (dataset: "Remotely hide and activate a network port", tool Knockd)
+# Signal: two or more bare SYNs from one source within 5 s to the knock ports of the packaged knockd.conf that are not common services (7000, 9000 of openSSH/closeSSH; 12345, 54321, 24680, 13579 of openHTTPS); 8000 is left out because it is a common web port
+# Sources: attack: https://attack.mitre.org/techniques/T1205/001/ (fetched 2026-12-05); tool: https://github.com/jvinet/knock README.md (fetched 2026-12-05) and the /etc/knockd.conf of the Kali knockd 0.8 package (read in the image)
+# References: ATT&CK T1205.001 (parent T1205); CVE none found; CAPEC none found - searched fetch_intel.py T1205.001 --capec
+# Thresholds: detection_filter track by_src, count 2, seconds 5 (knockd seq_timeout 5); order cannot be checked across flows in Snort
+# Evidence: lab capture labs/1091209.sg2_knockd (knock 0.8 vs knockd 0.8); benign web on 8000, API on 9000, SSH
+alert tcp any any -> any [7000,9000,12345,54321,24680,13579] ( msg:"LOCAL T1205.001 Port knocking - SYNs to knockd default knock ports"; flow:stateless; flags:S,12; detection_filter:track by_src, count 2, seconds 5; classtype:misc-activity; reference:url,attack.mitre.org/techniques/T1205/001/; metadata:policy security-ips; sid:1091209; rev:1; )
+

@@ -1,0 +1,7 @@
+# Attack: Application-exhaustion flood against a web server (ATT&CK T1499.003). GoldenEye floods randomized GET/POST requests to tie up workers; on a share of requests it sets a non-standard Content-Type "application/x-url-encoded" (a misspelling of application/x-www-form-urlencoded; goldeneye.py).
+# Signal: client->server HTTP requests carrying Content-Type "application/x-url-encoded" above 20 in 2 s per destination; distinctive because the string is GoldenEye's misspelling that no standard client emits; the rate gate guards a lone stray occurrence.
+# Sources: https://github.com/jseidl/GoldenEye (goldeneye.py generateRandomHeaders); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET DOS Inbound GoldenEye DoS attack sid 2018208)
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: 20 per 2 s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/http-dos — goldeneye.pcap fires (7111 alerts); benign.pcap and hulk.pcap (--extra) silent.
+alert tcp any any -> any any (msg:"US26 T1499.003 GoldenEye HTTP flood (x-url-encoded content-type)"; flow:to_server,established; content:"application/x-url-encoded",fast_pattern; detection_filter:track by_dst, count 20, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1091140; rev:1;)

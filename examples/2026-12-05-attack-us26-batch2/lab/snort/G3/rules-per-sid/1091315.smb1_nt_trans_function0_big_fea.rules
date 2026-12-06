@@ -1,0 +1,8 @@
+# Attack: Metasploit ms17_010_eternalblue opens an anonymous IPC$ session and sends an SMB_COM_NT_TRANSACT whose function is 0 and whose TotalDataCount announces a FEA list of 64 KiB or more, then finishes it with TRANSACTION2_SECONDARY fragments to overflow srv.sys (MS17-010).
+# Signal: SMB1 client to server: command 0xA0 with Function = 0 (offset 73) and TotalDataCount >= 65536 (offset 44); distinctive because valid NT_TRANSACT functions are 1-8 and no client declares 64 KiB of transaction data.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/windows/smb/ms17_010_eternalblue.rb; https://www.cve.org/CVERecord?id=CVE-2017-0144; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ETERNALBLUE sids 2024217, 2024430)
+# References: ATT&CK T1210; CVE CVE-2017-0144, CVE-2017-0143
+# Thresholds: none (one alert per NT_TRANSACT; the module repeats it per connection).
+# Evidence: crafted (synthetic, inert filler) cyberlab trace, lab 1091315.eternalblue_smb1: attack 2 alerts; benign 0 on benign.pcap (crafted SMB1 client), smb-benign.samba benign-smb2/benign-smb1 (lab captures), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091315.eternalblue_smb1 (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1210 EternalBlue MS17-010 - SMB1 NT_TRANSACT with function 0 and a >=64KiB FEA list"; flow:to_server,established; content:"|FF|SMB|A0|",offset 4,depth 5,fast_pattern; byte_test:2,=,0,73,little; byte_test:4,>=,65536,44,little; classtype:attempted-admin; reference:cve,2017-0144; reference:cve,2017-0143; reference:url,attack.mitre.org/techniques/T1210/; sid:1091315; rev:1;)

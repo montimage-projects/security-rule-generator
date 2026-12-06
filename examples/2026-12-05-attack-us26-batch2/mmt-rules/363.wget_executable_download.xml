@@ -1,0 +1,34 @@
+<beginning>
+<!-- Attack: Malicious link (T1204.001): a user (or a lure) runs wget on a link that downloads an executable or script, which is then run.
+     Signal: HTTP request, client to server, whose User-Agent starts with Wget/ (the GNU Wget default identification) and whose URI path (before any query) ends in .exe, .dll, .scr, .msi, .bat, .ps1, .vbs, .hta, .jar, .sh, .elf or .bin. Distinctive because browsers and package managers fetch installers with their own agents, and scripted wget downloads of system files are uncommon on user subnets.
+     Sources: https://www.gnu.org/software/wget/manual/wget.html (default User-Agent Wget/version); detection: https://attack.mitre.org/techniques/T1204/001/ (monitor web traffic for downloads of executables following link clicks)
+     References: ATT&CK T1204, T1204.001; CAPEC none found; CVE none found
+     Thresholds: none: one alert per matching request.
+     Evidence: lab/mmt/G3/pcap/363.wget_exec.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/363.wget_exec.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients) -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="363" type_property="ATTACK"
+    description="Malicious link (T1204.001): wget download of an executable or script over HTTP">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP request with a Wget/ User-Agent for a URI ending in an executable or script extension"
+        boolean_expression="(#em_wget_exec(http.user_agent, http.uri) == 1)"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline int em_wget_exec( const char *ua, const char *uri ){
+	static const char *ext[] = { ".exe", ".dll", ".scr", ".msi", ".bat", ".ps1", ".vbs", ".hta", ".jar", ".sh", ".elf", ".bin" };
+	size_t n = 0, i, k;
+	if( ua == NULL || uri == NULL ) return 0;
+	if( strncmp( ua, "Wget/", 5 ) != 0 && strncmp( ua, "wget/", 5 ) != 0 ) return 0;
+	while( uri[n] != 0 && uri[n] != '?' && uri[n] != '#' && n < 4096 ) n++;
+	for( i = 0; i < sizeof ext / sizeof ext[0]; i++ ){
+		size_t m = strlen( ext[i] ), j;
+		if( n < m + 1 ) continue;
+		for( j = 0; j < m; j++ ) if( tolower( (unsigned char) uri[n - m + j] ) != ext[i][j] ) break;
+		if( j == m ){ k = n - m; if( uri[k - 1] != '/' ) return 1; }
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

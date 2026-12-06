@@ -1,0 +1,475 @@
+XMLLINT OK 340.ftp_caldera_exfil_stor.xml
+XMLLINT OK 341.icmp_echo_exfil_payload.xml
+XMLLINT OK 342.dnscat2_tag_query.xml
+XMLLINT OK 343.dns_hex_tunnel_queries.xml
+XMLLINT OK 345.port_knock_then_connect.xml
+XMLLINT OK 346.teamviewer_tcp.xml
+XMLLINT OK 347.teamviewer_udp.xml
+XMLLINT OK 348.teamviewer_dns_lookup.xml
+XMLLINT OK 349.dhcp_starvation.xml
+XMLLINT OK 350.dhcp_rogue_server.xml
+XMLLINT OK 351.dnschef_spoofed_answer.xml
+XMLLINT OK 352.ssh_non_standard_port.xml
+XMLLINT OK 353.nmap_probe_strings.xml
+XMLLINT OK 354.vuln_scan_port_discovery.xml
+XMLLINT OK 355.http_404_burst.xml
+XMLLINT OK 356.gobuster_user_agent.xml
+=== main run
+### rule 340: mmt-test-rule --rule rules/340.ftp_caldera_exfil_stor.xml --id 340 --attack labs/mmt-g2-340-ftp-exfil/out/attack.pcap --benign labs/mmt-g2-340-ftp-exfil/out/benign.pcap 
+PASS compile   340.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 2 alert(s) for rule 340 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 341: mmt-test-rule --rule rules/341.icmp_echo_exfil_payload.xml --id 341 --attack labs/mmt-g2-341-icmp-exfil/out/attack.pcap --benign labs/mmt-g2-341-icmp-exfil/out/benign.pcap --benign labs/mmt-g2-341-icmp-exfil/out/attack-xfill.pcap 
+PASS compile   341.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1 alert(s) for rule 341 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   attack-xfill.pcap exit=0
+PASS benign    attack-xfill.pcap: 0 alerts
+RESULT PASS
+### rule 342: mmt-test-rule --rule rules/342.dnscat2_tag_query.xml --id 342 --attack labs/mmt-g2-342-dnscat2/out/tag.pcap --benign labs/mmt-g2-342-dnscat2/out/benign.pcap 
+PASS compile   342.so built with -Werror
+PASS runtime   tag.pcap exit=0
+PASS attack    tag.pcap: 2 alert(s) for rule 342 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 343: mmt-test-rule --rule rules/343.dns_hex_tunnel_queries.xml --id 343 --attack labs/mmt-g2-342-dnscat2/out/domain.pcap --benign labs/mmt-g2-342-dnscat2/out/benign.pcap 
+PASS compile   343.so built with -Werror
+PASS runtime   domain.pcap exit=0
+PASS attack    domain.pcap: 1 alert(s) for rule 343 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 345: mmt-test-rule --rule rules/345.port_knock_then_connect.xml --id 345 --attack labs/mmt-g2-345-knockd/out/attack.pcap --benign labs/mmt-g2-345-knockd/out/benign.pcap 
+PASS compile   345.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1 alert(s) for rule 345 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 346: mmt-test-rule --rule rules/346.teamviewer_tcp.xml --id 346 --attack labs/mmt-g2-346-teamviewer/out/tv-tcp.pcap --benign labs/mmt-g2-346-teamviewer/out/benign.pcap 
+PASS compile   346.so built with -Werror
+PASS runtime   tv-tcp.pcap exit=0
+PASS attack    tv-tcp.pcap: 3 alert(s) for rule 346 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 347: mmt-test-rule --rule rules/347.teamviewer_udp.xml --id 347 --attack labs/mmt-g2-346-teamviewer/out/tv-udp.pcap --benign labs/mmt-g2-346-teamviewer/out/benign.pcap 
+PASS compile   347.so built with -Werror
+PASS runtime   tv-udp.pcap exit=0
+PASS attack    tv-udp.pcap: 2 alert(s) for rule 347 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 348: mmt-test-rule --rule rules/348.teamviewer_dns_lookup.xml --id 348 --attack labs/mmt-g2-346-teamviewer/out/tv-tcp.pcap --attack labs/mmt-g2-346-teamviewer/out/tv-udp.pcap --benign labs/mmt-g2-346-teamviewer/out/benign.pcap 
+PASS compile   348.so built with -Werror
+PASS runtime   tv-tcp.pcap exit=0
+PASS attack    tv-tcp.pcap: 1 alert(s) for rule 348 (need >= 1)
+PASS runtime   tv-udp.pcap exit=0
+PASS attack    tv-udp.pcap: 1 alert(s) for rule 348 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 349: mmt-test-rule --rule rules/349.dhcp_starvation.xml --id 349 --attack labs/mmt-g2-349-dhcp-spoof/out/starvation.pcap --attack labs/mmt-g2-349-dhcp-spoof/out/rogue.pcap --benign labs/mmt-g2-349-dhcp-spoof/out/benign.pcap 
+PASS compile   349.so built with -Werror
+PASS runtime   starvation.pcap exit=0
+PASS attack    starvation.pcap: 3 alert(s) for rule 349 (need >= 1)
+PASS runtime   rogue.pcap exit=0
+PASS attack    rogue.pcap: 2 alert(s) for rule 349 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 350: mmt-test-rule --rule rules/350.dhcp_rogue_server.xml --id 350 --attack labs/mmt-g2-349-dhcp-spoof/out/rogue.pcap --benign labs/mmt-g2-349-dhcp-spoof/out/benign.pcap --benign labs/mmt-g2-349-dhcp-spoof/out/starvation.pcap 
+PASS compile   350.so built with -Werror
+PASS runtime   rogue.pcap exit=0
+PASS attack    rogue.pcap: 1 alert(s) for rule 350 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   starvation.pcap exit=0
+PASS benign    starvation.pcap: 0 alerts
+RESULT PASS
+### rule 351: mmt-test-rule --rule rules/351.dnschef_spoofed_answer.xml --id 351 --attack labs/mmt-g2-351-dnschef/out/attack.pcap --benign labs/mmt-g2-351-dnschef/out/benign.pcap 
+PASS compile   351.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 3 alert(s) for rule 351 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 352: mmt-test-rule --rule rules/352.ssh_non_standard_port.xml --id 352 --attack labs/mmt-g2-352-ssh-2200/out/attack.pcap --benign labs/mmt-g2-352-ssh-2200/out/benign.pcap 
+PASS compile   352.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 4 alert(s) for rule 352 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 353: mmt-test-rule --rule rules/353.nmap_probe_strings.xml --id 353 --attack labs/mmt-g2-353-nmap-vuln/out/attack.pcap --benign labs/mmt-g2-353-nmap-vuln/out/benign.pcap 
+PASS compile   353.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1135 alert(s) for rule 353 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 354: mmt-test-rule --rule rules/354.vuln_scan_port_discovery.xml --id 354 --attack labs/mmt-g2-353-nmap-vuln/out/attack.pcap --benign labs/mmt-g2-353-nmap-vuln/out/benign.pcap 
+PASS compile   354.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1 alert(s) for rule 354 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 355: mmt-test-rule --rule rules/355.http_404_burst.xml --id 355 --attack labs/mmt-g2-355-web-dirscan/out/dirb.pcap --attack labs/mmt-g2-355-web-dirscan/out/gobuster.pcap --benign labs/mmt-g2-355-web-dirscan/out/benign.pcap 
+PASS compile   355.so built with -Werror
+PASS runtime   dirb.pcap exit=0
+PASS attack    dirb.pcap: 1 alert(s) for rule 355 (need >= 1)
+PASS runtime   gobuster.pcap exit=0
+PASS attack    gobuster.pcap: 1 alert(s) for rule 355 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS
+### rule 356: mmt-test-rule --rule rules/356.gobuster_user_agent.xml --id 356 --attack labs/mmt-g2-355-web-dirscan/out/gobuster.pcap --benign labs/mmt-g2-355-web-dirscan/out/benign.pcap --benign labs/mmt-g2-355-web-dirscan/out/dirb.pcap 
+PASS compile   356.so built with -Werror
+PASS runtime   gobuster.pcap exit=0
+PASS attack    gobuster.pcap: 1 alert(s) for rule 356 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   dirb.pcap exit=0
+PASS benign    dirb.pcap: 0 alerts
+RESULT PASS
+=== capture profiles run (cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts)
+### rule 340: mmt-test-rule --rule rules/340.ftp_caldera_exfil_stor.xml --id 340 --attack labs/mmt-g2-340-ftp-exfil/out/attack.pcap --benign labs/mmt-g2-340-ftp-exfil/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   340.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 2 alert(s) for rule 340 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-340-ftp-exfil --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 70 frames, 70 tcp, sha256 31082c2bd773 matches, source sha256 6b1b1b8022ac matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/attack.pcap: 2 alert(s) for rule 340, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 134 frames, 134 tcp, sha256 497c3fee553a matches, source sha256 e7a57aa7ed62 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 340, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 70 frames, format only, sha256 f4b978a40aa9 matches, source sha256 6b1b1b8022ac matches, source verify PASS (6 checks)
+PASS profile   pcapng/attack.pcapng: 2 alert(s) for rule 340, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 134 frames, format only, sha256 5c264890895e matches, source sha256 e7a57aa7ed62 matches, source verify PASS (5 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 340, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 341: mmt-test-rule --rule rules/341.icmp_echo_exfil_payload.xml --id 341 --attack labs/mmt-g2-341-icmp-exfil/out/attack.pcap --benign labs/mmt-g2-341-icmp-exfil/out/benign.pcap --benign labs/mmt-g2-341-icmp-exfil/out/attack-xfill.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   341.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1 alert(s) for rule 341 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   attack-xfill.pcap exit=0
+PASS benign    attack-xfill.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+NOTE profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-341-icmp-exfil --set rule-test attack.pcap benign.pcap attack-xfill.pcap: exit 2, some traces not 
+NOTE profile   checksum-bad attack.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+NOTE profile   checksum-bad benign.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+NOTE profile   checksum-bad attack-xfill.pcap: not applicable, the trace has no whole, unfragmented TCP or UDP segment to rewrite
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 60 frames, format only, sha256 0acd27a714a5 matches, source sha256 07701e53fe4e matches, source verify PASS (5 checks)
+PASS profile   pcapng/attack.pcapng: 1 alert(s) for rule 341, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 28 frames, format only, sha256 f5bcea7d11e8 matches, source sha256 ab141e401ccb matches, source verify PASS (5 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 341, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-xfill.pcap: attack-xfill.pcapng, 20 frames, format only, sha256 bb8ed63430a0 matches, source sha256 96ba5388075c matches, source verify PASS (3 checks)
+PASS profile   pcapng/attack-xfill.pcapng: 0 alert(s) for rule 341, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 342: mmt-test-rule --rule rules/342.dnscat2_tag_query.xml --id 342 --attack labs/mmt-g2-342-dnscat2/out/tag.pcap --benign labs/mmt-g2-342-dnscat2/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   342.so built with -Werror
+PASS runtime   tag.pcap exit=0
+PASS attack    tag.pcap: 2 alert(s) for rule 342 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-342-dnscat2 --set rule-test tag.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad tag.pcap: tag.pcap, 40 frames, 40 udp, sha256 8a869c1aed47 matches, source sha256 c7466ebd3993 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/tag.pcap: 2 alert(s) for rule 342, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 26 frames, 26 udp, sha256 ff5c6d4f309f matches, source sha256 9bceae0114ea matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 342, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tag.pcap: tag.pcapng, 40 frames, format only, sha256 b9415c068fd2 matches, source sha256 c7466ebd3993 matches, source verify PASS (5 checks)
+PASS profile   pcapng/tag.pcapng: 2 alert(s) for rule 342, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 26 frames, format only, sha256 b95790a15b4b matches, source sha256 9bceae0114ea matches, source verify PASS (5 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 342, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 343: mmt-test-rule --rule rules/343.dns_hex_tunnel_queries.xml --id 343 --attack labs/mmt-g2-342-dnscat2/out/domain.pcap --benign labs/mmt-g2-342-dnscat2/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   343.so built with -Werror
+PASS runtime   domain.pcap exit=0
+PASS attack    domain.pcap: 1 alert(s) for rule 343 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-342-dnscat2 --set rule-test domain.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad domain.pcap: domain.pcap, 40 frames, 40 udp, sha256 f31a7adbad45 matches, source sha256 a6559bd1527e matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/domain.pcap: 1 alert(s) for rule 343, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 26 frames, 26 udp, sha256 ff5c6d4f309f matches, source sha256 9bceae0114ea matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 343, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng domain.pcap: domain.pcapng, 40 frames, format only, sha256 704c6e68a304 matches, source sha256 a6559bd1527e matches, source verify PASS (4 checks)
+PASS profile   pcapng/domain.pcapng: 1 alert(s) for rule 343, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 26 frames, format only, sha256 b95790a15b4b matches, source sha256 9bceae0114ea matches, source verify PASS (5 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 343, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 345: mmt-test-rule --rule rules/345.port_knock_then_connect.xml --id 345 --attack labs/mmt-g2-345-knockd/out/attack.pcap --benign labs/mmt-g2-345-knockd/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   345.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1 alert(s) for rule 345 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-345-knockd --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 54 frames, 54 tcp, sha256 1b5330661b38 matches, source sha256 bfe9ea7c4179 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/attack.pcap: 1 alert(s) for rule 345, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 76 frames, 76 tcp, sha256 ce623df9ce0a matches, source sha256 e0cadfcc446b matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 345, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 54 frames, format only, sha256 f815540da46b matches, source sha256 bfe9ea7c4179 matches, source verify PASS (5 checks)
+PASS profile   pcapng/attack.pcapng: 1 alert(s) for rule 345, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 76 frames, format only, sha256 02b981e6ddb7 matches, source sha256 e0cadfcc446b matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 345, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 346: mmt-test-rule --rule rules/346.teamviewer_tcp.xml --id 346 --attack labs/mmt-g2-346-teamviewer/out/tv-tcp.pcap --benign labs/mmt-g2-346-teamviewer/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   346.so built with -Werror
+PASS runtime   tv-tcp.pcap exit=0
+PASS attack    tv-tcp.pcap: 3 alert(s) for rule 346 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-346-teamviewer --set rule-test tv-tcp.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad tv-tcp.pcap: tv-tcp.pcap, 66 frames, 62 tcp, 4 udp, sha256 d5cd3389573b matches, source sha256 e58e1c70b21e matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/tv-tcp.pcap: 3 alert(s) for rule 346, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 330 frames, 24 tcp, 306 udp, sha256 19ee262340b4 matches, source sha256 a514a88d59b0 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 346, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tv-tcp.pcap: tv-tcp.pcapng, 66 frames, format only, sha256 2ec369ad9355 matches, source sha256 e58e1c70b21e matches, source verify PASS (7 checks)
+PASS profile   pcapng/tv-tcp.pcapng: 3 alert(s) for rule 346, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 330 frames, format only, sha256 e20e88049d97 matches, source sha256 a514a88d59b0 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 346, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 347: mmt-test-rule --rule rules/347.teamviewer_udp.xml --id 347 --attack labs/mmt-g2-346-teamviewer/out/tv-udp.pcap --benign labs/mmt-g2-346-teamviewer/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   347.so built with -Werror
+PASS runtime   tv-udp.pcap exit=0
+PASS attack    tv-udp.pcap: 2 alert(s) for rule 347 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-346-teamviewer --set rule-test tv-udp.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad tv-udp.pcap: tv-udp.pcap, 28 frames, 28 udp, sha256 5fb2578ea9b4 matches, source sha256 da804c95870f matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/tv-udp.pcap: 2 alert(s) for rule 347, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 330 frames, 24 tcp, 306 udp, sha256 19ee262340b4 matches, source sha256 a514a88d59b0 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 347, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tv-udp.pcap: tv-udp.pcapng, 28 frames, format only, sha256 767162853562 matches, source sha256 da804c95870f matches, source verify PASS (5 checks)
+PASS profile   pcapng/tv-udp.pcapng: 2 alert(s) for rule 347, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 330 frames, format only, sha256 e20e88049d97 matches, source sha256 a514a88d59b0 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 347, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 348: mmt-test-rule --rule rules/348.teamviewer_dns_lookup.xml --id 348 --attack labs/mmt-g2-346-teamviewer/out/tv-tcp.pcap --attack labs/mmt-g2-346-teamviewer/out/tv-udp.pcap --benign labs/mmt-g2-346-teamviewer/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   348.so built with -Werror
+PASS runtime   tv-tcp.pcap exit=0
+PASS attack    tv-tcp.pcap: 1 alert(s) for rule 348 (need >= 1)
+PASS runtime   tv-udp.pcap exit=0
+PASS attack    tv-udp.pcap: 1 alert(s) for rule 348 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-346-teamviewer --set rule-test tv-tcp.pcap tv-udp.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad tv-tcp.pcap: tv-tcp.pcap, 66 frames, 62 tcp, 4 udp, sha256 d5cd3389573b matches, source sha256 e58e1c70b21e matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/tv-tcp.pcap: 1 alert(s) for rule 348, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad tv-udp.pcap: tv-udp.pcap, 28 frames, 28 udp, sha256 5fb2578ea9b4 matches, source sha256 da804c95870f matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/tv-udp.pcap: 1 alert(s) for rule 348, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 330 frames, 24 tcp, 306 udp, sha256 19ee262340b4 matches, source sha256 a514a88d59b0 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 348, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tv-tcp.pcap: tv-tcp.pcapng, 66 frames, format only, sha256 2ec369ad9355 matches, source sha256 e58e1c70b21e matches, source verify PASS (7 checks)
+PASS profile   pcapng/tv-tcp.pcapng: 1 alert(s) for rule 348, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng tv-udp.pcap: tv-udp.pcapng, 28 frames, format only, sha256 767162853562 matches, source sha256 da804c95870f matches, source verify PASS (5 checks)
+PASS profile   pcapng/tv-udp.pcapng: 1 alert(s) for rule 348, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 330 frames, format only, sha256 e20e88049d97 matches, source sha256 a514a88d59b0 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 348, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 349: mmt-test-rule --rule rules/349.dhcp_starvation.xml --id 349 --attack labs/mmt-g2-349-dhcp-spoof/out/starvation.pcap --attack labs/mmt-g2-349-dhcp-spoof/out/rogue.pcap --benign labs/mmt-g2-349-dhcp-spoof/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   349.so built with -Werror
+PASS runtime   starvation.pcap exit=0
+PASS attack    starvation.pcap: 3 alert(s) for rule 349 (need >= 1)
+PASS runtime   rogue.pcap exit=0
+PASS attack    rogue.pcap: 2 alert(s) for rule 349 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-349-dhcp-spoof --set rule-test starvation.pcap rogue.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad starvation.pcap: starvation.pcap, 200 frames, 200 udp, sha256 ff420f0c192b matches, source sha256 643ffe58e6ac matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/starvation.pcap: 3 alert(s) for rule 349, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad rogue.pcap: rogue.pcap, 199 frames, 199 udp, sha256 819eddca6b4d matches, source sha256 b8f1c5ef8bed matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/rogue.pcap: 2 alert(s) for rule 349, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 12 frames, 12 udp, sha256 a2cd3dd34e2f matches, source sha256 c3ae6f47cf56 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 349, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng starvation.pcap: starvation.pcapng, 200 frames, format only, sha256 a9cb742490b5 matches, source sha256 643ffe58e6ac matches, source verify PASS (6 checks)
+PASS profile   pcapng/starvation.pcapng: 3 alert(s) for rule 349, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng rogue.pcap: rogue.pcapng, 199 frames, format only, sha256 f53c699f900d matches, source sha256 b8f1c5ef8bed matches, source verify PASS (5 checks)
+PASS profile   pcapng/rogue.pcapng: 2 alert(s) for rule 349, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 12 frames, format only, sha256 739b17d9302d matches, source sha256 c3ae6f47cf56 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 349, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 350: mmt-test-rule --rule rules/350.dhcp_rogue_server.xml --id 350 --attack labs/mmt-g2-349-dhcp-spoof/out/rogue.pcap --benign labs/mmt-g2-349-dhcp-spoof/out/benign.pcap --benign labs/mmt-g2-349-dhcp-spoof/out/starvation.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   350.so built with -Werror
+PASS runtime   rogue.pcap exit=0
+PASS attack    rogue.pcap: 1 alert(s) for rule 350 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   starvation.pcap exit=0
+PASS benign    starvation.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-349-dhcp-spoof --set rule-test rogue.pcap benign.pcap starvation.pcap: RESULT PASS
+PASS profile-provenance checksum-bad rogue.pcap: rogue.pcap, 199 frames, 199 udp, sha256 819eddca6b4d matches, source sha256 b8f1c5ef8bed matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/rogue.pcap: 1 alert(s) for rule 350, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 12 frames, 12 udp, sha256 a2cd3dd34e2f matches, source sha256 c3ae6f47cf56 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 350, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad starvation.pcap: starvation.pcap, 200 frames, 200 udp, sha256 ff420f0c192b matches, source sha256 643ffe58e6ac matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/starvation.pcap: 0 alert(s) for rule 350, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng rogue.pcap: rogue.pcapng, 199 frames, format only, sha256 f53c699f900d matches, source sha256 b8f1c5ef8bed matches, source verify PASS (5 checks)
+PASS profile   pcapng/rogue.pcapng: 1 alert(s) for rule 350, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 12 frames, format only, sha256 739b17d9302d matches, source sha256 c3ae6f47cf56 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 350, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng starvation.pcap: starvation.pcapng, 200 frames, format only, sha256 a9cb742490b5 matches, source sha256 643ffe58e6ac matches, source verify PASS (6 checks)
+PASS profile   pcapng/starvation.pcapng: 0 alert(s) for rule 350, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 351: mmt-test-rule --rule rules/351.dnschef_spoofed_answer.xml --id 351 --attack labs/mmt-g2-351-dnschef/out/attack.pcap --benign labs/mmt-g2-351-dnschef/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   351.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 3 alert(s) for rule 351 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-351-dnschef --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 24 frames, 24 udp, sha256 f0629659104a matches, source sha256 e11d2207a4bc matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/attack.pcap: 3 alert(s) for rule 351, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 24 frames, 24 udp, sha256 23b5c068ffd2 matches, source sha256 a17f9cf24757 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 351, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 24 frames, format only, sha256 cef3cdb0f971 matches, source sha256 e11d2207a4bc matches, source verify PASS (5 checks)
+PASS profile   pcapng/attack.pcapng: 3 alert(s) for rule 351, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 24 frames, format only, sha256 26110b487bc4 matches, source sha256 a17f9cf24757 matches, source verify PASS (5 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 351, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 352: mmt-test-rule --rule rules/352.ssh_non_standard_port.xml --id 352 --attack labs/mmt-g2-352-ssh-2200/out/attack.pcap --benign labs/mmt-g2-352-ssh-2200/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   352.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 4 alert(s) for rule 352 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-352-ssh-2200 --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 83 frames, 83 tcp, sha256 728d833dbb04 matches, source sha256 a81597c83e55 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/attack.pcap: 4 alert(s) for rule 352, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 83 frames, 83 tcp, sha256 397bdc642577 matches, source sha256 26ee1f55b0fe matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 352, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 83 frames, format only, sha256 da025cd8c6be matches, source sha256 a81597c83e55 matches, source verify PASS (4 checks)
+PASS profile   pcapng/attack.pcapng: 4 alert(s) for rule 352, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 83 frames, format only, sha256 4400faf169cb matches, source sha256 26ee1f55b0fe matches, source verify PASS (4 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 352, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 353: mmt-test-rule --rule rules/353.nmap_probe_strings.xml --id 353 --attack labs/mmt-g2-353-nmap-vuln/out/attack.pcap --benign labs/mmt-g2-353-nmap-vuln/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   353.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1135 alert(s) for rule 353 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-353-nmap-vuln --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 15395 frames, 15395 tcp, sha256 f405ba183586 matches, source sha256 dc9d2d25301f matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/attack.pcap: 1135 alert(s) for rule 353, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 88 frames, 88 tcp, sha256 fbd8604379fe matches, source sha256 e9d2bfa19fa6 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 353, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 15395 frames, format only, sha256 610e5a02f9e5 matches, source sha256 dc9d2d25301f matches, source verify PASS (6 checks)
+PASS profile   pcapng/attack.pcapng: 1135 alert(s) for rule 353, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 88 frames, format only, sha256 b691c2acd4c6 matches, source sha256 e9d2bfa19fa6 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 353, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 354: mmt-test-rule --rule rules/354.vuln_scan_port_discovery.xml --id 354 --attack labs/mmt-g2-353-nmap-vuln/out/attack.pcap --benign labs/mmt-g2-353-nmap-vuln/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   354.so built with -Werror
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 1 alert(s) for rule 354 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-353-nmap-vuln --set rule-test attack.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 15395 frames, 15395 tcp, sha256 f405ba183586 matches, source sha256 dc9d2d25301f matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/attack.pcap: 1 alert(s) for rule 354, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 88 frames, 88 tcp, sha256 fbd8604379fe matches, source sha256 e9d2bfa19fa6 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 354, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 15395 frames, format only, sha256 610e5a02f9e5 matches, source sha256 dc9d2d25301f matches, source verify PASS (6 checks)
+PASS profile   pcapng/attack.pcapng: 1 alert(s) for rule 354, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 88 frames, format only, sha256 b691c2acd4c6 matches, source sha256 e9d2bfa19fa6 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 354, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 355: mmt-test-rule --rule rules/355.http_404_burst.xml --id 355 --attack labs/mmt-g2-355-web-dirscan/out/dirb.pcap --attack labs/mmt-g2-355-web-dirscan/out/gobuster.pcap --benign labs/mmt-g2-355-web-dirscan/out/benign.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   355.so built with -Werror
+PASS runtime   dirb.pcap exit=0
+PASS attack    dirb.pcap: 1 alert(s) for rule 355 (need >= 1)
+PASS runtime   gobuster.pcap exit=0
+PASS attack    gobuster.pcap: 1 alert(s) for rule 355 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-355-web-dirscan --set rule-test dirb.pcap gobuster.pcap benign.pcap: RESULT PASS
+PASS profile-provenance checksum-bad dirb.pcap: dirb.pcap, 1930 frames, 1930 tcp, sha256 2bb539170bb1 matches, source sha256 ff459b483b04 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/dirb.pcap: 1 alert(s) for rule 355, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad gobuster.pcap: gobuster.pcap, 2018 frames, 2018 tcp, sha256 ccf1ab58b84c matches, source sha256 294b8148eecd matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/gobuster.pcap: 1 alert(s) for rule 355, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 192 frames, 192 tcp, sha256 918e85b01fa7 matches, source sha256 a437eff87383 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 355, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng dirb.pcap: dirb.pcapng, 1930 frames, format only, sha256 f93e67d45231 matches, source sha256 ff459b483b04 matches, source verify PASS (5 checks)
+PASS profile   pcapng/dirb.pcapng: 1 alert(s) for rule 355, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng gobuster.pcap: gobuster.pcapng, 2018 frames, format only, sha256 20f5347c8e9e matches, source sha256 294b8148eecd matches, source verify PASS (5 checks)
+PASS profile   pcapng/gobuster.pcapng: 1 alert(s) for rule 355, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 192 frames, format only, sha256 3057caf30702 matches, source sha256 a437eff87383 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 355, same verdict as the original (0 alerts)
+RESULT PASS
+### rule 356: mmt-test-rule --rule rules/356.gobuster_user_agent.xml --id 356 --attack labs/mmt-g2-355-web-dirscan/out/gobuster.pcap --benign labs/mmt-g2-355-web-dirscan/out/benign.pcap --benign labs/mmt-g2-355-web-dirscan/out/dirb.pcap --profiles rule-test --cyberlab /home/montimage/experiments/attack-us26-b2/cyberlab/skills/cyberlab/scripts
+PASS compile   356.so built with -Werror
+PASS runtime   gobuster.pcap exit=0
+PASS attack    gobuster.pcap: 1 alert(s) for rule 356 (need >= 1)
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   dirb.pcap exit=0
+PASS benign    dirb.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile   cyberlab profile /home/montimage/experiments/attack-us26-b2/rulegen/mmt-G2/labs/mmt-g2-355-web-dirscan --set rule-test gobuster.pcap benign.pcap dirb.pcap: RESULT PASS
+PASS profile-provenance checksum-bad gobuster.pcap: gobuster.pcap, 2018 frames, 2018 tcp, sha256 ccf1ab58b84c matches, source sha256 294b8148eecd matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/gobuster.pcap: 1 alert(s) for rule 356, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 192 frames, 192 tcp, sha256 918e85b01fa7 matches, source sha256 a437eff87383 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 356, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad dirb.pcap: dirb.pcap, 1930 frames, 1930 tcp, sha256 2bb539170bb1 matches, source sha256 ff459b483b04 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/dirb.pcap: 0 alert(s) for rule 356, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng gobuster.pcap: gobuster.pcapng, 2018 frames, format only, sha256 20f5347c8e9e matches, source sha256 294b8148eecd matches, source verify PASS (5 checks)
+PASS profile   pcapng/gobuster.pcapng: 1 alert(s) for rule 356, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 192 frames, format only, sha256 3057caf30702 matches, source sha256 a437eff87383 matches, source verify PASS (6 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 356, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng dirb.pcap: dirb.pcapng, 1930 frames, format only, sha256 f93e67d45231 matches, source sha256 ff459b483b04 matches, source verify PASS (5 checks)
+PASS profile   pcapng/dirb.pcapng: 0 alert(s) for rule 356, same verdict as the original (0 alerts)
+RESULT PASS
+### matrix (all rules loaded): cd matrix && mmt_sec_standalone -t <pcap> -f out/<name>/
+pcap                                      340  341  342  343  345  346  347  348  349  350  351  352  353  354  355  356
+340-ftp-exfil.attack                        2    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+340-ftp-exfil.benign                        0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+341-icmp-exfil.attack                       0    1    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+341-icmp-exfil.attack-xfill                 0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+341-icmp-exfil.benign                       0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+342-dnscat2.benign                          0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+342-dnscat2.domain                          0    0    0    1    0    0    0    0    0    0    0    0    0    0    0    0
+342-dnscat2.tag                             0    0    2    0    0    0    0    0    0    0    0    0    0    0    0    0
+345-knockd.attack                           0    0    0    0    1    0    0    0    0    0    0    0    0    0    0    0
+345-knockd.benign                           0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+346-teamviewer.benign                       0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+346-teamviewer.tv-tcp                       0    0    0    0    0    3    0    1    0    0    0    0    0    0    0    0
+346-teamviewer.tv-udp                       0    0    0    0    0    0    2    1    0    0    0    0    0    0    0    0
+349-dhcp-spoof.benign                       0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+349-dhcp-spoof.rogue                        0    0    0    0    0    0    0    0    2    1    0    0    0    0    0    0
+349-dhcp-spoof.starvation                   0    0    0    0    0    0    0    0    3    0    0    0    0    0    0    0
+351-dnschef.attack                          0    0    0    0    0    0    0    0    0    0    3    0    0    0    0    0
+351-dnschef.benign                          0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+351-dnschef.lookalike                       0    0    0    0    0    0    0    0    0    0    3    0    0    0    0    0
+352-ssh-2200.attack                         0    0    0    0    0    0    0    0    0    0    0    4    0    0    0    0
+352-ssh-2200.benign                         0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+353-nmap-vuln.attack                        0    0    0    0    0    0    0    0    0    0    0    0 1135    1    7    0
+353-nmap-vuln.benign                        0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+355-web-dirscan.benign                      0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0
+355-web-dirscan.dirb                        0    0    0    0    0    0    0    0    0    0    0    0    0    0    1    0
+355-web-dirscan.gobuster                    0    0    0    0    0    0    0    0    0    0    0    0    0    0    1    1

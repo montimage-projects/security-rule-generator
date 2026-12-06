@@ -1,0 +1,62 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "27 frames (1..2000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport in {7000,8000,9000}' matches 6 frame(s), expected 6..\u221e [claim: open and close knock sequences (7000,8000,9000 and reverse)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport in {12345,54321,24680,13579}' matches 4 frame(s), expected 4..\u221e [claim: openHTTPS knock sequence]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 27 frame(s), expected 10..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 27,
+  "linktype": "ether",
+  "duration": "5.025508 seconds",
+  "sha256": "39489b5d9b6ad21b52d5a9240d3393b9c7ea4602096ddfe8c4a6731762ddb465"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "93 frames (1..2000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 8000' matches 6 frame(s), expected 6..\u221e [claim: six web connections to 8000]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 9000' matches 1 frame(s), expected 1..1"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport in {7000,12345,54321,24680,13579}' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 93 frame(s), expected 20..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 93,
+  "linktype": "ether",
+  "duration": "3.086519 seconds",
+  "sha256": "535be344729e2616928e3cdfdf74ffede9005258e6a3d718413f041d5e4ac211"
+ }
+}

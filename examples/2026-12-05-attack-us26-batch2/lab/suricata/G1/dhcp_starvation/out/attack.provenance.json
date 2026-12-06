@@ -1,0 +1,131 @@
+{
+ "trace": "attack.pcap",
+ "origin": "lab capture",
+ "generator": "dhcp_starvation mode attack",
+ "lab": "dhcp_starvation",
+ "created_at": "2026-12-05T21:20:34Z",
+ "frames": 220,
+ "sha256": "4387cf5ffd27b486c5567f9cac7e9519500e754f767e12ac54a0ef1a004849d8",
+ "project": "cyberlab-g1suri-dhcp",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab/tools:local@sha256:38d34b50f18b",
+  "g1suri-dnsmasq:test@sha256:6777b7e7989d",
+  "g1suri-dosgen:test@sha256:981c0f2a0db8"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "203.0.113.3",
+   "ipv6": "",
+   "mac": "36:b8:81:3b:a1:c8"
+  },
+  "victim": {
+   "ipv4": "203.0.113.2",
+   "ipv6": "",
+   "mac": "f6:96:30:d9:8b:cd"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> attack",
+ "env": {
+  "MODE": "attack",
+  "PCAP": "attack",
+  "CYBERLAB_TIMEOUT": "400"
+ },
+ "inputs": {
+  "benign_client.py": "d63ce6aedf79c1c80a21d87df5f6e090a3b4de49ee801d0f13736edbca90a26e",
+  "dhcp_driver.sh": "6f11ce85cd08ef90a73a8a0e96640e4d2dd5127f2d217ca805507a86e512beb7",
+  "dhcp_flood.py": "7ffb6cf0633f4c1b55003987832b764ac6c0f130a9418f8b47dc46dda61b6f00",
+  "docker-compose.yml": "a841c815db58ee1de2aba28c18a1c9fe9a94012f0c429dc3492298bc334735df"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/attack.pcap",
+    "udp",
+    "port",
+    "67",
+    "or",
+    "udp",
+    "port",
+    "68"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "g1suri-dosgen:test",
+   "command": [
+    "bash",
+    "/lab/dhcp_driver.sh",
+    "attack"
+   ],
+   "ipv4_address": "203.0.113.3"
+  },
+  "victim": {
+   "image": "g1suri-dnsmasq:test",
+   "command": [
+    "dnsmasq",
+    "-k",
+    "-d",
+    "--interface=eth0",
+    "--bind-interfaces",
+    "--port=0",
+    "--no-resolv",
+    "--dhcp-authoritative",
+    "--dhcp-range=203.0.113.100,203.0.113.120,2m"
+   ],
+   "ipv4_address": "203.0.113.2"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:6777b7e7989d772153d8c5c097953bd44eb3d48841427698c4baba2f09b41153",
+   "tags": [
+    "g1suri-dnsmasq:test"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:54:14.399605979+01:00"
+  },
+  {
+   "id": "sha256:981c0f2a0db8b0d966485e49e07d7e6b05e86f12a85e42e9ed20d159f67074c0",
+   "tags": [
+    "g1suri-dosgen:test"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-05T21:41:57.942947778+01:00"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

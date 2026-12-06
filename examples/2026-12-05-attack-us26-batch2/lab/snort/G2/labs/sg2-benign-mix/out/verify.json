@@ -1,0 +1,42 @@
+{
+ "mix.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "401 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 27 frame(s), expected 20..\u221e [claim: web browsing incl. 404s and the :8000 app]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0' matches 31 frame(s), expected 25..\u221e [claim: ordinary DNS lookups]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.payload[0:4] == 53:53:48:2d' matches 1 frame(s), expected 1..\u221e [claim: SSH on 22]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"STOR\"' matches 1 frame(s), expected 1..\u221e [claim: FTP upload]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp.type == 8' matches 4 frame(s), expected 4..\u221e [claim: Linux pings]"
+   },
+   {
+    "ok": true,
+    "check": "'ip' matches 394 frame(s), expected 200..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 401,
+  "linktype": "ether",
+  "duration": "24.940957 seconds",
+  "sha256": "e5f9b61eb2c0d59000c03c089725f2011de9909db87371061f7614e6eea5e5bd"
+ }
+}

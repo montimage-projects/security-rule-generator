@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "fixed-challenge-smb1.pcap",
+  "sha256": "c43aaf9aee215c697b26d741ce74e381d26fcbe5cd9cce6169816cf5dc1267d8",
+  "origin": "lab capture",
+  "frames": 33,
+  "verify": "PASS (4 checks)"
+ },
+ "profile": "pcapng",
+ "output": "fixed-challenge-smb1.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 33,
+ "changed": {},
+ "sha256": "3fbd54658d278f951b66ee4fec9a385cd370276e0adce9ed6e8b1c5e66846c76",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 33 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T00:28:30Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

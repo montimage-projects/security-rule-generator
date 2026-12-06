@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "20 frames (1..2000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a == 192.0.2.66' matches 10 frame(s), expected 10..\u221e [claim: every A answer is the spoofed address]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.flags.authoritative == 1 && dns.flags.recavail == 1' matches 10 frame(s), expected 10..\u221e [claim: dnschef sets AA and RA (DNSHeader(qr=1, aa=1, ra=1))]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 20 frame(s), expected 20..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 20,
+  "linktype": "ether",
+  "duration": "2.811283 seconds",
+  "sha256": "1f24c5ba3290c226bfdfca50f656ef15109a99057e7f294409ecf37c7ced185f"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "20 frames (1..2000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a == 192.0.2.20' matches 10 frame(s), expected 10..\u221e [claim: dnsmasq answers]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.a == 192.0.2.66' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 20 frame(s), expected 20..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 20,
+  "linktype": "ether",
+  "duration": "2.811180 seconds",
+  "sha256": "72cfd0a056e293b862e0ee4e1a0e09189a6c7b897860d3720062e107adaa6f72"
+ }
+}

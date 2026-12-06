@@ -1,0 +1,25 @@
+{
+ "trace": "benign.pcap",
+ "origin": "crafted (synthetic)",
+ "generator": "python3 gen_eternalblue.py benign",
+ "lab": "1091315.eternalblue_smb1",
+ "created_at": "2026-12-05T20:51:04Z",
+ "frames": 50,
+ "sha256": "231a5bc6524f80cc4103adf2d2798a5104990e88c36d52ddf4c5ea7e7167567d",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab craft <lab> benign.pcap --script gen_eternalblue.py -- benign",
+ "inputs": {
+  "gen_eternalblue.py": "aaec932813ba9d8aaad177127753fcb183cbf85583680e2b5b3344d3983cb676",
+  "wire.py": "4e5cb3f7612143fa269fbbce6e55878c6d6cdd84e976fdf554d0a33d0417fdd2"
+ },
+ "inputs_recorded": "at generation",
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

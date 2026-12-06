@@ -1,0 +1,7 @@
+# Attack: T1557.003 DHCP Spoofing - DHCPig floods the segment with DHCPDISCOVERs from random client MACs to exhaust the DHCP pool, so a rogue DHCP server the adversary runs can answer the victims next.
+# Signal: DHCPDISCOVER (UDP 68 to 67) whose options are, in order, message type 1, the parameter request list 1,121,3,6,15,119,252,95,44,46, max size 1500, client id and lease time 10000 followed by an 8-character hostname; distinctive because pig.py hard-codes exactly this option list (a macOS request list plus a lease time of 10000 s that real clients do not send in a DISCOVER).
+# Sources: https://attack.mitre.org/techniques/T1557/003/; https://http.kali.org/kali/pool/main/d/dhcpig/dhcpig_1.6.orig.tar.gz; detection: none found
+# References: ATT&CK T1557.003; CVE none found
+# Thresholds: none (each DISCOVER of the flood alerts).
+# Evidence: lab/suricata/G2/labs/g2suri-dhcp (cyberlab lab capture, real DHCPig 1.6 pig.py against dnsmasq): attack.pcap fires; benign.pcap (dhclient and udhcpc leases) silent
+alert udp any 68 -> any 67 (msg:"ATTACK-US26 T1557.003 DHCPig starvation DISCOVER (pig.py option fingerprint)"; dsize:>260; content:"|63 82 53 63 35 01 01 37 0a 01 79 03 06 0f 77 fc 5f 2c 2e 39 02 05 dc 3d 07 01|"; offset:236; depth:26; content:"|33 04 00 00 27 10 0c 08|"; distance:6; within:8; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1557/003/; reference:url,github.com/kamorin/DHCPig; metadata:mitre_technique_id T1557.003; sid:1092214; rev:1;)

@@ -1,0 +1,8 @@
+# Attack: Metasploit proftpd_modcopy_exec uses ProFTPD 1.3.5 mod_copy SITE CPFR/SITE CPTO without login to copy a file into the web root and run code (CVE-2015-3306).
+# Signal: FTP client to server: a line starting "SITE CPFR " or "SITE CPTO "; distinctive because mod_copy commands are almost never used by real clients.
+# Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/master/modules/exploits/unix/ftp/proftpd_modcopy_exec.rb; https://www.cve.org/CVERecord?id=CVE-2015-3306; detection: none found in ET Open emerging-all (grep CPFR, CPTO)
+# References: ATT&CK T1210; CVE CVE-2015-3306
+# Thresholds: none.
+# Evidence: crafted (synthetic) cyberlab trace, lab 1091320.ftp_msf_exploits: attack-modcopy 4 alerts; benign 0 on benign.pcap (crafted, includes HELP SITE and SITE CHMOD), ftp-benign.proftpd benign and attack (lab captures), 8 benign-noise scenarios; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091320.ftp_msf_exploits (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any 21 (msg:"US26 T1210 ProFTPD mod_copy SITE CPFR/CPTO file copy (CVE-2015-3306)"; flow:to_server,established; content:"SITE",depth 4,nocase; content:"CP",distance 1,within 3,nocase; pcre:"/^SITE\s+CP(FR|TO)\s/i"; classtype:attempted-admin; reference:cve,2015-3306; reference:url,attack.mitre.org/techniques/T1210/; sid:1091321; rev:1;)

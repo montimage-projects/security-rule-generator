@@ -1,0 +1,16 @@
+220 ProFTPD Server (lab ftp) [172.28.0.1]
+PWD -> 257 "/" is the current directory
+-rw-r--r--   1 0        0               6 Nov 17 23:23 readme.txt
+SITE CHMOD 644 readme.txt -> 550 CHMOD 644 readme.txt: Operation not permitted
+HELP -> 214-The following commands are recognized (* =>'s unimplemented):
+ CWD     XCWD    CDUP    XCUP    SMNT*   QUIT    PORT    PASV    
+ EPRT    EPSV    ALLO    RNFR    RNTO    DELE    MDTM    RMD     
+ XRMD    MKD     XMKD    PWD     XPWD    SIZE    SYST    HELP    
+ NOOP    FEAT    OPTS    HOST    CLNT    AUTH*   CCC*    CONF*   
+ ENC*    MIC*    PBSZ*   PROT*   TYPE    STRU    MODE    RETR    
+ STOR    STOU    APPE    REST    ABOR    RANG    USER    PASS    
+ ACCT*   REIN*   LIST    NLST    STAT    SITE    MLSD    MLST    
+214 Direct comments to root@172.28.0.1
+HELP SITE -> 214-HELP
+ CHGRP
+214 CHMOD

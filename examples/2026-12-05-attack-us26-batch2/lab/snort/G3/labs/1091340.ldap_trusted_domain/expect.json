@@ -1,0 +1,29 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "ldap.protocolOp == 3",
+    "min": 3,
+    "claim": "searchRequests"
+   },
+   {
+    "filter": "frame contains \"trustedDomain\"",
+    "min": 3,
+    "claim": "trustedDomain filters"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "ldap.protocolOp == 3",
+    "min": 5,
+    "claim": "ordinary searches"
+   },
+   {
+    "filter": "frame contains \"trustedDomain\"",
+    "max": 0,
+    "claim": "no trust discovery"
+   }
+  ]
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "attack-legacy.pcap",
+  "sha256": "299873dee70e0a1404ef65e8e6fa62ce7fc3c9b60ff0d98c8927bebdde90c9f2",
+  "origin": "crafted (synthetic)",
+  "frames": 58,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "attack-legacy.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 58,
+ "changed": {
+  "tcp": 58
+ },
+ "sha256": "80c11a35aab0fcc0042aeec367009f773473f3c7bcd36ca621ac4d96e693b03c",
+ "checkable_bad_checksums": 58,
+ "checks": [
+  "PASS capinfos reads 58 frames (pcap)",
+  "PASS tshark flags 58 bad TCP/UDP checksum(s), expected 58"
+ ],
+ "created_at": "2026-12-05T21:31:02Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test attack-lsm.pcap benign.pcap attack-legacy.pcap"
+}

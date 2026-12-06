@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "dcsync-nopriv.pcap",
+  "sha256": "ebf970e05ab680208c37bf004895bf2604e042434c6bcef6ef30f49ea4a42170",
+  "origin": "lab capture",
+  "frames": 46,
+  "verify": "PASS (4 checks)"
+ },
+ "profile": "pcapng",
+ "output": "dcsync-nopriv.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 46,
+ "changed": {},
+ "sha256": "5840e8bb8593d87331bc99e091e5d50ce616aaff0e93c11c87711a34dac0ad19",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 46 frames (pcapng)"
+ ],
+ "created_at": "2026-12-05T23:52:13Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

@@ -1,0 +1,136 @@
+{
+ "trace": "wan-random-challenge.pcap",
+ "origin": "lab capture",
+ "generator": "forced-auth mode wan-random-challenge",
+ "lab": "forced-auth",
+ "created_at": "2026-12-06T00:27:53Z",
+ "frames": 46,
+ "sha256": "1da1454c3a77ff2fdd3ec10f9f62cb6d351b4150129ee4226bfccaab638ba3f8",
+ "project": "cyberlab-forced-auth",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-forced-auth-generator:latest@sha256:1d5f09d669ea",
+  "cyberlab-forced-auth-victim:latest@sha256:627ed60ad77d",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "192.0.2.32",
+   "ipv6": "",
+   "mac": "ce:82:6a:55:62:8f"
+  },
+  "victim": {
+   "ipv4": "192.0.2.10",
+   "ipv6": "",
+   "mac": "a6:81:d6:ec:dd:6a"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> wan-random-challenge",
+ "env": {
+  "MODE": "wan-random-challenge",
+  "PCAP": "wan-random-challenge",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "f09b07685988165fed20d98c309b48c41e9952e61cd1a84e5462fd90eb9a7c96",
+  "client-image/Dockerfile": "14c26824b7cbbf5c2b0ac4783984900391756baeb09673e002f83846760f202f",
+  "client-image/run.sh": "ae787733e8c243863aa73ed31899fa363d4bcb281c15d4838002cc15ff537c8c",
+  "server-image/Dockerfile": "7fb7992845b9801902fdf1da09ccc6e2e629255266f855f5315af241f496e0f1",
+  "server-image/entrypoint.sh": "8191f30228021304f6d2c9c2975780aec0ec4aa5f3d6233893433c563fb8dbdb",
+  "server-image/smb.conf": "717eb7766899dad6cb10f12e0372ea3b12bcbea7c140dbfac905b5b96228eabc",
+  "server-image/smbcap.py": "7a9d97a60a07f067e142100c51ed37601d44f0cd346aca0a7781641ee667caf5"
+ },
+ "inputs_recorded": "at generation",
+ "tool_version": "impacket = 0.12.0; Samba smbclient/smbd = 4.19.5 (Debian 12 / its samba package).",
+ "era": "2024-05..2026-05",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/wan-random-challenge.pcap",
+    "host",
+    "192.0.2.32",
+    "or",
+    "host",
+    "10.20.0.32"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "command": [
+    "victim",
+    "wan-random-challenge"
+   ],
+   "ipv4_address": "192.0.2.32"
+  },
+  "victim": {
+   "build": "server-image",
+   "source_labels": {
+    "org.opencontainers.image.source": "https://github.com/fortra/impacket",
+    "org.opencontainers.image.version": "impacket_0_12_0"
+   },
+   "environment": {
+    "MODE": "wan-random-challenge"
+   },
+   "ipv4_address": "192.0.2.10"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:1d5f09d669ea0ea9ae7a92a42a9766238784b76b719f8926d47a8fd5c5f3bfcb",
+   "tags": [
+    "cyberlab-forced-auth-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T01:26:06.586354051+01:00"
+  },
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:627ed60ad77db86839742dc44bc2c8bbcb7d77904357b5c517cc5912ed2a884d",
+   "tags": [
+    "cyberlab-forced-auth-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T01:26:19.825272306+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "debian:12-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

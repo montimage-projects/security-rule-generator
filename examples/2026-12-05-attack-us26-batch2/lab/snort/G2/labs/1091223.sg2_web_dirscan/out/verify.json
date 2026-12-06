@@ -1,0 +1,86 @@
+{
+ "attack-dirb.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "9271 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 4614 frame(s), expected 4000..\u221e [claim: one request per word of dirb common.txt (4614 words)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 4607 frame(s), expected 4000..\u221e [claim: most words are not found]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 80' matches 9271 frame(s), expected 8000..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 9271,
+  "linktype": "ether",
+  "duration": "0.309681 seconds",
+  "sha256": "4fb97a07e16f9435c46de4b0eb09555d6dbb944e2da75113f3a0757e17836823"
+ },
+ "attack-gobuster.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "9339 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.user_agent contains \"gobuster/\"' matches 4615 frame(s), expected 4000..\u221e [claim: gobuster default User-Agent gobuster/<version> (libgobuster)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 4607 frame(s), expected 4000..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 80' matches 9339 frame(s), expected 8000..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 9339,
+  "linktype": "ether",
+  "duration": "0.375026 seconds",
+  "sha256": "cc17e8075b19f076ed9f18393c18788d1d23c3f5cf7f9992643f8a5d4198f3d9"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "180 frames (1..300000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 24 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 404' matches 4 frame(s), expected 2..10"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.port == 80' matches 180 frame(s), expected 50..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 180,
+  "linktype": "ether",
+  "duration": "5.015674 seconds",
+  "sha256": "afc9789e6b40d5dd80b61009d77d4ddde955139164d98f0242f899a4a65de623"
+ }
+}

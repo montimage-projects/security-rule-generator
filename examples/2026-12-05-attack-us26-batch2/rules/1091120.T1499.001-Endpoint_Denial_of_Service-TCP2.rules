@@ -1,0 +1,7 @@
+# Attack: Spoofed SYN flood (ATT&CK T1499.001). hping3 -S (optionally --rand-source) floods TCP SYNs; hping3 uses default window 512 (hping2.h DEFAULT_SRCWINSIZE) and no TCP options. A LAND attack (hping3 -a victim -k) is the same SYN with src=dst and also carries window 512, so this rule covers it too.
+# Signal: pure SYN (no other flags) with TCP window exactly 512 above 300/s per destination; distinctive because real clients negotiate larger, scaled windows and send TCP options (MSS, SACK, wscale, timestamps), so a bare SYN with window 512 and no options at flood rate is hping3's fingerprint.
+# Sources: https://github.com/antirez/hping (hping2.h DEFAULT_SRCWINSIZE 512; sendtcp.c); detection: https://rules.emergingthreats.net/open/snort-2.9.0/ (ET DOS Potential Tsunami SYN Flood sid 2019404)
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: 300 SYN/s per destination (detection_filter track by_dst).
+# Evidence: cyberlab lab capture labs/hping3-dos — syn.pcap fires (1700 alerts) and land.pcap fires (1200, --extra); benign.pcap and benign_burst.pcap silent. Snort decoder 116:151 also flags LAND's src==dst.
+alert tcp any any -> any any (msg:"US26 T1499.001 hping3 SYN flood window 512 no options"; flags:S; window:512; detection_filter:track by_dst, count 300, seconds 1; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1091120; rev:1;)

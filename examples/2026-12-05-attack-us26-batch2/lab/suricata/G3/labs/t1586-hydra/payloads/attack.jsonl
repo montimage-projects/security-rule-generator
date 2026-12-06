@@ -1,0 +1,32 @@
+# THC-Hydra http-post-form (User-Agent "Mozilla/5.0 (Hydra)", hydra-http-form.c) and http-get basic auth (User-Agent "Mozilla/4.0 (Hydra)", hydra-http.c) request shapes; lab-only guesses from a public common-password list.
+{"name":"hydra-form-get-cookie","method":"GET","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)"}}
+{"name":"hydra-form-1","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=123456&Login=Login"}
+{"name":"hydra-form-2","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=password&Login=Login"}
+{"name":"hydra-form-3","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=12345678&Login=Login"}
+{"name":"hydra-form-4","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=qwerty&Login=Login"}
+{"name":"hydra-form-5","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=123456789&Login=Login"}
+{"name":"hydra-form-6","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=12345&Login=Login"}
+{"name":"hydra-form-7","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=1234&Login=Login"}
+{"name":"hydra-form-8","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=111111&Login=Login"}
+{"name":"hydra-form-9","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=1234567&Login=Login"}
+{"name":"hydra-form-10","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=dragon&Login=Login"}
+{"name":"hydra-form-11","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=123123&Login=Login"}
+{"name":"hydra-form-12","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=baseball&Login=Login"}
+{"name":"hydra-form-13","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=abc123&Login=Login"}
+{"name":"hydra-form-14","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=football&Login=Login"}
+{"name":"hydra-form-15","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=monkey&Login=Login"}
+{"name":"hydra-form-16","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=letmein&Login=Login"}
+{"name":"hydra-form-17","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=696969&Login=Login"}
+{"name":"hydra-form-18","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=shadow&Login=Login"}
+{"name":"hydra-form-19","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=master&Login=Login"}
+{"name":"hydra-form-20","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=666666&Login=Login"}
+{"name":"hydra-form-21","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=qwertyuiop&Login=Login"}
+{"name":"hydra-form-22","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=123321&Login=Login"}
+{"name":"hydra-form-23","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=mustang&Login=Login"}
+{"name":"hydra-form-24","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=1234567890&Login=Login"}
+{"name":"hydra-form-25","method":"POST","path":"/login.php","headers":{"User-Agent":"Mozilla/5.0 (Hydra)","Content-Type":"application/x-www-form-urlencoded"},"body":"username=admin&password=michael&Login=Login"}
+{"name":"hydra-basic-1","method":"GET","path":"/admin/","headers":{"Authorization":"Basic YWRtaW46YWRtaW4=","User-Agent":"Mozilla/4.0 (Hydra)"}}
+{"name":"hydra-basic-2","method":"GET","path":"/admin/","headers":{"Authorization":"Basic YWRtaW46cm9vdA==","User-Agent":"Mozilla/4.0 (Hydra)"}}
+{"name":"hydra-basic-3","method":"GET","path":"/admin/","headers":{"Authorization":"Basic YWRtaW46dG9vcg==","User-Agent":"Mozilla/4.0 (Hydra)"}}
+{"name":"hydra-basic-4","method":"GET","path":"/admin/","headers":{"Authorization":"Basic YWRtaW46Y2hhbmdlbWU=","User-Agent":"Mozilla/4.0 (Hydra)"}}
+{"name":"hydra-basic-5","method":"GET","path":"/admin/","headers":{"Authorization":"Basic YWRtaW46c2VjcmV0","User-Agent":"Mozilla/4.0 (Hydra)"}}

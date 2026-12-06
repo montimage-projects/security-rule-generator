@@ -1,0 +1,43 @@
+# test_rule.sh --rule /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-pertest/1092103.T1498.001-Network_Denial_of_Service-UDP2.rules --sid 1092103 --attack /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/udp.pcap --benign /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/benign.pcap --profiles rule-test --evidence /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/evidence/1092103-prof, 2026-12-06T00:12:50Z
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092103 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance udp.pcap: lab capture, sha256 0ec4d485b375 matches, cyberlab verify 6 check(s) ok, lab loic, 200 frames
+PASS provenance benign.pcap: lab capture, sha256 23229ba10642 matches, cyberlab verify 7 check(s) ok, lab loic, 50 frames
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    udp.pcap: 200 alert(s) for sid 1092103 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign.pcap: 0 alerts for sid 1092103
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) udp.pcap: 200 alert(s) for sid 1092103, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign.pcap: 0 alert(s) for sid 1092103, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad udp.pcap: udp.pcap, 200 frames, 200 udp, sha256 76e468c7cb75 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/udp.pcap default(checksum-checks auto): 200 alert(s) for sid 1092103, same verdict as the original (>= 1 alert(s))
+PASS runtime   udp.pcap: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/udp.pcap -k none: 200 alert(s) for sid 1092103, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 50 frames, 50 tcp, sha256 eb5d2748bbdd matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign.pcap default(checksum-checks auto): 0 alert(s) for sid 1092103, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1092103, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng udp.pcap: udp.pcapng, 200 frames, format only, sha256 752d98df1147 matches, source sha256 0ec4d485b375 matches, source verify PASS (6 checks)
+PASS runtime   udp.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/udp.pcapng default(checksum-checks auto): 200 alert(s) for sid 1092103, same verdict as the original (>= 1 alert(s))
+PASS runtime   udp.pcapng: exit 0, 200 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/udp.pcapng -k none: 200 alert(s) for sid 1092103, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 50 frames, format only, sha256 e42a1989621b matches, source sha256 23229ba10642 matches, source verify PASS (7 checks)
+PASS runtime   benign.pcapng: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092103, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 50 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1092103, same verdict as the original (0 alerts)
+SHA256 9edbf68487aa8bae42f8f11c20bba7af9c9971a856e21c052011b737ef46bdee /home/montimage/experiments/attack-us26-b2/refresh/retest-suricata/rules-pertest/1092103.T1498.001-Network_Denial_of_Service-UDP2.rules
+SHA256 0ec4d485b375d6f4944867ccd47c2573f0f4af9d58372ce17a5a0fb9dbeed288 /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/udp.pcap
+SHA256 23229ba106425fc09b7bd608cb5442d2d8987b7e2ac3964c39ae87866d07afcf /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/benign.pcap
+SHA256 76e468c7cb75a675209d20352235409206e8fefc2fc1ba59809d839d28ec70b2 /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/profiles/checksum-bad/udp.pcap
+SHA256 eb5d2748bbdda92b262aa603f02dd78bd81dcd352375fbdf83ea6283ec4b2289 /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/profiles/checksum-bad/benign.pcap
+SHA256 752d98df1147de777901f4f0c1de4f1316dade872d8de0d115a44de793bccbb5 /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/profiles/pcapng/udp.pcapng
+SHA256 e42a1989621b486b4b719567d583de92c0a9b7ec3f86f16eb77f01f89f01d56a /home/montimage/experiments/attack-us26-b2/refresh/labs/loic/out/profiles/pcapng/benign.pcapng
+RESULT PASS

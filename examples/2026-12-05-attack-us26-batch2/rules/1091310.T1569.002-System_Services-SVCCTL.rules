@@ -1,0 +1,20 @@
+# T1569.002-System_Services-SVCCTL — Snort 3.7.3.0 rules, snort-G3 (issue #91 batch 2, security-rule-generator snort-rule-generator v1.9.0, unattended)
+
+# Attack: Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, creates and starts the PSEXESVC service through the service control manager, then talks to it over \PSEXESVC pipes to run a command remotely.
+# Signal: SMB client to server: the UTF-16LE name "PSEXESVC" in a CREATE path, svcctl CreateServiceW stub or pipe name; distinctive because no other software uses that name.
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/scmr.py; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET POLICY PsExec service created, sid 2010781)
+# References: ATT&CK T1569.002, T1569; CVE none found
+# Thresholds: none (each SMB message carrying the name alerts). PsExec -r NAME renames the service and evades it; sid 1091311 covers that.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091310.psexec_service: attack 6 alerts, attack-sealed 6, attack-renamed (extra) 0; benign 0 on benign.pcap (crafted service listing), smb-benign.samba benign-smb2/benign-smb1 (lab captures, include net rpc service list), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091310.psexec_service (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1569.002 PsExec - PSEXESVC service binary, service or pipe name over SMB"; flow:to_server,established; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|",nocase,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1569/; sid:1091310; rev:1;)
+
+# Attack: PsExec (and impacket psexec/smbexec) create a Windows service on a remote host through MS-SCMR RCreateServiceW over \pipe\svcctl and start it to execute a binary or command.
+# Signal: SMB client to server: DCE/RPC bind to svcctl 367abb81-9844-35f1-ad32-98f038001003, then a request with opnum 12 (RCreateServiceW); distinctive because remote service creation is a rare administrative act, while service queries and listing use other opnums.
+# Sources: https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/scmr.py; https://raw.githubusercontent.com/fortra/impacket/master/examples/psexec.py; detection: none found for RCreateServiceW in ET Open emerging-all or Snort 3 community
+# References: ATT&CK T1569.002, T1569; CVE none found
+# Thresholds: none; flowbit us26.svcctl set by helper sid 1091312 on the bind.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091310.psexec_service: attack 1 alert, attack-renamed 1, attack-sealed 1; benign 0 on benign.pcap (crafted), smb-benign.samba benign-smb2/benign-smb1 (lab captures, svcctl EnumServicesStatus from net rpc service list), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091310.psexec_service (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 helper MS-SCMR svcctl bind (367abb81-9844-35f1-ad32-98f038001003)"; flow:to_server,established; content:"|05 00 0b|"; content:"|81 bb 7a 36 44 98 f1 35 ad 32 98 f0 38 00 10 03|",distance 29,within 16,fast_pattern; flowbits:set,us26.svcctl; flowbits:noalert; sid:1091312; rev:1;)
+alert tcp any any -> any [139,445] (msg:"US26 T1569.002 remote service creation - MS-SCMR RCreateServiceW (opnum 12) over SMB"; flow:to_server,established; flowbits:isset,us26.svcctl; content:"|05 00 00|"; content:"|10 00 00 00|",distance 1,within 4; byte_test:2,=,12,14,relative,little; classtype:attempted-admin; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1569/; sid:1091311; rev:1;)

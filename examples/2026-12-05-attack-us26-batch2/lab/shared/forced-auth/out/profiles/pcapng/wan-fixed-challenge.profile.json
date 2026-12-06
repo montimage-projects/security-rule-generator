@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "wan-fixed-challenge.pcap",
+  "sha256": "b0109188676b733a8c14e03c72c000b86521d50450135ec02482f109acdd33c4",
+  "origin": "lab capture",
+  "frames": 46,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "pcapng",
+ "output": "wan-fixed-challenge.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 46,
+ "changed": {},
+ "sha256": "807a8a1476c719e2686f1da422443747f2c4eb4da7ca83b20f88911bf625f32d",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 46 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T00:28:30Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

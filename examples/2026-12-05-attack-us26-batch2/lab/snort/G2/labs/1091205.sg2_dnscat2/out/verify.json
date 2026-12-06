@@ -1,0 +1,114 @@
+{
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "60 frames (1..50000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0' matches 30 frame(s), expected 25..\u221e [claim: ordinary lookups (A, AAAA, MX, TXT, SRV, PTR, CNAME)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1' matches 30 frame(s), expected 25..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name contains \"dnscat\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 60 frame(s), expected 50..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 60,
+  "linktype": "ether",
+  "duration": "6.480734 seconds",
+  "sha256": "c4a855efb87ecdc6818a1e6197f03be5b4ae4289a5d57adc53d2abf01d6a9006"
+ },
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "42 frames (1..50000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name contains \"updates.example.net\"' matches 21 frame(s), expected 20..\u221e [claim: tunnel queries under the dnscat2 domain]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.type == 16 || dns.qry.type == 5 || dns.qry.type == 15' matches 42 frame(s), expected 20..\u221e [claim: TXT/CNAME/MX query types (dnscat2 default types)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 42 frame(s), expected 40..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 42,
+  "linktype": "ether",
+  "duration": "20.104522 seconds",
+  "sha256": "8d928a20697616257545f52d684595c20ca0adf18b35681ea892f435dcfa732f"
+ },
+ "attack-direct.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "42 frames (1..50000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name matches \"^dnscat\\\\.\"' matches 21 frame(s), expected 20..\u221e [claim: direct mode: every query name starts with dnscat.]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 42 frame(s), expected 40..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 42,
+  "linktype": "ether",
+  "duration": "20.053617 seconds",
+  "sha256": "50bbc7e91dd475f2a00fba689405377c1a3c405250c992d8b73b5710fb6c6412"
+ },
+ "attack-plain.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "78 frames (1..50000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 0 && dns.qry.name contains \"updates.example.net\"' matches 39 frame(s), expected 20..\u221e [claim: tunnel queries under the dnscat2 domain]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.flags.rcode == 0' matches 26 frame(s), expected 10..\u221e [claim: the server answers (session established, unlike the encrypted runs)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 78 frame(s), expected 40..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 78,
+  "linktype": "ether",
+  "duration": "24.061013 seconds",
+  "sha256": "cc2f642ccac334e855c4a264057be1f91e3abaac28f85ad11945f0da749976b0"
+ }
+}

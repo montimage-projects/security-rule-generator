@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "243 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 71 frame(s) with 71 distinct dhcp.hw.mac_addr value(s), expected 20..\u221e [claim: DISCOVERs with many random chaddr (starvation)]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1 && dhcp.option.ip_address_lease_time == 10000' matches 71 frame(s), expected 20..\u221e [claim: pig.py DISCOVER option 51 lease_time 10000]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 2' matches 51 frame(s), expected 5..\u221e [claim: server OFFERs]"
+   }
+  ],
+  "frames": 243,
+  "linktype": "ether",
+  "duration": "34.584388 seconds",
+  "sha256": "a09a7b5440701c56d17954e96cccfe82145382b82da29f0e533717e3529adc02"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "28 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 2 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 5' matches 3 frame(s), expected 1..\u221e [claim: ACK]"
+   },
+   {
+    "ok": true,
+    "check": "'dhcp.option.dhcp == 1' matches 2 frame(s) with 1 distinct dhcp.hw.mac_addr value(s), expected 0..1"
+   }
+  ],
+  "frames": 28,
+  "linktype": "ether",
+  "duration": "11.895109 seconds",
+  "sha256": "ebe635a3ac90cab15c17e528ab403c60eab73a1a0d03488e5427aa9a41a78580"
+ }
+}

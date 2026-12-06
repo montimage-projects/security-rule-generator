@@ -1,0 +1,41 @@
+1091301.dcsync_drsuapi/attack-tcp: 1:1091301 2 
+1091301.dcsync_drsuapi/attack-tcp-sealed: 1:1091301 2 
+1091301.dcsync_drsuapi/benign: 
+1091305.tsts_session_enum/attack-legacy: 1:1091305 3 
+1091305.tsts_session_enum/attack-legacy-sealed: 1:1091305 3 
+1091305.tsts_session_enum/attack-lsm: 1:1091306 2 
+1091305.tsts_session_enum/benign: 
+1091310.psexec_service/attack: 1:1091310 6 1:1091311 1 
+1091310.psexec_service/attack-renamed: 1:1091311 1 
+1091310.psexec_service/attack-sealed: 1:1091310 6 1:1091311 1 
+1091310.psexec_service/benign: 
+1091315.eternalblue_smb1/attack: 1:1091315 2 1:1091316 17 
+1091315.eternalblue_smb1/benign: 
+1091320.ftp_msf_exploits/attack-acid: 1:1091322 1 
+1091320.ftp_msf_exploits/attack-modcopy: 1:1091321 4 
+1091320.ftp_msf_exploits/attack-vsftpd: 1:1091320 1 
+1091320.ftp_msf_exploits/benign: 
+1091325.wget_malicious_link/attack: 1:1091325 2 1:1091326 1 
+1091325.wget_malicious_link/benign: 
+1091330.hydra_http_form/attack-basic: 1:1091330 41 
+1091330.hydra_http_form/attack: 1:1091330 83 1:1091331 31 
+1091330.hydra_http_form/attack-ua: 1:1091331 31 
+1091330.hydra_http_form/benign: 
+1091335.ntlm_static_challenge/attack-smb1: 1:1091335 1 
+1091335.ntlm_static_challenge/attack-smb2: 1:1091335 2 
+1091340.ldap_trusted_domain/attack: 1:1091340 3 
+1091340.ldap_trusted_domain/benign: 
+1091345.chrome_ext_exfil/attack: 1:1091345 1 
+1091345.chrome_ext_exfil/benign: 
+benign-noise/browser-cdn-burst: 
+benign-noise/dns: 
+benign-noise/internet-scan: 
+benign-noise/rdp: 
+benign-noise/smb: 
+benign-noise/tls-retry-reset-nat: 
+benign-noise/tls-retry-reset: 
+benign-noise/win-keepalive: 
+ftp-benign.proftpd/attack: 
+ftp-benign.proftpd/benign: 
+smb-benign.samba/benign-smb1: 
+smb-benign.samba/benign-smb2: 

@@ -1,0 +1,2 @@
+START 2026-12-06T01:40:16+01:00 PAR=6 jobs=612 snort suricata mmt
+ALLDONE 2026-12-06T01:42:35+01:00 failed_status=0 rules_changed_during_run=0

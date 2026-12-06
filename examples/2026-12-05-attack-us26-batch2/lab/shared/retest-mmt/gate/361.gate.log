@@ -1,0 +1,38 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   361.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   361.session_enum.attack.pcap exit=0
+PASS attack    361.session_enum.attack.pcap: 4 alert(s) for rule 361 (need >= 1)
+     sample: 10,0,"",1796515784,361,"detected","attack","Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), or SMB open of its pipe LSM_API_service / Ctx_WinStation_API_service, as quser/qwinsta /server do",{"event_1":{"timestamp":1700000000.024001,"counter":12,"attributes":[["tcp.dest_port",445],["tcp.payload_len",154],["t
+     sample: 10,0,"",1796515784,361,"detected","attack","Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), or SMB open of its pipe LSM_API_service / Ctx_WinStation_API_service, as quser/qwinsta /server do",{"event_1":{"timestamp":1700000000.032001,"counter":16,"attributes":[["tcp.dest_port",445],["tcp.payload_len",188],["t
+PASS runtime   361.session_enum.attack.pcapng exit=0
+PASS attack    361.session_enum.attack.pcapng: 4 alert(s) for rule 361 (need >= 1)
+     sample: 10,0,"",1796515784,361,"detected","attack","Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), or SMB open of its pipe LSM_API_service / Ctx_WinStation_API_service, as quser/qwinsta /server do",{"event_1":{"timestamp":1700000000.024001,"counter":12,"attributes":[["tcp.dest_port",445],["tcp.payload_len",154],["t
+     sample: 10,0,"",1796515784,361,"detected","attack","Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), or SMB open of its pipe LSM_API_service / Ctx_WinStation_API_service, as quser/qwinsta /server do",{"event_1":{"timestamp":1700000000.032001,"counter":16,"attributes":[["tcp.dest_port",445],["tcp.payload_len",188],["t
+PASS runtime   qwinsta.pcap exit=0
+PASS attack    qwinsta.pcap: 1 alert(s) for rule 361 (need >= 1)
+     sample: 10,0,"",1796515785,361,"detected","attack","Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), or SMB open of its pipe LSM_API_service / Ctx_WinStation_API_service, as quser/qwinsta /server do",{"event_1":{"timestamp":1796514362.790813,"counter":35,"attributes":[["tcp.dest_port",445],["tcp.payload_len",154],["t
+PASS runtime   361.session_enum.benign.pcap exit=0
+PASS benign    361.session_enum.benign.pcap: 0 alerts
+PASS runtime   361.session_enum.benign.pcapng exit=0
+PASS benign    361.session_enum.benign.pcapng: 0 alerts
+PASS runtime   realtools.benign.pcap exit=0
+PASS benign    realtools.benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+PASS runtime   tls-retry-reset-nat.pcap exit=0
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts
+RESULT PASS

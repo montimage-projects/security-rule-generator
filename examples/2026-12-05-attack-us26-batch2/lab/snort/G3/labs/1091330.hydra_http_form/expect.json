@@ -1,0 +1,66 @@
+{
+ "max_frames": 20000,
+ "traces": {
+  "attack.pcap": [
+   {
+    "filter": "http.user_agent contains \"(Hydra)\"",
+    "min": 20,
+    "claim": "Hydra default http-form User-Agent"
+   },
+   {
+    "filter": "http.request.method == \"POST\"",
+    "min": 20,
+    "claim": "password guesses"
+   },
+   {
+    "filter": "http.request.method == \"POST\"",
+    "window": 10,
+    "min": 11,
+    "claim": "more than 10 POSTs in 10 s (rule 1091331 threshold)"
+   }
+  ],
+  "attack-basic.pcap": [
+   {
+    "filter": "http.user_agent contains \"(Hydra)\"",
+    "min": 10,
+    "claim": "Hydra http-get User-Agent"
+   },
+   {
+    "filter": "http.authorization",
+    "min": 10,
+    "claim": "Basic guesses"
+   }
+  ],
+  "attack-ua.pcap": [
+   {
+    "filter": "http.user_agent contains \"Hydra\"",
+    "max": 0,
+    "claim": "custom User-Agent replaces the default"
+   },
+   {
+    "filter": "http.request.method == \"POST\"",
+    "window": 10,
+    "min": 11,
+    "claim": "more than 10 POSTs in 10 s"
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request.method == \"POST\"",
+    "min": 4,
+    "claim": "human logins"
+   },
+   {
+    "filter": "http.request.method == \"POST\"",
+    "window": 10,
+    "max": 3,
+    "claim": "human pace"
+   },
+   {
+    "filter": "http.user_agent contains \"Hydra\"",
+    "max": 0,
+    "claim": "no Hydra"
+   }
+  ]
+ }
+}

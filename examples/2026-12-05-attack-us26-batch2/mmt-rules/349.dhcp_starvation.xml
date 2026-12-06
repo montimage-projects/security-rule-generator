@@ -1,0 +1,52 @@
+<beginning>
+<!-- Attack: DHCP starvation, the first step of DHCP spoofing with DHCPig: the attacker sends DHCP DISCOVERs (and completes the leases) with a new random client hardware address each time until the legitimate server has no address left, so that a rogue DHCP server can answer the next clients.
+     Signal: DHCPv4 over UDP to port 67: DISCOVER messages (BOOTP op 1, option 53 = 1) carrying 20 distinct client hardware addresses (chaddr) on the segment within 10 s. Distinctive because each real client has one MAC and discovers once per boot or lease loss; 20 distinct clients starting DHCP in the same 10 s is a tool, not a network.
+     Sources: https://github.com/kamorin/DHCPig (pig.py: DISCOVER with random chaddr per request until the pool is exhausted); https://attack.mitre.org/techniques/T1557/003/ (rogue DHCP server, DHCP exhaustion); detection: https://attack.mitre.org/techniques/T1557/003/ (DET0468: rogue DHCP server activity and DHCP exhaustion)
+     References: ATT&CK T1557.003; CAPEC CAPEC-697; CVE none found
+     Thresholds: 20 distinct chaddr in DISCOVERs in a 10 s tumbling window over the whole capture (one segment), one alert per window. DHCPig sent 71 DISCOVERs in 29 s in the lab; a mass boot of 20 machines in 10 s would also alert (look-alike).
+     Evidence: lab/mmt/G2/labs/mmt-g2-349-dhcp-spoof (cyberlab lab capture, real DHCPig pig.py ca83d8b against dnsmasq 2.89). WORKAROUND: MMT-DPI dhcp exposes no message fields, so BOOTP is parsed from udp.p_payload (lab/mmt/G2/dpi-requests/349.dhcp_fields.md). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="349" type_property="ATTACK"
+    description="DHCP starvation (T1557.003): DISCOVERs from 20 distinct client MACs within 10 s">
+    <event value="COMPUTE" event_id="1"
+        description="DHCP DISCOVER; 20th distinct chaddr in 10 s"
+        boolean_expression="((udp.dest_port == 67) &amp;&amp; (#em_dhcp_starve( udp.p_payload, udp.len, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(udp.src_port != udp.dest_port)"/>
+</property>
+<embedded_functions><![CDATA[
+#define DS_NEED 20
+#define DS_WIN 10
+/* DHCP option lookup in a BOOTP message: returns the offset of the option's value, or -1 */
+static inline long em_dhcp_opt( const unsigned char *p, long n, unsigned char code ){
+	long o = 240;
+	if( n < 241 || p[236] != 0x63 || p[237] != 0x82 || p[238] != 0x53 || p[239] != 0x63 ) return -1;
+	while( o < n ){
+		if( p[o] == 255 ) return -1;
+		if( p[o] == 0 ){ o++; continue; }
+		if( o + 1 >= n || o + 2 + p[o + 1] > n ) return -1;
+		if( p[o] == code ) return o + 2;
+		o += 2 + p[o + 1];
+	}
+	return -1;
+}
+static long em_ds_t0 = 0;
+static unsigned int em_ds_n = 0;
+static int em_ds_fired = 0;
+static unsigned char em_ds_mac[DS_NEED][6];
+static inline int em_dhcp_starve( const void *payload, double ulen, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	long n = (long) ulen - 8, o;
+	unsigned int i;
+	if( p == NULL || now == NULL || n < 244 || p[0] != 1 ) return 0;
+	o = em_dhcp_opt( p, n, 53 );
+	if( o < 0 || p[o] != 1 ) return 0;
+	if( em_ds_n == 0 || now->tv_sec - em_ds_t0 >= DS_WIN ){ em_ds_t0 = now->tv_sec; em_ds_n = 0; em_ds_fired = 0; }
+	for( i = 0; i < em_ds_n; i++ ) if( memcmp( em_ds_mac[i], p + 28, 6 ) == 0 ) return 0;
+	if( em_ds_n < DS_NEED ){ memcpy( em_ds_mac[em_ds_n], p + 28, 6 ); em_ds_n++; }
+	if( em_ds_n >= DS_NEED && ! em_ds_fired ){ em_ds_fired = 1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

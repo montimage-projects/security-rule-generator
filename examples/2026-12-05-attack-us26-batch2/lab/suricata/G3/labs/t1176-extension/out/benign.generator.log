@@ -1,0 +1,7 @@
+cluster-health: 200
+index-doc-history: 200
+index-doc-logs: 200
+bulk: 200
+kibana-search-users: 200
+kibana-search-data: 200
+browser-telemetry: 200

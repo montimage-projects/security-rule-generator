@@ -1,0 +1,9 @@
+# T1499.001-Endpoint_Denial_of_Service-TCP1  (sid 1092107)
+# Attack: TCP SYN flood against a web server (Metasploit auxiliary/dos/tcp/synflood): spoofed-source SYNs.
+# Signal: High rate of TCP SYN (no ACK) to one destination (detection_filter by_dst).
+# Sources: https://github.com/rapid7/metasploit-framework/blob/master/modules/auxiliary/dos/tcp/synflood.rb (spoofed src, rand ttl/win); https://attack.mitre.org/techniques/T1499/001/ (ATT&CK T1499.001); detection: none found
+# References: ATT&CK T1499.001; CVE none found
+# Thresholds: count 100 / 2 s by_dst (volumetric; FP risk on busy servers - see residual risk).
+# Evidence: lab raw_floods/msfsyn.pcap (hping3 --rand-source SYN flood, source-faithful emulator of the MSF module) and syn.pcap.
+# Lab: lab/suricata/G1/raw_floods/
+alert tcp any any -> any any (msg:"LOCAL-G1 DOS T1499.001 TCP SYN flood (spoofed source, Metasploit-style)"; flags:S,12; detection_filter:track by_dst, count 100, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/001/; sid:1092107; rev:1;)

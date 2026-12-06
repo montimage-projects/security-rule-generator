@@ -1,0 +1,196 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091320 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-vsftpd.pcap: crafted (synthetic), sha256 7ba823e24605 matches, cyberlab verify 3 check(s) ok, lab 1091320.ftp_msf_exploits, 16 frames
+NOTE crafted    attack-vsftpd.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: crafted (synthetic), sha256 1763a8eed18d matches, cyberlab verify 5 check(s) ok, lab 1091320.ftp_msf_exploits, 80 frames
+NOTE crafted    benign.pcap: synthetic trace; timing/rate/order/framing UNTESTED
+PASS provenance benign.pcap: lab capture, sha256 b2a3908ddf86 matches, cyberlab verify 6 check(s) ok, lab ftp-benign.proftpd, 23 frames
+PASS provenance attack.pcap: lab capture, sha256 54ccea8feb4c matches, cyberlab verify 6 check(s) ok, lab ftp-benign.proftpd, 110 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 cccb0354294c matches, cyberlab verify 11 check(s) ok, lab benign-noise, 72 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 3b63363f6de7 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 a127c9e53403 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 bd4c28dd6595 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance rdp.pcap: lab capture, sha256 18c02b5e8222 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 2e02830251cc matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 b9cfa2dcdffd matches, cyberlab verify 11 check(s) ok, lab benign-noise, 43 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 5452faa12cf8 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+NOTE provenance attack-modcopy.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance attack-acid.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   attack-vsftpd.pcap: exit 0, 16 packets analyzed
+PASS attack    attack-vsftpd.pcap: 1 alert(s) for sid 1091320 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 80 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091320
+PASS runtime   benign.pcap: exit 0, 23 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091320
+PASS runtime   attack.pcap: exit 0, 110 packets analyzed
+PASS benign    attack.pcap: 0 alerts for sid 1091320
+PASS runtime   win-keepalive.pcap: exit 0, 72 packets analyzed
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1091320
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1091320
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1091320
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS benign    dns.pcap: 0 alerts for sid 1091320
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS benign    rdp.pcap: 0 alerts for sid 1091320
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+PASS benign    smb.pcap: 0 alerts for sid 1091320
+PASS runtime   internet-scan.pcap: exit 0, 43 packets analyzed
+PASS benign    internet-scan.pcap: 0 alerts for sid 1091320
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1091320
+PASS runtime   attack-modcopy.pcap: exit 0, 24 packets analyzed
+NOTE extra     attack-modcopy.pcap: 0 alert(s) for sid 1091320 (not cyberlab evidence)
+PASS runtime   attack-acid.pcap: exit 0, 12 packets analyzed
+NOTE extra     attack-acid.pcap: 0 alert(s) for sid 1091320 (not cyberlab evidence)
+PASS runtime   attack-vsftpd.pcap: exit 0, 16 packets analyzed (-k all)
+PASS profile   original default(-k all) attack-vsftpd.pcap: 1 alert(s) for sid 1091320, same verdict as -k none (>= 1 alert(s))
+PASS runtime   benign.pcap: exit 0, 80 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   benign.pcap: exit 0, 23 packets analyzed (-k all)
+PASS profile   original default(-k all) benign.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   attack.pcap: exit 0, 110 packets analyzed (-k all)
+PASS profile   original default(-k all) attack.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   win-keepalive.pcap: exit 0, 72 packets analyzed (-k all)
+PASS profile   original default(-k all) win-keepalive.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed (-k all)
+PASS profile   original default(-k all) tls-retry-reset.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed (-k all)
+PASS profile   original default(-k all) browser-cdn-burst.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   original default(-k all) dns.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   original default(-k all) rdp.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed (-k all)
+PASS profile   original default(-k all) smb.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   internet-scan.pcap: exit 0, 43 packets analyzed (-k all)
+PASS profile   original default(-k all) internet-scan.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed (-k all)
+PASS profile   original default(-k all) tls-retry-reset-nat.pcap: 0 alert(s) for sid 1091320, same verdict as -k none (0 alerts)
+PASS profile   cyberlab profile ~/experiments/attack-us26-b2/rulegen/snort-G3/repo/labs/1091320.ftp_msf_exploits --set rule-test attack-vsftpd.pcap benign.pcap: RESULT PASS
+PASS profile   cyberlab profile ~/experiments/attack-us26-b2/rulegen/snort-G3/repo/labs/ftp-benign.proftpd --set rule-test benign.pcap attack.pcap: RESULT PASS
+PASS profile   cyberlab profile ~/experiments/attack-us26-b2/rulegen/snort-G3/repo/labs/benign-noise --set rule-test win-keepalive.pcap tls-retry-reset.pcap browser-cdn-burst.pcap dns.pcap rdp.pcap smb.pcap internet-scan.pcap tls-retry-reset-nat.pcap: RESULT PASS
+PASS profile-provenance checksum-bad attack-vsftpd.pcap: attack-vsftpd.pcap, 16 frames, 16 tcp, sha256 78161ddb9671 matches, source sha256 7ba823e24605 matches, source verify PASS (3 checks)
+PASS runtime   attack-vsftpd.pcap: exit 0, 16 packets analyzed (-k all)
+NOTE profile   checksum-bad/attack-vsftpd.pcap default(-k all): 0 alert(s) for sid 1091320 where the original gave >= 1 alert(s) in the same mode: Snort's default checksum mode skips packets whose TCP/UDP checksum is wrong (NIC offload): the evaluation needs -k none (config checksum_mode: none)
+PASS runtime   attack-vsftpd.pcap: exit 0, 16 packets analyzed
+PASS profile   checksum-bad/attack-vsftpd.pcap -k none: 1 alert(s) for sid 1091320, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 80 frames, 80 tcp, sha256 742a055ba7be matches, source sha256 1763a8eed18d matches, source verify PASS (5 checks)
+PASS runtime   benign.pcap: exit 0, 80 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 80 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 23 frames, 23 tcp, sha256 1bc2253744d1 matches, source sha256 b2a3908ddf86 matches, source verify PASS (6 checks)
+PASS runtime   benign.pcap: exit 0, 23 packets analyzed (-k all)
+PASS profile   checksum-bad/benign.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   benign.pcap: exit 0, 23 packets analyzed
+PASS profile   checksum-bad/benign.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad attack.pcap: attack.pcap, 110 frames, 110 tcp, sha256 1d2aaccd5757 matches, source sha256 54ccea8feb4c matches, source verify PASS (6 checks)
+PASS runtime   attack.pcap: exit 0, 110 packets analyzed (-k all)
+PASS profile   checksum-bad/attack.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   attack.pcap: exit 0, 110 packets analyzed
+PASS profile   checksum-bad/attack.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad win-keepalive.pcap: win-keepalive.pcap, 72 frames, 72 tcp, sha256 d4c9d73acc9c matches, source sha256 cccb0354294c matches, source verify PASS (11 checks)
+PASS runtime   win-keepalive.pcap: exit 0, 72 packets analyzed (-k all)
+PASS profile   checksum-bad/win-keepalive.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   win-keepalive.pcap: exit 0, 72 packets analyzed
+PASS profile   checksum-bad/win-keepalive.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad tls-retry-reset.pcap: tls-retry-reset.pcap, 36 frames, 36 tcp, sha256 6d0fc4b4a9a6 matches, source sha256 3b63363f6de7 matches, source verify PASS (8 checks)
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed (-k all)
+PASS profile   checksum-bad/tls-retry-reset.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS profile   checksum-bad/tls-retry-reset.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad browser-cdn-burst.pcap: browser-cdn-burst.pcap, 190 frames, 190 tcp, sha256 f0250d3f1478 matches, source sha256 a127c9e53403 matches, source verify PASS (7 checks)
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed (-k all)
+PASS profile   checksum-bad/browser-cdn-burst.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS profile   checksum-bad/browser-cdn-burst.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad dns.pcap: dns.pcap, 20 frames, 20 udp, sha256 bec315be2e81 matches, source sha256 bd4c28dd6595 matches, source verify PASS (12 checks)
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed (-k all)
+PASS profile   checksum-bad/dns.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS profile   checksum-bad/dns.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad rdp.pcap: rdp.pcap, 30 frames, 30 tcp, sha256 ad0b0606e110 matches, source sha256 18c02b5e8222 matches, source verify PASS (9 checks)
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed (-k all)
+PASS profile   checksum-bad/rdp.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS profile   checksum-bad/rdp.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad smb.pcap: smb.pcap, 42 frames, 42 tcp, sha256 2bc5c3552a54 matches, source sha256 2e02830251cc matches, source verify PASS (10 checks)
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed (-k all)
+PASS profile   checksum-bad/smb.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+PASS profile   checksum-bad/smb.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad internet-scan.pcap: internet-scan.pcap, 43 frames, 43 tcp, sha256 47d53be05a91 matches, source sha256 b9cfa2dcdffd matches, source verify PASS (11 checks)
+PASS runtime   internet-scan.pcap: exit 0, 43 packets analyzed (-k all)
+PASS profile   checksum-bad/internet-scan.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   internet-scan.pcap: exit 0, 43 packets analyzed
+PASS profile   checksum-bad/internet-scan.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad tls-retry-reset-nat.pcap: tls-retry-reset-nat.pcap, 180 frames, 180 tcp, sha256 d46b28b51394 matches, source sha256 5452faa12cf8 matches, source verify PASS (11 checks)
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed (-k all)
+PASS profile   checksum-bad/tls-retry-reset-nat.pcap default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS profile   checksum-bad/tls-retry-reset-nat.pcap -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-vsftpd.pcap: attack-vsftpd.pcapng, 16 frames, format only, sha256 7f56652f37b1 matches, source sha256 7ba823e24605 matches, source verify PASS (3 checks)
+PASS runtime   attack-vsftpd.pcapng: exit 0, 16 packets analyzed (-k all)
+PASS profile   pcapng/attack-vsftpd.pcapng default(-k all): 1 alert(s) for sid 1091320, same verdict as the original (>= 1 alert(s))
+PASS runtime   attack-vsftpd.pcapng: exit 0, 16 packets analyzed
+PASS profile   pcapng/attack-vsftpd.pcapng -k none: 1 alert(s) for sid 1091320, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 80 frames, format only, sha256 3c9d2a0e21d1 matches, source sha256 1763a8eed18d matches, source verify PASS (5 checks)
+PASS runtime   benign.pcapng: exit 0, 80 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 80 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 23 frames, format only, sha256 74132011834f matches, source sha256 b2a3908ddf86 matches, source verify PASS (6 checks)
+PASS runtime   benign.pcapng: exit 0, 23 packets analyzed (-k all)
+PASS profile   pcapng/benign.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   benign.pcapng: exit 0, 23 packets analyzed
+PASS profile   pcapng/benign.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack.pcap: attack.pcapng, 110 frames, format only, sha256 8c66d1c2ef17 matches, source sha256 54ccea8feb4c matches, source verify PASS (6 checks)
+PASS runtime   attack.pcapng: exit 0, 110 packets analyzed (-k all)
+PASS profile   pcapng/attack.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   attack.pcapng: exit 0, 110 packets analyzed
+PASS profile   pcapng/attack.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng win-keepalive.pcap: win-keepalive.pcapng, 72 frames, format only, sha256 22ad7849b190 matches, source sha256 cccb0354294c matches, source verify PASS (11 checks)
+PASS runtime   win-keepalive.pcapng: exit 0, 72 packets analyzed (-k all)
+PASS profile   pcapng/win-keepalive.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   win-keepalive.pcapng: exit 0, 72 packets analyzed
+PASS profile   pcapng/win-keepalive.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tls-retry-reset.pcap: tls-retry-reset.pcapng, 36 frames, format only, sha256 9d3717cb5840 matches, source sha256 3b63363f6de7 matches, source verify PASS (8 checks)
+PASS runtime   tls-retry-reset.pcapng: exit 0, 36 packets analyzed (-k all)
+PASS profile   pcapng/tls-retry-reset.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   tls-retry-reset.pcapng: exit 0, 36 packets analyzed
+PASS profile   pcapng/tls-retry-reset.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng browser-cdn-burst.pcap: browser-cdn-burst.pcapng, 190 frames, format only, sha256 611c00395242 matches, source sha256 a127c9e53403 matches, source verify PASS (7 checks)
+PASS runtime   browser-cdn-burst.pcapng: exit 0, 190 packets analyzed (-k all)
+PASS profile   pcapng/browser-cdn-burst.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   browser-cdn-burst.pcapng: exit 0, 190 packets analyzed
+PASS profile   pcapng/browser-cdn-burst.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng dns.pcap: dns.pcapng, 20 frames, format only, sha256 f68b8f3ac853 matches, source sha256 bd4c28dd6595 matches, source verify PASS (12 checks)
+PASS runtime   dns.pcapng: exit 0, 20 packets analyzed (-k all)
+PASS profile   pcapng/dns.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   dns.pcapng: exit 0, 20 packets analyzed
+PASS profile   pcapng/dns.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng rdp.pcap: rdp.pcapng, 30 frames, format only, sha256 2b8a5e6165bb matches, source sha256 18c02b5e8222 matches, source verify PASS (9 checks)
+PASS runtime   rdp.pcapng: exit 0, 30 packets analyzed (-k all)
+PASS profile   pcapng/rdp.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   rdp.pcapng: exit 0, 30 packets analyzed
+PASS profile   pcapng/rdp.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng smb.pcap: smb.pcapng, 42 frames, format only, sha256 9882c56b30b6 matches, source sha256 2e02830251cc matches, source verify PASS (10 checks)
+PASS runtime   smb.pcapng: exit 0, 42 packets analyzed (-k all)
+PASS profile   pcapng/smb.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   smb.pcapng: exit 0, 42 packets analyzed
+PASS profile   pcapng/smb.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng internet-scan.pcap: internet-scan.pcapng, 43 frames, format only, sha256 8cde75aa748b matches, source sha256 b9cfa2dcdffd matches, source verify PASS (11 checks)
+PASS runtime   internet-scan.pcapng: exit 0, 43 packets analyzed (-k all)
+PASS profile   pcapng/internet-scan.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   internet-scan.pcapng: exit 0, 43 packets analyzed
+PASS profile   pcapng/internet-scan.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tls-retry-reset-nat.pcap: tls-retry-reset-nat.pcapng, 180 frames, format only, sha256 dd90f4035989 matches, source sha256 5452faa12cf8 matches, source verify PASS (11 checks)
+PASS runtime   tls-retry-reset-nat.pcapng: exit 0, 180 packets analyzed (-k all)
+PASS profile   pcapng/tls-retry-reset-nat.pcapng default(-k all): 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+PASS runtime   tls-retry-reset-nat.pcapng: exit 0, 180 packets analyzed
+PASS profile   pcapng/tls-retry-reset-nat.pcapng -k none: 0 alert(s) for sid 1091320, same verdict as the original (0 alerts)
+RESULT PASS

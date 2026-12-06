@@ -1,0 +1,9 @@
+# T1499.003-Endpoint_Denial_of_Service-HTTP2  (sid 1092116)
+# Attack: HTTP application-exhaustion flood (HULK): high-rate GET with no-cache, random query params and user-agents.
+# Signal: Cache-Control: no-cache header burst to one server (http.header + detection_filter by_dst).
+# Sources: https://github.com/grafov/hulk (httpcall: Cache-Control no-cache, random query); https://attack.mitre.org/techniques/T1499/003/ (ATT&CK T1499.003); detection: none found
+# References: ATT&CK T1499.003; CVE none found
+# Thresholds: count 50 / 2 s by_dst (behavioural; FP risk - see residual risk).
+# Evidence: lab http_floods/hulk.pcap (HULK flood, >=100 requests).
+# Lab: lab/suricata/G1/http_floods/
+alert http any any -> any any (msg:"LOCAL-G1 DOS T1499.003 HULK HTTP flood - no-cache Cache-Control burst"; flow:to_server,established; http.header; content:"Cache-Control|3a| no-cache"; nocase; detection_filter:track by_dst, count 50, seconds 2; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1499/003/; sid:1092116; rev:1;)

@@ -1,0 +1,8 @@
+# Attack: Sysinternals PsExec copies PSEXESVC.exe to ADMIN$, creates and starts the PSEXESVC service through the service control manager, then talks to it over \PSEXESVC pipes to run a command remotely.
+# Signal: SMB client to server: the UTF-16LE name "PSEXESVC" in a CREATE path, svcctl CreateServiceW stub or pipe name; distinctive because no other software uses that name.
+# Sources: https://attack.mitre.org/techniques/T1569/002/; https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/scmr.py; detection: https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules (ET POLICY PsExec service created, sid 2010781)
+# References: ATT&CK T1569.002, T1569; CVE none found
+# Thresholds: none (each SMB message carrying the name alerts). PsExec -r NAME renames the service and evades it; sid 1091311 covers that.
+# Evidence: crafted (synthetic) cyberlab traces, lab 1091310.psexec_service: attack 6 alerts, attack-sealed 6, attack-renamed (extra) 0; benign 0 on benign.pcap (crafted service listing), smb-benign.samba benign-smb2/benign-smb1 (lab captures, include net rpc service list), 7 benign-noise scenarios; smb scenario (excluded) 0; test_rule.sh RESULT PASS.
+# Lab: lab/snort/G3/labs/1091310.psexec_service (cyberlab crafted); snort-G3, issue #91 batch 2
+alert tcp any any -> any [139,445] (msg:"US26 T1569.002 PsExec - PSEXESVC service binary, service or pipe name over SMB"; flow:to_server,established; content:"P|00|S|00|E|00|X|00|E|00|S|00|V|00|C|00|",nocase,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1569/002/; reference:url,attack.mitre.org/techniques/T1569/; sid:1091310; rev:1;)

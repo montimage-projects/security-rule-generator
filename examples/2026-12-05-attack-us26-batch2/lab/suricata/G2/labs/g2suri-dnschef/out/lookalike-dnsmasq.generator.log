@@ -1,0 +1,126 @@
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=2 @172.27.0.1 bank.example.test A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54624
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;bank.example.test.		IN	A
+
+;; ANSWER SECTION:
+bank.example.test.	0	IN	A	192.0.2.66
+
+;; Query time: 0 msec
+;; SERVER: 172.27.0.1#53(172.27.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:49:03 UTC 2026
+;; MSG SIZE  rcvd: 62
+
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=2 @172.27.0.1 login.example.test A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 7783
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;login.example.test.		IN	A
+
+;; ANSWER SECTION:
+login.example.test.	0	IN	A	192.0.2.67
+
+;; Query time: 0 msec
+;; SERVER: 172.27.0.1#53(172.27.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:49:03 UTC 2026
+;; MSG SIZE  rcvd: 63
+
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=2 @172.27.0.1 bank.example.test A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 691
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;bank.example.test.		IN	A
+
+;; ANSWER SECTION:
+bank.example.test.	0	IN	A	192.0.2.66
+
+;; Query time: 0 msec
+;; SERVER: 172.27.0.1#53(172.27.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:49:03 UTC 2026
+;; MSG SIZE  rcvd: 62
+
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=2 @172.27.0.1 login.example.test A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 25859
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;login.example.test.		IN	A
+
+;; ANSWER SECTION:
+login.example.test.	0	IN	A	192.0.2.67
+
+;; Query time: 0 msec
+;; SERVER: 172.27.0.1#53(172.27.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:49:03 UTC 2026
+;; MSG SIZE  rcvd: 63
+
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=2 @172.27.0.1 bank.example.test A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 61882
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;bank.example.test.		IN	A
+
+;; ANSWER SECTION:
+bank.example.test.	0	IN	A	192.0.2.66
+
+;; Query time: 0 msec
+;; SERVER: 172.27.0.1#53(172.27.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:49:04 UTC 2026
+;; MSG SIZE  rcvd: 62
+
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +tries=1 +time=2 @172.27.0.1 login.example.test A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 57097
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;login.example.test.		IN	A
+
+;; ANSWER SECTION:
+login.example.test.	0	IN	A	192.0.2.67
+
+;; Query time: 1 msec
+;; SERVER: 172.27.0.1#53(172.27.0.1) (UDP)
+;; WHEN: Sat Dec 05 20:49:04 UTC 2026
+;; MSG SIZE  rcvd: 63
+

@@ -1,0 +1,62 @@
+{
+ "benign-smb2.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "259 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.messagetype == 0x00000002' matches 5 frame(s), expected 1..\u221e [claim: NTLM challenge from Samba]"
+   },
+   {
+    "ok": true,
+    "check": "'ntlmssp.ntlmserverchallenge == aa:aa:aa:aa:aa:aa:aa:aa' matches 0 frame(s), expected 0..0 [claim: random challenge]"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 5' matches 32 frame(s), expected 3..\u221e [claim: file and pipe opens]"
+   },
+   {
+    "ok": true,
+    "check": "'dcerpc.pkt_type == 0' matches 22 frame(s), expected 3..\u221e [claim: RPC requests over SMB]"
+   }
+  ],
+  "frames": 259,
+  "linktype": "ether",
+  "duration": "0.628060 seconds",
+  "sha256": "5ba30e775b653910e4a3dd06b2ebb81505ea08ae932b1da2cf7ac1802f9f05a2"
+ },
+ "benign-smb1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "93 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x73' matches 4 frame(s), expected 1..\u221e [claim: SMB1 session setup]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x33' matches 0 frame(s), expected 0..0 [claim: no TRANS2 secondary]"
+   },
+   {
+    "ok": true,
+    "check": "'smb.cmd == 0x2e || smb.cmd == 0xa2' matches 8 frame(s), expected 1..\u221e [claim: file access]"
+   }
+  ],
+  "frames": 93,
+  "linktype": "ether",
+  "duration": "0.407370 seconds",
+  "sha256": "10f7a6ebbba6dde003fc9c3fa444050a5cd8c256e4646d5eeb1233909df1b90a"
+ }
+}

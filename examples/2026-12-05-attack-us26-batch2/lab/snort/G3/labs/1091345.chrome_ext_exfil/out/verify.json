@@ -1,0 +1,58 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "20 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"Origin: chrome-extension://\"' matches 2 frame(s), expected 2..\u221e [claim: extension-origin POSTs]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"search?q=\"' matches 1 frame(s), expected 1..\u221e [claim: search URLs forwarded]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 9200' matches 12 frame(s), expected 1..\u221e [claim: collector port]"
+   }
+  ],
+  "frames": 20,
+  "linktype": "ether",
+  "duration": "0.011499 seconds",
+  "sha256": "681f7a9d34280bd0496206adb82f6b9942bbff2f101b6255dab83770215a5955"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "40 frames (1..5000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 4 frame(s), expected 3..\u221e [claim: HTTP requests]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"Origin: chrome-extension://\"' matches 1 frame(s), expected 1..\u221e [claim: near miss: extension POST without URLs]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"search?q=\"' matches 1 frame(s), expected 1..\u221e [claim: ordinary search]"
+   }
+  ],
+  "frames": 40,
+  "linktype": "ether",
+  "duration": "0.023498 seconds",
+  "sha256": "e223f15bac5e52cef7368c487b93efe2b45f0630ccf19f311be2ee315f62fa70"
+ }
+}

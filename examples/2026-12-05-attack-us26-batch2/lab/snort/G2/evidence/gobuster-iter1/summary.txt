@@ -1,0 +1,18 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091225 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance attack-gobuster.pcap: lab capture, sha256 cc17e8075b19 matches, cyberlab verify 5 check(s) ok, lab 1091223.sg2_web_dirscan, 9339 frames
+PASS provenance benign.pcap: lab capture, sha256 afc9789e6b40 matches, cyberlab verify 5 check(s) ok, lab 1091223.sg2_web_dirscan, 180 frames
+PASS provenance attack-dirb.pcap: lab capture, sha256 4fb97a07e16f matches, cyberlab verify 5 check(s) ok, lab 1091223.sg2_web_dirscan, 9271 frames
+PASS runtime   attack-gobuster.pcap: exit 0, 9339 packets analyzed
+PASS attack    attack-gobuster.pcap: 4615 alert(s) for sid 1091225 (need >= 1)
+PASS runtime   benign.pcap: exit 0, 180 packets analyzed
+PASS benign    benign.pcap: 0 alerts for sid 1091225
+PASS runtime   attack-dirb.pcap: exit 0, 9271 packets analyzed
+PASS benign    attack-dirb.pcap: 0 alerts for sid 1091225
+SHA256 3acf07a08fcde0fc8ee6ce716c37a6ff1f772eb61daf091b8462c0c2259c8935 rules/1091225.sg2_gobuster_ua.rules
+SHA256 cc17e8075b19f076ed9f18393c18788d1d23c3f5cf7f9992643f8a5d4198f3d9 labs/1091223.sg2_web_dirscan/out/attack-gobuster.pcap
+SHA256 afc9789e6b40d5dd80b61009d77d4ddde955139164d98f0242f899a4a65de623 labs/1091223.sg2_web_dirscan/out/benign.pcap
+SHA256 4fb97a07e16f9435c46de4b0eb09555d6dbb944e2da75113f3a0757e17836823 labs/1091223.sg2_web_dirscan/out/attack-dirb.pcap
+RESULT PASS

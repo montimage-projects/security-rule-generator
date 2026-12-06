@@ -1,0 +1,110 @@
+{
+ "attack-udp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "63 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'openvpn.opcode == 0x07' matches 1 frame(s), expected 1..\u221e [claim: P_CONTROL_HARD_RESET_CLIENT_V2 (OpenVPN ssl_pkt.h)]"
+   },
+   {
+    "ok": true,
+    "check": "'openvpn.opcode == 0x08' matches 1 frame(s), expected 1..\u221e [claim: P_CONTROL_HARD_RESET_SERVER_V2]"
+   },
+   {
+    "ok": true,
+    "check": "'openvpn.opcode == 0x09' matches 22 frame(s), expected 5..\u221e [claim: data channel (P_DATA_V2, --ping 1 keepalives) after the TLS handshake]"
+   }
+  ],
+  "frames": 63,
+  "linktype": "ether",
+  "duration": "19.178333 seconds",
+  "sha256": "b11713131a80c9508fb387755c1fce5ed1eda0b4a9844fe00035f818eb3c3c4a"
+ },
+ "attack-udp-tlscrypt.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "64 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport == 1194 && udp.payload[0] == 0x38' matches 1 frame(s), expected 1..\u221e [claim: client hard reset V2 (opcode byte cleartext under tls-crypt)]"
+   },
+   {
+    "ok": true,
+    "check": "'udp.srcport == 1194 && udp.payload[0] == 0x40' matches 1 frame(s), expected 1..\u221e"
+   }
+  ],
+  "frames": 64,
+  "linktype": "ether",
+  "duration": "19.244062 seconds",
+  "sha256": "a1fe45c7c5ea748e12c85d481a0965e72254ebf33c815e9dbaec7677ce8c02fc"
+ },
+ "attack-tcp.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "83 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 1194 && tcp.len > 0' matches 17 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'openvpn.opcode == 0x07' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'openvpn.opcode == 0x08' matches 1 frame(s), expected 1..\u221e"
+   }
+  ],
+  "frames": 83,
+  "linktype": "ether",
+  "duration": "17.297257 seconds",
+  "sha256": "05fd3952e91381ed584b422b37a7b3c29e7220e5826c743bec192596a8f11d74"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "48 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'udp.dstport == 1194' matches 3 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 1194 && tcp.payload[0] == 0x16' matches 1 frame(s), expected 1..\u221e [claim: a TLS ClientHello record to port 1194]"
+   },
+   {
+    "ok": true,
+    "check": "'openvpn.opcode == 0x07' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 48,
+  "linktype": "ether",
+  "duration": "7.204945 seconds",
+  "sha256": "de2c4c5d57dc454058a6a3b34faf5072ef3fbc4796a5fee57721706893e7b6a0"
+ }
+}

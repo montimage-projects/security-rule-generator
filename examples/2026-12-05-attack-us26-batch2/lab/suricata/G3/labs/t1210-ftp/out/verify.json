@@ -1,0 +1,122 @@
+{
+ "attack-vsftpd.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "16 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"USER\" && ftp.request.arg contains \":)\"' matches 1 frame(s), expected 1..\u221e [claim: vsftpd_234_backdoor.rb: user name ending in \":)\"]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response' matches 7 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 7 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 16,
+  "linktype": "ether",
+  "duration": "0.001527 seconds",
+  "sha256": "f3c11e548e36fead5716bc7d8da318585c979ee1c473b3fb6d6cad156ed71a18"
+ },
+ "attack-proftpd.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "15 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"HELP\" && ftp.request.arg == \"ACIDBITCHEZ\"' matches 2 frame(s), expected 1..\u221e [claim: proftpd_133c_backdoor.rb: HELP ACIDBITCHEZ]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response' matches 7 frame(s), expected 2..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 7 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 15,
+  "linktype": "ether",
+  "duration": "0.001479 seconds",
+  "sha256": "bd58876be89dff40b1c47931b72fabc546bb4c2df67cbc22d7575494ad09e90e"
+ },
+ "attack-modcopy.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "19 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"SITE\" && ftp.request.arg contains \"CPFR /proc/self/\"' matches 1 frame(s), expected 1..\u221e [claim: proftpd_modcopy_exec.rb: SITE CPFR /proc/self/cmdline]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"SITE\" && ftp.request.arg contains \"CPTO\" && ftp.request.arg contains \"<?php\"' matches 1 frame(s), expected 1..\u221e [claim: proftpd_modcopy_exec.rb: SITE CPTO of a PHP marker]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 11 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 19,
+  "linktype": "ether",
+  "duration": "0.001560 seconds",
+  "sha256": "5c26568e255c2d362a3e6e23f55bf377a830813ebf2768f36da7ee986e964f12"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "54 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.response.code == 230' matches 1 frame(s), expected 1..\u221e [claim: one successful login]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"SITE\"' matches 1 frame(s), expected 1..\u221e [claim: look-alike: a normal SITE command]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.command == \"HELP\"' matches 2 frame(s), expected 1..\u221e [claim: look-alike: a normal HELP command]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp.request.arg contains \":)\" || ftp.request.arg contains \"ACIDBITCHEZ\" || ftp.request.arg contains \"CPFR\" || ftp.request.arg contains \"CPTO\"' matches 0 frame(s), expected 0..0 [claim: none of the attack markers]"
+   },
+   {
+    "ok": true,
+    "check": "'ftp' matches 39 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 54,
+  "linktype": "ether",
+  "duration": "0.031726 seconds",
+  "sha256": "d2803feffbff23ed316bde314a7ae3697a68ee909efdd5c16450d13754e0e51b"
+ }
+}

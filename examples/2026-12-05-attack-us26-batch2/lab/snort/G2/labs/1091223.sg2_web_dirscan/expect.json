@@ -1,0 +1,54 @@
+{
+ "max_frames": 300000,
+ "traces": {
+  "attack-dirb.pcap": [
+   {
+    "filter": "http.request",
+    "min": 4000,
+    "claim": "one request per word of dirb common.txt (4614 words)"
+   },
+   {
+    "filter": "http.response.code == 404",
+    "min": 4000,
+    "claim": "most words are not found"
+   },
+   {
+    "filter": "tcp.port == 80",
+    "min": 8000,
+    "endpoints": 2
+   }
+  ],
+  "attack-gobuster.pcap": [
+   {
+    "filter": "http.user_agent contains \"gobuster/\"",
+    "min": 4000,
+    "claim": "gobuster default User-Agent gobuster/<version> (libgobuster)"
+   },
+   {
+    "filter": "http.response.code == 404",
+    "min": 4000
+   },
+   {
+    "filter": "tcp.port == 80",
+    "min": 8000,
+    "endpoints": 2
+   }
+  ],
+  "benign.pcap": [
+   {
+    "filter": "http.request",
+    "min": 20
+   },
+   {
+    "filter": "http.response.code == 404",
+    "min": 2,
+    "max": 10
+   },
+   {
+    "filter": "tcp.port == 80",
+    "min": 50,
+    "endpoints": 2
+   }
+  ]
+ }
+}

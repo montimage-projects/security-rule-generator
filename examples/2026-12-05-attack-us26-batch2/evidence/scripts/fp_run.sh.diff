@@ -1,0 +1,20 @@
+--- scripts/fp_run.sh	2026-12-05 20:54:08.033560019 +0100
++++ scripts-b2/fp_run.sh	2026-12-05 22:57:43.465006682 +0100
+@@ -19,12 +19,14 @@
+ FP_EXP="${FP_EXP:-$ATT_EXP/fp}"
+ sets=("$@"); [ ${#sets[@]} -gt 0 ] || sets=(et2-max et2-default et-suricata snort suricata mmt)
+ mkdir -p "$FP_EXP/logs" "$FP_EXP/out"
+-for d in et et2 mmt-run; do ln -sfn "$(readlink -f "$ATT_EXP/$d")" "$FP_EXP/$d"; done
++for d in et et2; do [ -e "$ATT_EXP/$d" ] && ln -sfn "$(readlink -f "$ATT_EXP/$d")" "$FP_EXP/$d"; done
++# b2: the MMT Docker shim bind-mounts the realpath of the cwd but runs with -w "$PWD", so mmt-run must be a
++# real directory, not a symlink: copy the compiled rules (both copies are hashed below)
++rm -rf "$FP_EXP/mmt-run"; mkdir -p "$FP_EXP/mmt-run/rules"; cp -p "$ATT_EXP"/mmt-run/rules/*.so "$FP_EXP/mmt-run/rules/"
+ # provenance: the rules each ruleset replayed (hashes only); re-checked at the end, since the
+ # rules are read live from the bundle and must not change during the run
+ rulehash() { sha256sum "$ATT_BUNDLE/evidence/replay/snort.rules" "$ATT_BUNDLE/evidence/replay/suricata.rules" \
+-    "$ATT_BUNDLE"/mmt-rules/*.xml "$ATT_EXP"/mmt-run/rules/*.so \
+-    "$ATT_EXP/et2/conf/et2-default.rules" "$ATT_EXP/et2/conf/et2-max.rules" "$ATT_EXP/et/enabled.rules" 2>&1 \
++    "$ATT_BUNDLE"/mmt-rules/*.xml "$ATT_EXP"/mmt-run/rules/*.so "$FP_EXP"/mmt-run/rules/*.so 2>&1 \
+     | sed "s#$HOME#~#"; }
+ rulehash > "$FP_EXP/rules.sha256"
+ # jobs: biggest capture first, all rulesets of one capture next to each other (mixes heavy and light engines)

@@ -1,0 +1,33 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   362.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   wan-stock-challenge.pcap exit=0
+PASS attack    wan-stock-challenge.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796517131,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796516812.017013,"counter":22,"attributes":[["tcp.payload_len",275],["tcp.p_payload",""]]},"event_2":{"timestamp":1796516812.017013,"counter":22,"attributes":[["ip.s
+PASS runtime   wan-fixed-challenge.pcap exit=0
+PASS attack    wan-fixed-challenge.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796517131,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796516785.106950,"counter":23,"attributes":[["tcp.payload_len",275],["tcp.p_payload",""]]},"event_2":{"timestamp":1796516785.106950,"counter":23,"attributes":[["ip.s
+PASS runtime   wan-fixed-challenge-smb1.pcap exit=0
+PASS attack    wan-fixed-challenge-smb1.pcap: 1 alert(s) for rule 362 (need >= 1)
+     sample: 10,0,"",1796517132,362,"detected","attack","Forced authentication capture server (T1187): NTLM CHALLENGE with a fixed capture-tool server challenge (impacket 41x8 or AAx8, Responder/impacket 1122334455667788)",{"event_1":{"timestamp":1796516835.268861,"counter":23,"attributes":[["tcp.payload_len",282],["tcp.p_payload",""]]},"event_2":{"timestamp":1796516835.268861,"counter":23,"attributes":[["ip.s
+PASS runtime   wan-benign.pcap exit=0
+PASS benign    wan-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad wan-stock-challenge.pcap: wan-stock-challenge.pcap, 45 frames, 38 tcp, sha256 b0f98406e7f3 matches, source sha256 2aa7b9c9082b matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/wan-stock-challenge.pcap: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad wan-fixed-challenge.pcap: wan-fixed-challenge.pcap, 46 frames, 39 tcp, sha256 2a4ea90b42cc matches, source sha256 b0109188676b matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/wan-fixed-challenge.pcap: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad wan-fixed-challenge-smb1.pcap: wan-fixed-challenge-smb1.pcap, 36 frames, 29 tcp, sha256 fa33d4c51cc0 matches, source sha256 bcf7d0153742 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/wan-fixed-challenge-smb1.pcap: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad wan-benign.pcap: wan-benign.pcap, 60 frames, 53 tcp, sha256 2cbcb6c0ede6 matches, source sha256 e439790b7aad matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/wan-benign.pcap: 0 alert(s) for rule 362, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng wan-stock-challenge.pcap: wan-stock-challenge.pcapng, 45 frames, format only, sha256 f984cf28c975 matches, source sha256 2aa7b9c9082b matches, source verify PASS (7 checks)
+PASS profile   pcapng/wan-stock-challenge.pcapng: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng wan-fixed-challenge.pcap: wan-fixed-challenge.pcapng, 46 frames, format only, sha256 807a8a1476c7 matches, source sha256 b0109188676b matches, source verify PASS (7 checks)
+PASS profile   pcapng/wan-fixed-challenge.pcapng: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng wan-fixed-challenge-smb1.pcap: wan-fixed-challenge-smb1.pcapng, 36 frames, format only, sha256 7e68f515e068 matches, source sha256 bcf7d0153742 matches, source verify PASS (7 checks)
+PASS profile   pcapng/wan-fixed-challenge-smb1.pcapng: 1 alert(s) for rule 362, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng wan-benign.pcap: wan-benign.pcapng, 60 frames, format only, sha256 f3dd16b95b78 matches, source sha256 e439790b7aad matches, source verify PASS (6 checks)
+PASS profile   pcapng/wan-benign.pcapng: 0 alert(s) for rule 362, same verdict as the original (0 alerts)
+RESULT PASS

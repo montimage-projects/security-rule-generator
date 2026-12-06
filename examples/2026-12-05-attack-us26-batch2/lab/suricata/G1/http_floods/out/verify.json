@@ -1,0 +1,122 @@
+{
+ "slowloris.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "3352 frames (1..60000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80' matches 120 frame(s), expected 60..\u221e [claim: many half-open slowloris connections (>=60 SYNs)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp matches \"X-a:\"' matches 960 frame(s), expected 50..\u221e [claim: repeated slowloris keep-alive 'X-a:' partial headers]"
+   }
+  ],
+  "frames": 3352,
+  "linktype": "ether",
+  "duration": "15.971863 seconds",
+  "sha256": "2a2c789c6515d35fdd3d3d60f3f9f5009b847143d14659b7719420e1bc733e8e"
+ },
+ "slowhttptest.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "3202 frames (1..60000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2 && tcp.dstport==80' matches 127 frame(s), expected 60..\u221e [claim: many slowhttptest connections (>=60 SYNs)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp matches \"TESTING_PURPOSES_ONLY\"' matches 127 frame(s), expected 20..\u221e [claim: slowhttptest default 'Referer: TESTING_PURPOSES_ONLY']"
+   }
+  ],
+  "frames": 3202,
+  "linktype": "ether",
+  "duration": "19.001499 seconds",
+  "sha256": "b4399e38f528b3e7408e1d389fc9423fe2c90fb8b12180cc06950f64a2952d0b"
+ },
+ "hulk.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "122172 frames (1..800000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 10083 frame(s), expected 100..\u221e [claim: a HULK HTTP request flood (>=100 requests)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.cache_control contains \"no-cache\"' matches 10083 frame(s), expected 50..\u221e [claim: HULK Cache-Control: no-cache on each request]"
+   }
+  ],
+  "frames": 122172,
+  "linktype": "ether",
+  "duration": "4.955945 seconds",
+  "sha256": "47bb18ea253d500945d06fa8e285a152bc6e84529710a84704c89bbfc60977c7"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "192 frames (1..60000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 16 frame(s), expected 1..\u221e [claim: ordinary benign GETs]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn==1 && tcp.flags.ack==0 && ip.dst==198.51.100.2' matches 16 frame(s), expected 0..40 [claim: benign below flood connection count]"
+   }
+  ],
+  "frames": 192,
+  "linktype": "ether",
+  "duration": "7.093772 seconds",
+  "sha256": "15461c25f2ed23f5ecf487c4a9ee7aaf36b256facc4ca816a1a801fb74c64791"
+ },
+ "goldeneye.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "321671 frames (1..800000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && ip.dst==198.51.100.2' matches 26875 frame(s), expected 100..\u221e [claim: a GoldenEye HTTP request flood (>=100 requests)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.cache_control contains \"no-cache\" || http.cache_control contains \"max-age=0\"' matches 26875 frame(s), expected 50..\u221e [claim: GoldenEye no-cache / max-age=0 Cache-Control]"
+   }
+  ],
+  "frames": 321671,
+  "linktype": "ether",
+  "duration": "11.809940 seconds",
+  "sha256": "986a7d01edf3adce1d10e4e55959d201260e470031a1f28b7999f392a935d5c9"
+ }
+}

@@ -1,0 +1,42 @@
+<beginning>
+<!-- Attack: a direct UDP flood (T1498.001) sends a high volume of UDP datagrams to one victim service to exhaust bandwidth; hping3 flood UDP mode and Caldera's UDP flood emit hundreds to thousands of small datagrams per second from one source to one (address, port).
+     Signal: UDP, client to server, at least 300 datagrams from one source to the same (destination address, destination port) within one 1 s bucket; distinctive because a legitimate UDP service (DNS, NTP, QUIC, games) answers or is bidirectional and does not receive hundreds of one-way datagrams per second from a single source.
+     Sources: https://attack.mitre.org/techniques/T1498/001/ (AN1435 flooding tools like hping3/nping); https://github.com/antirez/hping (hping3 flood/UDP modes); detection: https://attack.mitre.org/techniques/T1498/001/ (AN0970 high-rate UDP beyond interface norms)
+     References: ATT&CK T1498.001; CAPEC CAPEC-125; CVE none found
+     Thresholds: 300 UDP datagrams per (source, destination, dest port) per 1 s bucket, one alert per bucket. hping3 at -i u1500 sent ~500/s in the lab. MMT_SEC_UDPFLOOD_NEED overrides.
+     Evidence: pcap/udpflood.pcap (lab capture, real hping3 3.0.0 UDP flood on isolated bridge). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="320" type_property="ATTACK"
+    description="UDP flood (T1498.001): 300+ UDP datagrams from one source to one server port within 1 s (hping3/Caldera/LOIC UDP)">
+    <event value="COMPUTE" event_id="1"
+        description="UDP datagram; counts per source/destination/dest-port/second and fires at the threshold"
+        boolean_expression="(#em_udp_flood( ip.src, ip.dst, udp.dest_port, meta.utime ) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define UF_SLOTS 8192
+#define UF_WAYS 4
+static int UF_NEED = 300;
+static inline unsigned int em_uf_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0]; a = a*256u + d[1]; a = a*256u + d[2]; return a*256u + d[3];
+}
+struct em_uf_slot { unsigned int s, d, port; long sec; unsigned int n; int fired; };
+static struct em_uf_slot em_uf_tab[UF_SLOTS];
+void on_load(){ const char *e = getenv("MMT_SEC_UDPFLOOD_NEED"); if(e){ int v = atoi(e); if(v>0) UF_NEED = v; } mmt_info("udp_flood need=%d", UF_NEED); }
+static inline int em_udp_flood( const void *src, const void *dst, double port, const void *tv ){
+	const struct timeval *now = (const struct timeval *) tv;
+	unsigned int s, d, h, w; struct em_uf_slot *e = 0, *c;
+	if( src == 0 || dst == 0 || now == 0 ) return 0;
+	s = em_uf_ip4(src); d = em_uf_ip4(dst);
+	h = ( s*2654435761u ^ d*40503u ^ ((unsigned int)port)*97u ) % UF_SLOTS;
+	for( w = 0; w < UF_WAYS; w++ ){ c = &em_uf_tab[(h+w)%UF_SLOTS];
+		if( c->s==s && c->d==d && c->port==(unsigned int)port && c->sec==now->tv_sec ){ e=c; break; } }
+	if( e == 0 ){ for( w = 0; w < UF_WAYS; w++ ){ c = &em_uf_tab[(h+w)%UF_SLOTS];
+		if( c->sec != now->tv_sec ){ e=c; break; } } if( e==0 ) e=&em_uf_tab[h];
+		e->s=s; e->d=d; e->port=(unsigned int)port; e->sec=now->tv_sec; e->n=0; e->fired=0; }
+	e->n++;
+	if( !e->fired && e->n >= (unsigned int)UF_NEED ){ e->fired=1; return 1; }
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,42 @@
+capture	technique	tactic	origin	attack	protocol	tool	group	paper_RS1	RS2	RS3	RS4	RS5	RS6	mmt_rules	snort_sids	suricata_sids
+T1003.006-OS_Credential_Dumping-DCERPC	T1003	Credential Access	New	Obtain the krbtgt account credentials (Active Directory Kerberos account)	DCERPC	mimikazt	G3	●	○	●	●	●	●	360	1091301	1092360
+T1033-System_Owner-DCERPC	T1033	Discovery	New	Discover user sessions on a remote host	DCERPC	quser, qwinsta	G3	○	○	○	●	●	●	361	1091305, 1091306	1092370, 1092371
+T1048.003-Exfiltration_Over_Alternative_Protocol-ICMP	T1048	Exfiltration	New	Exfiltration over ICMP	ICMP	hping3	G2	1/2	○	1/2	●	●	●	341	1091203	1092203
+T1048.003-Exfiltration_Over_Alternative_Protocol-TCP	T1048	Exfiltration	New	Exfiltration over FTP	TCP	Caldera	G2	1/2	○	1/2	●	●	●	340	1091201	1092201
+T1070.005-Indicator_Removal-SMB	T1070	Defense Evasion	New	Remove established Windows Network Share connections	SMB	Comando Net Use	G3	○	○	○	○	●	●	—	—	—
+T1071.004-Application_Layer_Protocol-DNS	T1071	Command and Control	New	Command and Control over DNS	DNS	dnscat2	G2	●	○	●	●	●	●	342, 343	1091205, 1091206	1092205, 1092206
+T1133-External_Remote_Services	T1133	Initial Access	New	Access a VPN using stolen credentials from an unauthorized device	-	OpenVPN	G2	○	○	○	●	●	●	—	—	1092207, 1092208
+T1176-Browser_Extensions-HTTP	T1176	Persistence	New	Install a Chrome browser plugin that forwards user search information to a remote server	HTTP	Malicious-browser-extension	G3	○	○	○	●	●	●	—	1091345	1092310, 1092311, 1092312
+T1187-Forced_Authentication-SMB1	T1187	Credential Access	New	Force an authentication attempt against a server to capture credentials	SMB	SMB, NTLMssp-Extract	G3	○	○	○	●	●	●	362	1091335	1092381, 1092382
+T1187-Forced_Authentication-SMB2	T1187	Credential Access	New	Force an authentication attempt against a server to capture credentials	SMB	SMB, NTLMssp-Extract	G3	○	○	○	●	●	●	362	1091335 (shared with SMB1)	1092380, 1092382 (shared with SMB1)
+T1204.001-User_Execution-TCP	T1204	Execution	New	Malicious link	TCP	wget	G3	○	○	○	○	●	●	363	1091325, 1091326	1092320
+T1205.001-Traffic_Signaling-TCP	T1205	Command and Control	New	Remotely hide and activate a network port	TCP	Knockd	G2	●	○	●	●	●	●	345	1091209	1092209
+T1210-Exploitation_of_Remote_Services-FTP	T1210	Lateral Movement	New	Remote code execution exploiting an FTP server vulnerability	FTP	Metasploit	G3	2/3	1/3	2/3	●	●	●	364, 365	1091320, 1091321, 1091322	1092330, 1092331, 1092332
+T1210-Exploitation_of_Remote_Services-SMB	T1210	Lateral Movement	New	EternalBlue exploit	SMB	Metasploit	G3	2/3	1/3	2/3	●	●	●	366	1091315, 1091316	1092340, 1092341, 1092342
+T1219-Remote_Access_Software-TCP	T1219	Command and Control	New	Use TeamViewer as an alternate communication channel	TCP	TeamViewer	G2	1/2	○	1/2	1/2	●	●	346, 348	1091211	1092212
+T1219-Remote_Access_Software-UDP	T1219	Command and Control	New	Use TeamViewer as an alternate communication channel	UDP	TeamViewer	G2	1/2	○	1/2	1/2	●	●	347, 348	1091212, 1091213	1092213
+T1482-Domain_Trust_Discovery-LDAP	T1482	Discovery	New	Active Directory trusted domain discovery	LDAP	dsquery	G3	●	○	●	●	●	●	367	1091340	1092390
+T1498.001-Network_Denial_of_Service-UDP	T1498	Impact	New	UDP flood	UDP	Caldera, hping3	G1	3/8	2/8	3/8	●	●	●	320	1091101	1092101
+T1498.001-Network_Denial_of_Service-UDP1	T1498	Impact	CIC2018	UDP flood	UDP	Low Orbit Ion Canon (LOIC) for UDP, TCP, or HTTP requests	G1	3/8	2/8	3/8	●	●	●	321, 320	1091102	1092102
+T1498.001-Network_Denial_of_Service-UDP2	T1498	Impact	CIC2018	UDP flood	UDP	Low Orbit Ion Canon (LOIC) for UDP, TCP, or HTTP requests	G1	3/8	2/8	3/8	●	●	●	321, 320	1091102 (shared with UDP1)	1092103
+T1498.002-Network_Denial_of_Service-Chargen	T1498	Impact	New	Fraggle attack	Chargen	hping3	G1	3/8	2/8	3/8	●	●	●	323	1091110	1092105
+T1498.002-Network_Denial_of_Service-DNS	T1498	Impact	New	DNS amplification attack	DNS	dnsdrdos	G1	3/8	2/8	3/8	●	●	●	322	1091112	1092104
+T1498.002-Network_Denial_of_Service-ICMP	T1498	Impact	New	Smurf attack	ICMP	hping3	G1	3/8	2/8	3/8	●	●	●	324	1091111	1092106
+T1499.001-Endpoint_Denial_of_Service-TCP1	T1499	Impact	New	Denial-of-Service attack against a web server	TCP	Metasploit	G1	5/10	2/10	6/10	7/10	●	●	325	1091121	1092107
+T1499.001-Endpoint_Denial_of_Service-TCP2	T1499	Impact	New	Spoofed SYN flood	TCP	hping3	G1	5/10	2/10	6/10	7/10	●	●	325	1091120	1092108
+T1499.001-Endpoint_Denial_of_Service-TCP3	T1499	Impact	New	LAND attack	TCP	hping3	G1	5/10	2/10	6/10	7/10	●	●	326	1091120 (shared with TCP2)	1092109
+T1499.002-Endpoint_Denial_of_Service-DHCP	T1499	Impact	New	DHCP flood / DHCP starvation attack	DHCP	DHCPig, yersinia	G1	5/10	2/10	6/10	7/10	●	●	329	1091132	1092112
+T1499.002-Endpoint_Denial_of_Service-TCP1	T1499	Impact	New	SYN-ACK reflection attack	TCP	hping3	G1	5/10	2/10	6/10	7/10	●	●	330	1091133	1092113
+T1499.002-Endpoint_Denial_of_Service-TCP2	T1499	Impact	New	TCP connection reset attack	TCP	ettercap, netwox, nping	G1	5/10	2/10	6/10	7/10	●	●	—	1091134	1092114
+T1499.002-Endpoint_Denial_of_Service-TCP3	T1499	Impact	CIC2018	Low-rate HTTP request attack	TCP	Slowhttptest	G1	5/10	2/10	6/10	7/10	●	●	327	1091130	1092110
+T1499.002-Endpoint_Denial_of_Service-TCP4	T1499	Impact	CIC2018	Partial HTTP request attack	TCP	Slowloris	G1	5/10	2/10	6/10	7/10	●	●	328	1091131	1092111
+T1499.003-Endpoint_Denial_of_Service-HTTP1	T1499	Impact	CIC2018	Denial-of-Service attack against a web server	HTTP	GoldenEye	G1	5/10	2/10	6/10	7/10	●	●	332	1091140	1092115
+T1499.003-Endpoint_Denial_of_Service-HTTP2	T1499	Impact	CIC2018	Denial-of-Service attack against a web server	HTTP	Hulk	G1	5/10	2/10	6/10	7/10	●	●	332	1091141	1092116
+T1557.003-Adversary-in-the-Middle-DHCP	T1557	Credential Access	New	DHCP spoofing	DHCP	DHCPig, servidor DHCP	G2	○	○	○	●	●	●	349, 350	1091215	1092214
+T1565.002-Data_Manipulation-UDP	T1565	Impact	New	Spoof a DNS response over UDP to redirect the victim to a malicious IP address	UDP	dnschef	G2	○	○	○	●	●	●	351	1091217	1092215
+T1569.002-System_Services-SVCCTL	T1569	Execution	New	Remotely execute a service or executable file	SVCCTL	PsExec	G3	●	●	●	●	●	●	368, 369	1091310, 1091311	1092350, 1092351
+T1571-Non-Standard_Port-SSH	T1571	Command and Control	New	SSH session on port 2200	SSH	ssh	G2	●	○	●	●	●	●	352	1091219	1092216
+T1586.001-Compromise_Accounts-HTTP	T1586	Resource Development	New	Brute-force attack against a web application	HTTP	Hydra	G3	●	●	●	●	●	●	370, 371	1091330, 1091331	1092301, 1092302
+T1595.002-Active_Scanning-TCP	T1595	Reconnaissance	New	Vulnerability scanning	TCP	nmap	G2	2/3	2/3	2/3	●	●	●	353, 354	1091221, 1091222	1092217, 1092218
+T1595.003-Active_Scanning-HTTP1	T1595	Reconnaissance	New	Web application scanning	HTTP	Dirb	G2	2/3	2/3	2/3	●	●	●	355	1091223, 1091224	1092219, 1092220, 1092222
+T1595.003-Active_Scanning-HTTP2	T1595	Reconnaissance	New	Web application scanning	HTTP	GoBuster	G2	2/3	2/3	2/3	●	●	●	355, 356	1091225, 1091224 (shared with HTTP1)	1092221, 1092223

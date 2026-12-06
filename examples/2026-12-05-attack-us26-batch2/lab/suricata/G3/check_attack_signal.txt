@@ -1,0 +1,261 @@
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **Attack.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **Signal.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **Rule logic.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **Evasions.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **Sources.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: **References.** has text
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: Sources Attack: URL
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: References ATT&CK: T1586.001, T1110.001
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: References CVE: none found — searched
+PASS report.md [### Rules 1092301 and 1092302 — THC-Hydra HTTP login brute force (T1586.001)]: References CAPEC: CAPEC-49
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **Attack.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **Signal.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **Rule logic.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **Evasions.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **Sources.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: **References.** has text
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: Sources Attack: URL
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: References ATT&CK: T1176
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: References CVE: none found — searched
+PASS report.md [### Rules 1092310, 1092311 and 1092312 — Malicious-Browser-Extension exfiltration (T1176)]: References CAPEC: CAPEC-698
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **Attack.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **Signal.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **Rule logic.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **Look-alikes.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **Evasions.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **Sources.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: **References.** has text
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: Sources Attack: URL
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: References ATT&CK: T1204.001
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: References CVE: none found — searched
+PASS report.md [### Rule 1092320 — executable downloaded with Wget from a malicious link (T1204.001)]: References CAPEC: none found — searched
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **Attack.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **Signal.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **Rule logic.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **Evasions.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **Sources.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: **References.** has text
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: Sources Attack: URL
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: References ATT&CK: T1210
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: References CVE: CVE-2011-2523, CVE-2015-3306
+PASS report.md [### Rules 1092330, 1092331 and 1092332 — Metasploit FTP remote code execution (T1210)]: References CAPEC: none found — searched
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **Attack.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **Signal.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **Rule logic.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **Evasions.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **Sources.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: **References.** has text
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: Sources Attack: URL
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: References ATT&CK: T1210
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: References CVE: CVE-2017-0144
+PASS report.md [### Rules 1092340, 1092341 and 1092342 — Metasploit EternalBlue MS17-010 (T1210)]: References CAPEC: none found — searched
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **Attack.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **Signal.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **Rule logic.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **Evasions.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **Sources.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: **References.** has text
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: Sources Attack: URL
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: References ATT&CK: T1569.002, T1021.002
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: References CVE: none found — searched
+PASS report.md [### Rules 1092350 and 1092351 — PsExec remote service execution (T1569.002)]: References CAPEC: none found — searched
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **Attack.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **Signal.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **Rule logic.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **Look-alikes.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **Evasions.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **Sources.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: **References.** has text
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: Sources Attack: URL
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: References ATT&CK: T1003.006
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: References CVE: none found — searched
+PASS report.md [### Rule 1092360 — DCSync of the krbtgt account (T1003.006)]: References CAPEC: none found — searched
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **Attack.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **Signal.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **Rule logic.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **Evasions.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **Sources.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: **References.** has text
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: Sources Attack: URL
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: References ATT&CK: T1033
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: References CVE: none found — searched
+PASS report.md [### Rules 1092370 and 1092371 — qwinsta / quser remote session discovery (T1033)]: References CAPEC: CAPEC-577
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **Attack.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **Signal.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **Rule logic.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **Look-alikes.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **Evasions.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **Sources.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: **References.** has text
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: Sources Attack: URL
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: References ATT&CK: T1187
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: References CVE: none found — searched
+PASS report.md [### Rules 1092380 and 1092381 — forced SMB authentication to an outside server (T1187)]: References CAPEC: none found — searched
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **Attack.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **Signal.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **Rule logic.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **Look-alikes.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **Evasions.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **Sources.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: **References.** has text
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: Sources Attack: URL
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: Sources Detection: URL or 'none found — searched'
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: References ATT&CK: T1482
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: References CVE: none found — searched
+PASS report.md [### Rule 1092390 — dsquery domain trust discovery over LDAP (T1482)]: References CAPEC: none found — searched
+PASS 1092301.hydra_http_user_agent.rules: comment Attack: present
+PASS 1092301.hydra_http_user_agent.rules: comment Signal: present
+PASS 1092301.hydra_http_user_agent.rules: comment Sources: present
+PASS 1092301.hydra_http_user_agent.rules: comment References ATT&CK: T1586.001, T1110.001
+PASS 1092301.hydra_http_user_agent.rules: comment References CVE: none found
+PASS 1092301.hydra_http_user_agent.rules: comment References CAPEC: CAPEC-49
+PASS 1092301.hydra_http_user_agent.rules: comment References: ids match the report
+PASS 1092302.http_login_post_bruteforce.rules: comment Attack: present
+PASS 1092302.http_login_post_bruteforce.rules: comment Signal: present
+PASS 1092302.http_login_post_bruteforce.rules: comment Sources: present
+PASS 1092302.http_login_post_bruteforce.rules: comment References ATT&CK: T1586.001, T1110.001
+PASS 1092302.http_login_post_bruteforce.rules: comment References CVE: none found
+PASS 1092302.http_login_post_bruteforce.rules: comment References CAPEC: CAPEC-49
+PASS 1092302.http_login_post_bruteforce.rules: comment References: ids match the report
+PASS 1092310.browser_extension_history_upload.rules: comment Attack: present
+PASS 1092310.browser_extension_history_upload.rules: comment Signal: present
+PASS 1092310.browser_extension_history_upload.rules: comment Sources: present
+PASS 1092310.browser_extension_history_upload.rules: comment References ATT&CK: T1176
+PASS 1092310.browser_extension_history_upload.rules: comment References CVE: none found
+PASS 1092310.browser_extension_history_upload.rules: comment References CAPEC: CAPEC-698
+PASS 1092310.browser_extension_history_upload.rules: comment References: ids match the report
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment Attack: present
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment Signal: present
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment Sources: present
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment References ATT&CK: T1176
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment References CVE: none found
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment References CAPEC: CAPEC-698
+PASS 1092311.browser_extension_cookie_credential_upload.rules: comment References: ids match the report
+PASS 1092312.browser_extension_order_poll.rules: comment Attack: present
+PASS 1092312.browser_extension_order_poll.rules: comment Signal: present
+PASS 1092312.browser_extension_order_poll.rules: comment Sources: present
+PASS 1092312.browser_extension_order_poll.rules: comment References ATT&CK: T1176
+PASS 1092312.browser_extension_order_poll.rules: comment References CVE: none found
+PASS 1092312.browser_extension_order_poll.rules: comment References CAPEC: CAPEC-698
+PASS 1092312.browser_extension_order_poll.rules: comment References: ids match the report
+PASS 1092320.wget_executable_download.rules: comment Attack: present
+PASS 1092320.wget_executable_download.rules: comment Signal: present
+PASS 1092320.wget_executable_download.rules: comment Sources: present
+PASS 1092320.wget_executable_download.rules: comment References ATT&CK: T1204.001
+PASS 1092320.wget_executable_download.rules: comment References CVE: none found
+PASS 1092320.wget_executable_download.rules: comment References CAPEC: none found
+PASS 1092320.wget_executable_download.rules: comment References: ids match the report
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment Attack: present
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment Signal: present
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment Sources: present
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment References ATT&CK: T1210
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment References CVE: CVE-2011-2523
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment References CAPEC: none found
+PASS 1092330.vsftpd_234_backdoor_trigger.rules: comment References: ids match the report
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment Attack: present
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment Signal: present
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment Sources: present
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment References ATT&CK: T1210
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment References CVE: none found
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment References CAPEC: none found
+PASS 1092331.proftpd_133c_backdoor_trigger.rules: comment References: ids match the report
+PASS 1092332.proftpd_mod_copy_rce.rules: comment Attack: present
+PASS 1092332.proftpd_mod_copy_rce.rules: comment Signal: present
+PASS 1092332.proftpd_mod_copy_rce.rules: comment Sources: present
+PASS 1092332.proftpd_mod_copy_rce.rules: comment References ATT&CK: T1210
+PASS 1092332.proftpd_mod_copy_rce.rules: comment References CVE: CVE-2015-3306
+PASS 1092332.proftpd_mod_copy_rce.rules: comment References CAPEC: none found
+PASS 1092332.proftpd_mod_copy_rce.rules: comment References: ids match the report
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment Attack: present
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment Signal: present
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment Sources: present
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment References ATT&CK: T1210
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment References CVE: CVE-2017-0144
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment References CAPEC: none found
+PASS 1092340.ms17_010_nt_trans_fea_overflow.rules: comment References: ids match the report
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment Attack: present
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment Signal: present
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment Sources: present
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment References ATT&CK: T1210
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment References CVE: CVE-2017-0144
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment References CAPEC: none found
+PASS 1092341.ms17_010_peeknamedpipe_fid0_probe.rules: comment References: ids match the report
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment Attack: present
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment Signal: present
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment Sources: present
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment References ATT&CK: T1210
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment References CVE: CVE-2017-0144
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment References CAPEC: none found
+PASS 1092342.ms17_010_doublepulsar_trans2_session_setup.rules: comment References: ids match the report
+PASS 1092350.svcctl_remote_create_service.rules: comment Attack: present
+PASS 1092350.svcctl_remote_create_service.rules: comment Signal: present
+PASS 1092350.svcctl_remote_create_service.rules: comment Sources: present
+PASS 1092350.svcctl_remote_create_service.rules: comment References ATT&CK: T1569.002, T1021.002
+PASS 1092350.svcctl_remote_create_service.rules: comment References CVE: none found
+PASS 1092350.svcctl_remote_create_service.rules: comment References CAPEC: none found
+PASS 1092350.svcctl_remote_create_service.rules: comment References: ids match the report
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment Attack: present
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment Signal: present
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment Sources: present
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment References ATT&CK: T1569.002, T1021.002
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment References CVE: none found
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment References CAPEC: none found
+PASS 1092351.psexec_psexesvc_smb_name.rules: comment References: ids match the report
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment Attack: present
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment Signal: present
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment Sources: present
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment References ATT&CK: T1003.006
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment References CVE: none found
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment References CAPEC: none found
+PASS 1092360.drsuapi_getncchanges_dcsync.rules: comment References: ids match the report
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment Attack: present
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment Signal: present
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment Sources: present
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment References ATT&CK: T1033
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment References CVE: none found
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment References CAPEC: CAPEC-577
+PASS 1092370.tsts_legacy_winstation_enumerate.rules: comment References: ids match the report
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment Attack: present
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment Signal: present
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment Sources: present
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References ATT&CK: T1033
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References CVE: none found
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References CAPEC: CAPEC-577
+PASS 1092371.tsts_lsm_session_enumeration.rules: comment References: ids match the report
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment Attack: present
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment Signal: present
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment Sources: present
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment References ATT&CK: T1187
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment References CVE: none found
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment References CAPEC: none found
+PASS 1092380.smb2_ntlm_auth_to_external.rules: comment References: ids match the report
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment Attack: present
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment Signal: present
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment Sources: present
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment References ATT&CK: T1187
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment References CVE: none found
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment References CAPEC: none found
+PASS 1092381.smb1_ntlm_auth_to_external.rules: comment References: ids match the report
+PASS 1092390.ldap_trusted_domain_search.rules: comment Attack: present
+PASS 1092390.ldap_trusted_domain_search.rules: comment Signal: present
+PASS 1092390.ldap_trusted_domain_search.rules: comment Sources: present
+PASS 1092390.ldap_trusted_domain_search.rules: comment References ATT&CK: T1482
+PASS 1092390.ldap_trusted_domain_search.rules: comment References CVE: none found
+PASS 1092390.ldap_trusted_domain_search.rules: comment References CAPEC: none found
+PASS 1092390.ldap_trusted_domain_search.rules: comment References: ids match the report
+RESULT PASS

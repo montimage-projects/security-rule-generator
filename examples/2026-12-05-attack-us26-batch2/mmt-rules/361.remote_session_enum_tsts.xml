@@ -1,0 +1,80 @@
+<beginning>
+<!-- Attack: Remote user-session discovery (T1033): quser /server:X and qwinsta /server:X open the Terminal Services RPC interfaces of a remote host over SMB named pipes (\pipe\LSM_API_service, \pipe\Ctx_WinStation_API_service) and enumerate its sessions and logged-on users.
+     Signal: DCE/RPC bind or alter_context PDU in TCP payload, client to server, naming TermSrvEnumeration 88143fd0-c28d-4b2b-8fef-8d882f6a9390, TermSrvSession 484809d6-4239-471b-b5bc-61df8c23ac48 or LegacyApi 5ca4a760-ebb1-11cf-8611-00a0245420ed; or an SMB1/SMB2 message to TCP 445 or 139 (client to server) carrying the UTF-16LE pipe name LSM_API_service or Ctx_WinStation_API_service (case-insensitive), i.e. the pipe open that precedes the bind. The interface uuid is in the clear bind even with packet privacy, and the pipe name is in the clear SMB CREATE; distinctive because these interfaces are used locally by Windows itself and remotely only by session tooling (quser, qwinsta, query session, tstool) and Remote Desktop management consoles.
+     Sources: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/qwinsta (session query of a remote server); https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/tsts.py (MS-TSTS interface uuids and pipes); https://raw.githubusercontent.com/fortra/impacket/master/examples/tstool.py (qwinsta/quser implementation: TermSrvEnumeration RpcOpenEnum, RpcGetEnumResult, TermSrvSession); https://raw.githubusercontent.com/fortra/impacket/impacket_0_12_0/impacket/dcerpc/v5/tsts.py (ncacn_np bindings \pipe\LSM_API_service and \pipe\Ctx_WinStation_API_service); detection: https://attack.mitre.org/techniques/T1033/ (monitor network traffic and process use of quser/qwinsta)
+     References: ATT&CK T1033; CAPEC none found; CVE none found
+     Thresholds: none: one alert per bind PDU naming one of the three interfaces, or per SMB segment to 445/139 naming one of the two pipes (a full Windows session can give two alerts: pipe open, then bind).
+     Evidence: lab/mmt/G3/pcap/361.session_enum.attack.pcap (crafted Scapy trace from lab/mmt/G3/gen/gen.py, fixed seed; not a capture of the real tool); benign: lab/mmt/G3/pcap/361.session_enum.benign.pcap (crafted look-alikes) and realtools.benign.pcap (lab capture of real benign Samba, OpenLDAP, vsftpd, HTTP clients). Refresh 2026-12-06: lab/shared/samba-ad/out/qwinsta.pcap (lab capture, real impacket 0.12.0 tstool qwinsta against Samba 4.19.5 AD DC; Samba refuses the LSM_API_service open with STATUS_OBJECT_NAME_NOT_FOUND, so no bind follows) 1 alert; samba-ad benign and the cyberlab benign-noise set 0.
+     Revision: 2 (2026-12-06, issue #91 refresh): added the pipe-name match. Rev 1 keyed only on the bind and gave 0 alerts on the real qwinsta trace, where the server refused the pipe before any bind; rev 1 behaviour on binds is unchanged. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="361" type_property="ATTACK"
+    description="Remote session discovery (T1033): DCE/RPC bind to a Terminal Services session interface (TermSrvEnumeration, TermSrvSession or LegacyApi), or SMB open of its pipe LSM_API_service / Ctx_WinStation_API_service, as quser/qwinsta /server do">
+    <event value="COMPUTE" event_id="1"
+        description="DCE/RPC bind or alter_context naming a MS-TSTS session interface, or an SMB message to 445/139 naming its pipe"
+        boolean_expression="((tcp.payload_len &gt; 0)&amp;&amp;((#em_tsts_bind(tcp.p_payload, tcp.payload_len) == 1)||(((tcp.dest_port == 445)||(tcp.dest_port == 139))&amp;&amp;(#em_tsts_pipe(tcp.p_payload, tcp.payload_len) == 1))))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+/* 1 when a connection-oriented DCE/RPC v5.0 PDU header (little-endian, ASCII, IEEE drep) starts at p+i. */
+static inline int em_rpc_at( const unsigned char *p, size_t n, size_t i ){
+	size_t fl;
+	if( i + 24 > n ) return 0;
+	if( p[i] != 5 || p[i+1] != 0 || p[i+4] != 0x10 || p[i+5] != 0 || p[i+6] != 0 || p[i+7] != 0 ) return 0;
+	fl = (size_t) p[i+8] + 256u * (size_t) p[i+9];
+	return fl >= 16;
+}
+/* 1 when the bind or alter_context PDU at p+i names the 16-byte interface uuid u in a presentation context. */
+static inline int em_rpc_bind_has( const unsigned char *p, size_t n, size_t i, const unsigned char *u ){
+	size_t fl = (size_t) p[i+8] + 256u * (size_t) p[i+9], end = i + fl, j;
+	if( p[i+2] != 0x0b && p[i+2] != 0x0e ) return 0;
+	if( end > n ) end = n;
+	for( j = i + 28; j + 16 <= end; j++ ) if( memcmp( p + j, u, 16 ) == 0 ) return 1;
+	return 0;
+}
+
+static const unsigned char em_tsts_u[3][16] = {
+	{ 0xd0,0x3f,0x14,0x88,0x8d,0xc2,0x2b,0x4b,0x8f,0xef,0x8d,0x88,0x2f,0x6a,0x93,0x90 },
+	{ 0xd6,0x09,0x48,0x48,0x39,0x42,0x1b,0x47,0xb5,0xbc,0x61,0xdf,0x8c,0x23,0xac,0x48 },
+	{ 0x60,0xa7,0xa4,0x5c,0xb1,0xeb,0xcf,0x11,0x86,0x11,0x00,0xa0,0x24,0x54,0x20,0xed } };
+static inline int em_tsts_bind( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t n = (size_t) len, i, k;
+	if( p == NULL || n < 24 ) return 0;
+	for( i = 0; i + 24 <= n; i++ ){
+		if( ! em_rpc_at( p, n, i ) ) continue;
+		for( k = 0; k < 3; k++ ) if( em_rpc_bind_has( p, n, i, em_tsts_u[k] ) ) return 1;
+	}
+	return 0;
+}
+/* 1 when an SMB1/SMB2 message (NetBIOS session header, then 0xff or 0xfe 'SMB') carries a TSTS pipe name in UTF-16LE, case-insensitive. */
+static inline int em_u16_ci_at( const unsigned char *p, const char *w, size_t m ){
+	size_t k;
+	for( k = 0; k < m; k++ ){
+		unsigned char c = p[2*k];
+		if( c >= 'A' && c <= 'Z' ) c = (unsigned char) ( c + 32 );
+		if( c != (unsigned char) w[k] || p[2*k + 1] != 0 ) return 0;
+	}
+	return 1;
+}
+static inline int em_tsts_pipe( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	static const char w1[] = "lsm_api_service", w2[] = "ctx_winstation_api_service";
+	size_t n = (size_t) len, i, m1 = 15, m2 = 26;
+	if( p == NULL || n < 8 + 2*m1 ) return 0;
+	if( ! ( ( p[4] == 0xfe || p[4] == 0xff ) && p[5] == 'S' && p[6] == 'M' && p[7] == 'B' ) ) return 0;
+	for( i = 8; i + 2*m1 <= n; i++ ){
+		if( em_u16_ci_at( p + i, w1, m1 ) ) return 1;
+		if( i + 2*m2 <= n && em_u16_ci_at( p + i, w2, m2 ) ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

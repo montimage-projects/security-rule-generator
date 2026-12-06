@@ -1,0 +1,34 @@
+{
+ "benign-web.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "344 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 8000' matches 14 frame(s), at most 14 in any 5 s window, expected 6..\u221e in 5 s [claim: parallel connections to an app on 8000]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 9000' matches 14 frame(s), expected 6..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 28 frame(s), expected 20..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.flags.reset == 1' matches 0 frame(s), expected 0..0 [claim: listening services: no RST]"
+   }
+  ],
+  "frames": 344,
+  "linktype": "ether",
+  "duration": "2.053601 seconds",
+  "sha256": "d2d9c61ffc17deb8b264286cb6190d241ee6cd36599f83904a722beba8f8deb6"
+ }
+}

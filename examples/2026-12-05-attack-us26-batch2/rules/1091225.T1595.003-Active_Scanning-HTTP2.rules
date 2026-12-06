@@ -1,0 +1,12 @@
+# T1595.003-Active_Scanning-HTTP2 - Snort 3.7.3.0 rules by snort-G2 (issue #91 batch 2, blind writer). sids 1091201-1091299, rev 1.
+# Per-rule header: Attack / Signal / Sources / References / Thresholds / Evidence. Lab files: lab/snort/G2/. Report: rulegen/snort-G2.md.
+
+# 1091225 - T1595.003 GoBuster default User-Agent (snort-G2, issue #91 batch 2)
+# Attack: gobuster dir wordlist scan (dataset: "Web application scanning", tool GoBuster)
+# Signal: HTTP request User-Agent starting "gobuster/" (gobuster default, e.g. gobuster/3.8.2)
+# Sources: attack: https://attack.mitre.org/techniques/T1595/003/ (fetched 2026-12-05); tool: https://github.com/OJ/gobuster README.md (fetched 2026-12-05) and gobuster 3.8.2 run in the lab (default User-Agent gobuster/3.8.2 observed in the capture)
+# References: ATT&CK T1595.003; CVE none found; CAPEC none found - searched fetch_intel.py T1595.003 --capec
+# Thresholds: none (one alert per request; rate-limit with event_filter at deployment)
+# Evidence: lab capture labs/1091223.sg2_web_dirscan attack-gobuster.pcap (4615 requests with gobuster/3.8.2)
+alert http any any -> any any ( msg:"LOCAL T1595.003 GoBuster scanner User-Agent"; flow:to_server,established; http_header:field user-agent; content:"gobuster/",depth 9,nocase,fast_pattern; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1595/003/; metadata:policy security-ips; sid:1091225; rev:1; )
+
