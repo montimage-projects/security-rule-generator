@@ -72,7 +72,7 @@ srg_slot_acquire() {
 
 srg_slot_release() { [ -n "$SRG_SLOT_HELD" ] && rm -rf "$SRG_SLOT_HELD"; SRG_SLOT_HELD=""; return 0; }
 
-# srg_docker_run ARGS...: docker run with the labels, inside a slot when a cap is set
+# srg_docker_run ARGS...: start the container with the labels, inside a slot when a cap is set
 srg_docker_run() {
   local rc
   srg_slot_acquire
