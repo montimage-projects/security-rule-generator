@@ -4,7 +4,10 @@
 # Usage:
 #   test_rule.sh --rule rules/230.foo.xml --id 230 \
 #                [--attack a.pcap]... [--benign b.pcap]... [--min-alerts N] [--valgrind] [--keep]
-#                [--profiles rule-test [--cyberlab DIR]]
+#                [--profiles rule-test [--cyberlab DIR]] [--label K=V]... [--max-parallel N]
+#   --label K=V (repeatable) and --max-parallel N matter only when MMT_SEC_REPO is a dir made by
+#   mmt_shim.sh install: they are exported as SRG_DOCKER_LABEL / SRG_MAX_CONTAINERS, so every container
+#   the shim starts for this run carries the labels and at most N run at once (scripts/srg_docker.sh).
 #
 # Checks (each prints PASS/FAIL):
 #   sanity    mmt_sec_standalone runs clean on a stock check/pcap/*.pcap with zero rules
@@ -36,6 +39,8 @@ die() { echo "Error: $*" >&2; exit 1; }
 RULE="" ; ID="" ; MIN=1 ; VALGRIND=0 ; KEEP=0 ; PROFILES="" ; CLDIR=""
 ATTACKS=() ; BENIGNS=() ; LABS=()
 S="$(cd "$(dirname "$0")" && pwd)"
+. "$S/srg_docker.sh" || die "missing $S/srg_docker.sh; reinstall the skill."
+LBLS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --rule) RULE="$2"; shift 2;;
@@ -47,12 +52,15 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
       case "$1" in --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";; esac
       shift 2;;
+    --label) [ $# -ge 2 ] || die "$1 needs a value (key=value)"; srg_label_add "$2"; LBLS="${LBLS:+$LBLS,}$2"; shift 2;;
+    --max-parallel) [ $# -ge 2 ] || die "$1 needs a value (a number of containers)"; srg_max_set "$2"; shift 2;;
     --valgrind) VALGRIND=1; shift;;
     --keep) KEEP=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
   esac
 done
+[ -z "$LBLS" ] || { SRG_DOCKER_LABEL="${SRG_DOCKER_LABEL:+$SRG_DOCKER_LABEL,}$LBLS"; export SRG_DOCKER_LABEL; }
 [ -n "$RULE" ] || die "missing --rule <file.xml>. Example: $0 --rule rules/230.foo.xml --id 230 --attack x.pcap"
 [ -f "$RULE" ] || die "rule file not found: $RULE"
 [ -n "$ID" ] || die "missing --id <property_id>; it must match property_id in $RULE"

@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.17.0
+  version: 1.18.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -160,6 +160,15 @@ A learn-then-detect rule needs a lab capture whose benign lead-in covers the lea
 A host-tagging pair is tested per property id (`--id` of the detector, then of the tag property) on a lab capture where the detected host keeps sending, beside a bystander that must stay untagged, with a quiet gap before the host's last frames; run the bundle's `check_tags.py` with the default TTL and a short `MMT_SEC_<TOPIC>_TAG_SECS` (`references/host-tagging.md` → *Testing*).
 
 A `NOTE ... UNTESTED` line stays UNTESTED, never PASS.
+
+### Shared host
+
+On a host other people use (a shared DGX, a benchmark with several writers):
+
+- **Label every container.** `--label <key>=<value>` on `test_rule.sh` (repeatable; the shim reads them from the environment), or `SRG_DOCKER_LABEL=<key>=<value>[,<key>=<value>]` in the environment. Each container also carries `security-rule-generator.skill=mmt-rule-generator`. List and remove only your own: `docker ps -a --filter label=<key>=<value>`.
+- **Cap your containers.** `--max-parallel N` or `SRG_MAX_CONTAINERS=N` (the brief's cap): a run waits for a free slot. Containers cyberlab or your own `docker run` start are not counted; label them the same way and keep them under the cap yourself.
+- **Copy by exact name.** Copy rule files and traces by exact name (`cp "$SHARED/<sid>.<name>.rules" .`), never with a glob over a folder other writers use. In benchmark mode the bundle's shared rule folders (`rules/`, `rules-snort/`, `rules-suricata/`, `mmt-rules/`) are off-limits to other writers until the evaluation (montimage-projects/security-rule-generator#110). A file of another writer that reaches your work dir is deleted unopened and reported in the report's Deviations.
+- **MMT in a container.** Where MMT must not run on the host (macOS, a shared host), `MMT_IMAGE=<image with the built tools> $S/mmt_shim.sh install <dir>` makes a shim dir; with `MMT_SEC_REPO=<dir>`, `test_rule.sh` runs `compile_rule`, `rule_info` and `mmt_sec_standalone` each in a labelled container (no `--valgrind` through the shim).
 
 ## Step 7 — Integrate into `check/`
 

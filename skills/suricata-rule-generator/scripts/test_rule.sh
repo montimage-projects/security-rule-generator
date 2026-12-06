@@ -3,10 +3,12 @@
 #
 # Usage:
 #   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid> --attack A [--attack A2]... --benign B [--benign B2]...
-#                [--min-alerts N] [--extra X]... [--var NAME=VALUE]... [--evidence DIR] [--keep]
+#                [--min-alerts N] [--label K=V]... [--max-parallel N] [--extra X]... [--var NAME=VALUE]... [--evidence DIR] [--keep]
 #                [--profiles rule-test [--cyberlab DIR]]
-#   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap). --var binds a
-#   rule variable for lint and replay (default HOME_NET=any EXTERNAL_NET=any, see suricata.sh).
+#   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap).
+#   --label K=V (repeatable) labels every container this run starts and --max-parallel N caps how many run
+#   at once (both exported to suricata.sh as SRG_DOCKER_LABEL / SRG_MAX_CONTAINERS, see scripts/srg_docker.sh).
+#   --var binds a rule variable for lint and replay (default HOME_NET=any EXTERNAL_NET=any, see suricata.sh).
 #
 # Checks, one "PASS|FAIL|NOTE <check> <detail>" line each, after an "INFO image ..." line:
 #   rule        one alerting rule with sid:<sid>; and rev:, plus only noalert helper rules (flowbits:noalert or noalert;)
@@ -50,6 +52,8 @@ set -u
 
 die() { echo "Error: $*" >&2; exit 1; }
 S="$(cd "$(dirname "$0")" && pwd)"
+. "$S/srg_docker.sh" || die "missing $S/srg_docker.sh; reinstall the skill."
+LBLS=""
 CMDLINE="$(basename "$0")$(printf ' %q' "$@")"
 RULE=""; SID=""; MIN=1; EVID=""; KEEP=0; PROFILES=""; CLDIR=""
 ATTACKS=(); BENIGNS=(); EXTRAS=(); VARGS=(); LABS=(); PROFILED=()
@@ -63,11 +67,14 @@ while [ $# -gt 0 ]; do
         --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";;
       esac
       shift 2;;
+    --label) [ $# -ge 2 ] || die "$1 needs a value (key=value)"; srg_label_add "$2"; LBLS="${LBLS:+$LBLS,}$2"; shift 2;;
+    --max-parallel) [ $# -ge 2 ] || die "$1 needs a value (a number of containers)"; srg_max_set "$2"; shift 2;;
     --keep) KEEP=1; shift;;
     -h|--help) awk 'NR>1 && /^#/{sub(/^# ?/,"");print;next} NR>1{exit}' "$0"; exit 0;;
     *) die "unknown option '$1'. Run '$0 --help' for usage.";;
   esac
 done
+[ -z "$LBLS" ] || { SRG_DOCKER_LABEL="${SRG_DOCKER_LABEL:+$SRG_DOCKER_LABEL,}$LBLS"; export SRG_DOCKER_LABEL; }
 [ -n "$RULE" ] || die "missing --rule <file.rules>. Example: $0 --rule rules/1000001.ftp_bruteforce.rules --sid 1000001 --attack labs/1000001.ftp_bruteforce/out/attack.pcap --benign labs/1000001.ftp_bruteforce/out/benign.pcap"
 [ -f "$RULE" ] || die "rule file not found: $RULE"
 case "$SID" in ''|*[!0-9]*) die "--sid must be the numeric sid written in $RULE, got '${SID}'";; esac

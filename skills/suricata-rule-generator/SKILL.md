@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.9.0
+  version: 1.10.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -140,6 +140,14 @@ Repeat `--attack`/`--benign`/`--extra` once per trace. Expected output: `INFO im
 4. Exit 3 (no-lab `RESULT PARTIAL`): skip Step 7 (say why). `NOTE ... UNTESTED` is never PASS.
 5. Compare (`references/existing-work.md` parts 2–3): re-check existing rules with the new rule's content; run the closest on the same traces (not an iteration).
 6. Capture profiles, when `$CL` is set: run the passing iteration once more with `--profiles rule-test --cyberlab "$CL"`. It profiles each lab once (cyberlab's `checksum-bad` and `pcapng` copies of the traces), checks each `.profile.json`, and replays each copy in the engine's default checksum mode and with `-k none`. A `FAIL profile` is fixed like any other FAIL (with `-k none`, a `pcapng` miss points at the reader). A `NOTE profile ... default(checksum-checks auto)` names the checksum flag the evaluation needs. Report the profile lines in the *Profiles* row. Without cyberlab, the row's status is `— (cyberlab unavailable)`.
+
+### Shared host
+
+On a host other people use (a shared DGX, a benchmark with several writers):
+
+- **Label every container.** `--label <key>=<value>` on `test_rule.sh` (repeatable and on every `suricata.sh` subcommand), or `SRG_DOCKER_LABEL=<key>=<value>[,<key>=<value>]` in the environment. Each container also carries `security-rule-generator.skill=suricata-rule-generator`. List and remove only your own: `docker ps -a --filter label=<key>=<value>`.
+- **Cap your containers.** `--max-parallel N` or `SRG_MAX_CONTAINERS=N` (the brief's cap): a run waits for a free slot. Containers cyberlab or your own `docker run` start are not counted; label them the same way and keep them under the cap yourself.
+- **Copy by exact name.** Copy rule files and traces by exact name (`cp "$SHARED/<sid>.<name>.rules" .`), never with a glob over a folder other writers use. In benchmark mode the bundle's shared rule folders (`rules/`, `rules-snort/`, `rules-suricata/`, `mmt-rules/`) are off-limits to other writers until the evaluation (montimage-projects/security-rule-generator#110). A file of another writer that reaches your work dir is deleted unopened and reported in the report's Deviations.
 
 ## Step 7 — Integrate into `tests/`
 
