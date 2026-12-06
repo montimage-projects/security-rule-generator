@@ -1,0 +1,28 @@
+# Session shape of every trace replayed for rule 27, read with tshark 4.2.5 (cyberlab tools image): IPv4 UDP datagrams, ICMP excluded.
+# frames = all frames of the trace; udp4 = IPv4 UDP datagrams; senders = distinct source addresses of those datagrams.
+# payload: empty (UDP length 8), disco (payload starts with the Tailscale disco magic 54 53 F0 9F 92 AC), wg (WireGuard message:
+#   first byte 1-4, then three zero bytes), other. to broadcast/multicast = datagrams to 255.255.255.255, x.x.x.255 or 224.0.0.0/4.
+# Last column: the most distinct destination ports one (source, target) pair reaches in a run of datagrams each within 10 ms of
+#   the previous one (what the rule's chain needs: 4). It ignores the rule's initiator condition (ip.src == ip.client_addr):
+#   own-host-udp-15min reaches 14 only on the LAN gateway's DNS replies to the host, which that condition already ignores.
+frames    172  nmap-udp-scan                      udp4     136 span     0.5 s senders   2; payload empty 39 disco 0 wg 0 other 97; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 22
+frames    657  nmap-udp-scan-t3                   udp4     562 span    52.3 s senders   2; payload empty 179 disco 0 wg 0 other 383; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 20
+frames    172  nmap-udp-scan-sport41641           udp4     136 span     0.5 s senders   2; payload empty 39 disco 0 wg 0 other 97; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 22
+frames    130  nmap-udp-scan-highports            udp4     100 span     0.5 s senders   1; payload empty 0 disco 0 wg 0 other 100; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 22
+frames      6  udp-scan-unpadded                  udp4       6 span     0.0 s senders   1; payload empty 6 disco 0 wg 0 other 0; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 6
+frames     10  stock-27-udp-scan                  udp4      10 span     0.0 s senders   1; payload empty 10 disco 0 wg 0 other 0; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 5
+frames    115  stock-27-nmap-udp-scan             udp4     105 span     0.5 s senders   2; payload empty 90 disco 0 wg 0 other 15; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 24
+frames    172  nmap-udp-scan-disco-prefix         udp4     136 span     0.4 s senders   2; payload empty 0 disco 129 wg 0 other 7; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 32
+frames    100  udp-scan-broadcast                 udp4     100 span     0.0 s senders   1; payload empty 100 disco 0 wg 0 other 0; to broadcast/multicast 100; longest 10 ms chain of distinct dst ports for one pair: 100
+frames      6  tailscale-disco-burst-6            udp4       6 span     0.0 s senders   1; payload empty 0 disco 6 wg 0 other 0; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 6
+frames     16  tailscale-disco-burst-16           udp4      16 span     0.0 s senders   1; payload empty 0 disco 16 wg 0 other 0; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 16
+frames      6  tailscale-userspace-burst          udp4       6 span     0.0 s senders   1; payload empty 0 disco 6 wg 0 other 0; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 6
+frames      4  broadcast-discovery                udp4       4 span     0.0 s senders   1; payload empty 0 disco 0 wg 0 other 4; to broadcast/multicast 4; longest 10 ms chain of distinct dst ports for one pair: 4
+frames  70270  own-host-udp-15min                 udp4    4777 span   895.1 s senders  90; payload empty 0 disco 520 wg 445 other 3812; to broadcast/multicast 458; longest 10 ms chain of distinct dst ports for one pair: 14
+frames     45  udp-traceroute                     udp4      16 span     0.0 s senders   1; payload empty 0 disco 0 wg 0 other 16; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 16
+frames     24  stock-27-dns-burst                 udp4      24 span     0.0 s senders   2; payload empty 0 disco 0 wg 0 other 24; to broadcast/multicast 0; longest 10 ms chain of distinct dst ports for one pair: 12
+frames    224  nmap-tcp-syn-scan                  no IPv4 UDP
+frames     10  stock-26-protocol-scan             no IPv4 UDP
+frames     24  stock-42-null                      no IPv4 UDP
+frames    402  stock-44-ack                       no IPv4 UDP
+frames      2  stock-53-frag-udp                  no IPv4 UDP

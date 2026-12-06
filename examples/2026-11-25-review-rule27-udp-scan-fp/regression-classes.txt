@@ -1,0 +1,4 @@
+# Stock checks of the test bed on which rule 27 alerts (original or fixed).
+# attack = the capture holds a UDP port scan; benign = it holds none, so a rule-27 alert is a false positive.
+27.udp_scan attack   # one source sends empty UDP datagrams to several ports of one target within 0.5 ms
+27.nmap_udp_scan attack   # nmap -sU: probes from one source port to many ports, closed ports answer ICMP port unreachable
