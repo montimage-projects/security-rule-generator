@@ -1,0 +1,38 @@
+<beginning>
+<!-- Attack: Regsvr32 is told to run a remote COM scriptlet (regsvr32 /s /n /u /i:URL scrobj.dll, T1218.010, the Squiblydoo bypass): it downloads an .sct file, an XML scriptlet with a registration element, and executes its script.
+     Signal: TCP payload, server to client, cleartext HTTP or any cleartext TCP: a body holding the COM scriptlet elements "<scriptlet" and "<registration" (case-insensitive); a scriptlet file delivered over cleartext, which is the regsvr32 scriptlet download whenever it fires. It cannot see the TLS variant the capture metadata names.
+     Sources: https://raw.githubusercontent.com/LOLBAS-Project/LOLBAS/master/yml/OSBinaries/Regsvr32.yml (LOLBAS Regsvr32 remote .sct execution); detection: https://attack.mitre.org/techniques/T1218/010/ (monitor network connections made by regsvr32)
+     References: ATT&CK T1218.010; CVE none found
+     Strength: policy; class file-download-policy
+     Constants: remote .sct via /i:URL https://raw.githubusercontent.com/LOLBAS-Project/LOLBAS/master/yml/OSBinaries/Regsvr32.yml#L7; "<scriptlet>" https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/T1218.010/src/RegSvr32.sct#L2; "<registration" https://raw.githubusercontent.com/redcanaryco/atomic-red-team/master/atomics/T1218.010/src/RegSvr32.sct#L3
+     Evidence pcap: g3-http-c2/regsvr32.pcap (lab reimplementation, cleartext variant). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="637" type_property="ATTACK"
+    description="COM scriptlet (.sct with a registration element) delivered over cleartext TCP/HTTP (T1218.010 regsvr32 scriptlet download policy)">
+    <event value="COMPUTE" event_id="1" description="payload holds scriptlet and registration elements"
+           boolean_expression="(#em_scriptlet(tcp.p_payload, tcp.payload_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_ci_find( const char *p, size_t n, const char *needle ){
+    size_t m = strlen( needle ), i, k;
+    if( p == NULL || n < m ) return -1;
+    for( i = 0; i + m <= n; i++ ){
+        for( k = 0; k < m; k++ ){
+            char a = p[i+k], b = needle[k];
+            if( a >= 'A' && a <= 'Z' ) a = (char)( a + 32 );
+            if( a != b ) break;
+        }
+        if( k == m ) return (int) i;
+    }
+    return -1;
+}
+static inline int em_scriptlet( const void *payload, double len ){
+    const char *p = (const char *) payload;
+    size_t n = (size_t) len;
+    if( p == NULL || n < 24 ) return 0;
+    if( em_ci_find( p, n, "<scriptlet" ) < 0 ) return 0;
+    return em_ci_find( p, n, "<registration" ) >= 0;
+}
+]]></embedded_functions>
+</beginning>

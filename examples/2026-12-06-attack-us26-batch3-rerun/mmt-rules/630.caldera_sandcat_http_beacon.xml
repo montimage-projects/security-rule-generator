@@ -1,0 +1,41 @@
+<beginning>
+<!-- Attack: (properties 630 and 640) A Caldera Sandcat agent beacons to its C2 over HTTP: it POSTs its profile, and in later beacons the results of executed abilities (exfiltrated data), as base64 JSON to the fixed path /beacon (T1041 exfiltration over the C2 channel).
+     Signal: HTTP request, agent to C2, method POST with URI exactly "/beacon", with a body that starts with "eyJ", either in a later segment of the same TCP connection within 2 s (630) or in the same segment after the blank line (640) (base64 of the JSON opening {"); distinctive because the path is the Sandcat constant and a base64-wrapped JSON body is not how web analytics beacons post data.
+     Sources: https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go (Sandcat HTTP contact: API_BEACON, base64 POST body); detection: https://attack.mitre.org/techniques/T1041/ (DET0348 network content analytics)
+     References: ATT&CK T1041; CVE none found
+     Strength: signature
+     Constants: "/beacon" https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L20; base64 body https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L203; json.Marshal(profile) https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L36; results beacon json.Marshal(profileCopy) https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L124; "eyJ" (base64 of the JSON opening {") https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L203
+     Evidence pcap: g3-http-c2/caldera.pcap (lab reimplementation). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="2" property_id="630" type_property="ATTACK"
+    description="Caldera Sandcat HTTP beacon: POST /beacon carrying a base64 JSON body (T1041 exfiltration over the C2 channel)">
+    <event value="COMPUTE" event_id="1" description="POST /beacon request line"
+           boolean_expression="((http.method == 'POST')&amp;&amp;(http.uri == '/beacon'))"/>
+    <event value="COMPUTE" event_id="2" description="same connection carries a body starting with eyJ (base64 of a JSON object)"
+           boolean_expression="((#em_b64json_body(tcp.p_payload, tcp.payload_len) == 1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(tcp.src_port == tcp.src_port.1))))"/>
+</property>
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="640" type_property="ATTACK"
+    description="Caldera Sandcat HTTP beacon in one segment: POST /beacon whose base64 JSON body follows the headers in the same packet (T1041)">
+    <event value="COMPUTE" event_id="1" description="POST /beacon request with a body starting with eyJ in the same segment"
+           boolean_expression="((http.method == 'POST')&amp;&amp;((http.uri == '/beacon')&amp;&amp;(#em_b64json_body(tcp.p_payload, tcp.payload_len) == 1)))"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_find( const char *p, size_t n, const char *needle ){
+    size_t m = strlen( needle ), i;
+    if( p == NULL || n < m ) return -1;
+    for( i = 0; i + m <= n; i++ )
+        if( memcmp( p + i, needle, m ) == 0 ) return (int) i;
+    return -1;
+}
+/* 1 when the segment is a body starting with eyJ, or a request whose body (after the blank line) starts with eyJ */
+static inline int em_b64json_body( const void *payload, double len ){
+    const char *p = (const char *) payload;
+    size_t n = (size_t) len; int i;
+    if( p == NULL || n < 3 ) return 0;
+    if( p[0] == 'e' && p[1] == 'y' && p[2] == 'J' ) return 1;
+    i = em_find( p, n, "\r\n\r\neyJ" );
+    return i >= 0;
+}
+]]></embedded_functions>
+</beginning>

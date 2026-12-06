@@ -1,0 +1,283 @@
+INFO_SEC: smb2 collection: 4 distinct files in 10 s
+Found 39 rules.
+1 - Rule id: 600
+	- type            : attack
+	- description     : T1039 Data from Network Shared Drive: SMB2 READ of 4+ distinct files from one server within 10 s (bulk share collection)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:26), dpi version 1.10.3 (6a0afb46)
+2 - Rule id: 601
+	- type            : attack
+	- description     : T1087.002 via Caldera: Sandcat agent HTTP POST /beacon with the default Sandcat User-Agent
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4), http.user_agent (153.7)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:26), dpi version 1.10.3 (6a0afb46)
+3 - Rule id: 602
+	- type            : attack
+	- description     : T1112 Modify Registry: remote MS-RRP (winreg) write request (CreateKey, DeleteKey, DeleteValue, SetValue, DeleteKeyEx)
+	- if_satisfied    : (nil)
+	- event 1         : DCERPC_EXAMPLE.interface_uuid (997.10), DCERPC_EXAMPLE.opnum (997.9), DCERPC_EXAMPLE.ptype (997.3)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:26), dpi version 1.10.3 (6a0afb46)
+4 - Rule id: 603
+	- type            : attack
+	- description     : T1207 Rogue Domain Controller (DCShadow): DRSUAPI IDL_DRSReplicaAdd (opnum 5) request
+	- if_satisfied    : (nil)
+	- event 1         : DCERPC_EXAMPLE.interface_uuid (997.10), DCERPC_EXAMPLE.opnum (997.9), DCERPC_EXAMPLE.ptype (997.3)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:27), dpi version 1.10.3 (6a0afb46)
+5 - Rule id: 604
+	- type            : attack
+	- description     : T1207 Rogue Domain Controller (DCShadow): LDAP add of a server object under CN=Servers in the Configuration partition
+	- if_satisfied    : (nil)
+	- event 1         : LDAP_EXAMPLE.object_dn (998.7), LDAP_EXAMPLE.operation (998.3)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:27), dpi version 1.10.3 (6a0afb46)
+6 - Rule id: 605
+	- type            : attack
+	- description     : T1615 Group Policy Discovery: LDAP search enumerating groupPolicyContainer objects
+	- if_satisfied    : (nil)
+	- event 1         : LDAP_EXAMPLE.base_dn (998.4), LDAP_EXAMPLE.operation (998.3), LDAP_EXAMPLE.scope (998.5), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:28), dpi version 1.10.3 (6a0afb46)
+7 - Rule id: 606
+	- type            : attack
+	- description     : T1087.002 via Caldera: HTTP POST /beacon whose body is base64-encoded JSON (Sandcat beacon, any User-Agent)
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4), ip.dst (178.14), ip.src (178.13), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:28), dpi version 1.10.3 (6a0afb46)
+8 - Rule id: 615
+	- type            : attack
+	- description     : Internal spear-phishing (T1534): same-domain SMTP message whose content carries a URL to a raw IPv4 host.
+	- if_satisfied    : (nil)
+	- event 1         : SMTP_EXAMPLE.mail_from (994.4), ip.src (178.13), tcp.src_port (354.1)
+	- event 2         : SMTP_EXAMPLE.rcpt_to (994.5), ip.src (178.13), tcp.src_port (354.1)
+	- event 3         : SMTP_EXAMPLE.in_data (994.13), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:28), dpi version 1.10.3 (6a0afb46)
+9 - Rule id: 616
+	- type            : attack
+	- description     : Phishing attachment (T1566.001): SMTP message with a macro-enabled Office or executable/script attachment.
+	- if_satisfied    : (nil)
+	- event 1         : SMTP_EXAMPLE.content_type (994.14), SMTP_EXAMPLE.filename (994.15)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:29), dpi version 1.10.3 (6a0afb46)
+10 - Rule id: 617
+	- type            : attack
+	- description     : Email account enumeration (T1589.002): 4 recipient rejections (550 to RCPT/VRFY/EXPN) from one mail server to the same client within 60 s.
+	- if_satisfied    : (nil)
+	- event 1         : SMTP_EXAMPLE.reply_code (994.8), SMTP_EXAMPLE.reply_to (994.11), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+	- event 2         : SMTP_EXAMPLE.reply_code (994.8), SMTP_EXAMPLE.reply_to (994.11), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+	- event 3         : SMTP_EXAMPLE.reply_code (994.8), SMTP_EXAMPLE.reply_to (994.11), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+	- event 4         : SMTP_EXAMPLE.reply_code (994.8), SMTP_EXAMPLE.reply_to (994.11), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:29), dpi version 1.10.3 (6a0afb46)
+11 - Rule id: 618
+	- type            : attack
+	- description     : Email bombing (T1667): 50 TCP connection attempts from one client to one server mail port (25/465/587) within 10 s.
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:29), dpi version 1.10.3 (6a0afb46)
+12 - Rule id: 619
+	- type            : attack
+	- description     : Email bombing (T1667): 20 messages (RCPT TO) for the same recipient from one client to one mail server within 60 s.
+	- if_satisfied    : (nil)
+	- event 1         : SMTP_EXAMPLE.rcpt_to (994.5), ip.dst (178.14), ip.src (178.13), meta.utime (1.3)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:30), dpi version 1.10.3 (6a0afb46)
+13 - Rule id: 620
+	- type            : attack
+	- description     : Drive-by HTA delivery (T1189, T1218.005): HTTP response serving an HTML Application (Content-Type application/hta or an hta:application element).
+	- if_satisfied    : (nil)
+	- event 1         : http.p_data (153.4097), http.p_data_len (153.4104)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:30), dpi version 1.10.3 (6a0afb46)
+14 - Rule id: 621
+	- type            : attack
+	- description     : Drive-by executable download (T1189): HTML meta refresh that sends the browser straight to an executable or script file.
+	- if_satisfied    : (nil)
+	- event 1         : http.p_data (153.4097), http.p_data_len (153.4104)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:31), dpi version 1.10.3 (6a0afb46)
+15 - Rule id: 622
+	- type            : attack
+	- description     : Executable download over clear-text HTTP (T1189, T1566.002 delivery): HTTP response whose body starts with the MZ executable magic.
+	- if_satisfied    : (nil)
+	- event 1         : http.p_data (153.4097), http.p_data_len (153.4104)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:31), dpi version 1.10.3 (6a0afb46)
+16 - Rule id: 623
+	- type            : attack
+	- description     : Phishing link payload (T1566.002, T1036.007): HTTP request for a double-extension file such as invoice.pdf.exe.
+	- if_satisfied    : (nil)
+	- event 1         : http.uri (153.4)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:31), dpi version 1.10.3 (6a0afb46)
+17 - Rule id: 624
+	- type            : attack
+	- description     : Web shell command (T1505.003): HTTP request passing a cmd parameter (query string or form body).
+	- if_satisfied    : (nil)
+	- event 1         : http.p_data (153.4097), http.p_data_len (153.4104)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:32), dpi version 1.10.3 (6a0afb46)
+18 - Rule id: 625
+	- type            : attack
+	- description     : Web shell output (T1505.003): HTTP response carrying id command output (uid=N(name) gid=N(name)).
+	- if_satisfied    : (nil)
+	- event 1         : http.p_data (153.4097), http.p_data_len (153.4104)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:32), dpi version 1.10.3 (6a0afb46)
+19 - Rule id: 626
+	- type            : attack
+	- description     : Drive-by exploit kit (T1189): request to the Shadyantra exploit-kit landing script exploitselector.php.
+	- if_satisfied    : (nil)
+	- event 1         : http.uri (153.4)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:33), dpi version 1.10.3 (6a0afb46)
+20 - Rule id: 630
+	- type            : attack
+	- description     : Caldera Sandcat HTTP beacon: POST /beacon carrying a base64 JSON body (T1041 exfiltration over the C2 channel)
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4), ip.dst (178.14), ip.src (178.13), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:33), dpi version 1.10.3 (6a0afb46)
+21 - Rule id: 640
+	- type            : attack
+	- description     : Caldera Sandcat HTTP beacon in one segment: POST /beacon whose base64 JSON body follows the headers in the same packet (T1041)
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:33), dpi version 1.10.3 (6a0afb46)
+22 - Rule id: 631
+	- type            : attack
+	- description     : Caldera Sandcat HTTP file transfer: POST /file/download or /file/upload with the agent paw header (T1041)
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4)
+	- event 2         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:33), dpi version 1.10.3 (6a0afb46)
+23 - Rule id: 632
+	- type            : attack
+	- description     : Covenant Grunt default HTTP profile: fixed SESSIONID cookie or fixed i= POST body (T1104 multi-stage C2)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:34), dpi version 1.10.3 (6a0afb46)
+24 - Rule id: 633
+	- type            : attack
+	- description     : Metasploit/Meterpreter HTTP URI checksum (checksum8 of a single base64url URI segment equals a handler mode value; T1665 C2 behind a proxy)
+	- if_satisfied    : (nil)
+	- event 1         : http.uri (153.4)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:34), dpi version 1.10.3 (6a0afb46)
+25 - Rule id: 634
+	- type            : attack
+	- description     : FakeTLS ClientHello: x25519 key share equals the interleaved client random and session id (glibc rand() reuse, T1001.003 TLS impersonation)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:34), dpi version 1.10.3 (6a0afb46)
+26 - Rule id: 635
+	- type            : attack
+	- description     : XMRig Stratum login: JSON-RPC login carrying the XMRig/ user agent (T1496 resource hijacking, cryptomining)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:35), dpi version 1.10.3 (6a0afb46)
+27 - Rule id: 636
+	- type            : attack
+	- description     : Stratum (CryptoNote) mining share submission: JSON-RPC submit with job_id, nonce and result (T1496 cryptomining policy)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:35), dpi version 1.10.3 (6a0afb46)
+28 - Rule id: 637
+	- type            : attack
+	- description     : COM scriptlet (.sct with a registration element) delivered over cleartext TCP/HTTP (T1218.010 regsvr32 scriptlet download policy)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:36), dpi version 1.10.3 (6a0afb46)
+29 - Rule id: 638
+	- type            : attack
+	- description     : TLS to a OneDrive storage host (presence-only: T1537 transfer to a cloud account possible)
+	- if_satisfied    : (nil)
+	- event 1         : ssl.server_name (341.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:36), dpi version 1.10.3 (6a0afb46)
+30 - Rule id: 639
+	- type            : attack
+	- description     : TLS to www.googleapis.com, the Google Drive API upload host (presence-only: T1567.002 exfiltration to cloud storage possible)
+	- if_satisfied    : (nil)
+	- event 1         : ssl.server_name (341.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:36), dpi version 1.10.3 (6a0afb46)
+31 - Rule id: 650
+	- type            : attack
+	- description     : nmap raw SYN scan: two SYN probes with window 1024 and a lone MSS 1460 option from one source to two ports of one host within 1 s (T1018/T1046)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), tcp.data_offset (354.5), tcp.dest_port (354.2), tcp.flags (354.6), tcp.mss (354.32), tcp.window (354.15)
+	- event 2         : ip.dst (178.14), ip.src (178.13), tcp.data_offset (354.5), tcp.dest_port (354.2), tcp.flags (354.6), tcp.mss (354.32), tcp.window (354.15)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:37), dpi version 1.10.3 (6a0afb46)
+32 - Rule id: 651
+	- type            : attack
+	- description     : Metasploit snmp_enum MIB collection: GetRequests for sysName.0, sysDescr.0 then sysContact.0 one object each, same source and agent, within 5 s (T1602.001)
+	- if_satisfied    : (nil)
+	- event 1         : SNMP_EXAMPLE.oid (996.11), SNMP_EXAMPLE.pdu_type (996.4), SNMP_EXAMPLE.varbind_count (996.10), ip.dst (178.14), ip.src (178.13)
+	- event 2         : SNMP_EXAMPLE.oid (996.11), SNMP_EXAMPLE.pdu_type (996.4), SNMP_EXAMPLE.varbind_count (996.10), ip.dst (178.14), ip.src (178.13)
+	- event 3         : SNMP_EXAMPLE.oid (996.11), SNMP_EXAMPLE.pdu_type (996.4), SNMP_EXAMPLE.varbind_count (996.10), ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:37), dpi version 1.10.3 (6a0afb46)
+33 - Rule id: 652
+	- type            : attack
+	- description     : Metasploit snmp_enum interface-table dump: GetNext with the 9 ifTable columns of snmp_enum, starting at ifIndex (T1602.001)
+	- if_satisfied    : (nil)
+	- event 1         : SNMP_EXAMPLE.oid (996.11), SNMP_EXAMPLE.pdu_type (996.4), SNMP_EXAMPLE.varbind_count (996.10)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:37), dpi version 1.10.3 (6a0afb46)
+34 - Rule id: 653
+	- type            : attack
+	- description     : TFTP read or write of a network-device OS image (.bin, octet mode): a netboot or image push over TFTP, check the server is the authorised one (T1542.005)
+	- if_satisfied    : (nil)
+	- event 1         : TFTP_EXAMPLE.extension (995.3), TFTP_EXAMPLE.mode (995.4), TFTP_EXAMPLE.opcode (995.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:38), dpi version 1.10.3 (6a0afb46)
+35 - Rule id: 654
+	- type            : attack
+	- description     : Metasploit FTP server (auxiliary/server/ftp) login: 331 User name okay, need password... then 230 Login OK on one connection (T1105 tool staging)
+	- if_satisfied    : (nil)
+	- event 1         : ftp.packet_reponse_value (117.31), ftp.packet_response_code (117.30), ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2)
+	- event 2         : ftp.packet_reponse_value (117.31), ftp.packet_response_code (117.30), ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:38), dpi version 1.10.3 (6a0afb46)
+36 - Rule id: 655
+	- type            : attack
+	- description     : Executable (.exe/.dll/.msi) downloaded (RETR) or uploaded (STOR) over clear-text FTP: tool transfer policy (T1105/T1570)
+	- if_satisfied    : (nil)
+	- event 1         : ftp.packet_request (117.28), ftp.packet_request_parameter (117.29)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:39), dpi version 1.10.3 (6a0afb46)
+37 - Rule id: 656
+	- type            : attack
+	- description     : Raw non-HTTP data opens a TCP connection to port 8080 (HTTP alternate): possible netcat-style exfiltration or tool channel (T1011/T1048)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:39), dpi version 1.10.3 (6a0afb46)
+38 - Rule id: 657
+	- type            : attack
+	- description     : SSH server announces Dropbear (SSH-2.0-dropbear): an embedded SSH server, check whether the device is an authorised one (T1200 presence-only)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:39), dpi version 1.10.3 (6a0afb46)
+39 - Rule id: 658
+	- type            : attack
+	- description     : Fast-flux DNS: the same name answered twice within 600 s with 4+ short-TTL (180 s or less) A records and no address in common (T1568.001)
+	- if_satisfied    : (nil)
+	- event 1         : dns.a_addresses (85.106), dns.a_count (85.102), dns.a_ttl_max (85.104), dns.qname (85.101), dns.qr (85.2)
+	- event 2         : dns.a_addresses (85.106), dns.a_count (85.102), dns.a_ttl_max (85.104), dns.qname (85.101), dns.qr (85.2)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 14:24:40), dpi version 1.10.3 (6a0afb46)
+
+Protocols and their attributes used in these rules:
+	 "ip.dst","ip.src","meta.utime","tcp.p_payload","tcp.payload_len","http.method","http.uri","http.user_agent","DCERPC_EXAMPLE.interface_uuid","DCERPC_EXAMPLE.opnum","DCERPC_EXAMPLE.ptype","LDAP_EXAMPLE.object_dn","LDAP_EXAMPLE.operation","LDAP_EXAMPLE.base_dn","LDAP_EXAMPLE.scope","tcp.src_port","SMTP_EXAMPLE.mail_from","SMTP_EXAMPLE.rcpt_to","SMTP_EXAMPLE.in_data","SMTP_EXAMPLE.content_type","SMTP_EXAMPLE.filename","SMTP_EXAMPLE.reply_code","SMTP_EXAMPLE.reply_to","tcp.dest_port","tcp.flags","http.p_data","http.p_data_len","ssl.server_name","tcp.data_offset","tcp.mss","tcp.window","SNMP_EXAMPLE.oid","SNMP_EXAMPLE.pdu_type","SNMP_EXAMPLE.varbind_count","TFTP_EXAMPLE.extension","TFTP_EXAMPLE.mode","TFTP_EXAMPLE.opcode","ftp.packet_reponse_value","ftp.packet_response_code","ftp.packet_request","ftp.packet_request_parameter","dns.a_addresses","dns.a_count","dns.a_ttl_max","dns.qname","dns.qr"
+

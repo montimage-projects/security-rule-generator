@@ -1,0 +1,60 @@
+<beginning>
+<!-- Attack: FakeTLS (raykaryshyn) impersonates a TLS 1.3 handshake to hide an RC4-encrypted reverse shell (T1001.003): its client fills the ClientHello random, session id and x25519 key share from one glibc rand() sequence re-seeded with srand(time(0)) before each, so the key share repeats the random and session id bytes interleaved.
+     Signal: TLS ClientHello, client to server, any port: the 32-byte x25519 key_share equals client_random[0], session_id[0], client_random[1], session_id[1] ... (first 16 bytes of each); distinctive because a real TLS stack draws the key share independently, so the relation holds by chance with probability 2^-256.
+     Sources: https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c (FakeTLS client ClientHello construction); detection: https://attack.mitre.org/techniques/T1001/003/ (protocol impersonation detection notes)
+     References: ATT&CK T1001.003; CVE none found
+     Strength: signature
+     Constants: srand(time(0)) before random/session_id https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c#L77; interleaved rand() fill https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c#L78; key share rand() fill https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c#L61; record header 16 03 01 and handshake type 01 https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c#L103; session id length 0x20 https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c#L84; key_share x25519 template (00 33 ... 00 1d 00 20) https://raw.githubusercontent.com/raykaryshyn/FakeTLS/a8895ce19251b648d2e215c9b960f34e03f7be2a/client.c#L55
+     Evidence pcap: g3-faketls/attack.pcap (lab reimplementation, byte-faithful ClientHello). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="634" type_property="ATTACK"
+    description="FakeTLS ClientHello: x25519 key share equals the interleaved client random and session id (glibc rand() reuse, T1001.003 TLS impersonation)">
+    <event value="COMPUTE" event_id="1" description="ClientHello with the FakeTLS key-share relation"
+           boolean_expression="(#em_faketls(tcp.p_payload, tcp.payload_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_faketls( const void *payload, double len ){
+    const unsigned char *p = (const unsigned char *) payload;
+    size_t n = (size_t) len, off, end, cl, el;
+    int i;
+    if( p == NULL || n < 90 ) return 0;
+    if( p[0] != 0x16 || p[1] != 0x03 || p[5] != 0x01 ) return 0;   /* handshake record, ClientHello */
+    if( p[43] != 32 ) return 0;                                       /* 32-byte session id */
+    off = 44 + 32;                                                    /* cipher suites length */
+    if( off + 2 > n ) return 0;
+    cl = ( (size_t) p[off] << 8 ) | p[off+1];
+    off += 2 + cl;
+    if( off + 1 > n ) return 0;
+    off += 1 + p[off];                                                /* compression methods */
+    if( off + 2 > n ) return 0;
+    el = ( (size_t) p[off] << 8 ) | p[off+1];
+    off += 2;
+    end = off + el; if( end > n ) end = n;
+    while( off + 4 <= end ){
+        unsigned int t = ( (unsigned int) p[off] << 8 ) | p[off+1];
+        size_t l = ( (size_t) p[off+2] << 8 ) | p[off+3];
+        size_t d = off + 4;
+        if( d + l > end ) return 0;
+        if( t == 0x0033 && l >= 6 ){                                  /* key_share */
+            size_t s = d + 2, se = d + l;
+            while( s + 4 <= se ){
+                unsigned int grp = ( (unsigned int) p[s] << 8 ) | p[s+1];
+                size_t kl = ( (size_t) p[s+2] << 8 ) | p[s+3];
+                if( s + 4 + kl > se ) return 0;
+                if( grp == 0x001d && kl == 32 ){
+                    const unsigned char *k = p + s + 4;
+                    for( i = 0; i < 16; i++ )
+                        if( k[2*i] != p[11+i] || k[2*i+1] != p[44+i] ) return 0;
+                    return 1;
+                }
+                s += 4 + kl;
+            }
+            return 0;
+        }
+        off = d + l;
+    }
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

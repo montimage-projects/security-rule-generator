@@ -1,0 +1,62 @@
+{
+ "shadyantra.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "20 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"/exploitselector.php\"' matches 2 frame(s), expected 2..\u221e [claim: Shadyantra landing URI]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response' matches 2 frame(s), expected 2..\u221e"
+   }
+  ],
+  "frames": 20,
+  "linktype": "ether",
+  "duration": "0.203032 seconds",
+  "sha256": "c61e23e269f26543c2d898e211621227d9f5a4210542407cc281fc8aeefd7b7b"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "52 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request' matches 5 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'http contains \"jndi\" || http contains \"DOCTYPE\" || http contains \"<!ENTITY\" || http contains \"() {\" || http.request.uri contains \"../\" || http.request.uri contains \"%27\"' matches 0 frame(s), expected 0..0 [claim: none of the attack markers]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\" && http contains \"<?xml\"' matches 1 frame(s), expected 1..\u221e [claim: an XML POST without a DOCTYPE]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code == 200' matches 5 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 52,
+  "linktype": "ether",
+  "duration": "0.808500 seconds",
+  "sha256": "51093da384cc29fdfbad9425cdc29ca569b2b9d1ddc9e9da0ff9a4d236ef2b1b"
+ }
+}

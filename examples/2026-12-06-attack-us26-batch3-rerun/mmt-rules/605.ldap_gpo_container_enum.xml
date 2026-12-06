@@ -1,0 +1,36 @@
+<beginning>
+<!-- Attack: T1615 Group Policy Discovery: Get-GPO, PowerView Get-DomainGPO or gpresult-style tooling asks a domain controller over LDAP for every Group Policy container, reading names, display names and gPCFileSysPath, then reads the GPO files from SYSVOL.
+     Signal: LDAP over TCP, client to server: a searchRequest (protocolOp 3) with scope singleLevel or wholeSubtree that either is based at "CN=Policies,CN=System," or carries a filter naming "groupPolicyContainer"; distinctive because it enumerates all GPOs at once; logon Group Policy processing is expected (not sourced, not tested on Windows) to read only the GPOs linked to the client.
+     Sources: https://attack.mitre.org/techniques/T1615/; https://raw.githubusercontent.com/PowerShellMafia/PowerSploit/d943001a7defb5e0d1657085a77a0e78609be58f/Recon/PowerView.ps1; detection: https://attack.mitre.org/techniques/T1615/ (DET0055 AN0152: abnormal LDAP queries targeting groupPolicyContainer objects)
+     References: ATT&CK T1615; CAPEC CAPEC-576; CVE none found
+     Strength: heuristic
+     Constants: "groupPolicyContainer" https://raw.githubusercontent.com/PowerShellMafia/PowerSploit/d943001a7defb5e0d1657085a77a0e78609be58f/Recon/PowerView.ps1 line 13060 and https://raw.githubusercontent.com/samba-team/samba/8ae9391aa5b984b89a8de4e3527b99f1d7093d77/python/samba/netcmd/gpo.py line 161; "CN=Policies,CN=System" https://raw.githubusercontent.com/samba-team/samba/8ae9391aa5b984b89a8de4e3527b99f1d7093d77/python/samba/netcmd/gpo.py line 158; searchRequest [APPLICATION 3] and scope values https://www.rfc-editor.org/rfc/rfc4511.txt lines 1093-1098
+     Evidence: lab/shared/G1 samba-ad/gpo-discovery.pcap (reimplementation with real ldapsearch-style query against Samba 4.19.5); lab/mmt/G1/gpo-powerview-style.pcap (crafted, PowerView-style filter, 1 alert) and gpo-base-read.pcap (crafted, base-scope GPO read, 0); fields from the LDAP_EXAMPLE plugin, filter text from the TCP payload (LDAP_EXAMPLE.filter is binary). Missed when LDAP is SASL-sealed (the default for Windows LDAP clients using Kerberos signing and sealing). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="605" type_property="ATTACK"
+    description="T1615 Group Policy Discovery: LDAP search enumerating groupPolicyContainer objects">
+    <event value="COMPUTE" event_id="1"
+        description="LDAP searchRequest, scope one-level or subtree, based at CN=Policies,CN=System or filtering on groupPolicyContainer"
+        boolean_expression="((LDAP_EXAMPLE.operation == 3)&amp;&amp;((LDAP_EXAMPLE.scope &gt;= 1)&amp;&amp;(#em_gpo_enum(LDAP_EXAMPLE.base_dn, tcp.p_payload, tcp.payload_len) == 1)))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+static inline int em_gpo_ieq( const char *a, const char *pat, size_t m ){
+	size_t k;
+	for( k = 0; k < m; k++ ) if( tolower( (unsigned char) a[k] ) != pat[k] ) return 0;
+	return 1;
+}
+static inline int em_gpo_enum( const char *base, const void *payload, double len ){
+	const char *p = (const char *) payload, *pre = "cn=policies,cn=system,", *gpc = "grouppolicycontainer";
+	size_t i, n = (size_t) len, mp = 22, mg = 20;
+	if( base != NULL && strlen( base ) >= mp && em_gpo_ieq( base, pre, mp ) ) return 1;
+	if( p == NULL ) return 0;
+	if( n > 4096 ) n = 4096;
+	for( i = 0; i + mg <= n; i++ )
+		if( ( p[i] == 'g' || p[i] == 'G' ) && em_gpo_ieq( p + i, gpc, mg ) ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

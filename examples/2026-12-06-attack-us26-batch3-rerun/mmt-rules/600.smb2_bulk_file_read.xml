@@ -1,0 +1,104 @@
+<beginning>
+<!-- Attack: T1039 Data from Network Shared Drive: after mapping a share (net use), the adversary copies many files of interest from it in one sweep (smbclient recurse + mget, robocopy, copy *), each file opened, read and closed in turn.
+     Signal: SMB2 over TCP, client to server: SMB2 READ requests (header ProtocolId FE 'SMB', Command 0x0008, SERVER_TO_REDIR flag clear) on a tree that is not a named-pipe share (IPC$, learned from the TREE_CONNECT response ShareType 0x02) naming at least 4 distinct FileIds from one client to one server within a 10 s window started by the first read; distinctive because a single interactive file open reads one FileId, while a bulk sweep of a share reads many different files back to back.
+     Sources: https://attack.mitre.org/techniques/T1039/; detection: https://attack.mitre.org/techniques/T1039/ (DET0410 AN1146: unusual copying of files from mounted CIFS/SMB drives)
+     References: ATT&CK T1039; CAPEC CAPEC-639; CVE none found
+     Strength: threshold
+     Constants: FE 'SMB' ProtocolId https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 644; SMB2_READ 0x0008 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 36; SMB2_FLAGS_SERVER_TO_REDIR 0x1 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 49; READ request StructureSize 49 and FileID after Length and Offset https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py lines 1149-1157; FileId 16 bytes https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/320f04f3-1b28-45cd-aaa1-9e5aed810dca section 2.2.19; TreeID at header offset 36 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 689; TREE_CONNECT 0x0003 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 31; ShareType byte https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 912; SMB2_SHARE_TYPE_PIPE 0x2 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/smb3structs.py line 109; 4 files in 10 s lab-only — chosen below the lab sweep (5 files in 2 ms) and above a single get or one GPT.INI read, overridable with MMT_SEC_SMBCOLLECT_FILES and MMT_SEC_SMBCOLLECT_SECS
+     Thresholds: 4 distinct FileIds per (client, server) per 10 s tumbling window, one alert per window; up to 16 FileIds tracked per window, 1024-slot table keyed by the address pair (a collision can drop or merge a window). Workaround: mmt-dpi 1.10.3 extracts no smb.* attribute on these traces (probe_attrs count 0), so the SMB2 header is parsed from tcp.p_payload, the first message of each segment plus its compound chain (NextCommand). Reads on a pipe tree whose TREE_CONNECT was not captured still count (1024-slot pipe-tree table).
+     Evidence: lab/shared/G1 samba-ad/smb-collection.pcap (lab capture, real smbclient against Samba 4.19.5).  -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="600" type_property="ATTACK"
+    description="T1039 Data from Network Shared Drive: SMB2 READ of 4+ distinct files from one server within 10 s (bulk share collection)">
+    <event value="COMPUTE" event_id="1"
+        description="SMB2 READ request; counts distinct FileIds per client/server window and fires at the threshold"
+        boolean_expression="((tcp.payload_len &gt; 67)&amp;&amp;(#em_smb2_collect(tcp.p_payload, tcp.payload_len, ip.src, ip.dst, meta.utime) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+#define SC_SLOTS 1024
+#define SC_FIDS 16
+static int SC_NEED = 4;
+static long SC_WIN = 10;
+struct em_sc { unsigned int s, d; long t0; unsigned int n; int fired; unsigned long long fid[SC_FIDS]; };
+static struct em_sc em_sc_tab[SC_SLOTS];
+void on_load(){
+	const char *e = getenv("MMT_SEC_SMBCOLLECT_FILES");
+	if( e ){ int v = atoi( e ); if( v >= 2 && v <= SC_FIDS ) SC_NEED = v; }
+	e = getenv("MMT_SEC_SMBCOLLECT_SECS");
+	if( e ){ long v = atol( e ); if( v > 0 ) SC_WIN = v; }
+	mmt_info("smb2 collection: %d distinct files in %ld s", SC_NEED, SC_WIN);
+}
+static inline unsigned long long em_sc_u64( const unsigned char *p ){
+	unsigned long long v = 0; int k;
+	for( k = 7; k >= 0; k-- ) v = v * 256u + p[k];
+	return v;
+}
+/* 1 when this FileId is the SC_NEED-th distinct one of the (s, d) window */
+static inline int em_sc_note( unsigned int s, unsigned int d, long now, unsigned long long fid ){
+	struct em_sc *e = &em_sc_tab[ ( s * 2654435761u ^ d * 40503u ) % SC_SLOTS ];
+	unsigned int i;
+	if( e->s != s || e->d != d || e->t0 == 0 || now - e->t0 >= SC_WIN ){
+		e->s = s; e->d = d; e->t0 = now; e->n = 0; e->fired = 0;
+	}
+	for( i = 0; i < e->n; i++ ) if( e->fid[i] == fid ) return 0;
+	if( e->n < SC_FIDS ) e->fid[ e->n++ ] = fid;
+	if( ! e->fired && e->n >= (unsigned int) SC_NEED ){ e->fired = 1; return 1; }
+	return 0;
+}
+#define SC_PIPES 1024
+struct em_sc_pipe { unsigned int c, s, tree; };
+static struct em_sc_pipe em_sc_pipes[SC_PIPES];
+static inline struct em_sc_pipe *em_sc_pipe_slot( unsigned int c, unsigned int s, unsigned int tree ){
+	return &em_sc_pipes[ ( c * 2654435761u ^ s * 40503u ^ tree * 97u ) % SC_PIPES ];
+}
+static inline unsigned int em_sc_u32( const unsigned char *p ){
+	return (unsigned int) p[0] + 256u * (unsigned int) p[1] + 65536u * (unsigned int) p[2] + 16777216u * (unsigned int) p[3];
+}
+/* SMB2 messages of one TCP segment (first message and its compound chain):
+   - a successful TREE_CONNECT response with ShareType PIPE marks (client, server, TreeId) as an IPC$ pipe tree;
+   - a READ request on any other tree notes its FileId for the client/server window. */
+static inline int em_smb2_collect( const void *payload, double len, const void *src, const void *dst, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len, h = 4, nx;
+	unsigned int cmd, s, d, tree;
+	unsigned long long fid;
+	struct em_sc_pipe *pe;
+	int hops, hit = 0, resp;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 68 ) return 0;
+	if( p[0] != 0 ) return 0; /* NetBIOS session message */
+	s = em_ip4( src ); d = em_ip4( dst );
+	for( hops = 0; hops < 8; hops++ ){
+		if( h + 64 > n ) break;
+		if( p[h] != 0xfe || p[h+1] != 'S' || p[h+2] != 'M' || p[h+3] != 'B' ) break;
+		cmd = (unsigned int) p[h+12] + 256u * (unsigned int) p[h+13];
+		resp = p[h+16] & 1;
+		tree = em_sc_u32( p + h + 36 );
+		if( cmd == 3 && resp && em_sc_u32( p + h + 8 ) == 0 && h + 68 <= n && p[h+64] == 16 && p[h+66] == 2 ){
+			pe = em_sc_pipe_slot( d, s, tree ); /* response: the client is the destination */
+			pe->c = d; pe->s = s; pe->tree = tree;
+		}
+		if( cmd == 8 && ! resp && h + 96 <= n && p[h+64] == 49 && p[h+65] == 0 ){
+			pe = em_sc_pipe_slot( s, d, tree );
+			if( ! ( pe->c == s && pe->s == d && pe->tree == tree ) ){
+				fid = em_sc_u64( p + h + 80 ) ^ ( em_sc_u64( p + h + 88 ) * 31u );
+				if( em_sc_note( s, d, (long) now->tv_sec, fid ) ) hit = 1;
+			}
+		}
+		nx = (size_t) em_sc_u32( p + h + 20 );
+		if( nx < 64 ) break;
+		h += nx;
+	}
+	return hit;
+}
+]]></embedded_functions>
+</beginning>

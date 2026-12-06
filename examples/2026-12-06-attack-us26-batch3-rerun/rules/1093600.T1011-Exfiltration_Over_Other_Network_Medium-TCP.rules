@@ -1,0 +1,8 @@
+# Attack: netcat pipes a file to a listener on the attacker's TCP port 8080 (nc host 8080 < file): raw bytes with no application protocol.
+# Signal: client-to-server TCP payload of 256+ bytes to port 8080 that does not start with an HTTP method, on a connection where no packet started with an HTTP method before; distinctive because port 8080 normally carries HTTP (proxies, app servers), whose client data always opens with a request line.
+# Sources: https://attack.mitre.org/techniques/T1011/; detection: none found
+# References: ATT&CK T1011; CVE none found
+# Strength: heuristic
+# Constants: port 8080 lab-only — named by the dataset row ("TCP port 8080") and the usual HTTP-alternate port; HTTP method list https://www.rfc-editor.org/rfc/rfc9110.txt#L3726 section 9 (PROPFIND: WebDAV, lab-only addition); 256-byte floor lab-only — skips keep-alives and short banners, a file exfiltration pushes at least one full segment
+alert tcp any any -> any 8080 ( msg:"SRG-G4 T1011 helper - HTTP request line on 8080"; flow:to_server,established; pcre:"/^(GET|POST|HEAD|PUT|DELETE|OPTIONS|CONNECT|PATCH|TRACE|PROPFIND) /"; flowbits:set,srg.g4.http8080; flowbits:noalert; sid:1093601; rev:1; )
+alert tcp any any -> any 8080 ( msg:"SRG-G4 T1011 raw non-HTTP bulk data to TCP 8080 (netcat-style exfiltration)"; flow:to_server,established; dsize:>=256; flowbits:isnotset,srg.g4.http8080; pcre:"/^(?!(GET|POST|HEAD|PUT|DELETE|OPTIONS|CONNECT|PATCH|TRACE|PROPFIND) )/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1011/; sid:1093600; rev:1; )

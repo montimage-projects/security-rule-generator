@@ -1,0 +1,31 @@
+<beginning>
+<!-- Attack: An adversary transfers collected data to a OneDrive account they control (T1537 transfer to a cloud account; T1567.002 exfiltration to cloud storage), over HTTPS to the OneDrive service hosts.
+     Signal: TLS handshake, client to server: server name (SNI, or the certificate name MMT reports in ssl.server_name) onedrive.com, onedrive.live.com, storage.live.com, files.1drv.com or a subdomain of one; this is the presence of OneDrive traffic only and does not tell an attacker account from a user syncing their own files.
+     Sources: https://attack.mitre.org/techniques/T1537/ (transfer data to a cloud account); detection: https://learn.microsoft.com/en-us/sharepoint/required-urls-and-ports (Microsoft list of OneDrive hosts)
+     References: ATT&CK T1537; CVE none found
+     Strength: presence-only
+     Constants: onedrive.com and onedrive.live.com https://learn.microsoft.com/en-us/sharepoint/required-urls-and-ports line 777 (fetched HTML); *.onedrive.live.com, *.files.1drv.com and storage.live.com https://learn.microsoft.com/en-us/sharepoint/required-urls-and-ports line 782 (fetched HTML)
+     Evidence pcap: g3-tls-c2/cloud-onedrive.pcap (lab reimplementation over real TLS). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="638" type_property="ATTACK"
+    description="TLS to a OneDrive storage host (presence-only: T1537 transfer to a cloud account possible)">
+    <event value="COMPUTE" event_id="1" description="TLS server name is a OneDrive host"
+           boolean_expression="(#em_onedrive(ssl.server_name) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <strings.h>
+
+static inline int em_host_is( const char *h, const char *d ){
+    size_t hl, dl;
+    if( h == NULL ) return 0;
+    hl = strlen( h ); dl = strlen( d );
+    if( hl == dl ) return strcasecmp( h, d ) == 0;
+    if( hl > dl && h[hl-dl-1] == '.' ) return strcasecmp( h + hl - dl, d ) == 0;   /* subdomain */
+    return 0;
+}
+static inline int em_onedrive( const char *h ){
+    return em_host_is( h, "onedrive.com" ) || em_host_is( h, "onedrive.live.com" )
+        || em_host_is( h, "storage.live.com" ) || em_host_is( h, "files.1drv.com" );
+}
+]]></embedded_functions>
+</beginning>

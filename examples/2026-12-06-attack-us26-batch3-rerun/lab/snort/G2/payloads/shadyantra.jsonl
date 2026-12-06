@@ -1,0 +1,3 @@
+# Shadyantra exploit-kit landing request (beetlestance/Exploit-Kit---Shadyantra README: "Client-side has to open srver_ip_address/shadyantra/exploitselector.php"). Request only; the static nginx answers 404. Inert.
+{"name": "shadyantra-landing", "method": "GET", "path": "/shadyantra/exploitselector.php", "headers": {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Trident/7.0; rv:11.0) like Gecko"}}
+{"name": "shadyantra-landing-2", "method": "GET", "path": "/shadyantra/exploitselector.php", "headers": {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:115.0) Gecko/20100101 Firefox/115.0"}}

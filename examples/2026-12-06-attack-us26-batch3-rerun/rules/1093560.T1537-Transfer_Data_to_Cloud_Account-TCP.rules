@@ -1,0 +1,8 @@
+# Attack: an adversary moves victim files to a OneDrive account they control (sync, share or upload through the consumer OneDrive service), so the transfer rides normal HTTPS to Microsoft (T1537).
+# Signal: TLS ClientHello, client to server, whose server_name extension holds the host "onedrive.live.com" (length-prefixed |00 00 11|); this only shows that OneDrive is being used, never what is moved or to whose account.
+# Sources: https://attack.mitre.org/techniques/T1537/; detection (SNI encoding the rule reads): https://www.rfc-editor.org/rfc/rfc6066.txt
+# References: ATT&CK T1537; CAPEC none found; CVE none found
+# Strength: presence-only
+# Constants: "onedrive.live.com" lab-only — the consumer OneDrive web host named by the capture's tool (OneDrive) and seen in the lab ClientHello, no fetched Microsoft endpoint page lists it (the Microsoft 365 URL list covers OneDrive for Business only); |00 00 11| server_name entry (name_type host_name 0, 2-byte length 17) https://www.rfc-editor.org/rfc/rfc6066.txt section 3
+# Lab: g3-tls-c2 cloud-onedrive mode (real TLS 1.2, reimplemented client), ~/experiments/attack-us26-b3/labs/G3/g3-tls-c2/out/cloud-onedrive.pcap
+alert tcp any any -> any any (msg:"US26 T1537 presence-only: TLS ClientHello SNI onedrive.live.com (OneDrive use)"; flow:to_server,established; ssl_state:client_hello; content:"|00 00 11|onedrive.live.com",fast_pattern; reference:url,attack.mitre.org/techniques/T1537/; classtype:policy-violation; sid:1093560; rev:1;)

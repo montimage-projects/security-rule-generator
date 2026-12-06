@@ -1,0 +1,1219 @@
+engine	trace	rc	analyzed	sid	alerts
+snort	b2__mmt__G1__pcap__browser_burst.pcap	0	360		0
+snort	b2__mmt__G1__pcap__dhcp_benign.pcap	0	3		0
+snort	b2__mmt__G1__pcap__dhcp_starvation.pcap	0	45		0
+snort	b2__mmt__G1__pcap__dns_benign.pcap	0	9		0
+snort	b2__mmt__G1__pcap__dnsdrdos.pcap	0	400		0
+snort	b2__mmt__G1__pcap__fraggle.pcap	0	400		0
+snort	b2__mmt__G1__pcap__fraggle_directed.pcap	0	200		0
+snort	b2__mmt__G1__pcap__goldeneye.pcap	0	2500		0
+snort	b2__mmt__G1__pcap__http_benign.pcap	0	66		0
+snort	b2__mmt__G1__pcap__hulk.pcap	0	2500		0
+snort	b2__mmt__G1__pcap__icmp_benign.pcap	0	5		0
+snort	b2__mmt__G1__pcap__land.pcap	0	400		0
+snort	b2__mmt__G1__pcap__loic_udp.pcap	0	408		0
+snort	b2__mmt__G1__pcap__loic_udp_benign.pcap	0	5		0
+snort	b2__mmt__G1__pcap__slow_benign.pcap	0	20		0
+snort	b2__mmt__G1__pcap__slowhttp.pcap	0	600		0
+snort	b2__mmt__G1__pcap__slowloris.pcap	0	3888		0
+snort	b2__mmt__G1__pcap__smurf.pcap	0	400		0
+snort	b2__mmt__G1__pcap__smurf_directed.pcap	0	200		0
+snort	b2__mmt__G1__pcap__syn_benign.pcap	0	22		0
+snort	b2__mmt__G1__pcap__synackflood.pcap	0	1000		0
+snort	b2__mmt__G1__pcap__synflood.pcap	0	1500		0
+snort	b2__mmt__G1__pcap__synflood_spoofed.pcap	0	602		0
+snort	b2__mmt__G1__pcap__udpflood.pcap	0	508		0
+snort	b2__mmt__G2__pcap__340-ftp-exfil.attack.pcap	0	70		0
+snort	b2__mmt__G2__pcap__340-ftp-exfil.benign.pcap	0	134		0
+snort	b2__mmt__G2__pcap__341-icmp-exfil.attack-xfill.pcap	0	20		0
+snort	b2__mmt__G2__pcap__341-icmp-exfil.attack.pcap	0	60		0
+snort	b2__mmt__G2__pcap__341-icmp-exfil.benign.pcap	0	28		0
+snort	b2__mmt__G2__pcap__342-dnscat2.benign.pcap	0	26		0
+snort	b2__mmt__G2__pcap__342-dnscat2.domain.pcap	0	40		0
+snort	b2__mmt__G2__pcap__342-dnscat2.tag.pcap	0	40		0
+snort	b2__mmt__G2__pcap__345-knockd.attack.pcap	0	54		0
+snort	b2__mmt__G2__pcap__345-knockd.benign.pcap	0	76		0
+snort	b2__mmt__G2__pcap__346-teamviewer.benign.pcap	0	330		0
+snort	b2__mmt__G2__pcap__346-teamviewer.tv-tcp.pcap	0	66		0
+snort	b2__mmt__G2__pcap__346-teamviewer.tv-udp.pcap	0	28		0
+snort	b2__mmt__G2__pcap__349-dhcp-spoof.benign.pcap	0	12		0
+snort	b2__mmt__G2__pcap__349-dhcp-spoof.rogue.pcap	0	199		0
+snort	b2__mmt__G2__pcap__349-dhcp-spoof.starvation.pcap	0	200		0
+snort	b2__mmt__G2__pcap__351-dnschef.attack.pcap	0	24		0
+snort	b2__mmt__G2__pcap__351-dnschef.benign.pcap	0	24		0
+snort	b2__mmt__G2__pcap__351-dnschef.lookalike.pcap	0	24		0
+snort	b2__mmt__G2__pcap__352-ssh-2200.attack.pcap	0	83		0
+snort	b2__mmt__G2__pcap__352-ssh-2200.benign.pcap	0	83		0
+snort	b2__mmt__G2__pcap__353-nmap-vuln.benign.pcap	0	88		0
+snort	b2__mmt__G2__pcap__355-web-dirscan.benign.pcap	0	192		0
+snort	b2__mmt__G2__pcap__355-web-dirscan.dirb.pcap	0	1930		0
+snort	b2__mmt__G2__pcap__355-web-dirscan.gobuster.pcap	0	2018		0
+snort	b2__mmt__G3__pcap__360.dcsync.attack.pcap	0	36		0
+snort	b2__mmt__G3__pcap__360.dcsync.benign.pcap	0	70		0
+snort	b2__mmt__G3__pcap__361.session_enum.attack.pcap	0	72		0
+snort	b2__mmt__G3__pcap__361.session_enum.benign.pcap	0	68		0
+snort	b2__mmt__G3__pcap__362.forced_auth.attack.pcap	0	36		0
+snort	b2__mmt__G3__pcap__362.forced_auth.benign.pcap	0	82		0
+snort	b2__mmt__G3__pcap__363.wget_exec.attack.pcap	0	40	1093481	4
+snort	b2__mmt__G3__pcap__363.wget_exec.benign.pcap	0	60		0
+snort	b2__mmt__G3__pcap__364.vsftpd_backdoor.attack.pcap	0	14		0
+snort	b2__mmt__G3__pcap__364_365.ftp.benign.pcap	0	56		0
+snort	b2__mmt__G3__pcap__365.proftpd_modcopy.attack.pcap	0	24		0
+snort	b2__mmt__G3__pcap__366.eternalblue.attack.pcap	0	26		0
+snort	b2__mmt__G3__pcap__366.eternalblue.benign.pcap	0	22		0
+snort	b2__mmt__G3__pcap__367.ldap_trust.attack.pcap	0	20		0
+snort	b2__mmt__G3__pcap__367.ldap_trust.benign.pcap	0	26		0
+snort	b2__mmt__G3__pcap__368_369.psexec.attack.pcap	0	54		0
+snort	b2__mmt__G3__pcap__368_369.psexec.benign.pcap	0	92		0
+snort	b2__mmt__G3__pcap__369.svc_create_renamed.attack.pcap	0	46		0
+snort	b2__mmt__G3__pcap__370.hydra_ua.attack.pcap	0	200		0
+snort	b2__mmt__G3__pcap__370_371.http_login.benign.pcap	0	190		0
+snort	b2__mmt__G3__pcap__371.http_bruteforce_customua.attack.pcap	0	160		0
+snort	b2__mmt__G3__pcap__realtools.benign.pcap	0	539		0
+snort	b2__shared__benign-noise__out__browser-cdn-burst.pcap	0	190		0
+snort	b2__shared__benign-noise__out__dns.pcap	0	20		0
+snort	b2__shared__benign-noise__out__internet-scan.pcap	0	45		0
+snort	b2__shared__benign-noise__out__rdp.pcap	0	30		0
+snort	b2__shared__benign-noise__out__smb.pcap	0	42		0
+snort	b2__shared__benign-noise__out__tls-retry-reset-nat.pcap	0	180		0
+snort	b2__shared__benign-noise__out__tls-retry-reset.pcap	0	36		0
+snort	b2__shared__benign-noise__out__win-keepalive.pcap	0	74		0
+snort	b2__shared__forced-auth__out__benign.pcap	0	58		0
+snort	b2__shared__forced-auth__out__fixed-challenge-smb1.pcap	0	33		0
+snort	b2__shared__forced-auth__out__fixed-challenge.pcap	0	44		0
+snort	b2__shared__forced-auth__out__random-challenge.pcap	0	43		0
+snort	b2__shared__forced-auth__out__wan-benign.pcap	0	60		0
+snort	b2__shared__forced-auth__out__wan-fixed-challenge-smb1.pcap	0	36		0
+snort	b2__shared__forced-auth__out__wan-fixed-challenge.pcap	0	46		0
+snort	b2__shared__forced-auth__out__wan-random-challenge.pcap	0	46		0
+snort	b2__shared__forced-auth__out__wan-stock-challenge.pcap	0	45		0
+snort	b2__shared__loic__out__benign.pcap	0	50		0
+snort	b2__shared__loic__out__http.pcap	0	1200		0
+snort	b2__shared__loic__out__tcp.pcap	0	960		0
+snort	b2__shared__loic__out__udp.pcap	0	200		0
+snort	b2__shared__samba-ad__out__benign.pcap	0	159		0
+snort	b2__shared__samba-ad__out__dcsync-nopriv.pcap	0	46		0
+snort	b2__shared__samba-ad__out__dcsync.pcap	0	125		0
+snort	b2__shared__samba-ad__out__psexec.pcap	0	167		0
+snort	b2__shared__samba-ad__out__qwinsta.pcap	0	40		0
+snort	b2__shared__samba-ad__out__share-removal.pcap	0	95		0
+snort	b2__shared__samba-ad__out__trust-discovery.pcap	0	87		0
+snort	b2__snort__G1__hping3-dos__out__benign.pcap	0	46		0
+snort	b2__snort__G1__hping3-dos__out__benign_burst.pcap	0	3856		0
+snort	b2__snort__G1__hping3-dos__out__chargen.pcap	0	2430		0
+snort	b2__snort__G1__hping3-dos__out__dhcp.pcap	0	1024		0
+snort	b2__snort__G1__hping3-dos__out__dns.pcap	0	1624		0
+snort	b2__snort__G1__hping3-dos__out__dns_benign.pcap	0	38		0
+snort	b2__snort__G1__hping3-dos__out__icmp.pcap	0	1224		0
+snort	b2__snort__G1__hping3-dos__out__land.pcap	0	1524		0
+snort	b2__snort__G1__hping3-dos__out__loic_udp.pcap	0	1630		0
+snort	b2__snort__G1__hping3-dos__out__metasploit.pcap	0	1624		0
+snort	b2__snort__G1__hping3-dos__out__rst.pcap	0	1524		0
+snort	b2__snort__G1__hping3-dos__out__syn.pcap	0	2024		0
+snort	b2__snort__G1__hping3-dos__out__synack.pcap	0	4023		0
+snort	b2__snort__G1__hping3-dos__out__udp.pcap	0	3030		0
+snort	b2__snort__G1__http-dos__out__benign.pcap	0	60		0
+snort	b2__snort__G1__http-dos__out__slowhttptest.pcap	0	2046		0
+snort	b2__snort__G1__http-dos__out__slowloris.pcap	0	2400		0
+snort	b2__snort__G2__labs__1091201.sg2_caldera_ftp_exfil__out__attack.pcap	0	66		0
+snort	b2__snort__G2__labs__1091201.sg2_caldera_ftp_exfil__out__benign.pcap	0	137		0
+snort	b2__snort__G2__labs__1091203.sg2_hping3_icmp_exfil__out__attack.pcap	0	24		0
+snort	b2__snort__G2__labs__1091203.sg2_hping3_icmp_exfil__out__benign.pcap	0	30		0
+snort	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack-direct.pcap	0	42		0
+snort	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack-plain.pcap	0	78		0
+snort	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack.pcap	0	42		0
+snort	b2__snort__G2__labs__1091205.sg2_dnscat2__out__benign.pcap	0	60		0
+snort	b2__snort__G2__labs__1091209.sg2_knockd__out__attack.pcap	0	27		0
+snort	b2__snort__G2__labs__1091209.sg2_knockd__out__benign.pcap	0	93		0
+snort	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-dns.pcap	0	6		0
+snort	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-tcp.pcap	0	22		0
+snort	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-udp.pcap	0	12		0
+snort	b2__snort__G2__labs__1091211.sg2_teamviewer__out__benign.pcap	0	36		0
+snort	b2__snort__G2__labs__1091215.sg2_dhcpig__out__attack.pcap	0	1066		0
+snort	b2__snort__G2__labs__1091215.sg2_dhcpig__out__benign.pcap	0	17		0
+snort	b2__snort__G2__labs__1091217.sg2_dnschef__out__attack.pcap	0	20		0
+snort	b2__snort__G2__labs__1091217.sg2_dnschef__out__benign.pcap	0	20		0
+snort	b2__snort__G2__labs__1091219.sg2_ssh_nonstd__out__attack.pcap	0	125		0
+snort	b2__snort__G2__labs__1091219.sg2_ssh_nonstd__out__benign.pcap	0	124		0
+snort	b2__snort__G2__labs__1091221.sg2_nmap_vuln__out__benign.pcap	0	180		0
+snort	b2__snort__G2__labs__1091223.sg2_web_dirscan__out__benign.pcap	0	180		0
+snort	b2__snort__G2__labs__sg2-benign-mix__out__mix.pcap	0	401		0
+snort	b2__snort__G3__traces__1091301.dcsync_drsuapi__attack-tcp-sealed.pcap	0	48		0
+snort	b2__snort__G3__traces__1091301.dcsync_drsuapi__attack-tcp.pcap	0	48		0
+snort	b2__snort__G3__traces__1091301.dcsync_drsuapi__benign.pcap	0	80		0
+snort	b2__snort__G3__traces__1091305.tsts_session_enum__attack-legacy-sealed.pcap	0	66		0
+snort	b2__snort__G3__traces__1091305.tsts_session_enum__attack-legacy.pcap	0	66		0
+snort	b2__snort__G3__traces__1091305.tsts_session_enum__attack-lsm.pcap	0	86		0
+snort	b2__snort__G3__traces__1091305.tsts_session_enum__benign.pcap	0	114		0
+snort	b2__snort__G3__traces__1091310.psexec_service__attack-renamed.pcap	0	114		0
+snort	b2__snort__G3__traces__1091310.psexec_service__attack-sealed.pcap	0	114		0
+snort	b2__snort__G3__traces__1091310.psexec_service__attack.pcap	0	114		0
+snort	b2__snort__G3__traces__1091310.psexec_service__benign.pcap	0	87		0
+snort	b2__snort__G3__traces__1091315.eternalblue_smb1__attack.pcap	0	112		0
+snort	b2__snort__G3__traces__1091315.eternalblue_smb1__benign.pcap	0	50		0
+snort	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-acid.pcap	0	12		0
+snort	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-modcopy.pcap	0	24		0
+snort	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-vsftpd.pcap	0	16		0
+snort	b2__snort__G3__traces__1091320.ftp_msf_exploits__benign.pcap	0	80		0
+snort	b2__snort__G3__traces__1091325.wget_malicious_link__attack.pcap	0	36	1093460	1
+snort	b2__snort__G3__traces__1091325.wget_malicious_link__attack.pcap	0	36	1093481	2
+snort	b2__snort__G3__traces__1091325.wget_malicious_link__benign.pcap	0	61	1093481	1
+snort	b2__snort__G3__traces__1091330.hydra_http_form__attack-basic.pcap	0	532		0
+snort	b2__snort__G3__traces__1091330.hydra_http_form__attack-ua.pcap	0	1077		0
+snort	b2__snort__G3__traces__1091330.hydra_http_form__attack.pcap	0	1077		0
+snort	b2__snort__G3__traces__1091330.hydra_http_form__benign.pcap	0	187		0
+snort	b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb1.pcap	0	22		0
+snort	b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb2.pcap	0	64		0
+snort	b2__snort__G3__traces__1091340.ldap_trusted_domain__attack.pcap	0	39		0
+snort	b2__snort__G3__traces__1091340.ldap_trusted_domain__benign.pcap	0	86		0
+snort	b2__snort__G3__traces__1091345.chrome_ext_exfil__attack.pcap	0	20		0
+snort	b2__snort__G3__traces__1091345.chrome_ext_exfil__benign.pcap	0	40		0
+snort	b2__snort__G3__traces__benign-noise__browser-cdn-burst.pcap	0	190		0
+snort	b2__snort__G3__traces__benign-noise__dns.pcap	0	20		0
+snort	b2__snort__G3__traces__benign-noise__internet-scan.pcap	0	43		0
+snort	b2__snort__G3__traces__benign-noise__rdp.pcap	0	30		0
+snort	b2__snort__G3__traces__benign-noise__smb.pcap	0	42		0
+snort	b2__snort__G3__traces__benign-noise__tls-retry-reset-nat.pcap	0	180		0
+snort	b2__snort__G3__traces__benign-noise__tls-retry-reset.pcap	0	36		0
+snort	b2__snort__G3__traces__benign-noise__win-keepalive.pcap	0	72		0
+snort	b2__snort__G3__traces__ftp-benign.proftpd__attack.pcap	0	110		0
+snort	b2__snort__G3__traces__ftp-benign.proftpd__benign.pcap	0	23		0
+snort	b2__snort__G3__traces__smb-benign.samba__benign-smb1.pcap	0	93		0
+snort	b2__snort__G3__traces__smb-benign.samba__benign-smb2.pcap	0	259		0
+snort	b2__suricata__G1__benign-noise__out__browser-cdn-burst.pcap	0	190		0
+snort	b2__suricata__G1__benign-noise__out__dns.pcap	0	20		0
+snort	b2__suricata__G1__benign-noise__out__internet-scan.pcap	0	43		0
+snort	b2__suricata__G1__benign-noise__out__rdp.pcap	0	30		0
+snort	b2__suricata__G1__benign-noise__out__smb.pcap	0	42		0
+snort	b2__suricata__G1__benign-noise__out__tls-retry-reset-nat.pcap	0	180		0
+snort	b2__suricata__G1__benign-noise__out__tls-retry-reset.pcap	0	36		0
+snort	b2__suricata__G1__benign-noise__out__win-keepalive.pcap	0	72		0
+snort	b2__suricata__G1__dhcp_starvation__out__attack.pcap	0	220		0
+snort	b2__suricata__G1__dhcp_starvation__out__benign.pcap	0	1		0
+snort	b2__suricata__G1__dns_reflection__out__attack.pcap	0	781		0
+snort	b2__suricata__G1__dns_reflection__out__benign.pcap	0	12		0
+snort	b2__suricata__G1__http_floods__out__benign.pcap	0	192		0
+snort	b2__suricata__G1__http_floods__out__slowhttptest.pcap	0	3202		0
+snort	b2__suricata__G1__http_floods__out__slowloris.pcap	0	3352		0
+snort	b2__suricata__G1__loic_udp__out__benign.pcap	0	50		0
+snort	b2__suricata__G1__loic_udp__out__udp.pcap	0	200		0
+snort	b2__suricata__G1__raw_floods__out__benign.pcap	0	104		0
+snort	b2__suricata__G1__raw_floods__out__fraggle.pcap	0	324		0
+snort	b2__suricata__G1__raw_floods__out__land.pcap	0	84		0
+snort	b2__suricata__G1__raw_floods__out__msfsyn.pcap	0	324		0
+snort	b2__suricata__G1__raw_floods__out__rst.pcap	0	324		0
+snort	b2__suricata__G1__raw_floods__out__smurf.pcap	0	624		0
+snort	b2__suricata__G1__raw_floods__out__syn.pcap	0	924		0
+snort	b2__suricata__G1__raw_floods__out__synack.pcap	0	624		0
+snort	b2__suricata__G1__raw_floods__out__udpflood.pcap	0	324		0
+snort	b2__suricata__G2__labs__g2suri-dhcp__out__attack.pcap	0	243		0
+snort	b2__suricata__G2__labs__g2suri-dhcp__out__benign.pcap	0	28		0
+snort	b2__suricata__G2__labs__g2suri-dnscat2__out__attack-direct.pcap	0	52		0
+snort	b2__suricata__G2__labs__g2suri-dnscat2__out__attack-domain.pcap	0	52		0
+snort	b2__suricata__G2__labs__g2suri-dnscat2__out__benign.pcap	0	21		0
+snort	b2__suricata__G2__labs__g2suri-dnschef__out__attack.pcap	0	12		0
+snort	b2__suricata__G2__labs__g2suri-dnschef__out__benign.pcap	0	12		0
+snort	b2__suricata__G2__labs__g2suri-dnschef__out__lookalike-dnsmasq.pcap	0	12		0
+snort	b2__suricata__G2__labs__g2suri-ftp-exfil__out__attack-gpg.pcap	0	34		0
+snort	b2__suricata__G2__labs__g2suri-ftp-exfil__out__attack.pcap	0	33		0
+snort	b2__suricata__G2__labs__g2suri-ftp-exfil__out__benign.pcap	0	101		0
+snort	b2__suricata__G2__labs__g2suri-ftp-exfil__out__lookalike-archive.pcap	0	33		0
+snort	b2__suricata__G2__labs__g2suri-http-scan__out__benign.pcap	0	200		0
+snort	b2__suricata__G2__labs__g2suri-http-scan__out__dirb.pcap	0	1930		0
+snort	b2__suricata__G2__labs__g2suri-http-scan__out__gobuster.pcap	0	2024		0
+snort	b2__suricata__G2__labs__g2suri-icmp-exfil__out__attack-binary.pcap	0	30		0
+snort	b2__suricata__G2__labs__g2suri-icmp-exfil__out__attack-text.pcap	0	30		0
+snort	b2__suricata__G2__labs__g2suri-icmp-exfil__out__benign.pcap	0	42		0
+snort	b2__suricata__G2__labs__g2suri-knock__out__attack-delay.pcap	0	13		0
+snort	b2__suricata__G2__labs__g2suri-knock__out__attack.pcap	0	19		0
+snort	b2__suricata__G2__labs__g2suri-knock__out__benign.pcap	0	29		0
+snort	b2__suricata__G2__labs__g2suri-openvpn__out__attack-tcp.pcap	0	83		0
+snort	b2__suricata__G2__labs__g2suri-openvpn__out__attack-udp-tlscrypt.pcap	0	64		0
+snort	b2__suricata__G2__labs__g2suri-openvpn__out__attack-udp.pcap	0	63		0
+snort	b2__suricata__G2__labs__g2suri-openvpn__out__benign.pcap	0	48		0
+snort	b2__suricata__G2__labs__g2suri-ssh2200__out__attack.pcap	0	90		0
+snort	b2__suricata__G2__labs__g2suri-ssh2200__out__benign.pcap	0	89		0
+snort	b2__suricata__G2__labs__g2suri-teamviewer__out__attack-tcp.pcap	0	18		0
+snort	b2__suricata__G2__labs__g2suri-teamviewer__out__attack-udp.pcap	0	4		0
+snort	b2__suricata__G2__labs__g2suri-teamviewer__out__benign-tcp.pcap	0	10		0
+snort	b2__suricata__G2__labs__g2suri-teamviewer__out__benign-udp.pcap	0	2		0
+snort	b2__suricata__G2__labs__g2suri-web8000__out__benign-web.pcap	0	344		0
+snort	b2__suricata__G3__labs__t1003-dcsync__out__attack.pcap	0	50		0
+snort	b2__suricata__G3__labs__t1003-dcsync__out__benign.pcap	0	34		0
+snort	b2__suricata__G3__labs__t1033-qwinsta__out__attack-legacy.pcap	0	58		0
+snort	b2__suricata__G3__labs__t1033-qwinsta__out__attack-lsm.pcap	0	58		0
+snort	b2__suricata__G3__labs__t1033-qwinsta__out__benign.pcap	0	70		0
+snort	b2__suricata__G3__labs__t1176-extension__out__attack.pcap	0	102		0
+snort	b2__suricata__G3__labs__t1176-extension__out__benign.pcap	0	80		0
+snort	b2__suricata__G3__labs__t1187-forced-auth__out__attack-smb1.pcap	0	22		0
+snort	b2__suricata__G3__labs__t1187-forced-auth__out__attack-smb2.pcap	0	26		0
+snort	b2__suricata__G3__labs__t1187-forced-auth__out__benign-smb1.pcap	0	22		0
+snort	b2__suricata__G3__labs__t1187-forced-auth__out__benign-smb2.pcap	0	26		0
+snort	b2__suricata__G3__labs__t1204-wget__out__attack.pcap	0	24	1093481	1
+snort	b2__suricata__G3__labs__t1204-wget__out__benign.pcap	0	48	1093481	1
+snort	b2__suricata__G3__labs__t1210-eternalblue__out__attack-check.pcap	0	30		0
+snort	b2__suricata__G3__labs__t1210-eternalblue__out__attack-exploit.pcap	0	36		0
+snort	b2__suricata__G3__labs__t1210-eternalblue__out__benign.pcap	0	34		0
+snort	b2__suricata__G3__labs__t1210-ftp__out__attack-modcopy.pcap	0	19		0
+snort	b2__suricata__G3__labs__t1210-ftp__out__attack-proftpd.pcap	0	15		0
+snort	b2__suricata__G3__labs__t1210-ftp__out__attack-vsftpd.pcap	0	16		0
+snort	b2__suricata__G3__labs__t1210-ftp__out__benign.pcap	0	54		0
+snort	b2__suricata__G3__labs__t1482-trustdisc__out__attack.pcap	0	20		0
+snort	b2__suricata__G3__labs__t1482-trustdisc__out__benign.pcap	0	24		0
+snort	b2__suricata__G3__labs__t1569-psexec__out__attack.pcap	0	114		0
+snort	b2__suricata__G3__labs__t1569-psexec__out__benign.pcap	0	82		0
+snort	b2__suricata__G3__labs__t1586-hydra__out__attack.pcap	0	360		0
+snort	b2__suricata__G3__labs__t1586-hydra__out__benign.pcap	0	86		0
+snort	b3__mmt__G1__gpo-base-read.pcap	0	12		0
+snort	b3__mmt__G1__gpo-powerview-style.pcap	0	12	1093420	1
+snort	b3__mmt__G2__shadyantra-landing.pcap	0	8	1093476	1
+snort	b3__mmt__G2__shadyantra-landing.pcap	0	8	1093482	1
+snort	b3__mmt__G3__sandcat-beacon-onesegment.pcap	0	7	1093405	1
+snort	b3__mmt__G3__sandcat-beacon-onesegment.pcap	0	7	1093520	1
+snort	b3__mmt__G4__656-crafted-8080.pcap	0	19		0
+snort	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	82	1093405	5
+snort	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	82	1093406	1
+snort	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	82	1093520	5
+snort	b3__shared__G1__traces__caldera-http__http-browse.pcap	0	57		0
+snort	b3__shared__G1__traces__samba-ad__benign.pcap	0	159		0
+snort	b3__shared__G1__traces__samba-ad__dcshadow.pcap	0	76	1093415	1
+snort	b3__shared__G1__traces__samba-ad__gpo-discovery.pcap	0	82	1093420	1
+snort	b3__shared__G1__traces__samba-ad__smb-collection-benign.pcap	0	45		0
+snort	b3__shared__G1__traces__samba-ad__smb-collection.pcap	0	137	1093401	1
+snort	b3__shared__G1__traces__samba-ad__winreg-modify.pcap	0	126	1093410	1
+snort	b3__shared__G1__traces__samba-ad__winreg-query.pcap	0	192		0
+snort	b3__shared__G2__traces__http-delivery__benign-browse.pcap	0	30		0
+snort	b3__shared__G2__traces__http-delivery__driveby-exe-download.pcap	0	20	1093480	1
+snort	b3__shared__G2__traces__http-delivery__driveby-exe-download.pcap	0	20	1093481	1
+snort	b3__shared__G2__traces__http-delivery__driveby-html-compiler.pcap	0	20	1093475	1
+snort	b3__shared__G2__traces__http-delivery__phish-link-download.pcap	0	20	1093460	1
+snort	b3__shared__G2__traces__http-delivery__phish-link-download.pcap	0	20	1093481	1
+snort	b3__shared__G2__traces__http-delivery__webshell.pcap	0	28	1093485	2
+snort	b3__shared__G2__traces__http-delivery__webshell.pcap	0	28	1093486	1
+snort	b3__shared__G2__traces__http-delivery__webshell.pcap	0	28	1093487	2
+snort	b3__shared__G2__traces__smtp-delivery__benign-mail.pcap	0	21		0
+snort	b3__shared__G2__traces__smtp-delivery__email-bomb.pcap	0	2101	1093470	70
+snort	b3__shared__G2__traces__smtp-delivery__email-enum.pcap	0	105	1093465	2
+snort	b3__shared__G2__traces__smtp-delivery__email-enum.pcap	0	105	1093466	6
+snort	b3__shared__G2__traces__smtp-delivery__internal-phish.pcap	0	21	1093450	1
+snort	b3__shared__G2__traces__smtp-delivery__phish-attachment.pcap	0	21	1093455	1
+snort	b3__shared__G2__traces__smtp-delivery__phish-attachment.pcap	0	21	1093456	1
+snort	b3__shared__G3__traces__g3-faketls__attack.pcap	0	29	1093541	1
+snort	b3__shared__G3__traces__g3-faketls__attack.pcap	0	29	1093542	1
+snort	b3__shared__G3__traces__g3-faketls__benign.pcap	0	43		0
+snort	b3__shared__G3__traces__g3-http-c2__benign.pcap	0	62		0
+snort	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	46	1093405	2
+snort	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	46	1093520	2
+snort	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	46	1093521	1
+snort	b3__shared__G3__traces__g3-http-c2__covenant.pcap	0	32	1093530	3
+snort	b3__shared__G3__traces__g3-http-c2__covenant.pcap	0	32	1093531	1
+snort	b3__shared__G3__traces__g3-http-c2__msf-http.pcap	0	30		0
+snort	b3__shared__G3__traces__g3-http-c2__regsvr32.pcap	0	20		0
+snort	b3__shared__G3__traces__g3-http-c2__social.pcap	0	36		0
+snort	b3__shared__G3__traces__g3-tls-c2__benign.pcap	0	58		0
+snort	b3__shared__G3__traces__g3-tls-c2__cloud-gdrive.pcap	0	44		0
+snort	b3__shared__G3__traces__g3-tls-c2__cloud-onedrive.pcap	0	44	1093560	3
+snort	b3__shared__G3__traces__g3-tls-c2__msf-tls.pcap	0	45		0
+snort	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	19	1093550	1
+snort	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	19	1093551	2
+snort	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	19	1093552	1
+snort	b3__shared__G3__traces__g3-xmrig-stratum__benign.pcap	0	19		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-dns__dns-benign.pcap	0	38		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-dns__dns-fastflux.pcap	0	37	1093620	15
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-benign.pcap	0	89		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	67	1093610	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	67	1093611	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	67	1093616	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-download.pcap	0	58	1093611	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-download.pcap	0	58	1093616	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-upload.pcap	0	72	1093615	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ncexfil__http-8080.pcap	0	42		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ncexfil__nc-exfil.pcap	0	13	1093600	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-scan__nmap-scan.pcap	0	263	1093590	80
+snort	b3__shared__G4__traces__attack-us26-b3-g4-scan__nmap-sweep.pcap	0	69		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-scan__scan-benign.pcap	0	58		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-enum.pcap	0	291	1093595	4
+snort	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-nms-public.pcap	0	17		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-nms.pcap	0	17		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__scp-benign.pcap	0	76		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__scp-stego-jpg.pcap	0	74		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-benign.pcap	0	61		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-hw-addition.pcap	0	43	1093625	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-iptables-1.pcap	0	48		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-iptables-2.pcap	0	59		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-session.pcap	0	76		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-config.pcap	0	8		0
+snort	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-os-image.pcap	0	200	1093605	1
+snort	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-os-upload.pcap	0	73	1093605	1
+snort	b3__shared__benign-lookalikes__dns-cdn.pcap	0	24	1093620	6
+snort	b3__shared__benign-lookalikes__http-exe-download.pcap	0	30	1093481	2
+snort	b3__shared__benign-lookalikes__rdp-tls.pcap	0	70		0
+snort	b3__shared__benign-lookalikes__tls-nosni.pcap	0	45		0
+snort	b3__snort__G2__benign.pcap	0	52		0
+snort	b3__snort__G2__shadyantra.pcap	0	20	1093476	2
+snort	b3__snort__G2__shadyantra.pcap	0	20	1093482	2
+snort	pilot__mmt__pcap__265.port_scan.attack.pcap	0	2375	1093590	981
+snort	pilot__mmt__pcap__265.port_scan.benign.pcap	0	469		0
+snort	pilot__mmt__pcap__267.tcp_host_sweep.attack.pcap	0	769	1093590	234
+snort	pilot__mmt__pcap__267.tcp_host_sweep.benign.pcap	0	448		0
+snort	pilot__mmt__pcap__268.bsd_rservices_remote_shell.attack.pcap	0	48		0
+snort	pilot__mmt__pcap__268.bsd_rservices_remote_shell.benign.pcap	0	50		0
+snort	pilot__mmt__pcap__269.http_sqli.attack.pcap	0	144		0
+snort	pilot__mmt__pcap__269.http_sqli.benign.pcap	0	124		0
+snort	pilot__mmt__pcap__270.ares_c2.attack.pcap	0	304		0
+snort	pilot__mmt__pcap__270.ares_c2.benign.pcap	0	198		0
+snort	pilot__mmt__pcap__272.dvwa_web_attacks.attack-brute.pcap	0	250		0
+snort	pilot__mmt__pcap__272.dvwa_web_attacks.attack.pcap	0	280		0
+snort	pilot__mmt__pcap__272.dvwa_web_attacks.benign.pcap	0	172		0
+snort	pilot__mmt__pcap__276.loic_http_flood.attack.pcap	0	5214		0
+snort	pilot__mmt__pcap__276.loic_http_flood.benign.pcap	0	747		0
+snort	pilot__mmt__pcap__277.loic_tcp_flood.attack.pcap	0	3580		0
+snort	pilot__mmt__pcap__277.loic_tcp_flood.benign.pcap	0	745		0
+snort	pilot__mmt__pcap__background.pcap	0	8698		0
+snort	pilot__snort__traces__1091001.network_service_discovery__attack.pcap	0	2234	1093590	1006
+snort	pilot__snort__traces__1091001.network_service_discovery__benign.pcap	0	127		0
+snort	pilot__snort__traces__1091010.dvwa_sqli__attack-manual.pcap	0	54		0
+snort	pilot__snort__traces__1091010.dvwa_sqli__attack.pcap	0	566		0
+snort	pilot__snort__traces__1091010.dvwa_sqli__benign.pcap	0	66		0
+snort	pilot__snort__traces__1091020.dvwa_web_attacks__attack-brute.pcap	0	200		0
+snort	pilot__snort__traces__1091020.dvwa_web_attacks__attack-cmdi.pcap	0	123	1093487	1
+snort	pilot__snort__traces__1091020.dvwa_web_attacks__attack-lfi.pcap	0	109		0
+snort	pilot__snort__traces__1091020.dvwa_web_attacks__attack-xss.pcap	0	130		0
+snort	pilot__snort__traces__1091020.dvwa_web_attacks__benign.pcap	0	135		0
+snort	pilot__snort__traces__1091030.ares_c2-v2017__attack.pcap	0	1106		0
+snort	pilot__snort__traces__1091030.ares_c2-v2017__benign.pcap	0	438		0
+snort	pilot__snort__traces__1091030.ares_c2__attack.pcap	0	303	1093486	1
+snort	pilot__snort__traces__1091030.ares_c2__benign.pcap	0	440		0
+snort	pilot__snort__traces__1091050.loic_http_flood__attack-v2010.pcap	0	2400		0
+snort	pilot__snort__traces__1091050.loic_http_flood__attack.pcap	0	2400		0
+snort	pilot__snort__traces__1091050.loic_http_flood__benign.pcap	0	196		0
+snort	pilot__snort__traces__1091052.loic_tcp_flood__attack-custom.pcap	0	2320		0
+snort	pilot__snort__traces__1091052.loic_tcp_flood__attack.pcap	0	2320		0
+snort	pilot__snort__traces__1091052.loic_tcp_flood__benign.pcap	0	254		0
+snort	pilot__suricata__labs__t1046-scan__out__attack-connect.pcap	0	2050		0
+snort	pilot__suricata__labs__t1046-scan__out__attack.pcap	0	2001	1093590	980
+snort	pilot__suricata__labs__t1046-scan__out__benign.pcap	0	244		0
+snort	pilot__suricata__labs__t1190-sqli__out__attack-post.pcap	0	60		0
+snort	pilot__suricata__labs__t1190-sqli__out__attack.pcap	0	130		0
+snort	pilot__suricata__labs__t1190-sqli__out__benign-body.pcap	0	36		0
+snort	pilot__suricata__labs__t1190-sqli__out__benign.pcap	0	126		0
+snort	pilot__suricata__labs__t1203-ares__out__attack.pcap	0	1964		0
+snort	pilot__suricata__labs__t1203-ares__out__benign.pcap	0	350		0
+snort	pilot__suricata__labs__t1210-webattack__out__attack-brute-post.pcap	0	300		0
+snort	pilot__suricata__labs__t1210-webattack__out__attack-brute.pcap	0	250		0
+snort	pilot__suricata__labs__t1210-webattack__out__attack-cmdi.pcap	0	96		0
+snort	pilot__suricata__labs__t1210-webattack__out__attack-xss.pcap	0	150		0
+snort	pilot__suricata__labs__t1210-webattack__out__benign.pcap	0	170		0
+snort	pilot__suricata__labs__t1498-loic__out__attack-http-legacy.pcap	0	2400		0
+snort	pilot__suricata__labs__t1498-loic__out__attack-http.pcap	0	4800		0
+snort	pilot__suricata__labs__t1498-loic__out__attack-tcp-random.pcap	0	4571		0
+snort	pilot__suricata__labs__t1498-loic__out__attack-tcp.pcap	0	4563		0
+snort	pilot__suricata__labs__t1498-loic__out__benign.pcap	0	345		0
+suricata	b2__mmt__G1__pcap__browser_burst.pcap	0	360		0
+suricata	b2__mmt__G1__pcap__dhcp_benign.pcap	0	3		0
+suricata	b2__mmt__G1__pcap__dhcp_starvation.pcap	0	45		0
+suricata	b2__mmt__G1__pcap__dns_benign.pcap	0	9		0
+suricata	b2__mmt__G1__pcap__dnsdrdos.pcap	0	400		0
+suricata	b2__mmt__G1__pcap__fraggle.pcap	0	400		0
+suricata	b2__mmt__G1__pcap__fraggle_directed.pcap	0	200		0
+suricata	b2__mmt__G1__pcap__goldeneye.pcap	0	2500		0
+suricata	b2__mmt__G1__pcap__http_benign.pcap	0	66		0
+suricata	b2__mmt__G1__pcap__hulk.pcap	0	2500		0
+suricata	b2__mmt__G1__pcap__icmp_benign.pcap	0	5		0
+suricata	b2__mmt__G1__pcap__land.pcap	0	400		0
+suricata	b2__mmt__G1__pcap__loic_udp.pcap	0	408		0
+suricata	b2__mmt__G1__pcap__loic_udp_benign.pcap	0	5		0
+suricata	b2__mmt__G1__pcap__slow_benign.pcap	0	20		0
+suricata	b2__mmt__G1__pcap__slowhttp.pcap	0	600		0
+suricata	b2__mmt__G1__pcap__slowloris.pcap	0	3888		0
+suricata	b2__mmt__G1__pcap__smurf.pcap	0	400		0
+suricata	b2__mmt__G1__pcap__smurf_directed.pcap	0	200		0
+suricata	b2__mmt__G1__pcap__syn_benign.pcap	0	22		0
+suricata	b2__mmt__G1__pcap__synackflood.pcap	0	1000		0
+suricata	b2__mmt__G1__pcap__synflood.pcap	0	1500		0
+suricata	b2__mmt__G1__pcap__synflood_spoofed.pcap	0	602		0
+suricata	b2__mmt__G1__pcap__udpflood.pcap	0	508		0
+suricata	b2__mmt__G2__pcap__340-ftp-exfil.attack.pcap	0	70		0
+suricata	b2__mmt__G2__pcap__340-ftp-exfil.benign.pcap	0	134		0
+suricata	b2__mmt__G2__pcap__341-icmp-exfil.attack-xfill.pcap	0	20		0
+suricata	b2__mmt__G2__pcap__341-icmp-exfil.attack.pcap	0	60		0
+suricata	b2__mmt__G2__pcap__341-icmp-exfil.benign.pcap	0	28		0
+suricata	b2__mmt__G2__pcap__342-dnscat2.benign.pcap	0	26		0
+suricata	b2__mmt__G2__pcap__342-dnscat2.domain.pcap	0	40		0
+suricata	b2__mmt__G2__pcap__342-dnscat2.tag.pcap	0	40		0
+suricata	b2__mmt__G2__pcap__345-knockd.attack.pcap	0	54		0
+suricata	b2__mmt__G2__pcap__345-knockd.benign.pcap	0	76		0
+suricata	b2__mmt__G2__pcap__346-teamviewer.benign.pcap	0	330		0
+suricata	b2__mmt__G2__pcap__346-teamviewer.tv-tcp.pcap	0	66		0
+suricata	b2__mmt__G2__pcap__346-teamviewer.tv-udp.pcap	0	28		0
+suricata	b2__mmt__G2__pcap__349-dhcp-spoof.benign.pcap	0	12		0
+suricata	b2__mmt__G2__pcap__349-dhcp-spoof.rogue.pcap	0	199		0
+suricata	b2__mmt__G2__pcap__349-dhcp-spoof.starvation.pcap	0	200		0
+suricata	b2__mmt__G2__pcap__351-dnschef.attack.pcap	0	24		0
+suricata	b2__mmt__G2__pcap__351-dnschef.benign.pcap	0	24		0
+suricata	b2__mmt__G2__pcap__351-dnschef.lookalike.pcap	0	24		0
+suricata	b2__mmt__G2__pcap__352-ssh-2200.attack.pcap	0	83		0
+suricata	b2__mmt__G2__pcap__352-ssh-2200.benign.pcap	0	83		0
+suricata	b2__mmt__G2__pcap__353-nmap-vuln.benign.pcap	0	88		0
+suricata	b2__mmt__G2__pcap__355-web-dirscan.benign.pcap	0	192		0
+suricata	b2__mmt__G2__pcap__355-web-dirscan.dirb.pcap	0	1930		0
+suricata	b2__mmt__G2__pcap__355-web-dirscan.gobuster.pcap	0	2018		0
+suricata	b2__mmt__G3__pcap__360.dcsync.attack.pcap	0	36		0
+suricata	b2__mmt__G3__pcap__360.dcsync.benign.pcap	0	70		0
+suricata	b2__mmt__G3__pcap__361.session_enum.attack.pcap	0	72		0
+suricata	b2__mmt__G3__pcap__361.session_enum.benign.pcap	0	68		0
+suricata	b2__mmt__G3__pcap__362.forced_auth.attack.pcap	0	36		0
+suricata	b2__mmt__G3__pcap__362.forced_auth.benign.pcap	0	82		0
+suricata	b2__mmt__G3__pcap__363.wget_exec.attack.pcap	0	40	1094480	4
+suricata	b2__mmt__G3__pcap__363.wget_exec.benign.pcap	0	60		0
+suricata	b2__mmt__G3__pcap__364.vsftpd_backdoor.attack.pcap	0	14		0
+suricata	b2__mmt__G3__pcap__364_365.ftp.benign.pcap	0	56		0
+suricata	b2__mmt__G3__pcap__365.proftpd_modcopy.attack.pcap	0	24		0
+suricata	b2__mmt__G3__pcap__366.eternalblue.attack.pcap	0	26		0
+suricata	b2__mmt__G3__pcap__366.eternalblue.benign.pcap	0	22		0
+suricata	b2__mmt__G3__pcap__367.ldap_trust.attack.pcap	0	20		0
+suricata	b2__mmt__G3__pcap__367.ldap_trust.benign.pcap	0	26		0
+suricata	b2__mmt__G3__pcap__368_369.psexec.attack.pcap	0	54		0
+suricata	b2__mmt__G3__pcap__368_369.psexec.benign.pcap	0	92		0
+suricata	b2__mmt__G3__pcap__369.svc_create_renamed.attack.pcap	0	46		0
+suricata	b2__mmt__G3__pcap__370.hydra_ua.attack.pcap	0	200		0
+suricata	b2__mmt__G3__pcap__370_371.http_login.benign.pcap	0	190		0
+suricata	b2__mmt__G3__pcap__371.http_bruteforce_customua.attack.pcap	0	160		0
+suricata	b2__mmt__G3__pcap__realtools.benign.pcap	0	539		0
+suricata	b2__shared__benign-noise__out__browser-cdn-burst.pcap	0	190		0
+suricata	b2__shared__benign-noise__out__dns.pcap	0	20		0
+suricata	b2__shared__benign-noise__out__internet-scan.pcap	0	45		0
+suricata	b2__shared__benign-noise__out__rdp.pcap	0	30		0
+suricata	b2__shared__benign-noise__out__smb.pcap	0	42		0
+suricata	b2__shared__benign-noise__out__tls-retry-reset-nat.pcap	0	180		0
+suricata	b2__shared__benign-noise__out__tls-retry-reset.pcap	0	36		0
+suricata	b2__shared__benign-noise__out__win-keepalive.pcap	0	74		0
+suricata	b2__shared__forced-auth__out__benign.pcap	0	58		0
+suricata	b2__shared__forced-auth__out__fixed-challenge-smb1.pcap	0	33		0
+suricata	b2__shared__forced-auth__out__fixed-challenge.pcap	0	44		0
+suricata	b2__shared__forced-auth__out__random-challenge.pcap	0	43		0
+suricata	b2__shared__forced-auth__out__wan-benign.pcap	0	60		0
+suricata	b2__shared__forced-auth__out__wan-fixed-challenge-smb1.pcap	0	36		0
+suricata	b2__shared__forced-auth__out__wan-fixed-challenge.pcap	0	46		0
+suricata	b2__shared__forced-auth__out__wan-random-challenge.pcap	0	46		0
+suricata	b2__shared__forced-auth__out__wan-stock-challenge.pcap	0	45		0
+suricata	b2__shared__loic__out__benign.pcap	0	50		0
+suricata	b2__shared__loic__out__http.pcap	0	1200		0
+suricata	b2__shared__loic__out__tcp.pcap	0	960		0
+suricata	b2__shared__loic__out__udp.pcap	0	200		0
+suricata	b2__shared__samba-ad__out__benign.pcap	0	159		0
+suricata	b2__shared__samba-ad__out__dcsync-nopriv.pcap	0	46		0
+suricata	b2__shared__samba-ad__out__dcsync.pcap	0	125		0
+suricata	b2__shared__samba-ad__out__psexec.pcap	0	167		0
+suricata	b2__shared__samba-ad__out__qwinsta.pcap	0	40		0
+suricata	b2__shared__samba-ad__out__share-removal.pcap	0	95		0
+suricata	b2__shared__samba-ad__out__trust-discovery.pcap	0	87		0
+suricata	b2__snort__G1__hping3-dos__out__benign.pcap	0	46		0
+suricata	b2__snort__G1__hping3-dos__out__benign_burst.pcap	0	3856		0
+suricata	b2__snort__G1__hping3-dos__out__chargen.pcap	0	2430		0
+suricata	b2__snort__G1__hping3-dos__out__dhcp.pcap	0	1024		0
+suricata	b2__snort__G1__hping3-dos__out__dns.pcap	0	1624		0
+suricata	b2__snort__G1__hping3-dos__out__dns_benign.pcap	0	38		0
+suricata	b2__snort__G1__hping3-dos__out__icmp.pcap	0	1224		0
+suricata	b2__snort__G1__hping3-dos__out__land.pcap	0	1524		0
+suricata	b2__snort__G1__hping3-dos__out__loic_udp.pcap	0	1630		0
+suricata	b2__snort__G1__hping3-dos__out__metasploit.pcap	0	1624		0
+suricata	b2__snort__G1__hping3-dos__out__rst.pcap	0	1524		0
+suricata	b2__snort__G1__hping3-dos__out__syn.pcap	0	2024		0
+suricata	b2__snort__G1__hping3-dos__out__synack.pcap	0	4023		0
+suricata	b2__snort__G1__hping3-dos__out__udp.pcap	0	3030		0
+suricata	b2__snort__G1__http-dos__out__benign.pcap	0	60		0
+suricata	b2__snort__G1__http-dos__out__slowhttptest.pcap	0	2046		0
+suricata	b2__snort__G1__http-dos__out__slowloris.pcap	0	2400		0
+suricata	b2__snort__G2__labs__1091201.sg2_caldera_ftp_exfil__out__attack.pcap	0	66		0
+suricata	b2__snort__G2__labs__1091201.sg2_caldera_ftp_exfil__out__benign.pcap	0	137		0
+suricata	b2__snort__G2__labs__1091203.sg2_hping3_icmp_exfil__out__attack.pcap	0	24		0
+suricata	b2__snort__G2__labs__1091203.sg2_hping3_icmp_exfil__out__benign.pcap	0	30		0
+suricata	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack-direct.pcap	0	42		0
+suricata	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack-plain.pcap	0	78		0
+suricata	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack.pcap	0	42		0
+suricata	b2__snort__G2__labs__1091205.sg2_dnscat2__out__benign.pcap	0	60		0
+suricata	b2__snort__G2__labs__1091209.sg2_knockd__out__attack.pcap	0	27		0
+suricata	b2__snort__G2__labs__1091209.sg2_knockd__out__benign.pcap	0	93		0
+suricata	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-dns.pcap	0	6		0
+suricata	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-tcp.pcap	0	22		0
+suricata	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-udp.pcap	0	12		0
+suricata	b2__snort__G2__labs__1091211.sg2_teamviewer__out__benign.pcap	0	36		0
+suricata	b2__snort__G2__labs__1091215.sg2_dhcpig__out__attack.pcap	0	1066		0
+suricata	b2__snort__G2__labs__1091215.sg2_dhcpig__out__benign.pcap	0	17		0
+suricata	b2__snort__G2__labs__1091217.sg2_dnschef__out__attack.pcap	0	20		0
+suricata	b2__snort__G2__labs__1091217.sg2_dnschef__out__benign.pcap	0	20		0
+suricata	b2__snort__G2__labs__1091219.sg2_ssh_nonstd__out__attack.pcap	0	125		0
+suricata	b2__snort__G2__labs__1091219.sg2_ssh_nonstd__out__benign.pcap	0	124		0
+suricata	b2__snort__G2__labs__1091221.sg2_nmap_vuln__out__benign.pcap	0	180		0
+suricata	b2__snort__G2__labs__1091223.sg2_web_dirscan__out__benign.pcap	0	180		0
+suricata	b2__snort__G2__labs__sg2-benign-mix__out__mix.pcap	0	401		0
+suricata	b2__snort__G3__traces__1091301.dcsync_drsuapi__attack-tcp-sealed.pcap	0	48		0
+suricata	b2__snort__G3__traces__1091301.dcsync_drsuapi__attack-tcp.pcap	0	48		0
+suricata	b2__snort__G3__traces__1091301.dcsync_drsuapi__benign.pcap	0	80		0
+suricata	b2__snort__G3__traces__1091305.tsts_session_enum__attack-legacy-sealed.pcap	0	66		0
+suricata	b2__snort__G3__traces__1091305.tsts_session_enum__attack-legacy.pcap	0	66		0
+suricata	b2__snort__G3__traces__1091305.tsts_session_enum__attack-lsm.pcap	0	86		0
+suricata	b2__snort__G3__traces__1091305.tsts_session_enum__benign.pcap	0	114		0
+suricata	b2__snort__G3__traces__1091310.psexec_service__attack-renamed.pcap	0	114		0
+suricata	b2__snort__G3__traces__1091310.psexec_service__attack-sealed.pcap	0	114		0
+suricata	b2__snort__G3__traces__1091310.psexec_service__attack.pcap	0	114		0
+suricata	b2__snort__G3__traces__1091310.psexec_service__benign.pcap	0	87		0
+suricata	b2__snort__G3__traces__1091315.eternalblue_smb1__attack.pcap	0	112		0
+suricata	b2__snort__G3__traces__1091315.eternalblue_smb1__benign.pcap	0	50		0
+suricata	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-acid.pcap	0	12		0
+suricata	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-modcopy.pcap	0	24		0
+suricata	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-vsftpd.pcap	0	16		0
+suricata	b2__snort__G3__traces__1091320.ftp_msf_exploits__benign.pcap	0	80		0
+suricata	b2__snort__G3__traces__1091325.wget_malicious_link__attack.pcap	0	36	1094460	1
+suricata	b2__snort__G3__traces__1091325.wget_malicious_link__attack.pcap	0	36	1094480	2
+suricata	b2__snort__G3__traces__1091325.wget_malicious_link__benign.pcap	0	61	1094480	1
+suricata	b2__snort__G3__traces__1091330.hydra_http_form__attack-basic.pcap	0	532		0
+suricata	b2__snort__G3__traces__1091330.hydra_http_form__attack-ua.pcap	0	1077		0
+suricata	b2__snort__G3__traces__1091330.hydra_http_form__attack.pcap	0	1077		0
+suricata	b2__snort__G3__traces__1091330.hydra_http_form__benign.pcap	0	187		0
+suricata	b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb1.pcap	0	22		0
+suricata	b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb2.pcap	0	64		0
+suricata	b2__snort__G3__traces__1091340.ldap_trusted_domain__attack.pcap	0	39		0
+suricata	b2__snort__G3__traces__1091340.ldap_trusted_domain__benign.pcap	0	86		0
+suricata	b2__snort__G3__traces__1091345.chrome_ext_exfil__attack.pcap	0	20		0
+suricata	b2__snort__G3__traces__1091345.chrome_ext_exfil__benign.pcap	0	40		0
+suricata	b2__snort__G3__traces__benign-noise__browser-cdn-burst.pcap	0	190		0
+suricata	b2__snort__G3__traces__benign-noise__dns.pcap	0	20		0
+suricata	b2__snort__G3__traces__benign-noise__internet-scan.pcap	0	43		0
+suricata	b2__snort__G3__traces__benign-noise__rdp.pcap	0	30		0
+suricata	b2__snort__G3__traces__benign-noise__smb.pcap	0	42		0
+suricata	b2__snort__G3__traces__benign-noise__tls-retry-reset-nat.pcap	0	180		0
+suricata	b2__snort__G3__traces__benign-noise__tls-retry-reset.pcap	0	36		0
+suricata	b2__snort__G3__traces__benign-noise__win-keepalive.pcap	0	72		0
+suricata	b2__snort__G3__traces__ftp-benign.proftpd__attack.pcap	0	110		0
+suricata	b2__snort__G3__traces__ftp-benign.proftpd__benign.pcap	0	23		0
+suricata	b2__snort__G3__traces__smb-benign.samba__benign-smb1.pcap	0	93		0
+suricata	b2__snort__G3__traces__smb-benign.samba__benign-smb2.pcap	0	259		0
+suricata	b2__suricata__G1__benign-noise__out__browser-cdn-burst.pcap	0	190		0
+suricata	b2__suricata__G1__benign-noise__out__dns.pcap	0	20		0
+suricata	b2__suricata__G1__benign-noise__out__internet-scan.pcap	0	43		0
+suricata	b2__suricata__G1__benign-noise__out__rdp.pcap	0	30		0
+suricata	b2__suricata__G1__benign-noise__out__smb.pcap	0	42		0
+suricata	b2__suricata__G1__benign-noise__out__tls-retry-reset-nat.pcap	0	180		0
+suricata	b2__suricata__G1__benign-noise__out__tls-retry-reset.pcap	0	36		0
+suricata	b2__suricata__G1__benign-noise__out__win-keepalive.pcap	0	72		0
+suricata	b2__suricata__G1__dhcp_starvation__out__attack.pcap	0	220		0
+suricata	b2__suricata__G1__dhcp_starvation__out__benign.pcap	0	1		0
+suricata	b2__suricata__G1__dns_reflection__out__attack.pcap	0	781		0
+suricata	b2__suricata__G1__dns_reflection__out__benign.pcap	0	12		0
+suricata	b2__suricata__G1__http_floods__out__benign.pcap	0	192		0
+suricata	b2__suricata__G1__http_floods__out__slowhttptest.pcap	0	3202		0
+suricata	b2__suricata__G1__http_floods__out__slowloris.pcap	0	3352		0
+suricata	b2__suricata__G1__loic_udp__out__benign.pcap	0	50		0
+suricata	b2__suricata__G1__loic_udp__out__udp.pcap	0	200		0
+suricata	b2__suricata__G1__raw_floods__out__benign.pcap	0	104		0
+suricata	b2__suricata__G1__raw_floods__out__fraggle.pcap	0	324		0
+suricata	b2__suricata__G1__raw_floods__out__land.pcap	0	84		0
+suricata	b2__suricata__G1__raw_floods__out__msfsyn.pcap	0	324		0
+suricata	b2__suricata__G1__raw_floods__out__rst.pcap	0	324		0
+suricata	b2__suricata__G1__raw_floods__out__smurf.pcap	0	624		0
+suricata	b2__suricata__G1__raw_floods__out__syn.pcap	0	924		0
+suricata	b2__suricata__G1__raw_floods__out__synack.pcap	0	624		0
+suricata	b2__suricata__G1__raw_floods__out__udpflood.pcap	0	324		0
+suricata	b2__suricata__G2__labs__g2suri-dhcp__out__attack.pcap	0	243		0
+suricata	b2__suricata__G2__labs__g2suri-dhcp__out__benign.pcap	0	28		0
+suricata	b2__suricata__G2__labs__g2suri-dnscat2__out__attack-direct.pcap	0	52		0
+suricata	b2__suricata__G2__labs__g2suri-dnscat2__out__attack-domain.pcap	0	52		0
+suricata	b2__suricata__G2__labs__g2suri-dnscat2__out__benign.pcap	0	21		0
+suricata	b2__suricata__G2__labs__g2suri-dnschef__out__attack.pcap	0	12		0
+suricata	b2__suricata__G2__labs__g2suri-dnschef__out__benign.pcap	0	12		0
+suricata	b2__suricata__G2__labs__g2suri-dnschef__out__lookalike-dnsmasq.pcap	0	12		0
+suricata	b2__suricata__G2__labs__g2suri-ftp-exfil__out__attack-gpg.pcap	0	34		0
+suricata	b2__suricata__G2__labs__g2suri-ftp-exfil__out__attack.pcap	0	33		0
+suricata	b2__suricata__G2__labs__g2suri-ftp-exfil__out__benign.pcap	0	101		0
+suricata	b2__suricata__G2__labs__g2suri-ftp-exfil__out__lookalike-archive.pcap	0	33		0
+suricata	b2__suricata__G2__labs__g2suri-http-scan__out__benign.pcap	0	200		0
+suricata	b2__suricata__G2__labs__g2suri-http-scan__out__dirb.pcap	0	1930		0
+suricata	b2__suricata__G2__labs__g2suri-http-scan__out__gobuster.pcap	0	2024		0
+suricata	b2__suricata__G2__labs__g2suri-icmp-exfil__out__attack-binary.pcap	0	30		0
+suricata	b2__suricata__G2__labs__g2suri-icmp-exfil__out__attack-text.pcap	0	30		0
+suricata	b2__suricata__G2__labs__g2suri-icmp-exfil__out__benign.pcap	0	42		0
+suricata	b2__suricata__G2__labs__g2suri-knock__out__attack-delay.pcap	0	13		0
+suricata	b2__suricata__G2__labs__g2suri-knock__out__attack.pcap	0	19		0
+suricata	b2__suricata__G2__labs__g2suri-knock__out__benign.pcap	0	29		0
+suricata	b2__suricata__G2__labs__g2suri-openvpn__out__attack-tcp.pcap	0	83		0
+suricata	b2__suricata__G2__labs__g2suri-openvpn__out__attack-udp-tlscrypt.pcap	0	64		0
+suricata	b2__suricata__G2__labs__g2suri-openvpn__out__attack-udp.pcap	0	63		0
+suricata	b2__suricata__G2__labs__g2suri-openvpn__out__benign.pcap	0	48		0
+suricata	b2__suricata__G2__labs__g2suri-ssh2200__out__attack.pcap	0	90		0
+suricata	b2__suricata__G2__labs__g2suri-ssh2200__out__benign.pcap	0	89		0
+suricata	b2__suricata__G2__labs__g2suri-teamviewer__out__attack-tcp.pcap	0	18		0
+suricata	b2__suricata__G2__labs__g2suri-teamviewer__out__attack-udp.pcap	0	4		0
+suricata	b2__suricata__G2__labs__g2suri-teamviewer__out__benign-tcp.pcap	0	10		0
+suricata	b2__suricata__G2__labs__g2suri-teamviewer__out__benign-udp.pcap	0	2		0
+suricata	b2__suricata__G2__labs__g2suri-web8000__out__benign-web.pcap	0	344		0
+suricata	b2__suricata__G3__labs__t1003-dcsync__out__attack.pcap	0	50		0
+suricata	b2__suricata__G3__labs__t1003-dcsync__out__benign.pcap	0	34		0
+suricata	b2__suricata__G3__labs__t1033-qwinsta__out__attack-legacy.pcap	0	58		0
+suricata	b2__suricata__G3__labs__t1033-qwinsta__out__attack-lsm.pcap	0	58		0
+suricata	b2__suricata__G3__labs__t1033-qwinsta__out__benign.pcap	0	70		0
+suricata	b2__suricata__G3__labs__t1176-extension__out__attack.pcap	0	102		0
+suricata	b2__suricata__G3__labs__t1176-extension__out__benign.pcap	0	80		0
+suricata	b2__suricata__G3__labs__t1187-forced-auth__out__attack-smb1.pcap	0	22		0
+suricata	b2__suricata__G3__labs__t1187-forced-auth__out__attack-smb2.pcap	0	26		0
+suricata	b2__suricata__G3__labs__t1187-forced-auth__out__benign-smb1.pcap	0	22		0
+suricata	b2__suricata__G3__labs__t1187-forced-auth__out__benign-smb2.pcap	0	26		0
+suricata	b2__suricata__G3__labs__t1204-wget__out__attack.pcap	0	24	1094480	1
+suricata	b2__suricata__G3__labs__t1204-wget__out__benign.pcap	0	48	1094480	1
+suricata	b2__suricata__G3__labs__t1210-eternalblue__out__attack-check.pcap	0	30		0
+suricata	b2__suricata__G3__labs__t1210-eternalblue__out__attack-exploit.pcap	0	36		0
+suricata	b2__suricata__G3__labs__t1210-eternalblue__out__benign.pcap	0	34		0
+suricata	b2__suricata__G3__labs__t1210-ftp__out__attack-modcopy.pcap	0	19		0
+suricata	b2__suricata__G3__labs__t1210-ftp__out__attack-proftpd.pcap	0	15		0
+suricata	b2__suricata__G3__labs__t1210-ftp__out__attack-vsftpd.pcap	0	16		0
+suricata	b2__suricata__G3__labs__t1210-ftp__out__benign.pcap	0	54		0
+suricata	b2__suricata__G3__labs__t1482-trustdisc__out__attack.pcap	0	20		0
+suricata	b2__suricata__G3__labs__t1482-trustdisc__out__benign.pcap	0	24		0
+suricata	b2__suricata__G3__labs__t1569-psexec__out__attack.pcap	0	114		0
+suricata	b2__suricata__G3__labs__t1569-psexec__out__benign.pcap	0	82		0
+suricata	b2__suricata__G3__labs__t1586-hydra__out__attack.pcap	0	360		0
+suricata	b2__suricata__G3__labs__t1586-hydra__out__benign.pcap	0	86		0
+suricata	b3__mmt__G1__gpo-base-read.pcap	0	12		0
+suricata	b3__mmt__G1__gpo-powerview-style.pcap	0	12	1094440	1
+suricata	b3__mmt__G2__shadyantra-landing.pcap	0	8		0
+suricata	b3__mmt__G3__sandcat-beacon-onesegment.pcap	0	7	1094520	1
+suricata	b3__mmt__G4__656-crafted-8080.pcap	0	19	1094593	1
+suricata	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	82	1094410	5
+suricata	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	82	1094411	1
+suricata	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	82	1094520	5
+suricata	b3__shared__G1__traces__caldera-http__http-browse.pcap	0	57		0
+suricata	b3__shared__G1__traces__samba-ad__benign.pcap	0	159		0
+suricata	b3__shared__G1__traces__samba-ad__dcshadow.pcap	0	76	1094430	1
+suricata	b3__shared__G1__traces__samba-ad__gpo-discovery.pcap	0	82	1094440	1
+suricata	b3__shared__G1__traces__samba-ad__smb-collection-benign.pcap	0	45		0
+suricata	b3__shared__G1__traces__samba-ad__smb-collection.pcap	0	137	1094401	1
+suricata	b3__shared__G1__traces__samba-ad__winreg-modify.pcap	0	126	1094420	1
+suricata	b3__shared__G1__traces__samba-ad__winreg-modify.pcap	0	126	1094421	1
+suricata	b3__shared__G1__traces__samba-ad__winreg-query.pcap	0	192		0
+suricata	b3__shared__G2__traces__http-delivery__benign-browse.pcap	0	30		0
+suricata	b3__shared__G2__traces__http-delivery__driveby-exe-download.pcap	0	20	1094480	1
+suricata	b3__shared__G2__traces__http-delivery__driveby-html-compiler.pcap	0	20	1094475	1
+suricata	b3__shared__G2__traces__http-delivery__phish-link-download.pcap	0	20	1094460	1
+suricata	b3__shared__G2__traces__http-delivery__phish-link-download.pcap	0	20	1094480	1
+suricata	b3__shared__G2__traces__http-delivery__webshell.pcap	0	28	1094485	2
+suricata	b3__shared__G2__traces__http-delivery__webshell.pcap	0	28	1094486	2
+suricata	b3__shared__G2__traces__http-delivery__webshell.pcap	0	28	1094487	1
+suricata	b3__shared__G2__traces__smtp-delivery__benign-mail.pcap	0	21		0
+suricata	b3__shared__G2__traces__smtp-delivery__email-bomb.pcap	0	2101	1094470	1
+suricata	b3__shared__G2__traces__smtp-delivery__email-enum.pcap	0	105	1094465	3
+suricata	b3__shared__G2__traces__smtp-delivery__internal-phish.pcap	0	21	1094450	1
+suricata	b3__shared__G2__traces__smtp-delivery__phish-attachment.pcap	0	21	1094455	1
+suricata	b3__shared__G2__traces__smtp-delivery__phish-attachment.pcap	0	21	1094456	1
+suricata	b3__shared__G3__traces__g3-faketls__attack.pcap	0	29	1094530	2
+suricata	b3__shared__G3__traces__g3-faketls__benign.pcap	0	43		0
+suricata	b3__shared__G3__traces__g3-http-c2__benign.pcap	0	62		0
+suricata	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	46	1094520	3
+suricata	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	46	1094521	1
+suricata	b3__shared__G3__traces__g3-http-c2__covenant.pcap	0	32	1094525	3
+suricata	b3__shared__G3__traces__g3-http-c2__covenant.pcap	0	32	1094526	1
+suricata	b3__shared__G3__traces__g3-http-c2__msf-http.pcap	0	30		0
+suricata	b3__shared__G3__traces__g3-http-c2__regsvr32.pcap	0	20	1094540	2
+suricata	b3__shared__G3__traces__g3-http-c2__social.pcap	0	36		0
+suricata	b3__shared__G3__traces__g3-tls-c2__benign.pcap	0	58		0
+suricata	b3__shared__G3__traces__g3-tls-c2__cloud-gdrive.pcap	0	44		0
+suricata	b3__shared__G3__traces__g3-tls-c2__cloud-onedrive.pcap	0	44	1094545	3
+suricata	b3__shared__G3__traces__g3-tls-c2__msf-tls.pcap	0	45		0
+suricata	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	19	1094535	1
+suricata	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	19	1094536	1
+suricata	b3__shared__G3__traces__g3-xmrig-stratum__benign.pcap	0	19		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-dns__dns-benign.pcap	0	38		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-dns__dns-fastflux.pcap	0	37	1094601	15
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-benign.pcap	0	89		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	67	1094596	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	67	1094598	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	67	1094600	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-download.pcap	0	58	1094598	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-download.pcap	0	58	1094600	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-upload.pcap	0	72	1094599	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-upload.pcap	0	72	1094600	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ncexfil__http-8080.pcap	0	42		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ncexfil__nc-exfil.pcap	0	13	1094593	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-scan__nmap-scan.pcap	0	263	1094590	80
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-scan__nmap-sweep.pcap	0	69		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-scan__scan-benign.pcap	0	58		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-enum.pcap	0	291	1094591	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-enum.pcap	0	291	1094592	92
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-nms-public.pcap	0	17		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-nms.pcap	0	17		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__scp-benign.pcap	0	76		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__scp-stego-jpg.pcap	0	74		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-benign.pcap	0	61		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-hw-addition.pcap	0	43	1094602	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-iptables-1.pcap	0	48		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-iptables-2.pcap	0	59		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-session.pcap	0	76		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-config.pcap	0	8		0
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-os-image.pcap	0	200	1094595	1
+suricata	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-os-upload.pcap	0	73	1094594	1
+suricata	b3__shared__benign-lookalikes__dns-cdn.pcap	0	24	1094601	6
+suricata	b3__shared__benign-lookalikes__http-exe-download.pcap	0	30	1094480	2
+suricata	b3__shared__benign-lookalikes__rdp-tls.pcap	0	70		0
+suricata	b3__shared__benign-lookalikes__tls-nosni.pcap	0	45		0
+suricata	b3__snort__G2__benign.pcap	0	52		0
+suricata	b3__snort__G2__shadyantra.pcap	0	20		0
+suricata	pilot__mmt__pcap__265.port_scan.attack.pcap	0	2375	1094590	981
+suricata	pilot__mmt__pcap__265.port_scan.benign.pcap	0	469		0
+suricata	pilot__mmt__pcap__267.tcp_host_sweep.attack.pcap	0	769	1094590	234
+suricata	pilot__mmt__pcap__267.tcp_host_sweep.benign.pcap	0	448		0
+suricata	pilot__mmt__pcap__268.bsd_rservices_remote_shell.attack.pcap	0	48		0
+suricata	pilot__mmt__pcap__268.bsd_rservices_remote_shell.benign.pcap	0	50		0
+suricata	pilot__mmt__pcap__269.http_sqli.attack.pcap	0	144		0
+suricata	pilot__mmt__pcap__269.http_sqli.benign.pcap	0	124		0
+suricata	pilot__mmt__pcap__270.ares_c2.attack.pcap	0	304		0
+suricata	pilot__mmt__pcap__270.ares_c2.benign.pcap	0	198		0
+suricata	pilot__mmt__pcap__272.dvwa_web_attacks.attack-brute.pcap	0	250		0
+suricata	pilot__mmt__pcap__272.dvwa_web_attacks.attack.pcap	0	280		0
+suricata	pilot__mmt__pcap__272.dvwa_web_attacks.benign.pcap	0	172		0
+suricata	pilot__mmt__pcap__276.loic_http_flood.attack.pcap	0	5214		0
+suricata	pilot__mmt__pcap__276.loic_http_flood.benign.pcap	0	747		0
+suricata	pilot__mmt__pcap__277.loic_tcp_flood.attack.pcap	0	3580		0
+suricata	pilot__mmt__pcap__277.loic_tcp_flood.benign.pcap	0	745		0
+suricata	pilot__mmt__pcap__background.pcap	0	8698		0
+suricata	pilot__snort__traces__1091001.network_service_discovery__attack.pcap	0	2234	1094590	1006
+suricata	pilot__snort__traces__1091001.network_service_discovery__benign.pcap	0	127		0
+suricata	pilot__snort__traces__1091010.dvwa_sqli__attack-manual.pcap	0	54		0
+suricata	pilot__snort__traces__1091010.dvwa_sqli__attack.pcap	0	566		0
+suricata	pilot__snort__traces__1091010.dvwa_sqli__benign.pcap	0	66		0
+suricata	pilot__snort__traces__1091020.dvwa_web_attacks__attack-brute.pcap	0	200		0
+suricata	pilot__snort__traces__1091020.dvwa_web_attacks__attack-cmdi.pcap	0	123		0
+suricata	pilot__snort__traces__1091020.dvwa_web_attacks__attack-lfi.pcap	0	109		0
+suricata	pilot__snort__traces__1091020.dvwa_web_attacks__attack-xss.pcap	0	130		0
+suricata	pilot__snort__traces__1091020.dvwa_web_attacks__benign.pcap	0	135		0
+suricata	pilot__snort__traces__1091030.ares_c2-v2017__attack.pcap	0	1106		0
+suricata	pilot__snort__traces__1091030.ares_c2-v2017__benign.pcap	0	438		0
+suricata	pilot__snort__traces__1091030.ares_c2__attack.pcap	0	303	1094487	2
+suricata	pilot__snort__traces__1091030.ares_c2__benign.pcap	0	440		0
+suricata	pilot__snort__traces__1091050.loic_http_flood__attack-v2010.pcap	0	2400		0
+suricata	pilot__snort__traces__1091050.loic_http_flood__attack.pcap	0	2400		0
+suricata	pilot__snort__traces__1091050.loic_http_flood__benign.pcap	0	196		0
+suricata	pilot__snort__traces__1091052.loic_tcp_flood__attack-custom.pcap	0	2320		0
+suricata	pilot__snort__traces__1091052.loic_tcp_flood__attack.pcap	0	2320		0
+suricata	pilot__snort__traces__1091052.loic_tcp_flood__benign.pcap	0	254		0
+suricata	pilot__suricata__labs__t1046-scan__out__attack-connect.pcap	0	2050		0
+suricata	pilot__suricata__labs__t1046-scan__out__attack.pcap	0	2001	1094590	980
+suricata	pilot__suricata__labs__t1046-scan__out__benign.pcap	0	244		0
+suricata	pilot__suricata__labs__t1190-sqli__out__attack-post.pcap	0	60		0
+suricata	pilot__suricata__labs__t1190-sqli__out__attack.pcap	0	130		0
+suricata	pilot__suricata__labs__t1190-sqli__out__benign-body.pcap	0	36		0
+suricata	pilot__suricata__labs__t1190-sqli__out__benign.pcap	0	126		0
+suricata	pilot__suricata__labs__t1203-ares__out__attack.pcap	0	1964		0
+suricata	pilot__suricata__labs__t1203-ares__out__benign.pcap	0	350		0
+suricata	pilot__suricata__labs__t1210-webattack__out__attack-brute-post.pcap	0	300		0
+suricata	pilot__suricata__labs__t1210-webattack__out__attack-brute.pcap	0	250		0
+suricata	pilot__suricata__labs__t1210-webattack__out__attack-cmdi.pcap	0	96		0
+suricata	pilot__suricata__labs__t1210-webattack__out__attack-xss.pcap	0	150		0
+suricata	pilot__suricata__labs__t1210-webattack__out__benign.pcap	0	170		0
+suricata	pilot__suricata__labs__t1498-loic__out__attack-http-legacy.pcap	0	2400		0
+suricata	pilot__suricata__labs__t1498-loic__out__attack-http.pcap	0	4800		0
+suricata	pilot__suricata__labs__t1498-loic__out__attack-tcp-random.pcap	0	4571		0
+suricata	pilot__suricata__labs__t1498-loic__out__attack-tcp.pcap	0	4563		0
+suricata	pilot__suricata__labs__t1498-loic__out__benign.pcap	0	345		0
+mmt	b2__mmt__G1__pcap__browser_burst.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__dhcp_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__dhcp_starvation.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__dns_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__dnsdrdos.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__fraggle.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__fraggle_directed.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__goldeneye.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__http_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__hulk.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__icmp_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__land.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__loic_udp.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__loic_udp_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__slow_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__slowhttp.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__slowloris.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__smurf.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__smurf_directed.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__syn_benign.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__synackflood.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__synflood.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__synflood_spoofed.pcap	0	?		0
+mmt	b2__mmt__G1__pcap__udpflood.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__340-ftp-exfil.attack.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__340-ftp-exfil.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__341-icmp-exfil.attack-xfill.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__341-icmp-exfil.attack.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__341-icmp-exfil.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__342-dnscat2.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__342-dnscat2.domain.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__342-dnscat2.tag.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__345-knockd.attack.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__345-knockd.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__346-teamviewer.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__346-teamviewer.tv-tcp.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__346-teamviewer.tv-udp.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__349-dhcp-spoof.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__349-dhcp-spoof.rogue.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__349-dhcp-spoof.starvation.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__351-dnschef.attack.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__351-dnschef.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__351-dnschef.lookalike.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__352-ssh-2200.attack.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__352-ssh-2200.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__353-nmap-vuln.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__355-web-dirscan.benign.pcap	0	?		0
+mmt	b2__mmt__G2__pcap__355-web-dirscan.dirb.pcap	0	?	633	1
+mmt	b2__mmt__G2__pcap__355-web-dirscan.gobuster.pcap	0	?	633	1
+mmt	b2__mmt__G3__pcap__360.dcsync.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__360.dcsync.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__361.session_enum.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__361.session_enum.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__362.forced_auth.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__362.forced_auth.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__363.wget_exec.attack.pcap	0	?	622	4
+mmt	b2__mmt__G3__pcap__363.wget_exec.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__364.vsftpd_backdoor.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__364_365.ftp.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__365.proftpd_modcopy.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__366.eternalblue.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__366.eternalblue.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__367.ldap_trust.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__367.ldap_trust.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__368_369.psexec.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__368_369.psexec.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__369.svc_create_renamed.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__370.hydra_ua.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__370_371.http_login.benign.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__371.http_bruteforce_customua.attack.pcap	0	?		0
+mmt	b2__mmt__G3__pcap__realtools.benign.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__browser-cdn-burst.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__dns.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__internet-scan.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__rdp.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__smb.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__tls-retry-reset-nat.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__tls-retry-reset.pcap	0	?		0
+mmt	b2__shared__benign-noise__out__win-keepalive.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__benign.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__fixed-challenge-smb1.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__fixed-challenge.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__random-challenge.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__wan-benign.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__wan-fixed-challenge-smb1.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__wan-fixed-challenge.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__wan-random-challenge.pcap	0	?		0
+mmt	b2__shared__forced-auth__out__wan-stock-challenge.pcap	0	?		0
+mmt	b2__shared__loic__out__benign.pcap	0	?		0
+mmt	b2__shared__loic__out__http.pcap	0	?		0
+mmt	b2__shared__loic__out__tcp.pcap	0	?		0
+mmt	b2__shared__loic__out__udp.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__benign.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__dcsync-nopriv.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__dcsync.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__psexec.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__qwinsta.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__share-removal.pcap	0	?		0
+mmt	b2__shared__samba-ad__out__trust-discovery.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__benign.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__benign_burst.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__chargen.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__dhcp.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__dns.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__dns_benign.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__icmp.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__land.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__loic_udp.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__metasploit.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__rst.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__syn.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__synack.pcap	0	?		0
+mmt	b2__snort__G1__hping3-dos__out__udp.pcap	0	?		0
+mmt	b2__snort__G1__http-dos__out__benign.pcap	0	?		0
+mmt	b2__snort__G1__http-dos__out__slowhttptest.pcap	0	?		0
+mmt	b2__snort__G1__http-dos__out__slowloris.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091201.sg2_caldera_ftp_exfil__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091201.sg2_caldera_ftp_exfil__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091203.sg2_hping3_icmp_exfil__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091203.sg2_hping3_icmp_exfil__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack-direct.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack-plain.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091205.sg2_dnscat2__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091205.sg2_dnscat2__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091209.sg2_knockd__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091209.sg2_knockd__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-dns.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-tcp.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091211.sg2_teamviewer__out__attack-udp.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091211.sg2_teamviewer__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091215.sg2_dhcpig__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091215.sg2_dhcpig__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091217.sg2_dnschef__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091217.sg2_dnschef__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091219.sg2_ssh_nonstd__out__attack.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091219.sg2_ssh_nonstd__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091221.sg2_nmap_vuln__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__1091223.sg2_web_dirscan__out__benign.pcap	0	?		0
+mmt	b2__snort__G2__labs__sg2-benign-mix__out__mix.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091301.dcsync_drsuapi__attack-tcp-sealed.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091301.dcsync_drsuapi__attack-tcp.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091301.dcsync_drsuapi__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091305.tsts_session_enum__attack-legacy-sealed.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091305.tsts_session_enum__attack-legacy.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091305.tsts_session_enum__attack-lsm.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091305.tsts_session_enum__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091310.psexec_service__attack-renamed.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091310.psexec_service__attack-sealed.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091310.psexec_service__attack.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091310.psexec_service__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091315.eternalblue_smb1__attack.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091315.eternalblue_smb1__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-acid.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-modcopy.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091320.ftp_msf_exploits__attack-vsftpd.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091320.ftp_msf_exploits__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091325.wget_malicious_link__attack.pcap	0	?	623	1
+mmt	b2__snort__G3__traces__1091325.wget_malicious_link__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091330.hydra_http_form__attack-basic.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091330.hydra_http_form__attack-ua.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091330.hydra_http_form__attack.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091330.hydra_http_form__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb1.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb2.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091340.ldap_trusted_domain__attack.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091340.ldap_trusted_domain__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091345.chrome_ext_exfil__attack.pcap	0	?		0
+mmt	b2__snort__G3__traces__1091345.chrome_ext_exfil__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__browser-cdn-burst.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__dns.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__internet-scan.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__rdp.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__smb.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__tls-retry-reset-nat.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__tls-retry-reset.pcap	0	?		0
+mmt	b2__snort__G3__traces__benign-noise__win-keepalive.pcap	0	?		0
+mmt	b2__snort__G3__traces__ftp-benign.proftpd__attack.pcap	0	?		0
+mmt	b2__snort__G3__traces__ftp-benign.proftpd__benign.pcap	0	?		0
+mmt	b2__snort__G3__traces__smb-benign.samba__benign-smb1.pcap	0	?		0
+mmt	b2__snort__G3__traces__smb-benign.samba__benign-smb2.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__browser-cdn-burst.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__dns.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__internet-scan.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__rdp.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__smb.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__tls-retry-reset-nat.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__tls-retry-reset.pcap	0	?		0
+mmt	b2__suricata__G1__benign-noise__out__win-keepalive.pcap	0	?		0
+mmt	b2__suricata__G1__dhcp_starvation__out__attack.pcap	0	?		0
+mmt	b2__suricata__G1__dhcp_starvation__out__benign.pcap	0	?		0
+mmt	b2__suricata__G1__dns_reflection__out__attack.pcap	0	?		0
+mmt	b2__suricata__G1__dns_reflection__out__benign.pcap	0	?		0
+mmt	b2__suricata__G1__http_floods__out__benign.pcap	0	?		0
+mmt	b2__suricata__G1__http_floods__out__slowhttptest.pcap	0	?		0
+mmt	b2__suricata__G1__http_floods__out__slowloris.pcap	0	?		0
+mmt	b2__suricata__G1__loic_udp__out__benign.pcap	0	?		0
+mmt	b2__suricata__G1__loic_udp__out__udp.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__benign.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__fraggle.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__land.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__msfsyn.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__rst.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__smurf.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__syn.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__synack.pcap	0	?		0
+mmt	b2__suricata__G1__raw_floods__out__udpflood.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dhcp__out__attack.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dhcp__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dnscat2__out__attack-direct.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dnscat2__out__attack-domain.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dnscat2__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dnschef__out__attack.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dnschef__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-dnschef__out__lookalike-dnsmasq.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-ftp-exfil__out__attack-gpg.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-ftp-exfil__out__attack.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-ftp-exfil__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-ftp-exfil__out__lookalike-archive.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-http-scan__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-http-scan__out__dirb.pcap	0	?	633	1
+mmt	b2__suricata__G2__labs__g2suri-http-scan__out__gobuster.pcap	0	?	633	1
+mmt	b2__suricata__G2__labs__g2suri-icmp-exfil__out__attack-binary.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-icmp-exfil__out__attack-text.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-icmp-exfil__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-knock__out__attack-delay.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-knock__out__attack.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-knock__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-openvpn__out__attack-tcp.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-openvpn__out__attack-udp-tlscrypt.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-openvpn__out__attack-udp.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-openvpn__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-ssh2200__out__attack.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-ssh2200__out__benign.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-teamviewer__out__attack-tcp.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-teamviewer__out__attack-udp.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-teamviewer__out__benign-tcp.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-teamviewer__out__benign-udp.pcap	0	?		0
+mmt	b2__suricata__G2__labs__g2suri-web8000__out__benign-web.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1003-dcsync__out__attack.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1003-dcsync__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1033-qwinsta__out__attack-legacy.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1033-qwinsta__out__attack-lsm.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1033-qwinsta__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1176-extension__out__attack.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1176-extension__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1187-forced-auth__out__attack-smb1.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1187-forced-auth__out__attack-smb2.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1187-forced-auth__out__benign-smb1.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1187-forced-auth__out__benign-smb2.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1204-wget__out__attack.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1204-wget__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-eternalblue__out__attack-check.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-eternalblue__out__attack-exploit.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-eternalblue__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-ftp__out__attack-modcopy.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-ftp__out__attack-proftpd.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-ftp__out__attack-vsftpd.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1210-ftp__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1482-trustdisc__out__attack.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1482-trustdisc__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1569-psexec__out__attack.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1569-psexec__out__benign.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1586-hydra__out__attack.pcap	0	?		0
+mmt	b2__suricata__G3__labs__t1586-hydra__out__benign.pcap	0	?		0
+mmt	b3__mmt__G1__gpo-base-read.pcap	0	?		0
+mmt	b3__mmt__G1__gpo-powerview-style.pcap	0	?	605	1
+mmt	b3__mmt__G2__shadyantra-landing.pcap	0	?	626	1
+mmt	b3__mmt__G3__sandcat-beacon-onesegment.pcap	0	?	640	1
+mmt	b3__mmt__G4__656-crafted-8080.pcap	0	?	656	1
+mmt	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	?	601	5
+mmt	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	?	606	5
+mmt	b3__shared__G1__traces__caldera-http__caldera-beacon.pcap	0	?	630	5
+mmt	b3__shared__G1__traces__caldera-http__http-browse.pcap	0	?		0
+mmt	b3__shared__G1__traces__samba-ad__benign.pcap	0	?		0
+mmt	b3__shared__G1__traces__samba-ad__dcshadow.pcap	0	?	603	1
+mmt	b3__shared__G1__traces__samba-ad__dcshadow.pcap	0	?	604	2
+mmt	b3__shared__G1__traces__samba-ad__gpo-discovery.pcap	0	?	605	1
+mmt	b3__shared__G1__traces__samba-ad__smb-collection-benign.pcap	0	?		0
+mmt	b3__shared__G1__traces__samba-ad__smb-collection.pcap	0	?	600	1
+mmt	b3__shared__G1__traces__samba-ad__winreg-modify.pcap	0	?	602	2
+mmt	b3__shared__G1__traces__samba-ad__winreg-query.pcap	0	?		0
+mmt	b3__shared__G2__traces__http-delivery__benign-browse.pcap	0	?		0
+mmt	b3__shared__G2__traces__http-delivery__driveby-exe-download.pcap	0	?	621	1
+mmt	b3__shared__G2__traces__http-delivery__driveby-exe-download.pcap	0	?	622	1
+mmt	b3__shared__G2__traces__http-delivery__driveby-html-compiler.pcap	0	?	620	1
+mmt	b3__shared__G2__traces__http-delivery__phish-link-download.pcap	0	?	622	1
+mmt	b3__shared__G2__traces__http-delivery__phish-link-download.pcap	0	?	623	1
+mmt	b3__shared__G2__traces__http-delivery__webshell.pcap	0	?	624	3
+mmt	b3__shared__G2__traces__http-delivery__webshell.pcap	0	?	625	2
+mmt	b3__shared__G2__traces__smtp-delivery__benign-mail.pcap	0	?		0
+mmt	b3__shared__G2__traces__smtp-delivery__email-bomb.pcap	0	?	618	1
+mmt	b3__shared__G2__traces__smtp-delivery__email-bomb.pcap	0	?	619	1
+mmt	b3__shared__G2__traces__smtp-delivery__email-enum.pcap	0	?	617	2
+mmt	b3__shared__G2__traces__smtp-delivery__internal-phish.pcap	0	?	615	1
+mmt	b3__shared__G2__traces__smtp-delivery__phish-attachment.pcap	0	?	616	1
+mmt	b3__shared__G3__traces__g3-faketls__attack.pcap	0	?	634	1
+mmt	b3__shared__G3__traces__g3-faketls__benign.pcap	0	?		0
+mmt	b3__shared__G3__traces__g3-http-c2__benign.pcap	0	?		0
+mmt	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	?	606	2
+mmt	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	?	630	2
+mmt	b3__shared__G3__traces__g3-http-c2__caldera.pcap	0	?	631	1
+mmt	b3__shared__G3__traces__g3-http-c2__covenant.pcap	0	?	632	4
+mmt	b3__shared__G3__traces__g3-http-c2__msf-http.pcap	0	?	633	3
+mmt	b3__shared__G3__traces__g3-http-c2__regsvr32.pcap	0	?	637	2
+mmt	b3__shared__G3__traces__g3-http-c2__social.pcap	0	?		0
+mmt	b3__shared__G3__traces__g3-tls-c2__benign.pcap	0	?		0
+mmt	b3__shared__G3__traces__g3-tls-c2__cloud-gdrive.pcap	0	?	639	3
+mmt	b3__shared__G3__traces__g3-tls-c2__cloud-onedrive.pcap	0	?	638	3
+mmt	b3__shared__G3__traces__g3-tls-c2__msf-tls.pcap	0	?		0
+mmt	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	?	635	1
+mmt	b3__shared__G3__traces__g3-xmrig-stratum__attack.pcap	0	?	636	2
+mmt	b3__shared__G3__traces__g3-xmrig-stratum__benign.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-dns__dns-benign.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-dns__dns-fastflux.pcap	0	?	658	13
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-benign.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	?	654	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-c2-download.pcap	0	?	655	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-download.pcap	0	?	655	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ftp__ftp-lateral-upload.pcap	0	?	655	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ncexfil__http-8080.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ncexfil__nc-exfil.pcap	0	?	656	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-scan__nmap-scan.pcap	0	?	650	99
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-scan__nmap-sweep.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-scan__scan-benign.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-enum.pcap	0	?	651	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-enum.pcap	0	?	652	4
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-nms-public.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-snmp__snmp-nms.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__scp-benign.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__scp-stego-jpg.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-benign.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-hw-addition.pcap	0	?	657	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-iptables-1.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-iptables-2.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-ssh__ssh-session.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-config.pcap	0	?		0
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-os-image.pcap	0	?	653	1
+mmt	b3__shared__G4__traces__attack-us26-b3-g4-tftp__tftp-os-upload.pcap	0	?	653	1
+mmt	b3__shared__benign-lookalikes__dns-cdn.pcap	0	?		0
+mmt	b3__shared__benign-lookalikes__http-exe-download.pcap	0	?	622	2
+mmt	b3__shared__benign-lookalikes__rdp-tls.pcap	0	?		0
+mmt	b3__shared__benign-lookalikes__tls-nosni.pcap	0	?		0
+mmt	b3__snort__G2__benign.pcap	0	?		0
+mmt	b3__snort__G2__shadyantra.pcap	0	?	626	2
+mmt	pilot__mmt__pcap__265.port_scan.attack.pcap	0	?	633	1
+mmt	pilot__mmt__pcap__265.port_scan.attack.pcap	0	?	650	999
+mmt	pilot__mmt__pcap__265.port_scan.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__267.tcp_host_sweep.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__267.tcp_host_sweep.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__268.bsd_rservices_remote_shell.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__268.bsd_rservices_remote_shell.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__269.http_sqli.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__269.http_sqli.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__270.ares_c2.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__270.ares_c2.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__272.dvwa_web_attacks.attack-brute.pcap	0	?		0
+mmt	pilot__mmt__pcap__272.dvwa_web_attacks.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__272.dvwa_web_attacks.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__276.loic_http_flood.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__276.loic_http_flood.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__277.loic_tcp_flood.attack.pcap	0	?		0
+mmt	pilot__mmt__pcap__277.loic_tcp_flood.benign.pcap	0	?		0
+mmt	pilot__mmt__pcap__background.pcap	0	?		0
+mmt	pilot__snort__traces__1091001.network_service_discovery__attack.pcap	0	?	633	1
+mmt	pilot__snort__traces__1091001.network_service_discovery__attack.pcap	0	?	650	1025
+mmt	pilot__snort__traces__1091001.network_service_discovery__benign.pcap	0	?		0
+mmt	pilot__snort__traces__1091010.dvwa_sqli__attack-manual.pcap	0	?		0
+mmt	pilot__snort__traces__1091010.dvwa_sqli__attack.pcap	0	?		0
+mmt	pilot__snort__traces__1091010.dvwa_sqli__benign.pcap	0	?		0
+mmt	pilot__snort__traces__1091020.dvwa_web_attacks__attack-brute.pcap	0	?		0
+mmt	pilot__snort__traces__1091020.dvwa_web_attacks__attack-cmdi.pcap	0	?		0
+mmt	pilot__snort__traces__1091020.dvwa_web_attacks__attack-lfi.pcap	0	?		0
+mmt	pilot__snort__traces__1091020.dvwa_web_attacks__attack-xss.pcap	0	?		0
+mmt	pilot__snort__traces__1091020.dvwa_web_attacks__benign.pcap	0	?		0
+mmt	pilot__snort__traces__1091030.ares_c2-v2017__attack.pcap	0	?		0
+mmt	pilot__snort__traces__1091030.ares_c2-v2017__benign.pcap	0	?		0
+mmt	pilot__snort__traces__1091030.ares_c2__attack.pcap	0	?	624	5
+mmt	pilot__snort__traces__1091030.ares_c2__benign.pcap	0	?		0
+mmt	pilot__snort__traces__1091050.loic_http_flood__attack-v2010.pcap	0	?		0
+mmt	pilot__snort__traces__1091050.loic_http_flood__attack.pcap	0	?		0
+mmt	pilot__snort__traces__1091050.loic_http_flood__benign.pcap	0	?		0
+mmt	pilot__snort__traces__1091052.loic_tcp_flood__attack-custom.pcap	0	?		0
+mmt	pilot__snort__traces__1091052.loic_tcp_flood__attack.pcap	0	?		0
+mmt	pilot__snort__traces__1091052.loic_tcp_flood__benign.pcap	0	?		0
+mmt	pilot__suricata__labs__t1046-scan__out__attack-connect.pcap	0	?		0
+mmt	pilot__suricata__labs__t1046-scan__out__attack.pcap	0	?	650	999
+mmt	pilot__suricata__labs__t1046-scan__out__benign.pcap	0	?		0
+mmt	pilot__suricata__labs__t1190-sqli__out__attack-post.pcap	0	?		0
+mmt	pilot__suricata__labs__t1190-sqli__out__attack.pcap	0	?		0
+mmt	pilot__suricata__labs__t1190-sqli__out__benign-body.pcap	0	?		0
+mmt	pilot__suricata__labs__t1190-sqli__out__benign.pcap	0	?		0
+mmt	pilot__suricata__labs__t1203-ares__out__attack.pcap	0	?		0
+mmt	pilot__suricata__labs__t1203-ares__out__benign.pcap	0	?		0
+mmt	pilot__suricata__labs__t1210-webattack__out__attack-brute-post.pcap	0	?		0
+mmt	pilot__suricata__labs__t1210-webattack__out__attack-brute.pcap	0	?		0
+mmt	pilot__suricata__labs__t1210-webattack__out__attack-cmdi.pcap	0	?		0
+mmt	pilot__suricata__labs__t1210-webattack__out__attack-xss.pcap	0	?		0
+mmt	pilot__suricata__labs__t1210-webattack__out__benign.pcap	0	?		0
+mmt	pilot__suricata__labs__t1498-loic__out__attack-http-legacy.pcap	0	?		0
+mmt	pilot__suricata__labs__t1498-loic__out__attack-http.pcap	0	?		0
+mmt	pilot__suricata__labs__t1498-loic__out__attack-tcp-random.pcap	0	?		0
+mmt	pilot__suricata__labs__t1498-loic__out__attack-tcp.pcap	0	?		0
+mmt	pilot__suricata__labs__t1498-loic__out__benign.pcap	0	?		0

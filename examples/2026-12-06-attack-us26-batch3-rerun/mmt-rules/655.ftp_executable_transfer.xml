@@ -1,0 +1,33 @@
+<beginning>
+<!-- Property 655: Windows executable or installer moved over clear-text FTP (T1105, T1570, US26 batch-3 rerun, writer mmt-G4). Evidence pcaps: attack-us26-b3-g4-ftp/out/ftp-c2-download.pcap, ftp-lateral-upload.pcap, ftp-lateral-download.pcap.
+     Attack: an adversary moves its tools to or between compromised hosts with FTP, downloading them from a staging server (RETR) or uploading them to a share on another host (STOR).
+     Signal: FTP client to server on the control connection, a RETR or STOR command whose file name ends in .exe, .dll or .msi (case-insensitive); distinctive because routine FTP transfers carry data, reports and logs, and every match is a real executable transfer over an unencrypted, often unauthenticated channel.
+     Sources: https://attack.mitre.org/techniques/T1570/; https://attack.mitre.org/techniques/T1105/; detection: none found, searched: ET open ruleset (no FTP RETR or STOR executable rule)
+     References: ATT&CK T1105, T1570; CVE none found
+     Strength: policy; class file-download-policy
+     Constants: RETR https://www.rfc-editor.org/rfc/rfc959.txt line 1664; STOR https://www.rfc-editor.org/rfc/rfc959.txt line 1671; exe dll https://raw.githubusercontent.com/nginx/nginx/e76b6746c92d8b1167f361977032d123f8f92393/conf/mime.types#L75; msi https://raw.githubusercontent.com/nginx/nginx/e76b6746c92d8b1167f361977032d123f8f92393/conf/mime.types#L79 -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="655" type_property="ATTACK"
+    description="Executable (.exe/.dll/.msi) downloaded (RETR) or uploaded (STOR) over clear-text FTP: tool transfer policy (T1105/T1570)">
+    <event value="COMPUTE" event_id="1" description="RETR or STOR of an executable file name"
+        boolean_expression="(((ftp.packet_request == 'RETR')||(ftp.packet_request == 'STOR'))&amp;&amp;(#em_ftp_exec_name(ftp.packet_request_parameter) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+/* 1 when the FTP argument ends in .exe, .dll or .msi, ignoring case and trailing blanks */
+static inline int em_ftp_exec_name( const char *arg ){
+    static const char *ext[] = { ".exe", ".dll", ".msi" };
+    size_t n, i, k;
+    if( arg == NULL ) return 0;
+    n = strlen( arg );
+    while( n > 0 && ( arg[n-1] == ' ' || arg[n-1] == '\r' || arg[n-1] == '\n' ) ) n--;
+    if( n < 5 ) return 0;
+    for( i = 0; i < 3; i++ ){
+        for( k = 0; k < 4; k++ )
+            if( tolower( (unsigned char) arg[n - 4 + k] ) != ext[i][k] ) break;
+        if( k == 4 ) return 1;
+    }
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

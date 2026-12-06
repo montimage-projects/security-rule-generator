@@ -1,0 +1,66 @@
+<beginning>
+<!-- Attack: a phishing email links to a payload named like a document (invoice.pdf.exe); the user who follows the link downloads an executable that Windows may display as invoice.pdf.
+     Signal: HTTP, client to server, a request URI whose last path segment ends in a document or image extension followed by an executable or script extension (.pdf.exe, .doc.scr, .jpg.js ...); per request, no window; distinctive because real software is not named with a decoy document extension in front of the executable one.
+     Sources: https://attack.mitre.org/techniques/T1566/002/; https://attack.mitre.org/techniques/T1036/007/
+     References: ATT&CK T1566.002, T1036.007; CVE none found
+     Strength: heuristic; class file-download-policy
+     Constants: double extension pattern (File.txt.exe) https://attack.mitre.org/techniques/T1036/007/ line 393 of the fetched page; .bat .exe .hta .iso .js .jse .lnk .msi .ps1 .scr .vbs https://support.microsoft.com/en-us/office/blocked-attachments-in-outlook-434752e1-02d3-4e90-9124-8b81e49a8519 lines 385, 441, 465, 485, 505, 509, 521, 633, 685, 757, 809 of the fetched page; decoy list pdf doc docx xls xlsx ppt pptx rtf txt jpg jpeg png gif zip lab-only, the common document and image types a user expects to open
+     Property 623 (mmt-G2). Evidence: http-delivery/phish-link-download.pcap (GET /invoice.pdf.exe, inert MZ stub). Uses http.uri. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="623" type_property="ATTACK"
+    description="Phishing link payload (T1566.002, T1036.007): HTTP request for a double-extension file such as invoice.pdf.exe.">
+    <event value="COMPUTE" event_id="1" description="request URI ending in a decoy document extension followed by an executable/script extension"
+           boolean_expression="(#em_623_double_ext(http.uri) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_623_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_623_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_623_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_623_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_623_double_ext( const char *uri ){
+    static const char *ext[] = { ".exe", ".scr", ".hta", ".js", ".jse", ".vbs", ".lnk", ".msi", ".ps1", ".bat", ".iso", NULL };
+    static const char *decoy[] = { ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".rtf", ".txt", ".jpg", ".jpeg", ".png", ".gif", ".zip", NULL };
+    size_t n, end, start, i, j, el, dl;
+    if( uri == NULL ) return 0;
+    n = strlen( uri );
+    for( end = 0; end < n && uri[end] != '?' && uri[end] != '#'; end++ ) ;
+    start = end;
+    while( start > 0 && uri[start - 1] != '/' ) start--;
+    for( i = 0; ext[i] != NULL; i++ ){
+        el = strlen( ext[i] );
+        if( end - start <= el || !em_623_starts( uri + end - el, el, ext[i] ) ) continue;
+        for( j = 0; decoy[j] != NULL; j++ ){
+            dl = strlen( decoy[j] );
+            if( end - start > el + dl && em_623_starts( uri + end - el - dl, dl, decoy[j] ) ) return 1;
+        }
+    }
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

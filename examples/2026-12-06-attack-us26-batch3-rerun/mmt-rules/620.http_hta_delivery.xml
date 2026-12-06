@@ -1,0 +1,62 @@
+<beginning>
+<!-- Attack: a drive-by page serves an HTML Application (HTA) to the browser; once the user opens it, mshta.exe runs its script (here VBScript creating WScript.Shell) with full user rights outside the browser sandbox.
+     Signal: HTTP, server to client, a response with header Content-Type: application/hta, or a non-request HTTP segment carrying the <hta:application element; per response, no window; distinctive because HTA is a Windows desktop-application format, not web content, and servers send that media type only to make the browser hand the file to mshta.
+     Sources: https://attack.mitre.org/techniques/T1189/; https://learn.microsoft.com/en-us/previous-versions/ms536496(v=vs.85)
+     References: ATT&CK T1189, T1218.005; CVE none found
+     Strength: policy; class file-download-policy
+     Constants: application/hta https://learn.microsoft.com/en-us/previous-versions/ms536496(v=vs.85) line 862 of the fetched page; hta:application tag https://learn.microsoft.com/en-us/previous-versions/ms536496(v=vs.85) line 788 of the fetched page
+     Property 620 (mmt-G2). Evidence: http-delivery/driveby-html-compiler.pcap (Apache 2.4.71, inert HTA). Scans http.p_data bounded by http.p_data_len. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="620" type_property="ATTACK"
+    description="Drive-by HTA delivery (T1189, T1218.005): HTTP response serving an HTML Application (Content-Type application/hta or an hta:application element).">
+    <event value="COMPUTE" event_id="1" description="HTTP response (not a request) with Content-Type application/hta or the hta:application element"
+           boolean_expression="(#em_620_hta(http.p_data, http.p_data_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_620_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_620_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_620_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_620_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_620_hta( const void *p, double len ){
+    const char *b = p;
+    size_t n = (size_t) len;
+    long h, e;
+    if( b == NULL || n < 8 || em_620_is_request( b, n ) ) return 0;
+    if( em_620_find( b, n, "<hta:application", 0 ) >= 0 ) return 1;
+    if( !em_620_starts( b, n, "HTTP/" ) ) return 0;
+    e = em_620_find( b, n, "\r\n\r\n", 0 );
+    if( e < 0 ) e = (long) n;
+    h = em_620_find( b, (size_t) e, "\ncontent-type:", 0 );
+    if( h < 0 ) return 0;
+    h += 14;
+    while( h < e && ( b[h] == ' ' || b[h] == '\t' ) ) h++;
+    return em_620_starts( b + h, (size_t)( e - h ), "application/hta" );
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,51 @@
+<beginning>
+<!-- Property 656: non-HTTP first client payload on TCP 8080 (T1011 as captured, US26 batch-3 rerun, writer mmt-G4). Evidence pcap: attack-us26-b3-g4-ncexfil/out/nc-exfil.pcap (lab capture, real netcat-openbsd 1.226).
+     Attack: an adversary pushes a stolen file over a raw TCP connection (netcat) to a listener it runs on port 8080, outside the monitored command-and-control channel.
+     Signal: TCP client to server port 8080, the first data segment of a connection (16 bytes or more) that opens neither with an HTTP request method followed by a space, nor the HTTP/2 preface, nor a TLS handshake record (16 03); distinctive because port 8080 is the HTTP alternate port, where the first client bytes of a connection are an HTTP request line or a TLS ClientHello, while raw netcat sends the file's own bytes.
+     Sources: https://attack.mitre.org/techniques/T1011/; https://www.rfc-editor.org/rfc/rfc9110.txt; detection: none found, searched: ET open ruleset, MITRE T1011 detection notes
+     References: ATT&CK T1011, T1048; CVE none found
+     Strength: heuristic
+     Constants: port 8080 lab-only, from the US26 capture metadata (exfiltrate over TCP port 8080 using Netcat), holds for any HTTP-alternate listener; methods GET HEAD POST PUT DELETE CONNECT OPTIONS TRACE https://www.rfc-editor.org/rfc/rfc9110.txt section 9.1; PATCH https://www.rfc-editor.org/rfc/rfc5789 section 2; 16 03 handshake record https://www.rfc-editor.org/rfc/rfc8446.txt line 4379 -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="656" type_property="ATTACK"
+    description="Raw non-HTTP data opens a TCP connection to port 8080 (HTTP alternate): possible netcat-style exfiltration or tool channel (T1011/T1048)">
+    <event value="COMPUTE" event_id="1" description="first client payload on TCP 8080 that is not HTTP, HTTP/2 or TLS"
+        boolean_expression="((tcp.dest_port == 8080)&amp;&amp;((tcp.payload_len &gt;= 16)&amp;&amp;(#em_first_non_http(ip.src, ip.dst, tcp.src_port, tcp.p_payload, tcp.payload_len) == 1)))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+/* Flows (client IPv4, server IPv4, client port) whose first payload was already seen: fixed table, a collision
+   overwrites the older flow (it can at worst make a later segment of that flow look first: bounded, logged). */
+#define EM_656_SLOTS 4096
+static uint32_t em_656_src[EM_656_SLOTS], em_656_dst[EM_656_SLOTS];
+static uint16_t em_656_port[EM_656_SLOTS];
+static uint8_t  em_656_used[EM_656_SLOTS];
+static unsigned long em_656_overwrites = 0;
+
+static inline int em_656_is_http_or_tls( const unsigned char *p, size_t n ){
+    static const char *m[] = { "GET ", "HEAD ", "POST ", "PUT ", "DELETE ", "CONNECT ", "OPTIONS ", "TRACE ", "PATCH ", "PRI * HTTP/2.0" };
+    size_t i, l;
+    if( n >= 2 && p[0] == 0x16 && p[1] == 0x03 ) return 1;
+    for( i = 0; i < sizeof(m)/sizeof(m[0]); i++ ){
+        l = strlen( m[i] );
+        if( n >= l && memcmp( p, m[i], l ) == 0 ) return 1;
+    }
+    return 0;
+}
+
+static inline int em_first_non_http( const void *src, const void *dst, double sport, const void *payload, double len ){
+    uint32_t s, d, h; uint16_t sp = (uint16_t) sport; size_t n = (size_t) len;
+    if( src == NULL || dst == NULL || payload == NULL || n == 0 ) return 0;
+    memcpy( &s, src, 4 ); memcpy( &d, dst, 4 );
+    h = ( s * 2654435761u ) ^ ( d * 40503u ) ^ ( (uint32_t) sp * 2246822519u );
+    h = ( h ^ ( h >> 16 ) ) % EM_656_SLOTS;
+    if( em_656_used[h] && em_656_src[h] == s && em_656_dst[h] == d && em_656_port[h] == sp ) return 0; /* not the first payload */
+    if( em_656_used[h] ) em_656_overwrites++;
+    em_656_used[h] = 1; em_656_src[h] = s; em_656_dst[h] = d; em_656_port[h] = sp;
+    return em_656_is_http_or_tls( (const unsigned char *) payload, n ) ? 0 : 1;
+}
+
+void on_unload(){
+    if( em_656_overwrites ) mmt_info( "rule 656: %lu flow-table slots overwritten", em_656_overwrites );
+}
+]]></embedded_functions>
+</beginning>

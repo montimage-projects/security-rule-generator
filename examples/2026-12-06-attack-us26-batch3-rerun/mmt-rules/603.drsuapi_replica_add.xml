@@ -1,0 +1,18 @@
+<beginning>
+<!-- Attack: T1207 Rogue Domain Controller (DCShadow): mimikatz lsadump::dcshadow registers a fake DC, then calls IDL_DRSReplicaAdd on the real DC with DRS_WRIT_REP so that the real DC adds the rogue as a replication source and pulls the injected changes from it.
+     Signal: DCE/RPC over TCP, client to server: a request PDU (ptype 0) with opnum 5 (IDL_DRSReplicaAdd) on a context bound to DRSUAPI e3514235-4b06-11d1-ab04-00c04fc2dcd2; distinctive because adding a replication source by RPC is a rare topology change done by DCs or repadmin, and ATT&CK names DrsReplicaAdd from a non-DC host as a DCShadow indicator. The opnum sits in the clear PDU header even when the stub is sealed.
+     Sources: https://raw.githubusercontent.com/gentilkiwi/mimikatz/893aecdeceb448646dab68439e9e58238c777f6b/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c; https://attack.mitre.org/techniques/T1207/; detection: https://attack.mitre.org/techniques/T1207/ (DET0276 AN0770: DrsAddEntry, DrsReplicaAdd, GetNCChanges from non-DC hosts)
+     References: ATT&CK T1207; CAPEC none found; CVE none found
+     Strength: policy
+     Constants: e3514235-4b06-11d1-ab04-00c04fc2dcd2 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/drsuapi.py line 52; opnum 5 IDL_DRSReplicaAdd https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/7219df91-4eea-494f-88e3-780d40d2d559 section 4.1.19; IDL_DRSReplicaAdd call https://raw.githubusercontent.com/gentilkiwi/mimikatz/893aecdeceb448646dab68439e9e58238c777f6b/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c line 2693
+     Evidence: lab/shared/G1 samba-ad/dcshadow.pcap (reimplementation of the mimikatz wire calls against Samba 4.19.5, f56); fields from the DCERPC_EXAMPLE plugin. Allow-list real DC pairs at deployment. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="603" type_property="ATTACK"
+    description="T1207 Rogue Domain Controller (DCShadow): DRSUAPI IDL_DRSReplicaAdd (opnum 5) request">
+    <event value="COMPUTE" event_id="1"
+        description="DCE/RPC request on a DRSUAPI context with opnum 5"
+        boolean_expression="((DCERPC_EXAMPLE.ptype == 0)&amp;&amp;((DCERPC_EXAMPLE.interface_uuid == 'e3514235-4b06-11d1-ab04-00c04fc2dcd2')&amp;&amp;(DCERPC_EXAMPLE.opnum == 5)))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

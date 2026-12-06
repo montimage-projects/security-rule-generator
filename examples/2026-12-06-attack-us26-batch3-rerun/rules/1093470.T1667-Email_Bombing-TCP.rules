@@ -1,0 +1,8 @@
+# Attack: the adversary floods one victim mailbox with a large volume of messages in quick succession (here swaks opening one SMTP session per message to the victim's mail server), burying legitimate mail.
+# Signal: SMTP over TCP 25/587 (the capture's protocol column says TCP; SMTP is what runs on it), client to server, the DATA command that starts each message body, more than 30 from one client in 10 s; distinctive because even a busy sending relay rarely submits three messages a second from one host, and recipient probing (T1589.002) never sends DATA.
+# Sources: https://attack.mitre.org/techniques/T1667/; detection: https://attack.mitre.org/techniques/T1667/ (DET0355 AN1009, excessive connections or inbound message counts)
+# References: ATT&CK T1667; CAPEC none found; CVE none found
+# Strength: threshold
+# Constants: "DATA" CRLF https://www.rfc-editor.org/rfc/rfc5321.txt line 2066; count 60 in 10 s lab-only — design choice of 30 DATA commands in 10 s (the lab sends 100 messages in 4.5 s, ordinary clients send a handful), 60 because Snort 3.7.3 evaluates each client SMTP command twice (measured: count 30 alerted from the 16th DATA, count 60 from the 31st)
+# Lab: ~/experiments/attack-us26-b3/traces/smtp-delivery/email-bomb.pcap (cyberlab smtp-delivery, Postfix 3.7.11 + swaks, 100 messages). Writer snort-G2, US26 batch-3 re-run (#91).
+alert tcp any any -> any [25,587] ( msg:"LOCAL US26B3R T1667 email bombing - more than 30 SMTP DATA commands from one client in 10 s"; flow:to_server,established; content:"DATA",nocase; pcre:"/(?:^|\n)DATA\r?\n/i"; detection_filter:track by_src, count 60, seconds 10; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1667/; metadata:policy security-ips; sid:1093470; rev:1; )

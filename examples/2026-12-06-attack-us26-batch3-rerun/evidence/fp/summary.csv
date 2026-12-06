@@ -1,0 +1,4 @@
+ruleset,engine,pcaps_ok,pcaps_failed,packets_analyzed,fp_alerts_raw,fp_alerts_flow,fp_alerts_unmapped,fp_alerts_mapped_by_time,alerts_other_gid,sids_gid1,pcaps_with_alerts,fp_flows,fpr,fp_flows_bi,fpr_bi,repaired_alerts_gid1,repaired_alerts_other_gid,repaired_fp_flows,fp_alerts_raw_excl_repaired,fp_flows_excl_repaired,fpr_excl_repaired,mmt_reports_dropped,tp_captures,tp_detected,tpr,tp_alerts_flow,tp_alerts_raw,fttar_flow,fttar_raw,gm,fp_flows_at_paper_scale,fttar_raw_at_paper_scale
+snort,Snort 3.7.3.0,204,0,40637634,87784,87784,0,0,0,2,204,79582,0.01868196,79582,0.03568335,14604,0,13190,73180,66392,0.01857875,,,,,,,,,,1470162,
+suricata,Suricata 7.0.17,204,0,40637634,121685,121685,0,0,0,2,204,110056,0.02583577,110056,0.04934742,19005,0,17174,102680,92882,0.02599156,,,,,,,,,,2033125,
+mmt,MMT-Security 1.2.20,204,0,40637634,23239,499,22740,498,0,4,188,97,0.00002277,97,0.00004349,2754,0,31,20485,67,0.00001875,106929,,,,,,,,,1792,
