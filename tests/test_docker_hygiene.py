@@ -256,6 +256,46 @@ def test_shim_runs_the_tool_in_the_image_with_labels_and_same_path_mounts(tmp_pa
     assert list((tmp_path / "slots").iterdir()) == []
 
 
+def mounts_of(run: str) -> list[tuple[str, str]]:
+    words = run.split()
+    return [tuple(words[i + 1].split(":", 1)) for i, w in enumerate(words) if w == "-v"]  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("relative", [False, True])
+def test_shim_mounts_every_argument_dir_at_the_path_the_tool_receives_through_a_symlink(tmp_path: Path, shim_env: dict[str, str], relative: bool) -> None:
+    # macOS /tmp -> /private/tmp (test_rule.sh's mktemp -d /tmp/...), or a symlinked checkout on Linux
+    shim = tmp_path / "shim"
+    subprocess.run([script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)], env=shim_env, check=True, capture_output=True)
+    real = tmp_path / "real"
+    (real / "rules").mkdir(parents=True)
+    (real / "in").mkdir()
+    (real / "in" / "230.demo.xml").write_text("<beginning/>\n")
+    link = tmp_path / "link"
+    link.symlink_to(real, target_is_directory=True)
+    if relative:
+        args = ["rules/230.so", "in/230.demo.xml"]
+    else:
+        args = [str(link / "rules" / "230.so"), str(link / "in" / "230.demo.xml")]
+    env = {**shim_env, "PWD": str(link)}
+
+    done = subprocess.run([str(shim / "compile_rule"), *args, "-Werror"], env=env, capture_output=True, text=True, check=False, cwd=link)
+
+    assert done.returncode == 0, done.stderr
+    (run,) = docker_runs(env)
+    mounts = mounts_of(run)
+    targets = [dst for _, dst in mounts]
+    assert len(targets) == len(set(targets)), run
+    workdir = run.split(" -w ", 1)[1].split()[0]
+    assert workdir in targets
+    for arg in run.split("/opt/mmt-security/compile_rule ", 1)[1].split():
+        if arg.startswith("-"):
+            continue
+        inside = os.path.dirname(arg if os.path.isabs(arg) else os.path.join(workdir, arg))
+        assert inside in targets, f"{arg}: {inside} is not mounted in {run}"
+        src = dict((dst, s) for s, dst in mounts)[inside]
+        assert Path(src).resolve() == Path(inside if os.path.isabs(arg) else os.path.join(link, os.path.dirname(arg))).resolve()
+
+
 def test_shim_without_an_image_is_an_environment_error(tmp_path: Path, shim_env: dict[str, str]) -> None:
     env = {k: v for k, v in shim_env.items() if k != "MMT_IMAGE"}
 

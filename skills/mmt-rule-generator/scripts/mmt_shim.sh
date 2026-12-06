@@ -12,7 +12,8 @@
 #
 # Each run: docker run --rm --init --network none --user <uid>:<gid> -e HOME=/tmp, the current dir and the
 # directory of every path argument bind-mounted at the same path (absolute and relative paths work
-# unchanged), plus MMT_EXTRA_MOUNTS (colon-separated dirs); never -t or -i (a tty adds \r to what
+# unchanged; a dir reached through a symlink, like macOS /tmp, is also mounted at the path the tool gets),
+# plus MMT_EXTRA_MOUNTS (colon-separated dirs); never -t or -i (a tty adds \r to what
 # test_rule.sh greps). Labels and the container cap come from srg_docker.sh: --label=security-rule-
 # generator.skill=mmt-rule-generator plus SRG_DOCKER_LABEL (k=v, comma-separated), and at most
 # SRG_MAX_CONTAINERS containers at once. A tool has no --label option of its own: test_rule.sh --label K=V
@@ -61,14 +62,19 @@ install() {
 }
 
 MOUNTS=(); SEEN=" "
-# addm DIR: mount an existing dir once, at its own path
+# addm DIR: mount an existing dir at its physical path and, when DIR goes through a symlink, also at its
+# logical path (the one the tool receives in its arguments); each container path once
 addm() {
-  local d
+  local d l t
   [ -d "$1" ] || return 0
-  d="$(cd "$1" && pwd -P)" || return 0
+  d="$(CDPATH= cd -P -- "$1" && pwd -P)" || return 0
   case "$d" in /|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*) return 0;; esac
-  case "$SEEN" in *" $d "*) return 0;; esac
-  SEEN="$SEEN$d "; MOUNTS+=(-v "$d:$d")
+  l="$(CDPATH= cd -- "$1" && pwd)" || l="$d"
+  for t in "$d" "$l"; do
+    case "$t" in /|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*) continue;; esac
+    case "$SEEN" in *" $t "*) continue;; esac
+    SEEN="$SEEN$t "; MOUNTS+=(-v "$d:$t")
+  done
 }
 
 run_tool() {
