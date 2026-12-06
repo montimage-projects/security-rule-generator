@@ -15,7 +15,7 @@ captures. Everything needed to score them is in place: the rules, the arm64 harn
 
 | | MMT-Security 1.2.20 | Snort 3.7.3.0 | Suricata 7.0.17 |
 |---|---:|---:|---:|
-| Alerting rules (helpers not counted) | 40 (ids 320–371) | 47 (+6 flowbits helpers) | 55 (+5 helpers) |
+| Alerting rules (helpers not counted) | 40 (ids 320–371) | 47 (+6 flowbits helpers) | 56 (+5 helpers) |
 | Captures with at least one rule, of 41 | 37 | 39 | 40 |
 | Benign FPR per flow (CSE-CIC-IDS2018 subset, 4,259,831 flows) | 0.0000167 | 0.000167 | 0.00928 |
 | FP flows / raw alerts / distinct sids on the subset | 71 / 430 / 5 | 711 / 2,712 / 2 | 39,522 / 48,748 / 13 |
@@ -780,7 +780,7 @@ never leaves the host. Base64 bodies and GET-based exfiltration also miss 109134
 - CAPEC: CAPEC-698 https://capec.mitre.org/data/definitions/698.html — Install Malicious Extension
 - CVE: none found — searched: cve.org via the ATT&CK page and the tool repository (a user-installed extension, no vulnerability)
 
-### Rules 362, 1091335, 1092380 and 1092381 — T1187 Forced Authentication (captures T1187-Forced_Authentication-SMB1 and T1187-Forced_Authentication-SMB2, NTLMssp-Extract)
+### Rules 362, 1091335, 1092380, 1092381 and 1092382 — T1187 Forced Authentication (captures T1187-Forced_Authentication-SMB1 and T1187-Forced_Authentication-SMB2, NTLMssp-Extract)
 
 **Attack.** The victim is made to open a UNC path (a document, shortcut or link) on an SMB server the attacker controls.
 Windows logs on automatically with NTLM; the capture server (impacket smbserver.py or similar) accepts the
@@ -799,7 +799,9 @@ per challenge. Snort 1091335: tcp from ports 139/445, flow to_client, content "N
 12 bytes and requiring one of the three fixed challenges; works for SMB1 and SMB2 alike, so the SMB2 capture's file only
 points to it. Suricata 1092380 (SMB2, |fe|SMB) and 1092381 (SMB1 SESSION_SETUP_ANDX, |ff|SMB|73|): alert smb from the
 RFC 1918 list to its negation, content NTLMSSP|00 03 00 00 00|; together they are one version-independent rule. The
-ranges are written out because the harness replays with HOME_NET=any.
+ranges are written out because the harness replays with HOME_NET=any. Suricata 1092382 (added 2026-12-06): alert smb, flow
+to_client, the NTLMSSP CHALLENGE with ServerChallenge 0xAA×8, 1122334455667788 or 0x41×8, on SMB1 or SMB2, with no address
+condition. It is the Suricata counterpart of Snort 1091335 and fires on 0 benign-subset flows.
 
 **Look-alikes.** Samba and Windows servers (random challenge) left MMT and Snort silent; a legitimate impacket
 smbserver.py used for file transfer in a lab would fire them. The same NTLM logons to an internal file server left
@@ -1153,8 +1155,8 @@ CSVs (`flows_profile.tsv`).
 | T1071.004-Application_Layer_Protocol-DNS | Command and Control | RS3 hit | ● | ○ | ● | ● | ● | ● | 342, 343 | 1091205, 1091206 | 1092205, 1092206 |
 | T1133-External_Remote_Services | Initial Access | RS3 miss | ○ | ○ | ○ | ● | ● | ● | — | — | 1092207, 1092208 |
 | T1176-Browser_Extensions-HTTP | Persistence | RS3 miss | ○ | ○ | ○ | ● | ● | ● | — | 1091345 | 1092310, 1092311, 1092312 |
-| T1187-Forced_Authentication-SMB1 | Credential Access | RS3 miss | ○ | ○ | ○ | ● | ● | ● | 362 | 1091335 | 1092381 |
-| T1187-Forced_Authentication-SMB2 | Credential Access | RS3 miss | ○ | ○ | ○ | ● | ● | ● | 362 | 1091335 (shared with SMB1) | 1092380 |
+| T1187-Forced_Authentication-SMB1 | Credential Access | RS3 miss | ○ | ○ | ○ | ● | ● | ● | 362 | 1091335 | 1092381, 1092382 |
+| T1187-Forced_Authentication-SMB2 | Credential Access | RS3 miss | ○ | ○ | ○ | ● | ● | ● | 362 | 1091335 (shared with SMB1) | 1092380, 1092382 (shared with SMB1) |
 | T1204.001-User_Execution-TCP | Execution | RS3 miss | ○ | ○ | ○ | ○ | ● | ● | 363 | 1091325, 1091326 | 1092320 |
 | T1205.001-Traffic_Signaling-TCP | Command and Control | RS3 hit | ● | ○ | ● | ● | ● | ● | 345 | 1091209 | 1092209 |
 | T1210-Exploitation_of_Remote_Services-FTP | Lateral Movement | RS3 partial 2/3 | 2/3 | 1/3 | 2/3 | ● | ● | ● | 364, 365 | 1091320, 1091321, 1091322 | 1092330, 1092331, 1092332 |
@@ -1233,6 +1235,13 @@ main) on the DGX. No Windows host was needed.
     Samba refuses the pipe before the bind. Snort helper 1091308 and Suricata helper 1092373 were dropped.
   - MMT 362 now matches impacket's real challenge values (0xAA×8 and `1122334455667788`) as well as 0x41×8.
   - These revisions were made on lab traffic only, never on dataset or benign-subset traffic.
+- **One rule added (2026-12-06):** Suricata 1092382 flags an SMB NTLM challenge carrying a fixed capture-tool value
+  (0xAA×8 stock impacket `smbserver.py`, `1122334455667788`, 0x41×8), with no address condition. Suricata
+  1092380/1092381 need traffic from a private host to an outside server; this rule does not.
+  - It fires on all 5 fixed-challenge lab traces and on the real impacket captures.
+  - It gives 0 on random-challenge, on every benign lab trace and the default benign set, on the CSE-CIC-IDS2018 subset
+    (no FP flow, so the Suricata FPR is unchanged) and on the 6 published pcaps.
+  - Details are in `rulegen/suricata-refresh.md`.
 - **Still crafted-only:** EternalBlue (it needs exploit code), TeamViewer (proprietary), the legacy session-enumeration
   interface rules (1091305, 1092370), and the FTP exploit and browser-extension captures.
 
@@ -1241,7 +1250,7 @@ main) on the DGX. No Windows host was needed.
 **Combined load.**
 - **Snort 3:** all 53 rules load in one configuration, with no duplicate sid. The lint warns that 1091110 has no
   detection option (only a port plus `detection_filter`) and that 8 rules have no fast pattern.
-- **Suricata:** all 60 rules load, none fails.
+- **Suricata:** all 60 rules load, none fails (61 with 1092382, added after the re-run; section 4.1).
 - **MMT:** all 40 XML rules compile with `-Werror`, and one `mmt_sec_standalone` run loads them all.
 
 **Cross-fire.** The 2026-12-06 re-run (`evidence/refresh-diff.md`) ran each full ruleset on all 321 lab traces (264

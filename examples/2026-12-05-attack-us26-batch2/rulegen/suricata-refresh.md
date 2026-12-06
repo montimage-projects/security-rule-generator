@@ -263,6 +263,7 @@ No other rule was revised:
 ## Follow-up (not done here)
 
 - A Suricata rule keyed on the fixed NTLM server challenge `1122334455667788` would catch the forced-auth fixed-challenge traces regardless of topology, and stay silent on random-challenge and benign. It would be a new sid next to 1092380/1092381, not a revision of them.
+- Done after the re-evaluation: sid 1092382, see *Added rule 1092382* at the end.
 
 ## Exact commands (DGX)
 
@@ -327,6 +328,34 @@ Results: `check_attack_signal.py` **RESULT PASS** (26 checks, `lab/shared/retest
 - CVE: none found — searched: the ATT&CK T1033 page, the MS-TSTS specification and the G3 CVE lookups (session enumeration is a feature, not a vulnerability)
 
 
+### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)
+
+**Attack.** Forced authentication makes a victim open a UNC path (\\host\share) on a server the attacker controls, through a document, a shortcut, a link or a coercion call. Windows then logs on to that server with NTLM by itself. The capture server, impacket smbserver.py / SimpleSMBServer or Responder, keeps the NetNTLM response for offline cracking. Some tools hand out a fixed server challenge, so the responses can be cracked against tables precomputed for that challenge: impacket 0.12.0 SimpleSMBServer (stock smbserver.py) sends AA x8, impacket's SMBSERVER fallback sends "AAAAAAAA" (41 x8), and the old Responder.conf default and impacket's SMB1 code use 1122334455667788.
+
+**Signal.** SMB, server to client: an NTLMSSP CHALLENGE message ("NTLMSSP" 0x00, MessageType 2) whose 8-byte ServerChallenge, at offset 24 of the message (MS-NLMP 2.2.1.2), is 11 22 33 44 55 66 77 88, AA x8 or 41 x8. It travels in the SMB2 SESSION_SETUP response or the SMB1 SESSION_SETUP_ANDX response (extended security). The signal is distinctive because Windows and Samba draw a random 64-bit nonce for every logon, so a constant challenge comes from a capture tool. The rule has no address condition, so it also fires when the capture server sits inside the network or when no address is RFC 1918, as in the original forced-auth traces (192.0.2.32 -> 192.0.2.10).
+
+**Rule logic.** `alert smb any any -> any any` with `flow:established,to_client`. `content:"NTLMSSP|00 02 00 00 00|"` is the fast_pattern. A relative pcre, `/^[\s\S]{12}(?:\x11\x22\x33\x44\x55\x66\x77\x88|\xaa{8}|\x41{8})/R`, skips TargetNameFields and NegotiateFlags (12 bytes) and tests the ServerChallenge against the three values. There is no flowbit and no threshold. Each CHALLENGE message alerts once, which is once per NTLM logon: one alert per flow on every lab trace. The Snort G3 attack-smb2 trace holds two logons on two flows (two flow_ids) and gives 2 alerts. Suricata's SMB protocol detection is used rather than ports 139/445, so a capture server on another port still matches.
+
+**Look-alikes.** A test or lab SMB server deliberately set to a fixed challenge, such as impacket used for a legitimate file share in a CI job, fires. Allow-list such hosts. Real Samba and Windows servers do not: the forced-auth benign and wan-benign traces (Samba smbd), the seven samba-ad modes (Samba 4.19.5 AD DC), smb-benign.samba, the benign-noise smb scenario and the crafted G3 SMB traces (challenge 1112131415161718) all gave 0. A random challenge that happens to equal one of the three values has a 3 in 2^64 chance per logon.
+
+**Evasions.**
+- Current Responder (Challenge = Random), ntlmrelayx and any capture server set to a random challenge, as in random-challenge and wan-random-challenge (0 alerts by design). Sibling 1092380/1092381 cover the outbound logon when it leaves an RFC 1918 network.
+- Any other fixed value, set by impacket's `challenge` option or Responder's `Challenge =`.
+- SMB1 without extended security: the 8-byte challenge sits in the NEGOTIATE response EncryptionKey and no NTLMSSP blob is sent. ET 2006417 covers that case on port 139.
+- SMB3 encryption hides nothing here (the logon comes before encryption), but NTLM over HTTP (base64) or over LDAP/DCERPC is not inspected by this `alert smb` rule.
+
+**Sources.**
+- Attack: https://attack.mitre.org/techniques/T1187/ — Forced Authentication
+- Attack: https://raw.githubusercontent.com/fortra/impacket/impacket_0_12_0/impacket/smbserver.py — impacket 0.12.0: SMB1 challenge 11 22 33 44 55 66 77 88, fallback b'A' * 8, SimpleSMBServer challenge "A" * 16 read as hex (AA x8)
+- Attack: https://raw.githubusercontent.com/SpiderLabs/Responder/master/Responder.conf — old Responder default `Challenge = 1122334455667788` (current lgandx Responder uses Random)
+- Attack: https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/801a4681-8809-4be9-ab0d-61dcfe762786 — MS-NLMP CHALLENGE_MESSAGE layout and the ServerChallenge nonce
+- Detection: https://rules.evebox.org/pub/et/open/2051433 — ET MALWARE Impacket Framework Default SMB NTLMSSP Challenge (sid 2051433; matches AA x8 on SMB2 only, disabled in ET Open; found in the ET Open 7.0.17 tarball on the DGX on 2026-12-06, together with the enabled SMB1 LanMan rule 2006417)
+
+**References.**
+- ATT&CK: T1187 https://attack.mitre.org/techniques/T1187/ — Forced Authentication
+- CAPEC: none found — searched: the ATT&CK T1187 page and the sibling rules 1092380/1092381 (no CAPEC pattern names forced NTLM authentication)
+- CVE: none found — searched: the ATT&CK T1187 page and the impacket and Responder sources (a fixed challenge is a tool setting, not a vulnerability)
+
 ## Forced-auth with private->outside addressing
 
 Added 2026-12-06 (final refresh). The four original forced-auth traces put both ends on TEST-NET addresses (192.0.2.32 -> 192.0.2.10), so neither side is RFC 1918. The lab now has five `wan-*` modes that use cyberlab's fake-WAN addressing: the coerced client sends from the internal RFC 1918 address 10.20.0.32 to the capture server on the fake-WAN address 192.0.2.10 (private -> outside). The RFC 1918 addresses are /32 aliases added at run time, because cyberlab's policy accepts only TEST-NET `ipam` subnets. See `lab/shared/README.md` and `lab/shared/forced-auth/mission.md`. Every new trace passed `cyberlab run` / `verify` (expect.json checks the private -> outside direction) and the `rule-test` profile set (checksum-bad, pcapng).
@@ -350,3 +379,70 @@ No rule was changed. Each skill's `test_rule.sh` ran with checksum mode none (MM
 - 1092380 fires on `wan-random-challenge` as designed: the rule keys on the AUTHENTICATE leaving the private network, not on the challenge value. It therefore covers current Responder (random challenge), which MMT 362 and Snort 1091335 do not.
 - Suricata's default checksum mode (auto) gives 0 on the original lab traces, which carry the Docker veth's unfinished checksums. -k none is the harness and evaluation setting.
 - Commands (DGX): `bash ~/experiments/attack-us26-b2/refresh/fa-wan-retest.sh`, which runs `skills/suricata-rule-generator/scripts/test_rule.sh --rule rules-suricata/1092380.T1187-Forced_Authentication-SMB2.rules --sid 1092380 ...` and the same for 1092381, without `--var` (HOME_NET = EXTERNAL_NET = any; the rules write the RFC 1918 ranges inline). Logs: `lab/shared/retest-fa-wan/logs/suricata-109238*.log`.
+
+## Added rule 1092382 (fixed-challenge NTLM capture server, T1187)
+
+Added 2026-12-06, after the re-evaluation, to close the follow-up above. 1092380/1092381 key on an outbound NTLMSSP_AUTH and cannot fire on the four original forced-auth traces. The new sid keys on the server challenge instead, the same signal as MMT 362 rev 2 and Snort 1091335, and has no address condition. It is a new sid; 1092380/1092381 are unchanged. The rule is in `rules-suricata/1092381.T1187-Forced_Authentication-SMB1.rules` (it covers both captures; the SMB2 file's header points to it). The seven-part explanation is under *How the attack works and how the rule detects it*, `### Rule 1092382`. Rule text:
+
+```
+alert smb any any -> any any (msg:"ATTACK-US26 T1187 SMB NTLM challenge with a fixed capture-tool server challenge (impacket smbserver, fixed-challenge Responder)"; flow:established,to_client; content:"NTLMSSP|00 02 00 00 00|"; fast_pattern; pcre:"/^[\s\S]{12}(?:\x11\x22\x33\x44\x55\x66\x77\x88|\xaa{8}|\x41{8})/R"; classtype:credential-theft; reference:url,attack.mitre.org/techniques/T1187/; metadata:mitre_technique_id T1187; sid:1092382; rev:1;)
+```
+
+Before the rule was written, a byte scan (`lab/shared/retest-1092382/scan.py`, same pattern) of the 321 cross-fire traces and the refresh labs found a fixed challenge in exactly 8 traces, all forced-auth attacks: the five forced-auth fixed/stock traces, Snort G3 1091335 attack-smb1/attack-smb2 (AA x8), and MMT G3 362.forced_auth.attack (41 x8, crafted). No benign trace carries one. The benign-noise `smb` scenario carries no NTLMSSP challenge at all.
+
+### Lab tests (`test_rule.sh`, checksum mode none, HOME_NET = EXTERNAL_NET = any)
+
+The rule was frozen on these results, before any CIC-IDS2018 or dataset pcap was replayed. Per-rule copy: `lab/shared/retest-1092382/rules-tested/1092382.ntlm_fixed_server_challenge.rules` (the rule line is byte-identical to the delivery file).
+
+| Run | Trace | Alerts for 1092382 | Verdict |
+|---|---|---|---|
+| 1092382-full | forced-auth fixed-challenge, fixed-challenge-smb1, wan-fixed-challenge, wan-fixed-challenge-smb1 (1122334455667788), wan-stock-challenge (AA x8) (attack, lab capture) | 1 each | PASS |
+| | Snort G3 1091335.ntlm_static_challenge attack-smb2 / attack-smb1 (attack, real impacket 0.12.0, AA x8) | 2 (two flows) / 1 | PASS |
+| | forced-auth benign, wan-benign, random-challenge, wan-random-challenge | 0 each | PASS (random challenge: not covered by design) |
+| | samba-ad benign, dcsync, dcsync-nopriv, psexec, qwinsta, trust-discovery, share-removal | 0 each | PASS |
+| | benign-noise, all 8 scenarios, smb included | 0 each | PASS |
+| | loic benign; suricata G2 benign and look-alike traces (14); suricata G3 benign traces (11) | 0 each | PASS |
+| | G3 crafted SMB traces: t1003 attack, t1033 attack-legacy/attack-lsm, t1187 attack-smb1/attack-smb2, t1210-eternalblue attack-check/attack-exploit, t1569 attack; Snort G3 smb-benign.samba benign-smb1/benign-smb2 | 0 each | PASS |
+| | --extra: MMT G3 362.forced_auth.attack (crafted, no provenance) | 2 | informational: 41 x8 value covered |
+| | --extra: 362.forced_auth.benign, realtools.benign, loic udp/tcp/http | 0 each | informational |
+| 1092382-prof | the 5 forced-auth attack traces + the 4 forced-auth benign/random traces, `--profiles rule-test` (checksum-bad, pcapng) | same verdicts with -k none | PASS. NOTE: 0 in Suricata's default `checksum-checks: auto` (Docker veth checksums) |
+| 1092382-prof-g3 | Snort G3 attack-smb2/attack-smb1 + smb-benign.samba benign-smb2/benign-smb1, `--profiles rule-test` | same verdicts with -k none | PASS (same NOTE) |
+
+**RESULT PASS** for all three runs: 7 attack checks, 55 + 4 + 2 benign checks, 58 profile checks, 0 FAIL (`lab/shared/retest-1092382/gates.txt`, `logs/`). `suricata.sh lint` on the regenerated `evidence/replay/suricata.rules`: `PASS lint 61 rule(s) loaded, 0 failed` (60 + 1092382).
+
+### False positives and cross-capture check (sid 1092382 alone)
+
+Replayed with the re-evaluation's scripts and settings (`fp_run.sh` + `fp_score.py`, `run_one.sh`, `run_all.sh`; Suricata 7.0.17, -k none, no --var), from a scratch bundle whose `evidence/replay/suricata.rules` holds only sid 1092382 (sha256 87725be5…). At most 3 engine containers ran at once.
+
+| Set | Result |
+|---|---|
+| CSE-CIC-IDS2018 benign subset (204 captures, 40,637,634 packets, 0 failed) | **0 alerts, 0 FP flows** (FPR 0 one-way and bidirectional) |
+| 6 published dataset pcaps | 0 alerts on each (all rc=0, same packet counts as eval2) |
+| 321-trace cross-fire (264 batch-2 incl. the 28 shared, 57 pilot; all rc=0) | 8 traces fire, all forced-auth attacks: shared fixed-challenge 1, fixed-challenge-smb1 1, wan-fixed-challenge 1, wan-fixed-challenge-smb1 1, wan-stock-challenge 1; Snort G3 1091335 attack-smb2 2, attack-smb1 1; MMT G3 362.forced_auth.attack 2. 0 on every benign trace |
+
+- **Combined Suricata FPR:** unchanged by construction. The full lane was not rerun: 1092382 alone adds no alert and no FP flow, and a full rerun would only show the `detection_filter` run-to-run variance (see `../evidence/refresh-diff.md`). The 2026-12-06 Suricata numbers stand: 39,522 FP flows, FPR 0.00927783.
+- **Dataset detection:** unchanged (Suricata 3/6). No US26 pilot capture is a T1187 capture.
+- The cross-fire hits match the byte scan exactly, and they are the same five shared forced-auth traces on which MMT 362 and Snort 1091335 fire, plus their own G3 traces.
+
+### Commands
+
+DGX (`ssh dgx-spark-remote`):
+```bash
+. ~/experiments/attack-us26-b2/bin/env.sh
+W=~/experiments/attack-us26-b2/refresh/retest-1092382        # = lab/shared/retest-1092382
+python3 -I $W/scan.py <pcaps...>                             # fixed-challenge byte scan
+bash $W/gates.sh | tee $W/gates.txt                          # suricata.sh info + lint, the three test_rule.sh runs
+#   e.g. $SRG/skills/suricata-rule-generator/scripts/test_rule.sh --rule $W/rules-tested/1092382.ntlm_fixed_server_challenge.rules --sid 1092382 \
+#        --attack $FA/fixed-challenge.pcap ... --benign $FA/random-challenge.pcap ... --profiles rule-test --evidence $W/ev/1092382-prof
+bash ~/experiments/attack-us26-b2/harness/eval1092382.sh     # = lab/shared/retest-1092382/eval/eval1092382.sh: fp_run.sh (PAR=3) + fp_score.py --rulesets suricata, cross-fire (-P 3), run_all.sh suricata (PAR=3)
+```
+Mac (repo root): `( cd examples/2026-12-05-attack-us26-batch2 && LC_ALL=C bash -c 'cat rules-suricata/*.rules > evidence/replay/suricata.rules' )` (the `reeval.sh` replay step; new sha256 5ffa3943…), then
+```bash
+python3 skills/suricata-rule-generator/scripts/check_attack_signal.py \
+  --report examples/2026-12-05-attack-us26-batch2/rulegen/suricata-refresh.md \
+  --rule examples/2026-12-05-attack-us26-batch2/rules-suricata/1092381.T1187-Forced_Authentication-SMB1.rules
+uv run --locked pytest -q tests/test_attack_signal.py
+```
+`check_attack_signal.py` (report + delivery file): **RESULT PASS** (`lab/shared/retest-1092382/check_attack_signal.txt`); `pytest -q tests/test_attack_signal.py`: **93 passed**.
+
+Outputs (counts only; per-capture FP output stays on the DGX in a 0700 dir): `lab/shared/retest-1092382/eval/` (`summary.csv`, `crossfire_hits.tsv`, `ds_counts.tsv`, `eval.log`).

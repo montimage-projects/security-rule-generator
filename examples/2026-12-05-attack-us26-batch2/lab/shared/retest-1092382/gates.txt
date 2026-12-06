@@ -1,0 +1,6 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+1092382-full rc=0 RESULT PASS
+1092382-prof rc=0 RESULT PASS
+1092382-prof-g3 rc=0 RESULT PASS

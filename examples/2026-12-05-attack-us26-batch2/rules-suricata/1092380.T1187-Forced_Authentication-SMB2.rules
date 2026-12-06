@@ -1,5 +1,6 @@
 # ATTACK-US26 batch 2 (issue #91), writer suricata-G3, Suricata 7.0.17 - capture T1187-Forced_Authentication-SMB2
 # Written blind to the dataset from ATT&CK pages, tool sources, specs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G3.md).
+# This capture is also covered by sid 1092382 (fixed NTLM server challenge, SMB2 and SMB1, no address condition), in 1092381.T1187-Forced_Authentication-SMB1.rules.
 
 # Attack: T1187 (SMB2 variant) - the attacker makes a victim open a UNC path on an SMB server it controls; Windows logs on with NTLM and the attacker captures the NTLMv2 response from the traffic (NTLMssp-Extract) to crack it.
 # Signal: SMB2 (header 0xFE "SMB"), client to server, an NTLMSSP_AUTH message ("NTLMSSP" 0x00, type 3) sent from an RFC 1918 address to a non-RFC 1918 address; distinctive because internal clients authenticate to internal file servers, and SMB logons to outside hosts are the trace of a forced authentication

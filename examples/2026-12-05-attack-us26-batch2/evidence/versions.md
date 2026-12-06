@@ -13,6 +13,7 @@ The files in `crossfire/`, `fp/`, `pilot-pcaps/` and `replay/` now come from the
   - `replay/snort.rules` sha256 `c32aa29ce0e0ffabaecd632f5ad6300b3527429950627fdb0f45c9633a99d778`.
   - `replay/suricata.rules` sha256 `b4683774ec26a7ce9fd8de84440ff177777769fdada85ce2a4de5e7807884236`.
   - The same hashes come out on the Mac (zsh, `LC_ALL=C`) and on the DGX.
+  - After the re-run, Suricata sid 1092382 was added to `rules-suricata/1092381.…SMB1.rules` and `replay/suricata.rules` was rebuilt with the same recipe: sha256 `5ffa3943dd151125a657c546fd8a6eb59136d47ca48dfc2db16434f090aa2d03`, 61 rules loaded. The `crossfire/`, `fp/` and `pilot-pcaps/` files still come from the 60-rule file above. 1092382 was replayed alone (`../rulegen/suricata-refresh.md`, *Added rule 1092382*).
   - The recipe was checked first against HEAD: the rule lines of HEAD's `rules/` and `rules-suricata/` equal those of the 2026-12-05 replay files (sorted non-comment lines identical).
   - The 2026-12-05 files had different file names (`T….rules`, renamed to `<sid>.T….rules` before the commit) and three comment-only pointer files. Their byte hashes therefore cannot be rebuilt from HEAD.
 - **`mmt-rules/*.xml`:** the sha256 of the `shasum -a 256 *.xml` list is `6f4610a0f1058011a391c5815ed1ce14ae60543c597e0dd19b041ebb5ff4eeaf`, the same on the Mac and the DGX. The 40 rules compile clean with `-Werror`.

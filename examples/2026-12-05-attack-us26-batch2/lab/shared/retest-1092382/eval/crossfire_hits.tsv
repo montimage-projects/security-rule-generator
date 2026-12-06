@@ -1,0 +1,8 @@
+b2__mmt__G3__pcap__362.forced_auth.attack.pcap	2
+b2__shared__forced-auth__out__fixed-challenge.pcap	1
+b2__shared__forced-auth__out__fixed-challenge-smb1.pcap	1
+b2__shared__forced-auth__out__wan-fixed-challenge.pcap	1
+b2__shared__forced-auth__out__wan-fixed-challenge-smb1.pcap	1
+b2__shared__forced-auth__out__wan-stock-challenge.pcap	1
+b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb1.pcap	1
+b2__snort__G3__traces__1091335.ntlm_static_challenge__attack-smb2.pcap	2

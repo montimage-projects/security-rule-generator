@@ -81,6 +81,7 @@ Suricata counts vary from run to run: there are 20 worker threads, and the `dete
 | suricata 1092223 | 0 / 0 | **8 / 8** | 0 / 0 | same alerts as 1092222 |
 | suricata 1092203, 1092340, 1092207 | 1,893 / 230; 447 / 435; 1 / 1 | unchanged | unchanged | |
 | snort 1091203, 1091315; mmt 341, 320, 332, 345, 350 | | unchanged | | |
+| suricata 1092382 | not in the rules | **0 / 0** | not in the rules | added after this re-evaluation (fixed NTLM server challenge, T1187); replayed alone with the same scripts: 0 alerts on the 204 benign captures and on the 6 dataset pcaps, cross-fire 8 traces, all forced-auth attacks (`rulegen/suricata-refresh.md`, *Added rule 1092382*) |
 
 ## The 6 published dataset pcaps (pilot harness; cross-capture check)
 

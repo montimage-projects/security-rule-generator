@@ -1,0 +1,41 @@
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Attack.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Signal.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Rule logic.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Look-alikes.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Evasions.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Sources.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **References.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: Sources Attack: URL
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: References ATT&CK: T1187
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: References CVE: none found — searched
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: References CAPEC: none found — searched
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment Attack: present
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment Signal: present
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment Sources: present
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment References ATT&CK: T1187
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment References CVE: none found
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment References CAPEC: none found
+PASS 1092381.T1187-Forced_Authentication-SMB1.rules: comment References: ids match the report
+RESULT PASS
+# 1092382 header block alone (scratch copy named 1092382.block.rules):
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Attack.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Signal.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Rule logic.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Look-alikes.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Evasions.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **Sources.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: **References.** has text
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: Sources Attack: URL
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: References ATT&CK: T1187
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: References CVE: none found — searched
+PASS suricata-refresh.md [### Rule 1092382 (delivery file 1092381.T1187-Forced_Authentication-SMB1.rules, which also holds 1092381): fixed NTLM server challenge of a capture server (T1187)]: References CAPEC: none found — searched
+PASS 1092382.block.rules: comment Attack: present
+PASS 1092382.block.rules: comment Signal: present
+PASS 1092382.block.rules: comment Sources: present
+PASS 1092382.block.rules: comment References ATT&CK: T1187
+PASS 1092382.block.rules: comment References CVE: none found
+PASS 1092382.block.rules: comment References CAPEC: none found
+PASS 1092382.block.rules: comment References: ids match the report
+RESULT PASS

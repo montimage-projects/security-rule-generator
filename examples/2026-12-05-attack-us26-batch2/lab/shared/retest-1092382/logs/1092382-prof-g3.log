@@ -1,0 +1,65 @@
+INFO image jasonish/suricata:7.0.17@sha256:6f915ca62512c9859e888648765515b73b209dfa8a03a65edf1607f17e11fa51 0b51818c4e0a 7.0.17
+PASS rule      1 detection rule sid:1092382 + 0 noalert helper(s)
+INFO vars      HOME_NET=any EXTERNAL_NET=any
+PASS lint      1 rule(s) loaded, 0 failed, exit 0
+PASS provenance attack-smb2.pcap: lab capture, sha256 e2a4748ec15d matches, cyberlab verify 4 check(s) ok, lab 1091335.ntlm_static_challenge, 64 frames
+PASS provenance attack-smb1.pcap: lab capture, sha256 7ab4d0441462 matches, cyberlab verify 4 check(s) ok, lab 1091335.ntlm_static_challenge, 22 frames
+PASS provenance benign-smb2.pcap: lab capture, sha256 5ba30e775b65 matches, cyberlab verify 6 check(s) ok, lab smb-benign.samba, 259 frames
+PASS provenance benign-smb1.pcap: lab capture, sha256 10f7a6ebbba6 matches, cyberlab verify 5 check(s) ok, lab smb-benign.samba, 93 frames
+PASS runtime   attack-smb2.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-smb2.pcap: 2 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   attack-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS attack    attack-smb1.pcap: 1 alert(s) for sid 1092382 (need >= 1)
+PASS runtime   benign-smb2.pcap: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-smb2.pcap: 0 alerts for sid 1092382
+PASS runtime   benign-smb1.pcap: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS benign    benign-smb1.pcap: 0 alerts for sid 1092382
+PASS runtime   attack-smb2.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack-smb2.pcap: 0 alert(s) for sid 1092382 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   attack-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+NOTE profile   original default(checksum-checks auto) attack-smb1.pcap: 0 alert(s) for sid 1092382 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-smb2.pcap: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign-smb2.pcap: 0 alert(s) for sid 1092382, same verdict as -k none (0 alerts)
+PASS runtime   benign-smb1.pcap: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   original default(checksum-checks auto) benign-smb1.pcap: 0 alert(s) for sid 1092382, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad attack-smb2.pcap: attack-smb2.pcap, 64 frames, 64 tcp, sha256 680f71c5b9bb matches, source sha256 e2a4748ec15d matches, source verify PASS (4 checks)
+PASS runtime   attack-smb2.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-smb2.pcap default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-smb2.pcap: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-smb2.pcap -k none: 2 alert(s) for sid 1092382, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad attack-smb1.pcap: attack-smb1.pcap, 22 frames, 22 tcp, sha256 e3f43a225a91 matches, source sha256 7ab4d0441462 matches, source verify PASS (4 checks)
+PASS runtime   attack-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/attack-smb1.pcap default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-smb1.pcap: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/attack-smb1.pcap -k none: 1 alert(s) for sid 1092382, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-smb2.pcap: benign-smb2.pcap, 259 frames, 259 tcp, sha256 facc642a99b8 matches, source sha256 5ba30e775b65 matches, source verify PASS (6 checks)
+PASS runtime   benign-smb2.pcap: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign-smb2.pcap default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS runtime   benign-smb2.pcap: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign-smb2.pcap -k none: 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad benign-smb1.pcap: benign-smb1.pcap, 93 frames, 93 tcp, sha256 f6e5f7bb9eb5 matches, source sha256 10f7a6ebbba6 matches, source verify PASS (5 checks)
+PASS runtime   benign-smb1.pcap: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   checksum-bad/benign-smb1.pcap default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS runtime   benign-smb1.pcap: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   checksum-bad/benign-smb1.pcap -k none: 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng attack-smb2.pcap: attack-smb2.pcapng, 64 frames, format only, sha256 16db8624f60e matches, source sha256 e2a4748ec15d matches, source verify PASS (4 checks)
+PASS runtime   attack-smb2.pcapng: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-smb2.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-smb2.pcapng: exit 0, 64 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-smb2.pcapng -k none: 2 alert(s) for sid 1092382, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng attack-smb1.pcap: attack-smb1.pcapng, 22 frames, format only, sha256 c76bc536fc43 matches, source sha256 7ab4d0441462 matches, source verify PASS (4 checks)
+PASS runtime   attack-smb1.pcapng: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/attack-smb1.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (< 1 alert(s))
+PASS runtime   attack-smb1.pcapng: exit 0, 22 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/attack-smb1.pcapng -k none: 1 alert(s) for sid 1092382, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-smb2.pcap: benign-smb2.pcapng, 259 frames, format only, sha256 de49a1cb7aa0 matches, source sha256 5ba30e775b65 matches, source verify PASS (6 checks)
+PASS runtime   benign-smb2.pcapng: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign-smb2.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS runtime   benign-smb2.pcapng: exit 0, 259 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign-smb2.pcapng -k none: 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng benign-smb1.pcap: benign-smb1.pcapng, 93 frames, format only, sha256 a93e00d9c71a matches, source sha256 10f7a6ebbba6 matches, source verify PASS (5 checks)
+PASS runtime   benign-smb1.pcapng: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any, checksum auto)
+PASS profile   pcapng/benign-smb1.pcapng default(checksum-checks auto): 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+PASS runtime   benign-smb1.pcapng: exit 0, 93 packets read (HOME_NET=any EXTERNAL_NET=any)
+PASS profile   pcapng/benign-smb1.pcapng -k none: 0 alert(s) for sid 1092382, same verdict as the original (0 alerts)
+RESULT PASS
