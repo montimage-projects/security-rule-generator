@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRightLeft, ArrowUpRight, Bot, CircleAlert, CircleCheck, Download, FileCode2, FileText, FolderOpen, Info, Puzzle, Search, SearchCheck, SearchX, Tag, TerminalSquare } from "lucide-react";
+import { ArrowRightLeft, ArrowUpRight, Bot, ChevronRight, CircleAlert, CircleCheck, Download, FileCode2, FileText, FolderOpen, Info, Puzzle, Search, SearchCheck, SearchX, Tag, TerminalSquare, Workflow } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CopyButton } from "@/components/CopyButton";
+import { MechanismView } from "@/components/Mechanism";
 import { Rich } from "@/components/Rich";
 import { agentPrompt, ENGINE_LABEL, idLabel, isKev, matchRule, refLabel, reviewNote, roleBadge, ROLE_LABEL, ROLE_SHORT, RULES, ruleRequestHref, runDetailsHref, statusNote, usageSteps, type Engine, type FilterKey, type RefType, type Role, type Rule } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -126,6 +127,16 @@ function RuleCard({ rule, onOpen }: { rule: Rule; onOpen: () => void }) {
   );
 }
 
+// What the How it happens tab holds, said only as far as the lab's documents give it.
+function mechanismSummary(m: NonNullable<Rule["mechanism"]>) {
+  const blocks = [...m.intro, ...m.sections.flatMap((s) => s.blocks)];
+  const parts = ["who attacks whom and how the attack works"];
+  if (blocks.some((b) => b.type === "mermaid")) parts.push("the exchange as sequence diagrams");
+  if (m.method) parts.push("the method the lab followed");
+  else if (m.standards) parts.push("the standards it maps to");
+  return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0];
+}
+
 // A limit whose group label was taken off starts mid-sentence ("the rule matches POST only"):
 // capitalise a leading lower-case letter for display. Code spans (`track by_dst`) are left as they are.
 const sentenceCase = (t: string) => (/^[a-z]/.test(t) ? t[0].toUpperCase() + t.slice(1) : t);
@@ -163,6 +174,13 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
   const steps = usageSteps(rule);
   const prompt = agentPrompt(rule);
   const lines = rule.text.replace(/\n$/, "").split("\n");
+  const [tab, setTab] = React.useState("overview");
+  // The Overview link to the mechanism unmounts with its tab: focus moves to the mechanism tab, not <body>.
+  const mechanismTabRef = React.useRef<HTMLButtonElement>(null);
+  const openMechanism = () => {
+    setTab("mechanism");
+    requestAnimationFrame(() => mechanismTabRef.current?.focus());
+  };
 
   return (
     // Small or short screens: the whole panel scrolls, so a long title cannot squeeze the tab content.
@@ -191,11 +209,17 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
         </div>
       </div>
 
-      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col max-sm:flex-none [@media(max-height:560px)]:flex-none">
+      <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col max-sm:flex-none [@media(max-height:560px)]:flex-none">
         <TabsList className="px-3 sm:px-6">
           <TabsTrigger value="overview">
             <Info /> Overview
           </TabsTrigger>
+          {rule.mechanism && (
+            <TabsTrigger value="mechanism" ref={mechanismTabRef}>
+              <Workflow /> <span className="sm:hidden">Attack</span>
+              <span className="max-sm:hidden">How it happens</span>
+            </TabsTrigger>
+          )}
           <TabsTrigger value="rule">
             <FileCode2 /> Rule file
           </TabsTrigger>
@@ -213,6 +237,16 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
               <p className="text-[15.5px] leading-relaxed text-ink/90">
                 <Rich text={rule.report.summary} />
               </p>
+            )}
+            {rule.mechanism && (
+              <button type="button" onClick={openMechanism} className="flex w-full items-center gap-3 rounded-lg border border-line p-4 text-left text-sm transition-colors hover:border-signal cursor-pointer">
+                <Workflow className="size-4 shrink-0 text-signal" aria-hidden />
+                <span className="min-w-0 flex-1 text-muted">
+                  <span className="block font-medium text-ink">How the attack happens</span>
+                  {rule.mechanism.title}: {mechanismSummary(rule.mechanism)}.
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
+              </button>
             )}
             {rule.plugin && (
               <div className="flex gap-3 rounded-lg border border-line-strong p-4 text-sm text-muted">
@@ -344,6 +378,12 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
               })}
             </div>
           </TabsContent>
+
+          {rule.mechanism && (
+            <TabsContent value="mechanism">
+              <MechanismView m={rule.mechanism} />
+            </TabsContent>
+          )}
 
           <TabsContent value="rule">
             <div className="overflow-hidden rounded-lg border border-line bg-panel">

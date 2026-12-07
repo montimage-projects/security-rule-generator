@@ -23,6 +23,20 @@ export interface Reference { title: string; publisher: string | null; type: RefT
 /** Known limits grouped by type (scripts/build-catalog.mjs, groupLimits). `lead` is the item's own short term. */
 export interface LimitGroup { label: string; items: { lead?: string; text: string; notTested?: boolean }[] }
 
+/** A block of mechanism.md text: a paragraph, a list, a table, a Mermaid diagram or code (scripts/build-catalog.mjs, mdBlocks). */
+export type MechanismBlock = { type: "p"; text: string } | { type: "list"; items: string[] } | { type: "table"; rows: string[][] } | { type: "mermaid"; code: string } | { type: "code"; code: string };
+/** How the attack happens, from the cyberlab lab that made the rule's test traffic: its mechanism.md, and the Standards: and Method: lines of its mission.md. */
+export interface Mechanism {
+  title: string;
+  lab: { name: string; url: string };
+  standards: string | null;
+  method: string | null;
+  intro: MechanismBlock[];
+  sections: { heading: string | null; blocks: MechanismBlock[] }[];
+  references: { label: string; url: string | null; note: string | null }[];
+  traceDocs: { label: string; url: string }[];
+}
+
 interface RuleBase {
   slug: string;
   file: string;
@@ -39,6 +53,8 @@ interface RuleBase {
   report: { summary: string; limitGroups: LimitGroup[] } | null;
   references: Reference[];
   referencesNote: string;
+  /** Null when no cyberlab lab with a mechanism.md made the rule's test traffic (dataset replays, crafted traces, early runs). */
+  mechanism: Mechanism | null;
   /** Attack-type tags (display labels) and their search-only aliases, from data/attack-references.json. */
   tags: string[];
   tagAliases: string[];
@@ -69,7 +85,12 @@ export interface ReviewedRule extends RuleBase {
 
 export type Rule = MadeRule | ReviewedRule;
 
-export const RULES = (data.rules as Rule[]).slice().sort((a, b) => b.run.date.localeCompare(a.run.date) || a.slug.localeCompare(b.slug));
+// catalog.json stores each lab's mechanism once, under "mechanisms"; a rule holds its key (the lab's path).
+type Stored<R> = R extends Rule ? Omit<R, "mechanism"> & { mechanism: string | null } : never;
+const MECHANISMS = (data as unknown as { mechanisms: Record<string, Mechanism> }).mechanisms;
+export const RULES = (data.rules as Stored<Rule>[])
+  .map((r) => ({ ...r, mechanism: r.mechanism ? MECHANISMS[r.mechanism] : null }) as Rule)
+  .sort((a, b) => b.run.date.localeCompare(a.run.date) || a.slug.localeCompare(b.slug));
 
 export const ENGINE_LABEL: Record<Engine, string> = { "mmt-security": "mmt-security", suricata: "Suricata 7", snort: "Snort 3" };
 export const ROLE_LABEL: Record<Role, string> = { generated: "Generated", converted: "Converted to mmt-security", source: "Source rule (third-party)", reviewed: "Reviewed existing rule" };
@@ -126,7 +147,7 @@ export const isKev = (r: Rule) => r.references.some((x) => x.type === "kev");
 export const idLabel = (r: Rule) => (r.engine === "mmt-security" ? "property_id" : "sid");
 
 export function searchText(r: Rule) {
-  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary, ...r.references.flatMap((x) => [x.title, x.publisher]), ...r.tags, ...r.tagAliases].join(" ").toLowerCase();
+  return [r.title, r.ruleId, r.file, r.engine, r.kind, r.skill, ...r.protocols, ...r.attributes, ...r.cves, r.report?.summary, ...r.references.flatMap((x) => [x.title, x.publisher]), ...r.tags, ...r.tagAliases, r.mechanism?.title].join(" ").toLowerCase();
 }
 
 /** The catalog's filters. "all" turns one off; the query matches when every word is in searchText(). */
