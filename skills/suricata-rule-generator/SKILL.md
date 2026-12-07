@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.10.0
+  version: 1.11.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -96,8 +96,9 @@ Read `references/research-and-evidence.md`; delegate this step to a subagent if 
 4. List each network-observable indicator (direction, buffer, pattern, order, count, window) with a source, and each **variant**. Every constant the rule may match gets its source URL and line under `## Constants`, or `lab-only` with a reason; when a lab trace and the source disagree, the source wins (`references/research-and-evidence.md` → *Constants come from the source*).
 5. Plan one cyberlab mission per server (attack + benign); variants one generator emits are extra traces in that mission. Add the default benign set from the shared `$R/labs/benign-noise/` lab, attached or excluded per the rule's class (`references/lab-traffic.md` → *Default benign set*), under `## Benign scenarios`.
 6. When the target is a labelled dataset (the rule must score on its labels), classify how the dataset labels traffic — attack packets, whole session, host period, relayed traffic or unknown — from its paper and documentation only, never from its label files or captures, and take the rule shape that class picks (`references/research-and-evidence.md` → *Dataset labelling*). Record the class, its source and the shape under `## Dataset labelling` in `research.md` and as a `Dataset labelling:` line in `$WORK/brief.md` (below the `SID`, `Name` and `PR` lines); any other target gets `Dataset labelling: not a labelled dataset`. Step 3 designs that shape.
+7. When the input names the tool behind the attack, list every mode of that tool (transport, port, payload generator) from its source or documentation only, never from the evaluation captures (`references/research-and-evidence.md` → *Tool modes*). Record the table under `## Tool modes` in `research.md` and a `Tool modes:` line in `$WORK/brief.md` (below the `Dataset labelling:` line); with no named tool, `Tool modes: no named tool`. Step 3 designs a rule per plausible mode; a mode the input leaves open without a rule is a question, asked attended or appended to `$WORK/questions.md` unattended, and named under the report's Limits.
 
-Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios`, `## Dataset labelling` for a labelled-dataset target, and a lab plan; the brief holds its `Dataset labelling:` line.
+Done when `$WORK/research.md` holds the `fetch_intel.py` output (id inputs only), a source per indicator, `## References` (ATT&CK and CVE ids, optional CAPEC ids, or `none found — searched: …`), `## Existing rules`, `## External traces`, `## Benign scenarios`, `## Dataset labelling` for a labelled-dataset target, `## Tool modes` when the input names a tool, and a lab plan; the brief holds its `Dataset labelling:` and `Tool modes:` lines.
 
 ## Step 3 — Explain and design
 

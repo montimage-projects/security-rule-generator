@@ -23,6 +23,8 @@ The two sections *Results per trace* and *Comparison with existing rules* (`refe
 
 Dataset labelling: <attack packets | whole session | host period | relayed traffic | unknown> — <paper or documentation URL/path> → <rule shape> (or: Dataset labelling: not a labelled dataset; `references/research-and-evidence.md` → *Dataset labelling*)
 
+Tool modes: <tool> — <mode> → <rule id | question | not network-visible | out of scope>; … — <source URL> (or: Tool modes: no named tool; `references/research-and-evidence.md` → *Tool modes*)
+
 ## How the attack works and how the rule detects it
 **Attack.** <how the attack works, from `$WORK/attack-signal.md`>
 

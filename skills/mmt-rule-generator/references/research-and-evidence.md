@@ -72,6 +72,39 @@ A rule keyed on a lab artefact passes every lab gate and misses the real attack.
 - **Lab and source disagree: follow the source.** Key the rule on what the source produces, not on the lab bytes. Record the disagreement in the report's Deviations (constant, lab value, source value, source URL and line) and tell the lab owner: a note in the lab's `mission.md` and, for a cyberlab template, an issue (montimage-projects/cyberlab#78 asks reimplementation labs to assert documented constants against the source). Never fit the rule to the lab.
 - **In the rule file.** The header's `Constants:` line gives the sources in short (`references/attack-signal.md` → *In the rule file*). `check_attack_signal.py` prints `WARN` when the `Signal:` line names constants and no `Constants:` line cites them, or when an entry has no URL, no line or no reason for `lab-only`. A WARN never fails the check; fix it before Step 8 anyway.
 
+## Tool modes — enumerate every mode of a named tool
+
+Use this when the input, the ATT&CK or CVE page, or the dataset's documentation names the tool that produced the attack (SFuzz, hping3, nmap, LOIC, impacket, a Mirai build, …). What the tool is said to do is not the tool. In the Kitsune benchmark (`examples/2026-12-02-kitsune/report.md` §4–§6) the description said "random commands sent to the cameras' web-server CGIs", and all three writers built HTTP request-line rules. The capture's SFuzz traffic was UDP to port 51002, mostly IP fragments, so every rule missed by design (montimage-projects/security-rule-generator#99). SFuzz's own README lists a UDP mode next to the TCP one.
+
+**List the modes from public sources only.** Read the tool's source code, README, man page or official documentation, fetched in this run and pinned to a commit or release where the host allows it. Never take a mode, transport or port from the evaluation captures, their label files or a benchmark's scores: they are what the rule is scored on. The Kitsune UDP/51002 finding came from the capture after scoring; it shows why the table is needed, and it is never a source for it.
+
+**The table.** Under `## Tool modes` in `research.md`, one row per mode, in these columns:
+
+| Mode | Transport | Port | Payload generator | Source | Covered by |
+|------|-----------|------|-------------------|--------|------------|
+
+- *Mode*: the flag, subcommand, plugin or config value that selects it (`-T`, `--udp`, `-sU`).
+- *Transport*: what reaches the wire (TCP, UDP, TLS, ICMP, raw IP, IP fragments, Ethernet), or `none (local)` for a mode that sends nothing a network sensor sees (output to a file, Unix sockets).
+- *Port*: the default and whether the user sets it. `user-set, no default` means the rule cannot key on a port.
+- *Payload generator*: what fills the payload: the bundled templates or scripts, fuzz-string lists, random bytes, a fixed banner.
+- *Source*: the URL and line (`<url>#L<n>` or `line <n>`) that shows the mode exists.
+- *Covered by*: the rule id or sid that detects the mode, plus `question: <the question>` when the input does not say whether this mode was used (the question alone when no rule covers the mode); `not network-visible`; or `out of scope: <reason>`.
+
+**Cover every plausible mode, or record the ambiguity.** A mode is plausible unless the input rules it out (it names the transport or the port) or it puts nothing on the wire. For each plausible mode, write a rule (a property in MMT, a sid in Snort or Suricata), or record the ambiguity as a question: attended, ask the user in one message; unattended, append the question and your recommended answer to `$WORK/questions.md`. Either way, write the rule for the mode the input points to most. Name every plausible mode left without a rule under the report's *Limits and assumptions*. Choosing one mode silently, without a row for the others, is the Kitsune failure.
+
+**Example: SFuzz** (`github.com/orgcandman/Simple-Fuzzer` at `9c01dab`, the Kitsune Fuzzing tool). The *Covered by* column shows what a run on the Kitsune description would write: the description names the web-server CGIs but not the transport.
+
+| Mode | Transport | Port | Payload generator | Source | Covered by |
+|------|-----------|------|-------------------|--------|------------|
+| `-T` | TCP | `-p`, user-set, no default | the `-f` script, e.g. `sfuzz-sample/basic.http`, with its literals and sequences (`-l`, `-s`) | https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/sfuzz.c#L251 | a rule for the HTTP templates on any TCP port |
+| `-U` | UDP | `-p`, user-set, no default | the same scripts, one datagram per case | https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/sfuzz.c#L254, https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/os-abs.c#L454 (`SOCK_DGRAM`) | a rule for the fuzz strings in UDP payloads, plus `question: which transport did the attack use?` |
+| SSL transport plugin | TLS over TCP | `-p`, user-set, no default | the same scripts, inside TLS | https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/sfuzz-plugin-ssl-transport.c#L49 | `out of scope: payload encrypted; record under Limits` |
+| server plugin | TCP; sfuzz listens and sends to the clients that connect | user-set | the same scripts, sent to the client | https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/plugin.txt#L15 | `out of scope: fuzzes clients, not the cameras' server` |
+| `-O` | none (local): output mode | none | the same scripts | https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/sfuzz.c#L257 | `not network-visible` |
+| `-u`, `-d` | none (local): Unix stream and datagram sockets | none | the same scripts | https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/sfuzz.c#L260, https://github.com/orgcandman/Simple-Fuzzer/blob/9c01dab0806e16d8aaa981e8757d3868fe67a489/sfuzz.c#L263 | `not network-visible` |
+
+**Record it.** The table under `## Tool modes` in `research.md`. In `$WORK/brief.md`, one line: `Tool modes: <tool> — <mode> → <rule id | question | not network-visible | out of scope>; … — <source>`, or `Tool modes: no named tool` when the input names no tool. The report repeats that line (`references/final-report.md`).
+
 ## Benign traffic (false-positive check)
 
 Always test against at least one benign pcap that contains the **same protocol** without the attack: pick from `check/pcap` (`http_1flow_p30.pcap` for HTTP, `2.ssh.pcap` for SSH, ...) or the `benign.pcap` cyberlab captures from the same lab server. A benign pcap of another protocol is no substitute for it — say so if that is all you have.
