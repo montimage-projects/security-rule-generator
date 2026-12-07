@@ -49,7 +49,9 @@ function loadMermaid() {
         clusterBorder: "#424242",
         edgeLabelBackground: "#1a1a1a",
       },
-      sequence: { useMaxWidth: false, mirrorActors: false },
+      // Long messages wrap and actors sit closer, so a diagram is drawn narrow enough to fit a phone
+      // without shrinking its text much (the panel then scales any remaining width down; see below).
+      sequence: { useMaxWidth: false, mirrorActors: false, wrap: true, width: 110, actorMargin: 24, messageMargin: 28, boxMargin: 6, noteMargin: 8 },
       flowchart: { useMaxWidth: false },
     });
     return mermaid;
@@ -58,15 +60,37 @@ function loadMermaid() {
 }
 let diagramSeq = 0;
 
+// Below the sm breakpoint the panel is a phone's width: a left-to-right flowchart is drawn top to
+// bottom and a sequence diagram's actors sit closer, so the diagram fits without tiny text.
+const NARROW = "(max-width: 639px)";
+function useNarrow() {
+  return React.useSyncExternalStore(
+    (cb) => {
+      const q = window.matchMedia(NARROW);
+      q.addEventListener("change", cb);
+      return () => q.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
+}
+function forNarrow(code: string) {
+  return /^\s*sequenceDiagram\b/.test(code)
+    ? '%%{init: {"sequence": {"width": 84, "actorMargin": 14}}}%%\n' + code
+    : code.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/m, "$1TB").replace(/^(\s*direction\s+)(?:LR|RL)\b/gm, "$1TB");
+}
+
 /** A Mermaid diagram, drawn in the browser. Until it is drawn, or if it cannot be, the source shows. */
 export function MermaidDiagram({ code, label }: { code: string; label: string }) {
   const [svg, setSvg] = React.useState<string | null>(null);
   const [failed, setFailed] = React.useState(false);
+  const narrow = useNarrow();
   React.useEffect(() => {
+    const drawn = narrow ? forNarrow(code) : code;
     let live = true;
     const id = `mmd-${++diagramSeq}`;
     loadMermaid()
-      .then((m) => m.render(id, code))
+      .then((m) => m.render(id, drawn))
       .then(({ svg }) => live && setSvg(svg))
       .catch(() => {
         document.getElementById(id)?.remove();
@@ -76,11 +100,12 @@ export function MermaidDiagram({ code, label }: { code: string; label: string })
     return () => {
       live = false;
     };
-  }, [code]);
+  }, [code, narrow]);
   if (svg)
     return (
       <figure aria-label={label} className="space-y-2">
-        <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto rounded-lg border border-line bg-panel p-4 focus-visible:outline-offset-[-2px] [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-none" dangerouslySetInnerHTML={{ __html: svg }} />
+        {/* The SVG keeps its drawn width but never exceeds the panel: a wide diagram scales down (its viewBox keeps the proportions), so no sideways scroll. */}
+        <div role="img" aria-label={label} className="rounded-lg border border-line bg-panel p-4 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" dangerouslySetInnerHTML={{ __html: svg }} />
         <details className="text-xs text-subtle">
           <summary className="cursor-pointer hover:text-ink">Diagram as text</summary>
           <pre className="mt-2 overflow-x-auto rounded-lg border border-line bg-panel px-4 py-3 font-mono text-[12px] leading-relaxed text-ink/90">
