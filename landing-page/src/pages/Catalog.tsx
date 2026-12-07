@@ -175,6 +175,12 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
   const prompt = agentPrompt(rule);
   const lines = rule.text.replace(/\n$/, "").split("\n");
   const [tab, setTab] = React.useState("overview");
+  // The Overview link to the mechanism unmounts with its tab: focus moves to the mechanism tab, not <body>.
+  const mechanismTabRef = React.useRef<HTMLButtonElement>(null);
+  const openMechanism = () => {
+    setTab("mechanism");
+    requestAnimationFrame(() => mechanismTabRef.current?.focus());
+  };
 
   return (
     // Small or short screens: the whole panel scrolls, so a long title cannot squeeze the tab content.
@@ -209,7 +215,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
             <Info /> Overview
           </TabsTrigger>
           {rule.mechanism && (
-            <TabsTrigger value="mechanism">
+            <TabsTrigger value="mechanism" ref={mechanismTabRef}>
               <Workflow /> <span className="sm:hidden">Attack</span>
               <span className="max-sm:hidden">How it happens</span>
             </TabsTrigger>
@@ -233,7 +239,7 @@ function RuleDetail({ rule, onSelect, onTag }: { rule: Rule; onSelect: (slug: st
               </p>
             )}
             {rule.mechanism && (
-              <button type="button" onClick={() => setTab("mechanism")} className="flex w-full items-center gap-3 rounded-lg border border-line p-4 text-left text-sm transition-colors hover:border-signal cursor-pointer">
+              <button type="button" onClick={openMechanism} className="flex w-full items-center gap-3 rounded-lg border border-line p-4 text-left text-sm transition-colors hover:border-signal cursor-pointer">
                 <Workflow className="size-4 shrink-0 text-signal" aria-hidden />
                 <span className="min-w-0 flex-1 text-muted">
                   <span className="block font-medium text-ink">How the attack happens</span>

@@ -247,7 +247,7 @@ const limitCounts = [];
 // .pcap/.pcapng/.cap file, or if a catalog value that is a path or URL (no spaces, so prose such
 // as "0 alerts on 5 benign pcaps" is fine) points at one. scripts/check-dist.mjs checks the bundle.
 const TRACE_FILE = /\.(pcap|pcapng|cap)$/i;
-function guardTraces(rules) {
+function guardTraces({ rules, mechanisms }) {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
   const files = walk(outFiles).filter((f) => TRACE_FILE.test(f));
   const links = [];
@@ -256,6 +256,14 @@ function guardTraces(rules) {
     else if (v && typeof v === "object") Object.values(v).forEach(visit);
   };
   visit(rules);
+  visit(mechanisms);
+  // A lab's mechanism is prose, diagrams and code: any capture file name in it, even inside a
+  // longer string (a Mermaid "subgraph attack.pcap"), would be published.
+  const named = (v, where) => {
+    if (typeof v === "string") { for (const m of v.matchAll(/\b[\w.-]+\.(?:pcapng|pcap|cap)\b/gi)) links.push(where + ": " + m[0]); }
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) named(x, where + "." + k);
+  };
+  named(mechanisms, "mechanisms");
   if (files.length || links.length) throw new Error(`build-catalog: a trace would be published:\n  ${[...files.map((f) => path.relative(site, f)), ...links].join("\n  ")}`);
 }
 
@@ -679,8 +687,19 @@ const blockWords = (b) =>
   b.type === "p" ? { ...b, text: tracePathToWords(b.text) }
   : b.type === "list" ? { ...b, items: b.items.map(tracePathToWords) }
   : b.type === "table" ? { ...b, rows: b.rows.map((r) => r.map(tracePathToWords)) }
-  : b.type === "mermaid" ? { ...b, code: mermaidSafe(b.code) }
+  : b.type === "mermaid" ? { ...b, code: mermaidSafe(mermaidTraceWords(b.code)) }
+  : b.type === "code" ? { ...b, code: bareTraceWords(b.code) }
   : b;
+// A bare capture name in a diagram or code block (attack.pcap, ../ioc/ioc.pcap) becomes words too.
+// A Mermaid "subgraph attack.pcap" gets an id and a bracketed title ("subgraph attack_trace [Attack trace]"),
+// so the diagram still draws; elsewhere the name becomes "attack trace" (no ":", which ends a message).
+const BARE_TRACE = /(?:[\w.~-]*\/)*([\w-]+(?:\.[\w-]+)*?)\.(?:pcapng|pcap|cap)\b/g;
+const traceWords = (n) => traceLabel(n).toLowerCase().replace(/:\s*/g, " ");
+const bareTraceWords = (t) => t.replace(BARE_TRACE, (_, n) => traceWords(n));
+const mermaidTraceWords = (code) =>
+  code
+    .replace(/^(\s*subgraph\s+)(?:[\w.~-]*\/)*([\w-]+(?:\.[\w-]+)*?)\.(?:pcapng|pcap|cap)\b[ \t]*$/gm, (_, head, n) => head + traceWords(n).replace(/\W+/g, "_") + " [" + traceLabel(n) + "]")
+    .replace(BARE_TRACE, (_, n) => traceWords(n));
 // In a sequence diagram a ";" ends a statement, so a message text holding one ("ip=127.0.0.1;cat
 // /etc/passwd") does not draw: after a line's first ":" it is written as Mermaid's entity #59;, which shows ";".
 const mermaidSafe = (code) =>
