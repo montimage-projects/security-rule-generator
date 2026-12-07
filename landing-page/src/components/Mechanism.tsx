@@ -80,6 +80,14 @@ function forNarrow(code: string) {
     : code.replace(/^(\s*(?:flowchart|graph)\s+)(?:LR|RL)\b/m, "$1TB").replace(/^(\s*direction\s+)(?:LR|RL)\b/gm, "$1TB");
 }
 
+/** The diagram's kind for its accessible name, from its first statement (front matter and %% lines skipped). */
+function diagramKind(code: string) {
+  const head = code.replace(/^\s*---\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/, "").split("\n").map((l) => l.trim()).find((l) => l && !l.startsWith("%%")) ?? "";
+  if (/^sequenceDiagram\b/.test(head)) return "sequence diagram";
+  if (/^(?:flowchart|graph)\b/.test(head)) return "flowchart";
+  return "diagram";
+}
+
 /** A Mermaid diagram, drawn in the browser. Until it is drawn, or if it cannot be, the source shows. */
 export function MermaidDiagram({ code, label }: { code: string; label: string }) {
   const [svg, setSvg] = React.useState<string | null>(null);
@@ -174,7 +182,7 @@ function Blocks({ blocks, label }: { blocks: MechanismBlock[]; label: string }) 
             </div>
           );
         }
-        if (b.type === "mermaid") return <MermaidDiagram key={i} code={b.code} label={`${label}: sequence diagram`} />;
+        if (b.type === "mermaid") return <MermaidDiagram key={i} code={b.code} label={`${label}: ${diagramKind(b.code)}`} />;
         return (
           <pre key={i} tabIndex={0} role="region" aria-label={`${label}: code`} className="overflow-x-auto rounded-lg border border-line bg-panel px-4 py-3 font-mono text-[12.5px] leading-relaxed text-ink/90 focus-visible:outline-offset-[-2px]">
             <code>{b.code}</code>
