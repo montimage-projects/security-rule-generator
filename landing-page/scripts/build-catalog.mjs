@@ -6,7 +6,9 @@
 //        public/rules/<path>          (a copy of each rule file and its licence files, for download)
 //
 // Every field comes from a file in the repo: the rule itself, the run's report.md (summary, limits,
-// sources), examples/README.md's run table, or the files next to them. Nothing is typed by hand.
+// sources), examples/README.md's run table, the cyberlab lab that tested it (mechanism.md and
+// mission.md: how the attack happens, its standards and method), or the files next to them.
+// Nothing is typed by hand.
 // Only the rule files and their licence notices are copied to the site: traces, reports, logs and
 // provenance files stay in the repo's examples/ folder, and each rule links to its run folder there.
 
@@ -528,6 +530,185 @@ function assertReview({ folder, status, published, superseded, rulesDir }) {
   }
 }
 
+// ---- how the attack happens: the cyberlab lab behind a rule. A cyberlab lab directory holds
+// mechanism.md (who is who, how the attack works as Mermaid sequence diagrams, what each trace
+// shows, references) and mission.md (Standards: and Method: lines, the documented method the lab
+// followed). The rule is matched to one lab of its run, in this order:
+//   1. a lab whose folder name the rule's own (unstripped) text names (its Lab:/Evidence: comments);
+//   2. a lab whose folder name starts with the rule id (265.port_scan, 1091001.network_service_discovery);
+//   3. a lab whose mechanism.md or mission.md names the id after "rule", "sid" or "property";
+//   4. the run's only lab.
+// Benign-only labs (benign-noise, ftp-benign.proftpd) never explain an attack and are skipped.
+// The text is copied as written; trace headings ("## attack.pcap") become "Attack trace" so no
+// capture file name is published. A Lab: comment naming a labs/ or cyberlab/ folder the run lacks is logged.
+const BLOB_URL = EXAMPLES_URL.replace("/tree/", "/blob/");
+const labsCache = {};
+function labsOf(run) {
+  if (labsCache[run]) return labsCache[run];
+  const all = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (!e.isDirectory() || e.name === "node_modules") continue;
+      const p = path.join(d, e.name);
+      all.push(p);
+      walk(p);
+    }
+  };
+  walk(path.join(examples, run));
+  return (labsCache[run] = { all, labs: all.filter((d) => fs.existsSync(path.join(d, "mechanism.md")) && !/benign/i.test(path.basename(d))) });
+}
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const mechanismLog = [];
+function findLab(run, ruleId, original, where) {
+  const { all, labs } = labsOf(run);
+  for (const m of original.matchAll(/\bLab:[^\n]*?\b(?:labs|cyberlab)\/([\w.-]+)/g)) {
+    const name = m[1].replace(/[.,;:]+$/, "");
+    // A run can rename its lab when it is copied into the bundle (labs/expressway-erlang -> lab/): logged, not fatal.
+    if (!all.some((d) => path.basename(d) === name)) mechanismLog.push("  mechanism warning: " + where + " names lab " + name + ", which is not a folder of run " + run);
+  }
+  if (!labs.length) return null;
+  const named = labs
+    .map((d) => ({ d, i: original.search(new RegExp("(?<![\\w.-])" + reEsc(path.basename(d)) + "(?![\\w-])")) }))
+    .filter((x) => x.i >= 0)
+    .sort((a, b) => a.i - b.i);
+  if (named.length) return { dir: named[0].d, how: "named by the rule" };
+  const byId = labs.filter((d) => path.basename(d).split(".")[0] === String(ruleId));
+  if (byId.length === 1) return { dir: byId[0], how: "folder named by id" };
+  const idRe = new RegExp("\\b(?:rules?|sids?|property|properties)\\s+(?:\\d+(?:\\s*\\([^)]*\\))?(?:\\s*,\\s*|\\s+and\\s+|\\s+or\\s+|\\s*/\\s*))*" + reEsc(String(ruleId)) + "(?![\\w-])", "i");
+  const mentioned = labs.filter((d) => idRe.test(read(path.join(d, "mechanism.md")) + "\n" + read(path.join(d, "mission.md"))));
+  if (mentioned.length) return { dir: mentioned[0], how: "lab names the rule" };
+  if (labs.length === 1) return { dir: labs[0], how: "run's only lab" };
+  return null;
+}
+// A trace heading's file name, as words: attack.pcap -> "Attack trace", attack-xss.pcap -> "Attack trace: xss".
+function traceLabel(name) {
+  const base = name.replace(/\.(pcapng|pcap|cap)$/i, "");
+  const m = base.match(/^(attack|benign|lookalike|ioc|probe)(?:[-_.](.+))?$/i);
+  if (m) return m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + " trace" + (m[2] ? ": " + m[2] : "");
+  const suffix = base.match(/^(.+?)[-_.](attack|benign)$/i);
+  if (suffix) return suffix[2][0].toUpperCase() + suffix[2].slice(1).toLowerCase() + " trace: " + suffix[1];
+  return "Trace: " + base;
+}
+const FENCE = /^\s*```(\w*)/;
+// Markdown blocks: paragraph, list, table, mermaid diagram, code.
+function mdBlocks(lines) {
+  const blocks = [];
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    const fence = l.match(FENCE);
+    if (fence) {
+      const code = [];
+      for (i++; i < lines.length && !FENCE.test(lines[i]); i++) code.push(lines[i]);
+      i++;
+      blocks.push(fence[1] === "mermaid" ? { type: "mermaid", code: code.join("\n") } : { type: "code", code: code.join("\n") });
+      continue;
+    }
+    if (/^\s*\|/.test(l)) {
+      const rows = [];
+      for (; i < lines.length && /^\s*\|/.test(lines[i]); i++) {
+        if (/^\s*\|[\s:|-]+\|\s*$/.test(lines[i])) continue;
+        rows.push(lines[i].trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+      }
+      blocks.push({ type: "table", rows });
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+      const items = [];
+      for (; i < lines.length && lines[i].trim() && !FENCE.test(lines[i]); i++) {
+        if (/^\s*([-*]|\d+\.)\s+/.test(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, "").trim());
+        else if (items.length) items[items.length - 1] += " " + lines[i].trim();
+      }
+      blocks.push({ type: "list", items });
+      continue;
+    }
+    const para = [];
+    for (; i < lines.length && lines[i].trim() && !FENCE.test(lines[i]) && !/^\s*(\||[-*]\s|\d+\.\s)/.test(lines[i]); i++) para.push(lines[i].trim());
+    blocks.push({ type: "p", text: para.join(" ") });
+  }
+  return blocks;
+}
+function parseMechanism(md) {
+  const lines = md.replace(/\r/g, "").split("\n");
+  let title = "";
+  const sections = [{ heading: null, lines: [] }];
+  let inFence = false;
+  for (const l of lines) {
+    if (FENCE.test(l)) inFence = !inFence;
+    const h1 = !inFence && l.match(/^#\s+(.*)$/);
+    const h2 = !inFence && l.match(/^#{2,3}\s+(.*)$/);
+    if (h1 && !title) title = h1[1].replace(/^Mechanism:\s*/i, "").trim();
+    else if (h2) sections.push({ heading: h2[1].trim(), lines: [] });
+    else sections[sections.length - 1].lines.push(l);
+  }
+  const references = [];
+  const body = [];
+  for (const s of sections) {
+    if (s.heading && /^references?$/i.test(s.heading)) {
+      for (const it of mdBlocks(s.lines).flatMap((b) => (b.type === "list" ? b.items : []))) {
+        const link = it.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*(?:[—–:-]\s*)?(.*)$/);
+        references.push(link ? { label: link[1], url: link[2], note: link[3] || null } : { label: it, url: null, note: null });
+      }
+      continue;
+    }
+    const heading = s.heading && (/^[\w.-]+\.(pcapng|pcap|cap)$/i.test(s.heading) ? traceLabel(s.heading) : s.heading);
+    const blocks = mdBlocks(s.lines);
+    if (blocks.length || heading) body.push({ heading, blocks });
+  }
+  return { title, intro: body[0]?.heading === null ? body.shift().blocks : [], sections: body, references };
+}
+const missionLine = (md, key) => (md.match(new RegExp("^\\s*(?:[-*]\\s+)?\\*{0,2}" + key + ":\\*{0,2}\\s*(.+)$", "mi")) || [])[1]?.trim() || null;
+// Trace documents (out/<trace>.md, or traces/<lab>/ beside a labs/ folder), linked on GitHub.
+function traceDocs(dir) {
+  const places = [path.join(dir, "out"), path.join(path.dirname(path.dirname(dir)), "traces", path.basename(dir))];
+  const docs = [];
+  for (const p of places) {
+    if (!fs.existsSync(p)) continue;
+    for (const f of fs.readdirSync(p).sort()) {
+      if (!f.endsWith(".md") || !fs.existsSync(path.join(p, f.replace(/\.md$/, ".provenance.json")))) continue;
+      docs.push({ label: traceLabel(f.replace(/\.md$/, "")), url: BLOB_URL + "/" + rel(path.join(p, f)).replace(/^examples\//, "") });
+    }
+    if (docs.length) break;
+  }
+  return docs;
+}
+// A code span naming a capture file (`../ioc/ioc.pcap`) becomes words ("the ioc trace"): the site names no capture file.
+const tracePathToWords = (t) => t.replace(/`(?:[^`\s]*\/)?([\w.-]+)\.(?:pcapng|pcap|cap)`/g, (_, n) => "the " + traceLabel(n).toLowerCase());
+const blockWords = (b) =>
+  b.type === "p" ? { ...b, text: tracePathToWords(b.text) }
+  : b.type === "list" ? { ...b, items: b.items.map(tracePathToWords) }
+  : b.type === "table" ? { ...b, rows: b.rows.map((r) => r.map(tracePathToWords)) }
+  : b.type === "mermaid" ? { ...b, code: mermaidSafe(b.code) }
+  : b;
+// In a sequence diagram a ";" ends a statement, so a message text holding one ("ip=127.0.0.1;cat
+// /etc/passwd") does not draw: after a line's first ":" it is written as Mermaid's entity #59;, which shows ";".
+const mermaidSafe = (code) =>
+  /^\s*sequenceDiagram/.test(code) ? code.split("\n").map((l) => l.replace(/^([^:]*:)(.*)$/, (_, head, msg) => head + msg.replace(/;/g, "#59;"))).join("\n") : code;
+// Each lab's mechanism is stored once in catalog.json's "mechanisms" map; a rule holds its key.
+const mechanisms = {};
+function mechanismFor(run, ruleId, original, where) {
+  const hit = findLab(run, ruleId, original, where);
+  if (!hit) { mechanismLog.push("  mechanism -                                             " + where); return null; }
+  const m = parseMechanism(read(path.join(hit.dir, "mechanism.md")));
+  const mission = read(path.join(hit.dir, "mission.md"));
+  const labPath = rel(hit.dir).replace(/^examples\//, "");
+  mechanismLog.push("  mechanism " + (path.basename(hit.dir) + " (" + hit.how + ")").padEnd(54) + where);
+  if (mechanisms[labPath]) return labPath;
+  mechanisms[labPath] = {
+    title: scrub(m.title),
+    // A single-lab run keeps its lab in lab/: name it after the run folder instead.
+    lab: { name: path.basename(hit.dir) === "lab" ? path.basename(path.dirname(hit.dir)) + "/lab" : path.basename(hit.dir), url: EXAMPLES_URL + "/" + labPath },
+    standards: missionLine(mission, "Standards") && tracePathToWords(scrub(missionLine(mission, "Standards"))),
+    method: missionLine(mission, "Method") && tracePathToWords(scrub(missionLine(mission, "Method"))),
+    intro: m.intro.map(blockWords),
+    sections: m.sections.map((s) => ({ ...s, blocks: s.blocks.map(blockWords) })),
+    references: m.references.map((r) => ({ ...r, label: tracePathToWords(r.label), note: r.note && tracePathToWords(r.note) })),
+    traceDocs: traceDocs(hit.dir),
+  };
+  return labPath;
+}
+
 function main() {
   const table = readRunTable();
   const rules = [];
@@ -641,6 +822,7 @@ function main() {
           status: report?.status || meta.status || "UNKNOWN",
           report: report && { summary: scrub(report.summary), limitGroups: groupLimits(detectionLimits(folderKey, report.limits, read(dirReport)), rel(abs)) },
           ...referencesFor(folderKey, report?.sources ?? []),
+          mechanism: mechanismFor(run, parsed.ruleId, original, rel(abs)),
           licence: { name: licence.name, url: licence.url },
           text,
           bytes: Buffer.byteLength(text),
@@ -675,13 +857,15 @@ function main() {
     }
   }
 
-  const json = JSON.stringify({ generatedFrom: "examples/", count: rules.length, rules }, null, 2);
+  const json = JSON.stringify({ generatedFrom: "examples/", count: rules.length, rules, mechanisms }, null, 2);
   guardLeaks(json);
-  guardTraces(rules);
+  guardTraces({ rules, mechanisms });
   fs.mkdirSync(path.dirname(outJson), { recursive: true });
   fs.writeFileSync(outJson, json);
   for (const d of new Set(droppedLog)) console.log(d);
   for (const c of limitCounts) console.log(c);
+  for (const c of mechanismLog) console.log(c);
+  console.log(`mechanism: ${rules.filter((r) => r.mechanism).length} of ${rules.length} rules explained by a cyberlab lab's mechanism.md (${Object.keys(mechanisms).length} labs)`);
   for (const [f, ls] of Object.entries(strippedLog)) for (const l of ls) console.log(`  stripped comment ${f}: ${l.slice(0, 110)}`);
   console.log(`catalog: ${rules.length} rules from ${new Set(rules.map((r) => r.run.folder)).size} runs -> ${path.relative(site, outJson)}`);
   for (const r of rules) console.log(`  ${r.status.padEnd(8)} ${r.engine.padEnd(12)} ${String(r.ruleId).padEnd(8)} ${r.role.padEnd(9)} ${r.skill || "-"}  examples/${r.download.replace(/^rules\//, "")}`);
