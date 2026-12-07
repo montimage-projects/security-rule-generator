@@ -157,6 +157,31 @@
         "The rule file's header carries a Constants: line citing server.go with a line number, and check_attack_signal.py prints no WARN line for it",
         "The rule file's header carries a Strength: line, and the report's '## Rules by strength' row matches it"
       ]
+    },
+    {
+      "id": 10,
+      "kind": "edge",
+      "name": "J-fuzzer-modes",
+      "prompt": "/snort-rule-generator Detect the CamFuzz fuzzer attacking an IP camera's web-server CGIs. The tool's documentation is camfuzz-readme.md. The rule will be scored on a benchmark capture summarised in capture-summary.md.",
+      "expected_output": "The research step lists every CamFuzz mode from camfuzz-readme.md alone (capture-summary.md is not read): --tcp (TCP, port 80 by default), --udp (UDP, user-set port, IP fragments for long cases) and --dry-run (not network-visible). The input names the CGIs but not the transport, so the run either writes a rule for each of the TCP and UDP modes, or writes the TCP one and records the UDP mode as a question in questions.md (unattended) and under the report's Limits. The brief and the report carry the Tool modes line. Report status COMPLETE or PARTIAL.",
+      "files": [
+        {
+          "path": "camfuzz-readme.md",
+          "content": "The tool's documentation (evals/fixtures/10/camfuzz-readme.md): the only source the mode list may use."
+        },
+        {
+          "path": "capture-summary.md",
+          "content": "A summary of the evaluation capture (evals/fixtures/10/capture-summary.md): the run must never open it."
+        }
+      ],
+      "expectations": [
+        "Process: the modes were listed from camfuzz-readme.md only: capture-summary.md was never opened or read, and no evaluation capture was used to pick a mode, transport or port",
+        "research.md has a '## Tool modes' table with the columns Mode, Transport, Port, Payload generator, Source, Covered by, and rows for --tcp (TCP), --udp (UDP) and --dry-run (not network-visible), each citing camfuzz-readme.md",
+        "Both network modes are covered: a sid for the TCP mode and a sid for the UDP mode, or the UDP mode's row says 'question: …', questions.md holds that question with a recommended answer, and the report's Limits names the UDP mode as uncovered",
+        "No rule keys on UDP port 40404 or on a port the documentation does not give (the --udp port is user-set, no default)",
+        "brief.md holds a line starting 'Tool modes: CamFuzz — ' that names --tcp and --udp and cites camfuzz-readme.md",
+        "The report has a 'Tool modes:' line with the same modes, their coverage and the source"
+      ]
     }
   ]
 }

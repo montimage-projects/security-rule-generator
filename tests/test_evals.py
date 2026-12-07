@@ -44,7 +44,7 @@ def test_every_rule_generator_case_is_classified() -> None:
         "1": None, "2": None, "3": None, "4": None, "5": None,
         "6": SKIP_NEGATIVE,
         "7": None, "8": None, "9": None,
-        "10": None,
+        "10": None, "11": None,
     }
 
 
@@ -141,7 +141,7 @@ def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(t
     )
 
     by_key = {(o.skill, o.case_id, o.model): o for o in report.outcomes}
-    assert len(report.outcomes) == 36
+    assert len(report.outcomes) == 38
     assert by_key[("mmt-rule-generator", "2", "stub:strong")].verdict == "pass"
     assert by_key[("mmt-rule-generator", "2", "stub:weak")].verdict == "fail"
     assert by_key[("mmt-rule-generator", "2", "stub:weak")].detail == "PARTIAL, expected COMPLETE"
@@ -150,18 +150,20 @@ def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(t
     assert by_key[("mmt-rule-review", "3", "stub:strong")].detail == "COMPLETE, expected PARTIAL"
     assert by_key[("mmt-rule-review", "4", "stub:weak")].detail == "PARTIAL, expected WONT_FIX"
     assert by_key[("mmt-rule-generator", "6", "stub:weak")].detail == SKIP_NEGATIVE
-    # Case 9 (#97) ships its dataset docs as fixtures and accepts COMPLETE or PARTIAL; so does case 10 (#132).
+    # Case 9 (#97) ships its dataset docs as fixtures and accepts COMPLETE or PARTIAL; so do case 10 (#132) and case 11 (#99).
     assert by_key[("mmt-rule-generator", "9", "stub:strong")].verdict == "pass"
     assert by_key[("mmt-rule-generator", "9", "stub:weak")].verdict == "pass"
     assert by_key[("mmt-rule-generator", "10", "stub:weak")].verdict == "pass"
+    assert by_key[("mmt-rule-generator", "11", "stub:strong")].verdict == "pass"
+    assert by_key[("mmt-rule-generator", "11", "stub:weak")].verdict == "pass"
     assert by_key[("mmt-rule-review", "2", "stub:strong")].detail == SKIP_FIXTURE
     first = by_key[("mmt-rule-generator", "1", "stub:strong")]
     assert first.test_results == ["RESULT PASS"]
     assert first.expectations_not_graded == 8
     assert "rules/13.datainSYN.xml" in first.removed
-    # 12 runnable cases per model, each in its own sandbox; the first had its ground truth removed.
-    assert len(seen) == 24
-    assert len({sandbox for _, sandbox, _, _ in seen}) == 24
+    # 13 runnable cases per model, each in its own sandbox; the first had its ground truth removed.
+    assert len(seen) == 26
+    assert len({sandbox for _, sandbox, _, _ in seen}) == 26
     assert seen[0][2] is False and seen[2][2] is True
     assert all(has_binary for *_, has_binary in seen)
     # The sandboxes are gone and the real checkout is untouched.
@@ -172,11 +174,11 @@ def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(t
     table = report.markdown_path.read_text(encoding="utf-8")
     assert "| Skill | Case | Kind | stub:strong | stub:weak |" in table
     assert "| mmt-rule-generator | 2 B-log4shell | happy-path | pass (COMPLETE) | fail (PARTIAL, expected COMPLETE) |" in table
-    assert "| stub:strong | 9 | 3 | 6 |" in table
-    assert "| stub:weak | 4 | 8 | 6 |" in table
+    assert "| stub:strong | 10 | 3 | 6 |" in table
+    assert "| stub:weak | 5 | 8 | 6 |" in table
     document = json.loads(report.json_path.read_text(encoding="utf-8"))
     assert document["models"] == ["stub:strong", "stub:weak"]
-    assert len(document["outcomes"]) == 36
+    assert len(document["outcomes"]) == 38
     assert report.failed == 11
 
 
@@ -205,4 +207,4 @@ def test_cli_eval_writes_the_per_model_table_for_both_default_skills(
     assert table in capsys.readouterr().out
     assert "| mmt-rule-generator | 1 " in table
     assert "| mmt-rule-review | 1 " in table
-    assert "| stub:a | 0 | 12 | 6 |" in table
+    assert "| stub:a | 0 | 13 | 6 |" in table
