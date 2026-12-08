@@ -214,6 +214,42 @@ def test_snaplen_summary_says_no_trace_was_cut_when_lint_fails(
 
 
 @needs_editcap
+def test_snaplen_summary_says_no_trace_was_cut_when_the_snort_prelint_fails(
+    tmp_path: Path, pcap_env: dict[str, str]
+) -> None:
+    rule = tmp_path / "rules" / f"{SID}.demo.rules"
+    rule.parent.mkdir()
+    rule.write_text(  # nocase as a separate option: the prelint fails before the engine lint
+        f'alert tcp any any -> any 80 (msg:"demo"; content:"x"; nocase; sid:{SID}; rev:1;)\n',
+        encoding="utf-8",
+    )
+    trace = frames_pcap(tmp_path / "traces" / "frames.pcap")
+    cmd = [
+        script("snort-rule-generator", "test_rule.sh"),
+        "--rule",
+        str(rule),
+        "--sid",
+        str(SID),
+    ]
+    cmd += [
+        "--extra",
+        str(trace),
+        "--snaplen",
+        "64",
+        "--evidence",
+        str(tmp_path / "ev"),
+    ]
+    done = subprocess.run(
+        cmd, env=pcap_env, capture_output=True, text=True, check=False, cwd=tmp_path
+    )
+
+    assert "FAIL prelint" in done.stdout, done.stdout + done.stderr
+    assert replays(pcap_env) == []
+    summary = (tmp_path / "ev" / "summary.txt").read_text()
+    assert "\nSNAPLEN 64 (no trace cut: lint failed)\n" in summary
+
+
+@needs_editcap
 @pytest.mark.parametrize("skill", TEXT_ENGINES)
 def test_snaplen_summary_never_blames_the_lint_when_it_passed(
     tmp_path: Path, pcap_env: dict[str, str], skill: str
