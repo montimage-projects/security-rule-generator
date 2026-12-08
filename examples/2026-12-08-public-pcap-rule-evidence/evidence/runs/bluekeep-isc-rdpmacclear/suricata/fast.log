@@ -1,0 +1,2 @@
+05/22/2019-14:08:33.103897  [**] [1:2001330:10] ET INFO RDP - Response To External Host [**] [Classification: Misc activity] [Priority: 3] {TCP} 192.168.54.130:3389 -> 192.168.54.1:61009
+05/22/2019-14:08:35.841720  [**] [1:2001330:10] ET INFO RDP - Response To External Host [**] [Classification: Misc activity] [Priority: 3] {TCP} 192.168.54.130:3389 -> 192.168.54.1:61009

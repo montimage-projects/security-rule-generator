@@ -1,0 +1,2 @@
+{ "timestamp" : "12/21-14:42:03.983232", "gid" : 1, "sid" : 885, "rev" : 21, "msg" : "SERVER-WEBAPP bash access", "proto" : "TCP", "src_addr" : "192.168.1.196", "src_port" : 59944, "dst_addr" : "104.248.160.24", "dst_port" : 80, "service" : "http" }
+{ "timestamp" : "12/21-14:42:04.287060", "gid" : 1, "sid" : 648, "rev" : 18, "msg" : "INDICATOR-SHELLCODE x86 NOOP", "proto" : "TCP", "src_addr" : "104.248.160.24", "src_port" : 80, "dst_addr" : "192.168.1.196", "dst_port" : 59944, "service" : "http" }

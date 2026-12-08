@@ -1,0 +1,11 @@
+04/14/2017-17:30:36.157874  [**] [1:2102466:10] GPL NETBIOS SMB-DS IPC$ unicode share access [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 172.16.156.130:50927 -> 10.128.0.243:445
+04/14/2017-17:30:55.455943  [**] [1:2102466:10] GPL NETBIOS SMB-DS IPC$ unicode share access [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 172.16.156.130:50948 -> 10.128.0.243:445
+04/14/2017-17:30:55.550968  [**] [1:2024217:5] ET EXPLOIT Possible ETERNALBLUE MS17-010 Heap Spray [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 172.16.156.130:50948 -> 10.128.0.243:445
+04/14/2017-17:30:57.629856  [**] [1:2024218:4] ET EXPLOIT Possible ETERNALBLUE MS17-010 Echo Response [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 10.128.0.243:445 -> 172.16.156.130:50948
+04/14/2017-17:30:38.261434  [**] [1:2024218:4] ET EXPLOIT Possible ETERNALBLUE MS17-010 Echo Response [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 10.128.0.243:445 -> 172.16.156.130:50927
+04/14/2017-17:30:57.753580  [**] [1:2024297:2] ET EXPLOIT ETERNALBLUE Exploit M2 MS17-010 [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 172.16.156.130:50948 -> 10.128.0.243:445
+04/14/2017-17:30:38.385102  [**] [1:2024297:2] ET EXPLOIT ETERNALBLUE Exploit M2 MS17-010 [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 172.16.156.130:50927 -> 10.128.0.243:445
+04/14/2017-17:31:14.864951  [**] [1:2102466:10] GPL NETBIOS SMB-DS IPC$ unicode share access [**] [Classification: Generic Protocol Command Decode] [Priority: 3] {TCP} 172.16.156.130:50974 -> 10.128.0.243:445
+04/14/2017-17:31:17.183525  [**] [1:2024218:4] ET EXPLOIT Possible ETERNALBLUE MS17-010 Echo Response [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 10.128.0.243:445 -> 172.16.156.130:50974
+04/14/2017-17:31:17.302534  [**] [1:2024297:2] ET EXPLOIT ETERNALBLUE Exploit M2 MS17-010 [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 172.16.156.130:50974 -> 10.128.0.243:445
+04/14/2017-17:31:32.372713  [**] [1:2024216:3] ET EXPLOIT Possible DOUBLEPULSAR Beacon Response [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 10.128.0.243:445 -> 172.16.156.130:50974

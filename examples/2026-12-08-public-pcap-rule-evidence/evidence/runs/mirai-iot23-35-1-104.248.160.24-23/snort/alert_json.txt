@@ -1,0 +1,1 @@
+{ "timestamp" : "12/21-14:43:55.212036", "gid" : 1, "sid" : 32009, "rev" : 3, "msg" : "MALWARE-CNC Linux.Backdoor.Flooder inbound connection attempt - command", "proto" : "TCP", "src_addr" : "104.248.160.24", "src_port" : 23, "dst_addr" : "192.168.1.196", "dst_port" : 60010, "service" : "unknown" }

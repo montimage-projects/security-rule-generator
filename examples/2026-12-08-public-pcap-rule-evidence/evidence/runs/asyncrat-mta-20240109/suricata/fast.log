@@ -1,0 +1,8 @@
+01/09/2024-17:29:48.927786  [**] [1:2042936:3] ET DYN_DNS DYNAMIC_DNS Query to a *.duckdns .org Domain [**] [Classification: Potentially Bad Traffic] [Priority: 2] {UDP} 10.1.9.101:61440 -> 10.1.9.1:53
+01/09/2024-17:29:48.927786  [**] [1:2022918:5] ET DYN_DNS DYNAMIC_DNS Query to *.duckdns. Domain [**] [Classification: Misc activity] [Priority: 3] {UDP} 10.1.9.101:61440 -> 10.1.9.1:53
+01/09/2024-17:27:30.102587  [**] [1:2054659:1] ET MALWARE ASYNC RAT Payload Inbound [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 45.126.209.4:222 -> 10.1.9.101:49709
+01/09/2024-17:27:28.141380  [**] [1:2062715:1] ET INFO Observed UA-CPU Header [**] [Classification: Misc activity] [Priority: 3] {TCP} 10.1.9.101:49708 -> 45.126.209.4:222
+01/09/2024-17:27:33.174108  [**] [1:2026988:5] ET ATTACK_RESPONSE PowerShell NoProfile Command Received In Powershell Stagers [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 45.126.209.4:222 -> 10.1.9.101:49708
+01/09/2024-17:27:33.174108  [**] [1:2026991:4] ET HUNTING PowerShell NonInteractive Command Common In Powershell Stagers [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 45.126.209.4:222 -> 10.1.9.101:49708
+01/09/2024-17:29:49.983530  [**] [1:2030673:2] ET MALWARE Observed Malicious SSL Cert (AsyncRAT Server) [**] [Classification: Domain Observed Used for C2 Detected] [Priority: 1] {TCP} 45.126.209.4:8808 -> 10.1.9.101:49723
+01/09/2024-17:29:49.983530  [**] [1:2035595:6] ET MALWARE PureRAT SSL Cert [**] [Classification: Domain Observed Used for C2 Detected] [Priority: 1] {TCP} 45.126.209.4:8808 -> 10.1.9.101:49723

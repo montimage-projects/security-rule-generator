@@ -1,0 +1,3 @@
+04/10/2014-21:03:16.419295  [**] [1:2011540:7] ET INFO OpenSSL Demo CA - Internet Widgits Pty (O) [**] [Classification: Not Suspicious Traffic] [Priority: 3] {TCP} 192.168.11.128:443 -> 192.168.11.130:57534
+04/10/2014-21:03:16.420394  [**] [1:2018377:5] ET EXPLOIT Possible OpenSSL HeartBleed Large HeartBeat Response (Client Init Vuln Server) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 192.168.11.128:443 -> 192.168.11.130:57534
+04/10/2014-21:03:16.420394  [**] [1:2018382:9] ET EXPLOIT Possible OpenSSL HeartBleed Large HeartBeat Response from Common SSL Port (Outbound from Server) [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 192.168.11.128:443 -> 192.168.11.130:57534
