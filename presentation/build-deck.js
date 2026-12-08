@@ -1,6 +1,7 @@
 
 const pptxgen = require('pptxgenjs');
-const { applyTheme } = require(process.env.SK + '/scripts/apply_theme.js');
+// vendor/apply_theme.js: the pptx skill's theme script, unmodified (Apache-2.0, see vendor/LICENSE.txt).
+const { applyTheme } = require('./vendor/apply_theme.js');
 // Deck edition: for a new one, bump VERSION, set DATE and add a row to the table in presentation/README.md.
 const VERSION = '1.0';
 const DATE = '2026-12-08';
@@ -146,7 +147,7 @@ pres.addSection({ title: 'Opening' });
     ['WHAT', '6 agent skills', ['3 generators: description → rule', '2 converters: Snort / Suricata → MMT', '1 reviewer: complaint → fixed rule']],
     ['WHICH', '3 engines, any LLM', ['MMT-Security 1.2.20, Snort 3.7.3.0, Suricata 7.0.17', 'Claude (Opus, Sonnet) or a local model on vLLM / Ollama']],
     ['WHERE', 'Pinned Linux containers', ['Lab traffic from CyberLab', 'Runs on a Mac, an x86 server and a DGX Spark (arm64)', 'Rules land in the mmt-security check suite']],
-    ['WHEN', '3 weeks of work', ['16 Nov → 7 Dec 2026', 'v0.1.0 on 20 Nov, v0.2.0 on 1 Dec', '75 commits, 67 merged pull requests']],
+    ['WHEN', '3 weeks of work', ['16 Nov → 7 Dec 2026', 'v0.1.0 on 20 Nov, v0.2.0 on 1 Dec', '78 commits, 69 merged pull requests']],
     ['WHO', 'One human, two AI agents', ['Luong NGUYEN: directs (and yells at) the agents', 'Claude Code: plans and implements', 'Devin: implements and runs the experiments']],
     ['HOW', '10 steps, evidence-gated', ['Research → design → write → replay → integrate → report', 'COMPLETE only when every check passes']],
   ];
@@ -157,7 +158,7 @@ pres.addSection({ title: 'Opening' });
     T(s, t[1], { x: x + 0.25, y: y + 0.5, w: 3.5, h: 0.45, fontSize: 20, bold: true, color: C.text2 });
     T(s, bullets(t[2]), { x: x + 0.25, y: y + 1.05, w: 3.5, h: 1.4, fontSize: 13, paraSpaceAfter: 3 });
   });
-  s.addNotes('WHAT: six skills: three generators (one per engine), two converters from Snort and Suricata into MMT, one reviewer that reproduces and fixes a complaint about an existing rule.\nWHICH: pinned engine versions; the model is not built in: Claude Opus and Sonnet, and a local Qwen3.6-35B on vLLM.\nWHERE: the engines only run in pinned Linux containers; test traffic comes from CyberLab (next section); runs on a Mac, an x86 Linux server and a DGX Spark.\nWHEN: three weeks, two releases.\nWHO: one human and two AI agents. I direct the agents (and, honestly, yell at them when they cut corners); Claude Code plans and implements; Devin implements and runs the experiments.\nHOW: the ten-step workflow on the next slide.');
+  s.addNotes('WHAT: six skills: three generators (one per engine), two converters from Snort and Suricata into MMT, one reviewer that reproduces and fixes a complaint about an existing rule.\nWHICH: pinned engine versions; the model is not built in: Claude Opus and Sonnet, and a local Qwen3.6-35B on vLLM.\nWHERE: the engines only run in pinned Linux containers; test traffic comes from CyberLab (next section); runs on a Mac, an x86 Linux server and a DGX Spark.\nWHEN: three weeks, two releases. Counts up to 7 Dec 2026: 78 commits on main (git log --until 2026-12-07T23:59:59 origin/main), 69 pull requests merged into main (gh pr list --state merged --base main --search "merged:<2026-12-08").\nWHO: one human and two AI agents. I direct the agents (and, honestly, yell at them when they cut corners); Claude Code plans and implements; Devin implements and runs the experiments.\nHOW: the ten-step workflow on the next slide.');
 }
 
 // ===== 5. Workflow
@@ -288,6 +289,7 @@ pres.addSection({ title: 'How we do it' });
   });
   const o = chartBase(); const lab = ['Attack: 1 guess per connection', 'Attack: 3 guesses per connection', 'Benign: one good login', 'Benign: a typo, then login'];
   Object.assign(o, { x: 5.05, y: 1.25, w: 7.8, h: 3.5, barDir: 'col', barGrouping: 'clustered', chartColors: [HX.gray, HX.mmt], title: 'Lab captures (CyberLab, ProFTPD victim)', showValue: true, dataLabelPosition: 'outEnd', valAxisMaxVal: 10, valAxisMajorUnit: 2, objectName: 'ftp-chart' });
+  o.altText = 'Column chart: failed FTP logins (530 replies) and rule 230 alerts per lab capture. Attack, 1 guess per connection: 8 failures, 4 alerts. Attack, 3 guesses per connection: 9 failures, 5 alerts. Benign, one good login: 0 failures, 0 alerts. Benign, a typo then a login: 1 failure, 0 alerts.';
   s.addChart(pres.charts.BAR, [{ name: 'Failed logins (530 replies)', labels: lab, values: [8, 9, 0, 1] }, { name: 'Rule 230 alerts', labels: lab, values: [4, 5, 0, 0] }], o);
   [['Threshold', '4 failures → 0 alerts', '5 failures → 1 alert'], ['Time window', 'burst over 57 s → 4 alerts', 'burst over 61 s → 0'], ['Regression', '0 failing of 36 before', '0 failing of 38 after']].forEach((c, i) => {
     const x = 5.05 + i * 2.65;
@@ -352,6 +354,7 @@ expSlide({
   chart: (s, p) => {
     const o = chartBase(); const lab = ['DoS (12)', 'Brute force (5)', 'Info gathering', 'Mirai (8)'];
     Object.assign(o, p, { barDir: 'col', barGrouping: 'clustered', chartColors: [HX.snort, HX.suri, HX.mmt], title: 'Our flow-level recall vs the dataset\'s labels', showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.00', dataLabelFontSize: 9, valAxisMaxVal: 1.1, valAxisMinVal: 0, valAxisMajorUnit: 0.2, valAxisLabelFormatCode: '0.0', objectName: 'tii-chart' });
+    o.altText = 'Column chart: flow-level recall per attack class for Snort 3, Suricata 7 and MMT. DoS: 1.00, 1.00, 1.00. Brute force: 0.99, 0.88, 1.00. Information gathering: 1.00, 0.42, 1.00. Mirai: 0.99, 0.69, 0.92.';
     s.addChart(pres.charts.BAR, [{ name: 'Snort 3', labels: lab, values: [1.000, 0.988, 0.998, 0.986] }, { name: 'Suricata 7', labels: lab, values: [1.000, 0.877, 0.422, 0.687] }, { name: 'MMT', labels: lab, values: [1.000, 1.000, 1.000, 0.916] }], o);
   },
   caption: 'Full captures. MMT gets host-pair credit for incident alerts. Source: examples/2026-11-19-tii-ssrc-23/report-full.md',
@@ -367,6 +370,7 @@ expSlide({
   chart: (s, p) => {
     const o = chartBase(); const lab = ['OS Scan', 'SSDP Flood', 'Video Inj.', 'Wiretap', 'Mirai', 'SSL Reneg.', 'SYN DoS', 'ARP MitM', 'Fuzzing'];
     Object.assign(o, p, { barDir: 'col', barGrouping: 'clustered', chartColors: [HX.mmt, HX.gray, HX.blue], title: 'Binary AUC per attack (0.5 = chance)', valAxisMinVal: 0, valAxisMaxVal: 1, valAxisMajorUnit: 0.25, valAxisLabelFormatCode: '0.00', catAxisLabelFontSize: 9, catAxisLabelRotate: 0, barGapWidthPct: 40, objectName: 'kitsune-chart' });
+    o.altText = 'Column chart: binary AUC per attack, where 0.5 is chance. Our best engine: OS Scan 0.999, SSDP Flood 1.000, Video Injection 0.862, Wiretap 0.704, Mirai 0.519, and 0.500 on SSL Renegotiation, SYN DoS, ARP MitM and Fuzzing. Suricata with ET rules (paper): about 0.50 on every attack but SSL Renegotiation (0.73). Kitsune ML (paper): 0.58 (ARP MitM) to 0.99995 (Fuzzing).';
     s.addChart(pres.charts.BAR, [
       { name: 'Ours (best engine)', labels: lab, values: [0.999, 1.000, 0.862, 0.704, 0.519, 0.500, 0.500, 0.500, 0.500] },
       { name: 'Suricata + ET (paper)', labels: lab, values: [0.50001, 0.50001, 0.5006, 0.5, 0.50046, 0.73159, 0.50003, 0.50001, 0.5] },
@@ -385,6 +389,7 @@ expSlide({
   chart: (s, p) => {
     const o = chartBase(); const lab = ['Asad: Snort (2017)', 'Asad: Suricata (2017)', 'Ours: Snort 3, original', 'Ours: Suricata, original', 'Ours: Snort 3, CNS2022', 'Ours: Suricata, CNS2022', 'ET Open 2026, CNS2022'];
     Object.assign(o, p, { barDir: 'bar', barGrouping: 'clustered', chartColors: [HX.blue, HX.mmt], title: 'Sensitivity and specificity per flow', showValue: true, dataLabelPosition: 'outEnd', dataLabelFormatCode: '0.00#', dataLabelFontSize: 9, valAxisMaxVal: 1.15, valAxisMinVal: 0, valAxisMajorUnit: 0.2, valAxisLabelFormatCode: '0.0', catAxisOrientation: 'maxMin', catAxisLabelFontSize: 10, barGapWidthPct: 40, objectName: 'cic-chart' });
+    o.altText = 'Bar chart: sensitivity and specificity per flow. Asad, Snort 2017 rules: 0.77 and 0.955. Asad, Suricata 2017: 0.86 and 0.95. Ours on the original labels: Snort 3 0.98 and 0.85, Suricata 0.98 and 0.85. Ours on CNS2022 labels: Snort 3 0.96 and 0.994, Suricata 0.97 and 0.994. ET Open 2026 on CNS2022: 0.002 and 0.997.';
     s.addChart(pres.charts.BAR, [{ name: 'Sensitivity', labels: lab, values: [0.77, 0.86, 0.9779, 0.9779, 0.9616, 0.9743, 0.0021] }, { name: 'Specificity', labels: lab, values: [0.955, 0.9495, 0.8485, 0.8463, 0.9940, 0.9936, 0.9973] }], o);
   },
   caption: 'Asad values read from his figures (≈). Ours on original labels: host-pair attribution; on CNS2022: strict 5-tuple. Source: examples/2026-12-03-cic-ids2017/report.md',
@@ -400,6 +405,7 @@ expSlide({
   chart: (s, p) => {
     const o = chartBase(); const lab = ['Ours: MMT  (0.7)', 'Ours: Suricata 7  (415)', 'Ours: Snort 3  (11,200)', 'ET Open default  (135,000)', 'ET Open max  (376,400)'];
     Object.assign(o, p, { barDir: 'bar', barGrouping: 'clustered', chartColors: [HX.blue, HX.blue, HX.blue, HX.gray, HX.gray], title: 'Benign flows flagged per million (log scale)', showLegend: false, showValue: false, valAxisLogScaleBase: 10, valAxisMinVal: 0.01, valAxisMaxVal: 1000000, valAxisLabelFormatCode: '[<1]0.0#;#,##0', valAxisLabelRotate: 0, catAxisOrientation: 'maxMin', catAxisLabelFontSize: 10, objectName: 'us26-chart' });
+    o.altText = 'Bar chart, log scale: benign flows flagged per million. Ours: MMT 0.7, Suricata 7 415, Snort 3 11,200. ET Open default 135,000, ET Open max 376,400.';
     s.addChart(pres.charts.BAR, [{ name: 'Benign flows flagged per million', labels: lab, values: [0.7, 415, 11200, 135000, 376400] }], o);
   },
   caption: 'Pilot rules on the CSE-CIC-IDS2018 benign subset. The paper\'s Table 5 range is 43,100 to 120,400 per million, on the full set. Source: examples/2026-12-02-attack-us26/report.md',

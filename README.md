@@ -224,6 +224,7 @@ docker run --rm --add-host=host.docker.internal:host-gateway \
 | `Dockerfile`, `scripts/` | The container image, `check_image.sh` (image checks) and `live_run.sh` (a run with a real model, with its evidence) |
 | `docs/` | User guide, architecture, development, deployment, the `secrulegen` reference and live-run records |
 | `landing-page/` | The project site (Vite + React) with the rule catalog built from `examples/`, live at https://montimage-projects.github.io/security-rule-generator/ |
+| `presentation/` | The SecRuleGen overview deck and the script that builds it |
 | `bench/`, `verification/` | Benchmark harness and z3 invariant models |
 | `examples/` | One dated folder per real run of a skill: brief, research, report, generated rule, evidence, lab traces. See [`examples/README.md`](examples/README.md). |
 
@@ -241,6 +242,7 @@ The eval workspaces (per-iteration run transcripts, grading, benchmarks and evid
 | [Getting started](https://montimage-projects.github.io/security-rule-generator/docs.html) (site) | The three ways to run the skills, side by side, with install and first-run steps for each |
 | [docs/live-runs.md](docs/live-runs.md) | Runs made with real models |
 | [CHANGELOG.md](CHANGELOG.md) | Project release history |
+| [presentation/README.md](presentation/README.md) | The SecRuleGen overview deck (`.pptx`), its versions and how to rebuild it |
 
 ## How mmt-rule-generator was tested
 

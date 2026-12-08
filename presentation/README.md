@@ -16,11 +16,11 @@
 
 ## Build
 
-Needs Node, the `pptxgenjs` package and the pptx skill's `scripts/apply_theme.js`:
+Needs Node and `pptxgenjs` 4.0.1. The theme step, `vendor/apply_theme.js`, is the pptx skill's script, copied unmodified under its Apache-2.0 licence (`vendor/LICENSE.txt`).
 
 ```bash
-npm install --prefix /tmp/deck pptxgenjs
-NODE_PATH=/tmp/deck/node_modules SK=<pptx skill dir> node presentation/build-deck.js
+npm install --prefix /tmp/deck pptxgenjs@4.0.1
+NODE_PATH=/tmp/deck/node_modules node presentation/build-deck.js
 ```
 
 `OUT` (output file) and `ASSETS` (image directory) default to `presentation/SecRuleGen-overview-v<VERSION>.pptx` and `presentation/assets`.
