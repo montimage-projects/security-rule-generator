@@ -1,0 +1,1 @@
+{ "timestamp" : "05/22-13:42:55.374103", "gid" : 1, "sid" : 1448, "rev" : 20, "msg" : "POLICY-OTHER Microsoft Windows Terminal server request attempt", "proto" : "TCP", "src_addr" : "192.168.54.1", "src_port" : 60211, "dst_addr" : "192.168.54.130", "dst_port" : 3389, "service" : "unknown" }

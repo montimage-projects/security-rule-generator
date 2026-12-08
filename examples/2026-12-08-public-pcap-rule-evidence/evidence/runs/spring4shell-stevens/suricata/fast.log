@@ -1,0 +1,5 @@
+03/31/2022-18:52:59.093461  [**] [1:2034567:1] ET HUNTING curl User-Agent to Dotted Quad [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 192.168.32.1:59554 -> 192.168.32.128:8080
+03/31/2022-18:53:16.564549  [**] [1:2034567:1] ET HUNTING curl User-Agent to Dotted Quad [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 192.168.32.1:59560 -> 192.168.32.128:8080
+03/31/2022-18:53:05.575468  [**] [1:2035678:3] ET EXPLOIT Possible SpringCore RCE/Spring4Shell Inbound (CVE-2022-22965) [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 192.168.32.1:59557 -> 192.168.32.128:8080
+03/31/2022-18:53:05.575468  [**] [1:2053461:1] ET WEB_SERVER Possible SQL Injection (exec) in HTTP Request Body [**] [Classification: Attempted Administrator Privilege Gain] [Priority: 1] {TCP} 192.168.32.1:59557 -> 192.168.32.128:8080
+03/31/2022-18:53:05.575468  [**] [1:2034567:1] ET HUNTING curl User-Agent to Dotted Quad [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 192.168.32.1:59557 -> 192.168.32.128:8080

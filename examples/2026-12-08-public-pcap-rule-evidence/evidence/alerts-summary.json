@@ -1,0 +1,186 @@
+{
+  "asyncrat-mta-20240109": {
+    "packets": 1550,
+    "suricata_et_open": {
+      "2042936 ET DYN_DNS DYNAMIC_DNS Query to a *.duckdns .org Domain": 1,
+      "2022918 ET DYN_DNS DYNAMIC_DNS Query to *.duckdns. Domain": 1,
+      "2054659 ET MALWARE ASYNC RAT Payload Inbound": 1,
+      "2062715 ET INFO Observed UA-CPU Header": 1,
+      "2026988 ET ATTACK_RESPONSE PowerShell NoProfile Command Received In Powershell Stagers": 1,
+      "2026991 ET HUNTING PowerShell NonInteractive Command Common In Powershell Stagers": 1,
+      "2030673 ET MALWARE Observed Malicious SSL Cert (AsyncRAT Server)": 1,
+      "2035595 ET MALWARE PureRAT SSL Cert": 1
+    },
+    "snort3_community": {}
+  },
+  "bluekeep-isc-rdp": {
+    "packets": 362,
+    "suricata_et_open": {
+      "2001330 ET INFO RDP - Response To External Host": 4
+    },
+    "snort3_community": {
+      "1:1448 POLICY-OTHER Microsoft Windows Terminal server request attempt": 2
+    }
+  },
+  "bluekeep-isc-rdpmac": {
+    "packets": 3230,
+    "suricata_et_open": {
+      "2001330 ET INFO RDP - Response To External Host": 2
+    },
+    "snort3_community": {
+      "1:1448 POLICY-OTHER Microsoft Windows Terminal server request attempt": 1
+    }
+  },
+  "bluekeep-isc-rdpmacclear": {
+    "packets": 2458,
+    "suricata_et_open": {
+      "2001330 ET INFO RDP - Response To External Host": 2
+    },
+    "snort3_community": {
+      "1:1448 POLICY-OTHER Microsoft Windows Terminal server request attempt": 2,
+      "1:2418 POLICY-OTHER Microsoft Windows Terminal Server no encryption session initiation attempt": 1
+    }
+  },
+  "bluekeep-isc-rdpvulnpoc30": {
+    "packets": 57,
+    "suricata_et_open": {
+      "2001330 ET INFO RDP - Response To External Host": 2,
+      "2027412 ET REMOTE_ACCESS Inbound RDP Connection with TLS Security Protocol Requested": 1
+    },
+    "snort3_community": {
+      "1:1448 POLICY-OTHER Microsoft Windows Terminal server request attempt": 1
+    }
+  },
+  "cobaltstrike-mta-20190703": {
+    "packets": 3067,
+    "suricata_et_open": {
+      "2037020 ET MALWARE Suspected Cobalt Strike Beacon User-Agent String": 124,
+      "2033713 ET MALWARE Cobalt Strike Beacon Observed": 118,
+      "2034127 ET MALWARE Tordal/Hancitor/Chanitor Checkin": 40,
+      "2018358 ET HUNTING GENERIC SUSPICIOUS POST to Dotted Quad with Fake Browser 1": 6,
+      "2018959 ET INFO PE EXE or DLL Windows file download HTTP": 2,
+      "2014819 ET INFO Packed Executable Download": 2,
+      "2047702 ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup": 1,
+      "2021997 ET INFO External IP Lookup api.ipify.org": 1,
+      "2014411 ET MALWARE Fareit/Pony Downloader Checkin 2": 1,
+      "2019714 ET MALWARE Terse alphanumeric executable downloader high likelihood of being hostile": 1,
+      "2021076 ET HUNTING SUSPICIOUS Dotted Quad Host MZ Response": 1,
+      "2025644 ET MALWARE Possible Metasploit Payload Common Construct Bind_API (from server)": 1
+    },
+    "snort3_community": {
+      "1:1917 INDICATOR-SCAN UPnP service discover attempt": 63,
+      "1:254 PROTOCOL-DNS SPOOF query response with TTL of 1 min. and no authority": 1,
+      "1:27919 MALWARE-CNC Win.Trojan.Zeus encrypted POST Data exfiltration": 1
+    }
+  },
+  "emotet-mta-20220329": {
+    "packets": 10257,
+    "suricata_et_open": {
+      "2018959 ET INFO PE EXE or DLL Windows file download HTTP": 1,
+      "2014520 ET INFO EXE - Served Attached HTTP": 1,
+      "2014819 ET INFO Packed Executable Download": 1,
+      "2527014 ET Threatview.io High Confidence Cobalt Strike C2 IP group 15": 1,
+      "2527019 ET Threatview.io High Confidence Cobalt Strike C2 IP group 20": 1,
+      "2527020 ET Threatview.io High Confidence Cobalt Strike C2 IP group 21": 1,
+      "2034882 ET MALWARE Win32/Emotet HTML Template Response": 1
+    },
+    "snort3_community": {}
+  },
+  "eternalblue-isc": {
+    "packets": 1420,
+    "suricata_et_open": {
+      "2102466 GPL NETBIOS SMB-DS IPC$ unicode share access": 3,
+      "2024218 ET EXPLOIT Possible ETERNALBLUE MS17-010 Echo Response": 3,
+      "2024297 ET EXPLOIT ETERNALBLUE Exploit M2 MS17-010": 3,
+      "2024217 ET EXPLOIT Possible ETERNALBLUE MS17-010 Heap Spray": 1,
+      "2024216 ET EXPLOIT Possible DOUBLEPULSAR Beacon Response": 1
+    },
+    "snort3_community": {
+      "1:41978 OS-WINDOWS Microsoft Windows SMB remote code execution attempt": 45,
+      "1:42340 OS-WINDOWS Microsoft Windows SMB anonymous session IPC share access attempt": 3,
+      "1:42944 OS-WINDOWS Microsoft Windows SMB remote code execution attempt": 3,
+      "1:42331 MALWARE-CNC Win.Trojan.Doublepulsar variant process injection command": 3
+    }
+  },
+  "heartbleed-blacktop": {
+    "packets": 65,
+    "suricata_et_open": {
+      "2011540 ET INFO OpenSSL Demo CA - Internet Widgits Pty (O)": 1,
+      "2018377 ET EXPLOIT Possible OpenSSL HeartBleed Large HeartBeat Response (Client Init Vuln Server)": 1,
+      "2018382 ET EXPLOIT Possible OpenSSL HeartBleed Large HeartBeat Response from Common SSL Port (Outbound from Server)": 1
+    },
+    "snort3_community": {
+      "1:30786 SERVER-OTHER OpenSSL TLSv1 large heartbeat response - possible ssl heartbleed attempt": 2
+    }
+  },
+  "mirai-iot23-34-1": {
+    "packets": 233865,
+    "suricata_et_open": {
+      "2002028 ET CHAT IRC PONG response": 1976,
+      "2002023 ET CHAT IRC USER command": 1640,
+      "2002024 ET CHAT IRC NICK command": 1640,
+      "2000355 ET CHAT IRC authorization message": 1589,
+      "2002027 ET CHAT IRC PING command": 996,
+      "2019240 ET INFO Executable and linking format (ELF) file download Over HTTP": 12,
+      "2032973 ET HUNTING Possible ELF executable sent when remote host claims to send a Text File": 12,
+      "2002025 ET CHAT IRC JOIN command": 6
+    },
+    "snort3_community": {
+      "1:542 POLICY-SOCIAL IRC nick change": 1641,
+      "1:1463 POLICY-SOCIAL IRC message": 99,
+      "1:1729 POLICY-SOCIAL IRC channel join": 6,
+      "1:648 INDICATOR-SHELLCODE x86 NOOP": 3,
+      "1:254 PROTOCOL-DNS SPOOF query response with TTL of 1 min. and no authority": 1
+    }
+  },
+  "mirai-iot23-35-1-104.248.160.24-23": {
+    "packets": 9215,
+    "suricata_et_open": {},
+    "snort3_community": {
+      "1:32009 MALWARE-CNC Linux.Backdoor.Flooder inbound connection attempt - command": 1
+    }
+  },
+  "mirai-iot23-35-1-104.248.160.24.port80TCP": {
+    "packets": 1664,
+    "suricata_et_open": {
+      "2019240 ET INFO Executable and linking format (ELF) file download Over HTTP": 11,
+      "2032973 ET HUNTING Possible ELF executable sent when remote host claims to send a Text File": 11
+    },
+    "snort3_community": {
+      "1:885 SERVER-WEBAPP bash access": 1,
+      "1:648 INDICATOR-SHELLCODE x86 NOOP": 1
+    }
+  },
+  "mirai-iot23-35-1-85.217.225.181.23": {
+    "packets": 50,
+    "suricata_et_open": {},
+    "snort3_community": {}
+  },
+  "spring4shell-stevens": {
+    "packets": 28,
+    "suricata_et_open": {
+      "2034567 ET HUNTING curl User-Agent to Dotted Quad": 3,
+      "2035678 ET EXPLOIT Possible SpringCore RCE/Spring4Shell Inbound (CVE-2022-22965)": 1,
+      "2053461 ET WEB_SERVER Possible SQL Injection (exec) in HTTP Request Body": 1
+    },
+    "snort3_community": {}
+  },
+  "zerologon-corelight": {
+    "packets": 1012,
+    "suricata_et_open": {
+      "2030871 ET EXPLOIT Possible Zerologon NetrServerAuthenticate with 0x00 Client Credentials (CVE-2020-1472)": 5,
+      "2030870 ET EXPLOIT Possible Zerologon Phase 1/3 - NetrServerReqChallenge with 0x00 Client Challenge (CVE-2020-1472)": 1,
+      "2035260 ET EXPLOIT Zerologon Phase 2/3 - NetrServerAuthenticate3 Request with 0x00 Client Challenge and Sign and Seal Disabled (CVE-2020-1472) M1": 1,
+      "2067085 ET INFO NTLM Session Setup Request - Negotiate": 1,
+      "2067086 ET INFO NTLMv1 Session Setup Response - Challenge": 1,
+      "2035262 ET EXPLOIT Zerologon Phase 3/3 - Malicious NetrServerPasswordSet2 (CVE-2020-1472)": 1,
+      "2067087 ET INFO NTLM Session Setup Request - Auth": 1
+    },
+    "snort3_community": {}
+  },
+  "zerologon-pcapattack": {
+    "packets": 4406,
+    "suricata_et_open": {},
+    "snort3_community": {}
+  }
+}

@@ -1,0 +1,7 @@
+03/29/2022-14:18:33.680840  [**] [1:2018959:6] ET INFO PE EXE or DLL Windows file download HTTP [**] [Classification: Potential Corporate Privacy Violation] [Priority: 1] {TCP} 74.124.193.14:80 -> 10.3.29.101:56321
+03/29/2022-14:18:33.680840  [**] [1:2014520:9] ET INFO EXE - Served Attached HTTP [**] [Classification: Misc activity] [Priority: 3] {TCP} 74.124.193.14:80 -> 10.3.29.101:56321
+03/29/2022-14:18:33.680840  [**] [1:2014819:5] ET INFO Packed Executable Download [**] [Classification: Misc activity] [Priority: 3] {TCP} 74.124.193.14:80 -> 10.3.29.101:56321
+03/29/2022-14:25:02.036862  [**] [1:2527014:1810] ET Threatview.io High Confidence Cobalt Strike C2 IP group 15 [**] [Classification: Misc Attack] [Priority: 2] {TCP} 139.60.161.45:443 -> 10.3.29.101:56360
+03/29/2022-14:25:02.036862  [**] [1:2527019:1810] ET Threatview.io High Confidence Cobalt Strike C2 IP group 20 [**] [Classification: Misc Attack] [Priority: 2] {TCP} 139.60.161.45:443 -> 10.3.29.101:56360
+03/29/2022-14:25:02.036862  [**] [1:2527020:1810] ET Threatview.io High Confidence Cobalt Strike C2 IP group 21 [**] [Classification: Misc Attack] [Priority: 2] {TCP} 139.60.161.45:443 -> 10.3.29.101:56360
+03/29/2022-14:17:52.591853  [**] [1:2034882:1] ET MALWARE Win32/Emotet HTML Template Response [**] [Classification: Malware Command and Control Activity Detected] [Priority: 1] {TCP} 104.161.127.22:80 -> 10.3.29.101:56309
