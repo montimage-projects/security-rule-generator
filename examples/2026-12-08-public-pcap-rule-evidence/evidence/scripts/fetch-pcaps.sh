@@ -12,19 +12,26 @@ tsv="$here/../pcaps.tsv"
 dest="${1:?usage: fetch-pcaps.sh DEST}"
 mkdir -p "$dest"
 fail=0
-tail -n +2 "$tsv" | while IFS=$'\t' read -r id page url archive file sha packets; do
+# Read the TSV through process substitution, not a pipe: a piped while loop runs in a subshell
+# and would lose fail=1, so the script would exit 0 on a sha256 mismatch.
+while IFS=$'\t' read -r id _page url archive file sha _packets; do
   case "$archive" in
     tgz) dir="$dest/bluekeep-isc" ;;
     *)   dir="$dest/$id" ;;
   esac
   mkdir -p "$dir"
   name="$(basename "$url")"
-  [ -s "$dir/$name" ] || curl -sSfL --max-time 900 -o "$dir/$name" "$url"
+  # Download to a temporary name and rename on success, so a timed-out partial file is never
+  # mistaken for a cached download on the next run.
+  if [ ! -s "$dir/$name" ]; then
+    curl -sSfL --max-time 900 -o "$dir/$name.part" "$url"
+    mv "$dir/$name.part" "$dir/$name"
+  fi
   case "$archive" in
     infected_*) [ -s "$dir/$file" ] || (cd "$dir" && unzip -o -q -P "$archive" "$name") ;;
     tgz)        [ -s "$dir/$file" ] || (cd "$dir" && tar xzf "$name") ;;
   esac
   got="$(shasum -a 256 "$dir/$file" | awk '{print $1}')"
   if [ "$got" = "$sha" ]; then echo "OK   $id $dir/$file"; else echo "FAIL $id sha256 $got != $sha"; fail=1; fi
-done
-exit $fail
+done < <(tail -n +2 "$tsv")
+exit "$fail"

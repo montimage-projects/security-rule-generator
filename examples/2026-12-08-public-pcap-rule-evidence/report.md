@@ -21,12 +21,9 @@ Method:
 - Every pcap URL returned HTTP 200, or was downloaded and checked against its sha256 in evidence/pcaps.tsv.
 - Publications were read, and the line that ties the rule to the traffic was quoted where one exists.
 
-Rows are ordered by strength of evidence, not by popularity.
+Rows are ordered by strength of evidence, not by how popular the attack is. AsyncRAT joined the 15 after the 2026-12-08 replay (section 4).
 
-
-15 of these 20 meet all three criteria (AsyncRAT was added after the 2026-12-08 replay). The other 5 are near misses. Rows are ordered by strength of evidence, not by how popular the attack is.
-
-"Fired" means the rule or ruleset the publication actually ran and reported. "Related" lists SIDs that exist but that no source showed firing on that traffic. All SIDs were checked against ET Open (Suricata 7.0.3 tarball) and the Snort 3 community ruleset, both downloaded 2026-12-07. The ISC, itsreallynick and Korving-F pcap URLs returned HTTP 200.
+"Fired" means the rule or ruleset the publication actually ran and reported. "Related" lists SIDs that exist but that no source showed firing on that traffic. All SIDs were checked against ET Open (Suricata 7.0.3 tarball) and the Snort 3 community ruleset, both downloaded 2026-12-07.
 
 ## 2. Attacks that meet the criteria
 
@@ -72,7 +69,7 @@ Setup:
 
 | Pcap | Suricata + ET Open (attack-specific alerts) | Snort 3 + community | Verdict |
 |---|---|---|---|
-| AsyncRAT (MTA 2024-01-09) | 2054659 "ET MALWARE ASYNC RAT Payload Inbound"; 2030673 AsyncRAT Server SSL cert | none | **Confirmed.** This is the rule the SELKS blog showed, so AsyncRAT meets the criteria. My earlier "not in ET Open" note was wrong. |
+| AsyncRAT (MTA 2024-01-09) | 2054659 "ET MALWARE ASYNC RAT Payload Inbound"; 2030673 AsyncRAT Server SSL cert | none | **Confirmed.** This is the rule the SELKS blog showed, so AsyncRAT meets the criteria. |
 | Cobalt Strike (MTA 2019-07-03, Hancitor + CS) | 2033713 "Cobalt Strike Beacon Observed" ×118; 2037020 "Suspected Cobalt Strike Beacon User-Agent String" ×124; 2034127 Hancitor Checkin ×40 | 1:27919 (Zeus-style POST; generic) | Confirmed by our replay; the publication still used ET Pro |
 | Zerologon (corelight/zerologon trace) | 2030870 Phase 1/3, 2035260 Phase 2/3, 2030871 ×5, 2035262 Phase 3/3 (full chain) | none | Confirmed by our replay |
 | Zerologon (sbousseaden/PCAP-ATTACK) | no alerts at all | none | Miss, matching the tool documentation's report |
