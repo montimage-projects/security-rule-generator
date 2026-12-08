@@ -32,6 +32,7 @@ What lint reports (text outside quoted strings and comments only):
             them fired on the cut traffic.
 Exit: 0 done (findings or not), 1 usage or environment error (editcap missing or failing, unreadable file).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -40,20 +41,129 @@ import shutil
 import subprocess
 import sys
 
-SNORT_EXACT = {"ssl_state", "ssl_version", "file_data", "file_type", "js_data", "vba_data", "base64_data",
-               "service", "appids", "stream_size", "stream_reassemble"}
-SNORT_PREFIX = ("http_", "sip_", "dce_", "dnp3_", "modbus_", "gtp_", "mms_", "s7commplus_", "cip_", "iec104_")
+SNORT_EXACT = {
+    "ssl_state",
+    "ssl_version",
+    "file_data",
+    "file_type",
+    "js_data",
+    "vba_data",
+    "base64_data",
+    "service",
+    "appids",
+    "stream_size",
+    "stream_reassemble",
+}
+SNORT_PREFIX = (
+    "http_",
+    "sip_",
+    "dce_",
+    "dnp3_",
+    "modbus_",
+    "gtp_",
+    "mms_",
+    "s7commplus_",
+    "cip_",
+    "iec104_",
+)
 SNORT_PACKET_PROTOS = {"ip", "icmp", "tcp", "udp"}
-SURICATA_EXACT = {"file_data", "filename", "fileext", "filemagic", "filestore", "filesize", "filemd5", "filesha1",
-                  "filesha256", "app-layer-event", "app-layer-protocol", "stream_size", "ssl_state", "ssl_version",
-                  "urilen", "uricontent", "ftpbounce", "modbus", "tls_store", "tftp"}
-SURICATA_PREFIX = ("tls.", "tls_", "ja3.", "ja3s.", "ja3_", "ja3s_", "ja4.", "http.", "http_", "http2.", "dns.", "dns_",
-                   "ssh.", "ssh_", "smb.", "krb5", "dcerpc.", "dce_", "file.", "smtp.", "sip.", "snmp.", "mqtt.",
-                   "rfb.", "quic.", "ike.", "nfs.", "nfs_", "dnp3.", "dnp3_", "enip.", "cip_", "ftp.", "ftpdata_",
-                   "dhcp.", "ldap.", "pgsql.", "websocket.", "rdp.", "bittorrent", "sdp.", "smtp_")
-SURICATA_PACKET_PROTOS = {"ip", "ipv4", "ip4", "ipv6", "ip6", "tcp", "tcp-pkt", "udp", "icmp", "icmpv4", "icmpv6",
-                          "pkthdr", "sctp", "ether", "arp"}
-MMT_PROTOS = {"http", "http2", "ssl", "tls", "ftp", "smtp", "pop", "imap", "sip", "rtsp", "smb", "quic"}
+SURICATA_EXACT = {
+    "file_data",
+    "filename",
+    "fileext",
+    "filemagic",
+    "filestore",
+    "filesize",
+    "filemd5",
+    "filesha1",
+    "filesha256",
+    "app-layer-event",
+    "app-layer-protocol",
+    "stream_size",
+    "ssl_state",
+    "ssl_version",
+    "urilen",
+    "uricontent",
+    "ftpbounce",
+    "modbus",
+    "tls_store",
+    "tftp",
+}
+SURICATA_PREFIX = (
+    "tls.",
+    "tls_",
+    "ja3.",
+    "ja3s.",
+    "ja3_",
+    "ja3s_",
+    "ja4.",
+    "http.",
+    "http_",
+    "http2.",
+    "dns.",
+    "dns_",
+    "ssh.",
+    "ssh_",
+    "smb.",
+    "krb5",
+    "dcerpc.",
+    "dce_",
+    "file.",
+    "smtp.",
+    "sip.",
+    "snmp.",
+    "mqtt.",
+    "rfb.",
+    "quic.",
+    "ike.",
+    "nfs.",
+    "nfs_",
+    "dnp3.",
+    "dnp3_",
+    "enip.",
+    "cip_",
+    "ftp.",
+    "ftpdata_",
+    "dhcp.",
+    "ldap.",
+    "pgsql.",
+    "websocket.",
+    "rdp.",
+    "bittorrent",
+    "sdp.",
+    "smtp_",
+)
+SURICATA_PACKET_PROTOS = {
+    "ip",
+    "ipv4",
+    "ip4",
+    "ipv6",
+    "ip6",
+    "tcp",
+    "tcp-pkt",
+    "udp",
+    "icmp",
+    "icmpv4",
+    "icmpv6",
+    "pkthdr",
+    "sctp",
+    "ether",
+    "arp",
+}
+MMT_PROTOS = {
+    "http",
+    "http2",
+    "ssl",
+    "tls",
+    "ftp",
+    "smtp",
+    "pop",
+    "imap",
+    "sip",
+    "rtsp",
+    "smb",
+    "quic",
+}
 STREAM = {"stream_size", "stream_reassemble"}
 WHY = {
     "snort": "Snort 3 does not decode a cut frame past IP (116:6) and its parsers give up on gaps",
@@ -85,21 +195,37 @@ def cut(n: str, src: str, dst: str) -> None:
         die(f"cut: N must be a positive integer, got {n!r}")
     editcap = shutil.which("editcap")
     if not editcap:
-        die("editcap not found on the host; --snaplen cuts the traces with Wireshark's editcap -s N "
-            "(Debian/Ubuntu: apt install wireshark-common; macOS: brew install wireshark)")
+        die(
+            "editcap not found on the host; --snaplen cuts the traces with Wireshark's editcap -s N "
+            "(Debian/Ubuntu: apt install wireshark-common; macOS: brew install wireshark)"
+        )
     try:
         with open(src, "rb") as f:
             magic = f.read(4)
     except OSError as e:
         die(f"cut: cannot read {src}: {e}")
     # editcap writes pcapng unless told otherwise: keep the input's format, so the engine reads the same kind of file
-    fmt = {b"\xd4\xc3\xb2\xa1": "pcap", b"\xa1\xb2\xc3\xd4": "pcap", b"\x4d\x3c\xb2\xa1": "nsecpcap",
-           b"\xa1\xb2\x3c\x4d": "nsecpcap", b"\x0a\x0d\x0d\x0a": "pcapng"}.get(magic)
+    fmt = {
+        b"\xd4\xc3\xb2\xa1": "pcap",
+        b"\xa1\xb2\xc3\xd4": "pcap",
+        b"\x4d\x3c\xb2\xa1": "nsecpcap",
+        b"\xa1\xb2\x3c\x4d": "nsecpcap",
+        b"\x0a\x0d\x0d\x0a": "pcapng",
+    }.get(magic)
     if not fmt:
-        die(f"cut: {src} is neither a pcap nor a pcapng file (magic {magic.hex() or 'none'})")
-    done = subprocess.run([editcap, "-F", fmt, "-s", n, src, dst], capture_output=True, text=True, check=False)
+        die(
+            f"cut: {src} is neither a pcap nor a pcapng file (magic {magic.hex() or 'none'})"
+        )
+    done = subprocess.run(
+        [editcap, "-F", fmt, "-s", n, src, dst],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if done.returncode != 0:
-        die(f"editcap -s {n} failed on {src} (exit {done.returncode}): {(done.stderr or done.stdout).strip()[:300]}")
+        die(
+            f"editcap -s {n} failed on {src} (exit {done.returncode}): {(done.stderr or done.stdout).strip()[:300]}"
+        )
     print(sha256(dst))
 
 
@@ -129,20 +255,25 @@ def rule_options(line: str):
     if "(" not in text:
         return text.split(), []
     header, body = text.split("(", 1)
-    body = body.split(")", 1)[0]  # what follows the closing parenthesis is not an option
+    body = body.split(")", 1)[
+        0
+    ]  # what follows the closing parenthesis is not an option
     return header.split(), [o.strip() for o in body.split(";") if o.strip()]
 
 
 def lint_text_rules(text: str, engine: str):
-    exact, prefix, protos = ((SNORT_EXACT, SNORT_PREFIX, SNORT_PACKET_PROTOS) if engine == "snort"
-                             else (SURICATA_EXACT, SURICATA_PREFIX, SURICATA_PACKET_PROTOS))
+    exact, prefix, protos = (
+        (SNORT_EXACT, SNORT_PREFIX, SNORT_PACKET_PROTOS)
+        if engine == "snort"
+        else (SURICATA_EXACT, SURICATA_PREFIX, SURICATA_PACKET_PROTOS)
+    )
     block = False
     for no, raw in enumerate(text.splitlines(), 1):
         stripped = raw.strip()
         if engine == "snort" and re.match(r"(?i)#begin", stripped):
             block = True
         if block:
-            if stripped.startswith("#end"):
+            if re.match(r"(?i)#end", stripped):
                 block = False
             continue
         if not stripped or stripped.startswith("#"):
@@ -150,12 +281,29 @@ def lint_text_rules(text: str, engine: str):
         header, options = rule_options(raw)
         found = []
         if len(header) >= 2 and header[1].lower() not in protos:
-            found.append((f"alert {header[1]}", "(rule header) needs " + ("stream reassembly" if header[1].lower() == "tcp-stream" else "the app-layer parser")))
+            found.append(
+                (
+                    f"alert {header[1]}",
+                    "(rule header) needs "
+                    + (
+                        "stream reassembly"
+                        if header[1].lower() == "tcp-stream"
+                        else "the app-layer parser"
+                    ),
+                )
+            )
         for opt in options:
             key, _, value = opt.partition(":")
             key = key.strip().lower()
             if key in exact or key.startswith(prefix):
-                found.append((key, "needs stream reassembly" if key in STREAM else "needs the app-layer parser"))
+                found.append(
+                    (
+                        key,
+                        "needs stream reassembly"
+                        if key in STREAM
+                        else "needs the app-layer parser",
+                    )
+                )
             elif key == "flow" and re.search(r"\bonly_stream\b", value):
                 found.append(("flow:only_stream", "needs stream reassembly"))
         seen = set()
@@ -168,13 +316,19 @@ def lint_text_rules(text: str, engine: str):
 
 def lint_mmt(text: str):
     # XML comments become blank lines, so line numbers stay right
-    text = re.sub(r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.DOTALL)
+    text = re.sub(
+        r"<!--.*?-->", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.DOTALL
+    )
     for m in re.finditer(r"""boolean_expression\s*=\s*("[^"]*"|'[^']*')""", text):
         expr = m.group(1)[1:-1]
-        expr = re.sub(r"&quot;.*?&quot;|'[^']*'", "''", expr)  # string literals are values, not attributes
+        expr = re.sub(
+            r"&quot;.*?&quot;|'[^']*'", "''", expr
+        )  # string literals are values, not attributes
         no = text.count("\n", 0, m.start()) + 1
         seen = set()
-        for a in re.finditer(r"(?<![\w.])([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)", expr):
+        for a in re.finditer(
+            r"(?<![\w.])([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)", expr
+        ):
             proto, attr = a.group(1).lower(), a.group(2)
             if proto in MMT_PROTOS and f"{proto}.{attr}" not in seen:
                 seen.add(f"{proto}.{attr}")

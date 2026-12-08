@@ -423,7 +423,9 @@ if [ -n "$EVID" ]; then
     for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"} ${PROFILED[@]+"${PROFILED[@]}"}; do
       echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$p") $p"
     done
-    if [ -n "$SNAPLEN" ]; then
+    if [ -n "$SNAPLEN" ] && [ "${#CUTS[@]}" -eq 0 ]; then
+      echo "SNAPLEN $SNAPLEN (no trace cut: lint failed)"
+    elif [ -n "$SNAPLEN" ]; then
       echo "SNAPLEN $SNAPLEN (editcap -s $SNAPLEN)"
       for c in ${CUTS[@]+"${CUTS[@]}"}; do echo "SHA256-CUT ${c%% *} ${c#* } cut to $SNAPLEN bytes"; done
     fi; } >> "$SUM"

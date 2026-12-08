@@ -217,8 +217,6 @@ TST=(env "MMT_SEC_REPO=$R")
 TR=(--rule "$T/newrule/230.new_rule.xml" --id 230 --attack "$T/pcaps/attack.pcap" --benign "$T/pcaps/benign.pcap")
 # add_check.sh helper: fake repo + stub make on PATH.
 ADD=(env "MMT_SEC_REPO=$B" "PATH=$T/bin:$PATH")
-# next_rule_id.sh helper.
-NID=(env -u MMT_SEC_REPO "$S/next_rule_id.sh")
 
 # --- test_rule.sh: the engine sanity pass ------------------------------------------------------
 run_case sanity-crash 1 'crashes on baseline traffic' 'environment, not the rule' 'mmt-rulegen-dev:local' -- env STUB_MODE=crash "MMT_SEC_REPO=$R" "$S/test_rule.sh" "${TR[@]}"
