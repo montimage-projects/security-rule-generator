@@ -59,7 +59,8 @@ Run it inside a rules repo: a git repo with a `.snort-rule-generator` marker or 
 | Path | Description |
 |---|---|
 | `scripts/snort.sh` | the only Docker entry point: `image`, `info`, `lint`, `replay`, `count`, `probe`, `buffers`, `module`, `next-sid` |
-| `scripts/test_rule.sh` | host-side pre-lint (classic content modifiers written as separate options fail before any container starts) + rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR` |
+| `scripts/test_rule.sh` | host-side pre-lint (classic content modifiers written as separate options fail before any container starts) + rule shape + lint + provenance + runtime + attack/benign alert checks; `--evidence DIR`; `--snaplen N` replays copies cut to a truncated dataset's snap length |
+| `scripts/snaplen.py` | `--snaplen` helper, the same in the three generators: `cut` (editcap -s N, format kept) and `lint` (a NOTE per app-layer or stream keyword a cut frame may never reach) |
 | `scripts/register_test.sh` | copy cyberlab traces into `tests/<sid>.<name>/` (`--variant <tag>` for another server's lab) and write `expect.json` atomically |
 | `scripts/regression.sh` | replay every registered test with all rules; list failures (baseline vs after); an unreadable `expect.json` fails |
 | `scripts/cyberlab_deps.sh` | cyberlab reachability: `probe`/`acquire`/`release` via `asm deps`, or a local checkout (`CYBERLAB_DIR`, then a sibling `cyberlab/`) when `asm deps` is unavailable |
