@@ -4,7 +4,7 @@
 # Usage:
 #   test_rule.sh --rule rules/<sid>.<name>.rules --sid <sid>[,<sid>...] --attack A [--attack A2]... --benign B [--benign B2]...
 #                [--min-alerts N] [--label K=V]... [--max-parallel N] [--extra X]... [--var NAME=VALUE]... [--evidence DIR] [--keep]
-#                [--profiles rule-test [--cyberlab DIR]]
+#                [--profiles rule-test [--cyberlab DIR]] [--snaplen N]
 #   Repeat --attack / --benign / --extra once per trace (each takes exactly one pcap).
 #   Several alerting rules in one file (#133): --sid a,b,c (or --sid repeated) tests them all with one
 #   replay of the whole file per trace and a verdict per sid. Every --attack trace gates every listed sid
@@ -46,6 +46,21 @@
 #               the flag the evaluation needs (checksum-bad) or the pcapng reader (pcapng)
 #   Run labels add _original_<mode> / _<profile>_<mode>; summary.txt adds the SHA256 of each profiled
 #   trace and --evidence keeps cyberlab-profile.log.
+# Truncated datasets (--snaplen N, #101): a dataset cut to a short snap length (Kitsune: 200 bytes per
+# packet) keeps an IP length larger than the captured bytes; Suricata 7 does not decode such a frame past
+# IP (ipv4.trunc_pkt) and its HTTP, TLS and stream parsers give up on the gaps. --snaplen N (a positive integer;
+# needs Wireshark's editcap on the host) cuts every replayed --attack, --benign and --extra trace with
+# 'editcap -s N' into a copy under the work dir and replays the copy; provenance stays checked on the
+# originals. Before any container starts it runs:
+#   snaplen     host text check (scripts/snaplen.py lint): one "NOTE snaplen <rule>:<line>: '<keyword>' ..."
+#               line per app-layer or stream keyword (tls.*, ja3.*, http.* / http_*, dns.*, ssh.*, smb.*,
+#               file.data, app-layer-event, stream_size, flow:only_stream, an app-layer protocol or tcp-stream
+#               in the rule header; the full list: snaplen.py --help),
+#               recommending per-packet header and byte tests; a NOTE never changes the RESULT
+#   then, per replayed trace, "NOTE snaplen <trace>: cut to N bytes per packet (editcap -s N), sha256 ...";
+#   summary.txt adds "SNAPLEN N" and a "SHA256-CUT <sha256> <original> cut to N bytes" line per copy.
+#   --snaplen with --profiles is a usage error: the profiled copies are not cut, so they would not compare
+#   like with like. Without --snaplen nothing changes.
 # No-lab mode: no --attack and no --benign (cyberlab unavailable) runs rule + lint (+ runtime on
 # --extra pcaps), prints NOTE provenance/attack/benign UNTESTED and RESULT PARTIAL (exit 3).
 # Giving only one of --attack / --benign is a usage error.
@@ -60,16 +75,16 @@ S="$(cd "$(dirname "$0")" && pwd)"
 . "$S/srg_docker.sh" || die "missing $S/srg_docker.sh; reinstall the skill."
 LBLS=""
 CMDLINE="$(basename "$0")$(printf ' %q' "$@")"
-RULE=""; SID=""; MIN=1; EVID=""; KEEP=0; PROFILES=""; CLDIR=""
-ATTACKS=(); BENIGNS=(); EXTRAS=(); SIDARGS=(); SIDS=(); AFOR=(); VARGS=(); LABS=(); PROFILED=()
+RULE=""; SID=""; MIN=1; EVID=""; KEEP=0; PROFILES=""; CLDIR=""; SNAPLEN=""
+ATTACKS=(); BENIGNS=(); EXTRAS=(); SIDARGS=(); SIDS=(); AFOR=(); VARGS=(); LABS=(); PROFILED=(); CUTS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --rule|--sid|--attack|--benign|--extra|--min-alerts|--evidence|--var|--profiles|--cyberlab)
+    --rule|--sid|--attack|--benign|--extra|--min-alerts|--evidence|--var|--profiles|--cyberlab|--snaplen)
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
       case "$1" in
         --rule) RULE="$2";; --sid) SIDARGS+=("$2");; --attack) ATTACKS+=("$2");; --benign) BENIGNS+=("$2");;
         --extra) EXTRAS+=("$2");; --min-alerts) MIN="$2";; --evidence) EVID="$2";; --var) VARGS+=(--var "$2");;
-        --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";;
+        --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";; --snaplen) SNAPLEN="$2"; [ -n "$2" ] || die "--snaplen must be a positive integer (the target capture's snap length in bytes), got ''";;
       esac
       shift 2;;
     --label) [ $# -ge 2 ] || die "$1 needs a value (key=value)"; srg_label_add "$2"; LBLS="${LBLS:+$LBLS,}$2"; shift 2;;
@@ -130,6 +145,11 @@ elif [ -n "$CLDIR" ]; then
   die "--cyberlab is used only with --profiles rule-test"
 fi
 command -v python3 >/dev/null 2>&1 || die "python3 not found on the host; it parses the cyberlab provenance JSON (stdlib only)."
+if [ -n "$SNAPLEN" ]; then
+  case "$SNAPLEN" in *[!0-9]*|0*) die "--snaplen must be a positive integer (the target capture's snap length in bytes), got '$SNAPLEN'";; esac
+  [ -z "$PROFILES" ] || die "--snaplen cannot be combined with --profiles: cyberlab's profiled copies are not cut, so they would not compare like with like. Run the two separately."
+  command -v editcap >/dev/null 2>&1 || die "editcap not found on the host; --snaplen cuts the traces with Wireshark's editcap -s N (Debian/Ubuntu: apt install wireshark-common; macOS: brew install wireshark)"
+fi
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/suricata-test-rule.XXXXXX")" || die "cannot create a temp dir"
 trap '[ "$KEEP" = 1 ] && echo "work dir kept: $WORK" || rm -rf "$WORK"' EXIT
@@ -141,6 +161,14 @@ pass() { say "$(printf 'PASS %-9s %s' "$1" "$2")"; }
 note() { say "$(printf 'NOTE %-9s %s' "$1" "$2")"; }
 # relay suricata.sh output (exit 1 = environment error, stop; exit 2 = a check failed)
 relay() { local out rc; out="$("$@")"; rc=$?; [ -n "$out" ] && say "$out"; [ "$rc" = 1 ] && die "suricata.sh failed (see the error above); fix the environment and re-run."; return "$rc"; }
+
+# 0a. --snaplen: app-layer keywords a cut frame may never reach (host only, before any container; NOTE, never FAIL)
+if [ -n "$SNAPLEN" ]; then
+  SNL="$(python3 -I "$S/snaplen.py" lint --engine suricata "$RULE")" || die "python3 failed while checking $RULE for --snaplen"
+  if [ -n "$SNL" ]; then
+    while IFS= read -r finding; do note snaplen "$(basename "$RULE"):$finding"; done <<<"$SNL"
+  fi
+fi
 
 relay "$S/suricata.sh" info || exit 1
 
@@ -279,9 +307,25 @@ run_one() { # $1 role, $2 index, $3 pcap
   [ "$missed" = 1 ] && "$S/suricata.sh" count --alerts "$WORK/run/$label/eve.json" | sed 's/^/     alerts by gid:sid: /'
   return 0
 }
-i=0; for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do i=$((i+1)); run_one attack "$i" "$p"; done
-i=0; for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do i=$((i+1)); run_one benign "$i" "$p"; done
-i=0; for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do i=$((i+1)); run_one extra "$i" "$p"; done
+# --snaplen N: replay copies cut to N bytes per packet (same basename, under $WORK/snaplen/<role><n>/);
+# provenance above was checked on the originals
+RATTACKS=(${ATTACKS[@]+"${ATTACKS[@]}"}); RBENIGNS=(${BENIGNS[@]+"${BENIGNS[@]}"}); REXTRAS=(${EXTRAS[@]+"${EXTRAS[@]}"})
+snapcut() { # $1 role, $2 index, $3 pcap -> CUT = the cut copy
+  local d="$WORK/snaplen/$1$2" h
+  mkdir -p "$d" || die "cannot create $d"
+  CUT="$d/$(basename "$3")"
+  h="$(python3 -I "$S/snaplen.py" cut "$SNAPLEN" "$3" "$CUT")" || die "cutting $3 to $SNAPLEN bytes failed (see the error above)"
+  note snaplen "$(basename "$3"): cut to $SNAPLEN bytes per packet (editcap -s $SNAPLEN), sha256 ${h:0:12}, replayed instead of the original"
+  CUTS+=("$h $3")
+}
+if [ -n "$SNAPLEN" ] && [ "$LINT_OK" = 1 ]; then
+  i=0; for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do i=$((i+1)); snapcut attack "$i" "$p"; RATTACKS[$((i-1))]="$CUT"; done
+  i=0; for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do i=$((i+1)); snapcut benign "$i" "$p"; RBENIGNS[$((i-1))]="$CUT"; done
+  i=0; for p in ${EXTRAS[@]+"${EXTRAS[@]}"}; do i=$((i+1)); snapcut extra "$i" "$p"; REXTRAS[$((i-1))]="$CUT"; done
+fi
+i=0; for p in ${RATTACKS[@]+"${RATTACKS[@]}"}; do i=$((i+1)); run_one attack "$i" "$p"; done
+i=0; for p in ${RBENIGNS[@]+"${RBENIGNS[@]}"}; do i=$((i+1)); run_one benign "$i" "$p"; done
+i=0; for p in ${REXTRAS[@]+"${REXTRAS[@]}"}; do i=$((i+1)); run_one extra "$i" "$p"; done
 
 # 7. capture profiles (--profiles rule-test): cyberlab's checksum-bad and pcapng copies of the traces
 PROF_SET="checksum-bad pcapng"; DEF_CK=auto
@@ -378,7 +422,11 @@ if [ -n "$EVID" ]; then
   { echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$RULE") $RULE"
     for p in ${ATTACKS[@]+"${ATTACKS[@]}"} ${BENIGNS[@]+"${BENIGNS[@]}"} ${EXTRAS[@]+"${EXTRAS[@]}"} ${PROFILED[@]+"${PROFILED[@]}"}; do
       echo "SHA256 $(python3 -I -c 'import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$p") $p"
-    done; } >> "$SUM"
+    done
+    if [ -n "$SNAPLEN" ]; then
+      echo "SNAPLEN $SNAPLEN (editcap -s $SNAPLEN)"
+      for c in ${CUTS[@]+"${CUTS[@]}"}; do echo "SHA256-CUT ${c%% *} ${c#* } cut to $SNAPLEN bytes"; done
+    fi; } >> "$SUM"
   [ -f "$WORK/lint.log" ] && cp "$WORK/lint.log" "$EVID/lint.log"
   [ -f "$WORK/cyberlab-profile.log" ] && cp "$WORK/cyberlab-profile.log" "$EVID/cyberlab-profile.log"
   for d in "$WORK"/run/*/; do
