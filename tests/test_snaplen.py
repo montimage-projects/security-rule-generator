@@ -186,6 +186,7 @@ LINT_FAIL = (  # Snort first checks its stock config with an empty rule file: le
 assert LINT_OK in PCAP_DOCKER
 
 
+@needs_editcap
 @pytest.mark.parametrize("skill", TEXT_ENGINES)
 def test_snaplen_summary_says_no_trace_was_cut_when_lint_fails(
     tmp_path: Path, pcap_env: dict[str, str], skill: str
@@ -210,6 +211,20 @@ def test_snaplen_summary_says_no_trace_was_cut_when_lint_fails(
     summary = (tmp_path / "ev" / "summary.txt").read_text()
     assert "\nSNAPLEN 64 (no trace cut: lint failed)\n" in summary
     assert "editcap -s 64" not in summary and "SHA256-CUT" not in summary
+
+
+@needs_editcap
+@pytest.mark.parametrize("skill", TEXT_ENGINES)
+def test_snaplen_summary_never_blames_the_lint_when_it_passed(
+    tmp_path: Path, pcap_env: dict[str, str], skill: str
+) -> None:
+    done = run(
+        skill, tmp_path, pcap_env, "--snaplen", "64", "--evidence", str(tmp_path / "ev")
+    )  # no-lab mode, no --extra: the lint passes and there is nothing to cut
+
+    summary = (tmp_path / "ev" / "summary.txt").read_text()
+    assert "\nSNAPLEN 64 (editcap -s 64)\n" in summary, done.stdout + done.stderr
+    assert "lint failed" not in summary and "SHA256-CUT" not in summary
 
 
 @needs_editcap
