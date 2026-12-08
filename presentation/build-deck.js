@@ -1,13 +1,18 @@
 
 const pptxgen = require('pptxgenjs');
 const { applyTheme } = require(process.env.SK + '/scripts/apply_theme.js');
-const OUT = process.env.OUT, ASSETS = process.env.ASSETS;
+// Deck edition: for a new one, bump VERSION, set DATE and add a row to the table in presentation/README.md.
+const VERSION = '1.0';
+const DATE = '2026-12-08';
+const DATE_LONG = new Date(DATE + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const OUT = process.env.OUT || `${__dirname}/SecRuleGen-overview-v${VERSION}.pptx`, ASSETS = process.env.ASSETS || `${__dirname}/assets`;
 const LOGO = ASSETS + '/montimage-logo-white.png', HEX = ASSETS + '/hex-security.jpg';
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE';
 pres.title = 'SecRuleGen: network-detection rules that come with their own proof';
 pres.author = 'Luong NGUYEN';
 pres.company = 'Montimage';
+pres.subject = `Version ${VERSION}, ${DATE}`;
 const THEME = { name: 'Montimage', headFontFace: 'Calibri', bodyFontFace: 'Calibri',
   colors: { dk1: '1F2A3C', lt1: 'FFFFFF', dk2: '203B74', lt2: 'EEF3F9', accent1: '3A8FD6', accent2: 'E9AB34',
     accent3: '7B52D9', accent4: '8896A7', accent5: 'C8402F', accent6: '60B9E3', hlink: '3A8FD6', folHlink: '7B52D9' } };
@@ -27,7 +32,7 @@ pres.defineSlideMaster({ title: 'CONTENT', background: { color: 'FFFFFF' }, marg
   objects: [
     { rect: { x: 0, y: 0, w: 13.333, h: 0.95, fill: { color: HX.navy }, line: { type: 'none' } } },
     { image: { path: LOGO, altText: 'Montimage logo', x: 11.0, y: 0.31, w: 1.85, h: 0.34 } },
-    { text: { text: 'SecRuleGen  |  Luong NGUYEN  |  Montimage  |  December 2026', options: { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: '4A5568', margin: 0 } } },
+    { text: { text: `SecRuleGen  |  Luong NGUYEN  |  Montimage  |  v${VERSION}  |  ${DATE_LONG}`, options: { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: '4A5568', margin: 0 } } },
     { placeholder: { options: { name: 'title', type: 'title', x: 0.5, y: 0.08, w: 10.3, h: 0.8, fontSize: 26, bold: true, color: C.background1, valign: 'middle', align: 'left', margin: 0 }, text: '' } },
   ] });
 pres.defineSlideMaster({ title: 'CLOSING_DARK', background: { color: HX.dark }, objects: [
@@ -68,7 +73,7 @@ pres.addSection({ title: 'Opening' });
   s.addText('SecRuleGen', { placeholder: 'title' });
   s.addText('Network-detection rules that come with their own proof', { placeholder: 'body' });
   T(s, 'AI agent skills that write, convert and fix rules for MMT-Security, Snort 3 and Suricata 7, then replay them on lab traffic', { x: 0.6, y: 4.3, w: 7.2, h: 0.9, fontSize: 17, color: HX.sub });
-  T(s, [{ text: 'Luong NGUYEN', options: { bold: true, fontSize: 18, color: C.background1, breakLine: true } }, { text: 'luong.nguyen@montimage.eu', options: { fontSize: 14, color: HX.light, breakLine: true } }, { text: 'Montimage  ·  December 2026', options: { fontSize: 14, color: HX.sub } }], { x: 0.6, y: 5.6, w: 7, h: 1.2 });
+  T(s, [{ text: 'Luong NGUYEN', options: { bold: true, fontSize: 18, color: C.background1, breakLine: true } }, { text: 'luong.nguyen@montimage.eu', options: { fontSize: 14, color: HX.light, breakLine: true } }, { text: `Montimage  ·  Version ${VERSION}  ·  ${DATE_LONG}`, options: { fontSize: 14, color: HX.sub } }], { x: 0.6, y: 5.6, w: 7, h: 1.2 });
   s.addNotes('Hello, I am Luong NGUYEN from Montimage. This talk is about SecRuleGen: a rule that ships with the traffic that proves it. You give one sentence (a CVE, an ATT&CK technique id, or a description of an attack), and an AI agent researches the attack, writes a detection rule for MMT-Security, Snort 3 or Suricata 7, and replays it on real attack and benign traffic before it calls the job done.');
 }
 
