@@ -57,7 +57,8 @@ graph TD
 
 | Path | Description |
 |---|---|
-| `scripts/test_rule.sh` | engine sanity pass on a stock pcap (stops as an environment error, never a rule bug) + isolated compile (`-Werror`) + lint + runtime + attack/benign alert checks |
+| `scripts/test_rule.sh` | engine sanity pass on a stock pcap (stops as an environment error, never a rule bug) + isolated compile (`-Werror`) + lint + runtime + attack/benign alert checks; `--snaplen N` runs copies cut to a truncated dataset's snap length |
+| `scripts/snaplen.py` | `--snaplen` helper, the same in the three generators: `cut` (editcap -s N, format kept) and `lint` (a NOTE per L7 attribute a cut frame may never reach) |
 | `scripts/dpi_lookup.py` | look up protocols/attributes in `src/dpi/mmt_dpi.h` |
 | `scripts/probe_attrs.sh` | show which attributes MMT-DPI really extracts from a pcap |
 | `scripts/fetch_intel.py` | cited CVE / ATT&CK / CAPEC summary; `--capec` lists the CAPEC attack patterns mapped to a technique id, or linked to a CVE id's CWE ids (`--bundle <path>` reuses a downloaded STIX bundle instead of re-fetching) |

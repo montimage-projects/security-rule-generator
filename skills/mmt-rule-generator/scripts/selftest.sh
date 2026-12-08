@@ -16,6 +16,13 @@
 #   sanity-crash-l      same repo without check/pcap        -> exit 1 via the -l fallback
 #   sanity-ok           healthy stub engine                 -> PASS sanity ... RESULT PASS
 #   sanity-nopcap       repo without check/pcap             -> NOTE sanity UNTESTED, RESULT PASS
+#   snaplen-*           test_rule.sh --snaplen (#101): an http.uri rule prints a NOTE snaplen line naming
+#                       the attribute before the engine runs (snaplen-warn; editcap a failing stub), never for
+#                       tcp.payload_len or a string; without --snaplen no snaplen line (snaplen-off); a header
+#                       rule no NOTE (snaplen-header); --snaplen 0 / abc, with --profiles, no value -> exit 1;
+#                       --snaplen 64 on 200-byte frames -> cut NOTE lines, RESULT PASS, and the engine ran only
+#                       the cut copies (snaplen-pass, snaplen-engine, snaplen-cut: skipped without editcap);
+#                       snaplen-copies: snaplen.py is byte-identical in the three generator skills
 #   add-warn            1 of 5 rules compiled               -> WARN naming make sample_rules
 #   add-nowarn          all rules compiled                  -> no WARN, PASS "as compiled"
 #   add-unchanged       previous expect still true          -> PASS "unchanged (verified...)"
@@ -105,6 +112,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 mkdir -p "$out"
+[ -n "${STUB_PCAP_LOG:-}" ] && echo "$pcap" >> "$STUB_PCAP_LOG"
 case "$(basename "$pcap")" in *benign*) : ;; *)
   for so in ./rules/*.so; do
     [ -e "$so" ] || continue
@@ -209,8 +217,6 @@ TST=(env "MMT_SEC_REPO=$R")
 TR=(--rule "$T/newrule/230.new_rule.xml" --id 230 --attack "$T/pcaps/attack.pcap" --benign "$T/pcaps/benign.pcap")
 # add_check.sh helper: fake repo + stub make on PATH.
 ADD=(env "MMT_SEC_REPO=$B" "PATH=$T/bin:$PATH")
-# next_rule_id.sh helper.
-NID=(env -u MMT_SEC_REPO "$S/next_rule_id.sh")
 
 # --- test_rule.sh: the engine sanity pass ------------------------------------------------------
 run_case sanity-crash 1 'crashes on baseline traffic' 'environment, not the rule' 'mmt-rulegen-dev:local' -- env STUB_MODE=crash "MMT_SEC_REPO=$R" "$S/test_rule.sh" "${TR[@]}"
@@ -218,6 +224,71 @@ absent sanity-crash 'FAIL runtime'
 run_case sanity-crash-l 1 'crashes on baseline traffic' 'environment, not the rule' -- env STUB_MODE=crash "MMT_SEC_REPO=$R2" "$S/test_rule.sh" "${TR[@]}"
 run_case sanity-ok 0 '^PASS sanity +10\.http\.port\.pcap' '^PASS compile ' '^PASS info ' '^PASS runtime ' '^PASS attack ' '^PASS benign ' '^RESULT PASS$' -- "${TST[@]}" "$S/test_rule.sh" "${TR[@]}"
 run_case sanity-nopcap 0 'NOTE sanity .*packet-path engine sanity UNTESTED' '^RESULT PASS$' -- env "MMT_SEC_REPO=$R2" "$S/test_rule.sh" "${TR[@]}"
+
+# --- test_rule.sh --snaplen (#101): attribute NOTE, the cut copies the engine runs, value checks ------
+SN="$T/snaplen"
+{ mkdir -p "$SN/stub" "$SN/real" "$SN/lab/out" && printf '#!/bin/sh\necho "editcap $*" >> "%s/editcap.calls"\nexit 1\n' "$SN" > "$SN/stub/editcap" \
+  && chmod +x "$SN/stub/editcap"; } || die "cannot create the --snaplen fixtures in $SN"
+# frames.pcap: 3 Ethernet/IPv4/TCP frames of 200 bytes each (classic pcap, snaplen 65535)
+python3 -I - "$SN/frames.pcap" <<'PY' || die "cannot write $SN/frames.pcap"
+import struct, sys
+payload = b"GET /cgi-bin/selftest HTTP/1.1\r\nHost: x\r\n" + b"A" * 200
+frames = []
+for seq in range(3):
+    ip = struct.pack("!BBHHHBBH4s4s", 0x45, 0, 186, seq, 0, 64, 6, 0, bytes([10, 0, 0, 1]), bytes([10, 0, 0, 2]))
+    tcp = struct.pack("!HHIIBBHHH", 40000, 80, 1000 + seq, 0, 0x50, 0x18, 65535, 0, 0)
+    frames.append((b"\x00\x11\x22\x33\x44\x55" * 2 + b"\x08\x00" + ip + tcp + payload)[:200])
+with open(sys.argv[1], "wb") as f:
+    f.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
+    for i, fr in enumerate(frames):
+        f.write(struct.pack("<IIII", 1700000000 + i, 0, len(fr), len(fr)) + fr)
+PY
+# cutcheck.py PCAP N ORIG: every record has incl_len <= N and orig_len = ORIG (the cut keeps the wire length)
+cat > "$SN/cutcheck.py" <<'PY'
+import struct, sys
+data = open(sys.argv[1], "rb").read(); n, orig = int(sys.argv[2]), int(sys.argv[3])
+e = "<" if data[:4] == b"\xd4\xc3\xb2\xa1" else ">"
+off, count, bad = 24, 0, []
+while off + 16 <= len(data):
+    _, _, incl, wire = struct.unpack(e + "IIII", data[off:off + 16])
+    if incl > n or wire != orig:
+        bad.append((count, incl, wire))
+    off += 16 + incl; count += 1
+print(f"cut ok: {count} frames, incl_len <= {n}, orig_len {orig}" if count and not bad and off == len(data) else f"cut bad: {count} frames, {bad[:3]}, end {off}/{len(data)}")
+PY
+cp "$SN/frames.pcap" "$SN/real/attack.pcap"; cp "$SN/frames.pcap" "$SN/real/benign.pcap"
+cp "$SN/frames.pcap" "$SN/lab/out/attack.pcap"; cp "$SN/frames.pcap" "$SN/lab/out/benign.pcap"
+cat > "$SN/231.http_rule.xml" <<'EOF'
+<beginning>
+<!-- http.method in a comment is not read -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="231" type_property="ATTACK" description="selftest http rule">
+    <event value="COMPUTE" event_id="1" description="t" boolean_expression="((tcp.payload_len &gt; 0)&amp;&amp;(http.uri == 'ssl.x'))"/>
+</property>
+</beginning>
+EOF
+SNTR=(--attack "$SN/real/attack.pcap" --benign "$SN/real/benign.pcap")
+SNSTUB=(env "MMT_SEC_REPO=$R" "PATH=$SN/stub:$PATH" "$S/test_rule.sh")
+run_case snaplen-warn 1 "^NOTE snaplen +231\.http_rule\.xml:4: 'http\.uri' needs MMT-DPI's http parser.*prefer per-packet header attributes" 'cutting .*attack\.pcap to 200 bytes failed' -- "${SNSTUB[@]}" --rule "$SN/231.http_rule.xml" --id 231 "${SNTR[@]}" --snaplen 200
+absent snaplen-warn "'(tcp\.payload_len|ssl\.x|http\.method)'"
+run_case snaplen-off 0 '^PASS attack ' '^RESULT PASS$' -- "${TST[@]}" "$S/test_rule.sh" --rule "$SN/231.http_rule.xml" --id 231 "${SNTR[@]}"
+absent snaplen-off 'snaplen'
+run_case snaplen-header 1 'cutting .*attack\.pcap to 200 bytes failed' -- "${SNSTUB[@]}" "${TR[@]}" --snaplen 200
+absent snaplen-header '^NOTE snaplen'
+run_case snaplen-zero 1 "--snaplen must be a positive integer .*got '0'" -- "${TST[@]}" "$S/test_rule.sh" "${TR[@]}" --snaplen 0
+run_case snaplen-abc 1 "--snaplen must be a positive integer .*got 'abc'" -- "${TST[@]}" "$S/test_rule.sh" "${TR[@]}" --snaplen abc
+run_case snaplen-profiles 1 '--snaplen cannot be combined with --profiles' -- "${TST[@]}" "$S/test_rule.sh" --rule "$T/newrule/230.new_rule.xml" --id 230 --attack "$SN/lab/out/attack.pcap" --benign "$SN/lab/out/benign.pcap" --profiles rule-test --snaplen 200
+LIMIT=20
+run_case snaplen-novalue 1 '--snaplen needs a value' -- "${TST[@]}" "$S/test_rule.sh" "${TR[@]}" --snaplen
+LIMIT=0
+if command -v editcap >/dev/null 2>&1; then
+  run_case snaplen-pass 0 '^NOTE snaplen +attack\.pcap: cut to 64 bytes per packet \(editcap -s 64\), sha256 [0-9a-f]{12}' '^NOTE snaplen +benign\.pcap: cut to 64 bytes' '^PASS attack +attack\.pcap: [1-9]' '^PASS benign +benign\.pcap: 0 alerts' '^RESULT PASS$' -- env "STUB_PCAP_LOG=$SN/engine.pcaps" "MMT_SEC_REPO=$R" "$S/test_rule.sh" --rule "$T/newrule/230.new_rule.xml" --id 230 "${SNTR[@]}" --snaplen 64
+  # the engine ran the cut copies (work dir snaplen/<role><n>/), never the originals
+  run_case snaplen-engine 0 '^ran cut copies$' -- bash -c 'grep -vF "/check/pcap/" "$1" > "$1.runs"; [ "$(grep -c . "$1.runs")" = 2 ] && ! grep -qvE "/snaplen/(attack1/attack|benign1/benign)\.pcap$" "$1.runs" && echo "ran cut copies" || cat "$1.runs"' _ "$SN/engine.pcaps"
+  run_case snaplen-cut 0 '^cut ok: 3 frames, incl_len <= 64, orig_len 200$' -- bash -c 'python3 -I "$1" cut 64 "$2" "$3" > /dev/null && python3 -I "$4" "$3" 64 200' _ "$S/snaplen.py" "$SN/frames.pcap" "$SN/cut.pcap" "$SN/cutcheck.py"
+else
+  echo "NOTE case snaplen-pass         editcap not found on the host: the cut checks (snaplen-pass, snaplen-engine, snaplen-cut) skipped"
+fi
+run_case snaplen-copies 0 '^identical$' -- bash -c 'n=0; for s in "$(dirname "$1")"/../../*/scripts/snaplen.py; do [ "$s" -ef "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; n=$((n+1)); done; [ "$n" -eq 2 ] || { echo "$n sibling copies, want 2"; exit 1; }; echo identical' _ "$S/snaplen.py"
 
 # --- add_check.sh: uncompiled-rules warning, truthful PASS, --regen -----------------------------
 run_case add-warn 0 'WARN only 1 of 5 rules are compiled' 'make sample_rules' 'uncompiled: 1\.stock 2\.stock 3\.stock 4\.stock' 'no previous expect' '^PASS check/expect/230\.warn\.csv' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.warn

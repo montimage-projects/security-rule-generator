@@ -4,7 +4,7 @@
 # Usage:
 #   test_rule.sh --rule rules/230.foo.xml --id 230[,231...] \
 #                [--attack a.pcap]... [--benign b.pcap]... [--min-alerts N] [--valgrind] [--keep]
-#                [--profiles rule-test [--cyberlab DIR]] [--label K=V]... [--max-parallel N]
+#                [--profiles rule-test [--cyberlab DIR]] [--label K=V]... [--max-parallel N] [--snaplen N]
 #   --label K=V (repeatable) and --max-parallel N matter only when MMT_SEC_REPO is a dir made by
 #   mmt_shim.sh install: they are exported as SRG_DOCKER_LABEL / SRG_MAX_CONTAINERS, so every container
 #   the shim starts for this run carries the labels and at most N run at once (scripts/srg_docker.sh).
@@ -34,13 +34,26 @@
 #   profile   one run per profiled trace (mmt documents no checksum switch, printed as a NOTE), verdict
 #             (attack >= N alerts, benign 0) compared with the original's: same -> PASS; a pcapng
 #             difference -> FAIL (the reader, not the rule); a checksum-bad difference -> NOTE
+# Truncated datasets (--snaplen N, #101): a dataset cut to a short snap length (Kitsune: 200 bytes per
+# packet) can end a frame before the field a rule reads. --snaplen N (a positive integer; needs python3
+# and Wireshark's editcap on the host) cuts every --attack and --benign pcap with 'editcap -s N' into a
+# copy under the work dir (same basename) and runs the copy. Before the engine runs it prints:
+#   snaplen   host text check (scripts/snaplen.py lint): one "NOTE snaplen <rule>:<line>: '<attribute>' ..."
+#             line per attribute of a protocol MMT-DPI fills from a whole L7 message (http, http2, ssl,
+#             tls, ftp, smtp, pop, imap, sip, rtsp, smb, quic), recommending per-packet header attributes
+#             and payload bytes; header attributes (eth, arp, ip, tcp, udp, ...) and tcp.p_payload /
+#             tcp.payload_len are never reported (the Kitsune MMT rule on them fired on 200-byte frames).
+#             A NOTE never changes the RESULT
+#   then, per pcap, "NOTE snaplen <pcap>: cut to N bytes per packet (editcap -s N), sha256 ...".
+#   --snaplen with --profiles is a usage error (the profiled copies are not cut). Without --snaplen
+#   nothing changes.
 # Exit: 0 all checks pass, 1 usage/environment error, 2 a check failed.
 # Env: MMT_SEC_REPO (default: git top-level), MMT_DPI_DIR (default /opt/mmt/dpi).
 set -u
 
 die() { echo "Error: $*" >&2; exit 1; }
 
-RULE="" ; ID="" ; MIN=1 ; VALGRIND=0 ; KEEP=0 ; PROFILES="" ; CLDIR=""
+RULE="" ; ID="" ; MIN=1 ; VALGRIND=0 ; KEEP=0 ; PROFILES="" ; CLDIR="" ; SNAPLEN=""
 ATTACKS=() ; BENIGNS=() ; LABS=() ; IDARGS=() ; IDS=() ; AFOR=()
 S="$(cd "$(dirname "$0")" && pwd)"
 . "$S/srg_docker.sh" || die "missing $S/srg_docker.sh; reinstall the skill."
@@ -52,9 +65,12 @@ while [ $# -gt 0 ]; do
     --attack) ATTACKS+=("$2"); shift 2;;
     --benign) BENIGNS+=("$2"); shift 2;;
     --min-alerts) MIN="$2"; shift 2;;
-    --profiles|--cyberlab)
+    --profiles|--cyberlab|--snaplen)
       [ $# -ge 2 ] || die "$1 needs a value. Run '$0 --help' for usage."
-      case "$1" in --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";; esac
+      case "$1" in
+        --profiles) PROFILES="$2";; --cyberlab) CLDIR="$2";;
+        --snaplen) SNAPLEN="$2"; [ -n "$2" ] || die "--snaplen must be a positive integer (the target capture's snap length in bytes), got ''";;
+      esac
       shift 2;;
     --label) [ $# -ge 2 ] || die "$1 needs a value (key=value)"; srg_label_add "$2"; LBLS="${LBLS:+$LBLS,}$2"; shift 2;;
     --max-parallel) [ $# -ge 2 ] || die "$1 needs a value (a number of containers)"; srg_max_set "$2"; shift 2;;
@@ -116,6 +132,12 @@ if [ -n "$PROFILES" ]; then
 elif [ -n "$CLDIR" ]; then
   die "--cyberlab is used only with --profiles rule-test"
 fi
+if [ -n "$SNAPLEN" ]; then
+  case "$SNAPLEN" in *[!0-9]*|0*) die "--snaplen must be a positive integer (the target capture's snap length in bytes), got '$SNAPLEN'";; esac
+  [ -z "$PROFILES" ] || die "--snaplen cannot be combined with --profiles: cyberlab's profiled copies are not cut, so they would not compare like with like. Run the two separately."
+  command -v python3 >/dev/null 2>&1 || die "python3 not found; --snaplen runs scripts/snaplen.py (stdlib only)."
+  command -v editcap >/dev/null 2>&1 || die "editcap not found on the host; --snaplen cuts the pcaps with Wireshark's editcap -s N (Debian/Ubuntu: apt install wireshark-common; macOS: brew install wireshark)"
+fi
 if [ "$VALGRIND" = 1 ] && ! command -v valgrind >/dev/null; then
   echo "NOTE valgrind  not installed: memory check UNTESTED (install with: sudo apt-get install valgrind)"; VALGRIND=0
 fi
@@ -138,6 +160,24 @@ trap cleanup EXIT
 FAILED=0
 pass() { printf 'PASS %-9s %s\n' "$1" "$2"; }
 fail() { printf 'FAIL %-9s %s\n' "$1" "$2"; FAILED=1; }
+
+# --snaplen: attributes a cut frame may never reach (host only, before the engine runs; NOTE, never FAIL)
+if [ -n "$SNAPLEN" ]; then
+  SNL="$(python3 -I "$S/snaplen.py" lint --engine mmt "$RULE")" || die "python3 failed while checking $RULE for --snaplen"
+  if [ -n "$SNL" ]; then
+    while IFS= read -r finding; do printf 'NOTE %-9s %s\n' snaplen "$(basename "$RULE"):$finding"; done <<<"$SNL"
+  fi
+fi
+# snapcut ROLE INDEX PCAP: P_ABS = the pcap to run; with --snaplen a copy cut to N bytes per packet
+# (same basename, under $WORK/snaplen/<role><n>/)
+snapcut() {
+  local d h
+  [ -n "$SNAPLEN" ] || return 0
+  d="$WORK/snaplen/$1$2"; mkdir -p "$d" || die "cannot create $d"
+  h="$(python3 -I "$S/snaplen.py" cut "$SNAPLEN" "$3" "$d/$(basename "$3")")" || die "cutting $3 to $SNAPLEN bytes failed (see the error above)"
+  printf 'NOTE %-9s %s\n' snaplen "$(basename "$3"): cut to $SNAPLEN bytes per packet (editcap -s $SNAPLEN), sha256 ${h:0:12}, run instead of the original"
+  P_ABS="$d/$(basename "$3")"
+}
 
 # 0. engine sanity — an ABI-mismatched or stale mmt_sec_standalone crashes on
 #    every pcap (e.g. "Interrupted by signal 11" in packet_handler) and the crash
@@ -229,6 +269,7 @@ mkdir -p "$WORK/verdict"; i=0
 for p in ${ATTACKS[@]+"${ATTACKS[@]}"}; do
   i=$((i+1))
   P_ABS="$(cd "$(dirname "$p")" && pwd)/$(basename "$p")"
+  snapcut attack "$i" "$P_ABS"
   run_pcap "$P_ABS"
   if [ "$RUN_RC" != 0 ]; then fail runtime "$(basename "$p") exit=$RUN_RC"; tail -15 "$WORK/out/$(basename "$p" .pcap).log"; continue; fi
   pass runtime "$(basename "$p") exit=0"
@@ -248,6 +289,7 @@ i=0
 for p in ${BENIGNS[@]+"${BENIGNS[@]}"}; do
   i=$((i+1))
   P_ABS="$(cd "$(dirname "$p")" && pwd)/$(basename "$p")"
+  snapcut benign "$i" "$P_ABS"
   run_pcap "$P_ABS"
   if [ "$RUN_RC" != 0 ]; then fail runtime "$(basename "$p") exit=$RUN_RC"; tail -15 "$WORK/out/$(basename "$p" .pcap).log"; continue; fi
   pass runtime "$(basename "$p") exit=0"

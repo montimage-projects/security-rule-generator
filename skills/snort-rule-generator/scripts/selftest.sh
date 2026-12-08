@@ -15,6 +15,7 @@
 #
 # Cases (each prints "PASS case <name>" when test_rule.sh gives the expected exit code and line):
 #   good            530 rule with detection_filter            -> RESULT PASS, PASS attack
+#   snaplen-good    good rule with --snaplen 1500                -> NOTE snaplen cut lines, RESULT PASS (needs editcap)
 #   flowbits-pair   noalert setter + checker                  -> PASS prelint, RESULT PASS
 #   prelint-classic classic separate content modifiers,       -> exit 2, a FAIL prelint per option naming its
 #                   docker replaced by a failing stub            content parameter; docker never called
@@ -53,6 +54,13 @@
 #   regression-unreadable   expect.json with merge markers         -> FAIL (differs: unreadable:expect.json)
 #   regression-empty        empty expect.json                      -> FAIL (differs: unreadable:expect.json)
 # Lab-free cases (run with or without --lab):
+#   snaplen-*       --snaplen (#101), docker and editcap replaced by failing stubs: an app-layer rule with
+#                   --snaplen 200 prints a NOTE snaplen line per app-layer keyword before any container
+#                   (snaplen-warn; editcap never called); the same rule without --snaplen prints no snaplen
+#                   line (snaplen-off) and a header-only rule no NOTE (snaplen-header); --snaplen 0 / abc,
+#                   --snaplen with --profiles and a missing value exit 1; snaplen.py cut 64 on 200-byte frames
+#                   keeps 3 frames with incl_len <= 64 and orig_len 200 (snaplen-cut, skipped without
+#                   editcap); snaplen-copies: snaplen.py is byte-identical in the three generator skills
 #   deps-*          cyberlab_deps.sh probe/acquire/release with stub asm 2.7.0
 #                   (no `deps` subcommand — the issue-37 environment), stub asm
 #                   with `deps`, and fixture local checkouts ($CYBERLAB_DIR and
@@ -134,6 +142,14 @@ case_run() {
   while [ $# -gt 0 ] && [ "$1" != "--" ]; do pre+=("$1"); shift; done
   shift
   run_case "${pre[@]}" -- "$S/test_rule.sh" "$@"
+}
+# absent NAME REGEX: PASS when $T/NAME.out holds no match (companion of run_case).
+absent() {
+  if grep -qE -- "$2" "$T/$1.out"; then
+    printf 'FAIL case %-15s unwanted line: %s\n' "$1" "$(grep -E -- "$2" "$T/$1.out" | head -1)"; FAILS=$((FAILS + 1))
+  else
+    printf 'PASS case %-15s no line matching %s\n' "$1" "$2"
+  fi
 }
 report_result() {
   if [ "$FAILS" = 0 ]; then echo "RESULT PASS"; return 0; fi
@@ -366,6 +382,62 @@ run_case fi-cve-nolink 0 'CAPEC: none — no CAPEC attack pattern links to CWE-7
 run_case fi-cve-bundle 0 'CAPEC-49 Password Brute Forcing' "Source: $T/capec.json" -- "${FI[@]}" CVE-2099-0001 --capec --bundle "$T/capec.json"
 run_case fi-cve-fail 3 'could not fetch CVE-2099-0009' -- "${FI[@]}" CVE-2099-0009 --capec
 run_case fi-help 0 '^Usage:' 'CVE-2021-44228 --capec' -- python3 "$S/fetch_intel.py" --help
+# --- --snaplen (#101): app-layer NOTE before any container, value checks, the cut itself (lab-free) ------
+# docker and editcap are failing stubs that record their calls: the NOTE lines must come before both.
+SN="$T/snaplen"
+{ mkdir -p "$SN/stub" "$SN/lab/out" && printf '#!/bin/sh\necho "docker $*" >> "%s/docker.calls"\nexit 1\n' "$SN" > "$SN/stub/docker" \
+  && printf '#!/bin/sh\necho "editcap $*" >> "%s/editcap.calls"\nexit 1\n' "$SN" > "$SN/stub/editcap" \
+  && chmod +x "$SN/stub/docker" "$SN/stub/editcap"; } || die "cannot create the --snaplen stubs in $SN"
+# frames.pcap: 3 Ethernet/IPv4/TCP frames of 200 bytes each (classic pcap, snaplen 65535)
+python3 -I - "$SN/frames.pcap" <<'PY' || die "cannot write $SN/frames.pcap"
+import struct, sys
+payload = b"GET /cgi-bin/selftest HTTP/1.1\r\nHost: x\r\n" + b"A" * 200
+frames = []
+for seq in range(3):
+    ip = struct.pack("!BBHHHBBH4s4s", 0x45, 0, 186, seq, 0, 64, 6, 0, bytes([10, 0, 0, 1]), bytes([10, 0, 0, 2]))
+    tcp = struct.pack("!HHIIBBHHH", 40000, 80, 1000 + seq, 0, 0x50, 0x18, 65535, 0, 0)
+    frames.append((b"\x00\x11\x22\x33\x44\x55" * 2 + b"\x08\x00" + ip + tcp + payload)[:200])
+with open(sys.argv[1], "wb") as f:
+    f.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
+    for i, fr in enumerate(frames):
+        f.write(struct.pack("<IIII", 1700000000 + i, 0, len(fr), len(fr)) + fr)
+PY
+# cutcheck.py PCAP N ORIG: every record has incl_len <= N and orig_len = ORIG (the cut keeps the wire length)
+cat > "$SN/cutcheck.py" <<'PY'
+import struct, sys
+data = open(sys.argv[1], "rb").read(); n, orig = int(sys.argv[2]), int(sys.argv[3])
+e = "<" if data[:4] == b"\xd4\xc3\xb2\xa1" else ">"
+off, count, bad = 24, 0, []
+while off + 16 <= len(data):
+    _, _, incl, wire = struct.unpack(e + "IIII", data[off:off + 16])
+    if incl > n or wire != orig:
+        bad.append((count, incl, wire))
+    off += 16 + incl; count += 1
+print(f"cut ok: {count} frames, incl_len <= {n}, orig_len {orig}" if count and not bad and off == len(data) else f"cut bad: {count} frames, {bad[:3]}, end {off}/{len(data)}")
+PY
+cp "$SN/frames.pcap" "$SN/lab/out/attack.pcap"; cp "$SN/frames.pcap" "$SN/lab/out/benign.pcap"
+echo 'alert tcp any any -> any 80 (msg:"selftest app-layer"; flow:to_server,established; http_method; content:"GET"; http_uri; content:"/cgi-bin/"; sid:1000001; rev:1;)' > "$SN/app.rules"
+echo 'alert tcp any any -> any 80 (msg:"selftest header only"; flow:to_server; flags:S; dsize:0; sid:1000001; rev:1;)' > "$SN/hdr.rules"
+SNRUN=(env "PATH=$SN/stub:$PATH" "$S/test_rule.sh" --sid 1000001 --extra "$SN/frames.pcap")
+run_case snaplen-warn 1 "^NOTE snaplen +app\.rules:1: 'http_method' needs the app-layer parser" "^NOTE snaplen +app\.rules:1: 'http_uri' .*prefer per-packet header and byte tests" '^Error: the Docker daemon is not reachable' -- "${SNRUN[@]}" --rule "$SN/app.rules" --snaplen 200
+if [ -e "$SN/editcap.calls" ]; then echo "FAIL case snaplen-warn    editcap was called before the container start: $(tr '\n' ' ' < "$SN/editcap.calls")"; FAILS=$((FAILS + 1)); fi
+run_case snaplen-off 1 '^Error: the Docker daemon is not reachable' -- "${SNRUN[@]}" --rule "$SN/app.rules"
+absent snaplen-off 'snaplen'
+run_case snaplen-header 1 '^Error: the Docker daemon is not reachable' -- "${SNRUN[@]}" --rule "$SN/hdr.rules" --snaplen 200
+absent snaplen-header '^NOTE snaplen'
+run_case snaplen-zero 1 "--snaplen must be a positive integer .*got '0'" -- "${SNRUN[@]}" --rule "$SN/app.rules" --snaplen 0
+run_case snaplen-abc 1 "--snaplen must be a positive integer .*got 'abc'" -- "${SNRUN[@]}" --rule "$SN/app.rules" --snaplen abc
+run_case snaplen-profiles 1 '--snaplen cannot be combined with --profiles' -- "${SNRUN[@]}" --rule "$SN/app.rules" --snaplen 200 --profiles rule-test --attack "$SN/lab/out/attack.pcap" --benign "$SN/lab/out/benign.pcap"
+LIMIT=20
+run_case snaplen-novalue 1 '--snaplen needs a value' -- "$S/test_rule.sh" --rule "$SN/app.rules" --sid 1000001 --snaplen
+LIMIT=0
+if command -v editcap >/dev/null 2>&1; then
+  run_case snaplen-cut 0 '^cut ok: 3 frames, incl_len <= 64, orig_len 200$' -- bash -c 'python3 -I "$1" cut 64 "$2" "$3" > /dev/null && python3 -I "$4" "$3" 64 200' _ "$S/snaplen.py" "$SN/frames.pcap" "$SN/cut.pcap" "$SN/cutcheck.py"
+  run_case snaplen-uncut 0 '^cut ok: 3 frames, incl_len <= 200, orig_len 200$' -- python3 -I "$SN/cutcheck.py" "$SN/frames.pcap" 200 200
+else
+  echo "NOTE case snaplen-cut     editcap not found on the host: the cut checks (snaplen-cut) skipped"
+fi
+run_case snaplen-copies 0 '^identical$' -- bash -c 'n=0; for s in "$(dirname "$1")"/../../*/scripts/snaplen.py; do [ "$s" -ef "$1" ] && continue; [ -e "$s" ] || continue; cmp -s "$1" "$s" || { echo "drift: $s"; exit 1; }; n=$((n+1)); done; [ "$n" -eq 2 ] || { echo "$n sibling copies, want 2"; exit 1; }; echo identical' _ "$S/snaplen.py"
 # the cases below need a lab; without --lab the lab-free cases above stand alone
 # hardening: containers start only in snort.sh, on one line carrying every flag; inputs mounted :ro
 DR="docker"; DR="$DR run"
@@ -479,6 +551,11 @@ EOF
 
 LABARGS=(--attack "$A" --benign "$B")
 case_run good 0 '^PASS attack +attack\.pcap: [1-9][0-9]* alert' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 "${LABARGS[@]}"
+if command -v editcap >/dev/null 2>&1; then
+  case_run snaplen-good 0 '^NOTE snaplen +attack\.pcap: cut to 1500 bytes per packet' '^NOTE snaplen +benign\.pcap: cut to 1500 bytes' '^PASS attack +attack\.pcap: [1-9][0-9]* alert' '^RESULT PASS$' -- --rule "$T/r/good.rules" --sid 1000001 "${LABARGS[@]}" --snaplen 1500
+else
+  echo "NOTE case snaplen-good    editcap not found on the host: skipped"
+fi
 case_run flowbits-pair 0 '^PASS attack +attack\.pcap: [1-9]' '^PASS prelint ' '^PASS lint .*baseline [0-9]+ \+ 2' '^RESULT PASS$' -- --rule "$T/r/pair.rules" --sid 1000001 "${LABARGS[@]}"
 # prelint: a classic separate content modifier stops the run before any container starts. docker is
 # replaced by a stub that records the call and fails, so reaching Docker would give exit 1, not 2.
