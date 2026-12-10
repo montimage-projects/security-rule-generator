@@ -9,13 +9,68 @@ on:
 permissions:
   contents: read
 
+# A new push to a PR cancels its superseded run. Other events have no PR number,
+# fall back to their unique run ID, and are never cancelled.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
+  # PRs are where bypassed commits enter: re-run both hook stages (the full
+  # suite and CLI E2E included) over the PR's diff only.
+  hooks:
+    name: Verify hooks were not bypassed
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Public repo: one free parallel leg per stage. Anything not provably
+        # public gets one leg, commit stage first.
+        stages: ${{ fromJSON(github.event.repository.visibility == 'public' && '["pre-commit", "pre-push"]' || '["pre-commit pre-push"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # --from-ref needs the base SHA locally
+          filter: blob:none # full history, file contents fetched on demand
+      # The guard runs at the floor, so hooks catch code only a newer Python accepts.
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      # The dev group holds every hook tool: pre-commit, pytest, pytest-xdist.
+      - run: uv sync --locked
+      - run: echo "PY_ID=$(uv run --locked python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_ENV"
+      - name: Cache pre-commit environments
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-py${{ env.PY_ID }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      # A PR must not loosen the rules that judge it. When it changes hook config,
+      # a workflow or a hook script, run the stage(s) with the base branch's
+      # config first, before any hook the PR controls can run.
+      - name: Re-run the base branch's hooks if the PR changes them
+        run: |
+          export GIT_NO_REPLACE_OBJECTS=1
+          base="${{ github.event.pull_request.base.sha }}"
+          gate="$RUNNER_TEMP/base-hook-gate.py"
+          git show "$base:scripts/base-hook-gate.py" > "$gate" 2>/dev/null || cp scripts/base-hook-gate.py "$gate"
+          uv run --locked python "$gate" --base "$base" ${{ matrix.stages || 'pre-commit pre-push' }}
+      - name: Run the hook stage(s) over the PR diff
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          for stage in ${{ matrix.stages || 'pre-commit pre-push' }}; do
+            uv run --locked pre-commit run --hook-stage "$stage" --from-ref "$base" --to-ref HEAD
+          done
+
+  # Full suite and version matrix on the default branch: the backstop behind the
+  # PR guard, and the job that seeds the caches every PR restores.
   test:
     name: pytest (Python ${{ matrix.python }})
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -32,4 +87,18 @@ jobs:
           cache-dependency-glob: uv.lock
       # The tests use a scripted model: no provider key, no network model, no MMT build.
       - run: uv sync --locked
-      - run: uv run --locked pytest -q
+      - run: uv run --locked pytest -n auto -q --cov=secrulegen --cov-report=
+      # Coverage stays on GitHub: no third-party upload.
+      - name: Coverage summary
+        if: matrix.python == '3.11'
+        run: uv run --locked coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      # The 3.11 leg seeds the guard's pre-commit cache from the default branch.
+      - if: matrix.python == '3.11'
+        run: echo "PY_ID=$(uv run --locked python -c 'import sys; print(sys.version.split()[0])')" >> "$GITHUB_ENV"
+      - if: matrix.python == '3.11'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-py${{ env.PY_ID }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - if: matrix.python == '3.11'
+        run: uv run --locked pre-commit install-hooks
