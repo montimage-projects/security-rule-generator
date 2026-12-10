@@ -1,0 +1,22 @@
+# osv-scanner exceptions. Each entry names one advisory, an expiry and the issue that tracks it;
+# when an entry expires the dependency scan fails again.
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4403"
+ignoreUntil = 2027-01-09
+reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: hash collisions in orjson.loads(). No fixed release yet; tracked in #149."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4404"
+ignoreUntil = 2027-01-09
+reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: heap overflow in orjson.dumps() (strings followed by numbers). No fixed release yet; tracked in #149."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4405"
+ignoreUntil = 2027-01-09
+reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: use-after-free in orjson.loads() (released memoryview). No fixed release yet; tracked in #149."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4406"
+ignoreUntil = 2027-01-09
+reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: heap overflow in orjson.dumps() (nested arrays). No fixed release yet; tracked in #149."
