@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   # SAST on new findings only: pull requests have a base commit to compare with.
-  # Registry rules (p/python, p/bash) are under the Semgrep Rules License, not OSI open source.
+  # Registry rules (p/python) are under the Semgrep Rules License, not OSI open source.
+  # Shell scripts are covered by the shellcheck hook.
   semgrep:
     name: semgrep (new findings)
     if: github.event_name == 'pull_request'
@@ -32,7 +33,7 @@ jobs:
           python-version: "3.12"
       - run: pip install semgrep==1.186.0
       - run: >-
-          semgrep scan --config p/python --config p/bash --metrics=off --error
+          semgrep scan --config p/python --metrics=off --error
           --baseline-commit "${{ github.event.pull_request.base.sha }}"
           --exclude examples --exclude docs/live-runs
 
