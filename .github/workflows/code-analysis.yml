@@ -1,0 +1,66 @@
+name: code-analysis
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1" # weekly: dependency advisories change without commits
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # SAST on new findings only: pull requests have a base commit to compare with.
+  # Registry rules (p/python, p/bash) are under the Semgrep Rules License, not OSI open source.
+  semgrep:
+    name: semgrep (new findings)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # --baseline-commit needs the base commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install semgrep==1.186.0
+      - run: >-
+          semgrep scan --config p/python --config p/bash --metrics=off --error
+          --baseline-commit "${{ github.event.pull_request.base.sha }}"
+          --exclude examples --exclude docs/live-runs
+
+  secrets:
+    name: gitleaks (history)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scan every commit, not only the tip
+      - name: Install gitleaks 8.30.1
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+      - run: '"$RUNNER_TEMP/gitleaks" git --redact .'
+
+  dependencies:
+    name: osv-scanner (lockfiles)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install osv-scanner 2.7.1
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/osv-scanner" https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      - run: '"$RUNNER_TEMP/osv-scanner" scan source --lockfile uv.lock --lockfile landing-page/package-lock.json'
