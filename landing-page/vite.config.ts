@@ -8,6 +8,8 @@ import tailwindcss from "@tailwindcss/vite";
 // base "./" keeps every asset link relative, so the site works from a sub-path.
 export default defineConfig({
   base: "./",
+  // Multi-page app: an unknown path is a 404, as on GitHub Pages, not a fallback to index.html.
+  appType: "mpa",
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": resolve(import.meta.dirname, "src") } },
   build: {

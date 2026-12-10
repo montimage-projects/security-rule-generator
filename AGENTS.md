@@ -22,7 +22,7 @@
 - `uv run --locked pre-commit run --files <changed files>` and the pre-push hook pass
 - A changed skill has its `version` bumped in `SKILL.md` and its `evals/evals.json` in step
 - `CHANGELOG.md` has a line under `## Unreleased`
-- CLI changes: `.agents/skills/verify-cli/SKILL.md` reports no FAIL; site changes: `.agents/skills/verify-site/SKILL.md` reports no FAIL other than the known F10
+- CLI changes: `.agents/skills/verify-cli/SKILL.md` reports no FAIL; site changes: `.agents/skills/verify-site/SKILL.md` reports no FAIL
 
 ## Token Efficiency
 - Never re-read files you just wrote or edited. You know the contents.
