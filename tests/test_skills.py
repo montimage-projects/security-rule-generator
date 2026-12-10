@@ -8,13 +8,12 @@ from pathlib import Path
 
 import pytest
 import yaml
+from helpers import DEMO_SKILL, REAL_SKILLS, report_call, write_skill
 
 from secrulegen import RuleAgent, UsageError
 from secrulegen.cli import main
 from secrulegen.skills import SKILLS_DIR_ENV, parse_steps, resolve_skills_dir
 from secrulegen.testing import say, tool_call
-
-from helpers import DEMO_SKILL, REAL_SKILLS, report_call, write_skill
 
 SIX_SKILLS = [
     "mmt-rule-generator",
@@ -35,7 +34,9 @@ def test_lists_the_six_skills_with_their_frontmatter_versions() -> None:
     skills = RuleAgent(skills_dir=REAL_SKILLS).list_skills()
 
     assert [skill.name for skill in skills] == SIX_SKILLS
-    assert {skill.name: skill.version for skill in skills} == {name: frontmatter_version(name) for name in SIX_SKILLS}
+    assert {skill.name: skill.version for skill in skills} == {
+        name: frontmatter_version(name) for name in SIX_SKILLS
+    }
     assert all(skill.description for skill in skills)
 
 
@@ -57,10 +58,18 @@ def test_a_new_skill_folder_is_listed_without_a_code_change(tmp_path: Path) -> N
     assert names == sorted([*SIX_SKILLS, "demo-skill"])
 
 
-def test_extra_skill_folder_is_listed_and_runnable(make_agent, tmp_path: Path, work_dir: Path) -> None:
-    extra = write_skill(tmp_path / "mine" / "my-skill", DEMO_SKILL.replace("demo-skill", "my-skill"))
+def test_extra_skill_folder_is_listed_and_runnable(
+    make_agent, tmp_path: Path, work_dir: Path
+) -> None:
+    extra = write_skill(
+        tmp_path / "mine" / "my-skill", DEMO_SKILL.replace("demo-skill", "my-skill")
+    )
     agent = make_agent(
-        [tool_call("read_file", file_path=str(extra.resolve() / "SKILL.md")), report_call(work_dir), say("done")],
+        [
+            tool_call("read_file", file_path=str(extra.resolve() / "SKILL.md")),
+            report_call(work_dir),
+            say("done"),
+        ],
         extra_skills=[extra],
     )
 
@@ -70,31 +79,49 @@ def test_extra_skill_folder_is_listed_and_runnable(make_agent, tmp_path: Path, w
     assert (result.status, result.skill) == ("COMPLETE", "my-skill")
 
 
-def test_extra_skills_accepts_a_directory_of_skill_folders(skills_dir: Path, tmp_path: Path) -> None:
-    write_skill(tmp_path / "more" / "other-skill", DEMO_SKILL.replace("demo-skill", "other-skill"))
+def test_extra_skills_accepts_a_directory_of_skill_folders(
+    skills_dir: Path, tmp_path: Path
+) -> None:
+    write_skill(
+        tmp_path / "more" / "other-skill",
+        DEMO_SKILL.replace("demo-skill", "other-skill"),
+    )
 
     agent = RuleAgent(skills_dir=skills_dir, extra_skills=[tmp_path / "more"])
 
-    assert [skill.name for skill in agent.list_skills()] == ["demo-skill", "other-skill"]
+    assert [skill.name for skill in agent.list_skills()] == [
+        "demo-skill",
+        "other-skill",
+    ]
 
 
-def test_extra_skills_folder_without_a_skill_is_a_usage_error(skills_dir: Path, tmp_path: Path) -> None:
+def test_extra_skills_folder_without_a_skill_is_a_usage_error(
+    skills_dir: Path, tmp_path: Path
+) -> None:
     (tmp_path / "empty").mkdir()
 
     with pytest.raises(UsageError, match="holds no SKILL.md"):
-        RuleAgent(skills_dir=skills_dir, extra_skills=[tmp_path / "empty"]).list_skills()
+        RuleAgent(
+            skills_dir=skills_dir, extra_skills=[tmp_path / "empty"]
+        ).list_skills()
 
 
 def test_skill_whose_name_differs_from_its_folder_is_rejected(tmp_path: Path) -> None:
     write_skill(tmp_path / "skills" / "renamed")
 
-    with pytest.raises(UsageError, match="declares name 'demo-skill' but its folder is 'renamed'"):
+    with pytest.raises(
+        UsageError, match="declares name 'demo-skill' but its folder is 'renamed'"
+    ):
         RuleAgent(skills_dir=tmp_path / "skills").list_skills()
 
 
-def test_description_with_quotes_markup_and_non_ascii_is_returned_unchanged(tmp_path: Path) -> None:
+def test_description_with_quotes_markup_and_non_ascii_is_returned_unchanged(
+    tmp_path: Path,
+) -> None:
     description = 'Détecte <script> & "quotes" — 攻撃'
-    text = DEMO_SKILL.replace('"Demo skill used by the tests."', json.dumps(description, ensure_ascii=False))
+    text = DEMO_SKILL.replace(
+        '"Demo skill used by the tests."', json.dumps(description, ensure_ascii=False)
+    )
     write_skill(tmp_path / "skills" / "demo-skill", text)
 
     (skill,) = RuleAgent(skills_dir=tmp_path / "skills").list_skills()
@@ -103,7 +130,9 @@ def test_description_with_quotes_markup_and_non_ascii_is_returned_unchanged(tmp_
     assert skill.version == "0.3.1"
 
 
-def test_explicit_skills_dir_wins_over_the_environment(skills_dir: Path, tmp_path: Path) -> None:
+def test_explicit_skills_dir_wins_over_the_environment(
+    skills_dir: Path, tmp_path: Path
+) -> None:
     other = tmp_path / "other"
     write_skill(other / "env-skill", DEMO_SKILL.replace("demo-skill", "env-skill"))
     env = {SKILLS_DIR_ENV: str(other)}
@@ -132,7 +161,9 @@ def test_empty_input_is_a_usage_error(make_agent) -> None:
 
 
 def test_steps_of_the_rule_generator_are_read_from_its_headings() -> None:
-    steps = parse_steps((REAL_SKILLS / "mmt-rule-generator" / "SKILL.md").read_text(encoding="utf-8"))
+    steps = parse_steps(
+        (REAL_SKILLS / "mmt-rule-generator" / "SKILL.md").read_text(encoding="utf-8")
+    )
 
     assert [step.number for step in steps] == list(range(10))
     assert steps[3].name == "Explain and design"

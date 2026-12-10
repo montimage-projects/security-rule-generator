@@ -27,12 +27,18 @@ def _run(build_script):
         (root / "checkout").mkdir()
         work_dir = root / "work"
         script = build_script(work_dir)
-        agent = RuleAgent(scripted_model(script), checkout=root / "checkout", work_dir=work_dir, skills_dir=root / "skills")
+        agent = RuleAgent(
+            scripted_model(script),
+            checkout=root / "checkout",
+            work_dir=work_dir,
+            skills_dir=root / "skills",
+        )
         try:
             events = list(agent.stream("demo-skill", "an attack"))
             return agent.result, events
         finally:
             agent.close()
+
 
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
@@ -41,13 +47,24 @@ LIMIT = 3  # MAX_CUT_TURNS, documented in docs/api.md
 
 
 def _cut_text():
-    return AIMessage(content="Thinking about the design of the rule", response_metadata={"finish_reason": "length"})
+    return AIMessage(
+        content="Thinking about the design of the rule",
+        response_metadata={"finish_reason": "length"},
+    )
 
 
 def _cut_call(call_id):
     return AIMessage(
         content="",
-        invalid_tool_calls=[{"name": "write_file", "args": '{"file_path": "/tmp/x', "id": call_id, "error": None, "type": "invalid_tool_call"}],
+        invalid_tool_calls=[
+            {
+                "name": "write_file",
+                "args": '{"file_path": "/tmp/x',
+                "id": call_id,
+                "error": None,
+                "type": "invalid_tool_call",
+            }
+        ],
         response_metadata={"finish_reason": "length"},
     )
 
@@ -79,9 +96,14 @@ def test_cut_turns_are_nudged_and_history_is_reported_once(turns):
             if cuts > LIMIT:
                 break
     assert [e.data["command"] for e in events if e.type == "command"] == executed
-    assert [e.data["count"] for e in events if e.type == "nudge"] == list(range(1, min(cuts, LIMIT) + 1))
+    assert [e.data["count"] for e in events if e.type == "nudge"] == list(
+        range(1, min(cuts, LIMIT) + 1)
+    )
     if cuts <= LIMIT:
         assert result.status == "COMPLETE"
     else:
         assert result.status == "NO_REPORT"
-        assert result.reason == f"the model reached the output token limit (max_tokens) in {LIMIT + 1} turns and wrote no report"
+        assert (
+            result.reason
+            == f"the model reached the output token limit (max_tokens) in {LIMIT + 1} turns and wrote no report"
+        )

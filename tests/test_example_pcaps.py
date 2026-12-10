@@ -12,8 +12,12 @@ from pathlib import Path
 from helpers import REPO_ROOT
 
 PCAP_DIR = REPO_ROOT / "examples" / "2026-11-30-engine-counters-multiplicity" / "pcaps"
-MAGICS = {b"\xa1\xb2\xc3\xd4": ">", b"\xd4\xc3\xb2\xa1": "<",
-          b"\xa1\xb2\x3c\x4d": ">", b"\x4d\x3c\xb2\xa1": "<"}
+MAGICS = {
+    b"\xa1\xb2\xc3\xd4": ">",
+    b"\xd4\xc3\xb2\xa1": "<",
+    b"\xa1\xb2\x3c\x4d": ">",
+    b"\x4d\x3c\xb2\xa1": "<",
+}
 LINKTYPE_ETHERNET = 1
 
 

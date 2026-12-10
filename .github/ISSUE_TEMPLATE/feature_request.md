@@ -12,7 +12,7 @@ A clear and concise description of what the problem is.
 
 ## Component
 
-- [ ] A skill (which one?): 
+- [ ] A skill (which one?):
 - [ ] A new skill
 - [ ] `secrulegen` (Python API or CLI)
 - [ ] Container image
@@ -20,7 +20,7 @@ A clear and concise description of what the problem is.
 - [ ] Docs
 
 Engine, if any: [MMT (mmt-security) / Snort 3 / Suricata 7 / other]
-Attack class or protocol, if any (for example SSH brute force, HTTP header injection): 
+Attack class or protocol, if any (for example SSH brute force, HTTP header injection):
 
 ## Proposed Solution
 

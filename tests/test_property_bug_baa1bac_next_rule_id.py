@@ -17,7 +17,13 @@ from pathlib import Path
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "mmt-rule-generator" / "scripts" / "next_rule_id.sh"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "skills"
+    / "mmt-rule-generator"
+    / "scripts"
+    / "next_rule_id.sh"
+)
 
 ids = st.integers(1, 400)
 
@@ -27,7 +33,9 @@ def _repo(root: Path, xml_ids, pcap_ids, expect_ids) -> None:
     (root / "check" / "pcap").mkdir(parents=True)
     (root / "check" / "expect").mkdir(parents=True)
     for i in xml_ids:
-        (root / "rules" / f"{i}.r{i}.xml").write_text(f'<beginning><property property_id="{i}" type_property="ATTACK"/></beginning>\n')
+        (root / "rules" / f"{i}.r{i}.xml").write_text(
+            f'<beginning><property property_id="{i}" type_property="ATTACK"/></beginning>\n'
+        )
     for i in pcap_ids:
         (root / "check" / "pcap" / f"{i}.t{i}.pcap").write_bytes(b"")
     for i in expect_ids:
@@ -36,11 +44,23 @@ def _repo(root: Path, xml_ids, pcap_ids, expect_ids) -> None:
 
 def _run(root: Path, *args: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, MMT_SEC_REPO=str(root))
-    return subprocess.run(["bash", str(SCRIPT), *args], capture_output=True, text=True, env=env, timeout=30, check=False)
+    return subprocess.run(
+        ["bash", str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=30,
+        check=False,
+    )
 
 
 @settings(max_examples=40, derandomize=True, deadline=None)
-@given(st.sets(ids, min_size=1, max_size=5), st.sets(ids, max_size=4), st.sets(ids, max_size=4), ids)
+@given(
+    st.sets(ids, min_size=1, max_size=5),
+    st.sets(ids, max_size=4),
+    st.sets(ids, max_size=4),
+    ids,
+)
 @example({1}, {250}, set(), 250)
 def test_ids_in_check_are_taken(xml_ids, pcap_ids, expect_ids, probe):
     used = xml_ids | pcap_ids | expect_ids
@@ -52,6 +72,12 @@ def test_ids_in_check_are_taken(xml_ids, pcap_ids, expect_ids, probe):
         assert nxt.stdout.strip() == str(max(used) + 1)
         chk = _run(root, "--check", str(probe))
         if probe in used:
-            assert chk.returncode == 2 and chk.stdout.startswith(f"TAKEN {probe}"), (chk.returncode, chk.stdout)
+            assert chk.returncode == 2 and chk.stdout.startswith(f"TAKEN {probe}"), (
+                chk.returncode,
+                chk.stdout,
+            )
         else:
-            assert chk.returncode == 0 and chk.stdout.strip() == f"FREE {probe}", (chk.returncode, chk.stdout)
+            assert chk.returncode == 0 and chk.stdout.strip() == f"FREE {probe}", (
+                chk.returncode,
+                chk.stdout,
+            )

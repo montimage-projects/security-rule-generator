@@ -12,12 +12,20 @@ from pathlib import Path
 
 import pytest
 from helpers import REAL_SKILLS
-from test_rule_profiles import FAKE_DOCKER, GENERATORS, SID, executable, make_lab, rule_file, run_test_rule, script
+from test_rule_profiles import (
+    FAKE_DOCKER,
+    GENERATORS,
+    executable,
+    make_lab,
+    rule_file,
+    run_test_rule,
+    script,
+)
 
 ENGINES = {"snort-rule-generator": "snort.sh", "suricata-rule-generator": "suricata.sh"}
 
 # A fake docker whose "run" sleeps and logs its start and end, to see how many containers overlap.
-SLOW_DOCKER = r'''#!/usr/bin/env python3
+SLOW_DOCKER = r"""#!/usr/bin/env python3
 import os, sys, time
 args = sys.argv[1:]
 if args and args[0] == "run":
@@ -27,10 +35,10 @@ if args and args[0] == "run":
     with open(os.environ["FAKE_DOCKER_TIMES"], "a") as f:
         f.write(f"end {time.time()}\n")
 os.execv(os.environ["FAKE_DOCKER_REAL"], [os.environ["FAKE_DOCKER_REAL"], *args])
-'''
+"""
 
 # A fake docker for the shim: create / cp / rm for install, and "run" logged.
-SHIM_DOCKER = r'''#!/usr/bin/env python3
+SHIM_DOCKER = r"""#!/usr/bin/env python3
 import os, sys
 args = sys.argv[1:]
 with open(os.environ["FAKE_DOCKER_LOG"], "a") as f:
@@ -45,7 +53,7 @@ elif args[:1] == ["cp"]:
         open(dst, "w").write("/* header */\n")
 elif args[:1] == ["run"]:
     print("tool ran")
-'''
+"""
 
 
 @pytest.fixture
@@ -69,23 +77,46 @@ def env(tmp_path: Path) -> dict[str, str]:
 
 def docker_runs(env: dict[str, str]) -> list[str]:
     log = Path(env["FAKE_DOCKER_LOG"])
-    return [line for line in log.read_text().splitlines() if line.startswith("run ")] if log.exists() else []
+    return (
+        [line for line in log.read_text().splitlines() if line.startswith("run ")]
+        if log.exists()
+        else []
+    )
 
 
-def replay(skill: str, tmp_path: Path, env: dict[str, str], *extra: str, out: str = "o") -> subprocess.Popen[str]:
+def replay(
+    skill: str, tmp_path: Path, env: dict[str, str], *extra: str, out: str = "o"
+) -> subprocess.Popen[str]:
     pcap = tmp_path / "t.pcap"
     pcap.write_text("default=1\n")
-    cmd = [script(skill, ENGINES[skill]), "replay", "--rules", str(rule_file(tmp_path)), "--pcap", str(pcap), "--out", str(tmp_path / out), *extra]
-    return subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    cmd = [
+        script(skill, ENGINES[skill]),
+        "replay",
+        "--rules",
+        str(rule_file(tmp_path)),
+        "--pcap",
+        str(pcap),
+        "--out",
+        str(tmp_path / out),
+        *extra,
+    ]
+    return subprocess.Popen(
+        cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+    )
 
 
 def test_the_docker_helper_is_identical_in_the_three_generators() -> None:
-    copies = {skill: (REAL_SKILLS / skill / "scripts" / "srg_docker.sh").read_bytes() for skill in GENERATORS}
+    copies = {
+        skill: (REAL_SKILLS / skill / "scripts" / "srg_docker.sh").read_bytes()
+        for skill in GENERATORS
+    }
     assert len(set(copies.values())) == 1
 
 
 @pytest.mark.parametrize("skill", list(ENGINES))
-def test_every_container_carries_the_skill_label_the_env_labels_and_the_option_labels(tmp_path: Path, env: dict[str, str], skill: str) -> None:
+def test_every_container_carries_the_skill_label_the_env_labels_and_the_option_labels(
+    tmp_path: Path, env: dict[str, str], skill: str
+) -> None:
     env = {**env, "SRG_DOCKER_LABEL": "team=g1, batch=us26"}
 
     proc = replay(skill, tmp_path, env, "--label", "us26-improve=skills")
@@ -95,22 +126,42 @@ def test_every_container_carries_the_skill_label_the_env_labels_and_the_option_l
     runs = docker_runs(env)
     assert runs
     for run in runs:
-        for label in (f"security-rule-generator.skill={skill}", "team=g1", "batch=us26", "us26-improve=skills"):
+        for label in (
+            f"security-rule-generator.skill={skill}",
+            "team=g1",
+            "batch=us26",
+            "us26-improve=skills",
+        ):
             assert f" --label={label} " in f" {run} ", run
 
 
 @pytest.mark.parametrize("skill", list(ENGINES))
-def test_without_labels_only_the_skill_label_is_added(tmp_path: Path, env: dict[str, str], skill: str) -> None:
+def test_without_labels_only_the_skill_label_is_added(
+    tmp_path: Path, env: dict[str, str], skill: str
+) -> None:
     proc = replay(skill, tmp_path, env)
     proc.communicate(timeout=60)
 
     for run in docker_runs(env):
-        assert run.count("--label=") == 1 and f"--label=security-rule-generator.skill={skill}" in run
+        assert (
+            run.count("--label=") == 1
+            and f"--label=security-rule-generator.skill={skill}" in run
+        )
 
 
 @pytest.mark.parametrize("skill", list(ENGINES))
-@pytest.mark.parametrize(("label", "message"), [("nokey", "takes key=value"), ("k=a,b", "holds a comma"), ("-k=v", "is not [A-Za-z0-9]"), ("k=a b", "holds a comma, space")])
-def test_a_malformed_label_stops_before_any_container(tmp_path: Path, env: dict[str, str], skill: str, label: str, message: str) -> None:
+@pytest.mark.parametrize(
+    ("label", "message"),
+    [
+        ("nokey", "takes key=value"),
+        ("k=a,b", "holds a comma"),
+        ("-k=v", "is not [A-Za-z0-9]"),
+        ("k=a b", "holds a comma, space"),
+    ],
+)
+def test_a_malformed_label_stops_before_any_container(
+    tmp_path: Path, env: dict[str, str], skill: str, label: str, message: str
+) -> None:
     proc = replay(skill, tmp_path, env, "--label", label)
     _, err = proc.communicate(timeout=60)
 
@@ -120,19 +171,34 @@ def test_a_malformed_label_stops_before_any_container(tmp_path: Path, env: dict[
 
 
 @pytest.mark.parametrize("skill", GENERATORS)
-def test_test_rule_passes_its_labels_to_every_container(tmp_path: Path, env: dict[str, str], skill: str) -> None:
+def test_test_rule_passes_its_labels_to_every_container(
+    tmp_path: Path, env: dict[str, str], skill: str
+) -> None:
     lab = make_lab(tmp_path / "lab")
 
-    done = run_test_rule(skill, tmp_path, env, lab, "--label", "us26-improve=skills", "--max-parallel", "3")
+    done = run_test_rule(
+        skill,
+        tmp_path,
+        env,
+        lab,
+        "--label",
+        "us26-improve=skills",
+        "--max-parallel",
+        "3",
+    )
 
     assert done.returncode == 0, done.stdout + done.stderr
-    if skill != "mmt-rule-generator":  # MMT's test_rule.sh runs no container itself: the shim reads the env
+    if (
+        skill != "mmt-rule-generator"
+    ):  # MMT's test_rule.sh runs no container itself: the shim reads the env
         runs = docker_runs(env)
         assert runs and all("--label=us26-improve=skills" in run for run in runs)
 
 
 @pytest.mark.parametrize("skill", GENERATORS)
-def test_test_rule_rejects_a_bad_label_or_cap(tmp_path: Path, env: dict[str, str], skill: str) -> None:
+def test_test_rule_rejects_a_bad_label_or_cap(
+    tmp_path: Path, env: dict[str, str], skill: str
+) -> None:
     lab = make_lab(tmp_path / "lab")
 
     bad_label = run_test_rule(skill, tmp_path, env, lab, "--label", "oops")
@@ -144,7 +210,10 @@ def test_test_rule_rejects_a_bad_label_or_cap(tmp_path: Path, env: dict[str, str
 
 def overlap(times: Path) -> int:
     """The largest number of fake containers running at the same time."""
-    events = sorted((float(t), 1 if kind == "start" else -1) for kind, t in (line.split() for line in times.read_text().splitlines()))
+    events = sorted(
+        (float(t), 1 if kind == "start" else -1)
+        for kind, t in (line.split() for line in times.read_text().splitlines())
+    )
     now = peak = 0
     for _, step in events:
         now += step
@@ -153,19 +222,35 @@ def overlap(times: Path) -> int:
 
 
 @pytest.mark.parametrize("skill", list(ENGINES))
-@pytest.mark.parametrize(("cap", "how", "most"), [(None, None, 3), ("1", "env", 1), ("1", "option", 1), ("2", "env", 2)])
-def test_the_cap_bounds_the_containers_running_at_once(tmp_path: Path, env: dict[str, str], skill: str, cap: str | None, how: str | None, most: int) -> None:
+@pytest.mark.parametrize(
+    ("cap", "how", "most"),
+    [(None, None, 3), ("1", "env", 1), ("1", "option", 1), ("2", "env", 2)],
+)
+def test_the_cap_bounds_the_containers_running_at_once(
+    tmp_path: Path,
+    env: dict[str, str],
+    skill: str,
+    cap: str | None,
+    how: str | None,
+    most: int,
+) -> None:
     bindir = tmp_path / "bin"
     real = bindir / "docker-real"
     (bindir / "docker").rename(real)
     executable(bindir / "docker", SLOW_DOCKER)
-    env = {**env, "FAKE_DOCKER_REAL": str(real), "FAKE_DOCKER_TIMES": str(tmp_path / "times")}
+    env = {
+        **env,
+        "FAKE_DOCKER_REAL": str(real),
+        "FAKE_DOCKER_TIMES": str(tmp_path / "times"),
+    }
     extra: tuple[str, ...] = ()
     if how == "env":
         env["SRG_MAX_CONTAINERS"] = str(cap)
     elif how == "option":
         extra = ("--max-parallel", str(cap))
-    if skill == "suricata-rule-generator":  # its uid lookups start containers too: keep them out of the timing
+    if (
+        skill == "suricata-rule-generator"
+    ):  # its uid lookups start containers too: keep them out of the timing
         env["FAKE_DOCKER_SLEEP"] = "0.6"
 
     procs = [replay(skill, tmp_path, env, *extra, out=f"o{i}") for i in range(3)]
@@ -180,7 +265,9 @@ def test_the_cap_bounds_the_containers_running_at_once(tmp_path: Path, env: dict
     assert list((tmp_path / "slots").iterdir()) == []  # every slot released
 
 
-def test_a_slot_left_by_a_dead_process_is_taken_over(tmp_path: Path, env: dict[str, str]) -> None:
+def test_a_slot_left_by_a_dead_process_is_taken_over(
+    tmp_path: Path, env: dict[str, str]
+) -> None:
     stale = tmp_path / "slots" / "1"
     stale.mkdir()
     (stale / "pid").write_text("999999\n")
@@ -192,7 +279,9 @@ def test_a_slot_left_by_a_dead_process_is_taken_over(tmp_path: Path, env: dict[s
     assert proc.returncode == 0, out + err
 
 
-def test_a_held_slot_times_out_with_a_clear_error(tmp_path: Path, env: dict[str, str]) -> None:
+def test_a_held_slot_times_out_with_a_clear_error(
+    tmp_path: Path, env: dict[str, str]
+) -> None:
     held = tmp_path / "slots" / "1"
     held.mkdir()
     (held / "pid").write_text(f"{os.getpid()}\n")  # this test process: alive
@@ -216,10 +305,18 @@ def shim_env(tmp_path: Path, env: dict[str, str]) -> dict[str, str]:
     return {**env, "MMT_IMAGE": "fake/mmt"}
 
 
-def test_shim_install_links_the_tools_and_copies_the_sanity_pcaps(tmp_path: Path, shim_env: dict[str, str]) -> None:
+def test_shim_install_links_the_tools_and_copies_the_sanity_pcaps(
+    tmp_path: Path, shim_env: dict[str, str]
+) -> None:
     shim = tmp_path / "shim"
 
-    done = subprocess.run([script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)], env=shim_env, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)],
+        env=shim_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
     assert done.returncode == 0, done.stdout + done.stderr
     for tool in ("compile_rule", "mmt_sec_standalone", "rule_info", "gen_dpi_header"):
@@ -227,31 +324,62 @@ def test_shim_install_links_the_tools_and_copies_the_sanity_pcaps(tmp_path: Path
     assert (shim / "check" / "pcap" / "sanity.pcap").is_file()
     assert (shim / "src" / "dpi" / "mmt_dpi.h").is_file()
     log = Path(shim_env["FAKE_DOCKER_LOG"]).read_text()
-    assert "create --label=security-rule-generator.skill=mmt-rule-generator fake/mmt true" in log
+    assert (
+        "create --label=security-rule-generator.skill=mmt-rule-generator fake/mmt true"
+        in log
+    )
     assert "rm c0ffee" in log
 
 
-def test_shim_runs_the_tool_in_the_image_with_labels_and_same_path_mounts(tmp_path: Path, shim_env: dict[str, str]) -> None:
+def test_shim_runs_the_tool_in_the_image_with_labels_and_same_path_mounts(
+    tmp_path: Path, shim_env: dict[str, str]
+) -> None:
     shim = tmp_path / "shim"
-    subprocess.run([script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)], env=shim_env, check=True, capture_output=True)
+    subprocess.run(
+        [script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)],
+        env=shim_env,
+        check=True,
+        capture_output=True,
+    )
     work = tmp_path / "work"
     (work / "rules").mkdir(parents=True)
     rule = tmp_path / "in" / "230.demo.xml"
     rule.parent.mkdir()
     rule.write_text("<beginning/>\n")
-    env = {**shim_env, "SRG_DOCKER_LABEL": "us26-improve=skills", "SRG_MAX_CONTAINERS": "2"}
+    env = {
+        **shim_env,
+        "SRG_DOCKER_LABEL": "us26-improve=skills",
+        "SRG_MAX_CONTAINERS": "2",
+    }
 
-    done = subprocess.run([str(shim / "compile_rule"), str(work / "rules" / "230.so"), str(rule), "-Werror"], env=env, capture_output=True, text=True, check=False, cwd=work)
+    done = subprocess.run(
+        [
+            str(shim / "compile_rule"),
+            str(work / "rules" / "230.so"),
+            str(rule),
+            "-Werror",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=work,
+    )
 
     assert done.returncode == 0, done.stderr
     assert done.stdout == "tool ran\n"
     (run,) = docker_runs(env)
-    real = lambda p: str(p.resolve())  # noqa: E731 - macOS /private/var vs /var
-    assert "--label=security-rule-generator.skill=mmt-rule-generator --label=us26-improve=skills" in run
+    real = lambda p: str(p.resolve())
+    assert (
+        "--label=security-rule-generator.skill=mmt-rule-generator --label=us26-improve=skills"
+        in run
+    )
     assert "--rm --init --network none" in run and "-e HOME=/tmp" in run
     for d in (work, work / "rules", rule.parent):
         assert f"-v {real(d)}:{real(d)}" in run
-    assert run.endswith(f"-w {real(work)} fake/mmt /opt/mmt-security/compile_rule {work / 'rules' / '230.so'} {rule} -Werror")
+    assert run.endswith(
+        f"-w {real(work)} fake/mmt /opt/mmt-security/compile_rule {work / 'rules' / '230.so'} {rule} -Werror"
+    )
     assert " -t " not in f" {run} " and " -i " not in f" {run} "
     assert list((tmp_path / "slots").iterdir()) == []
 
@@ -262,10 +390,17 @@ def mounts_of(run: str) -> list[tuple[str, str]]:
 
 
 @pytest.mark.parametrize("relative", [False, True])
-def test_shim_mounts_every_argument_dir_at_the_path_the_tool_receives_through_a_symlink(tmp_path: Path, shim_env: dict[str, str], relative: bool) -> None:
+def test_shim_mounts_every_argument_dir_at_the_path_the_tool_receives_through_a_symlink(
+    tmp_path: Path, shim_env: dict[str, str], relative: bool
+) -> None:
     # macOS /tmp -> /private/tmp (test_rule.sh's mktemp -d /tmp/...), or a symlinked checkout on Linux
     shim = tmp_path / "shim"
-    subprocess.run([script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)], env=shim_env, check=True, capture_output=True)
+    subprocess.run(
+        [script("mmt-rule-generator", "mmt_shim.sh"), "install", str(shim)],
+        env=shim_env,
+        check=True,
+        capture_output=True,
+    )
     real = tmp_path / "real"
     (real / "rules").mkdir(parents=True)
     (real / "in").mkdir()
@@ -278,7 +413,14 @@ def test_shim_mounts_every_argument_dir_at_the_path_the_tool_receives_through_a_
         args = [str(link / "rules" / "230.so"), str(link / "in" / "230.demo.xml")]
     env = {**shim_env, "PWD": str(link)}
 
-    done = subprocess.run([str(shim / "compile_rule"), *args, "-Werror"], env=env, capture_output=True, text=True, check=False, cwd=link)
+    done = subprocess.run(
+        [str(shim / "compile_rule"), *args, "-Werror"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=link,
+    )
 
     assert done.returncode == 0, done.stderr
     (run,) = docker_runs(env)
@@ -290,16 +432,37 @@ def test_shim_mounts_every_argument_dir_at_the_path_the_tool_receives_through_a_
     for arg in run.split("/opt/mmt-security/compile_rule ", 1)[1].split():
         if arg.startswith("-"):
             continue
-        inside = os.path.dirname(arg if os.path.isabs(arg) else os.path.join(workdir, arg))
+        inside = os.path.dirname(
+            arg if os.path.isabs(arg) else os.path.join(workdir, arg)
+        )
         assert inside in targets, f"{arg}: {inside} is not mounted in {run}"
-        src = dict((dst, s) for s, dst in mounts)[inside]
-        assert Path(src).resolve() == Path(inside if os.path.isabs(arg) else os.path.join(link, os.path.dirname(arg))).resolve()
+        src = {dst: s for s, dst in mounts}[inside]
+        assert (
+            Path(src).resolve()
+            == Path(
+                inside
+                if os.path.isabs(arg)
+                else os.path.join(link, os.path.dirname(arg))
+            ).resolve()
+        )
 
 
-def test_shim_without_an_image_is_an_environment_error(tmp_path: Path, shim_env: dict[str, str]) -> None:
+def test_shim_without_an_image_is_an_environment_error(
+    tmp_path: Path, shim_env: dict[str, str]
+) -> None:
     env = {k: v for k, v in shim_env.items() if k != "MMT_IMAGE"}
 
-    done = subprocess.run([script("mmt-rule-generator", "mmt_shim.sh"), "install", str(tmp_path / "shim")], env=env, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [
+            script("mmt-rule-generator", "mmt_shim.sh"),
+            "install",
+            str(tmp_path / "shim"),
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
     assert done.returncode == 1
     assert "set MMT_IMAGE" in done.stderr
@@ -308,7 +471,11 @@ def test_shim_without_an_image_is_an_environment_error(tmp_path: Path, shim_env:
 @pytest.mark.parametrize("skill", GENERATORS)
 def test_skill_text_documents_labels_the_cap_and_exact_name_copies(skill: str) -> None:
     text = (REAL_SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
-    shared = text.split("### Shared host", 1)[1].split("\n## ", 1)[0] if "### Shared host" in text else ""
+    shared = (
+        text.split("### Shared host", 1)[1].split("\n## ", 1)[0]
+        if "### Shared host" in text
+        else ""
+    )
 
     assert "--label" in shared and "SRG_DOCKER_LABEL" in shared
     assert "--max-parallel" in shared and "SRG_MAX_CONTAINERS" in shared

@@ -43,9 +43,19 @@ def write_skill(folder: Path, text: str = DEMO_SKILL) -> Path:
 
 def tool_results(agent: RuleAgent) -> list[tuple[str, str]]:
     """(tool name, result text) of every tool call the main agent made, in order."""
-    state = agent.build_graph().get_state({"configurable": {"thread_id": agent.thread_id}})
-    return [(m.name or "", str(m.content)) for m in state.values["messages"] if isinstance(m, ToolMessage)]
+    state = agent.build_graph().get_state(
+        {"configurable": {"thread_id": agent.thread_id}}
+    )
+    return [
+        (m.name or "", str(m.content))
+        for m in state.values["messages"]
+        if isinstance(m, ToolMessage)
+    ]
 
 
-def report_call(work_dir: Path, first_line: str = "# Rule 230 — Demo attack: COMPLETE") -> AIMessage:
-    return tool_call("write_file", file_path=str(work_dir / "report.md"), content=first_line + "\n")
+def report_call(
+    work_dir: Path, first_line: str = "# Rule 230 — Demo attack: COMPLETE"
+) -> AIMessage:
+    return tool_call(
+        "write_file", file_path=str(work_dir / "report.md"), content=first_line + "\n"
+    )

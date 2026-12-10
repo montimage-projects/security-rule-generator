@@ -15,17 +15,17 @@ A clear and concise description of what the bug is.
 
 ## Component
 
-- [ ] Skill (name and version from its `SKILL.md` frontmatter): 
-- [ ] `secrulegen` (output of `secrulegen --version`): 
+- [ ] Skill (name and version from its `SKILL.md` frontmatter):
+- [ ] `secrulegen` (output of `secrulegen --version`):
 - [ ] Container image (`Dockerfile`, `scripts/check_image.sh`, `scripts/live_run.sh`)
 - [ ] Landing page / rule catalog
 - [ ] Docs
 
 ## Steps to Reproduce
 
-1. Input given to the skill (attack description, CVE, ATT&CK id, rule text or feedback report): 
-2. Command or agent prompt (for example `/mmt-rule-generator CVE-2021-44228` or `secrulegen run ...`): 
-3. What happened next: 
+1. Input given to the skill (attack description, CVE, ATT&CK id, rule text or feedback report):
+2. Command or agent prompt (for example `/mmt-rule-generator CVE-2021-44228` or `secrulegen run ...`):
+3. What happened next:
 
 ## Expected Behavior
 
@@ -38,11 +38,11 @@ What actually happened instead: the report's status line (COMPLETE / PARTIAL / B
 ## Environment
 
 - Agent: [Claude Code / Pi / other / headless `secrulegen`]
-- Model (`PROVIDER:MODEL`, never a key): 
+- Model (`PROVIDER:MODEL`, never a key):
 - Engine: [MMT (mmt-security) / Snort 3 / Suricata 7]
-- MMT-DPI version, if relevant: 
-- OS and Docker version: 
-- `secrulegen doctor` output, if you use secrulegen: 
+- MMT-DPI version, if relevant:
+- OS and Docker version:
+- `secrulegen doctor` output, if you use secrulegen:
 
 ## Additional Context
 
