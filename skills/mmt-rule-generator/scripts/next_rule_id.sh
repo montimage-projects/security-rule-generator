@@ -43,7 +43,8 @@ done
 ls "$REPO"/rules/*.xml >/dev/null 2>&1 || { echo "Error: no rules/*.xml under $REPO; run from the mmt-security repo or set MMT_SEC_REPO." >&2; exit 1; }
 USED="$( { grep -ho 'property_id="[0-9]*"' "$REPO"/rules/*.xml | grep -o '[0-9]*'
           for d in "$REPO"/check/pcap "$REPO"/check/expect; do
-            [ -d "$d" ] && ls "$d" | grep -oE '^[0-9]+' || true
+            [ -d "$d" ] || continue
+            for f in "$d"/*; do f="${f##*/}"; [[ "$f" =~ ^([0-9]+) ]] && echo "${BASH_REMATCH[1]}"; done
           done; } | sort -n | uniq )"
 
 if [ -n "$CHECK" ]; then

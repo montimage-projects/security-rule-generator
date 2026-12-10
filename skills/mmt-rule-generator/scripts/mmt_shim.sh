@@ -67,9 +67,9 @@ MOUNTS=(); SEEN=" "
 addm() {
   local d l t
   [ -d "$1" ] || return 0
-  d="$(CDPATH= cd -P -- "$1" && pwd -P)" || return 0
+  d="$(CDPATH='' cd -P -- "$1" && pwd -P)" || return 0
   case "$d" in /|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*) return 0;; esac
-  l="$(CDPATH= cd -- "$1" && pwd)" || l="$d"
+  l="$(CDPATH='' cd -- "$1" && pwd)" || l="$d"
   for t in "$d" "$l"; do
     case "$t" in /|/proc|/proc/*|/sys|/sys/*|/dev|/dev/*) continue;; esac
     case "$SEEN" in *" $t "*) continue;; esac
@@ -78,7 +78,7 @@ addm() {
 }
 
 run_tool() {
-  local tool="$1" a e rc; shift
+  local tool="$1" a e; shift
   need_image
   addm "$PWD"
   for a in "$@"; do

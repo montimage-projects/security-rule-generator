@@ -58,8 +58,9 @@ rm -f /tmp/add_check.$$
 XML_N=$(ls rules/*.xml 2>/dev/null | wc -l | tr -d ' ')
 SO_N=$(ls rules/*.so 2>/dev/null | wc -l | tr -d ' ')
 if [ "$XML_N" -gt 0 ] && [ $((SO_N * 2)) -lt "$XML_N" ]; then
-  UNCOMPILED="$(comm -23 <(ls rules/*.xml 2>/dev/null | xargs -n1 basename 2>/dev/null | sed 's/\.xml$//' | sort) \
-                        <(ls rules/*.so 2>/dev/null | xargs -n1 basename 2>/dev/null | sed 's/\.so$//' | sort) | head -5 | tr '\n' ' ')"
+  # stems EXT: the base names of rules/*.EXT without the extension, one per line
+  stems() { local f; for f in rules/*."$1"; do [ -e "$f" ] || continue; f="${f##*/}"; printf '%s\n' "${f%."$1"}"; done; }
+  UNCOMPILED="$(comm -23 <(stems xml | sort) <(stems so | sort) | head -5 | tr '\n' ' ')"
   echo "WARN only $SO_N of $XML_N rules are compiled (rules/*.so much lower than rules/*.xml);" >&2
   echo "     the expect written now holds only the compiled rules' alerts and goes stale once the" >&2
   echo "     rest are built. Run 'make sample_rules' first (or re-run with --regen afterwards)." >&2

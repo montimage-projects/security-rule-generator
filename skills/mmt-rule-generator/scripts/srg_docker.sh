@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # srg_docker.sh: container labels and a container cap for the wrappers that start Docker containers
 # (snort.sh, suricata.sh, mmt_shim.sh). Sourced, never run. One byte-identical copy in each generator skill.
 #
