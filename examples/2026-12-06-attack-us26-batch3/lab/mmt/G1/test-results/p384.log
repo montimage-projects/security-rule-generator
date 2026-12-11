@@ -1,0 +1,19 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   384.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   gpo-objcat.pcap exit=0
+PASS attack    gpo-objcat.pcap: 1 alert(s) for rule 384 (need >= 1)
+     sample: 10,0,"",1796548318,384,"detected","attack","Group Policy discovery (T1615): LDAP subtree/one-level search for all groupPolicyContainer objects (objectClass or objectCategory)",{"event_1":{"timestamp":1796547173.957347,"counter":27,"attributes":[["tcp.dest_port",389],["tcp.payload_len",109],["tcp.p_payload","0k...cf..DC=lab,DC=test....."]]},"event_2":{"timestamp":1796547173.957347,"counter":27,"att
+PASS runtime   gpo-base-benign.pcap exit=0
+PASS benign    gpo-base-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad gpo-objcat.pcap: gpo-objcat.pcap, 32 frames, 27 tcp, sha256 71702dfc9f59 matches, source sha256 394a008658e3 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/gpo-objcat.pcap: 1 alert(s) for rule 384, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad gpo-base-benign.pcap: gpo-base-benign.pcap, 45 frames, 40 tcp, sha256 fe988fbd1a6c matches, source sha256 c5af3814ff92 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/gpo-base-benign.pcap: 0 alert(s) for rule 384, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng gpo-objcat.pcap: gpo-objcat.pcapng, 32 frames, format only, sha256 d719cec86940 matches, source sha256 394a008658e3 matches, source verify PASS (4 checks)
+PASS profile   pcapng/gpo-objcat.pcapng: 1 alert(s) for rule 384, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng gpo-base-benign.pcap: gpo-base-benign.pcapng, 45 frames, format only, sha256 a0f866d49bc9 matches, source sha256 c5af3814ff92 matches, source verify PASS (4 checks)
+PASS profile   pcapng/gpo-base-benign.pcapng: 0 alert(s) for rule 384, same verdict as the original (0 alerts)
+RESULT PASS

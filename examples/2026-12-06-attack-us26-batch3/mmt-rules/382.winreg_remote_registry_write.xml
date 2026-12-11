@@ -1,0 +1,97 @@
+<beginning>
+<!-- Attack: Modify Registry (T1112), remote form: reg add \\host (or impacket reg.py add, PowerShell remote registry) opens the Windows Remote Registry interface (MS-RRP, pipe winreg) on the target over SMB and creates keys or writes values, for example a Run key for persistence or a setting that weakens defenses.
+     Signal: DCE/RPC request PDU, client to server, inside an SMB2 WRITE or IOCTL on a named pipe (or directly over TCP): on a pipe FileId whose earlier bind named WINREG 338cd001-2244-31f1-aaaa-900038001003, a request on that same presentation context with a write opnum: 6 BaseRegCreateKey, 7 BaseRegDeleteKey, 8 BaseRegDeleteValue, 13 LoadKey, 18 ReplaceKey, 19 RestoreKey, 21 SetKeySecurity, 22 BaseRegSetValue, 35 DeleteKeyEx. The uuid, context id and opnum stay in the clear PDU header even when the stub is sealed. Distinctive because remote registry writes are rare administrator actions; reg query (opnums 2, 9, 10, 15, 16, 17) does not alert, and opnums of other interfaces bound on the same SMB connection (svcctl opnum 6 is QueryServiceStatus) are told apart by FileId and context id.
+     Sources: https://attack.mitre.org/techniques/T1112/ (remote registry modification with reg over SMB/RPC); https://raw.githubusercontent.com/fortra/impacket/master/impacket/dcerpc/v5/rrp.py (MSRPC_UUID_RRP, BaseRegCreateKey opnum 6, BaseRegSetValue opnum 22); https://raw.githubusercontent.com/samba-team/samba/master/librpc/idl/winreg.idl (opnum table); https://pubs.opengroup.org/onlinepubs/9629399/chap12.htm (PDU header: p_cont_id at 20, opnum at 22); detection: https://attack.mitre.org/techniques/T1112/ (DET0280: abnormal registry modifications targeting persistence and defense-evasion keys)
+     References: ATT&CK T1112; CAPEC CAPEC-203; CVE none found
+     Thresholds: none: one alert per registry write request (first fragment) on a channel bound to WINREG in the last 3600 s (4096-slot table keyed by addresses, ports and SMB2 FileId).
+     Evidence: lab/shared/G1 samba-ad/winreg-modify.pcap (real impacket 0.12.0 reg/rrp against a real Samba 4.19.5 AD DC, RPC in SMB2 WRITE) and lab/mmt/G1 winreg-net-setvalue.pcap (real Samba net rpc registry createkey/setvalue, RPC in SMB2 IOCTL, LSARPC bound on another pipe first); benign: samba-ad/winreg-query.pcap (real impacket reg query), samba-ad/benign.pcap and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="382" type_property="ATTACK"
+    description="Remote registry modification (T1112): MS-RRP WINREG write request (CreateKey/SetValue/DeleteKey/DeleteValue/...) on a pipe bound to the winreg interface">
+    <event value="COMPUTE" event_id="1"
+        description="DCE/RPC request with a WINREG write opnum on the presentation context bound to WINREG on the same SMB2 pipe or TCP connection"
+        boolean_expression="((tcp.payload_len &gt; 0)&amp;&amp;(#em_rpc_scan(tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline unsigned int em_u16( const unsigned char *p ){ return (unsigned int) p[0] | ( (unsigned int) p[1] << 8 ); }
+static inline unsigned int em_u32( const unsigned char *p ){ return (unsigned int) p[0] | ( (unsigned int) p[1] << 8 ) | ( (unsigned int) p[2] << 16 ) | ( (unsigned int) p[3] << 24 ); }
+/* 16-byte SMB2 FileId folded to 32 bits; 0 stands for a direct ncacn_ip_tcp connection. */
+static inline unsigned int em_fid( const unsigned char *q ){ return em_u32( q ) ^ ( em_u32( q + 4 ) * 31u ) ^ ( em_u32( q + 8 ) * 131u ) ^ ( em_u32( q + 12 ) * 1031u ) ^ 1u; }
+
+/* Channel table: one slot per (client, server, ports, pipe FileId) holding the presentation context id (+1) bound to the WINREG (MS-RRP) interface. */
+#define RC_SLOTS 4096
+#define RC_TTL 3600
+struct em_rc { unsigned int s, d, ports, fid, ctx; long t; };
+static struct em_rc em_rc_tab[RC_SLOTS];
+static const unsigned char em_iface[16] = { 0x01,0xd0,0x8c,0x33,0x44,0x22,0xf1,0x31,0xaa,0xaa,0x90,0x00,0x38,0x00,0x10,0x03 };
+static inline int em_op_match( unsigned int op ){ return op == 6u || op == 7u || op == 8u || op == 13u || op == 18u || op == 19u || op == 21u || op == 22u || op == 35u; }
+
+/* One connection-oriented DCE/RPC v5.0 PDU (little-endian drep) at p+i. Bind/alter: remember which context id names the interface
+   (a fresh bind on the same channel that does not name it clears the slot). Request, first fragment: 1 when its context id is the
+   remembered one and the opnum is a watched one. */
+static inline int em_rpc_pdu( const unsigned char *p, size_t n, size_t i, unsigned int s, unsigned int d, unsigned int ports, unsigned int fid, long now ){
+	size_t fl, end, j, k, nctx, nts;
+	struct em_rc *e;
+	int found = -1;
+	if( i + 24 > n ) return 0;
+	if( p[i] != 5 || p[i+1] != 0 || p[i+4] != 0x10 ) return 0;
+	fl = em_u16( p + i + 8 );
+	if( fl < 24 ) return 0;
+	end = i + fl; if( end > n ) end = n;
+	e = &em_rc_tab[ ( s * 2654435761u ^ d * 40503u ^ ports * 97u ^ fid * 2246822519u ) % RC_SLOTS ];
+	if( p[i+2] == 0x0b || p[i+2] == 0x0e ){
+		if( i + 28 > end ) return 0;
+		nctx = p[i+24]; j = i + 28;
+		for( k = 0; k < nctx && j + 24 <= end; k++ ){
+			nts = p[j+2];
+			if( memcmp( p + j + 4, em_iface, 16 ) == 0 ){ found = (int) em_u16( p + j ); break; }
+			j += 24 + 20 * nts;
+		}
+		if( found >= 0 ){ e->s = s; e->d = d; e->ports = ports; e->fid = fid; e->ctx = (unsigned int) found + 1u; e->t = now; }
+		else if( p[i+2] == 0x0b && e->s == s && e->d == d && e->ports == ports && e->fid == fid ) e->ctx = 0;
+		return 0;
+	}
+	if( p[i+2] == 0 && ( p[i+3] & 1 ) ){
+		unsigned int cid = em_u16( p + i + 20 ), op = em_u16( p + i + 22 );
+		if( e->ctx != 0 && e->s == s && e->d == d && e->ports == ports && e->fid == fid && e->ctx == cid + 1u && now - e->t < RC_TTL && em_op_match( op ) ) return 1;
+	}
+	return 0;
+}
+/* TCP payload: DCE/RPC carried in SMB2 WRITE (cmd 9) or IOCTL (cmd 11) requests on a named pipe, keyed by the pipe FileId,
+   or, when the segment holds no SMB2 header, DCE/RPC directly over TCP (ncacn_ip_tcp). */
+static inline int em_rpc_scan( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len, h, i, off;
+	unsigned int s, d, ports, cmd;
+	int smb = 0;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 24 ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst ); ports = (unsigned int) sport * 65536u + (unsigned int) dport;
+	for( h = 0; h + 96 <= n; h++ ){
+		if( p[h] != 0xfe || p[h+1] != 'S' || p[h+2] != 'M' || p[h+3] != 'B' || em_u16( p + h + 4 ) != 64 ) continue;
+		smb = 1;
+		if( em_u32( p + h + 16 ) & 1u ) continue;
+		cmd = em_u16( p + h + 12 );
+		if( cmd == 9 ){
+			off = em_u16( p + h + 66 );
+			if( off >= 64 && em_rpc_pdu( p, n, h + off, s, d, ports, em_fid( p + h + 80 ), now->tv_sec ) ) return 1;
+		} else if( cmd == 11 ){
+			off = em_u32( p + h + 88 );
+			if( off >= 64 && off < 65536 && em_rpc_pdu( p, n, h + off, s, d, ports, em_fid( p + h + 72 ), now->tv_sec ) ) return 1;
+		}
+	}
+	if( smb ) return 0;
+	for( i = 0; i + 24 <= n; i++ ) if( p[i] == 5 && p[i+1] == 0 && em_rpc_pdu( p, n, i, s, d, ports, 0, now->tv_sec ) ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

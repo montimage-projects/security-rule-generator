@@ -1,0 +1,7 @@
+# Attack: nmap SYN (half-open) port scan of a remote host (-sS, here with -sV --top-ports 100) to discover systems and their services.
+# Signal: TCP SYN with no payload and TCP window exactly 1024, 20 or more from one source within 10 s; distinctive because nmap's raw-packet engine hard-codes window 1024 while OS stacks open connections with 29200-65535.
+# Sources: https://attack.mitre.org/techniques/T1018/; https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-scan.rules (ET SCAN NMAP -sS window 1024, sid 2009582)
+# References: ATT&CK T1018, T1046; CVE none found
+# Strength: signature
+# Constants: window 1024 https://raw.githubusercontent.com/nmap/nmap/master/tcpip.cc#L606; SYN-only probe flags https://raw.githubusercontent.com/nmap/nmap/master/scan_engine_raw.cc#L1212; count 20 in 10 s lab-only — threshold chosen to skip single crafted SYNs, a top-100 scan sends 100 SYNs in under a second
+alert tcp any any -> any any ( msg:"SRG-G4 T1018 nmap SYN scan - raw SYN with window 1024 (nmap raw-packet engine)"; flow:stateless; flags:S,12; ack:0; window:1024; dsize:0; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1018/; reference:url,attack.mitre.org/techniques/T1046/; sid:1093590; rev:1; )

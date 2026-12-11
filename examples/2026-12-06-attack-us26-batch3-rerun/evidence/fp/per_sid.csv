@@ -1,0 +1,9 @@
+ruleset,sid,fp_alerts,fp_flows,captures,alerts_on_repaired,repaired_captures_of_28,alerts_on_clean_desktop,clean_desktop_captures_of_10,alerts_both_private,et_file,et_default_enabled,msg
+snort,1093620,87615,79413,204,14507,28,5005,10,87615,,,"SRG-G4 T1568.001 fast-flux style DNS answer - 5+ answers, A record on the query name, TTL <= 600"
+snort,1093481,169,169,77,97,28,32,9,0,,,LOCAL US26B3R T1189 drive-by - Windows executable (MZ) downloaded over clear-text HTTP
+suricata,1094601,121520,109891,204,18908,28,6462,10,121520,,,"LOCAL DNS fast-flux shaped answer (>=4 A records, TTL <= 300) - T1568.001"
+suricata,1094480,165,165,73,97,28,32,9,0,,,"LOCAL HTTP response delivers a Windows executable (MZ) over clear-text HTTP (drive-by executable download policy, T1189)"
+mmt,658,22740,1,188,2442,28,702,10,0,,,Fast-flux DNS: the same name answered twice within 600 s with 4+ short-TTL (180 s or less) A records and no address in common (T1568.001)
+mmt,624,444,41,27,311,19,132,7,0,,,Web shell command (T1505.003): HTTP request passing a cmd parameter (query string or form body).
+mmt,639,54,54,31,0,0,0,0,0,,,"TLS to www.googleapis.com, the Google Drive API upload host (presence-only: T1567.002 exfiltration to cloud storage possible)"
+mmt,656,1,1,1,1,1,0,0,0,,,Raw non-HTTP data opens a TCP connection to port 8080 (HTTP alternate): possible netcat-style exfiltration or tool channel (T1011/T1048)

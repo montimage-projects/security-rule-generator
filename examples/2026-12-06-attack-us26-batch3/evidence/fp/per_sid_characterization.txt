@@ -1,0 +1,11 @@
+# Direction (private/public endpoint classes, alert src->dst), protocol and top ports per FP sid, from the alert tables
+# on the DGX (evidence/scripts/fpchar3.py, FP_OUT=~/experiments/attack-us26-b3/eval/fp/out). No addresses.
+# MMT alerts carry no ports for 401 and 433 (empty).
+mmt 401 dir {'pub->priv': 155} proto {'6': 155} dport [('', 155)] sport [('', 155)]
+mmt 418 dir {'pub->priv': 441609} proto {'6': 441609} dport [('3389', 441609)] sport [('1152', 97), ('1176', 88), ('1153', 78)]
+mmt 433 dir {'pub->priv': 81} proto {'6': 81} dport [('', 81)] sport [('', 81)]
+mmt 440 dir {'priv->priv': 10209} proto {'17': 10209} dport [('', 10209)] sport [('53', 10209)]
+snort 1091480 dir {'pub->priv': 65} proto {'6': 65} dport [('50217', 2), ('50304', 1), ('52783', 1), ('49950', 1)] sport [('80', 65)]
+snort 1091620 dir {'priv->priv': 191757} proto {'17': 191757} dport [('54414', 29), ('62879', 28), ('55872', 28), ('62892', 27)] sport [('53', 191757)]
+suricata 1092480 dir {'pub->priv': 165} proto {'6': 165} dport [('49550', 5), ('50217', 2), ('49551', 2), ('49750', 2)] sport [('80', 165)]
+suricata 1092596 dir {'priv->priv': 115149} proto {'17': 115149} dport [('64742', 21), ('54414', 21), ('58816', 20), ('54080', 20)] sport [('53', 115149)]

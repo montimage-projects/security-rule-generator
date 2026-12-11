@@ -1,0 +1,9 @@
+# Attack: a Covenant Grunt (second-stage .NET implant) polls its listener over HTTP using the DefaultHttpProfile: GETs to /en-us/*.html and POSTs of tasking output, each carrying the profile's fixed cookie and form fields (T1104 multi-stage C2).
+# Signal: HTTP client to server: Cookie header holding "SESSIONID=1552332971750", or a POST body starting "i=a19ea23062db990386a3a478cb89d52e&data="; distinctive because both values are literal constants of Covenant's default profile, not generated per site.
+# Sources: https://attack.mitre.org/techniques/T1104/; https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml; detection: none found
+# References: ATT&CK T1104; CAPEC none found; CVE none found
+# Strength: signature
+# Constants: "SESSIONID=1552332971750" https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml line 26; "i=a19ea23062db990386a3a478cb89d52e&data=" https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml line 28
+# Lab: g3-http-c2 covenant mode (reimplementation), ~/experiments/attack-us26-b3/labs/G3/g3-http-c2/out/covenant.pcap
+alert http any any -> any any (msg:"US26 T1104 Covenant Grunt DefaultHttpProfile cookie SESSIONID=1552332971750"; flow:to_server,established; http_cookie; content:"SESSIONID=1552332971750"; reference:url,attack.mitre.org/techniques/T1104/; classtype:trojan-activity; sid:1093530; rev:1;)
+alert http any any -> any any (msg:"US26 T1104 Covenant Grunt DefaultHttpProfile POST body i=a19ea23062db990386a3a478cb89d52e"; flow:to_server,established; http_method; content:"POST"; http_client_body; content:"i=a19ea23062db990386a3a478cb89d52e&data=",depth 40; reference:url,attack.mitre.org/techniques/T1104/; classtype:trojan-activity; sid:1093531; rev:1;)

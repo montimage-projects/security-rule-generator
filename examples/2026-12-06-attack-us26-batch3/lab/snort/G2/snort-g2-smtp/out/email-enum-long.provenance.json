@@ -1,0 +1,127 @@
+{
+ "trace": "email-enum-long.pcap",
+ "origin": "lab capture",
+ "generator": "snort-g2-smtp mode email-enum-long",
+ "lab": "snort-g2-smtp",
+ "created_at": "2026-12-06T08:42:55Z",
+ "frames": 315,
+ "sha256": "9200312f58fb499c721517137f9db390d35dc8dea9d1b35319badc78c395f7b4",
+ "project": "cyberlab-attack-us26-b3-snort-g2-smtp",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-attack-us26-b3-snort-g2-smtp-generator:latest@sha256:0ff876d3d6b9",
+  "cyberlab-attack-us26-b3-snort-g2-smtp-victim:latest@sha256:44a9e798ec94",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "203.0.113.235",
+   "ipv6": "",
+   "mac": "ce:63:42:15:58:e6"
+  },
+  "victim": {
+   "ipv4": "203.0.113.234",
+   "ipv6": "",
+   "mac": "e6:dd:b8:e1:d4:1d"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> email-enum-long",
+ "env": {
+  "MODE": "email-enum-long",
+  "PCAP": "email-enum-long",
+  "CYBERLAB_TIMEOUT": "180"
+ },
+ "inputs": {
+  "docker-compose.yml": "a631fdb9c213a9960ad55602f082532267b62c44849940861a32b41a85513a56",
+  "client-image/Dockerfile": "cffc80a1bce067ed97a9b88448403f6a601c18427e1a6bf8bc6cff155f8a75eb",
+  "client-image/run.sh": "e0dabdaeeb50bf5df22aca13cf30c55f0fba7462c4139842e134689a7dab88a0",
+  "client-image/smtp_enum.py": "62bf2d338f5a19fa9ca1ae1fb8ae714a79ac7b137ccb5c5055051ed15238ad27",
+  "victim-image/Dockerfile": "8fa112f43fa7e47324727c8e3bc65077f8d372914ebac29e27a679cf8ba44a21",
+  "victim-image/entrypoint.sh": "10f721b8bcd0f0d27bbe80ae8337ea58db4d9b2c7f77c877931979766b21e626"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/email-enum-long.pcap",
+    "tcp",
+    "port",
+    "25"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "source_labels": {
+    "org.opencontainers.image.source": "https://github.com/jetmore/swaks"
+   },
+   "command": [
+    "victim",
+    "email-enum-long"
+   ],
+   "ipv4_address": "203.0.113.235"
+  },
+  "victim": {
+   "build": "victim-image",
+   "ipv4_address": "203.0.113.234"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:0ff876d3d6b9b1acf8a8989cb372ec904b020c9a0f7157b486c277558b878876",
+   "tags": [
+    "cyberlab-attack-us26-b3-snort-g2-smtp-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:42:19.780362042+01:00"
+  },
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:44a9e798ec941e3930a4d0e7f8883aa7306f88b5ce6acc85ab143bec8d20595c",
+   "tags": [
+    "cyberlab-attack-us26-b3-snort-g2-smtp-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:40:31.250976018+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "debian:12-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

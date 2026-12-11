@@ -1,0 +1,39 @@
+# summary: suricata-G2 extra benign SMTP lab (issue #91 batch 3): reuses the G2 lab-builder images
+#   (real Postfix victim + swaks client) to send ordinary mail that LOOKS like the G2 attack signals
+#   (links incl. a login link to a named host, PDF/DOCX/XLSX attachments, one mistyped recipient, a
+#   5-message burst) so the G2 Suricata rules meet their look-alikes. Benign only.
+# Run: cyberlab run smtp-benign2 benign-lookalike
+name: cyberlab-attack-us26-b3-suricata-g2-smtp
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 198.51.100.224/28 } ] }
+services:
+  victim:
+    image: cyberlab-attack-us26-b3-g2-smtp-victim:latest
+    hostname: mail
+    labels: [attack-us26-b3-suricata-g2]
+    networks: { lab: { ipv4_address: 198.51.100.234 } }
+    expose: ["25"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/25'"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    labels: [attack-us26-b3-suricata-g2]
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-benign-lookalike}.pcap tcp port 25
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-benign-lookalike}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: cyberlab-attack-us26-b3-g2-smtp-generator:latest
+    labels: [attack-us26-b3-suricata-g2]
+    networks: { lab: { ipv4_address: 198.51.100.235 } }
+    volumes: [ "./client/run.sh:/lab/run.sh:ro" ]
+    depends_on:
+      victim: { condition: service_healthy }
+      capture: { condition: service_healthy }
+    command: ["victim", "${MODE:-benign-lookalike}"]

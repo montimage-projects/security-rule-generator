@@ -1,0 +1,44 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "caldera-beacon.pcap": [
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.request.method == \"POST\" and http.request.uri == \"/beacon\"",
+        "min": 2,
+        "claim": "repeated POST /beacon: Caldera Sandcat HTTP C2 beacon (T1087.002 over HTTP)"
+      },
+      {
+        "filter": "frame contains \"Chrome/60.0.3112.113\"",
+        "min": 1,
+        "claim": "Caldera Sandcat default User-Agent (Chrome/60.0.3112.113) on the beacon"
+      }
+    ],
+    "http-browse.pcap": [
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.request.method == \"GET\"",
+        "min": 1,
+        "claim": "normal HTTP GET browsing (benign)"
+      },
+      {
+        "filter": "http.request.uri == \"/beacon\"",
+        "max": 0,
+        "claim": "no Caldera /beacon C2 in benign browsing"
+      },
+      {
+        "filter": "frame contains \"Chrome/60.0.3112.113\"",
+        "max": 0,
+        "claim": "no Caldera Sandcat User-Agent in benign browsing"
+      }
+    ]
+  }
+}

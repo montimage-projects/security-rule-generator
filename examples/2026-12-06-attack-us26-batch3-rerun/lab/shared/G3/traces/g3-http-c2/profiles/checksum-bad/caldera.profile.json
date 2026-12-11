@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "caldera.pcap",
+  "sha256": "e6e0f8197c35400b5713070c15d18bea371b25b7d229b7fe818340792cb55906",
+  "origin": "lab capture",
+  "frames": 46,
+  "verify": "PASS (7 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "caldera.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 46,
+ "changed": {
+  "tcp": 46
+ },
+ "sha256": "312245b826cd0906d521e5e376cc8331cc3a26a74e520a1a8b33cb73002bde36",
+ "checkable_bad_checksums": 46,
+ "checks": [
+  "PASS capinfos reads 46 frames (pcap)",
+  "PASS tshark flags 46 bad TCP/UDP checksum(s), expected 46"
+ ],
+ "created_at": "2026-12-06T08:25:40Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

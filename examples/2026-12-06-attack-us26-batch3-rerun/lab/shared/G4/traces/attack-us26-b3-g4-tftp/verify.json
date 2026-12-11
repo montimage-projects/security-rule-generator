@@ -1,0 +1,94 @@
+{
+ "tftp-os-image.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "200 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tftp.opcode == 1 && tftp.source_file == \"c2960x-universalk9-mz.152-7.E6.bin\"' matches 1 frame(s), expected 1..\u221e [claim: RRQ for an OS image]"
+   },
+   {
+    "ok": true,
+    "check": "'tftp.opcode == 3' matches 97 frame(s), expected 90..\u221e [claim: ~97 DATA blocks of the 48 KiB image]"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"LAB-INERT-OS-IMAGE\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tftp' matches 195 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 200,
+  "linktype": "ether",
+  "duration": "3.039160 seconds",
+  "sha256": "53757fbeb203fdd8d95477ce1775853da2e60222397110bfd25e44e69337c12e"
+ },
+ "tftp-os-upload.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "73 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tftp.opcode == 2 && tftp.destination_file == \"c2960x-universalk9-mz.152-7.E6.bin\"' matches 1 frame(s), expected 1..\u221e [claim: WRQ overwriting the OS image]"
+   },
+   {
+    "ok": true,
+    "check": "'tftp.opcode == 3' matches 33 frame(s), expected 30..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tftp' matches 68 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 73,
+  "linktype": "ether",
+  "duration": "3.060026 seconds",
+  "sha256": "c194c1d033539870c13c9c1c16c18a9cc337be1cc2c004b376530262b5882ce1"
+ },
+ "tftp-config.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "8 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tftp.opcode == 1 && tftp.source_file == \"startup-config.txt\"' matches 1 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tftp' matches 3 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'tftp.opcode == 2' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"LAB-INERT-OS-IMAGE\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 8,
+  "linktype": "ether",
+  "duration": "3.043286 seconds",
+  "sha256": "8bf06f95987897d13d2a851739278a396e51fab2136e84f2415ac833c7511928"
+ }
+}

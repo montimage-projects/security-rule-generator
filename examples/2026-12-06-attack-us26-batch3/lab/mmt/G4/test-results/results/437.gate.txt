@@ -1,0 +1,27 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   437.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+PASS runtime   tftp-os-image.pcap exit=0
+PASS attack    tftp-os-image.pcap: 1 alert(s) for rule 437 (need >= 1)
+     sample: 10,0,"",1796549028,437,"detected","attack","TFTP read/write request for a network-device OS image (.bin/.pkg/.img/.swi, octet) (T1542.005)",{"event_1":{"timestamp":1796546549.184429,"counter":6,"attributes":[["udp.dest_port",69],["udp.len",51],["udp.p_payload",""]]},"event_2":{"timestamp":1796546549.184429,"counter":6,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.51.100.130"]]}}
+PASS runtime   tftp-os-upload.pcap exit=0
+PASS attack    tftp-os-upload.pcap: 1 alert(s) for rule 437 (need >= 1)
+     sample: 10,0,"",1796549028,437,"detected","attack","TFTP read/write request for a network-device OS image (.bin/.pkg/.img/.swi, octet) (T1542.005)",{"event_1":{"timestamp":1796546576.837698,"counter":6,"attributes":[["udp.dest_port",69],["udp.len",51],["udp.p_payload",""]]},"event_2":{"timestamp":1796546576.837698,"counter":6,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.51.100.130"]]}}
+PASS runtime   tftp-config.pcap exit=0
+PASS benign    tftp-config.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad tftp-os-image.pcap: tftp-os-image.pcap, 200 frames, 195 udp, sha256 d6477c858880 matches, source sha256 53757fbeb203 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/tftp-os-image.pcap: 1 alert(s) for rule 437, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad tftp-os-upload.pcap: tftp-os-upload.pcap, 73 frames, 68 udp, sha256 462c9305189b matches, source sha256 c194c1d03353 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/tftp-os-upload.pcap: 1 alert(s) for rule 437, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad tftp-config.pcap: tftp-config.pcap, 8 frames, 3 udp, sha256 5aa883d35feb matches, source sha256 8bf06f959878 matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/tftp-config.pcap: 0 alert(s) for rule 437, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng tftp-os-image.pcap: tftp-os-image.pcapng, 200 frames, format only, sha256 70c7ed3bde99 matches, source sha256 53757fbeb203 matches, source verify PASS (6 checks)
+PASS profile   pcapng/tftp-os-image.pcapng: 1 alert(s) for rule 437, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng tftp-os-upload.pcap: tftp-os-upload.pcapng, 73 frames, format only, sha256 ce5eeafc0d80 matches, source sha256 c194c1d03353 matches, source verify PASS (5 checks)
+PASS profile   pcapng/tftp-os-upload.pcapng: 1 alert(s) for rule 437, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng tftp-config.pcap: tftp-config.pcapng, 8 frames, format only, sha256 08cd817f02eb matches, source sha256 8bf06f959878 matches, source verify PASS (6 checks)
+PASS profile   pcapng/tftp-config.pcapng: 0 alert(s) for rule 437, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

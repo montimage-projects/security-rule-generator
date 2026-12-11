@@ -1,0 +1,8 @@
+# T1104-Multi-Stage_Channels  (sid 1092521)
+# Attack: A Covenant Grunt implant, staged after an initial remote session, talks to its Covenant C2 listener over HTTP using the default HTTP profile, polling /en-us/*.html and posting tasking results.
+# Signal: HTTP client to server, Cookie header holding the default-profile constant SESSIONID=1552332971750 together with an ASPSESSIONID= value; distinctive because the constant is a fixed literal of Covenant's DefaultHttpProfile, not a value a real web session would reuse.
+# Sources: https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml (Cookie: ASPSESSIONID={GUID}; SESSIONID=1552332971750); https://attack.mitre.org/techniques/T1104/ (technique); detection: none found
+# References: ATT&CK T1104; CAPEC none found; CVE none found
+# Scope: Covenant HTTP default profile only; the RDP element of the capture and HTTPS listeners are not covered.
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G3/g3-http-c2
+alert http any any -> any any (msg:"LOCAL-G3 C2 T1104 Covenant Grunt default HTTP profile cookie SESSIONID=1552332971750"; flow:established,to_server; http.cookie; content:"SESSIONID=1552332971750"; fast_pattern; content:"ASPSESSIONID="; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1104/; metadata:mitre_technique_id T1104; sid:1092521; rev:1;)

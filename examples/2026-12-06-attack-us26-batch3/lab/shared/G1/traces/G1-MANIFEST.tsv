@@ -1,0 +1,10 @@
+lab	mode	file	sha256	bytes	packets	technique_capture	kind	attack_benign
+samba-ad	smb-collection	samba-ad/smb-collection.pcap	3372a2ead7fa480ab81a9b6e807c60dff57713a5b36886d8eba1cc8c4448a3e2	27122	137	T1039-Data_from_Network_Shared_Drive-SMB	real	attack
+samba-ad	smb-collection-benign	samba-ad/smb-collection-benign.pcap	6d782c54bc426f60933b89715d809f4cd71891262d53032c9c65652d9bb78cca	6410	45	T1039-benign-SMB	real	benign
+samba-ad	winreg-modify	samba-ad/winreg-modify.pcap	1821380090b8b67a31bf814ebd0571132cd75cee1eaa65fd34610ca5bbd871c7	22243	126	T1112-Modify_Registry-WINREG	real	attack
+samba-ad	winreg-query	samba-ad/winreg-query.pcap	026dbed614c75e4366376ad2dd34c58f063691b9713c852f0c42e7f3d0959785	40068	192	T1112-benign-WINREG	real	benign
+samba-ad	dcshadow	samba-ad/dcshadow.pcap	4bcffcffa8697dcf80c660506d468931f9fecf7c6045d9b17ea50351bc736cee	8986	76	T1207-Rogue_Domain_Controller-DCERPC	reimplementation	attack
+samba-ad	gpo-discovery	samba-ad/gpo-discovery.pcap	2d59ee6b13ca813f680f46789950f0caa1c073e46b14df7a793020bfe10298fb	14270	82	T1615-Group_Policy_Discovery-TCP	reimplementation	attack
+samba-ad	benign	samba-ad/benign.pcap	166bd42243e206124f45be4754630c76a9fc063ac4bda26c3b32dc6d5e4bd0bd	28078	159	domain-benign	real	benign
+caldera-http	caldera-beacon	caldera-http/caldera-beacon.pcap	65e0766016454796c7a8ac9fdcd7c13113e6b5dc1e913e06aaf121fef24ad877	13156	82	T1087.002-Account_Discovery-HTTP	reimplementation	attack
+caldera-http	http-browse	caldera-http/http-browse.pcap	da6eae5cba9c8a78aa23b9a5fbc0206c782948c8ad509f37a2d9236d1073ef91	6104	57	T1087.002-benign-HTTP	real	benign

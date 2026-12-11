@@ -1,0 +1,82 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "29 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 1 frame(s), expected 1..\u221e [claim: ClientHello (record 16 03 01), byte-faithful to client.c craft_cli_hel]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.version == 0x0301' matches 1 frame(s), expected 1..\u221e [claim: ClientHello record version 0x0301 (as client.c top[])]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"www.baidu.com\" || tls.handshake.extensions_server_name == \"www.amazon.com\" || tls.handshake.extensions_server_name == \"www.avast.com\" || tls.handshake.extensions_server_name == \"www.apple.com\" || tls.handshake.extensions_server_name == \"www.bing.com\" || tls.handshake.extensions_server_name == \"www.dell.com\" || tls.handshake.extensions_server_name == \"www.avira.com\" || tls.handshake.extensions_server_name == \"www.microsoft.com\" || tls.handshake.extensions_server_name == \"www.linkedin.com\" || tls.handshake.extensions_server_name == \"www.paypal.com\" || tls.handshake.extensions_server_name == \"www.uc.com\" || tls.handshake.extensions_server_name == \"www.yahoo.com\" || tls.handshake.extensions_server_name == \"www.wikipedia.com\" || tls.handshake.extensions_server_name == \"www.wordpress.com\"' matches 1 frame(s), expected 1..\u221e [claim: SNI is one of client.c's 14-name list (lines 18-25), glibc-chosen]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.ciphersuite == 0x1302 || tls.handshake.ciphersuite == 0x1301' matches 2 frame(s), expected 1..\u221e [claim: TLS1.3 cipher suites 1301/1302/1303 + SCSV (cv_el_p3)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 2' matches 1 frame(s), expected 1..\u221e [claim: ServerHello]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 2 && tls.handshake.random != 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00' matches 1 frame(s), expected 1..\u221e [claim: ServerHello random is random-filled (per server.go rand.Read), not all-zero]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.opaque_type == 23' matches 9 frame(s), expected 4..\u221e [claim: T1001.003 application_data records 17 03 03 (fake handshake + RC4 shell framing)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.version == 0x0303' matches 11 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 29,
+  "linktype": "ether",
+  "duration": "0.402477 seconds",
+  "sha256": "b88e47d059ed7b6b59c9a18b71fb7c5db849b5d24ef9b310ce9991f004c550ce"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "43 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 3 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"www.example.com\"' matches 3 frame(s), expected 1..\u221e [claim: normal TLS SNI]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.certificate' matches 3 frame(s), expected 1..\u221e [claim: real server Certificate (TLS1.2)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls' matches 18 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 43,
+  "linktype": "ether",
+  "duration": "0.409332 seconds",
+  "sha256": "efeaf008a0bebf240f4244363fb6156a3b152de550f1dcd0fdeda2228fcdf795"
+ }
+}

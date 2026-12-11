@@ -1,0 +1,105 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "ftp-c2-download.pcap": [
+      {
+        "filter": "ftp.response.code == 220 && ftp.response.arg contains \"FTP Server Ready\"",
+        "min": 1,
+        "claim": "Metasploit FtpServer banner (ftp_server.rb)"
+      },
+      {
+        "filter": "ftp.response.code == 331 && ftp.response.arg contains \"User name okay, need password...\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp.response.code == 230 && ftp.response.arg contains \"Login OK\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp.request.command == \"RETR\" && ftp.request.arg == \"tool.exe\"",
+        "min": 1,
+        "claim": "download of a .exe tool"
+      },
+      {
+        "filter": "ftp.response.code == 150 && ftp.response.arg contains \"Opening BINARY mode data connection for tool.exe\"",
+        "min": 1
+      },
+      {
+        "filter": "frame contains \"LAB-INERT-STUB\"",
+        "min": 1,
+        "claim": "inert MZ stub in the data connection"
+      },
+      {
+        "filter": "ftp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "ftp-lateral-upload.pcap": [
+      {
+        "filter": "ftp.request.command == \"STOR\" && ftp.request.arg == \"lateral_tool.exe\"",
+        "min": 1,
+        "claim": "upload of a .exe tool to another host"
+      },
+      {
+        "filter": "ftp.response.arg contains \"vsFTPd\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp.response.code == 226",
+        "min": 1
+      },
+      {
+        "filter": "frame contains \"LAB-INERT-STUB\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "ftp-lateral-download.pcap": [
+      {
+        "filter": "ftp.request.command == \"RETR\" && ftp.request.arg == \"tool.exe\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp.response.arg contains \"vsFTPd\"",
+        "min": 1
+      },
+      {
+        "filter": "frame contains \"LAB-INERT-STUB\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "ftp-benign.pcap": [
+      {
+        "filter": "ftp.request.command == \"RETR\" && ftp.request.arg == \"report-2025-q1.txt\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp.request.command == \"STOR\"",
+        "min": 1
+      },
+      {
+        "filter": "ftp",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "ftp.request.arg contains \".exe\"",
+        "max": 0
+      },
+      {
+        "filter": "frame contains \"LAB-INERT-STUB\"",
+        "max": 0
+      }
+    ]
+  }
+}

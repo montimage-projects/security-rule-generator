@@ -1,0 +1,7 @@
+# Attack: the attacker plugs a small device into the network (T1200) and reaches it over SSH; implant-class and embedded boards often run the Dropbear SSH server instead of OpenSSH.
+# Signal: SSH server to client identification string whose software field is "dropbear" (SSH-2.0-dropbear_ followed by the version, e.g. 2022.83); it marks an embedded SSH server, which is legitimate on routers and IoT devices, so this is presence-only: it says an embedded SSH server answered, not that it is an implant.
+# Sources: https://attack.mitre.org/techniques/T1200/; https://www.rfc-editor.org/rfc/rfc4253.txt (detection: https://attack.mitre.org/techniques/T1200/ DET0069 — detect unauthorized hardware additions; mitigation: restrict DHCP to registered devices)
+# References: ATT&CK T1200; CAPEC none found; CVE none found
+# Strength: presence-only
+# Constants: "dropbear" in "SSH-2.0-dropbear_" https://raw.githubusercontent.com/mkj/dropbear/DROPBEAR_2022.83/sysoptions.h#L10; identification string layout https://www.rfc-editor.org/rfc/rfc4253.txt section 4.2
+alert ssh any any -> any any (msg:"LOCAL SSH server identifies as Dropbear (embedded-device SSH server) - presence-only - T1200"; flow:to_client,established; ssh.software; content:"dropbear"; nocase; startswith; threshold:type limit, track by_src, count 1, seconds 3600; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1200/; metadata:mitre_technique_id T1200; sid:1094602; rev:1;)

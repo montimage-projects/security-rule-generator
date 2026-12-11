@@ -1,0 +1,8 @@
+# Lab: G2 http-delivery driveby-exe-download (Apache 2.4.71 + curl), ~/experiments/attack-us26-b3/traces/http-delivery/
+# Attack: a page the victim browses redirects (meta refresh) straight to a Windows executable, so the browser downloads the attacker's program without the user asking for it.
+# Signal: HTTP server-to-client response body (file.data) that starts with the "MZ" DOS header of a Windows executable; it is a file-download policy: any executable fetched over clear-text HTTP fires, malicious or not.
+# Sources: https://attack.mitre.org/techniques/T1189/; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-info.rules (sid 2018959 "PE EXE or DLL Windows file download HTTP")
+# References: ATT&CK T1189; CAPEC none found; CVE none found
+# Strength: policy; class file-download-policy
+# Constants: "MZ" at body start https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-info.rules line 3213
+alert http any any -> any any (msg:"LOCAL HTTP response delivers a Windows executable (MZ) over clear-text HTTP (drive-by executable download policy, T1189)"; flow:to_client,established; file.data; content:"MZ"; startswith; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1189/; metadata:mitre_technique_id T1189; sid:1094480; rev:1;)

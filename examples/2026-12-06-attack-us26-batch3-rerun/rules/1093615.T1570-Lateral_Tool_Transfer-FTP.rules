@@ -1,0 +1,8 @@
+# Attack: an attacker copies a tool from one compromised host to another over FTP, either uploading it to the peer (STOR lateral_tool.exe) or pulling it from the peer (RETR tool.exe).
+# Signal: client-to-server FTP STOR (1093615) or RETR (1093616) of a file named *.exe/.dll/.scr/.msi/.ps1/.bat on the control channel; distinctive because executable transfers over clear-text FTP between hosts are rare in normal file sharing.
+# Sources: https://attack.mitre.org/techniques/T1570/; detection: none found
+# References: ATT&CK T1570; CVE none found
+# Strength: policy; class file-download-policy
+# Constants: STOR and RETR verbs https://www.rfc-editor.org/rfc/rfc959.txt#L2646; .exe/.dll image suffixes https://learn.microsoft.com/en-us/windows/win32/debug/pe-format section Overview; .scr/.msi/.ps1/.bat lab-only — other Windows executable and script suffixes, same policy
+alert tcp any any -> any 21 ( msg:"SRG-G4 T1570 FTP STOR of a Windows executable or script (lateral tool upload, policy)"; flow:to_server,established; content:"STOR ",depth 5,nocase; pcre:"/^STOR\s+[^\r\n]*\.(exe|dll|scr|msi|ps1|bat)\r?\n/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1570/; sid:1093615; rev:1; )
+alert tcp any any -> any 21 ( msg:"SRG-G4 T1570 FTP RETR of a Windows executable or script (lateral tool download, policy)"; flow:to_server,established; content:"RETR ",depth 5,nocase; pcre:"/^RETR\s+[^\r\n]*\.(exe|dll|scr|msi|ps1|bat)\r?\n/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1570/; sid:1093616; rev:1; )

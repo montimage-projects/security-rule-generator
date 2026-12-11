@@ -1,0 +1,33 @@
+<beginning>
+<!-- Attack: T1087.002 domain account discovery run through MITRE Caldera: the Sandcat agent beacons to the C2 over HTTP, is tasked with "net user /domain" and returns the domain account list inside its next beacon; the operator can replace the agent's User-Agent.
+     Signal: HTTP over TCP, agent to C2: a POST to the URI "/beacon", followed within 5 s on the same connection by a body segment that starts with "eyJ" and is base64 text (base64 of a JSON object, the Sandcat beacon profile); distinctive because Sandcat base64-encodes its JSON profile as the whole POST body, while ordinary "/beacon" analytics endpoints receive plain JSON or form data. Independent of the User-Agent.
+     Sources: https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go; https://attack.mitre.org/techniques/T1087/002/; detection: none found — searched: attack.mitre.org T1087.002 detection strategy, mitre/sandcat README
+     References: ATT&CK T1087.002; CAPEC CAPEC-575; CVE none found
+     Strength: heuristic
+     Constants: "/beacon" https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go line 20; JSON profile https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go line 37; base64.StdEncoding body https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go line 203; POST https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go line 204; "eyJ" lab-only — base64 of the two bytes {" that open every JSON object json.Marshal writes for a map
+     Evidence: lab/shared/G1 caldera-http/caldera-beacon.pcap (reimplementation of the Sandcat HTTP contract at that commit; headers and body in separate segments). Missed when headers and body share one segment. -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="5" property_id="606" type_property="ATTACK"
+    description="T1087.002 via Caldera: HTTP POST /beacon whose body is base64-encoded JSON (Sandcat beacon, any User-Agent)">
+    <event value="COMPUTE" event_id="1"
+        description="HTTP POST to /beacon"
+        boolean_expression="((http.method == 'POST')&amp;&amp;(http.uri == '/beacon'))"/>
+    <event value="COMPUTE" event_id="2"
+        description="next client segment on the same connection starts with base64 of a JSON object"
+        boolean_expression="((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;((tcp.src_port == tcp.src_port.1)&amp;&amp;(#em_b64json(tcp.p_payload, tcp.payload_len) == 1))))"/>
+</property>
+<embedded_functions><![CDATA[
+/* 1 when the segment starts with "eyJ" and its first (up to) 64 bytes are base64 text */
+static inline int em_b64json( const void *payload, double len ){
+	const unsigned char *p = (const unsigned char *) payload;
+	size_t i, n = (size_t) len;
+	if( p == NULL || n < 8 ) return 0;
+	if( p[0] != 'e' || p[1] != 'y' || p[2] != 'J' ) return 0;
+	if( n > 64 ) n = 64;
+	for( i = 0; i < n; i++ ){
+		unsigned char c = p[i];
+		if( ! ( ( c >= 'A' && c <= 'Z' ) || ( c >= 'a' && c <= 'z' ) || ( c >= '0' && c <= '9' ) || c == '+' || c == '/' || c == '=' ) ) return 0;
+	}
+	return 1;
+}
+]]></embedded_functions>
+</beginning>

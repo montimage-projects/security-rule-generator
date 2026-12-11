@@ -1,0 +1,134 @@
+{
+ "msf-tls.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "45 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 3 frame(s), expected 1..\u221e [claim: TLS ClientHello present]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 2' matches 3 frame(s), expected 1..\u221e [claim: ServerHello]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name' matches 0 frame(s), expected 0..0 [claim: T1573.002 no SNI (C2 over TLS, self-signed cert)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.certificate' matches 3 frame(s), expected 1..\u221e [claim: server Certificate readable (TLS1.2) \u2014 self-signed]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.version == 0x0303' matches 15 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2 [claim: TLS1.2 records]"
+   }
+  ],
+  "frames": 45,
+  "linktype": "ether",
+  "duration": "0.609462 seconds",
+  "sha256": "371ab88bf3c2b7c83bdc8de479f055e11bd1262f80e2e2cb7e3f64ba3c63ee73"
+ },
+ "cloud-onedrive.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "44 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 3 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"onedrive.live.com\"' matches 3 frame(s), expected 1..\u221e [claim: T1537 OneDrive SNI in ClientHello]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.certificate' matches 3 frame(s), expected 1..\u221e [claim: server Certificate (TLS1.2)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls' matches 18 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 44,
+  "linktype": "ether",
+  "duration": "0.613731 seconds",
+  "sha256": "03c3f838a2c4706b33db365543d3dedeb031b38960fa9d9dd7e0c0daa6758c34"
+ },
+ "cloud-gdrive.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "44 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 3 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"www.googleapis.com\"' matches 3 frame(s), expected 1..\u221e [claim: T1567.002 Google Drive SNI in ClientHello]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.certificate' matches 3 frame(s), expected 1..\u221e [claim: server Certificate (TLS1.2)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls' matches 18 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 44,
+  "linktype": "ether",
+  "duration": "0.610987 seconds",
+  "sha256": "c947126c02066bbfea41152ec687a7581b12f831b16c55b04e71fcfb07aa7be5"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "58 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 4 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"www.example.com\"' matches 4 frame(s), expected 1..\u221e [claim: normal TLS to a normal site]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"onedrive.live.com\" || tls.handshake.extensions_server_name == \"www.googleapis.com\"' matches 0 frame(s), expected 0..0 [claim: no cloud-exfil SNI]"
+   },
+   {
+    "ok": true,
+    "check": "'tls' matches 24 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 58,
+  "linktype": "ether",
+  "duration": "0.913920 seconds",
+  "sha256": "d64cfe72abf4fc901054590094058d2b5bbda67239c0787d73b5e4fea5a0e587"
+ }
+}

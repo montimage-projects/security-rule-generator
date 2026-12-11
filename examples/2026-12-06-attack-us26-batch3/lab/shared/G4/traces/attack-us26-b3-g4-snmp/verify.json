@@ -1,0 +1,126 @@
+{
+ "snmp-enum.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "291 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.version == 0 && snmp.community == \"public\" && snmp.data == 0' matches 21 frame(s), expected 20..\u221e [claim: snmp_enum get_value: SNMPv1 GetRequests, community public]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 0 && snmp.name == 1.3.6.1.2.1.1.5.0' matches 1 frame(s), expected 1..\u221e [claim: first request is sysName.0 (snmp_enum.rb order)]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.version == 0 && snmp.data == 1' matches 122 frame(s), expected 20..\u221e [claim: snmp_enum walk: SNMPv1 GetNextRequests]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 1 && snmp.name == 1.3.6.1.2.1.2.2.1.1 && snmp.name == 1.3.6.1.2.1.2.2.1.7' matches 1 frame(s), expected 1..\u221e [claim: first walk sends all 9 ifTable columns in one GetNext (manager.rb walk)]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 1 && snmp.name == 1.3.6.1.2.1.25.6.3.1.2' matches 1 frame(s), expected 1..\u221e [claim: hrSWInstalledName walk (software inventory)]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp' matches 286 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 2 && ip.src == 198.51.100.130 && !icmp' matches 143 frame(s), expected 20..\u221e [claim: the agent answers with GetResponse PDUs (not ICMP port unreachable)]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 291,
+  "linktype": "ether",
+  "duration": "3.103496 seconds",
+  "sha256": "b1e74242f29d61dbec4f363103b748f25552490ea1191cc51bd59eaca2225bc9"
+ },
+ "snmp-nms.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "17 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.version == 1 && snmp.community == \"lab-nms-ro\" && snmp.data == 0' matches 5 frame(s), expected 5..\u221e [claim: NMS polls: SNMPv2c GetRequest, own community]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 1' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.community == \"public\"' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 2 && ip.src == 198.51.100.130 && !icmp' matches 5 frame(s), expected 5..\u221e [claim: the agent answers with GetResponse PDUs (not ICMP port unreachable)]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 17,
+  "linktype": "ether",
+  "duration": "11.087028 seconds",
+  "sha256": "a66be10836cb9efdea5484f7886ba1b0678b8f1d46eb0547b858d66d509f75df"
+ },
+ "snmp-nms-public.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "17 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.version == 0 && snmp.community == \"public\" && snmp.data == 0' matches 5 frame(s), expected 5..\u221e [claim: NMS polls with SNMPv1 public (hard negative)]"
+   },
+   {
+    "ok": true,
+    "check": "'snmp' matches 10 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 1' matches 0 frame(s), expected 0..0"
+   },
+   {
+    "ok": true,
+    "check": "'snmp.data == 2 && ip.src == 198.51.100.130 && !icmp' matches 5 frame(s), expected 5..\u221e [claim: the agent answers with GetResponse PDUs (not ICMP port unreachable)]"
+   },
+   {
+    "ok": true,
+    "check": "'icmp' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 17,
+  "linktype": "ether",
+  "duration": "11.080412 seconds",
+  "sha256": "46f6fbbfa0f8d800feda02c2844831d79a7a1f8479ef59f585e7d3286ec63b96"
+ }
+}

@@ -1,0 +1,43 @@
+<beginning>
+<!-- Attack: after landing on one host the adversary copies its tooling to another internal system over FTP, uploading the executable or script to a file server or the next victim with STOR (or STOU/APPE) so it can be run there.
+     Signal: FTP control channel, client to server: a STOR, STOU or APPE command whose file name ends in an executable or script extension (.exe .dll .scr .sys .msi .ps1 .bat .cmd .vbs .hta .jar .elf, case-insensitive). Distinctive because uploads in ordinary FTP use are documents, logs and backups; pushing an executable onto another host over cleartext FTP is a staging step for lateral movement.
+     Sources: https://attack.mitre.org/techniques/T1570/ (copying tools between internal systems with ftp and other native tools); https://www.rfc-editor.org/rfc/rfc959.txt (STORE (STOR), STOU, APPE); detection: https://attack.mitre.org/techniques/T1570/ (DET0183: ftp transfers of executables to internal systems, followed by execution)
+     References: ATT&CK T1570, T1105; CAPEC none found; CVE none found
+     Thresholds: none; one alert per upload command. Port independent. A renamed tool is missed.
+     Evidence: lab/shared/G4 ftp lab, mode ftp-lateral-upload (real vsftpd 3.0.5, tnftp client); benign ftp-benign (STOR notes-upload.txt). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="439" type_property="ATTACK"
+    description="FTP upload of an executable or script (STOR/STOU/APPE *.exe/.dll/.ps1/...) (T1570 lateral tool transfer)">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload is an FTP STOR, STOU or APPE command for a file with an executable or script extension"
+        boolean_expression="((tcp.payload_len &gt; 8) &amp;&amp; (#em_ftp_stor_exe( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+/* 1 when the payload is an FTP STOR/STOU/APPE command whose argument ends in an executable or script extension */
+static inline int em_ftp_stor_exe( const void *payload, double len ){
+	static const char *ext[] = { ".exe", ".dll", ".scr", ".sys", ".msi", ".ps1", ".bat", ".cmd", ".vbs", ".hta", ".jar", ".elf", NULL };
+	const char *p = (const char *) payload;
+	size_t n = (size_t) len, i, e, m, k;
+	int ok = 0;
+	if( p == NULL || n < 9 ) return 0;
+	if( toupper( (unsigned char) p[0] ) == 'S' && toupper( (unsigned char) p[1] ) == 'T' && toupper( (unsigned char) p[2] ) == 'O' && toupper( (unsigned char) p[3] ) == 'R' && p[4] == ' ' ) ok = 1;
+	if( toupper( (unsigned char) p[0] ) == 'S' && toupper( (unsigned char) p[1] ) == 'T' && toupper( (unsigned char) p[2] ) == 'O' && toupper( (unsigned char) p[3] ) == 'U' && p[4] == ' ' ) ok = 1;
+	if( toupper( (unsigned char) p[0] ) == 'A' && toupper( (unsigned char) p[1] ) == 'P' && toupper( (unsigned char) p[2] ) == 'P' && toupper( (unsigned char) p[3] ) == 'E' && p[4] == ' ' ) ok = 1;
+	if( ! ok ) return 0;
+	if( n > 512 ) n = 512;
+	for( e = 5; e < n && p[e] != '\r' && p[e] != '\n'; e++ );
+	if( e >= n ) return 0;          /* the command line must be complete */
+	while( e > 5 && p[e - 1] == ' ' ) e--;
+	for( k = 0; ext[k] != NULL; k++ ){
+		m = strlen( ext[k] );
+		if( e < 5 + m + 1 ) continue;
+		for( i = 0; i < m; i++ ) if( tolower( (unsigned char) p[e - m + i] ) != ext[k][i] ) break;
+		if( i == m ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

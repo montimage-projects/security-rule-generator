@@ -1,0 +1,35 @@
+<beginning>
+<!-- Attack: A Metasploit reverse_http stager or Meterpreter session, often reached through a proxy or redirector that hides the real C2 (T1665), requests a random-looking URI whose 8-bit character sum selects the handler mode (INITW 92, INITP 80, INITJ 88, INITPH 84, INIT_CONN 95, CONN 98).
+     Signal: HTTP request URI, client to server: one path segment of base64url characters (A-Z a-z 0-9 _ -), 4 to 128 characters, not all lowercase letters, no query, whose byte sum modulo 256 is one of the six handler checksums; distinctive because random base64url URIs are rare in browsing and only 6 of 256 sums match.
+     Sources: https://raw.githubusercontent.com/rapid7/metasploit-framework/e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764/lib/rex/payloads/meterpreter/uri_checksum.rb (Metasploit URI checksum modes); detection: https://attack.mitre.org/techniques/T1665/ (network traffic analytics)
+     References: ATT&CK T1665; CVE none found
+     Strength: heuristic
+     Constants: checksums 92/80/88/84/95/98 https://raw.githubusercontent.com/rapid7/metasploit-framework/e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764/lib/rex/payloads/meterpreter/uri_checksum.rb#L12; base64url charset https://raw.githubusercontent.com/rapid7/metasploit-framework/e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764/lib/rex/payloads/meterpreter/uri_checksum.rb#L63; whole-URI checksum https://raw.githubusercontent.com/rapid7/metasploit-framework/e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764/lib/rex/payloads/meterpreter/uri_checksum.rb#L71; handler side checks any length https://raw.githubusercontent.com/rapid7/metasploit-framework/e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764/lib/rex/payloads/meterpreter/uri_checksum.rb#L38; lengths of 4 can still match a checksum https://raw.githubusercontent.com/rapid7/metasploit-framework/e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764/lib/rex/payloads/meterpreter/uri_checksum.rb#L118 (rule floor 4)
+     Evidence pcap: g3-http-c2/msf-http.pcap (lab reimplementation). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="633" type_property="ATTACK"
+    description="Metasploit/Meterpreter HTTP URI checksum (checksum8 of a single base64url URI segment equals a handler mode value; T1665 C2 behind a proxy)">
+    <event value="COMPUTE" event_id="1" description="URI matches a Meterpreter checksum mode"
+           boolean_expression="(#em_msf_uri(http.uri) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_msf_uri( const char *uri ){
+    size_t i, n; unsigned int sum = 0; int lower_only = 1;
+    if( uri == NULL || uri[0] != '/' ) return 0;
+    n = strlen( uri );
+    if( n > 0 && uri[n-1] == '/' ) n--;          /* tolerate one trailing slash */
+    if( n < 5 || n > 129 ) return 0;              /* 4..128 characters after the slash */
+    for( i = 1; i < n; i++ ){
+        char c = uri[i];
+        int ok = ( c >= 'A' && c <= 'Z' ) || ( c >= 'a' && c <= 'z' ) || ( c >= '0' && c <= '9' ) || c == '_' || c == '-';
+        if( !ok ) return 0;                       /* a second segment, a dot, a query or any other byte */
+        if( !( c >= 'a' && c <= 'z' ) ) lower_only = 0;
+        sum += (unsigned char) c;
+    }
+    if( lower_only ) return 0;                    /* plain words such as /login or /search */
+    sum &= 0xff;
+    return ( sum == 92 || sum == 80 || sum == 88 || sum == 84 || sum == 95 || sum == 98 );
+}
+]]></embedded_functions>
+</beginning>

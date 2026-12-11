@@ -1,0 +1,111 @@
+<beginning>
+<!-- Attack: Data from Network Shared Drive (T1039): after net use maps a share (\\server\share), the adversary sweeps it and copies the files of interest (copy, robocopy, smbclient recurse mget) to the compromised host before exfiltration.
+     Signal: SMB2 over TCP, client to server: READ requests (command 8) for at least 4 distinct FileIds on one server within 60 s, not counting trees connected to IPC$ (named pipes), SYSVOL or NETLOGON (Group Policy and logon scripts), which the rule learns from each TREE_CONNECT request path and the TreeId in its response. Distinctive because a user opening a document or copying one or two files reads one or two FileIds; a bulk sweep of a share reads many different files in a short time. This is a threshold heuristic: a user copying a whole folder by hand looks the same.
+     Sources: https://attack.mitre.org/techniques/T1039/ (collect files from network shares; AN1146 unusual copying of files from mounted SMB shares); https://www.samba.org/samba/docs/current/man-html/smbclient.1.html (recurse and mget copy every file matching a mask); https://raw.githubusercontent.com/fortra/impacket/master/impacket/smb3structs.py (SMB2 header: Command, Flags, MessageID, TreeID; SMB2TreeConnect PathOffset/PathLength; SMB2Read FileID after Length and Offset); detection: https://attack.mitre.org/techniques/T1039/ (DET0410 file access to network shares followed by copy operations)
+     References: ATT&CK T1039; CAPEC none found; CVE none found
+     Thresholds: 4 distinct files in 60 s per (client, server), one alert per window; override with MMT_SEC_SMB_COLLECT_FILES (2 to 16) and MMT_SEC_SMB_COLLECT_SECS. Hashed fixed-size tables: a collision can reset a count.
+     Evidence: lab/shared/G1 samba-ad/smb-collection.pcap (real smbclient recurse mget against a real Samba 4.19.5 AD DC); benign: lab/mmt/G1 smb-files-benign.pcap (real smbclient, three single-file copies), samba-ad/smb-collection-benign.pcap, samba-ad/benign.pcap, winreg-query.pcap (pipe reads on IPC$), batch-2 samba-ad psexec.pcap and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="380" type_property="ATTACK"
+    description="Data from network shared drive (T1039): SMB2 READ of 4 or more distinct files from one server within 60 s (bulk share collection; IPC$, SYSVOL and NETLOGON excluded)">
+    <event value="COMPUTE" event_id="1"
+        description="SMB2 READ request that brings the client's distinct-file count on this server to the threshold within the window"
+        boolean_expression="((tcp.payload_len &gt; 67)&amp;&amp;(#em_smb_collect(tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline unsigned int em_u16( const unsigned char *p ){ return (unsigned int) p[0] | ( (unsigned int) p[1] << 8 ); }
+static inline unsigned int em_u32( const unsigned char *p ){ return (unsigned int) p[0] | ( (unsigned int) p[1] << 8 ) | ( (unsigned int) p[2] << 16 ) | ( (unsigned int) p[3] << 24 ); }
+static inline unsigned int em_fid( const unsigned char *q ){ return em_u32( q ) ^ ( em_u32( q + 4 ) * 31u ) ^ ( em_u32( q + 8 ) * 131u ) ^ ( em_u32( q + 12 ) * 1031u ) ^ 1u; }
+
+static int SC_FILES = 4;     /* distinct files read from one server ... */
+static long SC_SECS = 60;    /* ... within this many seconds */
+void on_load(){
+	const char *e = getenv( "MMT_SEC_SMB_COLLECT_FILES" ), *w = getenv( "MMT_SEC_SMB_COLLECT_SECS" );
+	if( e ){ int v = atoi( e ); if( v > 1 && v <= 16 ) SC_FILES = v; }
+	if( w ){ long v = atol( w ); if( v > 0 ) SC_SECS = v; }
+	mmt_info( "smb_collection files=%d secs=%ld", SC_FILES, SC_SECS );
+}
+
+/* Per SMB connection (client, server, client port): pending TREE_CONNECTs to IPC$, SYSVOL or NETLOGON (by MessageId) and the
+   TreeIds the server gave them, whose READs are not counted (named pipes, Group Policy and logon-script processing). */
+#define TC_SLOTS 2048
+struct em_tc { unsigned int c, sv, cp; unsigned int pmid[4]; unsigned int tree[8]; unsigned int np, nt; };
+static struct em_tc em_tc_tab[TC_SLOTS];
+static inline struct em_tc *em_tc_get( unsigned int c, unsigned int sv, unsigned int cp ){
+	struct em_tc *t = &em_tc_tab[ ( c * 2654435761u ^ sv * 40503u ^ cp * 97u ) % TC_SLOTS ];
+	if( t->c != c || t->sv != sv || t->cp != cp ){ memset( t, 0, sizeof( *t ) ); t->c = c; t->sv = sv; t->cp = cp; }
+	return t;
+}
+/* 1 when the UTF-16LE share path (bytes q, m) ends with \IPC$, \SYSVOL or \NETLOGON (case-insensitive). */
+static inline int em_share_excluded( const unsigned char *q, size_t m ){
+	char last[16]; size_t k, start = 0, ln = 0;
+	for( k = 0; k + 1 < m; k += 2 ) if( q[k] == '\\' && q[k+1] == 0 ) start = k + 2;
+	for( k = start; k + 1 < m && ln < 15; k += 2 ){ unsigned char ch = q[k]; if( ch >= 'a' && ch <= 'z' ) ch -= 32; last[ln++] = (char) ch; }
+	last[ln] = 0;
+	return strcmp( last, "IPC$" ) == 0 || strcmp( last, "SYSVOL" ) == 0 || strcmp( last, "NETLOGON" ) == 0;
+}
+
+/* Per (client, server): distinct FileIds read in the current window. */
+#define RW_SLOTS 2048
+struct em_rw { unsigned int c, sv; long t0; unsigned int fid[16]; int nf, fired; };
+static struct em_rw em_rw_tab[RW_SLOTS];
+static inline int em_count_read( unsigned int c, unsigned int sv, unsigned int fid, long now ){
+	struct em_rw *w = &em_rw_tab[ ( c * 2654435761u ^ sv * 40503u ) % RW_SLOTS ];
+	int k;
+	if( w->c != c || w->sv != sv || now - w->t0 > SC_SECS ){ w->c = c; w->sv = sv; w->t0 = now; w->nf = 0; w->fired = 0; }
+	for( k = 0; k < w->nf; k++ ) if( w->fid[k] == fid ) return 0;
+	if( w->nf < 16 ) w->fid[ w->nf++ ] = fid;
+	if( ! w->fired && w->nf >= SC_FILES ){ w->fired = 1; return 1; }
+	return 0;
+}
+
+/* Walks the SMB2 messages of a TCP segment: TREE_CONNECT request/response bookkeeping, then SMB2 READ requests counted per
+   distinct FileId outside excluded trees. 1 when a client reaches SC_FILES distinct files on one server within SC_SECS. */
+static inline int em_smb_collect( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len, h, off, pl;
+	unsigned int s, d, cmd, mid, tree, k;
+	struct em_tc *t;
+	int hit = 0;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 68 ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst );
+	for( h = 0; h + 64 <= n; h++ ){
+		if( p[h] != 0xfe || p[h+1] != 'S' || p[h+2] != 'M' || p[h+3] != 'B' || em_u16( p + h + 4 ) != 64 ) continue;
+		cmd = em_u16( p + h + 12 ); mid = em_u32( p + h + 24 ); tree = em_u32( p + h + 36 );
+		if( em_u32( p + h + 16 ) & 1u ){
+			/* response, server to client */
+			if( cmd == 3 && em_u32( p + h + 8 ) == 0 ){
+				t = em_tc_get( d, s, (unsigned int) dport );
+				for( k = 0; k < t->np && k < 4; k++ ) if( t->pmid[k] == mid + 1u ){
+					t->pmid[k] = 0;
+					if( t->nt < 8 ) t->tree[ t->nt++ ] = tree;
+				}
+			}
+			continue;
+		}
+		if( cmd == 3 && h + 72 <= n ){
+			off = em_u16( p + h + 68 ); pl = em_u16( p + h + 70 );
+			if( off >= 64 && h + off + pl <= n && em_share_excluded( p + h + off, pl ) ){
+				t = em_tc_get( s, d, (unsigned int) sport );
+				t->pmid[ t->np % 4 ] = mid + 1u; if( t->np < 4 ) t->np++;
+			}
+		} else if( cmd == 8 && h + 96 <= n ){
+			t = em_tc_get( s, d, (unsigned int) sport );
+			for( k = 0; k < t->nt; k++ ) if( t->tree[k] == tree ) break;
+			if( k == t->nt && em_count_read( s, d, em_fid( p + h + 80 ), now->tv_sec ) ) hit = 1;
+		}
+	}
+	return hit;
+}
+]]></embedded_functions>
+</beginning>

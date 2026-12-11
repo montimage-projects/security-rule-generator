@@ -1,0 +1,23 @@
+capture	technique	tactic	protocol	tool	paper_RS1..RS6
+T1008-Fallback_Channels-SMB2	T1008	Command and Control	SMB2	Covenant	● ● ● ● ● ●
+T1020.001-Automated_Exfiltration-SSH	T1020.001	Exfiltration	SSH	SSH, Scapy	● ● ● ● ● ●
+T1029-Scheduled_Transfer-HTTP	T1029	Exfiltration	HTTP	Covenant, Powershell	● ● ● ● ● ●
+T1030-Data_Transfer_Size_Limits-FTP	T1030	Exfiltration	FTP	ftp, split	● ● ● ● ● ●
+T1047-Windows_Management_Instrumentation-HTTP	T1047	Execution	HTTP	Metasploit	● ● ● ● ● ●
+T1053.002-Scheduled_Task_Job-HTTP	T1053.002	Persistence	HTTP	Caldera, At	● ● ● ● ● ●
+T1090.001-Proxy-HTTP	T1090.001	Command and Control	HTTP	Covenant	● ● ● ● ● ●
+T1095-Non-Application_Layer_Protocol-TCP	T1095	Command and Control	TCP	Caldera, manx	● ● ● ● ● ●
+T1102.003-Web_Service-TLS	T1102.003	Command and Control	TLS	Covenant, Google Drive API	● ● ● ● ● ●
+T1114.002-Email_Collection-HTTP	T1114.002	Collection	HTTP	PowerShell	● ● ● ● ● ●
+T1132.001-Data_Encoding-HTTP	T1132.001	Command and Control	HTTP	Metasploit, curl, base64	● ● ● ● ● ●
+T1197-BITS_Jobs-TCP	T1197	Persistence	TCP	BITSADMIN,METASPLOIT	● ● ● ● ● ●
+T1199-Trusted_Relationship-RDP	T1199	Initial Access	RDP	RDP	● ● ● ● ● ●
+T1221-Template_Injection	T1221	Defense Evasion	-	Sitios web convencionales (Gmail)	● ● ● ● ● ●
+T1491.001-Defacement-TCP	T1491.001	Impact	TCP	PowerShell	● ● ● ● ● ●
+T1543.003-Create_or_Modify_System_Process-TCP	T1543.003	Persistence	TCP	Metasploit	● ● ● ● ● ●
+T1563.002-Remote_Service_Session_Hijacking-RDP	T1563.002	Lateral Movement	RDP	tscon.exe	● ● ● ● ● ●
+T1572-Protocol_Tunneling-SSH	T1572	Command and Control	SSH	SSH, Metasploit	● ● ● ● ● ●
+T1598.003-Phishing_for_Information	T1598.003	Reconnaissance	-	SEToolKit	● ● ● ● ● ●
+T1612-Build_Image_on_Host-SSH1	T1612	Defense Evasion	SSH	DockerAPI, SSH	● ● ● ● ● ●
+T1612-Build_Image_on_Host-SSH2	T1612	Defense Evasion	SSH	DockerAPI, SSH	● ● ● ● ● ●
+T1659-Content_Injection-TCP	T1659	Initial Access	TCP	dhcpstarv, Metasploit	● ● ● ● ● ●

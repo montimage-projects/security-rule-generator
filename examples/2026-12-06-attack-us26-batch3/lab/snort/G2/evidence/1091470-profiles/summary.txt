@@ -1,0 +1,42 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091470 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance email-bomb.pcap: lab capture, sha256 10a3b44d2653 matches, cyberlab verify 5 check(s) ok, lab smtp-delivery, 2101 frames
+PASS provenance benign-mail.pcap: lab capture, sha256 06113223183b matches, cyberlab verify 7 check(s) ok, lab smtp-delivery, 21 frames
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed
+PASS attack    email-bomb.pcap: 50 alert(s) for sid 1091470 (need >= 1)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS benign    benign-mail.pcap: 0 alerts for sid 1091470
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed (-k all)
+NOTE profile   original default(-k all) email-bomb.pcap: 0 alert(s) for sid 1091470 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   original default(-k all) benign-mail.pcap: 0 alert(s) for sid 1091470, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad email-bomb.pcap: email-bomb.pcap, 2101 frames, 2101 tcp, sha256 542d98b2825b matches, source sha256 10a3b44d2653 matches, source verify PASS (5 checks)
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed (-k all)
+PASS profile   checksum-bad/email-bomb.pcap default(-k all): 0 alert(s) for sid 1091470, same verdict as the original (< 1 alert(s))
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed
+PASS profile   checksum-bad/email-bomb.pcap -k none: 50 alert(s) for sid 1091470, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-mail.pcap: benign-mail.pcap, 21 frames, 21 tcp, sha256 592f6b6bf572 matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   checksum-bad/benign-mail.pcap default(-k all): 0 alert(s) for sid 1091470, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS profile   checksum-bad/benign-mail.pcap -k none: 0 alert(s) for sid 1091470, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng email-bomb.pcap: email-bomb.pcapng, 2101 frames, format only, sha256 64cf2c4b35b4 matches, source sha256 10a3b44d2653 matches, source verify PASS (5 checks)
+PASS runtime   email-bomb.pcapng: exit 0, 2101 packets analyzed (-k all)
+PASS profile   pcapng/email-bomb.pcapng default(-k all): 0 alert(s) for sid 1091470, same verdict as the original (< 1 alert(s))
+PASS runtime   email-bomb.pcapng: exit 0, 2101 packets analyzed
+PASS profile   pcapng/email-bomb.pcapng -k none: 50 alert(s) for sid 1091470, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-mail.pcap: benign-mail.pcapng, 21 frames, format only, sha256 ae2ee9e090cd matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed (-k all)
+PASS profile   pcapng/benign-mail.pcapng default(-k all): 0 alert(s) for sid 1091470, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed
+PASS profile   pcapng/benign-mail.pcapng -k none: 0 alert(s) for sid 1091470, same verdict as the original (0 alerts)
+SHA256 9eaeee486ed7953042ceea3d2aa3abe8851507d8469066fda6eb0fbd24a0cbfa ~/experiments/attack-us26-b3/rulegen/snort-G2/rules/1091470.T1667-Email_Bombing-TCP.rules
+SHA256 10a3b44d26539b82c8cf0f8d454da07fa86cbdfa5f1716e01a6e085d53005e64 ~/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/email-bomb.pcap
+SHA256 06113223183bb14d9efbb9ed00e8e3664af34b83e20087051a165390a7d3ac0f ~/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/benign-mail.pcap
+SHA256 542d98b2825be497ad0996d3d16142fb2da200f33b68db1f01903fc07a8db162 ~/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/checksum-bad/email-bomb.pcap
+SHA256 592f6b6bf572439206b4c8f830b853aa7112ad0d8848897140694e97bd8abf17 ~/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/checksum-bad/benign-mail.pcap
+SHA256 64cf2c4b35b450e7292dc1d7c6b83d6c447045a7a5d1d96e73c5de2eef8b1f01 ~/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/pcapng/email-bomb.pcapng
+SHA256 ae2ee9e090cd3d7d1dfaabcef0a9708e758fcaa15321f8b2cc1a458c4fab347e ~/experiments/attack-us26-b3/rulegen/snort-G2/profcopy/smtp-delivery/out/profiles/pcapng/benign-mail.pcapng
+RESULT PASS

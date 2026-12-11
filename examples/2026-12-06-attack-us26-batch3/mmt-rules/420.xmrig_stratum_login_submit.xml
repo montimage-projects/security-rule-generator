@@ -1,0 +1,41 @@
+<beginning>
+<!-- Attack: resource hijacking (T1496): a downloaded XMRig miner logs in to a mining pool over the Stratum JSON-RPC protocol and then streams submit messages with found nonces, spending the victim's CPU on cryptocurrency mining.
+     Signal: TCP payload, client to pool, any port: a JSON object whose "method" is "login" together with the keys "agent" and "pass" (XMRig Client::login), or whose "method" is "submit" together with "job_id" and "nonce" (Client::submit); whitespace after colons is tolerated; distinctive because these method and key names are the Monero Stratum mining dialect, not generic JSON-RPC.
+     Sources: https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp (login params login/pass/agent, submit params id/job_id/nonce/result); detection: https://www.snort.org/rule_docs/1-45549 (Talos rule: stratum data with "method", "agent" and "XMRig")
+     References: ATT&CK T1496; CAPEC none found; CVE none found
+     Scope: cleartext Stratum only (stratum+ssl and the miner download over HTTPS are not seen); one alert per matching segment.
+     Evidence: traces/g3-xmrig-stratum/attack.pcap (reimplementation of XMRig messages, spaced JSON) and lab/mmt/G3/xmrig_compact.pcap (crafted, compact JSON); benign g3-xmrig-stratum/benign.pcap (generic JSON-RPC on the same port) and the 8 benign-noise traces. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="420" type_property="ATTACK"
+    description="Cryptomining (T1496): Stratum mining login (agent/pass) or share submit (job_id/nonce) in a TCP payload">
+    <event value="COMPUTE" event_id="1" description="TCP payload with a Stratum login or submit message"
+        boolean_expression="((tcp.payload_len &gt; 20) &amp;&amp; (#em_stratum( tcp.p_payload, tcp.payload_len ) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_st_find( const char *h, size_t n, const char *s ){
+	size_t i, m = strlen( s );
+	if( h == NULL || n < m ) return -1;
+	for( i = 0; i + m <= n; i++ ) if( memcmp( h + i, s, m ) == 0 ) return (int) i;
+	return -1;
+}
+static inline int em_stratum( const void *payload, double len ){
+	const char *h = (const char *) payload;
+	size_t n = (size_t) len, i;
+	int p;
+	if( h == NULL || n < 20 ) return 0;
+	if( n > 4096 ) n = 4096;
+	p = em_st_find( h, n, "\"method\"" );
+	if( p < 0 ) return 0;
+	i = (size_t) p + 8;
+	while( i < n && (h[i] == ' ' || h[i] == '\t') ) i++;
+	if( i >= n || h[i] != ':' ) return 0;
+	i++;
+	while( i < n && (h[i] == ' ' || h[i] == '\t') ) i++;
+	if( i + 8 <= n && memcmp( h + i, "\"login\"", 7 ) == 0 )
+		return ( em_st_find( h, n, "\"agent\"" ) >= 0 && em_st_find( h, n, "\"pass\"" ) >= 0 ) ? 1 : 0;
+	if( i + 9 <= n && memcmp( h + i, "\"submit\"", 8 ) == 0 )
+		return ( em_st_find( h, n, "\"job_id\"" ) >= 0 && em_st_find( h, n, "\"nonce\"" ) >= 0 ) ? 1 : 0;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

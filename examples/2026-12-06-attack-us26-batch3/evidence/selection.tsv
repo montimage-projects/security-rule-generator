@@ -1,0 +1,36 @@
+capture	technique	tactic	origin	attack	protocol	tool	group	paper_RS1	RS2	RS3	RS4	RS5	RS6	mmt_rules	snort_sids	suricata_sids
+T1039-Data_from_Network_Shared_Drive-SMB	T1039	Collection	New	Download files of interest from a shared network location	SMB	Comando Net Use	G1	●	○	●	●	●	●	380	1091401	1092401
+T1087.002-Account_Discovery-HTTP	T1087.002	Discovery	New	Active Directory domain account discovery	HTTP	Caldera, net	G1	●	●	●	●	●	●	381	1091405	1092402, 1092403
+T1112-Modify_Registry-WINREG	T1112	Defense Evasion	New	Remote Windows Registry modification	WINREG	reg (Remoto)	G1	●	○	●	●	●	●	382	1091410	1092404
+T1207-Rogue_Domain_Controller-DCERPC	T1207	Defense Evasion	New	DCShadow: Register a rogue Domain Controller to manipulate Active Directory data	DCERPC	mimikazt	G1	●	○	●	●	●	●	383	1091415	1092405
+T1615-Group_Policy_Discovery-TCP	T1615	Discovery	New	Execute PowerShell commands to obtain Group Policy configuration information	TCP	PowerShell	G1	●	○	●	●	●	●	384	1091420	1092407
+T1534-Internal_Spear-phishing-SMTP	T1534	Lateral Movement	New	Internal phishing between domain-joined hosts using an enabled mail server	SMTP	MailEnabler, Thunderbird	G2	●	○	●	●	●	●	395	1091450	1092450
+T1566.001-Phishing-SMTP	T1566.001	Initial Access	CIC2018	Send emails containing malicious documents	SMTP	-	G2	●	1/2	●	●	●	●	396	1091455	1092455
+T1566.002-Phishing	T1566.002	Initial Access	New	Gain initial access through social engineering using an email link that downloads a payload establishing a session on the victim host	-	SEToolKit, Metasploit	G2	●	1/2	●	●	●	●	397	1091460	1092460
+T1589.002-Gather_Victim_Identity_Information-SMTP	T1589.002	Reconnaissance	New	Collect and validate email accounts	SMTP	theHarvester, bulk-email-verifier	G2	●	○	●	●	●	●	398	1091465	1092465
+T1667-Email_Bombing-TCP	T1667	Impact	New	Massive email flooding against the victim's mail server over TCP	TCP	swaks	G2	●	○	●	●	●	●	399	1091470	1092470
+T1189-Drive-by_Compromise-HTTP1	T1189	Initial Access	New	HTML Exploit I - HTML Compiler	HTTP	Apache, Shadyantra	G2	1/2	1/2	●	●	●	●	400	1091475	1092475, 1092476
+T1189-Drive-by_Compromise-HTTP2	T1189	Initial Access	New	HTML Exploit II - Executable Download	HTTP	Apache, Shadyantra	G2	1/2	1/2	●	●	●	●	401	1091480	1092480
+T1505.003-Server_Software_Component-HTTP	T1505.003	Persistence	New	Web shell	HTTP	Metasploit	G2	●	○	●	●	●	●	402	1091485	1092485, 1092486, 1092487
+T1041-Exfiltration_Over_C2_Channel-HTTP	T1041	Exfiltration	New	Exfiltration over the C2 channel	HTTP	Caldera	G3	○	●	●	●	●	●	415	1091520, 1091521	1092520
+T1104-Multi-Stage_Channels	T1104	Command and Control	New	Remote session with C2 communications	-	RDP, Covenant	G3	○	●	●	●	●	●	416	1091525, 1091526	1092521
+T1665-Hide_Infrastructure-HTTP	T1665	Command and Control	New	Hide the C2 server behind a proxy	HTTP	Metasploit, HTTP Server	G3	●	○	●	●	●	●	417	1091530	—
+T1573.002-Encrypted_Channel-SSL	T1573.002	Command and Control	New	Encrypt the connection to the C2 server	SSL	Metasploit, OpenSSL	G3	●	○	●	●	●	●	418	—	1092523
+T1001.003-Data_Obfuscation-TLS	T1001.003	Command and Control	New	Spoof secure communication protocols such as SSL or TLS	TLS	FakeTLS (raykaryshyn Github)	G3	●	○	●	●	●	●	419	1091540	1092524
+T1496-Resource_Hijacking	T1496	Impact	New	Download and execute cryptocurrency mining software	-	XMRIG	G3	●	○	●	●	●	●	420	1091545, 1091546	1092525
+T1218.010-System_Binary_Proxy_Execution-TLS	T1218.010	Defense Evasion	New	Remote COM scriptlet execution	TLS	Regsvr32.exe	G3	●	○	●	●	●	●	421	1091550	1092526
+T1537-Transfer_Data_to_Cloud_Account-TCP	T1537	Exfiltration	New	Transfer files between accounts using a cloud service	TCP	OneDrive	G3	●	○	●	●	●	●	—	1091555	1092527
+T1567.002-Exfiltration_over_Web_Service-TCP	T1567.002	Exfiltration	New	Exfiltrate data from a host to the cloud	TCP	Google Drive	G3	●	○	●	●	●	●	—	1091560	1092528
+T1585.001-Establish_Accounts-TCP	T1585.001	Resource Development	New	Create social media accounts	TCP	Sitios web convencionales (Facebook, Github, Microsoft ...)	G3	●	○	●	●	●	●	—	—	—
+T1018-Remote_System_Discovery-TCP	T1018	Discovery	New	Service and port discovery	TCP	nmap	G4	○	●	●	●	●	●	433, 434	1091590	1092590
+T1602.001-Data_from_Configuration_Repository-SNMP	T1602.001	Collection	New	Collect MIB information from a network device	SNMP	Metasploit	G4	○	●	●	●	●	●	435	1091595	1092591
+T1011-Exfiltration_Over_Other_Network_Medium-TCP	T1011	Exfiltration	New	Exfiltrate a plaintext file to the attacker's server over TCP port 8080 using Netcat	TCP	netcat	G4	●	○	●	●	●	●	436	1091600	1092592
+T1542.005-Pre-OS_Boot-TFTP	T1542.005	Persistence	New	Modify an operating system image by spoofing a TFTP server	TFTP	SSH	G4	●	●	●	●	●	●	437	1091605	1092593
+T1105-Ingress_Tool_Transfer-FTP	T1105	Command and Control	New	Transfer files from a C2 server to a previously compromised host	FTP	Metasploit, FTP	G4	●	●	●	●	●	●	438	1091610	1092594
+T1570-Lateral_Tool_Transfer-FTP	T1570	Lateral Movement	New	Transfer tools between compromised hosts using file-sharing protocols	FTP	Metasploit	G4	●	●	●	●	●	●	439	1091615	1092595
+T1568.001-Dynamic_Resolution-DNS	T1568.001	Command and Control	New	Hide the C2 server using a DNS server with low TTL and Fast Flux	DNS	bind, Metasploit	G4	●	●	●	●	●	●	440	1091620	1092596
+T1001.002-Data_Obfuscation-SSH	T1001.002	Command and Control	New	Embed sensitive information into a JPG image	SSH	Covenant, SSH, scp, Powershell	G4	●	○	●	●	●	●	—	—	—
+T1021.004-Remote_Services-SSH	T1021.004	Lateral Movement	New	SSH session	SSH	SSH	G4	●	○	●	●	●	●	—	—	—
+T1200-Hardware_Additions-SSH	T1200	Initial Access	New	Hardware addition	SSH	SSH Server + USB(Simular USB con MV con SO)	G4	●	○	●	●	●	●	441	1091625	1092597
+T1599.001-Network_Boundary_Bridging-SSH1	T1599.001	Defense Evasion	New	Modify network policies to allow outbound traffic from the internal network	SSH	iptables	G4	●	○	●	●	●	●	—	—	—
+T1599.001-Network_Boundary_Bridging-SSH2	T1599.001	Defense Evasion	New	Modify network policies to allow outbound traffic from the internal network	SSH	iptables	G4	●	○	●	●	●	●	—	—	—

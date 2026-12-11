@@ -1,0 +1,4 @@
+c5af3814ff92adbf5690d2c5720944953684a0ec07d23eb02c85f1d8474b9fd7  gpo-base-benign.pcap
+394a008658e31d389f4450e9a0d286915b56fec83720b67db3efe46b9a28f5db  gpo-objcat.pcap
+36dadfba8c1fc3fd08cd4c4b177ced02b5aff3b1811e5d4c58f8f44555e1f1b7  smb-files-benign.pcap
+a62d1ede4662ebf1c5efeb8fdb68a777b0bb71bfbb6b10862b632005af6b37e2  winreg-net-setvalue.pcap

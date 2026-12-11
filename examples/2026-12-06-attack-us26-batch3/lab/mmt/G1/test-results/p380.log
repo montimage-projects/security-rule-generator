@@ -1,0 +1,31 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   380.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   smb-collection.pcap exit=0
+PASS attack    smb-collection.pcap: 1 alert(s) for rule 380 (need >= 1)
+     sample: 10,0,"",1796548293,380,"detected","attack","Data from network shared drive (T1039): SMB2 READ of 4 or more distinct files from one server within 60 s (bulk share collection; IPC$, SYSVOL and NETLOGON excluded)",{"event_1":{"timestamp":1796546274.395262,"counter":117,"attributes":[["meta.utime",1796546274.395262],["ip.src","203.0.113.110"],["ip.dst","203.0.113.100"],["tcp.src_port",49276],["tcp.des
+PASS runtime   smb-collection-benign.pcap exit=0
+PASS benign    smb-collection-benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   smb-files-benign.pcap exit=0
+PASS benign    smb-files-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad smb-collection.pcap: smb-collection.pcap, 137 frames, 132 tcp, sha256 f3ede59d3a4c matches, source sha256 3372a2ead7fa matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/smb-collection.pcap: 1 alert(s) for rule 380, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad smb-collection-benign.pcap: smb-collection-benign.pcap, 45 frames, 40 tcp, sha256 e4230b318906 matches, source sha256 6d782c54bc42 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/smb-collection-benign.pcap: 0 alert(s) for rule 380, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad benign.pcap: benign.pcap, 159 frames, 154 tcp, sha256 8755d1f2d54e matches, source sha256 166bd42243e2 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/benign.pcap: 0 alert(s) for rule 380, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad smb-files-benign.pcap: smb-files-benign.pcap, 101 frames, 96 tcp, sha256 c9f628c375ff matches, source sha256 36dadfba8c1f matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/smb-files-benign.pcap: 0 alert(s) for rule 380, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng smb-collection.pcap: smb-collection.pcapng, 137 frames, format only, sha256 50ad26d62cfc matches, source sha256 3372a2ead7fa matches, source verify PASS (6 checks)
+PASS profile   pcapng/smb-collection.pcapng: 1 alert(s) for rule 380, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng smb-collection-benign.pcap: smb-collection-benign.pcapng, 45 frames, format only, sha256 6341aeb63693 matches, source sha256 6d782c54bc42 matches, source verify PASS (4 checks)
+PASS profile   pcapng/smb-collection-benign.pcapng: 0 alert(s) for rule 380, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng benign.pcap: benign.pcapng, 159 frames, format only, sha256 5c7886dd3d5d matches, source sha256 166bd42243e2 matches, source verify PASS (7 checks)
+PASS profile   pcapng/benign.pcapng: 0 alert(s) for rule 380, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng smb-files-benign.pcap: smb-files-benign.pcapng, 101 frames, format only, sha256 6cd2964657e8 matches, source sha256 36dadfba8c1f matches, source verify PASS (4 checks)
+PASS profile   pcapng/smb-files-benign.pcapng: 0 alert(s) for rule 380, same verdict as the original (0 alerts)
+RESULT PASS

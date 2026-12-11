@@ -1,0 +1,61 @@
+<beginning>
+<!-- Attack: after planting a command web shell on a web server, the adversary sends it OS commands in a request parameter (classic PHP/CGI shells read cmd and pass it to system()) and reads the output in the response.
+     Signal: HTTP, client to server, a request whose query string has a parameter named cmd (?cmd= or &amp;cmd=), or a form body whose cmd parameter starts the body or follows &amp;; per request, no window; distinctive because web applications rarely take a raw command parameter, while the public command shells use exactly that name.
+     Sources: https://attack.mitre.org/techniques/T1505/003/; https://github.com/nsacyber/Mitigating-Web-Shells
+     References: ATT&CK T1505.003; CVE none found
+     Strength: heuristic
+     Constants: cmd parameter https://gitlab.com/kalilinux/packages/webshells/-/raw/d7834ab03f27d58693a6e8d423430c4038cb2caa/php/simple-backdoor.php line 5 and line 15 (?cmd=cat+/etc/passwd)
+     Property 624 (mmt-G2). Evidence: http-delivery/webshell.pcap (inert CGI; GET ?cmd=id, ?cmd=whoami, POST cmd=). Scans http.p_data bounded by http.p_data_len. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="624" type_property="ATTACK"
+    description="Web shell command (T1505.003): HTTP request passing a cmd parameter (query string or form body).">
+    <event value="COMPUTE" event_id="1" description="HTTP request with a cmd parameter in the query string or the form body"
+           boolean_expression="(#em_624_cmd(http.p_data, http.p_data_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_624_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_624_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_624_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_624_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_624_cmd( const void *p, double len ){
+    const char *b = p;
+    size_t n = (size_t) len;
+    long eol, e;
+    if( b == NULL || n < 8 || !em_624_is_request( b, n ) ) return 0;
+    eol = em_624_find( b, n, "\r\n", 0 );
+    if( eol < 0 ) eol = (long) n;
+    if( em_624_find( b, (size_t) eol, "?cmd=", 0 ) >= 0 || em_624_find( b, (size_t) eol, "&cmd=", 0 ) >= 0 ) return 1;
+    e = em_624_find( b, n, "\r\n\r\n", 0 );
+    if( e < 0 ) return 0;
+    e += 4;
+    if( em_624_starts( b + e, n - (size_t) e, "cmd=" ) ) return 1;
+    return em_624_find( b, n, "&cmd=", (size_t) e ) >= 0 ? 1 : 0;
+}
+]]></embedded_functions>
+</beginning>

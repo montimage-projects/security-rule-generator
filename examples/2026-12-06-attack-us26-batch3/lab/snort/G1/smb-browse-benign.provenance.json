@@ -1,0 +1,146 @@
+{
+ "trace": "smb-browse-benign.pcap",
+ "origin": "lab capture",
+ "generator": "samba-ad-lookalike mode smb-browse-benign",
+ "lab": "samba-ad-lookalike",
+ "created_at": "2026-12-06T08:56:40Z",
+ "frames": 91,
+ "sha256": "6fc3a59a8cc77ae88c0e0d77c9a829049b25a32aa942ae93e0c2b2f90df7790a",
+ "project": "cyberlab-attack-us26-b3-snort-g1-samba-ad",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-attack-us26-b3-snort-g1-samba-ad-generator:latest@sha256:88dca67dfc75",
+  "cyberlab-attack-us26-b3-snort-g1-samba-ad-victim:latest@sha256:2efb83782fbd",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "203.0.113.110",
+   "ipv6": "",
+   "mac": "32:62:01:d2:ba:f3"
+  },
+  "victim": {
+   "ipv4": "203.0.113.100",
+   "ipv6": "",
+   "mac": "e2:03:d5:c8:a2:d1"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> smb-browse-benign",
+ "env": {
+  "MODE": "smb-browse-benign",
+  "PCAP": "smb-browse-benign",
+  "CYBERLAB_TIMEOUT": "600"
+ },
+ "inputs": {
+  "docker-compose.yml": "03574708abf64496c9ef153a577a289b6f007c406c8fe920a064f3729fbda0b7",
+  "client-image/Dockerfile": "ac3617766d493210f7264ad4b9cac9c9697c8a983993eae03b2f4c41653da2fe",
+  "client-image/dcshadow.ldif": "9475ed4c340a116ce36f4f3e3dd59a0528eb18ff5f79b279d12bb5f28e0e8746",
+  "client-image/drsuapi_dcshadow.py": "31b6d0ffeb1b1892cb5a1664c7c9b7001214c5cb5365d0a672e45bb75f5abde7",
+  "client-image/drsuapi_getncchanges.py": "a2ac4dda5f95bc6723b6d39f4cc6df4d9687853c6017f539a0390f6f59fc19bd",
+  "client-image/drsuapi_nopriv.py": "9dc556b661208f7e95b6b5fc098b64c51b1f2109edc952a70c54010e0039ca88",
+  "client-image/krb5.conf": "bc75bf4b7d082b282fd8bf6646e9bc960f71c1ecf1e0dce217355e7ecf75927c",
+  "client-image/run.sh": "8ed161583e1f9456b4589e1c7206e973ccae27f90e692c29b91bb0830c168ee8",
+  "client-image/winreg_modify.py": "399b65cc98025bae6b4abd0a861e225d294079920501949b818c8a31c591feae",
+  "dc-image/Dockerfile": "4e3eaec6679319e11e9997af272921abe752216427c74c54b41998c441225e43",
+  "dc-image/entrypoint.sh": "6151c539e3eea26b8cc80a0d604535537f0abfe12a11fa1b84fb43d9da133663"
+ },
+ "inputs_recorded": "at generation",
+ "tool_version": "impacket = 0.12.0 (pip impacket==0.12.0, released 2024-05, inside the US26 2024-01..2026-05 window); Samba = 4.19.5 (Ubuntu 24.04 samba package); smbclient/ldap-utils from Debian 12.",
+ "era": "2024-05..2026-05",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/smb-browse-benign.pcap",
+    "host",
+    "203.0.113.110"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "source_labels": {
+    "org.opencontainers.image.source": "https://github.com/fortra/impacket",
+    "org.opencontainers.image.version": "impacket_0_12_0"
+   },
+   "command": [
+    "victim",
+    "smb-browse-benign"
+   ],
+   "ipv4_address": "203.0.113.110"
+  },
+  "victim": {
+   "build": "dc-image",
+   "ipv4_address": "203.0.113.100"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:2efb83782fbd19eb8646e8d765fa98e86900214df72a966e2985d76932ec7c67",
+   "tags": [
+    "cyberlab-attack-us26-b3-snort-g1-samba-ad-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:23:31.252885493+01:00"
+  },
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:88dca67dfc755d1b070a597a05c7c4fa56d30a948c9fb85ffc2acba6a0e7756c",
+   "tags": [
+    "cyberlab-attack-us26-b3-snort-g1-samba-ad-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:55:54.448131322+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+   "id": "sha256:10e4e5c703ae64f9436e671f066cbd14bafc78b668f2ccc74d7ca2a24a2aa9f4",
+   "tags": [
+    "ubuntu:24.04"
+   ],
+   "repo_digests": [
+    "ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-23T10:53:48.523008475Z"
+  },
+  {
+   "ref": "debian:12-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc",
+   "id": "",
+   "repo_digests": []
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

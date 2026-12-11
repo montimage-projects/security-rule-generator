@@ -1,0 +1,16 @@
+<beginning>
+<!-- Property 654: Metasploit FTP server login replies (T1105, US26 batch-3 rerun, writer mmt-G4). Evidence pcap: attack-us26-b3-g4-ftp/out/ftp-c2-download.pcap (reimplementation of auxiliary/server/ftp at 6.4.0, real tnftp client).
+     Attack: the adversary serves tools from a Metasploit FTP server (auxiliary/server/ftp) and a compromised host logs in and downloads them.
+     Signal: FTP server to client on the control connection, reply 331 with the text "User name okay, need password..." followed within 30 s on the same connection by reply 230 "Login OK"; distinctive because these reply texts are hard-coded in the Metasploit module, while vsftpd, ProFTPD and IIS send other texts (for example 331 Please specify the password.).
+     Sources: https://attack.mitre.org/techniques/T1105/; https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/server/ftp.rb; detection: none found, searched: ET open ruleset (no Metasploit FTP server reply rule)
+     References: ATT&CK T1105; CVE none found
+     Strength: signature
+     Constants: "User name okay, need password..." https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/server/ftp.rb#L44; "Login OK" https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/server/ftp.rb#L54 -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="30" property_id="654" type_property="ATTACK"
+    description="Metasploit FTP server (auxiliary/server/ftp) login: 331 User name okay, need password... then 230 Login OK on one connection (T1105 tool staging)">
+    <event value="COMPUTE" event_id="1" description="331 reply with the Metasploit text"
+        boolean_expression="((ftp.packet_response_code == 331)&amp;&amp;(ftp.packet_reponse_value == 'User name okay, need password...'))"/>
+    <event value="COMPUTE" event_id="2" description="230 Login OK on the same connection"
+        boolean_expression="((ftp.packet_response_code == 230)&amp;&amp;((ftp.packet_reponse_value == 'Login OK')&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(tcp.dest_port == tcp.dest_port.1)))))"/>
+</property>
+</beginning>

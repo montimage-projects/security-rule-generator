@@ -1,0 +1,153 @@
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **Attack.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **Signal.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **Evasions.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **Sources.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: **References.** has text
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: Sources Attack: URL
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: References ATT&CK: T1534
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rule 1092450 — T1534 Internal spearphishing (SMTP)]: References CAPEC: CAPEC-163
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **Attack.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **Signal.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **Evasions.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **Sources.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: **References.** has text
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: Sources Attack: URL
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: References ATT&CK: T1566.001
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rule 1092455 — T1566.001 Spearphishing attachment (SMTP)]: References CAPEC: CAPEC-98, CAPEC-163
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **Attack.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **Signal.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **Evasions.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **Sources.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: **References.** has text
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: Sources Attack: URL
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: References ATT&CK: T1566.002, T1036.007
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rule 1092460 — T1566.002 Spearphishing link (HTTP payload fetch)]: References CAPEC: CAPEC-98, CAPEC-163
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **Attack.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **Signal.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **Evasions.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **Sources.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: **References.** has text
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: Sources Attack: URL
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: References ATT&CK: T1589.002
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rule 1092465 — T1589.002 Email address gathering (SMTP recipient validation)]: References CAPEC: none found — searched
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **Attack.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **Signal.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **Evasions.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **Sources.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: **References.** has text
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: Sources Attack: URL
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: References ATT&CK: T1667
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rule 1092470 — T1667 Email bombing (SMTP over TCP)]: References CAPEC: none found — searched
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **Attack.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **Signal.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **Evasions.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **Sources.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: **References.** has text
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: Sources Attack: URL
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: References ATT&CK: T1189, T1218.005
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rules 1092475 and 1092476 — T1189 Drive-by compromise, HTML Exploit I (HTA)]: References CAPEC: none found — searched
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **Attack.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **Signal.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **Rule logic.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **Evasions.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **Sources.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: **References.** has text
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: Sources Attack: URL
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: References ATT&CK: T1189
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: References CVE: none found — searched
+PASS suricata-G2.md [### Rule 1092480 — T1189 Drive-by compromise, HTML Exploit II (executable download)]: References CAPEC: none found — searched
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **Attack.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **Signal.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **Rule logic.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **Look-alikes.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **Evasions.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **Sources.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: **References.** has text
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: Sources Attack: URL
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: Sources Detection: URL or 'none found — searched'
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: References ATT&CK: T1505.003
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: References CVE: none found — searched
+PASS suricata-G2.md [### Rules 1092485, 1092486 and 1092487 — T1505.003 Web shell]: References CAPEC: CAPEC-650
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment Attack: present
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment Signal: present
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment Sources: present
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment References ATT&CK: T1534
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment References CVE: none found
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment References CAPEC: CAPEC-163
+PASS 1092450.T1534-Internal_Spear-phishing-SMTP.rules: comment References: ids match the report
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment Attack: present
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment Signal: present
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment Sources: present
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment References ATT&CK: T1566.001
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment References CVE: none found
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment References CAPEC: CAPEC-98, CAPEC-163
+PASS 1092455.T1566.001-Phishing-SMTP.rules: comment References: ids match the report
+PASS 1092460.T1566.002-Phishing.rules: comment Attack: present
+PASS 1092460.T1566.002-Phishing.rules: comment Signal: present
+PASS 1092460.T1566.002-Phishing.rules: comment Sources: present
+PASS 1092460.T1566.002-Phishing.rules: comment References ATT&CK: T1566.002, T1036.007
+PASS 1092460.T1566.002-Phishing.rules: comment References CVE: none found
+PASS 1092460.T1566.002-Phishing.rules: comment References CAPEC: CAPEC-98, CAPEC-163
+PASS 1092460.T1566.002-Phishing.rules: comment References: ids match the report
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment Attack: present
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment Signal: present
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment Sources: present
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment References ATT&CK: T1589.002
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment References CVE: none found
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment References CAPEC: none found
+PASS 1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules: comment References: ids match the report
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment Attack: present
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment Signal: present
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment Sources: present
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment References ATT&CK: T1667
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment References CVE: none found
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment References CAPEC: none found
+PASS 1092470.T1667-Email_Bombing-TCP.rules: comment References: ids match the report
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment Attack: present
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment Signal: present
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment Sources: present
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment References ATT&CK: T1189, T1218.005
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment References CVE: none found
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment References CAPEC: none found
+PASS 1092475.T1189-Drive-by_Compromise-HTTP1.rules: comment References: ids match the report
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment Attack: present
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment Signal: present
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment Sources: present
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment References ATT&CK: T1189
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment References CVE: none found
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment References CAPEC: none found
+PASS 1092480.T1189-Drive-by_Compromise-HTTP2.rules: comment References: ids match the report
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment Attack: present
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment Signal: present
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment Sources: present
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment References ATT&CK: T1505.003
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment References CVE: none found
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment References CAPEC: CAPEC-650
+PASS 1092485.T1505.003-Server_Software_Component-HTTP.rules: comment References: ids match the report
+RESULT PASS

@@ -1,0 +1,8 @@
+# T1665 Hide Infrastructure behind a proxy — Metasploit reverse_http stager first-request GET.
+# Marker from lib/rex/payloads/meterpreter/uri_checksum.rb @e5ae2aa5121bcc419b131c3ed38cdbe8a6de7764:
+# the stager URI's checksum8 == 92 (URI_CHECKSUM_INITW). Here /aaa9 (bytes sum %256 == 92).
+# UA default is Rex::UserAgent.random (randomized), not a fixed marker. Via/X-Forwarded-For headers
+# represent the intermediary proxy the operator hides the real C2 behind (T1665).
+{"name":"stager-initw","method":"GET","path":"/aaa9","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 6.3; WOW64; Trident/7.0; rv:11.0) like Gecko","Via":"1.1 proxy.cdn.invalid","X-Forwarded-For":"198.51.100.70"}}
+{"name":"stager-poll","method":"GET","path":"/aaa9","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 6.3; WOW64; Trident/7.0; rv:11.0) like Gecko","Via":"1.1 proxy.cdn.invalid"}}
+{"name":"stager-poll2","method":"GET","path":"/aaa9","headers":{"User-Agent":"Mozilla/5.0 (Windows NT 6.3; WOW64; Trident/7.0; rv:11.0) like Gecko","Via":"1.1 proxy.cdn.invalid"}}

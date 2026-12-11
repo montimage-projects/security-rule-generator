@@ -1,0 +1,21 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   433.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.data_offset (354.5), tcp.flags (354.6), tcp.mss (354.32), tcp.window (354.15)
+PASS runtime   nmap-scan.pcap exit=0
+PASS attack    nmap-scan.pcap: 100 alert(s) for rule 433 (need >= 1)
+     sample: 10,0,"",1796548982,433,"detected","attack","nmap raw SYN scan probe (T1018/T1046): SYN-only, window 1024, MSS-only 24-byte TCP header",{"event_1":{"timestamp":1796545447.420770,"counter":8,"attributes":[["tcp.data_offset",6],["tcp.flags",2],["tcp.window",1024],["tcp.mss",1460]]},"event_2":{"timestamp":1796545447.420770,"counter":8,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.51.100.130
+     sample: 10,0,"",1796548982,433,"detected","attack","nmap raw SYN scan probe (T1018/T1046): SYN-only, window 1024, MSS-only 24-byte TCP header",{"event_1":{"timestamp":1796545447.420800,"counter":10,"attributes":[["tcp.data_offset",6],["tcp.flags",2],["tcp.window",1024],["tcp.mss",1460]]},"event_2":{"timestamp":1796545447.420800,"counter":10,"attributes":[["ip.src","198.51.100.140"],["ip.dst","198.51.100.1
+PASS runtime   scan-benign.pcap exit=0
+PASS benign    scan-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad nmap-scan.pcap: nmap-scan.pcap, 263 frames, 254 tcp, sha256 ef137ea29d31 matches, source sha256 5f91ee7b2d2d matches, source verify PASS (6 checks)
+PASS profile   checksum-bad/nmap-scan.pcap: 100 alert(s) for rule 433, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad scan-benign.pcap: scan-benign.pcap, 58 frames, 51 tcp, 2 udp, sha256 58d7e54132a8 matches, source sha256 3717f00d6f43 matches, source verify PASS (5 checks)
+PASS profile   checksum-bad/scan-benign.pcap: 0 alert(s) for rule 433, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng nmap-scan.pcap: nmap-scan.pcapng, 263 frames, format only, sha256 e2df6614dbc4 matches, source sha256 5f91ee7b2d2d matches, source verify PASS (6 checks)
+PASS profile   pcapng/nmap-scan.pcapng: 100 alert(s) for rule 433, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng scan-benign.pcap: scan-benign.pcapng, 58 frames, format only, sha256 971a8644ed0c matches, source sha256 3717f00d6f43 matches, source verify PASS (5 checks)
+PASS profile   pcapng/scan-benign.pcapng: 0 alert(s) for rule 433, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

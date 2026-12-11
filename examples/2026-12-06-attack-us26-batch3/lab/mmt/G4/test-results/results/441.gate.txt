@@ -1,0 +1,26 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   441.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   ssh-hw-addition.pcap exit=0
+PASS attack    ssh-hw-addition.pcap: 1 alert(s) for rule 441 (need >= 1)
+     sample: 10,0,"",1796549077,441,"detected","attack","Embedded SSH endpoint (Dropbear banner) seen: possible added hardware or implant (T1200; presence/inventory rule)",{"event_1":{"timestamp":1796546897.651355,"counter":11,"attributes":[["tcp.payload_len",570],["tcp.p_payload","SSH-2.0-dropbear_2022.83.."]]},"event_2":{"timestamp":1796546897.651355,"counter":11,"attributes":[["ip.src","198.51.100.130"],["i
+PASS runtime   ssh-benign.pcap exit=0
+PASS benign    ssh-benign.pcap: 0 alerts
+PASS runtime   scp-benign.pcap exit=0
+PASS benign    scp-benign.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad ssh-hw-addition.pcap: ssh-hw-addition.pcap, 43 frames, 38 tcp, sha256 c1e63063bf8e matches, source sha256 9aa42f128b70 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/ssh-hw-addition.pcap: 1 alert(s) for rule 441, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad ssh-benign.pcap: ssh-benign.pcap, 61 frames, 56 tcp, sha256 e5f9b1add8f9 matches, source sha256 45344c6adf6f matches, source verify PASS (8 checks)
+PASS profile   checksum-bad/ssh-benign.pcap: 0 alert(s) for rule 441, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad scp-benign.pcap: scp-benign.pcap, 76 frames, 71 tcp, sha256 7f43289f71f7 matches, source sha256 76845c429372 matches, source verify PASS (8 checks)
+PASS profile   checksum-bad/scp-benign.pcap: 0 alert(s) for rule 441, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng ssh-hw-addition.pcap: ssh-hw-addition.pcapng, 43 frames, format only, sha256 1b2bc1516871 matches, source sha256 9aa42f128b70 matches, source verify PASS (7 checks)
+PASS profile   pcapng/ssh-hw-addition.pcapng: 1 alert(s) for rule 441, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng ssh-benign.pcap: ssh-benign.pcapng, 61 frames, format only, sha256 3db2e64a132c matches, source sha256 45344c6adf6f matches, source verify PASS (8 checks)
+PASS profile   pcapng/ssh-benign.pcapng: 0 alert(s) for rule 441, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng scp-benign.pcap: scp-benign.pcapng, 76 frames, format only, sha256 9c3689392d3f matches, source sha256 76845c429372 matches, source verify PASS (8 checks)
+PASS profile   pcapng/scp-benign.pcapng: 0 alert(s) for rule 441, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

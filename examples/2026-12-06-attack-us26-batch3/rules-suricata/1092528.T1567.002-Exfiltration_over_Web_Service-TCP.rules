@@ -1,0 +1,7 @@
+# T1567.002-Exfiltration_over_Web_Service-TCP  (sid 1092528)  PRESENCE-ONLY
+# Attack: The adversary uploads collected data from a host to Google Drive through the Google API endpoint over HTTPS instead of the C2 channel.
+# Signal: TLS ClientHello from client to server whose SNI is exactly www.googleapis.com (the Drive API host); this is a presence-only rule (Google API use), not distinctive of exfiltration: many benign Google API clients use the same SNI.
+# Sources: https://attack.mitre.org/techniques/T1567/002/ (technique); https://docs.suricata.io/en/suricata-7.0.0/rules/tls-keywords.html (tls.sni); detection: none found
+# References: ATT&CK T1567.002; CAPEC none found; CVE none found
+# Lab: examples/2026-12-06-attack-us26-batch3/lab/shared/G3/g3-tls-c2
+alert tls any any -> any any (msg:"LOCAL-G3 POLICY T1567.002 PRESENCE-ONLY TLS SNI www.googleapis.com (Google Drive API reachable)"; flow:established,to_server; tls.sni; content:"www.googleapis.com"; nocase; bsize:18; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1567/002/; metadata:mitre_technique_id T1567.002; sid:1092528; rev:1;)

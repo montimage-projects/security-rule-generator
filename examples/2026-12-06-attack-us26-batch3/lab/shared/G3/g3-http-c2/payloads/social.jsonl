@@ -1,0 +1,6 @@
+# T1585.001 Establish Accounts: Social Media — create accounts on conventional web sites.
+# Account-registration POSTs to GitHub/Facebook/Microsoft signup endpoints (Host header names the site;
+# no egress — the lab nginx answers). On the wire this is normal account creation: see doc, writers decide.
+{"name":"github-join","method":"POST","path":"/signup","headers":{"Host":"github.com","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0","Content-Type":"application/x-www-form-urlencoded"},"body":"login=lab_persona_01&email=persona01@mail.invalid&password=inert-not-a-secret"}
+{"name":"facebook-reg","method":"POST","path":"/reg/","headers":{"Host":"www.facebook.com","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0","Content-Type":"application/x-www-form-urlencoded"},"body":"firstname=Lab&lastname=Persona&reg_email__=persona01@mail.invalid"}
+{"name":"microsoft-signup","method":"POST","path":"/signup","headers":{"Host":"signup.live.com","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0","Content-Type":"application/x-www-form-urlencoded"},"body":"MemberName=persona01@mail.invalid&NewPassword=inert-not-a-secret"}

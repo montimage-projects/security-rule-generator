@@ -1,0 +1,127 @@
+--------------------------------------------------
+WARNING: /in/rules.rules:170 1:1093560:1 has no service with ssl option
+o")~   Snort++ 3.7.3.0
+--------------------------------------------------
+Loading /etc/snort/snort.lua:
+Loading snort_defaults.lua:
+Finished snort_defaults.lua:
+	ips
+	active
+	alerts
+	daq
+	decode
+	host_cache
+	host_tracker
+	hosts
+	packets
+	process
+	search_engine
+	so_proxy
+	stream_icmp
+	stream_tcp
+	stream_udp
+	stream_user
+	stream_file
+	arp_spoof
+	back_orifice
+	dns
+	imap
+	netflow
+	normalizer
+	pop
+	rpc_decode
+	sip
+	ssh
+	cip
+	dnp3
+	iec104
+	classifications
+	references
+	binder
+	wizard
+	appid
+	js_norm
+	file_policy
+	file_id
+	smtp
+	http_inspect
+	ftp_server
+	ftp_client
+	mms
+	modbus
+	s7commplus
+	dce_smb
+	dce_udp
+	dce_http_server
+	port_scan
+	ftp_data
+	http2_inspect
+	gtp_inspect
+	dce_http_proxy
+	dce_tcp
+	telnet
+	ssl
+	stream_ip
+	stream
+	output
+	trace
+	network
+Finished /etc/snort/snort.lua:
+Loading file_id.rules_file:
+Loading file_magic.rules:
+Finished file_magic.rules:
+Finished file_id.rules_file:
+Loading rule args:
+Loading /in/rules.rules:
+Finished /in/rules.rules:
+Finished rule args:
+--------------------------------------------------WARNING: port rule 1:1093600:1 has no fast pattern
+WARNING: port rule 1:1093601:1 has no fast pattern
+WARNING: port rule 1:1093590:1 has no fast pattern
+
+pcre counts
+               pcre_rules: 22
+              pcre_native: 22
+--------------------------------------------------
+ips policies rule stats
+              id  loaded  shared enabled    file
+               0     264       0     264    /etc/snort/snort.lua
+--------------------------------------------------
+rule counts
+       total rules loaded: 264
+               text rules: 264
+            option chains: 264
+            chain headers: 13
+                 flowbits: 5
+--------------------------------------------------
+port rule counts
+             tcp     udp    icmp      ip
+     any      11       0       0       0
+     src       1       1       0       0
+     dst      14       2       0       0
+   total      26       3       0       0
+--------------------------------------------------
+service rule counts          to-srv  to-cli
+                  file_id:      219     219
+                     http:       10       5
+                    http2:       10       5
+                    http3:       10       5
+                      ssl:        1       0
+                    total:      250     234
+--------------------------------------------------
+fast pattern groups
+                      src: 4
+                      dst: 12
+                      any: 2
+                to_server: 14
+                to_client: 4
+--------------------------------------------------
+search engine (ac_bnfa)
+        fast pattern only: 28
+appid: MaxRss diff: 2760
+appid: patterns loaded: 300
+--------------------------------------------------
+pcap DAQ configured to passive.
+
+Snort successfully validated the configuration (with 4 warnings).
+o")~   Snort exiting

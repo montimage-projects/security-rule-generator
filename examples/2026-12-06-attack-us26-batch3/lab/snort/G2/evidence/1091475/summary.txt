@@ -1,0 +1,86 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091475 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance driveby-html-compiler.pcap: lab capture, sha256 ec8dab1e71c2 matches, cyberlab verify 5 check(s) ok, lab http-delivery, 20 frames
+PASS provenance benign-browse.pcap: lab capture, sha256 961e9ecc056c matches, cyberlab verify 7 check(s) ok, lab http-delivery, 30 frames
+PASS provenance benign-hard.pcap: lab capture, sha256 1c1fb91376c6 matches, cyberlab verify 6 check(s) ok, lab snort-g2-http, 60 frames
+PASS provenance browser-cdn-burst.pcap: lab capture, sha256 78de9bf19e02 matches, cyberlab verify 7 check(s) ok, lab benign-noise, 190 frames
+PASS provenance dns.pcap: lab capture, sha256 1d113e5ef945 matches, cyberlab verify 12 check(s) ok, lab benign-noise, 20 frames
+PASS provenance internet-scan.pcap: lab capture, sha256 9d7d5bc3b8e4 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 45 frames
+PASS provenance rdp.pcap: lab capture, sha256 c78cfbf63541 matches, cyberlab verify 9 check(s) ok, lab benign-noise, 30 frames
+PASS provenance smb.pcap: lab capture, sha256 c92490b5f4f9 matches, cyberlab verify 10 check(s) ok, lab benign-noise, 42 frames
+PASS provenance tls-retry-reset.pcap: lab capture, sha256 b1d3d022d854 matches, cyberlab verify 8 check(s) ok, lab benign-noise, 36 frames
+PASS provenance tls-retry-reset-nat.pcap: lab capture, sha256 9ca2a98ae898 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 180 frames
+PASS provenance win-keepalive.pcap: lab capture, sha256 147da406c508 matches, cyberlab verify 11 check(s) ok, lab benign-noise, 74 frames
+NOTE provenance internal-phish.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance phish-attachment.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance email-enum.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance email-bomb.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance email-enum-long.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance driveby-html-compiler.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance driveby-exe-download.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance webshell.pcap: none (--extra; never counts as cyberlab evidence)
+NOTE provenance phish-link-download.pcap: none (--extra; never counts as cyberlab evidence)
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed
+PASS attack    driveby-html-compiler.pcap: 1 alert(s) for sid 1091475 (need >= 1)
+PASS runtime   benign-browse.pcap: exit 0, 30 packets analyzed
+PASS benign    benign-browse.pcap: 0 alerts for sid 1091475
+PASS runtime   benign-hard.pcap: exit 0, 60 packets analyzed
+PASS benign    benign-hard.pcap: 0 alerts for sid 1091475
+PASS runtime   browser-cdn-burst.pcap: exit 0, 190 packets analyzed
+PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1091475
+PASS runtime   dns.pcap: exit 0, 20 packets analyzed
+PASS benign    dns.pcap: 0 alerts for sid 1091475
+PASS runtime   internet-scan.pcap: exit 0, 45 packets analyzed
+PASS benign    internet-scan.pcap: 0 alerts for sid 1091475
+PASS runtime   rdp.pcap: exit 0, 30 packets analyzed
+PASS benign    rdp.pcap: 0 alerts for sid 1091475
+PASS runtime   smb.pcap: exit 0, 42 packets analyzed
+PASS benign    smb.pcap: 0 alerts for sid 1091475
+PASS runtime   tls-retry-reset.pcap: exit 0, 36 packets analyzed
+PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1091475
+PASS runtime   tls-retry-reset-nat.pcap: exit 0, 180 packets analyzed
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1091475
+PASS runtime   win-keepalive.pcap: exit 0, 74 packets analyzed
+PASS benign    win-keepalive.pcap: 0 alerts for sid 1091475
+PASS runtime   internal-phish.pcap: exit 0, 21 packets analyzed
+NOTE extra     internal-phish.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   phish-attachment.pcap: exit 0, 21 packets analyzed
+NOTE extra     phish-attachment.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   email-enum.pcap: exit 0, 105 packets analyzed
+NOTE extra     email-enum.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   email-bomb.pcap: exit 0, 2101 packets analyzed
+NOTE extra     email-bomb.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   email-enum-long.pcap: exit 0, 315 packets analyzed
+NOTE extra     email-enum-long.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   driveby-html-compiler.pcap: exit 0, 20 packets analyzed
+NOTE extra     driveby-html-compiler.pcap: 1 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   driveby-exe-download.pcap: exit 0, 20 packets analyzed
+NOTE extra     driveby-exe-download.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   webshell.pcap: exit 0, 28 packets analyzed
+NOTE extra     webshell.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+PASS runtime   phish-link-download.pcap: exit 0, 20 packets analyzed
+NOTE extra     phish-link-download.pcap: 0 alert(s) for sid 1091475 (not cyberlab evidence)
+SHA256 72ac557e36a7a7498d995e68b1028c9a13036f99f37f0336792053e45f1a5f38 ~/experiments/attack-us26-b3/rulegen/snort-G2/rules/1091475.T1189-Drive-by_Compromise-HTTP1.rules
+SHA256 ec8dab1e71c21cada5b830f398f3280a79ccf02645638b2812d153ae96936729 ~/experiments/attack-us26-b3/traces/http-delivery/driveby-html-compiler.pcap
+SHA256 961e9ecc056c73188e72c6aaef199743b600c21e673c96729bdfd34010e77983 ~/experiments/attack-us26-b3/traces/http-delivery/benign-browse.pcap
+SHA256 1c1fb91376c68d8cb24c9b76ac52344cbf3754961fc7be47ad9c42b9a215a023 ~/experiments/attack-us26-b3/rulegen/snort-G2/labs/snort-g2-http/out/benign-hard.pcap
+SHA256 78de9bf19e0254c249b2d4a4a59ce0199fdd4c160e2003d891eb6acf89bbab0c ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/browser-cdn-burst.pcap
+SHA256 1d113e5ef94541aa6df43ed5a7a36e06e969f7ddfc5b9a578dfc18da6d023dd5 ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/dns.pcap
+SHA256 9d7d5bc3b8e428044aa2f0121452a972649ca0a52a85de5c298e672ecef63378 ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/internet-scan.pcap
+SHA256 c78cfbf6354169f03f7b91e5be11a9519c99c23f3d67607200ed9255b1417f6d ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/rdp.pcap
+SHA256 c92490b5f4f9c26c7889ed7cbd635f8b82f09c8bdd84caed6d29b931fae31748 ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/smb.pcap
+SHA256 b1d3d022d8549b40ad71dc595d04c4dcc08ab85f23c83742e9158fd8d1a53c60 ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset.pcap
+SHA256 9ca2a98ae8981ef83031d6d39185cdd0b6493de0ed14ea40256bcd33a00b2d25 ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/tls-retry-reset-nat.pcap
+SHA256 147da406c508bcfc2cf46aa7de06770c2b3bc537f7fd1e8ebc2c1a4d154b5acb ~/experiments/attack-us26-b2/refresh/labs/benign-noise/out/win-keepalive.pcap
+SHA256 7d0f43497743860b70cae714d4fbe56d38a3f00379411f507cb877f131afa25a ~/experiments/attack-us26-b3/traces/smtp-delivery/internal-phish.pcap
+SHA256 b710e72a1cce9d6759b9ac39029f5b7779d2640c960847aff82b0d2e71ff7829 ~/experiments/attack-us26-b3/traces/smtp-delivery/phish-attachment.pcap
+SHA256 3f2086465fb8c785182f4fe954f47d6f89d3c52b053990cb7c2c4af9d7ef249d ~/experiments/attack-us26-b3/traces/smtp-delivery/email-enum.pcap
+SHA256 10a3b44d26539b82c8cf0f8d454da07fa86cbdfa5f1716e01a6e085d53005e64 ~/experiments/attack-us26-b3/traces/smtp-delivery/email-bomb.pcap
+SHA256 9200312f58fb499c721517137f9db390d35dc8dea9d1b35319badc78c395f7b4 ~/experiments/attack-us26-b3/rulegen/snort-G2/labs/snort-g2-smtp/out/email-enum-long.pcap
+SHA256 ec8dab1e71c21cada5b830f398f3280a79ccf02645638b2812d153ae96936729 ~/experiments/attack-us26-b3/traces/http-delivery/driveby-html-compiler.pcap
+SHA256 72ef31fb551db551c04d8d3a00dc46f51ed2d8f766a5fc1e62813039bd097bc4 ~/experiments/attack-us26-b3/traces/http-delivery/driveby-exe-download.pcap
+SHA256 e4b3625213beee41242426678048a6d831ca7b6710efa2945ca6eea3129c8b20 ~/experiments/attack-us26-b3/traces/http-delivery/webshell.pcap
+SHA256 3fc39a345ab9ee7148b030c42694a9e6a73fb91b6d893a2d86b478a69948100a ~/experiments/attack-us26-b3/traces/http-delivery/phish-link-download.pcap
+RESULT PASS

@@ -1,0 +1,25 @@
+<beginning>
+<!-- Attack: a MITRE Caldera agent (Sandcat, T1041) checks in and returns command output by POSTing base64 JSON to the C2 server's /beacon endpoint, fetches payloads with POST /file/download, and exfiltrates files with POST /file/upload, so stolen data rides the C2 channel.
+     Signal: HTTP client to server, method POST with http.uri exactly /beacon, /file/upload or /file/download and a User-Agent that is Sandcat's built-in default (the Chrome/60.0.3112.113 string), Go's default Go-http-client/ (Sandcat with an empty userAgent) or curl/ (the curl command Caldera gives for agent download); distinctive because these fixed endpoint paths are hard-coded in the agent and server and are not posted to by browsers or common software.
+     Sources: https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go (API_BEACON, /file/download); https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/sandcat.go (default userAgent Chrome/60.0.3112.113); https://raw.githubusercontent.com/mitre/caldera/master/app/api/rest_api.py (POST /file/upload route); detection: https://corelight.com/blog/understanding-and-detecting-mitre-caldera-with-zeek
+     References: ATT&CK T1041; CAPEC none found; CVE none found
+     Scope: cleartext HTTP C2 only (Caldera over HTTPS shows no URI); an operator who sets userAgent to another string evades the UA clause.
+     Evidence: traces/g3-http-c2/caldera.pcap (reimplementation, Go-http-client UA) and traces/caldera-http/caldera-beacon.pcap (another lab's reimplementation, Sandcat default UA); benign g3-http-c2/benign.pcap and the 8 benign-noise traces. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="415" type_property="ATTACK"
+    description="Caldera C2 (T1041): HTTP POST to Caldera agent endpoint /beacon, /file/upload or /file/download from the Sandcat default, Go-http-client or curl user agent">
+    <event value="COMPUTE" event_id="1" description="POST to a Caldera C2 endpoint from the Sandcat (default or Go) or curl client"
+        boolean_expression="(#em_caldera_c2( http.method, http.uri, http.user_agent ) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_caldera_c2( const char *m, const char *u, const char *ua ){
+	if( m == NULL || u == NULL || ua == NULL ) return 0;
+	if( strcmp( m, "POST" ) != 0 ) return 0;
+	if( strcmp( u, "/beacon" ) != 0 && strcmp( u, "/file/upload" ) != 0 && strcmp( u, "/file/download" ) != 0 ) return 0;
+	if( strncmp( ua, "Go-http-client/", 15 ) == 0 ) return 1;
+	if( strcmp( ua, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36" ) == 0 ) return 1;
+	if( strncmp( ua, "curl/", 5 ) == 0 ) return 1;
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

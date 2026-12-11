@@ -1,0 +1,26 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   435.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+PASS runtime   snmp-enum.pcap exit=0
+PASS attack    snmp-enum.pcap: 1 alert(s) for rule 435 (need >= 1)
+     sample: 10,0,"",1796548538,435,"detected","attack","SNMP MIB walk (T1602.001): 20 GetNext/GetBulk requests from one source to one agent within 10 s",{"event_1":{"timestamp":1796546679.561327,"counter":146,"attributes":[["meta.utime",1796546679.561327],["ip.src","198.51.100.140"],["ip.dst","198.51.100.130"],["udp.dest_port",161],["udp.len",113],["udp.p_payload","0g.."]]},"event_2":{"timestamp":1796546679.5
+PASS runtime   snmp-nms.pcap exit=0
+PASS benign    snmp-nms.pcap: 0 alerts
+PASS runtime   snmp-nms-public.pcap exit=0
+PASS benign    snmp-nms-public.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad snmp-enum.pcap: snmp-enum.pcap, 291 frames, 286 udp, sha256 d391f43f8942 matches, source sha256 b1e74242f29d matches, source verify PASS (10 checks)
+PASS profile   checksum-bad/snmp-enum.pcap: 1 alert(s) for rule 435, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad snmp-nms.pcap: snmp-nms.pcap, 17 frames, 10 udp, sha256 db47ebbc0e9d matches, source sha256 a66be10836cb matches, source verify PASS (8 checks)
+PASS profile   checksum-bad/snmp-nms.pcap: 0 alert(s) for rule 435, same verdict as the original (0 alerts)
+PASS profile-provenance checksum-bad snmp-nms-public.pcap: snmp-nms-public.pcap, 17 frames, 10 udp, sha256 b8809a930277 matches, source sha256 46f6fbbfa0f8 matches, source verify PASS (7 checks)
+PASS profile   checksum-bad/snmp-nms-public.pcap: 0 alert(s) for rule 435, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng snmp-enum.pcap: snmp-enum.pcapng, 291 frames, format only, sha256 888309fb7898 matches, source sha256 b1e74242f29d matches, source verify PASS (10 checks)
+PASS profile   pcapng/snmp-enum.pcapng: 1 alert(s) for rule 435, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng snmp-nms.pcap: snmp-nms.pcapng, 17 frames, format only, sha256 0c4ff86b3a09 matches, source sha256 a66be10836cb matches, source verify PASS (8 checks)
+PASS profile   pcapng/snmp-nms.pcapng: 0 alert(s) for rule 435, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng snmp-nms-public.pcap: snmp-nms-public.pcapng, 17 frames, format only, sha256 abf927ecf949 matches, source sha256 46f6fbbfa0f8 matches, source verify PASS (7 checks)
+PASS profile   pcapng/snmp-nms-public.pcapng: 0 alert(s) for rule 435, same verdict as the original (0 alerts)
+RESULT PASS
+gate exit 0

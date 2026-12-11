@@ -1,0 +1,19 @@
+# T1104-Multi-Stage_Channels - Snort 3.7.3.0 rules by snort-G3 (issue #91 batch 3, blind writer, snort-rule-generator v1.9.0 unattended). sids 1091520-1091589, rev 1.
+# Lab traces: ~/experiments/attack-us26-b3/traces (G3 labs, see lab/shared/G3/README.md). Report: rulegen/snort-G3.md.
+# Capture metadata: "Remote session with C2 communications", protocol -, tools RDP, Covenant. Assumption: the C2 leg is Covenant's default HTTP listener profile; the RDP leg alone is ordinary RDP and is not ruled on.
+
+# 1091525 - T1104 Covenant Grunt default HTTP profile cookie
+# Attack: a Covenant Grunt implant (second stage after the stager) polls its listener over HTTP using the DefaultHttpProfile, whose every request carries a fixed cookie pair "ASPSESSIONID={GUID}; SESSIONID=1552332971750".
+# Signal: HTTP client to server, Cookie header contains the literal "SESSIONID=1552332971750" after an "ASPSESSIONID=" value; distinctive because the SESSIONID value is a constant hardcoded in Covenant's default profile, so real ASP sites never send that exact number from many hosts.
+# Sources: https://github.com/cobbr/Covenant/blob/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml; https://attack.mitre.org/techniques/T1104/; detection: ET Open sids 2027792/2027793 Covenant Framework HTTP Beacon (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1104; CVE none found
+# Thresholds: none.
+alert http any any -> any any ( msg:"US26 T1104 Covenant Grunt default HTTP profile cookie (SESSIONID=1552332971750)"; flow:to_server,established; http_cookie; content:"ASPSESSIONID="; content:"SESSIONID=1552332971750",fast_pattern; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1104/; reference:url,github.com/cobbr/Covenant; sid:1091525; rev:1; )
+
+# 1091526 - T1104 Covenant Grunt default HTTP profile POST body
+# Attack: the Grunt sends task output to the listener as POST with the default profile's form body "i=a19ea23062db990386a3a478cb89d52e&data={DATA}&session=75db-99b1-25fe4e9afbe58696-320bea73".
+# Signal: HTTP client to server, POST client body starting "i=a19ea23062db990386a3a478cb89d52e&data=" and containing "&session=75db-99b1-25fe4e9afbe58696-320bea73"; distinctive because both values are fixed constants of Covenant's default profile.
+# Sources: https://github.com/cobbr/Covenant/blob/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml; detection: ET Open sid 2027792 Covenant Framework Default HTTP Beacon (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1104; CVE none found
+# Thresholds: none.
+alert http any any -> any any ( msg:"US26 T1104 Covenant Grunt default HTTP profile POST body (i=a19ea230...&data=)"; flow:to_server,established; http_method; content:"POST",depth 4; http_client_body; content:"i=a19ea23062db990386a3a478cb89d52e&data=",depth 40,fast_pattern; content:"&session=75db-99b1-25fe4e9afbe58696-320bea73",distance 0; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1104/; reference:url,github.com/cobbr/Covenant; sid:1091526; rev:1; )

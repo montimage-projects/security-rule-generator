@@ -1,0 +1,18 @@
+# T1496-Resource_Hijacking - Snort 3.7.3.0 rules by snort-G3 (issue #91 batch 3, blind writer, snort-rule-generator v1.9.0 unattended). sids 1091520-1091589, rev 1.
+# Lab traces: ~/experiments/attack-us26-b3/traces (G3 labs, see lab/shared/G3/README.md). Report: rulegen/snort-G3.md.
+
+# 1091545 - T1496 XMRig Stratum login
+# Attack: an attacker drops and runs the XMRig Monero miner on a co-opted host; XMRig connects to a mining pool and sends a JSON-RPC Stratum "login" request with the wallet, password and its agent string "XMRig/6.x (Linux x86_64) libuv/1.x ..." (version, OS and arch vary), then submits shares.
+# Signal: TCP client to server, JSON line with "method":"login" and "agent":"XMRig/" followed by a version digit (whitespace after ':' tolerated); distinctive because the agent string is XMRig's own createUserAgent() value, sent only by the miner.
+# Sources: https://github.com/xmrig/xmrig/blob/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp; https://github.com/xmrig/xmrig/blob/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/kernel/Platform_unix.cpp; https://attack.mitre.org/techniques/T1496/001/; detection: ET Open Stratum rules 2017871, 2024454 (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1496.001, T1496; CVE none found
+# Thresholds: none.
+alert tcp any any -> any any ( msg:"US26 T1496 XMRig Stratum login (agent XMRig/)"; flow:to_server,established; content:"|22|agent|22|"; content:"XMRig/",distance 0,within 16,fast_pattern; content:"|22|login|22|"; pcre:"/\x22method\x22\s*:\s*\x22login\x22/"; pcre:"/\x22agent\x22\s*:\s*\x22XMRig\/\d/"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1496/001/; reference:url,github.com/xmrig/xmrig; sid:1091545; rev:1; )
+
+# 1091546 - T1496 Monero-style Stratum share submit (any CryptoNote miner)
+# Attack: after login the miner submits found shares to the pool with a JSON-RPC "submit" carrying the session id, job_id, an 8-hex-digit nonce and a 64-hex-digit result hash.
+# Signal: TCP client to server, JSON with "method":"submit" plus an 8-hex-digit "nonce" and a 64-hex-digit "result"; distinctive because that nonce/result pair is the CryptoNote Stratum share format, not a general JSON-RPC shape.
+# Sources: https://github.com/xmrig/xmrig/blob/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp; detection: ET Open Stratum rules 2017871 (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1496.001, T1496; CVE none found
+# Thresholds: none.
+alert tcp any any -> any any ( msg:"US26 T1496 CryptoNote Stratum share submit (nonce + 64-hex result)"; flow:to_server,established; content:"|22|submit|22|"; content:"|22|nonce|22|"; content:"|22|result|22|",fast_pattern; pcre:"/\x22method\x22\s*:\s*\x22submit\x22/"; pcre:"/\x22nonce\x22\s*:\s*\x22[0-9a-f]{8}\x22/i"; pcre:"/\x22result\x22\s*:\s*\x22[0-9a-f]{64}\x22/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1496/001/; sid:1091546; rev:1; )

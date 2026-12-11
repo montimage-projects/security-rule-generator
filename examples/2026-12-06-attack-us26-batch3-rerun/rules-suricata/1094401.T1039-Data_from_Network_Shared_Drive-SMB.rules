@@ -1,0 +1,8 @@
+# T1039 Data from Network Shared Drive (US26 capture T1039-Data_from_Network_Shared_Drive-SMB). Lab: samba-ad smb-collection (real smbclient mget against Samba 4.19.5).
+# Attack: after mapping a file share (net use), the adversary pulls many files of interest from it over SMB to stage them for exfiltration.
+# Signal: SMB, server to client, file transfers that Suricata's SMB parser tracks (file reads on a disk share, never named-pipe RPC), 5 or more distinct files delivered to one client within 60 s; distinctive only by volume: one ordinary open is a single file.
+# Sources: https://attack.mitre.org/techniques/T1039/; detection: https://attack.mitre.org/techniques/T1039/ (DET0410 AN1146 unusual copying of files from mounted SMB shares followed by large transfer)
+# References: ATT&CK T1039; CVE none found
+# Strength: threshold
+# Constants: count 5 / 60 s lab-only — a bulk-collection floor chosen by the writer (one mget of a folder), not a tool constant; detection_filter fires after count matches https://raw.githubusercontent.com/OISF/suricata/suricata-7.0.17/doc/userguide/rules/thresholding.rst line 91
+alert smb any any -> any any (msg:"SRG US26-B3R G1 T1039 bulk file collection from an SMB share - 5+ files read by one client in 60 s"; flow:established,to_client; file.name; bsize:>0; detection_filter:track by_dst, count 4, seconds 60; classtype:misc-activity; reference:url,attack.mitre.org/techniques/T1039/; metadata:mitre_technique_id T1039; sid:1094401; rev:1;)

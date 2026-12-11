@@ -1,0 +1,50 @@
+{
+  "traces": {
+    "attack.pcap": [
+      {
+        "filter": "tcp.port == 3333",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "stratum TCP 3333"
+      },
+      {
+        "filter": "frame contains \"XMRig/6.21.0\"",
+        "min": 1,
+        "claim": "T1496 XMRig miner agent string in Stratum login"
+      },
+      {
+        "filter": "frame contains \"login\"",
+        "min": 1,
+        "claim": "Stratum mining login method"
+      },
+      {
+        "filter": "frame contains \"submit\"",
+        "min": 1,
+        "claim": "Stratum share submit"
+      },
+      {
+        "filter": "frame contains \"keepalived\"",
+        "min": 1,
+        "claim": "Stratum keepalived"
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "tcp.port == 3333",
+        "min": 1,
+        "endpoints": 2,
+        "claim": "same-protocol benign JSON-RPC on 3333"
+      },
+      {
+        "filter": "frame contains \"XMRig\" || frame contains \"submit\" || frame contains \"keepalived\"",
+        "max": 0,
+        "claim": "no mining markers"
+      },
+      {
+        "filter": "frame contains \"get_info\"",
+        "min": 1,
+        "claim": "generic JSON-RPC method"
+      }
+    ]
+  }
+}

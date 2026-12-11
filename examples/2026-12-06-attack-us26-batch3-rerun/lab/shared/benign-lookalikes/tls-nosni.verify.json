@@ -1,0 +1,50 @@
+{
+ "tls-nosni.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "45 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type==1 && ip.src==198.51.100.163 && tcp.dstport==8443 && !tls.handshake.extensions_server_name' matches 3 frame(s), expected 3..\u221e [claim: 3 ClientHellos to the appliance UI on 8443, none with a server_name: curl reaches it by address (RFC 6066 section 3) [cleartext field: ClientHello extensions]]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type==1 && tcp.dstport==8443' matches 3 frame(s) with 3 distinct tcp.stream value(s), expected 3..\u221e [claim: one TLS connection per page (/, /login, /api/status)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name' matches 0 frame(s), expected 0..0 [claim: no server_name anywhere in the trace]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type==2 && tls.handshake.version==0x0303 && tcp.srcport==8443' matches 3 frame(s), expected 3..\u221e [claim: the appliance pins TLS 1.2 [cleartext field: ServerHello version]]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type==11 && tcp.srcport==8443 && !(x509af.extension.id==2.5.29.17)' matches 3 frame(s), expected 3..\u221e [claim: the appliance certificate is self-signed with no subjectAltName (OID 2.5.29.17) [cleartext field: Certificate]]"
+   },
+   {
+    "ok": true,
+    "check": "'x509af.extension.id==2.5.29.17' matches 0 frame(s), expected 0..0 [claim: no certificate in the trace carries subjectAltName]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.content_type==23 && tcp.port==8443' matches 6 frame(s), expected 6..\u221e; 2 distinct source(s), expected >= 2 [claim: each request and response travels encrypted [record header: content type 23]]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.160/27)' matches 0 frame(s), expected 0..0 [claim: no source address outside the lab /27 appears (isolated network)]"
+   }
+  ],
+  "frames": 45,
+  "linktype": "ether",
+  "duration": "0.037564 seconds",
+  "sha256": "1be8ccb3501b14730caf9e95488fccb97df7188d20fd42ec03dc025572b7e373"
+ }
+}

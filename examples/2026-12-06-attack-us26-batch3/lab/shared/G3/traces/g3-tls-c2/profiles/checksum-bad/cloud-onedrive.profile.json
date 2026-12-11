@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "cloud-onedrive.pcap",
+  "sha256": "03c3f838a2c4706b33db365543d3dedeb031b38960fa9d9dd7e0c0daa6758c34",
+  "origin": "lab capture",
+  "frames": 44,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "cloud-onedrive.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 44,
+ "changed": {
+  "tcp": 44
+ },
+ "sha256": "e6168c0c00b336a7439296d9f4a7087bc6a50d9e54e9a467b228010112da6ffd",
+ "checkable_bad_checksums": 44,
+ "checks": [
+  "PASS capinfos reads 44 frames (pcap)",
+  "PASS tshark flags 44 bad TCP/UDP checksum(s), expected 44"
+ ],
+ "created_at": "2026-12-06T08:30:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "dns-cdn.pcap",
+  "sha256": "2c8715dff03d6b5464735fbc3ef2ccf2661a9c862986329af384c67f7f7c03f4",
+  "origin": "lab capture",
+  "frames": 24,
+  "verify": "PASS (16 checks)"
+ },
+ "profile": "pcapng",
+ "output": "dns-cdn.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 24,
+ "changed": {},
+ "sha256": "57f76b93a881024eb3861f9d36df9297eacd4ff6302e4770ae53eb9ad8e83eea",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 24 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T12:26:54Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test dns-cdn.pcap rdp-tls.pcap tls-nosni.pcap http-exe-download.pcap"
+}

@@ -1,0 +1,144 @@
+{
+ "trace": "snmp-nms.pcap",
+ "origin": "lab capture",
+ "generator": "attack-us26-b3-g4-snmp mode snmp-nms",
+ "lab": "attack-us26-b3-g4-snmp",
+ "created_at": "2026-12-06T08:45:33Z",
+ "frames": 17,
+ "sha256": "a66be10836cb9efdea5484f7886ba1b0678b8f1d46eb0547b858d66d509f75df",
+ "project": "cyberlab-attack-us26-b3-g4-snmp",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab-attack-us26-b3-g4-snmp-generator:latest@sha256:1ef8979420d8",
+  "cyberlab-attack-us26-b3-g4-snmp-victim:latest@sha256:5ce9b3248f01",
+  "cyberlab/tools:local@sha256:38d34b50f18b"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "198.51.100.140",
+   "ipv6": "",
+   "mac": "96:e2:91:56:61:08"
+  },
+  "victim": {
+   "ipv4": "198.51.100.130",
+   "ipv6": "",
+   "mac": "b2:87:ba:52:b1:92"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> snmp-nms",
+ "env": {
+  "MODE": "snmp-nms",
+  "PCAP": "snmp-nms",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "b947ae560ece4c20a373998547b877f0f6b4bd241e438a8e8b61eb84dadfce1b",
+  "client-image/Dockerfile": "a1186bef1aa3f8b027bd99c2036758d5185017b18fa954892e69d071d0d4fc63",
+  "client-image/gen.sh": "99837116616e7b3ee53beb78ead0e5c3c17445e5ae1d04b3d7e52412cca93192",
+  "client-image/mkjpg.py": "576fd64bef2262bccff63b4b6da8af3559ba77cc99021a9828e9c829cdb9de9d",
+  "client-image/snmp_enum_reimpl.py": "7d4525ac78b961cdf4e066e18f2c75177657265be73770c1423e20307158d269",
+  "server-image/Dockerfile": "f991729a785df351ecac38cfd58dd711635f9acd4cc0ec1dd560bd3dd165c9b5",
+  "server-image/entrypoint.sh": "b2e0ede87fb3eca5acfe8fa3ca7cc3bf6a2a679c485475c538a136a5570e3c93",
+  "server-image/mkfiles.py": "8d6e91f7f2b98fb6b1decabbc79a50801c05e1f8f032f51fd0743253e96e274b",
+  "server-image/msf_ftp_server.py": "a09d0718307104f18d5a8bc056e766b720b423660e353c87c4cae60c695c8c7e",
+  "server-image/named.conf": "ab093de4872a8477802487d3cd5341df97ddde935e219cc34cc51d780d889eed",
+  "server-image/setup.sh": "2d88f626341f65e9da9e72cc7b70bc3029fe57c954b939c2b95225c2ee5ef4da",
+  "server-image/snmpd.conf": "2eeee64d4691683664fd48c8ec6381b9c8d33b6412523e176cce9f7f4fb81d4c",
+  "server-image/vsftpd.conf": "1765d40ef94ba67e5c90b913a9691677098942da8db1d7364500880e7f0ca009",
+  "server-image/zones/corp.invalid.db": "357812f7e73d10331af47c70b6832b7b038d0e7f93c5dad2243075b88747b064",
+  "server-image/zones/flux.invalid.db": "f75e37acaf3d9e6128e0a055f397b49c20e7762be51796e9d6e9ee2088392555"
+ },
+ "inputs_recorded": "at generation",
+ "tool_version": "Metasploit Framework 6.4.0 (2024-03) snmp_enum, reimplemented; net-snmp 5.9.4 agent and snmpget.",
+ "era": "2024-01..2026-05 (US26 collection window); Ubuntu 24.04 (noble, 2024-04) packages.",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/snmp-nms.pcap",
+    "host",
+    "198.51.100.140"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "build": "client-image",
+   "command": [
+    "198.51.100.130",
+    "snmp-nms"
+   ],
+   "ipv4_address": "198.51.100.140"
+  },
+  "victim": {
+   "build": "server-image",
+   "environment": {
+    "MODE": "snmp-nms"
+   },
+   "ipv4_address": "198.51.100.130"
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:1ef8979420d8aae08a5ce8ead668574d8f33cfebe0189f6ba60478edcc041728",
+   "tags": [
+    "cyberlab-attack-us26-b3-g4-snmp-generator:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:21:29.576342681+01:00"
+  },
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:5ce9b3248f011888e7c8e75ecc682bf31af0e51d746b9919a2296b7df3d3acbf",
+   "tags": [
+    "cyberlab-attack-us26-b3-g4-snmp-victim:latest"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-06T09:44:31.625515229+01:00"
+  }
+ ],
+ "base_images": [
+  {
+   "ref": "ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+   "id": "sha256:10e4e5c703ae64f9436e671f066cbd14bafc78b668f2ccc74d7ca2a24a2aa9f4",
+   "tags": [
+    "ubuntu:24.04"
+   ],
+   "repo_digests": [
+    "ubuntu@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-23T10:53:48.523008475Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

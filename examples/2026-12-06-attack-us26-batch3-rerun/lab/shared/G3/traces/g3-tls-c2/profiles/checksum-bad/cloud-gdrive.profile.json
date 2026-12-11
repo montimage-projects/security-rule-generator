@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "cloud-gdrive.pcap",
+  "sha256": "c947126c02066bbfea41152ec687a7581b12f831b16c55b04e71fcfb07aa7be5",
+  "origin": "lab capture",
+  "frames": 44,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "cloud-gdrive.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 44,
+ "changed": {
+  "tcp": 44
+ },
+ "sha256": "7c7bfa3ad81792c9cb2185feff7bf7b756e3b3e5656a6f8c7be7d400c6ca874e",
+ "checkable_bad_checksums": 44,
+ "checks": [
+  "PASS capinfos reads 44 frames (pcap)",
+  "PASS tshark flags 44 bad TCP/UDP checksum(s), expected 44"
+ ],
+ "created_at": "2026-12-06T08:30:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

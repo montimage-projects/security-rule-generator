@@ -1,0 +1,11 @@
+ruleset,sid,fp_alerts,fp_flows,captures,alerts_on_repaired,repaired_captures_of_28,alerts_on_clean_desktop,clean_desktop_captures_of_10,alerts_both_private,et_file,et_default_enabled,msg
+snort,1091620,191757,165406,204,30140,28,10261,10,191757,,,LOCAL ATTACK-US26 T1568.001 DNS fast-flux style answer - 4+ A records with TTL 180s or less
+snort,1091480,65,65,40,46,28,16,9,0,,,US26 T1189 drive-by - Windows executable (MZ) delivered in an HTTP response
+snort,1091560,54,54,31,0,0,0,0,0,,,US26 T1567.002 presence-only: TLS ClientHello SNI www.googleapis.com (Google Drive API host)
+suricata,1092596,115149,99972,198,20185,28,6933,10,115149,,,"LOCAL US26 T1568.001 fast-flux style DNS answer (5+ short-TTL A records, repeated)"
+suricata,1092480,165,165,73,97,28,32,9,0,,,ATTACK-US26 T1189 Drive-by - Windows executable (MZ) delivered over HTTP
+suricata,1092528,54,54,31,0,0,0,0,0,,,LOCAL-G3 POLICY T1567.002 PRESENCE-ONLY TLS SNI www.googleapis.com (Google Drive API reachable)
+mmt,418,441609,430746,204,78246,28,16376,10,0,,,Encrypted C2 heuristic (T1573.002): TLS ClientHello without SNI answered by a leaf certificate without subjectAltName (Metasploit reverse_https style)
+mmt,440,10209,10179,189,1392,28,523,10,10209,,,"DNS fast flux (T1568.001): one name answered with 10 distinct low-TTL A addresses (3+ per answer, TTL 300 s or less) within 300 s"
+mmt,401,155,155,73,91,28,28,9,0,,,Executable download over HTTP (T1189 drive-by payload): HTTP 200/206 response body starts with the PE magic MZ
+mmt,433,81,80,60,13,9,6,5,0,,,"nmap raw SYN scan probe (T1018/T1046): SYN-only, window 1024, MSS-only 24-byte TCP header"

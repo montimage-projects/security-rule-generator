@@ -1,0 +1,12 @@
+# T1537-Transfer_Data_to_Cloud_Account-TCP - Snort 3.7.3.0 rules by snort-G3 (issue #91 batch 3, blind writer, snort-rule-generator v1.9.0 unattended). sids 1091520-1091589, rev 1.
+# Lab traces: ~/experiments/attack-us26-b3/traces (G3 labs, see lab/shared/G3/README.md). Report: rulegen/snort-G3.md.
+# Hostname taken from the capture metadata/lab README (OneDrive web); Microsoft's published endpoint list names other OneDrive hosts (www.onedrive.com, admin.onedrive.com) that this rule does not cover.
+# PRESENCE-ONLY rule: it says "a TLS session to OneDrive started", nothing more. Benign OneDrive use fires it too.
+
+# 1091555 - T1537 TLS ClientHello SNI onedrive.live.com (presence-only)
+# Attack: the adversary moves collected files to a OneDrive account they control by syncing or sharing through the OneDrive web service over HTTPS.
+# Signal: TLS client to server ClientHello whose server_name extension carries exactly "onedrive.live.com" (length-prefixed 0x0011 host name); not distinctive of an attack: it is the only cleartext trace of a OneDrive transfer, and benign OneDrive use has the same SNI.
+# Sources: https://attack.mitre.org/techniques/T1537/; https://www.rfc-editor.org/rfc/rfc6066.txt (server_name extension layout); detection: ET Open POLICY sids 2014919/2014920 Possible OneDrive Client Hello (https://rules.emergingthreats.net/open/snort-2.9.0/emerging-all.rules)
+# References: ATT&CK T1537; CVE none found
+# Thresholds: none.
+alert tcp any any -> any any ( msg:"US26 T1537 presence-only: TLS ClientHello SNI onedrive.live.com (cloud storage transfer)"; flow:to_server,established; ssl_state:client_hello; content:"|16 03|",depth 2; content:"|01|",offset 5,depth 1; content:"|00 00 11|onedrive.live.com",nocase,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1537/; sid:1091555; rev:1; )

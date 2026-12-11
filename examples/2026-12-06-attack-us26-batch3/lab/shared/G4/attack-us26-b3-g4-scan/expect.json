@@ -1,0 +1,63 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "nmap-sweep.pcap": [
+      {
+        "filter": "arp.opcode == 1 && arp.src.proto_ipv4 == 198.51.100.140",
+        "distinct": "arp.dst.proto_ipv4",
+        "min": 25,
+        "claim": "nmap -sn ARP sweep asks for most of the /27"
+      },
+      {
+        "filter": "arp.opcode == 2 && arp.src.proto_ipv4 == 198.51.100.130",
+        "min": 1,
+        "claim": "the live lab host answers"
+      },
+      {
+        "filter": "tcp",
+        "max": 0
+      }
+    ],
+    "nmap-scan.pcap": [
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && ip.src == 198.51.100.140",
+        "distinct": "tcp.dstport",
+        "min": 90,
+        "claim": "SYN probes to ~100 distinct ports (--top-ports 100)"
+      },
+      {
+        "filter": "tcp.flags.reset == 1 && tcp.flags.ack == 1 && ip.src == 198.51.100.130",
+        "min": 50,
+        "claim": "closed ports answer RST/ACK"
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 1 && ip.src == 198.51.100.130",
+        "distinct": "tcp.srcport",
+        "min": 4,
+        "claim": "open ports answer SYN/ACK"
+      },
+      {
+        "filter": "tcp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "scan-benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 3
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "tcp.flags.syn == 1 && tcp.flags.ack == 0 && ip.src == 198.51.100.140",
+        "distinct": "tcp.dstport",
+        "max": 3,
+        "claim": "normal use touches at most a few ports"
+      }
+    ]
+  }
+}

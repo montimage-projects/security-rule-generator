@@ -1,0 +1,7 @@
+# Attack: an attacker adds a small device to the network (a Raspberry-Pi or USB implant style board running an embedded SSH server) and logs in to it over SSH.
+# Signal: SSH server identification string "SSH-2.0-dropbear" sent server-to-client at the start of a TCP session; distinctive because servers and workstations run OpenSSH, while Dropbear is the SSH server of embedded and implant-class devices, so its banner marks such a device answering on the network.
+# Sources: https://attack.mitre.org/techniques/T1200/; detection: none found
+# References: ATT&CK T1200; CVE none found
+# Strength: presence-only
+# Constants: "SSH-2.0-dropbear_" https://raw.githubusercontent.com/mkj/dropbear/DROPBEAR_2022.83/sysoptions.h#L10
+alert tcp any any -> any any ( msg:"SRG-G4 T1200 embedded SSH server banner (Dropbear) - possible added device"; flow:to_client,established; content:"SSH-2.0-dropbear",depth 16; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1200/; sid:1093625; rev:1; )

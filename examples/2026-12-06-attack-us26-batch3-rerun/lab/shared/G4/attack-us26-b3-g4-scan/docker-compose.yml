@@ -1,0 +1,29 @@
+# summary: issue #91 batch 3 group G4 lab "scan" (T1018-Remote_System_Discovery-TCP). Real Linux servers in one Ubuntu 24.04
+# victim; real client tools (and Metasploit-behaviour reimplementations) in the generator.
+# Run: cyberlab run attack-us26-b3-g4-scan <mode>   modes: nmap-sweep nmap-scan scan-benign
+name: cyberlab-attack-us26-b3-g4-scan
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 198.51.100.128/27 } ] }   # RFC 5737 TEST-NET, G4's /27
+services:
+  victim:
+    build: ./server-image
+    hostname: lab-sw1
+    environment: [ "MODE=${MODE:-nmap-sweep}" ]
+    networks: { lab: { ipv4_address: 198.51.100.130 } }
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-nmap-sweep}.pcap host 198.51.100.140
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-nmap-sweep}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./client-image
+    cap_add: [NET_RAW]   # nmap -sS / ARP sweep need raw sockets
+    networks: { lab: { ipv4_address: 198.51.100.140 } }
+    depends_on:
+      victim: { condition: service_healthy }
+      capture: { condition: service_healthy }
+    command: ["198.51.100.130", "${MODE:-nmap-sweep}"]

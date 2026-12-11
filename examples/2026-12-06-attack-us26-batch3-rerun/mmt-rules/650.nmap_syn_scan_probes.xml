@@ -1,0 +1,16 @@
+<beginning>
+<!-- Property 650: nmap raw SYN scan probes (T1018, US26 batch-3 rerun, writer mmt-G4). Evidence pcap: attack-us26-b3-g4-scan/out/nmap-scan.pcap (lab capture, real nmap 7.94SVN).
+     Attack: nmap -sS sends raw SYN probes to many ports of a host to find its open services and reachable systems.
+     Signal: TCP SYN (flags 0x02) with window 1024, a single MSS 1460 option (data offset 6), two such probes from one source to one host on different ports within 1 s; distinctive because operating-system stacks send larger windows and several options (SACK, timestamps, window scale).
+     Sources: https://attack.mitre.org/techniques/T1018/; https://raw.githubusercontent.com/nmap/nmap/f08261e38d4ae6c61279f816d123a8014ed06c88/tcpip.cc; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging-all.rules (ET SCAN NMAP -sS window 1024, sid 2009582)
+     References: ATT&CK T1018, T1046; CVE none found
+     Strength: signature
+     Constants: window 1024 https://raw.githubusercontent.com/nmap/nmap/f08261e38d4ae6c61279f816d123a8014ed06c88/tcpip.cc#L607; MSS option 02 04 05 b4 https://raw.githubusercontent.com/nmap/nmap/f08261e38d4ae6c61279f816d123a8014ed06c88/nmap.h#L163; options only on SYN probes https://raw.githubusercontent.com/nmap/nmap/f08261e38d4ae6c61279f816d123a8014ed06c88/scan_engine_raw.cc#L1213 -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="1" property_id="650" type_property="ATTACK"
+    description="nmap raw SYN scan: two SYN probes with window 1024 and a lone MSS 1460 option from one source to two ports of one host within 1 s (T1018/T1046)">
+    <event value="COMPUTE" event_id="1" description="nmap SYN probe (window 1024, MSS 1460 only)"
+        boolean_expression="((tcp.flags == 2)&amp;&amp;((tcp.window == 1024)&amp;&amp;((tcp.data_offset == 6)&amp;&amp;(tcp.mss == 1460))))"/>
+    <event value="COMPUTE" event_id="2" description="second nmap SYN probe, same source and host, another port"
+        boolean_expression="((tcp.flags == 2)&amp;&amp;((tcp.window == 1024)&amp;&amp;((tcp.data_offset == 6)&amp;&amp;((tcp.mss == 1460)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(tcp.dest_port != tcp.dest_port.1)))))))"/>
+</property>
+</beginning>

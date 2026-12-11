@@ -1,0 +1,51 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   421.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.method (153.1), http.uri (153.4), ip.dst (178.14), ip.src (178.13)
+PASS runtime   regsvr32.pcap exit=0
+PASS attack    regsvr32.pcap: 2 alert(s) for rule 421 (need >= 1)
+     sample: 10,0,"",1796547814,421,"detected","attack","Regsvr32 Squiblydoo (T1218.010): HTTP GET of a .sct COM scriptlet",{"event_1":{"timestamp":1796545495.145900,"counter":4,"attributes":[["http.method","GET"],["http.uri","/backdoor.sct"]]},"event_2":{"timestamp":1796545495.145900,"counter":4,"attributes":[["ip.src","198.51.100.66"],["ip.dst","198.51.100.65"]]}}
+     sample: 10,0,"",1796547814,421,"detected","attack","Regsvr32 Squiblydoo (T1218.010): HTTP GET of a .sct COM scriptlet",{"event_1":{"timestamp":1796545495.347947,"counter":14,"attributes":[["http.method","GET"],["http.uri","/backdoor.sct"]]},"event_2":{"timestamp":1796545495.347947,"counter":14,"attributes":[["ip.src","198.51.100.66"],["ip.dst","198.51.100.65"]]}}
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   caldera.pcap exit=0
+PASS benign    caldera.pcap: 0 alerts
+PASS runtime   covenant.pcap exit=0
+PASS benign    covenant.pcap: 0 alerts
+PASS runtime   msf-http.pcap exit=0
+PASS benign    msf-http.pcap: 0 alerts
+PASS runtime   social.pcap exit=0
+PASS benign    social.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   cloud-gdrive.pcap exit=0
+PASS benign    cloud-gdrive.pcap: 0 alerts
+PASS runtime   cloud-onedrive.pcap exit=0
+PASS benign    cloud-onedrive.pcap: 0 alerts
+PASS runtime   msf-tls.pcap exit=0
+PASS benign    msf-tls.pcap: 0 alerts
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   tls-retry-reset-nat.pcap exit=0
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+RESULT PASS

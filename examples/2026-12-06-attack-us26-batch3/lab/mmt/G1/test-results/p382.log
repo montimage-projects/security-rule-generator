@@ -1,0 +1,20 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   382.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   winreg-net-setvalue.pcap exit=0
+PASS attack    winreg-net-setvalue.pcap: 2 alert(s) for rule 382 (need >= 1)
+     sample: 10,0,"",1796548306,382,"detected","attack","Remote registry modification (T1112): MS-RRP WINREG write request (CreateKey/SetValue/DeleteKey/DeleteValue/...) on a pipe bound to the winreg interface",{"event_1":{"timestamp":1796548108.648796,"counter":56,"attributes":[["meta.utime",1796548108.648796],["ip.src","203.0.113.110"],["ip.dst","203.0.113.100"],["tcp.src_port",43302],["tcp.dest_port",445],[
+     sample: 10,0,"",1796548306,382,"detected","attack","Remote registry modification (T1112): MS-RRP WINREG write request (CreateKey/SetValue/DeleteKey/DeleteValue/...) on a pipe bound to the winreg interface",{"event_1":{"timestamp":1796548108.774290,"counter":108,"attributes":[["meta.utime",1796548108.774290],["ip.src","203.0.113.110"],["ip.dst","203.0.113.100"],["tcp.src_port",43318],["tcp.dest_port",445],
+PASS runtime   winreg-query.pcap exit=0
+PASS benign    winreg-query.pcap: 0 alerts
+NOTE profile   mmt-probe/mmt-security document no checksum switch: one run per profile; compare the checksum-bad verdict with the original before relying on either
+PASS profile-provenance checksum-bad winreg-net-setvalue.pcap: winreg-net-setvalue.pcap, 122 frames, 117 tcp, sha256 bf6ef07a0d7e matches, source sha256 a62d1ede4662 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/winreg-net-setvalue.pcap: 2 alert(s) for rule 382, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad winreg-query.pcap: winreg-query.pcap, 192 frames, 187 tcp, sha256 df8e21c4cdd6 matches, source sha256 026dbed614c7 matches, source verify PASS (4 checks)
+PASS profile   checksum-bad/winreg-query.pcap: 0 alert(s) for rule 382, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng winreg-net-setvalue.pcap: winreg-net-setvalue.pcapng, 122 frames, format only, sha256 1612e6fc6422 matches, source sha256 a62d1ede4662 matches, source verify PASS (4 checks)
+PASS profile   pcapng/winreg-net-setvalue.pcapng: 2 alert(s) for rule 382, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng winreg-query.pcap: winreg-query.pcapng, 192 frames, format only, sha256 735335283acc matches, source sha256 026dbed614c7 matches, source verify PASS (4 checks)
+PASS profile   pcapng/winreg-query.pcapng: 0 alert(s) for rule 382, same verdict as the original (0 alerts)
+RESULT PASS

@@ -1,0 +1,33 @@
+<beginning>
+<!-- Attack: T1207 Rogue Domain Controller (DCShadow): before it replicates, mimikatz registers the rogue DC by adding a "server" object named after the attacking host under CN=Servers,CN=(site),CN=Sites in the Configuration partition, over LDAP (then the nTDSDSA object through DRSAddEntry).
+     Signal: LDAP over TCP 389, client to server: an addRequest (protocolOp 8) whose entry DN holds ",CN=Servers," (a server object of a site); distinctive because server objects are created only when a domain controller is promoted or a site is restructured, never by a workstation or by normal directory use.
+     Sources: https://raw.githubusercontent.com/gentilkiwi/mimikatz/893aecdeceb448646dab68439e9e58238c777f6b/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c; https://attack.mitre.org/techniques/T1207/; detection: https://attack.mitre.org/techniques/T1207/ (DET0276 AN0770: creation of server and nTDSDSA objects in the Configuration partition)
+     References: ATT&CK T1207; CAPEC none found; CVE none found
+     Strength: policy
+     Constants: ldap_add_s of objectClass "server" at DN "CN=" + name + dsServiceName https://raw.githubusercontent.com/gentilkiwi/mimikatz/893aecdeceb448646dab68439e9e58238c777f6b/mimikatz/modules/lsadump/kuhl_m_lsadump_dc.c lines 2612, 2634 and 2638; ",CN=Servers," lab-only — the DN suffix of the site's server container, standard in every AD forest; LDAP addRequest [APPLICATION 8] https://www.rfc-editor.org/rfc/rfc4511.txt line 1808
+     Evidence: lab/shared/G1 samba-ad/dcshadow.pcap f27 (reimplementation; f29 adds NTDS Settings by LDAP, a lab artefact: mimikatz adds nTDSDSA through DRSAddEntry); fields from the LDAP_EXAMPLE plugin. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="604" type_property="ATTACK"
+    description="T1207 Rogue Domain Controller (DCShadow): LDAP add of a server object under CN=Servers in the Configuration partition">
+    <event value="COMPUTE" event_id="1"
+        description="LDAP addRequest whose DN holds ,CN=Servers,"
+        boolean_expression="((LDAP_EXAMPLE.operation == 8)&amp;&amp;(#em_dn_servers(LDAP_EXAMPLE.object_dn) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+/* 1 when the DN (NUL-terminated MMT string, at most 63 bytes) holds ",CN=Servers," in any case */
+static inline int em_dn_servers( const char *dn ){
+	const char *pat = ",cn=servers,";
+	size_t i, k, m = 12, n;
+	if( dn == NULL ) return 0;
+	n = strlen( dn );
+	for( i = 0; i + m <= n; i++ ){
+		for( k = 0; k < m; k++ ) if( tolower( (unsigned char) dn[i + k] ) != pat[k] ) break;
+		if( k == m ) return 1;
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>
