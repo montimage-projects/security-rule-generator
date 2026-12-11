@@ -132,8 +132,14 @@ def test_mmt_test_rule_has_no_extra_option_and_snort_and_suricata_do() -> None:
 def test_the_regression_gap_and_the_no_tuning_invariant_are_stated(skill: str) -> None:
     section = default_benign_set(skill)
 
-    assert "montimage-projects/security-rule-generator#109" in section
-    assert "checked at writing time by `test_rule.sh` only" in section
+    if skill == "mmt-rule-generator":
+        assert "montimage-projects/security-rule-generator#151" in section
+        assert "checked at writing time by `test_rule.sh` only" in section
+    else:  # #109: register_test.sh --benign puts the scenarios in the regression suite
+        assert "montimage-projects/security-rule-generator#109" in section
+        assert '--lab "$R/labs/benign-noise" --variant noise' in section
+        assert "--benign <attached scenario>.pcap" in section
+        assert "`regression.sh` replays every scenario" in section
     assert (
         "Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures"
         in section

@@ -82,7 +82,14 @@ Run a scenario again only when its `out/<scenario>.pcap` is missing or its sha25
 
 Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign`: 0 alerts, like `benign.pcap`, and its sidecar and `out/verify.json` entry are checked the same way. The scenario addresses are pinned (HOME_NET `198.51.100.160/28`, internet sources in `198.51.100.176/28`): when the rule uses `$HOME_NET` or `$EXTERNAL_NET`, replay the scenario traces with `--var HOME_NET=198.51.100.160/28` and record it under *Results per trace*. An excluded scenario may still be passed as `--extra`: `test_rule.sh` prints its alert count as `NOTE extra` and it never gates. Report that count under *Results per trace*.
 
-**Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `register_test.sh` copies only the mission lab's own traces into `tests/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#109.
+**In the regression suite.** After the rule's own lab, register the scenarios with `register_test.sh` (`integration-and-pr.md` part 1), one `--benign` per attached scenario:
+
+```bash
+$S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/benign-noise" --variant noise \
+  --benign <attached scenario>.pcap ...
+```
+
+Each attached scenario must give 0 alerts and is stored as `tests/<sid>.<short_name>/noise-<scenario>.pcap`; the excluded ones are copied too and recorded in `expect.json` with their counts, unchecked, so `regression.sh` replays every scenario (montimage-projects/security-rule-generator#109).
 
 **Lab traffic only.** The scenario traces are lab captures. Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures; a re-run against them is reported as post-hoc.
 
