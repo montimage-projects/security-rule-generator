@@ -83,7 +83,7 @@ Run a scenario again only when its `out/<scenario>.pcap` is missing or its sha25
 
 Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign` in the main run: 0 alerts, like `benign.pcap`. The scenario addresses are pinned (HOME_NET `198.51.100.160/28`, internet sources in `198.51.100.176/28`). MMT rules have no `HOME_NET` variable: a rule that tells home from external hosts reads the victim (`.162`) and workstation (`.163`) as home and the internet sources (`.177`-`.179`) as external. This skill's `test_rule.sh` has no `--extra`, so excluded scenarios stay out of the gated run. To report one, run `$S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --benign check/lab/benign-noise/out/<scenario>.pcap` separately and record its alert count under *Results per trace* as informational, never as a Checks row: it is outside the gate and never blocks COMPLETE.
 
-**Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `add_check.sh` registers only the traces copied to `check/pcap/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#109.
+**Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `add_check.sh` registers only the traces copied to `check/pcap/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#151.
 
 **Lab traffic only.** The scenario traces are lab captures. Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures; a re-run against them is reported as post-hoc.
 
