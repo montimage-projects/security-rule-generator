@@ -53,7 +53,21 @@
 #   reregister-preexisting  register_test.sh again with that rule  -> FAIL pre-existing
 #   regression-unreadable   expect.json with merge markers         -> FAIL (differs: unreadable:expect.json)
 #   regression-empty        empty expect.json                      -> FAIL (differs: unreadable:expect.json)
+# Second scratch repo (#109, register_test.sh --attack/--benign): labs/<name>-multi/out holds the lab traces plus
+# attack2.pcap / benign2.pcap, copies renamed in their sidecar and verify.json (same bytes and sha256):
+#   register-notcopied      --attack nope.pcap, not in the lab     -> exit 1, "holds no nope.pcap", tests/ untouched
+#   register-multi-gate     --attack benign2.pcap (silent) and     -> exit 2, one FAIL per trace: 0 alerts on
+#                           --benign attack2.pcap (fires)             benign2.pcap, N alert(s) on attack2.pcap
+#   register-multi          two --attack and one --benign          -> PASS ... on attack.pcap, ... on attack2.pcap,
+#                                                                     0 on benign.pcap; 4 pcap(s) (benign2 unchecked)
+#   register-variant-benign --variant nb, only --benign, from a    -> PASS ... sid 1000001 0 on nb-benign.pcap; 5 pcap(s)
+#                           benign-only lab
+#   regression-multi        regression.sh on that repo             -> OK, 0 failing of 1
 # Lab-free cases (run with or without --lab):
+#   register-*      register_test.sh role flags (#109), no lab read: --attack ../attack.pcap (badname),
+#                   --benign benign.txt (notpcap), one trace in both roles (bothroles), --attack without --benign
+#                   (onerole) -> exit 1 with the reason; --variant with only --benign passes the role checks
+#                   and stops on the missing lab (variant-onerole)
 #   snaplen-*       --snaplen (#101), docker and editcap replaced by failing stubs: an app-layer rule with
 #                   --snaplen 200 prints a NOTE snaplen line per app-layer keyword before any container
 #                   (snaplen-warn; editcap never called); the same rule without --snaplen prints no snaplen
@@ -67,6 +81,7 @@
 #                   a sibling cyberlab/ of --repo)
 # Missing option value (each run under a 20 s watchdog, so a parser loop cannot hang the selftest):
 #   novalue-<script>        a value-taking flag given last         -> exit 1, "needs a value"
+#   novalue-register-attack / novalue-register-benign: --attack / --benign given last (#109)
 #   hardening       only snort.sh starts containers (through srg_docker.sh, #135), with every hardening flag and :ro inputs; runs without --lab too
 #   el-*            #134: the feasibility excerpts are verbatim copies of examples/2026-12-06-engine-limits-us26/ rules; a drifted copy fails
 #   as-*            check_attack_signal.py: a complete report and rule pass; a missing **Signal.**,
@@ -470,6 +485,14 @@ else
   echo "NOTE case el-snippets          examples/2026-12-04-learn-then-detect not found (installed copy): excerpt checks (el-*) skipped"
 fi
 
+# register_test.sh role flags (#109): usage errors stop before the lab is read
+RU=("$S/register_test.sh" --sid 1000001 --name 1000001.ftp_bruteforce --lab "$T/no-lab")
+run_case register-badname 1 "--attack takes the bare file name of a trace in <lab>/out .*got '\.\./attack\.pcap'" -- "${RU[@]}" --attack ../attack.pcap --benign benign.pcap
+run_case register-notpcap 1 "--benign takes the file name of a \.pcap trace .*got 'benign\.txt'" -- "${RU[@]}" --attack attack.pcap --benign benign.txt
+run_case register-bothroles 1 "'attack\.pcap' is given as both --attack and --benign" -- "${RU[@]}" --attack attack.pcap --benign attack.pcap
+run_case register-onerole 1 'got 1 --attack and 0 --benign trace\(s\): name at least one of each' -- "${RU[@]}" --attack attack.pcap
+run_case register-variant-onerole 1 "$T/no-lab/out not found" -- "${RU[@]}" --variant nb --benign benign.pcap
+
 if [ -z "$LAB" ]; then
   report_result; exit $?
 fi
@@ -613,6 +636,28 @@ run_case regression-unreadable 2 "^FAIL $NM \(differs: unreadable:expect\.json\)
 : > "$TD/expect.json"
 run_case regression-empty 2 "^FAIL $NM \(differs: unreadable:expect\.json\)\$" '^-- 1 failing of 1$' -- "$S/regression.sh" --repo "$R"
 
+# second scratch repo (#109): role flags on two attack and two benign traces
+R2="$T/repo2"; TD2="$R2/tests/$NM"; L2="$R2/labs/$NM-multi/out"
+{ mkdir -p "$R2/rules" "$L2" "$R2/labs/$NM-nb/out" && : > "$R2/.snort-rule-generator" && cp "$T/r/good.rules" "$R2/rules/$NM.rules" \
+  && cp "$T/lab/"* "$L2/" && cp "$B" "$T/lab/benign.provenance.json" "$T/lab/verify.json" "$R2/labs/$NM-nb/out/"; } || die "cannot create the second scratch rules repo in $T"
+python3 -I - "$L2" <<'PY' || die "cannot create the renamed trace copies in $L2"
+import json, os, shutil, sys
+d = sys.argv[1]; vj = os.path.join(d, "verify.json"); v = json.load(open(vj))
+for old, new in (("attack", "attack2"), ("benign", "benign2")):
+    shutil.copyfile(os.path.join(d, old + ".pcap"), os.path.join(d, new + ".pcap"))
+    s = json.load(open(os.path.join(d, old + ".provenance.json"))); s["trace"] = new + ".pcap"
+    json.dump(s, open(os.path.join(d, new + ".provenance.json"), "w"))
+    v[new + ".pcap"] = v[old + ".pcap"]
+json.dump(v, open(vj, "w"), indent=1)
+PY
+REG2=("$S/register_test.sh" --sid 1000001 --name "$NM" --repo "$R2")
+run_case register-notcopied 1 'holds no nope\.pcap with a valid cyberlab sidecar.*nothing copied' -- "${REG2[@]}" --lab "$R2/labs/$NM-multi" --attack attack.pcap --attack nope.pcap --benign benign.pcap
+if [ -e "$TD2" ]; then echo "FAIL case register-notcopied tests/$NM was written"; FAILS=$((FAILS + 1)); fi
+run_case register-multi-gate 2 "^FAIL sid 1000001 raised 0 alerts on tests/$NM/benign2\.pcap" "^FAIL sid 1000001 raised [1-9][0-9]* alert\(s\) on tests/$NM/attack2\.pcap" -- "${REG2[@]}" --lab "$R2/labs/$NM-multi" --attack attack.pcap --attack benign2.pcap --benign benign.pcap --benign attack2.pcap
+run_case register-multi 0 "^PASS tests/$NM/expect\.json: sid 1000001 [1-9][0-9]* alert\(s\) on attack\.pcap, [1-9][0-9]* alert\(s\) on attack2\.pcap, 0 on benign\.pcap; 4 pcap" -- "${REG2[@]}" --lab "$R2/labs/$NM-multi" --attack attack.pcap --attack attack2.pcap --benign benign.pcap
+run_case register-variant-benign 0 "^PASS tests/$NM/expect\.json: sid 1000001 0 on nb-benign\.pcap; 5 pcap" -- "${REG2[@]}" --lab "$R2/labs/$NM-nb" --variant nb --benign benign.pcap
+run_case regression-multi 0 "^OK +$NM\$" '^-- 0 failing of 1$' -- "$S/regression.sh" --repo "$R2"
+
 # a value-taking flag given last must exit 1 at once, never loop (watchdog: 20 s each)
 LIMIT=20
 run_case novalue-test_rule 1 '--sid needs a value' -- "$S/test_rule.sh" --rule "$T/r/good.rules" --sid
@@ -621,6 +666,8 @@ run_case novalue-snort-replay 1 '--pcap needs a value' -- "$S/snort.sh" replay -
 run_case novalue-snort-count 1 '--alerts needs a value' -- "$S/snort.sh" count --alerts
 run_case novalue-snort-nextsid 1 '--repo needs a value' -- "$S/snort.sh" next-sid --repo
 run_case novalue-register 1 '--lab needs a value' -- "$S/register_test.sh" --sid 1000001 --lab
+run_case novalue-register-attack 1 '--attack needs a value' -- "$S/register_test.sh" --sid 1000001 --attack
+run_case novalue-register-benign 1 '--benign needs a value' -- "$S/register_test.sh" --sid 1000001 --benign
 run_case novalue-regression 1 '--repo needs a value' -- "$S/regression.sh" --repo
 run_case novalue-selftest 1 '--lab needs a value' -- "$S/selftest.sh" --lab
 LIMIT=0
