@@ -1,22 +1,8 @@
 # osv-scanner exceptions. Each entry names one advisory, an expiry and the issue that tracks it;
 # when an entry expires the dependency scan fails again.
-
-[[IgnoredVulns]]
-id = "PYSEC-2026-4403"
-ignoreUntil = 2027-01-09
-reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: hash collisions in orjson.loads(). No fixed release yet; tracked in #149."
-
-[[IgnoredVulns]]
-id = "PYSEC-2026-4404"
-ignoreUntil = 2027-01-09
-reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: heap overflow in orjson.dumps() (strings followed by numbers). No fixed release yet; tracked in #149."
-
-[[IgnoredVulns]]
-id = "PYSEC-2026-4405"
-ignoreUntil = 2027-01-09
-reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: use-after-free in orjson.loads() (released memoryview). No fixed release yet; tracked in #149."
-
-[[IgnoredVulns]]
-id = "PYSEC-2026-4406"
-ignoreUntil = 2027-01-09
-reason = "orjson 3.13.0, transitive via langgraph-sdk and langsmith: heap overflow in orjson.dumps() (nested arrays). No fixed release yet; tracked in #149."
+#
+# No entries at the moment. The four orjson 3.13.0 advisories (PYSEC-2026-4403 to 4406) left the lock
+# when langgraph-sdk 0.4.16 and langsmith 0.16.12 replaced orjson with meteorjson, Trail of Bits' fork (#149).
+# Not in OSV yet: meteorjson 3.13.0 itself has GHSA-qqhf-38q8-r27p and GHSA-qrww-563p-hxwh (medium,
+# published 2026-12-11, no fixed release). If the scan flags them, upgrade meteorjson when a fix ships,
+# or add dated [[IgnoredVulns]] entries here that name the issue tracking them.
