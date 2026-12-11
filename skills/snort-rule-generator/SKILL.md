@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.12.1
+  version: 1.13.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -155,7 +155,7 @@ On a host other people use (a shared DGX, a benchmark with several writers):
 
 ## Step 7 — Integrate into `tests/`
 
-Follow `references/integration-and-pr.md` parts 1–2: `$S/register_test.sh` (`--variant <tag>` for another server's lab), then `$S/regression.sh`. Done when each new failure is fixed or explained.
+Follow `references/integration-and-pr.md` parts 1–2: `$S/register_test.sh` (`--attack`/`--benign <trace>` for the traces `test_rule.sh` used when they are not `attack.pcap`/`benign.pcap`, `--variant <tag>` for another server's lab), then `$S/regression.sh`. Done when each new failure is fixed or explained.
 
 ## Step 8 — Final report
 

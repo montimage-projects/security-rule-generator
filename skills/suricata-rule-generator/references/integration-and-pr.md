@@ -45,7 +45,16 @@ Each registered test is `tests/<sid>.<short_name>/` in the rules repo: the cyber
 $S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/<sid>.<short_name>"
 ```
 
-It copies the traces that carry a valid cyberlab sidecar and passed cyberlab's verify (`out/verify.json` entry with the pcap's sha256, every check ok) into `tests/<sid>.<short_name>/`, recording `"cyberlab_verify": "pass"` in each copied sidecar, replays them with all rules, requires ≥1 alert for the sid on `attack.pcap` and 0 on `benign.pcap`, and writes `expect.json` atomically (temp file + rename). If an `expect.json` already exists and another sid's counts changed, or it is unreadable, it prints `FAIL pre-existing` and stops instead of hiding that failure: list it in the report. A trace that failed or lacks verify prints `FAIL cyberlab verify <trace>: ...` and stops (exit 2) before anything is copied: fix the lab and re-run the mission.
+It copies the traces that carry a valid cyberlab sidecar and passed cyberlab's verify (`out/verify.json` entry with the pcap's sha256, every check ok) into `tests/<sid>.<short_name>/`, recording `"cyberlab_verify": "pass"` in each copied sidecar, replays them with all rules, requires ≥1 alert for the sid on each attack trace and 0 on each benign trace, records the other copied traces in `expect.json` without a check, and writes `expect.json` atomically (temp file + rename). If an `expect.json` already exists and another sid's counts changed, or it is unreadable, it prints `FAIL pre-existing` and stops instead of hiding that failure: list it in the report. A trace that failed or lacks verify prints `FAIL cyberlab verify <trace>: ...` and stops (exit 2) before anything is copied: fix the lab and re-run the mission.
+
+**Trace roles.** The attack and benign traces are `attack.pcap` and `benign.pcap` unless you name them with `--attack <trace>` and `--benign <trace>` (repeatable, the bare file name in `<lab>/out`; any role flag replaces both defaults, and without `--variant` at least one of each is needed). Pass the roles you gave `test_rule.sh`, e.g. for a lab whose traces are `attack-xss.pcap`, `attack-xss-post.pcap` and `benign.pcap`:
+
+```bash
+$S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/<sid>.<short_name>" \
+  --attack attack-xss.pcap --attack attack-xss-post.pcap --benign benign.pcap
+```
+
+A named trace that is not among the verified traces stops it (exit 1) before anything is copied. The PASS line lists every checked trace: `... sid <sid> 3 alert(s) on attack-xss.pcap, 2 alert(s) on attack-xss-post.pcap, 0 on benign.pcap; 3 pcap(s) registered`.
 
 **Variants on another server** (`labs/<sid>.<short_name>-<tag>/`, see `lab-traffic.md`): register each after the main lab with `--variant <tag>`:
 
@@ -53,7 +62,7 @@ It copies the traces that carry a valid cyberlab sidecar and passed cyberlab's v
 $S/register_test.sh --repo "$R" --sid <sid> --name <sid>.<short_name> --lab "$R/labs/<sid>.<short_name>-<tag>" --variant <tag>
 ```
 
-Its traces land in the same `tests/<sid>.<short_name>/` as `<tag>-attack.pcap` and `<tag>-benign.pcap` (so the main `attack.pcap` is never overwritten), and it checks the sid on those two. Each sidecar is copied as `<tag>-<trace>.provenance.json` with `trace` rewritten to the new file name and the cyberlab name kept in `original_trace`; the bytes, `sha256` and `origin` are unchanged, so `test_rule.sh` still verifies the copy (`trace` = file name, `sha256` = file's). Rewriting only the file name was chosen over a name map in `expect.json`, because `regression.sh` reads every `expect.json` key as a pcap. Cite both names in the report.
+Its traces land in the same `tests/<sid>.<short_name>/` as `<tag>-attack.pcap` and `<tag>-benign.pcap` (so the main `attack.pcap` is never overwritten), and it checks the sid on those two, or on `<tag>-<trace>` for each `--attack`/`--benign` (given without the prefix). With `--variant`, one role is enough: `--benign <trace>` alone registers another lab's benign trace, such as the default benign set (`lab-traffic.md`). Each sidecar is copied as `<tag>-<trace>.provenance.json` with `trace` rewritten to the new file name and the cyberlab name kept in `original_trace`; the bytes, `sha256` and `origin` are unchanged, so `test_rule.sh` still verifies the copy (`trace` = file name, `sha256` = file's). Rewriting only the file name was chosen over a name map in `expect.json`, because `regression.sh` reads every `expect.json` key as a pcap. Cite both names in the report.
 
 Done when it prints `PASS tests/<sid>.<short_name>/expect.json: ...`.
 
