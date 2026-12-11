@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "regsvr32.pcap",
+  "sha256": "54031d9054af00a6de50ea1319f92c89d88af7eade241755234d0c0789d9b395",
+  "origin": "lab capture",
+  "frames": 20,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "pcapng",
+ "output": "regsvr32.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 20,
+ "changed": {},
+ "sha256": "b704a6acb6c57f5f9eacc39aa725065c25f897d23b338af4fbe7df35f6e4053c",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 20 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T08:25:40Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

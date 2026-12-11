@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   353.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   nmap-scan.pcap exit=0
+FAIL attack    nmap-scan.pcap: 0 alert(s) for rule 353 (need >= 1)
+PASS runtime   nmap-sweep.pcap exit=0
+FAIL attack    nmap-sweep.pcap: 0 alert(s) for rule 353 (need >= 1)
+PASS runtime   scan-benign.pcap exit=0
+PASS benign    scan-benign.pcap: 0 alerts
+RESULT FAIL

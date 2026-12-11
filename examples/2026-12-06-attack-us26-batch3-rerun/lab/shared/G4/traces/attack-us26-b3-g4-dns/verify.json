@@ -1,0 +1,66 @@
+{
+ "dns-fastflux.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "37 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.qry.name == \"www.flux.invalid\" && dns.resp.ttl <= 30' matches 15 frame(s), expected 10..\u221e [claim: answers carry TTL 30]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.count.answers >= 5' matches 15 frame(s), expected 10..\u221e [claim: 5 A records per answer]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.a' matches 15 frame(s) with 40 distinct dns.a value(s), expected 15..\u221e [claim: the A set rotates (many distinct addresses)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 30 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 37,
+  "linktype": "ether",
+  "duration": "17.343677 seconds",
+  "sha256": "f64946f956accbada7beda87fd970b736646aa5ce4ed98a7d151e47741e716d5"
+ },
+ "dns-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "38 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.qry.name == \"www.corp.invalid\"' matches 5 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'dns' matches 30 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'dns.flags.response == 1 && dns.resp.ttl < 300' matches 0 frame(s), expected 0..0 [claim: normal TTLs (3600/86400)]"
+   },
+   {
+    "ok": true,
+    "check": "'dns.qry.name contains \"flux\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 38,
+  "linktype": "ether",
+  "duration": "10.553589 seconds",
+  "sha256": "909dddc65b9f05c7d0a8371e7a68efec6f959fcce9158990dabb42af760dd39c"
+ }
+}

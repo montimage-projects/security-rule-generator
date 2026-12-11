@@ -1,0 +1,45 @@
+<beginning>
+<!-- Attack: the adversary validates guessed or harvested addresses against the victim's mail server by issuing RCPT TO (or VRFY/EXPN) probes and reading the replies, sending no message; unknown users are refused with 550.
+     Signal: SMTP over TCP/25, server to client, reply code 550 to a RCPT, VRFY or EXPN command, 4 times from the same server to the same client within 60 s (any number of sessions); distinctive because a sender who mistypes an address gets one 550, not a burst of rejections without delivering mail.
+     Sources: https://attack.mitre.org/techniques/T1589/002/; https://nmap.org/nsedoc/scripts/smtp-enum-users.html
+     References: ATT&CK T1589.002; CVE none found
+     Strength: threshold
+     Constants: 550 https://www.rfc-editor.org/rfc/rfc5321.txt line 2830 (mailbox unavailable); RCPT, VRFY, EXPN probes https://nmap.org/nsedoc/scripts/smtp-enum-users.html line 156 of the fetched page; 4 rejections in 60 s lab-only, an assumption above a typo or a small stale list (the lab trace has 5 rejections)
+     Property 617 (mmt-G2). Evidence: smtp-delivery/email-enum.pcap (real Postfix 3.7.11 oracle, reimplemented theHarvester/bulk-email-verifier RCPT probing). Left-nested THEN chain (rule 230 pattern); one alert per window of 4 rejections. Uses SMTP_EXAMPLE.reply_code and reply_to. -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="60" property_id="617" type_property="ATTACK"
+    description="Email account enumeration (T1589.002): 4 recipient rejections (550 to RCPT/VRFY/EXPN) from one mail server to the same client within 60 s.">
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="60">
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="60">
+      <event value="COMPUTE" event_id="1" description="1st recipient rejection: reply 550 to RCPT, VRFY or EXPN"
+             boolean_expression="((SMTP_EXAMPLE.reply_code == 550)&amp;&amp;((#em_617_enum_reply(SMTP_EXAMPLE.reply_to) == 1)&amp;&amp;(#em_617_ts(meta.utime) == 1)))"/>
+      <event value="COMPUTE" event_id="2" description="rejection 2: recipient rejection: reply 550 to RCPT, VRFY or EXPN from the same server to the same client, within the window of the 1st"
+             boolean_expression="((SMTP_EXAMPLE.reply_code == 550)&amp;&amp;((#em_617_enum_reply(SMTP_EXAMPLE.reply_to) == 1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(#em_617_within(meta.utime, meta.utime.1) == 1)))))"/>
+    </operator>
+      <event value="COMPUTE" event_id="3" description="rejection 3: recipient rejection: reply 550 to RCPT, VRFY or EXPN from the same server to the same client, within the window of the 1st"
+             boolean_expression="((SMTP_EXAMPLE.reply_code == 550)&amp;&amp;((#em_617_enum_reply(SMTP_EXAMPLE.reply_to) == 1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(#em_617_within(meta.utime, meta.utime.1) == 1)))))"/>
+    </operator>
+      <event value="COMPUTE" event_id="4" description="rejection 4: recipient rejection: reply 550 to RCPT, VRFY or EXPN from the same server to the same client, within the window of the 1st"
+             boolean_expression="((SMTP_EXAMPLE.reply_code == 550)&amp;&amp;((#em_617_enum_reply(SMTP_EXAMPLE.reply_to) == 1)&amp;&amp;((ip.src == ip.src.1)&amp;&amp;((ip.dst == ip.dst.1)&amp;&amp;(#em_617_within(meta.utime, meta.utime.1) == 1)))))"/>
+</property>
+<embedded_functions><![CDATA[
+#include <strings.h>
+#define ENUM_WINDOW_SEC 60
+/* the reply answers a recipient probe: RCPT (RFC 5321 3.3), VRFY or EXPN (RFC 5321 3.5) */
+static inline int em_617_enum_reply( const char *cmd ){
+    if( cmd == NULL ) return 0;
+    return ( strcasecmp( cmd, "RCPT" ) == 0 || strcasecmp( cmd, "VRFY" ) == 0 || strcasecmp( cmd, "EXPN" ) == 0 ) ? 1 : 0;
+}
+/* event 1 only records meta.utime for later events */
+static inline int em_617_ts( const void *t ){ return t != NULL; }
+/* 1 when now is at most ENUM_WINDOW_SEC after first */
+static inline int em_617_within( const void *now, const void *first ){
+    const struct timeval *a = now, *b = first;
+    long sec, usec;
+    if( a == NULL || b == NULL ) return 0;
+    sec = (long) a->tv_sec - (long) b->tv_sec; usec = (long) a->tv_usec - (long) b->tv_usec;
+    if( usec < 0 ){ sec--; usec += 1000000; }
+    if( sec < 0 ) return 0;
+    return ( sec < ENUM_WINDOW_SEC || ( sec == ENUM_WINDOW_SEC && usec == 0 ) ) ? 1 : 0;
+}
+]]></embedded_functions>
+</beginning>

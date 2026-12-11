@@ -1,0 +1,15 @@
+<beginning>
+<!-- Property 653: TFTP transfer of a network-device OS image (T1542.005, US26 batch-3 rerun, writer mmt-G4). Evidence pcaps: attack-us26-b3-g4-tftp/out/tftp-os-image.pcap and tftp-os-upload.pcap (lab captures, real tftp-hpa 5.2).
+     Attack: an adversary points a network device's netboot at a TFTP server it controls, and the device fetches a modified operating-system image from it at boot or reload.
+     Signal: TFTP (TFTP_EXAMPLE plugin) to UDP 69, a read or write request (opcode 1 or 2) in octet mode for a file whose extension is bin, the extension of Cisco IOS images (c2600-i-mz.122-28.bin); distinctive because configuration files and boot loaders for PCs (pxelinux.0, *.efi, *.cfg) do not end in .bin, while every such request is an OS image moving over an unauthenticated protocol.
+     Sources: https://attack.mitre.org/techniques/T1542/005/; https://www.rfc-editor.org/rfc/rfc1350.txt; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/emerging-all.rules (GPL TFTP Get sid 2101444, GPL TFTP Put sid 2100518)
+     References: ATT&CK T1542.005; CVE none found
+     Strength: policy
+     Constants: opcodes 1 RRQ and 2 WRQ https://www.rfc-editor.org/rfc/rfc1350.txt line 267; mode octet https://www.rfc-editor.org/rfc/rfc1350.txt line 298; extension bin https://www.omnisecu.com/cisco-certified-network-associate-ccna/naming-convention-of-cisco-ios-image-files.php section "c2600-i-mz.122-28.bin" -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="653" type_property="ATTACK"
+    description="TFTP read or write of a network-device OS image (.bin, octet mode): a netboot or image push over TFTP, check the server is the authorised one (T1542.005)">
+    <event value="COMPUTE" event_id="1" description="TFTP RRQ or WRQ for a .bin file in octet mode"
+        boolean_expression="(((TFTP_EXAMPLE.opcode == 1)||(TFTP_EXAMPLE.opcode == 2))&amp;&amp;((TFTP_EXAMPLE.extension == 'bin')&amp;&amp;(TFTP_EXAMPLE.mode == 'octet')))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

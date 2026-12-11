@@ -1,0 +1,7 @@
+# Attack: a network device is pointed at an attacker-controlled TFTP server and netboots a modified OS image (or the attacker writes the modified image to the TFTP server).
+# Signal: TFTP read or write request (opcode 1 or 2) to UDP 69 whose file name ends in ".bin" with transfer mode "octet"; distinctive because it is the request that moves a device OS image, while TFTP configuration pulls are text files in netascii mode.
+# Sources: https://attack.mitre.org/techniques/T1542/005/; https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-tftp.rules (GPL TFTP Put, sid 2100518)
+# References: ATT&CK T1542.005; CVE none found
+# Strength: policy
+# Constants: opcodes |00 01| RRQ and |00 02| WRQ https://www.rfc-editor.org/rfc/rfc1350.txt#L267; mode "octet" https://www.rfc-editor.org/rfc/rfc1350.txt#L298; ".bin" lab-only — Cisco IOS and most network-device firmware images use the .bin suffix (e.g. c2960x-universalk9-mz.152-7.E6.bin); no naming page could be fetched (cisco.com refused)
+alert udp any any -> any 69 ( msg:"SRG-G4 T1542.005 TFTP transfer of a device OS image (.bin, octet)"; content:"|00|",depth 1; content:".bin|00|",nocase; pcre:"/^\x00[\x01\x02][^\x00]{1,255}\.bin\x00octet\x00/i"; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1542/005/; sid:1093605; rev:1; )

@@ -1,0 +1,134 @@
+{
+  "traces": {
+    "caldera.pcap": [
+      {
+        "filter": "http.request",
+        "min": 4
+      },
+      {
+        "filter": "http.request.method == \"POST\" && http.request.uri == \"/beacon\"",
+        "min": 2,
+        "claim": "T1041 Sandcat beacon POST /beacon (gocat API_BEACON)"
+      },
+      {
+        "filter": "http.request.uri == \"/file/download\"",
+        "min": 1,
+        "claim": "T1041 Sandcat payload pull POST /file/download"
+      },
+      {
+        "filter": "http.request.line contains \"file: sandcat.go\"",
+        "min": 1,
+        "claim": "Sandcat file/platform/paw headers on /file/download"
+      },
+      {
+        "filter": "http.response",
+        "min": 4
+      }
+    ],
+    "msf-http.pcap": [
+      {
+        "filter": "http.request",
+        "min": 3
+      },
+      {
+        "filter": "http.request.uri == \"/aaa9\"",
+        "min": 3,
+        "claim": "T1665 MSF reverse_http stager URI /aaa9 (checksum8==92 URI_CHECKSUM_INITW)"
+      },
+      {
+        "filter": "http.request.line contains \"Via: 1.1 proxy.cdn.invalid\"",
+        "min": 1,
+        "claim": "proxy hop header (hide infra)"
+      },
+      {
+        "filter": "http.response",
+        "min": 3
+      }
+    ],
+    "covenant.pcap": [
+      {
+        "filter": "http.request",
+        "min": 3
+      },
+      {
+        "filter": "http.request.uri == \"/en-us/index.html\" || http.request.uri == \"/en-us/docs.html\"",
+        "min": 2,
+        "claim": "T1104 Covenant DefaultHttpProfile URIs /en-us/*.html"
+      },
+      {
+        "filter": "http.cookie contains \"ASPSESSIONID\"",
+        "min": 2,
+        "claim": "Covenant default Cookie ASPSESSIONID + SESSIONID=1552332971750"
+      },
+      {
+        "filter": "http contains \"i=a19ea23062db990386a3a478cb89d52e\"",
+        "min": 1,
+        "claim": "Covenant default HttpPostRequest body prefix"
+      },
+      {
+        "filter": "http.response",
+        "min": 3
+      }
+    ],
+    "regsvr32.pcap": [
+      {
+        "filter": "http.request",
+        "min": 2
+      },
+      {
+        "filter": "http.request.uri == \"/backdoor.sct\"",
+        "min": 2,
+        "claim": "T1218.010 regsvr32 remote .sct fetch"
+      },
+      {
+        "filter": "http contains \"<scriptlet>\" && http contains \"<registration\"",
+        "min": 1,
+        "claim": "inert COM scriptlet XML in the response"
+      },
+      {
+        "filter": "http.response",
+        "min": 2
+      }
+    ],
+    "social.pcap": [
+      {
+        "filter": "http.request",
+        "min": 3
+      },
+      {
+        "filter": "http.request.method == \"POST\" && (http.request.uri == \"/signup\" || http.request.uri == \"/reg/\")",
+        "min": 3,
+        "claim": "T1585.001 account-registration POSTs"
+      },
+      {
+        "filter": "http.host == \"github.com\" || http.host == \"www.facebook.com\" || http.host == \"signup.live.com\"",
+        "min": 3,
+        "claim": "Host header names the social/web site"
+      },
+      {
+        "filter": "http.response",
+        "min": 3
+      }
+    ],
+    "benign.pcap": [
+      {
+        "filter": "http.request",
+        "min": 5
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "http.request.uri == \"/beacon\" || http.request.uri == \"/file/download\" || http.request.uri contains \".sct\" || http.cookie contains \"ASPSESSIONID\" || http.request.uri == \"/aaa9\"",
+        "max": 0,
+        "claim": "none of the attack markers"
+      },
+      {
+        "filter": "http.response.code == 200",
+        "min": 5
+      }
+    ]
+  }
+}

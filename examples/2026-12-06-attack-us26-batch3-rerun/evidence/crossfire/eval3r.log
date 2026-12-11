@@ -1,0 +1,14 @@
+0cb6372c4c371c760fbff9bc3d41c375e9815670f77b4cbd1234aacb9839d83d  examples/2026-12-06-attack-us26-batch3-rerun/evidence/replay/snort.rules
+dd53b9aaeeea5a21edd55fe1cbb4c5a8a9b43f273ffa6332a5fc1deee100b752  examples/2026-12-06-attack-us26-batch3-rerun/evidence/replay/suricata.rules
+[2026-12-06T15:24:40+01:00] build_mmt rc=0 38 OK 0 FAIL
+[2026-12-06T15:24:40+01:00] snort lint rc=0
+[2026-12-06T15:24:41+01:00] suricata lint rc=0
+[2026-12-06T15:24:42+01:00] mmt -l rc=0 Found 39 rule
+[2026-12-06T15:24:42+01:00] crossfire traces: b3=68 b2=264 pilot=57
+[2026-12-06T15:27:36+01:00] crossfire done: ALLDONE 2026-12-06T15:27:36+01:00
+[2026-12-06T15:27:36+01:00] cf_tab rows=1219 rc!=0: 0
+[2026-12-06T15:28:37+01:00] ds done: score rc=0 LANE snort done 2026-12-06T15:28:25+01:00 ALLDONE 2026-12-06T15:28:25+01:00 
+[2026-12-06T15:31:00+01:00] fp run: ALLDONE 2026-12-06T15:31:00+01:00 failed_status=0 rules_changed_during_run=0
+[2026-12-06T15:31:19+01:00] fp_score rc=0
+[2026-12-06T15:34:36+01:00] sens fp_score rc=0
+[2026-12-06T15:34:36+01:00] ALLDONE

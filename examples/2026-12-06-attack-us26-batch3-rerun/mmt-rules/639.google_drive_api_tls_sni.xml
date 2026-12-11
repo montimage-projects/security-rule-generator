@@ -1,0 +1,22 @@
+<beginning>
+<!-- Attack: An adversary exfiltrates files from a host to Google Drive (T1567.002 exfiltration to cloud storage) through the Drive API upload endpoint www.googleapis.com/upload/drive/v3/files over HTTPS.
+     Signal: TLS handshake, client to server: server name www.googleapis.com, the host of the Drive upload endpoint; the path is encrypted, so this is the presence of Google API traffic only and matches every Google API client, not just Drive uploads.
+     Sources: https://attack.mitre.org/techniques/T1567/002/ (exfiltration to cloud storage); detection: https://developers.google.com/workspace/drive/api/guides/manage-uploads (Drive API upload endpoint)
+     References: ATT&CK T1567.002; CVE none found
+     Strength: presence-only
+     Constants: www.googleapis.com https://developers.google.com/workspace/drive/api/guides/manage-uploads line 5698 (fetched HTML, https://www.googleapis.com/upload/drive/v3/files?uploadType=media)
+     Evidence pcap: g3-tls-c2/cloud-gdrive.pcap (lab reimplementation over real TLS). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="639" type_property="ATTACK"
+    description="TLS to www.googleapis.com, the Google Drive API upload host (presence-only: T1567.002 exfiltration to cloud storage possible)">
+    <event value="COMPUTE" event_id="1" description="TLS server name is www.googleapis.com"
+           boolean_expression="(#em_gapi(ssl.server_name) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <strings.h>
+static inline int em_gapi( const char *h ){
+    if( h == NULL ) return 0;
+    return strcasecmp( h, "www.googleapis.com" ) == 0;
+}
+]]></embedded_functions>
+</beginning>

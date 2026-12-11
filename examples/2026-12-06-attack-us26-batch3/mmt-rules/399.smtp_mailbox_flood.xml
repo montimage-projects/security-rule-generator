@@ -1,0 +1,77 @@
+<beginning>
+<!-- Attack: Email bombing (T1667): the attacker floods one mailbox with hundreds of messages in quick succession (swaks in a loop, or mass list sign-ups) to bury legitimate mail and disrupt the user, often as a lead-in to a help-desk vishing call.
+     Signal: TCP payload carrying SMTP commands, client to server: RCPT TO lines naming the same mailbox on the same server, 30 of them within 60 s, whatever the sending client or port. Distinctive because a mailbox normally receives a few messages a minute at most; one recipient addressed 30 times in a minute is the abnormal inbound volume to a single mailbox that ATT&CK names as the email-bombing tell.
+     Sources: https://attack.mitre.org/techniques/T1667/ (hundreds or thousands of emails in quick succession to a targeted address); https://jetmore.org/john/code/swaks/ (swaks, the scriptable SMTP transaction tool used by the capture); detection: https://attack.mitre.org/techniques/T1667/ (DET0355: abnormally high volume of inbound messages to a single mailbox within a short time window)
+     References: ATT&CK T1667; CAPEC none found; CVE none found
+     Thresholds: 30 RCPT TO for one (server, mailbox) in a 60 s tumbling window from the first, one alert per mailbox and window (MMT_SEC_MAILBOMB_COUNT). The lab flood sent 100 messages to one mailbox in 4.5 s. Port-agnostic and not gated on SMTP classification, because the capture metadata says TCP.
+     Evidence: lab/shared/G2 smtp-delivery email-bomb.pcap (real swaks loop to Postfix, lab capture); benign: smtp-delivery benign-mail.pcap and the other G2 SMTP traces, and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="399" type_property="ATTACK"
+    description="Email bombing (T1667): one mailbox on one server was addressed by 30 RCPT TO commands within 60 s">
+    <event value="COMPUTE" event_id="1"
+        description="TCP payload with an SMTP RCPT TO that completes the per-mailbox threshold"
+        boolean_expression="((tcp.payload_len &gt; 9) &amp;&amp; (#em_mail_bomb( tcp.p_payload, tcp.payload_len, ip.dst, meta.utime ) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+#define MB_SLOTS 4096
+#define MB_WAYS 4
+#define MB_WIN 60
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static unsigned int mb_need = 30;
+void on_load(){
+	const char *v = getenv( "MMT_SEC_MAILBOMB_COUNT" );
+	if( v != NULL && atoi( v ) > 0 ) mb_need = (unsigned int) atoi( v );
+}
+struct em_mb_slot { unsigned int s, r; long t0; unsigned int n; int fired, used; };
+static struct em_mb_slot em_mb_tab[MB_SLOTS];
+static inline int em_mb_hit( unsigned int s, unsigned int r, long now ){
+	unsigned int h = ( s * 2654435761u ^ r ) % MB_SLOTS, w;
+	struct em_mb_slot *e = NULL, *x;
+	for( w = 0; w < MB_WAYS && e == NULL; w++ ){
+		x = &em_mb_tab[ ( h + w ) % MB_SLOTS ];
+		if( x->used && x->s == s && x->r == r && now - x->t0 < MB_WIN ) e = x;
+	}
+	if( e == NULL ){
+		for( w = 0; w < MB_WAYS && e == NULL; w++ ){
+			x = &em_mb_tab[ ( h + w ) % MB_SLOTS ];
+			if( ! x->used || now - x->t0 >= MB_WIN ) e = x;
+		}
+		if( e == NULL ) e = &em_mb_tab[h];
+		e->used = 1; e->s = s; e->r = r; e->t0 = now; e->n = 0; e->fired = 0;
+	}
+	e->n++;
+	if( e->n >= mb_need && ! e->fired ){ e->fired = 1; return 1; }
+	return 0;
+}
+static inline int em_mail_bomb( const void *payload, double len, const void *dst, const void *tv ){
+	const char *p = (const char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len, i, j;
+	int hit = 0;
+	if( p == NULL || dst == NULL || now == NULL || n < 10 || n > 8192 ) return 0;
+	for( i = 0; i + 9 < n; i++ ){
+		if( i != 0 && p[i - 1] != '\n' ) continue;
+		if( ( p[i] != 'R' && p[i] != 'r' ) || strncasecmp( p + i, "rcpt to:", 8 ) != 0 ) continue;
+		{
+			unsigned int h = 2166136261u; int k = 0;
+			for( j = i + 8; j < n && p[j] != '\r' && p[j] != '\n' && p[j] != '>' && j < i + 330; j++ ){
+				if( p[j] == '<' || p[j] == ' ' ) continue;
+				h = ( h ^ (unsigned char) tolower( (unsigned char) p[j] ) ) * 16777619u; k++;
+			}
+			if( k > 0 && em_mb_hit( em_ip4( dst ), h, now->tv_sec ) ) hit = 1;
+		}
+	}
+	return hit;
+}
+]]></embedded_functions>
+</beginning>

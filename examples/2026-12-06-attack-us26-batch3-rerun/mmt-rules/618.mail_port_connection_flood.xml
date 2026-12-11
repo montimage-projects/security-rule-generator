@@ -1,0 +1,41 @@
+<beginning>
+<!-- Attack: email bombing floods the victim's mail server with a high volume of messages in quick succession; a single bombing host (swaks in a loop, a script) opens one TCP connection per message to the server's mail port.
+     Signal: TCP, client to server, SYN (flags == 2) to port 25, 465 or 587, 50 connection attempts from the same client to the same server within 10 s; distinctive because a legitimate MTA delivers to one server over few, cached connections, not a new connection every fraction of a second. Works on implicit-TLS 465 and STARTTLS where message content is not visible.
+     Sources: https://attack.mitre.org/techniques/T1667/; https://www.postfix.org/postconf.5.html#smtpd_client_connection_rate_limit
+     References: ATT&CK T1667; CVE none found
+     Strength: threshold
+     Constants: port 25 https://www.rfc-editor.org/rfc/rfc5321.txt line 3777; ports 587 and 465 https://nmap.org/nsedoc/scripts/smtp-enum-users.html line 196 of the fetched page (-p 25,465,587); SYN-only mask tcp.flags == 2 lab-only, a SYN with no other flag opens a TCP connection (RFC 9293 section 3.1); 50 connections in 10 s lab-only, an assumption: a rate of 5+ new mail connections per second from one host is above what Postfix-style connection caching produces (the lab trace has 100 in 4.5 s)
+     Property 618 (mmt-G2). Capture protocol column is TCP, so the rule keys on TCP connection rate to mail ports, not on SMTP content (stated assumption). Evidence: smtp-delivery/email-bomb.pcap (real Postfix + swaks, 100 messages). em_ counter keyed by (client, server) IPv4 pair, fixed 4096-slot table. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="618" type_property="ATTACK"
+    description="Email bombing (T1667): 50 TCP connection attempts from one client to one server mail port (25/465/587) within 10 s.">
+    <event value="COMPUTE" event_id="1" description="TCP SYN to a mail port, rate counter of the client-server pair reaches the threshold"
+           boolean_expression="((tcp.flags == 2)&amp;&amp;(#em_618_rate(ip.src, ip.dst, tcp.dest_port, meta.utime) == 1))"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <strings.h>
+#define RATE_WINDOW_SEC 10
+#define RATE_THRESHOLD 50
+#define RATE_SLOTS 4096
+/* fixed-size, direct-mapped table: one counter per key (collisions replace the slot; documented approximation) */
+static struct { unsigned long key; long start; unsigned int count; } em_618_tab[RATE_SLOTS];
+static inline int em_618_rate( const void *src, const void *dst, double port, const void *t ){
+    const struct timeval *now = t;
+    unsigned long key;
+    unsigned int slot;
+    unsigned int s, d;
+    if( src == NULL || dst == NULL ) return 0;
+    if( port != 25 && port != 465 && port != 587 ) return 0;
+    memcpy( &s, src, 4 ); memcpy( &d, dst, 4 );
+    if( now == NULL ) return 0;
+    key = ( (unsigned long) s << 32 ) ^ (unsigned long) d;
+    slot = (unsigned int)( ( key * 2654435761UL ) >> 7 ) % RATE_SLOTS;
+    if( em_618_tab[slot].key != key || (long) now->tv_sec - em_618_tab[slot].start > RATE_WINDOW_SEC ){
+        em_618_tab[slot].key = key; em_618_tab[slot].start = (long) now->tv_sec; em_618_tab[slot].count = 0;
+    }
+    em_618_tab[slot].count++;
+    return em_618_tab[slot].count == RATE_THRESHOLD ? 1 : 0;   /* one alert per window per key */
+}
+]]></embedded_functions>
+</beginning>

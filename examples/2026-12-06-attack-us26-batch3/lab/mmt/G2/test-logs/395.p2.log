@@ -1,0 +1,24 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   395.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), smtp.packet_count (323.4099), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+PASS runtime   internal-phish.pcapng exit=0
+PASS attack    internal-phish.pcapng: 1 alert(s) for rule 395 (need >= 1)
+     sample: 10,0,"",1796546787,395,"detected","attack","Internal spearphishing (T1534): SMTP mail from one internal address to another in the same domain carrying a raw-IP or login-page link",{"event_1":{"timestamp":1796545239.810047,"counter":15,"attributes":[["meta.utime",1796545239.810047],["ip.src","198.51.100.11"],["ip.dst","198.51.100.10"],["smtp.packet_count",8],["tcp.src_port",58900],["tcp.payload_len
+PASS runtime   internal-phish.pcap exit=0
+PASS attack    internal-phish.pcap: 1 alert(s) for rule 395 (need >= 1)
+     sample: 10,0,"",1796546787,395,"detected","attack","Internal spearphishing (T1534): SMTP mail from one internal address to another in the same domain carrying a raw-IP or login-page link",{"event_1":{"timestamp":1796545239.810047,"counter":15,"attributes":[["meta.utime",1796545239.810047],["ip.src","198.51.100.11"],["ip.dst","198.51.100.10"],["smtp.packet_count",8],["tcp.src_port",58900],["tcp.payload_len
+PASS runtime   smtp-lookalike.pcap exit=0
+PASS benign    smtp-lookalike.pcap: 0 alerts
+PASS runtime   http-lookalike.pcap exit=0
+PASS benign    http-lookalike.pcap: 0 alerts
+PASS runtime   benign-mail.pcapng exit=0
+PASS benign    benign-mail.pcapng: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   benign-browse.pcapng exit=0
+PASS benign    benign-browse.pcapng: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+RESULT PASS
+exit 0

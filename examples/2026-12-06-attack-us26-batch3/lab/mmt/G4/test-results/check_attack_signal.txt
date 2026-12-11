@@ -1,0 +1,169 @@
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: **References.** has text
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: References ATT&CK: T1018, T1046
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 433 — nmap raw SYN port scan (T1018 TCP capture)]: References CAPEC: CAPEC-287
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: **References.** has text
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: References ATT&CK: T1018
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 434 — ARP host sweep (T1018, extra rule on the ARP mode)]: References CAPEC: CAPEC-292
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: **References.** has text
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: References ATT&CK: T1602.001
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 435 — SNMP MIB walk (T1602.001 SNMP capture)]: References CAPEC: none found — searched
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: **References.** has text
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: References ATT&CK: T1011, T1048.003, T1571
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 436 — raw upload to an HTTP-alternate port (T1011 TCP capture)]: References CAPEC: none found — searched
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: **References.** has text
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: References ATT&CK: T1542.005
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 437 — TFTP transfer of a network-device OS image (T1542.005 TFTP capture)]: References CAPEC: none found — searched
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **Attack.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **Signal.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **Evasions.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **Sources.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: **References.** has text
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: Sources Attack: URL
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: References ATT&CK: T1105, T1570
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rules 438 and 439 — FTP transfer of executables (T1105 and T1570 FTP captures)]: References CAPEC: none found — searched
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: **References.** has text
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: References ATT&CK: T1568.001
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 440 — DNS fast flux (T1568.001 DNS capture)]: References CAPEC: none found — searched
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **Attack.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **Signal.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **Rule logic.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **Look-alikes.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **Evasions.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **Sources.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: **References.** has text
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: Sources Attack: URL
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: References ATT&CK: T1200
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: References CVE: none found — searched
+PASS mmt-G4.md [### Rule 441 — embedded SSH endpoint (Dropbear) (T1200 SSH capture)]: References CAPEC: CAPEC-440
+PASS 433.nmap_syn_scan_probe.xml: XML parses
+PASS 433.nmap_syn_scan_probe.xml: comment Attack: present
+PASS 433.nmap_syn_scan_probe.xml: comment Signal: present
+PASS 433.nmap_syn_scan_probe.xml: comment Sources: present
+PASS 433.nmap_syn_scan_probe.xml: comment References ATT&CK: T1018, T1046
+PASS 433.nmap_syn_scan_probe.xml: comment References CVE: none found
+PASS 433.nmap_syn_scan_probe.xml: comment References CAPEC: CAPEC-287
+PASS 433.nmap_syn_scan_probe.xml: comment References: ids match the report
+PASS 434.arp_host_sweep.xml: XML parses
+PASS 434.arp_host_sweep.xml: comment Attack: present
+PASS 434.arp_host_sweep.xml: comment Signal: present
+PASS 434.arp_host_sweep.xml: comment Sources: present
+PASS 434.arp_host_sweep.xml: comment References ATT&CK: T1018
+PASS 434.arp_host_sweep.xml: comment References CVE: none found
+PASS 434.arp_host_sweep.xml: comment References CAPEC: CAPEC-292
+PASS 434.arp_host_sweep.xml: comment References: ids match the report
+PASS 435.snmp_mib_walk.xml: XML parses
+PASS 435.snmp_mib_walk.xml: comment Attack: present
+PASS 435.snmp_mib_walk.xml: comment Signal: present
+PASS 435.snmp_mib_walk.xml: comment Sources: present
+PASS 435.snmp_mib_walk.xml: comment References ATT&CK: T1602.001
+PASS 435.snmp_mib_walk.xml: comment References CVE: none found
+PASS 435.snmp_mib_walk.xml: comment References CAPEC: none found
+PASS 435.snmp_mib_walk.xml: comment References: ids match the report
+PASS 436.raw_tcp_upload_http_alt_port.xml: XML parses
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment Attack: present
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment Signal: present
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment Sources: present
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment References ATT&CK: T1011, T1048.003, T1571
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment References CVE: none found
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment References CAPEC: none found
+PASS 436.raw_tcp_upload_http_alt_port.xml: comment References: ids match the report
+PASS 437.tftp_os_image_transfer.xml: XML parses
+PASS 437.tftp_os_image_transfer.xml: comment Attack: present
+PASS 437.tftp_os_image_transfer.xml: comment Signal: present
+PASS 437.tftp_os_image_transfer.xml: comment Sources: present
+PASS 437.tftp_os_image_transfer.xml: comment References ATT&CK: T1542.005
+PASS 437.tftp_os_image_transfer.xml: comment References CVE: none found
+PASS 437.tftp_os_image_transfer.xml: comment References CAPEC: none found
+PASS 437.tftp_os_image_transfer.xml: comment References: ids match the report
+PASS 438.ftp_retr_executable.xml: XML parses
+PASS 438.ftp_retr_executable.xml: comment Attack: present
+PASS 438.ftp_retr_executable.xml: comment Signal: present
+PASS 438.ftp_retr_executable.xml: comment Sources: present
+PASS 438.ftp_retr_executable.xml: comment References ATT&CK: T1105, T1570
+PASS 438.ftp_retr_executable.xml: comment References CVE: none found
+PASS 438.ftp_retr_executable.xml: comment References CAPEC: none found
+PASS 438.ftp_retr_executable.xml: comment References: ids match the report
+PASS 439.ftp_stor_executable.xml: XML parses
+PASS 439.ftp_stor_executable.xml: comment Attack: present
+PASS 439.ftp_stor_executable.xml: comment Signal: present
+PASS 439.ftp_stor_executable.xml: comment Sources: present
+PASS 439.ftp_stor_executable.xml: comment References ATT&CK: T1570, T1105
+PASS 439.ftp_stor_executable.xml: comment References CVE: none found
+PASS 439.ftp_stor_executable.xml: comment References CAPEC: none found
+PASS 439.ftp_stor_executable.xml: comment References: ids match the report
+PASS 440.dns_fast_flux_answers.xml: XML parses
+PASS 440.dns_fast_flux_answers.xml: comment Attack: present
+PASS 440.dns_fast_flux_answers.xml: comment Signal: present
+PASS 440.dns_fast_flux_answers.xml: comment Sources: present
+PASS 440.dns_fast_flux_answers.xml: comment References ATT&CK: T1568.001
+PASS 440.dns_fast_flux_answers.xml: comment References CVE: none found
+PASS 440.dns_fast_flux_answers.xml: comment References CAPEC: none found
+PASS 440.dns_fast_flux_answers.xml: comment References: ids match the report
+PASS 441.ssh_dropbear_embedded_server.xml: XML parses
+PASS 441.ssh_dropbear_embedded_server.xml: comment Attack: present
+PASS 441.ssh_dropbear_embedded_server.xml: comment Signal: present
+PASS 441.ssh_dropbear_embedded_server.xml: comment Sources: present
+PASS 441.ssh_dropbear_embedded_server.xml: comment References ATT&CK: T1200
+PASS 441.ssh_dropbear_embedded_server.xml: comment References CVE: none found
+PASS 441.ssh_dropbear_embedded_server.xml: comment References CAPEC: CAPEC-440
+PASS 441.ssh_dropbear_embedded_server.xml: comment References: ids match the report
+RESULT PASS

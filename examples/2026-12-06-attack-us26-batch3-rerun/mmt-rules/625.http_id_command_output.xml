@@ -1,0 +1,66 @@
+<beginning>
+<!-- Attack: a web shell runs the adversary's discovery commands on the server and returns their output in the HTTP response; the Unix id command is among the first commands run.
+     Signal: HTTP, server to client, a non-request HTTP segment whose content holds the id(1) output shape uid=N(name) gid=N(name); per response, no window; distinctive because web pages do not return a process identity line, which only appears when a command ran on the server.
+     Sources: https://attack.mitre.org/techniques/T1505/003/; https://raw.githubusercontent.com/coreutils/coreutils/bf69b398be709ff2a419e20bd5f64abb7469f089/src/id.c
+     References: ATT&CK T1505.003, T1033; CVE none found
+     Strength: signature
+     Constants: uid= https://raw.githubusercontent.com/coreutils/coreutils/bf69b398be709ff2a419e20bd5f64abb7469f089/src/id.c line 362; gid= https://raw.githubusercontent.com/coreutils/coreutils/bf69b398be709ff2a419e20bd5f64abb7469f089/src/id.c line 367; groups= https://raw.githubusercontent.com/coreutils/coreutils/bf69b398be709ff2a419e20bd5f64abb7469f089/src/id.c line 410
+     Property 625 (mmt-G2). Evidence: http-delivery/webshell.pcap (inert CGI echoing a fixed id line). Scans http.p_data bounded by http.p_data_len. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="625" type_property="ATTACK"
+    description="Web shell output (T1505.003): HTTP response carrying id command output (uid=N(name) gid=N(name)).">
+    <event value="COMPUTE" event_id="1" description="HTTP response content with uid=N(...) gid=N(...)"
+           boolean_expression="(#em_625_id_output(http.p_data, http.p_data_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_625_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_625_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_625_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_625_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_625_num_paren( const char *b, size_t n, size_t i ){
+    size_t d = 0;
+    while( i < n && b[i] >= '0' && b[i] <= '9' && d < 11 ){ i++; d++; }
+    return ( d > 0 && i < n && b[i] == '(' ) ? 1 : 0;
+}
+static inline int em_625_id_output( const void *p, double len ){
+    const char *b = p;
+    size_t n = (size_t) len, from = 0, k;
+    long u, g;
+    if( b == NULL || n < 16 || em_625_is_request( b, n ) ) return 0;
+    while( ( u = em_625_find( b, n, "uid=", from ) ) >= 0 ){
+        from = (size_t) u + 4;
+        if( !em_625_num_paren( b, n, (size_t) u + 4 ) ) continue;
+        k = (size_t) u + 4;
+        g = em_625_find( b, ( k + 80 < n ) ? k + 80 : n, " gid=", k );
+        if( g >= 0 && em_625_num_paren( b, n, (size_t) g + 5 ) ) return 1;
+    }
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

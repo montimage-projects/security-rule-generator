@@ -1,0 +1,44 @@
+<beginning>
+<!-- Attack: email bombing floods one victim mailbox with a high volume of messages in quick succession to bury legitimate mail; a single sending host submits message after message to the same recipient.
+     Signal: SMTP over TCP/25, client to server, RCPT TO for the same recipient address from the same client to the same server 20 times within 60 s (any number of sessions); distinctive because ordinary senders, lists included, send one copy of a message per recipient, not dozens to one mailbox in a minute.
+     Sources: https://attack.mitre.org/techniques/T1667/; https://www.postfix.org/postconf.5.html#smtpd_client_message_rate_limit
+     References: ATT&CK T1667; CVE none found
+     Strength: threshold
+     Constants: RCPT TO https://www.rfc-editor.org/rfc/rfc5321.txt section 3.3 and https://raw.githubusercontent.com/jetmore/swaks/8a05259830e67df2ca2b7864c122b43446e1d907/swaks line 1287; 20 messages in 60 s lab-only, an assumption above any single human or list sender to one mailbox (the lab trace has 100 in 4.5 s)
+     Property 619 (mmt-G2), SMTP-content companion of 618. Evidence: smtp-delivery/email-bomb.pcap. em_ counter keyed by (client IPv4, server IPv4, lower-cased recipient hash), fixed 4096-slot table. Uses SMTP_EXAMPLE.rcpt_to. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="619" type_property="ATTACK"
+    description="Email bombing (T1667): 20 messages (RCPT TO) for the same recipient from one client to one mail server within 60 s.">
+    <event value="COMPUTE" event_id="1" description="RCPT TO; per client, server and recipient counter reaches the threshold"
+           boolean_expression="(#em_619_rate(ip.src, ip.dst, SMTP_EXAMPLE.rcpt_to, meta.utime) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+#define RATE_WINDOW_SEC 60
+#define RATE_THRESHOLD 20
+#define RATE_SLOTS 4096
+/* fixed-size, direct-mapped table: one counter per key (collisions replace the slot; documented approximation) */
+static struct { unsigned long key; long start; unsigned int count; } em_619_tab[RATE_SLOTS];
+static inline int em_619_rate( const void *src, const void *dst, const char *rcpt, const void *t ){
+    const struct timeval *now = t;
+    unsigned long key;
+    unsigned int slot;
+    unsigned int s, d;
+    unsigned long h = 5381;
+    const char *c;
+    if( src == NULL || dst == NULL || rcpt == NULL || rcpt[0] == 0 ) return 0;
+    memcpy( &s, src, 4 ); memcpy( &d, dst, 4 );
+    for( c = rcpt; *c; c++ ) h = h * 33 + (unsigned long) tolower( (unsigned char) *c );
+    if( now == NULL ) return 0;
+    key = ( ( (unsigned long) s << 32 ) ^ (unsigned long) d ) ^ ( h * 0x9E3779B97F4A7C15UL );
+    slot = (unsigned int)( ( key * 2654435761UL ) >> 7 ) % RATE_SLOTS;
+    if( em_619_tab[slot].key != key || (long) now->tv_sec - em_619_tab[slot].start > RATE_WINDOW_SEC ){
+        em_619_tab[slot].key = key; em_619_tab[slot].start = (long) now->tv_sec; em_619_tab[slot].count = 0;
+    }
+    em_619_tab[slot].count++;
+    return em_619_tab[slot].count == RATE_THRESHOLD ? 1 : 0;   /* one alert per window per key */
+}
+]]></embedded_functions>
+</beginning>

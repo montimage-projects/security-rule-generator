@@ -1,0 +1,8 @@
+# Lab: G2 smtp-delivery email-bomb (Postfix 3.7.11 + swaks, 100 messages in about 4.5 s), ~/experiments/attack-us26-b3/traces/smtp-delivery/
+# Attack: the attacker floods one victim's mailbox with a large number of messages in a short time, burying legitimate mail and disrupting work (often as cover for a follow-up social-engineering call).
+# Signal: TCP to port 25, client-to-server "MAIL FROM:" commands (one per message transaction) from one source, at least 30 in 60 s; distinctive because an ordinary client submits a few messages a minute, while a bomber opens a new transaction every few tens of milliseconds. The capture's protocol column says TCP, so the rule uses a tcp header on port 25 and raw stream content, not the SMTP parser.
+# Sources: https://attack.mitre.org/techniques/T1667/; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-info.rules (sid 2000328 "Outbound Multiple Non-SMTP Server Emails", mail from: threshold by source)
+# References: ATT&CK T1667; CAPEC none found; CVE none found
+# Strength: threshold
+# Constants: "MAIL FROM:" https://www.rfc-editor.org/rfc/rfc5321.txt line 1913; port 25 https://www.rfc-editor.org/rfc/rfc5321.txt line 3777
+alert tcp any any -> any 25 (msg:"LOCAL TCP/25 email bombing - 30+ MAIL FROM transactions from one source in 60 s (T1667)"; flow:to_server,established; content:"MAIL FROM|3a|"; nocase; threshold:type both, track by_src, count 30, seconds 60; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1667/; metadata:mitre_technique_id T1667; sid:1094470; rev:1;)

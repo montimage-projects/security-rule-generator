@@ -1,0 +1,21 @@
+{
+ "traces": {
+  "benign-lookalike.pcap": [
+   {
+    "filter": "http.request",
+    "min": 7,
+    "claim": "7 ordinary requests"
+   },
+   {
+    "filter": "http.response.code == 200",
+    "min": 5,
+    "claim": "ordinary files served"
+   },
+   {
+    "filter": "http",
+    "min": 1,
+    "endpoints": 2
+   }
+  ]
+ }
+}

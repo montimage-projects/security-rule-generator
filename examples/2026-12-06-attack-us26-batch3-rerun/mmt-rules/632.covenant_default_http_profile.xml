@@ -1,0 +1,33 @@
+<beginning>
+<!-- Attack: A Covenant Grunt implant (multi-stage C2, T1104) polls its listener with GET requests and posts task output with POST requests shaped by the DefaultHttpProfile: fixed URLs, a fixed SESSIONID cookie and a fixed form body around the base64 message.
+     Signal: TCP payload, implant to listener, any port: the cookie value "SESSIONID=1552332971750" or the POST body prefix "i=a19ea23062db990386a3a478cb89d52e&data="; distinctive because both are fixed strings of the Covenant default profile that no other software sends.
+     Sources: https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml (Covenant DefaultHttpProfile); detection: https://attack.mitre.org/techniques/T1104/ (network traffic content analytics)
+     References: ATT&CK T1104; CVE none found
+     Strength: signature
+     Constants: "SESSIONID=1552332971750" https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml#L26; "i=a19ea23062db990386a3a478cb89d52e&data=" https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml#L28
+     Evidence pcap: g3-http-c2/covenant.pcap (lab reimplementation). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="632" type_property="ATTACK"
+    description="Covenant Grunt default HTTP profile: fixed SESSIONID cookie or fixed i= POST body (T1104 multi-stage C2)">
+    <event value="COMPUTE" event_id="1" description="Covenant default-profile constant in the payload"
+           boolean_expression="(#em_covenant(tcp.p_payload, tcp.payload_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_find( const char *p, size_t n, const char *needle ){
+    size_t m = strlen( needle ), i;
+    if( p == NULL || n < m ) return -1;
+    for( i = 0; i + m <= n; i++ )
+        if( memcmp( p + i, needle, m ) == 0 ) return (int) i;
+    return -1;
+}
+static inline int em_covenant( const void *payload, double len ){
+    const char *p = (const char *) payload;
+    size_t n = (size_t) len;
+    if( p == NULL || n < 23 ) return 0;
+    if( em_find( p, n, "SESSIONID=1552332971750" ) >= 0 ) return 1;
+    if( em_find( p, n, "i=a19ea23062db990386a3a478cb89d52e&data=" ) >= 0 ) return 1;
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

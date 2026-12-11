@@ -1,0 +1,40 @@
+<beginning>
+<!-- Attack: A Caldera Sandcat agent moves files over its HTTP C2 channel: it POSTs /file/download with file, platform and paw headers to fetch payloads, and POSTs /file/upload with X-Paw and X-Request-Id headers to exfiltrate collected files (T1041).
+     Signal: HTTP request, agent to C2, method POST, URI "/file/download" or "/file/upload", and in the same segment a request header named paw or X-Paw (case-insensitive); distinctive because the agent id header "paw" is specific to Caldera agents.
+     Sources: https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go (Sandcat file download and upload requests); detection: https://attack.mitre.org/techniques/T1041/ (DET0348 network content analytics)
+     References: ATT&CK T1041; CVE none found
+     Strength: signature
+     Constants: "/file/download" https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L53; paw header https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L61; "/file/upload" https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L137; "X-Paw" https://raw.githubusercontent.com/mitre/sandcat/1a688193ede137bb62d99084823fefd06d7f3e7d/gocat/contact/api.go#L151
+     Evidence pcap: g3-http-c2/caldera.pcap (lab reimplementation; /file/upload not in the lab, UNTESTED). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="631" type_property="ATTACK"
+    description="Caldera Sandcat HTTP file transfer: POST /file/download or /file/upload with the agent paw header (T1041)">
+    <event value="COMPUTE" event_id="1" description="POST to a Sandcat file endpoint"
+           boolean_expression="((http.method == 'POST')&amp;&amp;((http.uri == '/file/download')||(http.uri == '/file/upload')))"/>
+    <event value="COMPUTE" event_id="2" description="same packet carries a paw or X-Paw header"
+           boolean_expression="(#em_paw_header(tcp.p_payload, tcp.payload_len) == 1)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_ci_find( const char *p, size_t n, const char *needle ){
+    size_t m = strlen( needle ), i, k;
+    if( p == NULL || n < m ) return -1;
+    for( i = 0; i + m <= n; i++ ){
+        for( k = 0; k < m; k++ ){
+            char a = p[i+k], b = needle[k];
+            if( a >= 'A' && a <= 'Z' ) a = (char)( a + 32 );
+            if( a != b ) break;
+        }
+        if( k == m ) return (int) i;
+    }
+    return -1;
+}
+static inline int em_paw_header( const void *payload, double len ){
+    const char *p = (const char *) payload;
+    size_t n = (size_t) len;
+    if( p == NULL || n == 0 ) return 0;
+    if( em_ci_find( p, n, "\npaw:" ) >= 0 ) return 1;
+    if( em_ci_find( p, n, "\nx-paw:" ) >= 0 ) return 1;
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

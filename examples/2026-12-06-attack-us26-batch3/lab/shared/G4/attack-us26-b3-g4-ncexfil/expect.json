@@ -1,0 +1,42 @@
+{
+  "max_frames": 20000,
+  "traces": {
+    "nc-exfil.pcap": [
+      {
+        "filter": "tcp.dstport == 8080 && tcp.len > 0 && ip.src == 198.51.100.140",
+        "min": 1,
+        "claim": "raw plaintext stream to TCP 8080"
+      },
+      {
+        "filter": "tcp.dstport == 8080 && frame contains \"CONFIDENTIAL\"",
+        "min": 1,
+        "claim": "the plaintext file is in the stream"
+      },
+      {
+        "filter": "http",
+        "max": 0,
+        "claim": "no HTTP framing (netcat)"
+      },
+      {
+        "filter": "tcp",
+        "min": 1,
+        "endpoints": 2
+      }
+    ],
+    "http-8080.pcap": [
+      {
+        "filter": "http.request && tcp.dstport == 8080",
+        "min": 3
+      },
+      {
+        "filter": "http",
+        "min": 1,
+        "endpoints": 2
+      },
+      {
+        "filter": "frame contains \"CONFIDENTIAL\"",
+        "max": 0
+      }
+    ]
+  }
+}

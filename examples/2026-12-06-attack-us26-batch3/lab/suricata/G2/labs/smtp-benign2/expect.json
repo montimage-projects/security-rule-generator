@@ -1,0 +1,21 @@
+{
+ "traces": {
+  "benign-lookalike.pcap": [
+   {
+    "filter": "smtp.req.command == \"DATA\"",
+    "min": 8,
+    "claim": "8 ordinary messages sent"
+   },
+   {
+    "filter": "smtp.response.code == 550",
+    "min": 1,
+    "claim": "one mistyped recipient rejected"
+   },
+   {
+    "filter": "smtp",
+    "min": 1,
+    "endpoints": 2
+   }
+  ]
+ }
+}

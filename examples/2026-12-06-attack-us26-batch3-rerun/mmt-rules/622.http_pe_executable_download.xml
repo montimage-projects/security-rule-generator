@@ -1,0 +1,56 @@
+<beginning>
+<!-- Attack: drive-by and phishing-link delivery end with the victim's browser downloading a Windows executable (PE) from the attacker's web server over clear-text HTTP.
+     Signal: HTTP, server to client, a response whose body (after the blank line ending the headers) starts with the DOS/PE magic MZ; per response, no window. Policy rule: it fires on every clear-text Windows executable download, benign installers included.
+     Sources: https://attack.mitre.org/techniques/T1189/; https://en.wikipedia.org/wiki/DOS_MZ_executable
+     References: ATT&CK T1189, T1566.002; CVE none found
+     Strength: policy; class file-download-policy
+     Constants: MZ (4D 5A) at the start of the file https://en.wikipedia.org/wiki/DOS_MZ_executable line 662 of the fetched page
+     Property 622 (mmt-G2). Evidence: http-delivery/driveby-exe-download.pcap and phish-link-download.pcap (inert MZ stubs). Scans http.p_data bounded by http.p_data_len; needs the headers and the first body bytes in one segment. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="622" type_property="ATTACK"
+    description="Executable download over clear-text HTTP (T1189, T1566.002 delivery): HTTP response whose body starts with the MZ executable magic.">
+    <event value="COMPUTE" event_id="1" description="HTTP response whose body starts with MZ"
+           boolean_expression="(#em_622_pe(http.p_data, http.p_data_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_622_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_622_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_622_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_622_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_622_pe( const void *p, double len ){
+    const char *b = p;
+    size_t n = (size_t) len;
+    long e;
+    if( b == NULL || n < 12 || !em_622_starts( b, n, "HTTP/" ) ) return 0;
+    e = em_622_find( b, n, "\r\n\r\n", 0 );
+    if( e < 0 || (size_t) e + 6 > n ) return 0;
+    return ( b[e + 4] == 'M' && b[e + 5] == 'Z' ) ? 1 : 0;
+}
+]]></embedded_functions>
+</beginning>

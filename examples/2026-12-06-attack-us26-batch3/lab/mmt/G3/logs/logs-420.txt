@@ -1,0 +1,51 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   420.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   attack.pcap exit=0
+PASS attack    attack.pcap: 3 alert(s) for rule 420 (need >= 1)
+     sample: 10,0,"",1796548262,420,"detected","attack","Cryptomining (T1496): Stratum mining login (agent/pass) or share submit (job_id/nonce) in a TCP payload",{"event_1":{"timestamp":1796546303.030191,"counter":4,"attributes":[["tcp.payload_len",263],["tcp.p_payload","{.id.: 1, .jsonrpc.: .2.0., .method.: .login., .params.: {.login.: .48edfHu7V9Z84YzzMa6fUueoELZ9ZRXq9VetWzYGzKt52XU5xvqgzYnDK9URnRoJMk1j8nLwE
+     sample: 10,0,"",1796548262,420,"detected","attack","Cryptomining (T1496): Stratum mining login (agent/pass) or share submit (job_id/nonce) in a TCP payload",{"event_1":{"timestamp":1796546303.031422,"counter":8,"attributes":[["tcp.payload_len",202],["tcp.p_payload","{.id.: 2, .jsonrpc.: .2.0., .method.: .submit., .params.: {.id.: .lab-sess-1., .job_id.: .lab-job-1., .nonce.: .11223302., .result.: .abababa
+PASS runtime   attack.pcap exit=0
+PASS benign    attack.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   caldera.pcap exit=0
+PASS benign    caldera.pcap: 0 alerts
+PASS runtime   covenant.pcap exit=0
+PASS benign    covenant.pcap: 0 alerts
+PASS runtime   msf-http.pcap exit=0
+PASS benign    msf-http.pcap: 0 alerts
+PASS runtime   regsvr32.pcap exit=0
+PASS benign    regsvr32.pcap: 0 alerts
+PASS runtime   social.pcap exit=0
+PASS benign    social.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   cloud-gdrive.pcap exit=0
+PASS benign    cloud-gdrive.pcap: 0 alerts
+PASS runtime   cloud-onedrive.pcap exit=0
+PASS benign    cloud-onedrive.pcap: 0 alerts
+PASS runtime   msf-tls.pcap exit=0
+PASS benign    msf-tls.pcap: 0 alerts
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+PASS runtime   browser-cdn-burst.pcap exit=0
+PASS benign    browser-cdn-burst.pcap: 0 alerts
+PASS runtime   dns.pcap exit=0
+PASS benign    dns.pcap: 0 alerts
+PASS runtime   internet-scan.pcap exit=0
+PASS benign    internet-scan.pcap: 0 alerts
+PASS runtime   rdp.pcap exit=0
+PASS benign    rdp.pcap: 0 alerts
+PASS runtime   smb.pcap exit=0
+PASS benign    smb.pcap: 0 alerts
+PASS runtime   tls-retry-reset-nat.pcap exit=0
+PASS benign    tls-retry-reset-nat.pcap: 0 alerts
+PASS runtime   tls-retry-reset.pcap exit=0
+PASS benign    tls-retry-reset.pcap: 0 alerts
+PASS runtime   win-keepalive.pcap exit=0
+PASS benign    win-keepalive.pcap: 0 alerts
+RESULT PASS

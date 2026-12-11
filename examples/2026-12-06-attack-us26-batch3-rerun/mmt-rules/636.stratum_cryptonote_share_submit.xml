@@ -1,0 +1,47 @@
+<beginning>
+<!-- Attack: A cryptomining client such as XMRig (T1496) submits each found share to its pool as a Stratum JSON-RPC "submit" request carrying the pool session id, job_id, nonce and result hash.
+     Signal: TCP payload, miner to pool, any port: a JSON-RPC object with "method" : "submit" and the keys "job_id", "nonce" and "result" (JSON whitespace tolerated); it is the CryptoNote Stratum share submission, mining activity whenever it fires, whatever the miner user agent.
+     Sources: https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp (submit request parameters); detection: https://attack.mitre.org/techniques/T1496/ (DET0267: outbound connections to mining pools)
+     References: ATT&CK T1496; CVE none found
+     Strength: policy
+     Constants: "job_id" https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L221; "nonce" https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L222; "result" https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L223; "submit" method https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L249; "method" key https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/io/json/JsonRequest.cpp#L29
+     Evidence pcap: g3-xmrig-stratum/attack.pcap (lab reimplementation). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="636" type_property="ATTACK"
+    description="Stratum (CryptoNote) mining share submission: JSON-RPC submit with job_id, nonce and result (T1496 cryptomining policy)">
+    <event value="COMPUTE" event_id="1" description="Stratum submit request"
+           boolean_expression="(#em_stratum_submit(tcp.p_payload, tcp.payload_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_find( const char *p, size_t n, const char *needle ){
+    size_t m = strlen( needle ), i;
+    if( p == NULL || n < m ) return -1;
+    for( i = 0; i + m <= n; i++ )
+        if( memcmp( p + i, needle, m ) == 0 ) return (int) i;
+    return -1;
+}
+/* position after "key" : (JSON whitespace tolerated), or -1 */
+static inline int em_json_after_key( const char *p, size_t n, const char *key ){
+    int i = em_find( p, n, key ); size_t j;
+    if( i < 0 ) return -1;
+    j = (size_t) i + strlen( key );
+    while( j < n && ( p[j] == ' ' || p[j] == '\t' || p[j] == '\r' || p[j] == '\n' ) ) j++;
+    if( j >= n || p[j] != ':' ) return -1;
+    j++;
+    while( j < n && ( p[j] == ' ' || p[j] == '\t' || p[j] == '\r' || p[j] == '\n' ) ) j++;
+    return (int) j;
+}
+static inline int em_stratum_submit( const void *payload, double len ){
+    const char *p = (const char *) payload;
+    size_t n = (size_t) len; int j;
+    if( p == NULL || n < 40 || n > 65535 ) return 0;
+    j = em_json_after_key( p, n, "\"method\"" );
+    if( j < 0 || (size_t) j + 8 > n ) return 0;
+    if( memcmp( p + j, "\"submit\"", 8 ) != 0 ) return 0;
+    if( em_find( p, n, "\"job_id\"" ) < 0 ) return 0;
+    if( em_find( p, n, "\"nonce\"" ) < 0 ) return 0;
+    return em_find( p, n, "\"result\"" ) >= 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,74 @@
+{
+ "benign-hard.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "60 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method == \"POST\"' matches 1 frame(s), expected 1..\u221e [claim: ordinary form post]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \"report.pdf\"' matches 1 frame(s), expected 1..\u221e [claim: document download]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.uri contains \".exe\"' matches 0 frame(s), expected 0..0 [claim: no executable]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 12 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 60,
+  "linktype": "ether",
+  "duration": "0.059766 seconds",
+  "sha256": "1c1fb91376c68d8cb24c9b76ac52344cbf3754961fc7be47ad9c42b9a215a023"
+ },
+ "driveby-html-compiler.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/driveby-html-compiler.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "driveby-exe-download.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/driveby-exe-download.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "webshell.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/webshell.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "phish-link-download.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/phish-link-download.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ },
+ "benign-browse.pcap": {
+  "checks": [
+   {
+    "ok": false,
+    "check": "missing (/lab/out/benign-browse.pcap); generate it with `cyberlab run` or `cyberlab craft`"
+   }
+  ]
+ }
+}

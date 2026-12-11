@@ -1,0 +1,24 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   396.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), smtp.packet_count (323.4099), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   phish-attachment.pcapng exit=0
+PASS attack    phish-attachment.pcapng: 1 alert(s) for rule 396 (need >= 1)
+     sample: 10,0,"",1796546787,396,"detected","attack","Spearphishing attachment (T1566.001): SMTP message carries a macro-enabled Office or executable/script attachment",{"event_1":{"timestamp":1796545255.472443,"counter":15,"attributes":[["smtp.packet_count",8],["tcp.payload_len",853],["tcp.p_payload","Date: Sun, 06 Dec 2026 08:20:55 +0000..To: alice@lab.test..From: billing@supplier-invoices.test..Subject: 
+PASS runtime   phish-attachment.pcap exit=0
+PASS attack    phish-attachment.pcap: 1 alert(s) for rule 396 (need >= 1)
+     sample: 10,0,"",1796546787,396,"detected","attack","Spearphishing attachment (T1566.001): SMTP message carries a macro-enabled Office or executable/script attachment",{"event_1":{"timestamp":1796545255.472443,"counter":15,"attributes":[["smtp.packet_count",8],["tcp.payload_len",853],["tcp.p_payload","Date: Sun, 06 Dec 2026 08:20:55 +0000..To: alice@lab.test..From: billing@supplier-invoices.test..Subject: 
+PASS runtime   smtp-lookalike.pcap exit=0
+PASS benign    smtp-lookalike.pcap: 0 alerts
+PASS runtime   http-lookalike.pcap exit=0
+PASS benign    http-lookalike.pcap: 0 alerts
+PASS runtime   benign-mail.pcapng exit=0
+PASS benign    benign-mail.pcapng: 0 alerts
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+PASS runtime   benign-browse.pcapng exit=0
+PASS benign    benign-browse.pcapng: 0 alerts
+PASS runtime   benign-browse.pcap exit=0
+PASS benign    benign-browse.pcap: 0 alerts
+RESULT PASS
+exit 0

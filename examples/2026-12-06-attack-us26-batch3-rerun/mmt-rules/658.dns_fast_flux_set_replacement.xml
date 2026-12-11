@@ -1,0 +1,39 @@
+<beginning>
+<!-- Property 658: fast-flux DNS, whole A-record set replaced between two short-TTL answers (T1568.001, US26 batch-3 rerun, writer mmt-G4). Evidence pcap: attack-us26-b3-g4-dns/out/dns-fastflux.pcap (lab capture, real BIND 9.18.39). Uses the dns_answers extension (dns.qname, dns.a_count, dns.a_ttl_max, dns.a_addresses).
+     Attack: an adversary hides its command-and-control server behind a domain whose A records point to many compromised hosts and are replaced with a new set every few minutes, using short TTLs.
+     Signal: DNS server to client, two answers for the same name within 600 s, each with 4 or more A records whose largest TTL is 180 s or less, where the second answer shares no address with the first; distinctive because SAC025 describes a flux network replacing the whole set when the TTL expires, while a load balancer that rotates part of its pool keeps some addresses (an assumption of this design, modelled by the dns-cdn scenario, not a fetched source).
+     Sources: https://attack.mitre.org/techniques/T1568/001/; https://www.icann.org/en/system/files/files/sac-025-en.pdf; detection: https://www.icann.org/en/system/files/files/sac-025-en.pdf (short TTLs and rapidly replaced A records as the fast-flux signature)
+     References: ATT&CK T1568.001; CVE none found
+     Strength: heuristic; class dns-heuristic
+     Constants: TTL 180 s https://www.icann.org/en/system/files/files/sac-025-en.pdf line 295 (pdftotext, web-host A records); new set of web-host A records replaces the existing set https://www.icann.org/en/system/files/files/sac-025-en.pdf line 266 (pdftotext, also line 221 for name servers); 4 or more A records https://www.icann.org/en/system/files/files/sac-025-en.pdf line 290 (pdftotext, four-address example zone, lines 290-293); window 600 s lab-only, a few TTL periods of 180 s -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="600" property_id="658" type_property="ATTACK"
+    description="Fast-flux DNS: the same name answered twice within 600 s with 4+ short-TTL (180 s or less) A records and no address in common (T1568.001)">
+    <event value="COMPUTE" event_id="1" description="answer with 4 or more A records, TTL 180 s or less"
+        boolean_expression="((dns.qr == 1)&amp;&amp;((dns.a_count &gt;= 4)&amp;&amp;((dns.a_ttl_max &lt;= 180)&amp;&amp;(#em_658_has_set(dns.a_addresses) == 1))))"/>
+    <event value="COMPUTE" event_id="2" description="later answer for the same name, short TTL, disjoint A set"
+        boolean_expression="((dns.qr == 1)&amp;&amp;((dns.a_count &gt;= 4)&amp;&amp;((dns.a_ttl_max &lt;= 180)&amp;&amp;((dns.qname == dns.qname.1)&amp;&amp;(#em_658_disjoint(dns.a_addresses, dns.a_addresses.1) == 1)))))"/>
+</property>
+<embedded_functions><![CDATA[
+/* dns.a_addresses is an MMT_BINARY_VAR_DATA: mmt-security hands the function the whole structure, a uint32_t length then the bytes (4 per A record) */
+static inline int em_658_get( const void *v, const unsigned char **d, uint32_t *n ){
+    uint32_t l;
+    if( v == NULL ) return 0;
+    memcpy( &l, v, sizeof(l) );
+    if( l < 4 || l > 1024 ) return 0;
+    *d = (const unsigned char *) v + sizeof(uint32_t); *n = l / 4;
+    return 1;
+}
+static inline int em_658_has_set( const void *v ){
+    const unsigned char *d; uint32_t n;
+    return em_658_get( v, &d, &n );
+}
+static inline int em_658_disjoint( const void *now, const void *before ){
+    const unsigned char *a, *b; uint32_t na, nb, i, j;
+    if( ! em_658_get( now, &a, &na ) || ! em_658_get( before, &b, &nb ) ) return 0;
+    for( i = 0; i < na; i++ )
+        for( j = 0; j < nb; j++ )
+            if( memcmp( a + 4*i, b + 4*j, 4 ) == 0 ) return 0;
+    return 1;
+}
+]]></embedded_functions>
+</beginning>

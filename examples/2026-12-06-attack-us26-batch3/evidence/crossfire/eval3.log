@@ -1,0 +1,14 @@
+e06ceb92d659a504bd75b7668faaab18936c2cd4172d333eda0e8e5668798ef0  ~/workspace/montimage-projects/srg-attack-us26-b3/examples/2026-12-06-attack-us26-batch3/evidence/replay/snort.rules
+e76f6f06e150eb19c671fc3f6a3723b7b294220ea044b32f015e3824c85c64c8  ~/workspace/montimage-projects/srg-attack-us26-b3/examples/2026-12-06-attack-us26-batch3/evidence/replay/suricata.rules
+[2026-12-06T10:52:34+01:00] build_mmt rc=0 29 OK 0 FAIL
+[2026-12-06T10:52:35+01:00] snort lint rc=0
+[2026-12-06T10:52:35+01:00] suricata lint rc=0
+[2026-12-06T10:52:36+01:00] mmt -l rc=0 Found 29 rule
+[2026-12-06T10:52:36+01:00] crossfire traces: b3=79 b2=264 pilot=57
+[2026-12-06T10:55:26+01:00] crossfire done: ALLDONE 2026-12-06T10:55:26+01:00
+[2026-12-06T10:55:26+01:00] cf_tab rows=1222 rc!=0: 0
+[2026-12-06T10:56:28+01:00] ds done: score rc=0 LANE snort done 2026-12-06T10:56:16+01:00 ALLDONE 2026-12-06T10:56:16+01:00 
+[2026-12-06T10:58:51+01:00] fp run: ALLDONE 2026-12-06T10:58:51+01:00 failed_status=0 rules_changed_during_run=0
+[2026-12-06T10:59:15+01:00] fp_score rc=0
+[2026-12-06T11:02:37+01:00] sens fp_score rc=0
+[2026-12-06T11:02:37+01:00] ALLDONE

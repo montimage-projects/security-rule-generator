@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   417.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.method (153.1), http.uri (153.4), ip.dst (178.14), ip.src (178.13)
+PASS runtime   msf_uri_edge.pcap exit=0
+PASS attack    msf_uri_edge.pcap: 2 alert(s) for rule 417 (need >= 1)
+     sample: 10,0,"",1796548201,417,"detected","attack","Metasploit Meterpreter HTTP (T1665): base64url single-segment URI with a Metasploit handler checksum8 (INIT/CONN)",{"event_1":{"timestamp":1796541000.039999,"counter":4,"attributes":[["http.method","GET"],["http.uri","/W9V5A"]]},"event_2":{"timestamp":1796541000.039999,"counter":4,"attributes":[["ip.src","198.51.100.166"],["ip.dst","198.51.100.165"]]}}
+     sample: 10,0,"",1796548201,417,"detected","attack","Metasploit Meterpreter HTTP (T1665): base64url single-segment URI with a Metasploit handler checksum8 (INIT/CONN)",{"event_1":{"timestamp":1796541000.119999,"counter":12,"attributes":[["http.method","POST"],["http.uri","/gSCQ1WMN0Ncv6FED6UcVDxVZY6V/"]]},"event_2":{"timestamp":1796541000.119999,"counter":12,"attributes":[["ip.src","198.51.100.166"],["ip.d
+PASS runtime   benign.pcap exit=0
+PASS benign    benign.pcap: 0 alerts
+RESULT PASS

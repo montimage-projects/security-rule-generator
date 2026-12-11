@@ -1,0 +1,3 @@
+b626406e82d543b7720157ef0d68f80930e05998bf6c76f4886afa3d89e9321f  snort-g2-smtp/out/benign-hard.pcap
+9200312f58fb499c721517137f9db390d35dc8dea9d1b35319badc78c395f7b4  snort-g2-smtp/out/email-enum-long.pcap
+1c1fb91376c68d8cb24c9b76ac52344cbf3754961fc7be47ad9c42b9a215a023  snort-g2-http/out/benign-hard.pcap

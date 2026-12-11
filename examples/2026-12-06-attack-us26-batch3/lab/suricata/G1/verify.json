@@ -1,0 +1,26 @@
+{
+ "smb-get3.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "69 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 40 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 8' matches 6 frame(s), expected 3..\u221e [claim: three SMB2 READs: three separate file downloads (benign sub-threshold contrast for T1039)]"
+   }
+  ],
+  "frames": 69,
+  "linktype": "ether",
+  "duration": "3.174763 seconds",
+  "sha256": "80ecfb4cc5276ea671c77341cda6baf441a05f9867eca2abeac0225d7e2ba426"
+ }
+}

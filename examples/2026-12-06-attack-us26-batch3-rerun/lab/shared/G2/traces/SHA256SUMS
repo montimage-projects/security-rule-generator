@@ -1,0 +1,10 @@
+961e9ecc056c73188e72c6aaef199743b600c21e673c96729bdfd34010e77983  ./http-delivery/benign-browse.pcap
+72ef31fb551db551c04d8d3a00dc46f51ed2d8f766a5fc1e62813039bd097bc4  ./http-delivery/driveby-exe-download.pcap
+ec8dab1e71c21cada5b830f398f3280a79ccf02645638b2812d153ae96936729  ./http-delivery/driveby-html-compiler.pcap
+3fc39a345ab9ee7148b030c42694a9e6a73fb91b6d893a2d86b478a69948100a  ./http-delivery/phish-link-download.pcap
+e4b3625213beee41242426678048a6d831ca7b6710efa2945ca6eea3129c8b20  ./http-delivery/webshell.pcap
+06113223183bb14d9efbb9ed00e8e3664af34b83e20087051a165390a7d3ac0f  ./smtp-delivery/benign-mail.pcap
+10a3b44d26539b82c8cf0f8d454da07fa86cbdfa5f1716e01a6e085d53005e64  ./smtp-delivery/email-bomb.pcap
+3f2086465fb8c785182f4fe954f47d6f89d3c52b053990cb7c2c4af9d7ef249d  ./smtp-delivery/email-enum.pcap
+7d0f43497743860b70cae714d4fbe56d38a3f00379411f507cb877f131afa25a  ./smtp-delivery/internal-phish.pcap
+b710e72a1cce9d6759b9ac39029f5b7779d2640c960847aff82b0d2e71ff7829  ./smtp-delivery/phish-attachment.pcap

@@ -1,0 +1,5 @@
+33a34,37
+>   smb-get3)
+>     echo "### Benign SMB (suricata-G1 extra negative): a user opens three documents from the share, one get per file, within a minute (below the 4-file threshold of sid 1092401)"
+>     run smbclient "//$DC_IP/data" -U "$REALM\\$ADMIN%$PASS" -c 'lcd /tmp; get finance-2026.xlsx; get clients.csv; get reports\report.docx'
+>     ;;

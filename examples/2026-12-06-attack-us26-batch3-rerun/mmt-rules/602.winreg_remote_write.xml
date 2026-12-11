@@ -1,0 +1,18 @@
+<beginning>
+<!-- Attack: T1112 Modify Registry, remote: "reg add \\host\..." or impacket reg binds the Windows Remote Registry interface (MS-RRP, winreg named pipe over SMB) and creates keys and sets values on the target.
+     Signal: DCE/RPC over SMB2 (or TCP), client to server: a request PDU (ptype 0) on a context bound to MS-RRP 338cd001-2244-31f1-aaaa-900038001003 with a write opnum: BaseRegCreateKey 6, BaseRegDeleteKey 7, BaseRegDeleteValue 8, BaseRegSetValue 22 or BaseRegDeleteKeyEx 35; distinctive because remote registry reads (OpenKey 15, EnumKey 9, EnumValue 10, QueryValue 17) are the common case and a write over the network is an administrative change whenever it happens.
+     Sources: https://attack.mitre.org/techniques/T1112/; https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py; detection: https://attack.mitre.org/techniques/T1112/ (detection strategy: remote registry modification)
+     References: ATT&CK T1112; CAPEC CAPEC-203; CVE none found
+     Strength: policy
+     Constants: 338cd001-2244-31f1-aaaa-900038001003 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py line 37; opnum 6 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py line 250; opnum 7 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py line 270; opnum 8 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py line 283; opnum 22 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py line 495; opnum 35 https://raw.githubusercontent.com/fortra/impacket/80e06f078c4265b36ec3f8470254f1094a2d4ac7/impacket/dcerpc/v5/rrp.py line 632
+     Evidence: lab/shared/G1 samba-ad/winreg-modify.pcap (lab capture, real impacket against Samba 4.19.5); fields from the DCERPC_EXAMPLE plugin. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="602" type_property="ATTACK"
+    description="T1112 Modify Registry: remote MS-RRP (winreg) write request (CreateKey, DeleteKey, DeleteValue, SetValue, DeleteKeyEx)">
+    <event value="COMPUTE" event_id="1"
+        description="DCE/RPC request on an MS-RRP context with a registry write opnum"
+        boolean_expression="((DCERPC_EXAMPLE.ptype == 0)&amp;&amp;((DCERPC_EXAMPLE.interface_uuid == '338cd001-2244-31f1-aaaa-900038001003')&amp;&amp;((DCERPC_EXAMPLE.opnum == 22)||((DCERPC_EXAMPLE.opnum == 6)||((DCERPC_EXAMPLE.opnum == 7)||((DCERPC_EXAMPLE.opnum == 8)||(DCERPC_EXAMPLE.opnum == 35)))))))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

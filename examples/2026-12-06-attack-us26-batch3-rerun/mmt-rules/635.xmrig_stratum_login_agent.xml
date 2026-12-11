@@ -1,0 +1,45 @@
+<beginning>
+<!-- Attack: XMRig, the miner most cryptojacking campaigns deploy (T1496), logs in to its mining pool over the line-delimited JSON-RPC Stratum protocol with a login method whose params carry the miner user agent "XMRig/version (OS arch) libuv/...".
+     Signal: TCP payload, miner to pool, any port: a JSON object with "agent" : "XMRig/ (JSON whitespace tolerated) and a "login" key; distinctive because only the XMRig miner (and forks that keep its user agent) sends this agent string in a Stratum login.
+     Sources: https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp (Stratum login and submit requests); detection: https://attack.mitre.org/techniques/T1496/ (DET0267: outbound connections to mining pools)
+     References: ATT&CK T1496; CVE none found
+     Strength: signature
+     Constants: "agent" param https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L646; "login" method https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L654; "login" param https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/net/stratum/Client.cpp#L644; agent prefix APP_NAME "XMRig" https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/version.h#L12 formatted as "%s/%s (" https://raw.githubusercontent.com/xmrig/xmrig/05dd6dcc406799ba21914c2384f51cb2d59b45ce/src/base/kernel/Platform_unix.cpp#L51
+     Evidence pcap: g3-xmrig-stratum/attack.pcap (lab reimplementation). Writer: mmt-G3, US26 batch 3 re-run (issue 91). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="635" type_property="ATTACK"
+    description="XMRig Stratum login: JSON-RPC login carrying the XMRig/ user agent (T1496 resource hijacking, cryptomining)">
+    <event value="COMPUTE" event_id="1" description="Stratum login with agent XMRig/"
+           boolean_expression="(#em_xmrig_login(tcp.p_payload, tcp.payload_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="addresses of the packet" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+
+static inline int em_find( const char *p, size_t n, const char *needle ){
+    size_t m = strlen( needle ), i;
+    if( p == NULL || n < m ) return -1;
+    for( i = 0; i + m <= n; i++ )
+        if( memcmp( p + i, needle, m ) == 0 ) return (int) i;
+    return -1;
+}
+/* position after "key" : (JSON whitespace tolerated), or -1 */
+static inline int em_json_after_key( const char *p, size_t n, const char *key ){
+    int i = em_find( p, n, key ); size_t j;
+    if( i < 0 ) return -1;
+    j = (size_t) i + strlen( key );
+    while( j < n && ( p[j] == ' ' || p[j] == '\t' || p[j] == '\r' || p[j] == '\n' ) ) j++;
+    if( j >= n || p[j] != ':' ) return -1;
+    j++;
+    while( j < n && ( p[j] == ' ' || p[j] == '\t' || p[j] == '\r' || p[j] == '\n' ) ) j++;
+    return (int) j;
+}
+static inline int em_xmrig_login( const void *payload, double len ){
+    const char *p = (const char *) payload;
+    size_t n = (size_t) len; int j;
+    if( p == NULL || n < 20 || n > 65535 ) return 0;
+    j = em_json_after_key( p, n, "\"agent\"" );
+    if( j < 0 || (size_t) j + 7 > n ) return 0;
+    if( memcmp( p + j, "\"XMRig/", 7 ) != 0 ) return 0;
+    return em_find( p, n, "\"login\"" ) >= 0;
+}
+]]></embedded_functions>
+</beginning>

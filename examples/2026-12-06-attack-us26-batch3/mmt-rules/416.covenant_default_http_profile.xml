@@ -1,0 +1,14 @@
+<beginning>
+<!-- Attack: a Covenant Grunt implant (T1104, the HTTP C2 stage of a multi-stage channel) polls and posts to its listener using the DefaultHttpProfile, sending a fixed Cookie header on every request to /en-us/index.html, /en-us/docs.html or /en-us/test.html.
+     Signal: HTTP client to server, http.cookie contains the static value SESSIONID=1552332971750 from Covenant DefaultHttpProfile; distinctive because the value is a hard-coded constant in the default profile, not a server-issued session id, so no real web application sends it.
+     Sources: https://raw.githubusercontent.com/cobbr/Covenant/15b1fad37f29affb75c4652566d0123c20d5afd9/Covenant/Data/Profiles/DefaultHttpProfile.yaml (Cookie ASPSESSIONID={GUID}; SESSIONID=1552332971750); https://attack.mitre.org/techniques/T1104/; detection: none found (searched: web search, RSA NetWitness Covenant blog returned HTTP 401)
+     References: ATT&CK T1104; CAPEC none found; CVE none found
+     Scope: Covenant default HTTP profile only; the RDP part of the capture and the stage-to-stage correlation are not covered; a custom profile or HTTPS listener evades it.
+     Evidence: traces/g3-http-c2/covenant.pcap (reimplementation of DefaultHttpProfile request bytes); benign g3-http-c2/benign.pcap and the 8 benign-noise traces. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="416" type_property="ATTACK"
+    description="Covenant C2 (T1104): HTTP request carries the Covenant DefaultHttpProfile static cookie SESSIONID=1552332971750">
+    <event value="COMPUTE" event_id="1" description="Cookie header with the Covenant default static SESSIONID"
+        boolean_expression="(#strstr( http.cookie, 'SESSIONID=1552332971750' ) != 0)"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

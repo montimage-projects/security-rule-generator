@@ -1,0 +1,62 @@
+{
+ "nc-exfil.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "13 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 8080 && tcp.len > 0 && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: raw plaintext stream to TCP 8080]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 8080 && frame contains \"CONFIDENTIAL\"' matches 1 frame(s), expected 1..\u221e [claim: the plaintext file is in the stream]"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 0 frame(s), expected 0..0 [claim: no HTTP framing (netcat)]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp' matches 8 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 13,
+  "linktype": "ether",
+  "duration": "3.039788 seconds",
+  "sha256": "aa1effce0dba28e1cfbc5946f55d06b57c0b7efd79147fdc23eba8ad8a38feb7"
+ },
+ "http-8080.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "42 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && tcp.dstport == 8080' matches 3 frame(s), expected 3..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'http' matches 6 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"CONFIDENTIAL\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 42,
+  "linktype": "ether",
+  "duration": "5.070419 seconds",
+  "sha256": "09026f10310ca0f8fe6c996e7e69dc00663613c68c62898257820c07711d0082"
+ }
+}

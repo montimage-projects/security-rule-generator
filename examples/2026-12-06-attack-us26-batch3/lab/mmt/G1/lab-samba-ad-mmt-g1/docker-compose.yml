@@ -1,0 +1,38 @@
+# summary: Samba AD DC (synthetic realm LAB.TEST) vs an impacket 0.12.0 domain client: Windows-protocol
+# discovery/credential markers (DRSUAPI DCSync, SVCCTL service create, TSTS session enum, LDAP trust
+# discovery, SMB tree disconnect) plus a benign domain-activity trace, for the batch-2 ATT&CK
+# Windows-protocol detection rules (security-rule-generator #91).
+# Run: cyberlab run samba-ad <mode>   modes: dcsync dcsync-nopriv psexec qwinsta trust-discovery share-removal benign
+# Contract: one victim (DC), one capture sidecar (its netns), one gating generator (the client).
+name: cyberlab-attack-us26-b3-mmt-g1-samba-ad
+networks:
+  lab:   # internal: no route out; inhibit_ipv4: the host has no address on this bridge
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam: { config: [ { subnet: 203.0.113.96/27 } ] }   # RFC 5737 TEST-NET: deterministic DC/client addresses for Kerberos/DNS config
+services:
+  victim:
+    build: ./dc-image
+    labels: { attack-us26-b3-mmt-g1: "1" }
+    hostname: dc
+    networks: { lab: { ipv4_address: 203.0.113.100 } }
+    healthcheck:
+      test: ["CMD-SHELL", "smbclient -N -L 127.0.0.1 >/dev/null 2>&1 && ldapsearch -x -H ldap://127.0.0.1 -b '' -s base >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+  capture:
+    labels: { attack-us26-b3-mmt-g1: "1" }
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-smb-collection}.pcap host 203.0.113.110
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-smb-collection}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    build: ./client-image
+    labels: { attack-us26-b3-mmt-g1: "1" }
+    networks: { lab: { ipv4_address: 203.0.113.110 } }
+    depends_on:
+      victim: { condition: service_healthy }
+      capture: { condition: service_healthy }
+    command: ["victim", "${MODE:-smb-collection}"]

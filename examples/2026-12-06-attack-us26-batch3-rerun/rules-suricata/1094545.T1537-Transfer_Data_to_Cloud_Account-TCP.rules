@@ -1,0 +1,7 @@
+# Attack: The adversary moves collected files to another OneDrive account through the OneDrive web service (share/copy between accounts), so the data leaves over an HTTPS session to Microsoft's cloud storage.
+# Signal: TLS client to server; ClientHello SNI exactly "onedrive.live.com"; not distinctive of an attack: it marks the use of the OneDrive consumer web service, which legitimate users also reach.
+# Sources: https://attack.mitre.org/techniques/T1537/ (attack: ATT&CK T1537 Transfer Data to Cloud Account); detection: none found — searched: ET open emerging-malware, emerging-info, emerging-hunting rules (no onedrive.live.com SNI rule), web search
+# References: ATT&CK T1537; CVE none found
+# Strength: presence-only
+# Constants: "onedrive.live.com" https://learn.microsoft.com/en-us/sharepoint/required-urls-and-ports section Destination host and port table
+alert tls any any -> any any (msg:"US26-G3 T1537 presence-only: TLS session to OneDrive web (SNI onedrive.live.com)"; flow:established,to_server; tls.sni; bsize:17; content:"onedrive.live.com"; nocase; reference:url,attack.mitre.org/techniques/T1537/; metadata:mitre_technique_id T1537; classtype:policy-violation; sid:1094545; rev:1;)

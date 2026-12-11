@@ -1,0 +1,149 @@
+=== Trying victim:25...
+=== Connected to victim.
+<-  220 mail.lab.test ESMTP Postfix
+ -> EHLO ws-alice.lab.test
+<-  250-mail.lab.test
+<-  250-PIPELINING
+<-  250-SIZE 10240000
+<-  250-VRFY
+<-  250-ETRN
+<-  250-STARTTLS
+<-  250-ENHANCEDSTATUSCODES
+<-  250-8BITMIME
+<-  250-DSN
+<-  250-SMTPUTF8
+<-  250 CHUNKING
+ -> MAIL FROM:<alice@lab.test>
+<-  250 2.1.0 Ok
+ -> RCPT TO:<bob@lab.test>
+<-  250 2.1.5 Ok
+ -> DATA
+<-  354 End data with <CR><LF>.<CR><LF>
+ -> Date: Sun, 06 Dec 2026 08:42:25 +0000
+ -> To: bob@lab.test
+ -> From: alice@lab.test
+ -> Subject: Q3 report and timesheets
+ -> Message-Id: <20261206084225.000008@a6f4548e3d43>
+ -> X-Mailer: swaks v20201014.0 jetmore.org/john/code/swaks/
+ -> MIME-Version: 1.0
+ -> Content-Type: multipart/mixed; boundary="----=_MIME_BOUNDARY_000_8"
+ -> 
+ -> ------=_MIME_BOUNDARY_000_8
+ -> Content-Type: text/plain
+ -> 
+ -> Hi Bob, the Q3 report is attached. Please log your hours at https://portal.lab.test/login?next=/timesheets and see http://wiki.lab.test/holidays/2026 for the schedule. Thanks, Alice
+ -> ------=_MIME_BOUNDARY_000_8
+ -> Content-Type: application/pdf; name="q3-report.pdf"
+ -> Content-Description: q3-report.pdf
+ -> Content-Disposition: attachment; filename="q3-report.pdf"
+ -> Content-Transfer-Encoding: BASE64
+ -> 
+ -> JVBERi0xLjQKJSBJTkVSVCBiZW5pZ24gbGFiIGRvY3VtZW50CiUlRU9GCg==
+ -> 
+ -> ------=_MIME_BOUNDARY_000_8--
+ -> 
+ -> 
+ -> .
+<-  250 2.0.0 Ok: queued as 44A236041DE6
+ -> QUIT
+<-  221 2.0.0 Bye
+=== Connection closed with remote host.
+=== Trying victim:25...
+=== Connected to victim.
+<-  220 mail.lab.test ESMTP Postfix
+ -> EHLO ws-bob.lab.test
+<-  250-mail.lab.test
+<-  250-PIPELINING
+<-  250-SIZE 10240000
+<-  250-VRFY
+<-  250-ETRN
+<-  250-STARTTLS
+<-  250-ENHANCEDSTATUSCODES
+<-  250-8BITMIME
+<-  250-DSN
+<-  250-SMTPUTF8
+<-  250 CHUNKING
+ -> MAIL FROM:<bob@lab.test>
+<-  250 2.1.0 Ok
+ -> RCPT TO:<hr@lab.test>
+<-  250 2.1.5 Ok
+ -> DATA
+<-  354 End data with <CR><LF>.<CR><LF>
+ -> Date: Sun, 06 Dec 2026 08:42:25 +0000
+ -> To: hr@lab.test
+ -> From: bob@lab.test
+ -> Subject: Minutes and timesheet
+ -> Message-Id: <20261206084225.000009@a6f4548e3d43>
+ -> X-Mailer: swaks v20201014.0 jetmore.org/john/code/swaks/
+ -> MIME-Version: 1.0
+ -> Content-Type: multipart/mixed; boundary="----=_MIME_BOUNDARY_000_9"
+ -> 
+ -> ------=_MIME_BOUNDARY_000_9
+ -> Content-Type: text/plain
+ -> 
+ -> Minutes and my timesheet attached.
+ -> ------=_MIME_BOUNDARY_000_9
+ -> Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document; name="meeting-minutes.docx"
+ -> Content-Description: meeting-minutes.docx
+ -> Content-Disposition: attachment; filename="meeting-minutes.docx"
+ -> Content-Transfer-Encoding: BASE64
+ -> 
+ -> UEsDBCBiZW5pZ24gbGFiIGRvY3ggc3RhbmQtaW4K
+ -> 
+ -> ------=_MIME_BOUNDARY_000_9
+ -> Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="timesheet.xlsx"
+ -> Content-Description: timesheet.xlsx
+ -> Content-Disposition: attachment; filename="timesheet.xlsx"
+ -> Content-Transfer-Encoding: BASE64
+ -> 
+ -> UEsDBCBiZW5pZ24gbGFiIHhsc3ggc3RhbmQtaW4K
+ -> 
+ -> ------=_MIME_BOUNDARY_000_9--
+ -> 
+ -> 
+ -> .
+<-  250 2.0.0 Ok: queued as 50CDF6041DEC
+ -> QUIT
+<-  221 2.0.0 Bye
+=== Connection closed with remote host.
+=== Trying victim:25...
+=== Connected to victim.
+<-  220 mail.lab.test ESMTP Postfix
+ -> EHLO ws-hr.lab.test
+<-  250-mail.lab.test
+<-  250-PIPELINING
+<-  250-SIZE 10240000
+<-  250-VRFY
+<-  250-ETRN
+<-  250-STARTTLS
+<-  250-ENHANCEDSTATUSCODES
+<-  250-8BITMIME
+<-  250-DSN
+<-  250-SMTPUTF8
+<-  250 CHUNKING
+ -> MAIL FROM:<hr@lab.test>
+<-  250 2.1.0 Ok
+ -> RCPT TO:<alice@lab.test>
+<-  250 2.1.5 Ok
+ -> RCPT TO:<bobb@lab.test>
+<** 550 5.1.1 <bobb@lab.test>: Recipient address rejected: User unknown in local recipient table
+ -> RCPT TO:<bob@lab.test>
+<-  250 2.1.5 Ok
+ -> DATA
+<-  354 End data with <CR><LF>.<CR><LF>
+ -> Date: Sun, 06 Dec 2026 08:42:25 +0000
+ -> To: alice@lab.test,bobb@lab.test,bob@lab.test
+ -> From: hr@lab.test
+ -> Subject: All-hands Friday
+ -> Message-Id: <20261206084225.000010@a6f4548e3d43>
+ -> X-Mailer: swaks v20201014.0 jetmore.org/john/code/swaks/
+ -> 
+ -> Reminder: all-hands on Friday at 10:00.
+ -> 
+ -> 
+ -> .
+<-  250 2.0.0 Ok: queued as 59EFB6041DEC
+ -> QUIT
+<-  221 2.0.0 Bye
+=== Connection closed with remote host.
+mode benign-lookalike done

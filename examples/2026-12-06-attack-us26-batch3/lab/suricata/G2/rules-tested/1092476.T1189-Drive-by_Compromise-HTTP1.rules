@@ -1,0 +1,10 @@
+# ATTACK-US26 batch 3 (issue #91), writer suricata-G2, Suricata 7.0.17 - capture T1189-Drive-by_Compromise-HTTP1
+# Written blind to the dataset from ATT&CK pages, tool sources, RFCs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G2.md).
+# Attack: T1189 drive-by compromise, "HTML Exploit I - HTML Compiler" (dataset tool: Apache + Shadyantra exploit kit) - the visited site serves an HTML Application (HTA); on Windows mshta.exe runs it with full user rights, so its script executes outside the browser sandbox.
+# Assumption: "HTML Compiler" is modelled as an HTA (compiled-HTML-style application) delivered over HTTP.
+# Signal: HTTP response, server to client, body containing the "<hta:application" element (1092475) or a Content-Type of application/hta (1092476); distinctive because ordinary web pages never declare themselves an HTA - the element and the MIME type exist only to make mshta run the page as a local program.
+# Sources: https://attack.mitre.org/techniques/T1189/; https://attack.mitre.org/techniques/T1218/005/; https://raw.githubusercontent.com/beetlestance/Exploit-Kit---Shadyantra/master/README.md; detection: none found (ET Open suricata-7.0.3 has no generic HTA-response rule)
+# References: ATT&CK T1189, T1218.005; CAPEC none found; CVE none found
+# Thresholds: none. Missed: HTA over HTTPS, HTA inside an archive, gzip/chunked bodies beyond Suricata's decompression limits, HTA served as text/html without the element (1092476 then misses too).
+# Evidence: lab/shared/G2 http-delivery driveby-html-compiler.pcap (reimplementation, Apache) fires both; benign-browse, http-benign2 benign-lookalike (a page that mentions HTA in prose) and benign-noise 0.
+alert http any any -> any any (msg:"ATTACK-US26 T1189 Drive-by - HTTP response with Content-Type application/hta"; flow:established,to_client; http.content_type; content:"application/hta"; nocase; startswith; classtype:attempted-user; reference:url,attack.mitre.org/techniques/T1189/; reference:url,attack.mitre.org/techniques/T1218/005/; metadata:mitre_technique_id T1189; sid:1092476; rev:1;)

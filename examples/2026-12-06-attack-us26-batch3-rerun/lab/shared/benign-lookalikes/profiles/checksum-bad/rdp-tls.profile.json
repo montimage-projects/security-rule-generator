@@ -1,0 +1,28 @@
+{
+ "source": {
+  "trace": "rdp-tls.pcap",
+  "sha256": "a049bfbd09f0c7cd7ff4b3335586da89f527e0ac7ad54789cc40239b561f0406",
+  "origin": "lab capture",
+  "frames": 70,
+  "verify": "PASS (14 checks)"
+ },
+ "profile": "checksum-bad",
+ "output": "rdp-tls.pcap",
+ "format": "pcap",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 70,
+ "changed": {
+  "tcp": 70
+ },
+ "sha256": "3721a0fbf49313b600223dc8284b45791b3f734aed0418c9543cd160e45f5692",
+ "checkable_bad_checksums": 70,
+ "checks": [
+  "PASS capinfos reads 70 frames (pcap)",
+  "PASS tshark flags 70 bad TCP/UDP checksum(s), expected 70"
+ ],
+ "created_at": "2026-12-06T12:26:54Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test dns-cdn.pcap rdp-tls.pcap tls-nosni.pcap http-exe-download.pcap"
+}

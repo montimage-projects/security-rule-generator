@@ -1,0 +1,13 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   399.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+PASS runtime   email-bomb.pcap exit=0
+PASS attack    email-bomb.pcap: 1 alert(s) for rule 399 (need >= 1)
+     sample: 10,0,"",1796546814,399,"detected","attack","Email bombing (T1667): one mailbox on one server was addressed by 30 RCPT TO commands within 60 s",{"event_1":{"timestamp":1796545284.232890,"counter":200,"attributes":[["meta.utime",1796545284.232890],["ip.dst","198.51.100.10"],["tcp.payload_len",26],["tcp.p_payload","RCPT TO:<alice@lab.test>.."]]},"event_2":{"timestamp":1796545284.232890,"counter":200,
+PASS runtime   smtp-lookalike.pcap exit=0
+FAIL benign    smtp-lookalike.pcap: 1 false-positive alert(s)
+     sample: 10,0,"",1796546814,399,"detected","attack","Email bombing (T1667): one mailbox on one server was addressed by 30 RCPT TO commands within 60 s",{"event_1":{"timestamp":1796546745.820316,"counter":246,"attributes":[["meta.utime",1796546745.820316],["ip.dst","192.0.2.226"],["tcp.payload_len",26],["tcp.p_payload","RCPT TO:<alice@lab.test>.."]]},"event_2":{"timestamp":1796546745.820316,"counter":246,"a
+PASS runtime   benign-mail.pcap exit=0
+PASS benign    benign-mail.pcap: 0 alerts
+RESULT FAIL

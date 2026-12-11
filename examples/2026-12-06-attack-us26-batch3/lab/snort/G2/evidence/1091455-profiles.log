@@ -1,0 +1,35 @@
+INFO image snort-rule-generator/snort:3.7.3.0 7a0cabd7a93c 3.7.3.0
+PASS prelint   no classic content modifier as a separate option (nocase, depth, offset, distance, within, fast_pattern)
+PASS rule      1 detection rule sid:1091455 + 0 flowbits:noalert helper(s)
+PASS lint      1 rule(s) loaded: text rules 220 = baseline 219 + 1, exit 0
+PASS provenance phish-attachment.pcap: lab capture, sha256 b710e72a1cce matches, cyberlab verify 5 check(s) ok, lab smtp-delivery, 21 frames
+PASS provenance benign-mail.pcap: lab capture, sha256 06113223183b matches, cyberlab verify 7 check(s) ok, lab smtp-delivery, 21 frames
+PASS runtime   phish-attachment.pcap: exit 0, 21 packets analyzed
+PASS attack    phish-attachment.pcap: 1 alert(s) for sid 1091455 (need >= 1)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS benign    benign-mail.pcap: 0 alerts for sid 1091455
+PASS runtime   phish-attachment.pcap: exit 0, 21 packets analyzed (-k all)
+NOTE profile   original default(-k all) phish-attachment.pcap: 0 alert(s) for sid 1091455 where -k none gave >= 1 alert(s): the lab trace itself fails the checksum checks; the profile runs below compare like with like
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   original default(-k all) benign-mail.pcap: 0 alert(s) for sid 1091455, same verdict as -k none (0 alerts)
+PASS profile-provenance checksum-bad phish-attachment.pcap: phish-attachment.pcap, 21 frames, 21 tcp, sha256 2d10401380d7 matches, source sha256 b710e72a1cce matches, source verify PASS (5 checks)
+PASS runtime   phish-attachment.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   checksum-bad/phish-attachment.pcap default(-k all): 0 alert(s) for sid 1091455, same verdict as the original (< 1 alert(s))
+PASS runtime   phish-attachment.pcap: exit 0, 21 packets analyzed
+PASS profile   checksum-bad/phish-attachment.pcap -k none: 1 alert(s) for sid 1091455, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance checksum-bad benign-mail.pcap: benign-mail.pcap, 21 frames, 21 tcp, sha256 592f6b6bf572 matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed (-k all)
+PASS profile   checksum-bad/benign-mail.pcap default(-k all): 0 alert(s) for sid 1091455, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcap: exit 0, 21 packets analyzed
+PASS profile   checksum-bad/benign-mail.pcap -k none: 0 alert(s) for sid 1091455, same verdict as the original (0 alerts)
+PASS profile-provenance pcapng phish-attachment.pcap: phish-attachment.pcapng, 21 frames, format only, sha256 1a27ecae8c5a matches, source sha256 b710e72a1cce matches, source verify PASS (5 checks)
+PASS runtime   phish-attachment.pcapng: exit 0, 21 packets analyzed (-k all)
+PASS profile   pcapng/phish-attachment.pcapng default(-k all): 0 alert(s) for sid 1091455, same verdict as the original (< 1 alert(s))
+PASS runtime   phish-attachment.pcapng: exit 0, 21 packets analyzed
+PASS profile   pcapng/phish-attachment.pcapng -k none: 1 alert(s) for sid 1091455, same verdict as the original (>= 1 alert(s))
+PASS profile-provenance pcapng benign-mail.pcap: benign-mail.pcapng, 21 frames, format only, sha256 ae2ee9e090cd matches, source sha256 06113223183b matches, source verify PASS (7 checks)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed (-k all)
+PASS profile   pcapng/benign-mail.pcapng default(-k all): 0 alert(s) for sid 1091455, same verdict as the original (0 alerts)
+PASS runtime   benign-mail.pcapng: exit 0, 21 packets analyzed
+PASS profile   pcapng/benign-mail.pcapng -k none: 0 alert(s) for sid 1091455, same verdict as the original (0 alerts)
+RESULT PASS

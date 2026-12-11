@@ -1,0 +1,17 @@
+<beginning>
+<!-- Attack: nmap's raw-packet port scan (-sS, the default as root, also used before -sV service detection) sends one crafted SYN to each target port to find listening services on remote systems.
+     Signal: TCP, scanner to target, a SYN-only segment (flags 0x02) with window 1024, a 24-byte TCP header (data offset 6) whose single option is MSS 1460. Distinctive because nmap's build_tcp_raw() sets the window to 1024 when the caller passes 0 and the SYN probe carries only TCP_SYN_PROBE_OPTIONS (one MSS option), while an operating system's own connect() opens with a larger window and several options (the lab's benign Linux clients: window 64240, 40-byte header).
+     Sources: https://nmap.org/book/synscan.html (what -sS sends); https://raw.githubusercontent.com/nmap/nmap/master/tcpip.cc (th_win = htons(1024) default); detection: https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-scan.rules (ET SCAN NMAP -sS window 1024, sid 2009582)
+     References: ATT&CK T1018, T1046; CAPEC CAPEC-287; CVE none found
+     Thresholds: none; one alert per probe (each probe opens its own flow). The extra MSS and data-offset tests make it stricter than ET 2009582 (masscan/zmap SYNs, option-less, are not matched).
+     Evidence: lab/shared/G4 scan lab, mode nmap-scan (real nmap 7.94SVN -sS -sV top-100). -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="433" type_property="ATTACK"
+    description="nmap raw SYN scan probe (T1018/T1046): SYN-only, window 1024, MSS-only 24-byte TCP header">
+    <event value="COMPUTE" event_id="1"
+        description="SYN-only segment with window 1024, data offset 6 and MSS 1460 (nmap raw SYN probe)"
+        boolean_expression="((tcp.flags == 2) &amp;&amp; ((tcp.window == 1024) &amp;&amp; ((tcp.data_offset == 6) &amp;&amp; (tcp.mss == 1460))))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+</beginning>

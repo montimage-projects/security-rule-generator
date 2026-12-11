@@ -1,0 +1,262 @@
+{
+ "ssh-session.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "76 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner OpenSSH_9.6]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 13 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 76,
+  "linktype": "ether",
+  "duration": "3.315948 seconds",
+  "sha256": "872773876da536d6f1af3391459e45b6cbbd97558fc7efb813069ce0d369a4d8"
+ },
+ "ssh-iptables-1.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "48 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner OpenSSH_9.6]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 12 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 48,
+  "linktype": "ether",
+  "duration": "3.386104 seconds",
+  "sha256": "fd1391dd40725d213dfd41b9902c9406f75a77451294317809f92cc29193cd70"
+ },
+ "ssh-hw-addition.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "43 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"dropbear\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner dropbear]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 12 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 43,
+  "linktype": "ether",
+  "duration": "3.131952 seconds",
+  "sha256": "9aa42f128b70d686ab8ae876b582c77cf48e724061d164319b3b9c3d42ab3632"
+ },
+ "ssh-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "61 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner OpenSSH_9.6]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 12 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"dropbear\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 61,
+  "linktype": "ether",
+  "duration": "3.297979 seconds",
+  "sha256": "45344c6adf6f098a4e7294f7d6ea9284121b59616c899f081d198435ffb52f00"
+ },
+ "scp-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "76 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner OpenSSH_9.6]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 28 frame(s), expected 5..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"dropbear\"' matches 0 frame(s), expected 0..0"
+   }
+  ],
+  "frames": 76,
+  "linktype": "ether",
+  "duration": "3.555331 seconds",
+  "sha256": "76845c429372f1ae37e2db186d69e40bdbc6dab65a9850039c6b76d5631c7f0a"
+ },
+ "scp-stego-jpg.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "74 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner OpenSSH_9.6]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 28 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 74,
+  "linktype": "ether",
+  "duration": "3.635049 seconds",
+  "sha256": "4bab75394de367baecbde9fac5b191b19de980febb00a65a35e932a6c615d1b1"
+ },
+ "ssh-iptables-2.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "59 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol' matches 2 frame(s), expected 2..\u221e; 2 distinct source(s), expected >= 2 [claim: SSH identification strings from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.130' matches 1 frame(s), expected 1..\u221e [claim: server banner OpenSSH_9.6]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.protocol contains \"OpenSSH_9.6\" && ip.src == 198.51.100.140' matches 1 frame(s), expected 1..\u221e [claim: client banner OpenSSH_9.6 (Ubuntu 24.04 openssh-client)]"
+   },
+   {
+    "ok": true,
+    "check": "'ssh.message_code == 20' matches 2 frame(s), expected 2..\u221e [claim: SSH_MSG_KEXINIT from both ends]"
+   },
+   {
+    "ok": true,
+    "check": "'tcp.dstport == 22 && tcp.len > 0 && ip.src == 198.51.100.140' matches 12 frame(s), expected 5..\u221e"
+   }
+  ],
+  "frames": 59,
+  "linktype": "ether",
+  "duration": "3.397758 seconds",
+  "sha256": "9da421302f7ed77f0a32984f706c58c520357db13ecb357492138d1507bc8f69"
+ }
+}

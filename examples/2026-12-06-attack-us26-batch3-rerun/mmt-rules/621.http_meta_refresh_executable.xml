@@ -1,0 +1,71 @@
+<beginning>
+<!-- Attack: an exploit-kit or drive-by landing page makes the browser fetch an executable with no click, by a meta refresh whose target URL is the payload (.exe and other executable or script types).
+     Signal: HTTP, server to client, a non-request HTTP segment carrying a <meta http-equiv="refresh"> tag whose url= target ends in an executable or script extension; per page, no window; distinctive because vendor download pages link to installers for the user to click, while an automatic refresh to an executable starts the download without user choice.
+     Sources: https://attack.mitre.org/techniques/T1189/; https://html.spec.whatwg.org/multipage/semantics.html#attr-meta-http-equiv-refresh
+     References: ATT&CK T1189; CVE none found
+     Strength: heuristic; class file-download-policy
+     Constants: http-equiv refresh with url= https://html.spec.whatwg.org/multipage/semantics.html line 1698 of the fetched page (Refresh state); .bat .exe .hta .iso .js .jse .lnk .msi .ps1 .scr .vbs https://support.microsoft.com/en-us/office/blocked-attachments-in-outlook-434752e1-02d3-4e90-9124-8b81e49a8519 lines 385, 441, 465, 485, 505, 509, 521, 633, 685, 757, 809 of the fetched page
+     Property 621 (mmt-G2). Evidence: http-delivery/driveby-exe-download.pcap (Apache, /download.html refreshing to /payload.exe, inert MZ stub). Scans http.p_data bounded by http.p_data_len. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="621" type_property="ATTACK"
+    description="Drive-by executable download (T1189): HTML meta refresh that sends the browser straight to an executable or script file.">
+    <event value="COMPUTE" event_id="1" description="HTML in an HTTP response with meta http-equiv refresh to a URL ending in an executable/script extension"
+           boolean_expression="(#em_621_refresh_exe(http.p_data, http.p_data_len) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_621_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_621_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_621_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_621_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_621_refresh_exe( const void *p, double len ){
+    static const char *ext[] = { ".exe", ".scr", ".hta", ".js", ".jse", ".vbs", ".lnk", ".msi", ".ps1", ".bat", ".iso", NULL };
+    const char *b = p;
+    size_t n = (size_t) len, from = 0;
+    long m, r, u, end, t;
+    int i;
+    if( b == NULL || n < 16 || em_621_is_request( b, n ) ) return 0;
+    while( ( m = em_621_find( b, n, "http-equiv", from ) ) >= 0 ){
+        from = (size_t) m + 10;
+        end = em_621_find( b, n, ">", (size_t) m );            /* end of this meta tag */
+        if( end < 0 ) end = (long) n;
+        r = em_621_find( b, (size_t) end, "refresh", (size_t) m );
+        u = em_621_find( b, (size_t) end, "url=", (size_t) m );
+        if( r < 0 || u < 0 ) continue;
+        u += 4;
+        t = u;                                                  /* target runs to a quote, space or tag end */
+        while( t < end && b[t] != '"' && b[t] != '\'' && b[t] != ' ' && b[t] != '?' && b[t] != '#' ) t++;
+        for( i = 0; ext[i] != NULL; i++ ){
+            size_t el = strlen( ext[i] );
+            if( (size_t)( t - u ) > el && em_621_starts( b + t - el, el, ext[i] ) ) return 1;
+        }
+    }
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

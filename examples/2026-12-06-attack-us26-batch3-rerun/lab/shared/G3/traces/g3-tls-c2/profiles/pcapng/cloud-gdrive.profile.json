@@ -1,0 +1,25 @@
+{
+ "source": {
+  "trace": "cloud-gdrive.pcap",
+  "sha256": "c947126c02066bbfea41152ec687a7581b12f831b16c55b04e71fcfb07aa7be5",
+  "origin": "lab capture",
+  "frames": 44,
+  "verify": "PASS (6 checks)"
+ },
+ "profile": "pcapng",
+ "output": "cloud-gdrive.pcapng",
+ "format": "pcapng",
+ "linktype": 1,
+ "snaplen": 65535,
+ "timestamp_resolution": "us",
+ "frames": 44,
+ "changed": {},
+ "sha256": "52a41081755f684e10b2847e1dc1290e113741771ea8b712f67aa25bef15409e",
+ "checkable_bad_checksums": 0,
+ "checks": [
+  "PASS capinfos reads 44 frames (pcapng)"
+ ],
+ "created_at": "2026-12-06T08:30:10Z",
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab profile <lab> --set rule-test"
+}

@@ -1,0 +1,50 @@
+{
+ "gpo-refresh-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "69 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'ldap' matches 5 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'frame contains \"gPCFileSysPath\"' matches 2 frame(s), expected 1..\u221e [claim: MS-GPOL-shaped GPO search (distinguishedName filter, gPCFileSysPath attribute): benign look-alike]"
+   }
+  ],
+  "frames": 69,
+  "linktype": "ether",
+  "duration": "3.209859 seconds",
+  "sha256": "5304090be5e919041e35b0531e58df4c7a40538e9bf7d4fb7067630e8ddd61dc"
+ },
+ "smb-browse-benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "91 frames (1..20000)"
+   },
+   {
+    "ok": true,
+    "check": "'smb2' matches 64 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   },
+   {
+    "ok": true,
+    "check": "'smb2.cmd == 5' matches 14 frame(s), expected 2..\u221e [claim: SMB2 CREATE of two documents during normal browsing: benign look-alike]"
+   }
+  ],
+  "frames": 91,
+  "linktype": "ether",
+  "duration": "3.157696 seconds",
+  "sha256": "6fc3a59a8cc77ae88c0e0d77c9a829049b25a32aa942ae93e0c2b2f90df7790a"
+ }
+}

@@ -1,0 +1,23 @@
+<beginning>
+<!-- Property 657: Dropbear SSH server banner (T1200 as captured, US26 batch-3 rerun, writer mmt-G4). Evidence pcap: attack-us26-b3-g4-ssh/out/ssh-hw-addition.pcap (lab capture, real Dropbear 2022.83). WORKAROUND: mmt-dpi exposes no ssh field and leaves this session tcp.unknown, so the banner is read from tcp.p_payload.
+     Attack: an adversary plugs an added device (a small single-board computer or implant) into the network and logs into it over SSH; such devices usually run the embedded Dropbear SSH server.
+     Signal: TCP server port 22 to client, a segment that opens with the SSH identification string SSH-2.0-dropbear (RFC 4253 section 4.2); distinctive because general-purpose servers in the network announce OpenSSH, and a new Dropbear server marks an embedded device: a router, an IoT box or an added implant.
+     Sources: https://attack.mitre.org/techniques/T1200/; https://raw.githubusercontent.com/mkj/dropbear/DROPBEAR_2022.83/sysoptions.h; detection: none found, searched: ET open ruleset (no Dropbear banner rule), MITRE T1200 detection notes
+     References: ATT&CK T1200; CVE none found
+     Strength: presence-only
+     Constants: SSH-2.0-dropbear https://raw.githubusercontent.com/mkj/dropbear/DROPBEAR_2022.83/sysoptions.h#L10; SSH-protoversion-softwareversion https://www.rfc-editor.org/rfc/rfc4253.txt line 214 -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="657" type_property="ATTACK"
+    description="SSH server announces Dropbear (SSH-2.0-dropbear): an embedded SSH server, check whether the device is an authorised one (T1200 presence-only)">
+    <event value="COMPUTE" event_id="1" description="server banner SSH-2.0-dropbear from TCP 22"
+        boolean_expression="((tcp.src_port == 22)&amp;&amp;((tcp.payload_len &gt;= 16)&amp;&amp;(#em_dropbear_banner(tcp.p_payload, tcp.payload_len) == 1)))"/>
+    <event value="COMPUTE" event_id="2" description="addresses" boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+static inline int em_dropbear_banner( const void *payload, double len ){
+    static const char b[] = "SSH-2.0-dropbear";
+    size_t m = sizeof(b) - 1;
+    if( payload == NULL || (size_t) len < m ) return 0;
+    return memcmp( payload, b, m ) == 0 ? 1 : 0;
+}
+]]></embedded_functions>
+</beginning>

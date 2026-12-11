@@ -1,0 +1,58 @@
+<beginning>
+<!-- Attack: spear-phishing email that carries a malicious attachment (a macro-enabled Office document or an executable/script file) to get code run when the user opens it.
+     Signal: SMTP over TCP/25, client to server, message content where a MIME part that names a file has a macro-enabled OOXML content type (ends in macroenabled.12) or a file name ending in an extension Outlook blocks as executable (.exe .scr .hta .js .jse .vbs .lnk .msi .ps1 .bat .iso); per part, no window; distinctive because these file types execute code on open and mail filters block them.
+     Sources: https://attack.mitre.org/techniques/T1566/001/; https://support.microsoft.com/en-us/office/blocked-attachments-in-outlook-434752e1-02d3-4e90-9124-8b81e49a8519
+     References: ATT&CK T1566.001; CVE none found
+     Strength: policy; class file-download-policy
+     Constants: macroenabled.12 media types https://www.iana.org/assignments/media-types/media-types.txt line 1335-1365 (vnd.ms-word.document.macroEnabled.12 line 1364); .bat .exe .hta .iso .js .jse .lnk .msi .ps1 .scr .vbs https://support.microsoft.com/en-us/office/blocked-attachments-in-outlook-434752e1-02d3-4e90-9124-8b81e49a8519 lines 385, 441, 465, 485, 505, 509, 521, 633, 685, 757, 809 of the fetched page
+     Property 616 (mmt-G2). Evidence: lab capture smtp-delivery/phish-attachment.pcap (Postfix + swaks, inert .docm). Uses SMTP_EXAMPLE.content_type (lower-cased by the plugin) and SMTP_EXAMPLE.filename. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="616" type_property="ATTACK"
+    description="Phishing attachment (T1566.001): SMTP message with a macro-enabled Office or executable/script attachment.">
+    <event value="COMPUTE" event_id="1" description="MIME part that names a file: macro-enabled OOXML type or executable/script extension"
+           boolean_expression="(#em_616_risky(SMTP_EXAMPLE.content_type, SMTP_EXAMPLE.filename) == 1)"/>
+    <event value="COMPUTE" event_id="2" description="Print IP source and destination addresses"
+           boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#include <ctype.h>
+#include <strings.h>
+/* case-insensitive search of pat in b[from..n), returns offset or -1 (bounded, no memmem) */
+static inline long em_616_find( const char *b, size_t n, const char *pat, size_t from ){
+    size_t m = strlen( pat ), i, j;
+    if( b == NULL || m == 0 || n < m ) return -1;
+    for( i = from; i + m <= n; i++ ){
+        for( j = 0; j < m; j++ )
+            if( tolower( (unsigned char) b[i + j] ) != tolower( (unsigned char) pat[j] ) ) break;
+        if( j == m ) return (long) i;
+    }
+    return -1;
+}
+/* 1 when b (length n) starts with pat, case-insensitive */
+static inline int em_616_starts( const char *b, size_t n, const char *pat ){
+    size_t m = strlen( pat ), j;
+    if( b == NULL || n < m ) return 0;
+    for( j = 0; j < m; j++ )
+        if( tolower( (unsigned char) b[j] ) != tolower( (unsigned char) pat[j] ) ) return 0;
+    return 1;
+}
+/* 1 when the payload starts with an HTTP request method */
+static inline int em_616_is_request( const char *b, size_t n ){
+    static const char *m[] = { "GET ", "POST ", "PUT ", "HEAD ", "OPTIONS ", "DELETE ", "PATCH ", NULL };
+    int i;
+    for( i = 0; m[i] != NULL; i++ ) if( em_616_starts( b, n, m[i] ) ) return 1;
+    return 0;
+}
+
+static inline int em_616_risky( const char *ct, const char *fn ){
+    static const char *ext[] = { ".exe", ".scr", ".hta", ".js", ".jse", ".vbs", ".lnk", ".msi", ".ps1", ".bat", ".iso", NULL };
+    const char *d;
+    int i;
+    if( ct != NULL && em_616_find( ct, strlen( ct ), "macroenabled.12", 0 ) >= 0 ) return 1;
+    if( fn == NULL ) return 0;
+    d = strrchr( fn, '.' );
+    if( d == NULL ) return 0;
+    for( i = 0; ext[i] != NULL; i++ ) if( strcasecmp( d, ext[i] ) == 0 ) return 1;
+    return 0;
+}
+]]></embedded_functions>
+</beginning>

@@ -1,0 +1,7 @@
+# Attack: Metasploit auxiliary/scanner/snmp/snmp_enum dumps a device's MIB (system group, interfaces, routes, software) over SNMP with a read community.
+# Signal: UDP to port 161, SNMP GetNextRequest PDU (tag 0xA1) carrying the ifTable columns ifIndex, ifDescr, ifPhysAddress, ifType in snmp_enum's order in one request; distinctive because snmpwalk and NMS pollers walk one column per request or use GetBulk, while snmp_enum's walk sends all nine columns in each GetNext.
+# Sources: https://attack.mitre.org/techniques/T1602/001/; https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-snmp.rules (GPL SNMP public access udp, sid 2101411)
+# References: ATT&CK T1602.001; CVE none found
+# Strength: signature
+# Constants: ifTable column list 1.3.6.1.2.1.2.2.1.{1,2,6,3,...} https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/scanner/snmp/snmp_enum.rb#L169; one GetNext with every column https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/lib/snmp/manager.rb#L435; |A1| GetNextRequest-PDU tag https://www.rfc-editor.org/rfc/rfc1157.txt section 4.1.3
+alert udp any any -> any 161 ( msg:"SRG-G4 T1602.001 SNMP MIB dump - Metasploit snmp_enum multi-column ifTable GetNext"; content:"|A1|"; content:"|2B 06 01 02 01 02 02 01 01|",distance 0; content:"|2B 06 01 02 01 02 02 01 02|",distance 0; content:"|2B 06 01 02 01 02 02 01 06|",distance 0; content:"|2B 06 01 02 01 02 02 01 03|",distance 0; classtype:attempted-recon; reference:url,attack.mitre.org/techniques/T1602/001/; sid:1093595; rev:1; )

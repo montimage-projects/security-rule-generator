@@ -1,0 +1,161 @@
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: **References.** has text
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: References ATT&CK: T1534, T1566.002
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 395 — Internal spearphishing over SMTP (T1534)]: References CAPEC: CAPEC-163
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: **References.** has text
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: References ATT&CK: T1566.001
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 396 — Spearphishing attachment over SMTP (T1566.001)]: References CAPEC: CAPEC-163
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: **References.** has text
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: References ATT&CK: T1566.002, T1036.007
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 397 — Spearphishing link download with a double extension (T1566.002)]: References CAPEC: CAPEC-163
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: **References.** has text
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: References ATT&CK: T1589.002
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 398 — SMTP mailbox enumeration (T1589.002)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: **References.** has text
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: References ATT&CK: T1667
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 399 — Email bombing of one mailbox (T1667)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: **References.** has text
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: References ATT&CK: T1189, T1218.005
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 400 — Drive-by delivery of an HTML Application (T1189, T1218.005)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: **References.** has text
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: References ATT&CK: T1189
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 401 — Executable download over HTTP, drive-by payload (T1189)]: References CAPEC: none found — searched
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **Attack.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **Signal.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **Rule logic.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **Look-alikes.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **Evasions.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **Sources.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: **References.** has text
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: Sources Attack: URL
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: Sources Detection: URL or 'none found — searched'
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: References ATT&CK: T1505.003
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: References CVE: none found — searched
+PASS mmt-G2.md [### Rule 402 — Web shell command execution (T1505.003)]: References CAPEC: CAPEC-650
+PASS 395.smtp_internal_phish_link.xml: XML parses
+PASS 395.smtp_internal_phish_link.xml: comment Attack: present
+PASS 395.smtp_internal_phish_link.xml: comment Signal: present
+PASS 395.smtp_internal_phish_link.xml: comment Sources: present
+PASS 395.smtp_internal_phish_link.xml: comment References ATT&CK: T1534, T1566.002
+PASS 395.smtp_internal_phish_link.xml: comment References CVE: none found
+PASS 395.smtp_internal_phish_link.xml: comment References CAPEC: CAPEC-163
+PASS 395.smtp_internal_phish_link.xml: comment References: ids match the report
+PASS 396.smtp_macro_or_exec_attachment.xml: XML parses
+PASS 396.smtp_macro_or_exec_attachment.xml: comment Attack: present
+PASS 396.smtp_macro_or_exec_attachment.xml: comment Signal: present
+PASS 396.smtp_macro_or_exec_attachment.xml: comment Sources: present
+PASS 396.smtp_macro_or_exec_attachment.xml: comment References ATT&CK: T1566.001
+PASS 396.smtp_macro_or_exec_attachment.xml: comment References CVE: none found
+PASS 396.smtp_macro_or_exec_attachment.xml: comment References CAPEC: CAPEC-163
+PASS 396.smtp_macro_or_exec_attachment.xml: comment References: ids match the report
+PASS 397.http_double_extension_download.xml: XML parses
+PASS 397.http_double_extension_download.xml: comment Attack: present
+PASS 397.http_double_extension_download.xml: comment Signal: present
+PASS 397.http_double_extension_download.xml: comment Sources: present
+PASS 397.http_double_extension_download.xml: comment References ATT&CK: T1566.002, T1036.007
+PASS 397.http_double_extension_download.xml: comment References CVE: none found
+PASS 397.http_double_extension_download.xml: comment References CAPEC: CAPEC-163
+PASS 397.http_double_extension_download.xml: comment References: ids match the report
+PASS 398.smtp_recipient_enumeration.xml: XML parses
+PASS 398.smtp_recipient_enumeration.xml: comment Attack: present
+PASS 398.smtp_recipient_enumeration.xml: comment Signal: present
+PASS 398.smtp_recipient_enumeration.xml: comment Sources: present
+PASS 398.smtp_recipient_enumeration.xml: comment References ATT&CK: T1589.002
+PASS 398.smtp_recipient_enumeration.xml: comment References CVE: none found
+PASS 398.smtp_recipient_enumeration.xml: comment References CAPEC: none found
+PASS 398.smtp_recipient_enumeration.xml: comment References: ids match the report
+PASS 399.smtp_mailbox_flood.xml: XML parses
+PASS 399.smtp_mailbox_flood.xml: comment Attack: present
+PASS 399.smtp_mailbox_flood.xml: comment Signal: present
+PASS 399.smtp_mailbox_flood.xml: comment Sources: present
+PASS 399.smtp_mailbox_flood.xml: comment References ATT&CK: T1667
+PASS 399.smtp_mailbox_flood.xml: comment References CVE: none found
+PASS 399.smtp_mailbox_flood.xml: comment References CAPEC: none found
+PASS 399.smtp_mailbox_flood.xml: comment References: ids match the report
+PASS 400.http_hta_delivery.xml: XML parses
+PASS 400.http_hta_delivery.xml: comment Attack: present
+PASS 400.http_hta_delivery.xml: comment Signal: present
+PASS 400.http_hta_delivery.xml: comment Sources: present
+PASS 400.http_hta_delivery.xml: comment References ATT&CK: T1189, T1218.005
+PASS 400.http_hta_delivery.xml: comment References CVE: none found
+PASS 400.http_hta_delivery.xml: comment References CAPEC: none found
+PASS 400.http_hta_delivery.xml: comment References: ids match the report
+PASS 401.http_executable_download.xml: XML parses
+PASS 401.http_executable_download.xml: comment Attack: present
+PASS 401.http_executable_download.xml: comment Signal: present
+PASS 401.http_executable_download.xml: comment Sources: present
+PASS 401.http_executable_download.xml: comment References ATT&CK: T1189
+PASS 401.http_executable_download.xml: comment References CVE: none found
+PASS 401.http_executable_download.xml: comment References CAPEC: none found
+PASS 401.http_executable_download.xml: comment References: ids match the report
+PASS 402.http_webshell_command.xml: XML parses
+PASS 402.http_webshell_command.xml: comment Attack: present
+PASS 402.http_webshell_command.xml: comment Signal: present
+PASS 402.http_webshell_command.xml: comment Sources: present
+PASS 402.http_webshell_command.xml: comment References ATT&CK: T1505.003
+PASS 402.http_webshell_command.xml: comment References CVE: none found
+PASS 402.http_webshell_command.xml: comment References CAPEC: CAPEC-650
+PASS 402.http_webshell_command.xml: comment References: ids match the report
+RESULT PASS

@@ -1,0 +1,11 @@
+# ATTACK-US26 batch 3 (issue #91), writer suricata-G2, Suricata 7.0.17 - capture T1667-Email_Bombing-TCP
+# Written blind to the dataset from ATT&CK pages, tool sources, RFCs and public rule sets; tested on cyberlab lab traffic only (see rulegen/suricata-G2.md).
+
+# Attack: T1667 email bombing - the adversary floods one mailbox through the victim's mail server with a large volume of messages (dataset tool: swaks in a loop), burying legitimate mail and disrupting the user.
+# Assumption: the capture's protocol column is "TCP"; on the wire this is SMTP over TCP port 25/587, so the rule reads the TCP payload of each client packet.
+# Signal: TCP payload, client to mail server, the SMTP "DATA" command (one per message actually submitted), more than 30 from one source in 60 s; distinctive because a single client submits a handful of messages per minute, while a bomb submits dozens to hundreds.
+# Sources: https://attack.mitre.org/techniques/T1667/; https://jetmore.org/john/code/swaks/; https://www.rfc-editor.org/rfc/rfc5321.txt; detection: none found (ET Open suricata-7.0.3 has no SMTP message-rate rule)
+# References: ATT&CK T1667; CAPEC none found; CVE none found
+# Thresholds: detection_filter track by_src, count 30, seconds 60 - alerts from the 31st message. Missed: distributed bombing from many sources (subscription bombing via third-party sites), slow bombing, BDAT/CHUNKING submissions, SMTPS/STARTTLS. Look-alike: a busy legitimate relay or bulk mailer sending >30 msgs/min from one IP.
+# Evidence: lab/shared/G2 smtp-delivery email-bomb.pcap (real swaks, 100 messages in ~4.5 s) fires; email-enum (10 MAIL FROM, no DATA), smtp-benign2 benign-lookalike (8 messages incl. a 5-message burst), benign-mail and benign-noise 0.
+alert tcp-pkt any any -> any [25,587,2525] (msg:"ATTACK-US26 T1667 Email bombing - more than 30 SMTP DATA submissions from one source in 60 s"; flow:established,to_server; content:"DATA|0d 0a|"; nocase; pcre:"/(?:^|\n)DATA\r\n/i"; detection_filter:track by_src, count 30, seconds 60; classtype:attempted-dos; reference:url,attack.mitre.org/techniques/T1667/; metadata:mitre_technique_id T1667; sid:1092470; rev:1;)

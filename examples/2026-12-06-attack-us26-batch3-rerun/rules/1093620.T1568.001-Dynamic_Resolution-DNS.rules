@@ -1,0 +1,7 @@
+# Attack: the C2 name resolves through a fast-flux DNS zone that returns many A records with a short TTL and rotates them, hiding the real server.
+# Signal: DNS response from UDP 53 with 5 or more answers whose first answer is an A record owned directly by the query name (no CNAME) with TTL 600 s or less; distinctive because ordinary names answer with 1-4 addresses and long TTLs, and CDNs usually answer through a CNAME chain.
+# Sources: https://attack.mitre.org/techniques/T1568/001/; https://en.wikipedia.org/wiki/Fast_flux (single-flux TTL 180-600 s)
+# References: ATT&CK T1568.001; CVE none found
+# Strength: heuristic; class dns-heuristic
+# Constants: QR bit and ANCOUNT at header offset 2 and 6 https://www.rfc-editor.org/rfc/rfc1035.txt#L1414; A/IN record |00 01 00 01| after the name pointer |C0 0C| https://www.rfc-editor.org/rfc/rfc1035.txt section 4.1.4; TTL <= 600 https://en.wikipedia.org/wiki/Fast_flux section Single-flux network; ANCOUNT >= 5 lab-only — the flux zone returns 5 A records, typical flux answers carry 5 or more
+alert udp any 53 -> any any ( msg:"SRG-G4 T1568.001 fast-flux style DNS answer - 5+ answers, A record on the query name, TTL <= 600"; byte_test:2,&,0x8000,2; byte_test:2,>=,5,6; content:"|C0 0C 00 01 00 01|",offset 12; byte_test:4,<=,600,0,relative; classtype:bad-unknown; reference:url,attack.mitre.org/techniques/T1568/001/; sid:1093620; rev:1; )

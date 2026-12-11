@@ -1,0 +1,30 @@
+{
+ "benign-lookalike.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "172 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.req.command == \"DATA\"' matches 8 frame(s), expected 8..\u221e [claim: 8 ordinary messages sent]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp.response.code == 550' matches 1 frame(s), expected 1..\u221e [claim: one mistyped recipient rejected]"
+   },
+   {
+    "ok": true,
+    "check": "'smtp' matches 108 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 172,
+  "linktype": "ether",
+  "duration": "0.325019 seconds",
+  "sha256": "a2bf507e7c8e4572f1d9d070296adfb624332a2d5431d4539423f3435e6295c1"
+ }
+}

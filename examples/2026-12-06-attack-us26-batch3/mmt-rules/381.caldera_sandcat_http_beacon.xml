@@ -1,0 +1,67 @@
+<beginning>
+<!-- Attack: Account Discovery, domain account (T1087.002), run through MITRE Caldera: the Sandcat agent on a compromised host beacons to the Caldera server over HTTP, receives the "net user /domain" ability as a tasking and posts the result back. Assumption: the capture protocol is HTTP, so the rule targets the Caldera C2 channel that carries the discovery, not the net.exe SAMR/LDAP traffic itself.
+     Signal: HTTP over TCP, client to server: a request line POST /beacon (exact path) whose body starts with base64 of a JSON object ("eyJ" followed by base64 characters), in the same segment as the header block or in the next client segment of the connection within 5 s. Distinctive because /beacon is Sandcat's hard-coded API_BEACON path and the body is base64.StdEncoding of the JSON agent profile (paw, platform, executors, group); browsers and ordinary API clients do not POST raw base64 JSON to /beacon.
+     Sources: https://attack.mitre.org/techniques/T1087/002/ (net user /domain lists domain accounts); https://raw.githubusercontent.com/mitre/sandcat/master/gocat/contact/api.go (API_BEACON = "/beacon", body base64.StdEncoding of the JSON profile); https://raw.githubusercontent.com/mitre/sandcat/master/gocat/sandcat.go (default HTTP C2 and User-Agent); detection: none found for the Caldera channel, searched: attack.mitre.org T1087.002, mitre/sandcat source
+     References: ATT&CK T1087.002; CAPEC CAPEC-575; CVE none found
+     Thresholds: none: one alert per beacon request. Port independent (Caldera defaults to 8888).
+     Evidence: lab/shared/G1 caldera-http/caldera-beacon.pcap (reimplementation of the Sandcat HTTP contract from mitre/sandcat source; inert canned tasking result); benign: caldera-http/http-browse.pcap (real browser-style GETs), the batch-3 G2 http-delivery traces and the cyberlab benign-noise set. -->
+<property value="THEN" delay_units="s" delay_min="0" delay_max="0" property_id="381" type_property="ATTACK"
+    description="Caldera Sandcat HTTP C2 beacon (carrier of T1087.002 net user /domain tasking): POST /beacon with a base64(JSON) agent profile body">
+    <event value="COMPUTE" event_id="1"
+        description="POST /beacon request whose body is base64 of a JSON object"
+        boolean_expression="((tcp.payload_len &gt; 15)&amp;&amp;(#em_sandcat_beacon(tcp.p_payload, tcp.payload_len, ip.src, ip.dst, tcp.src_port, tcp.dest_port, meta.utime) == 1))"/>
+    <event value="COMPUTE" event_id="2"
+        description="addresses"
+        boolean_expression="(ip.src != ip.dst)"/>
+</property>
+<embedded_functions><![CDATA[
+#define CB_SLOTS 4096
+struct em_cb { unsigned int s, d, ports; long t; };
+static struct em_cb em_cb_tab[CB_SLOTS];
+static inline unsigned int em_ip4( const void *p ){
+	const unsigned char *d = (const unsigned char *) p;
+	unsigned int a = d[0];
+	a = a * 256u + d[1];
+	a = a * 256u + d[2];
+	return a * 256u + d[3];
+}
+static inline int em_b64c( unsigned char c ){
+	return ( c >= 'A' && c <= 'Z' ) || ( c >= 'a' && c <= 'z' ) || ( c >= '0' && c <= '9' ) || c == '+' || c == '/' || c == '=';
+}
+/* 1 when b (m bytes) starts with base64 of a JSON object: "eyJ" (= base64 of the two bytes {") then base64 characters only. */
+static inline int em_b64json( const unsigned char *b, size_t m ){
+	size_t k;
+	if( m < 16 || b[0] != 'e' || b[1] != 'y' || b[2] != 'J' ) return 0;
+	for( k = 3; k < 16; k++ ) if( ! em_b64c( b[k] ) ) return 0;
+	return 1;
+}
+/* Sandcat beacon: request line POST /beacon (exact path, optional query) and a base64(JSON) body, in the same segment or in the
+   next client segment of the same TCP connection within 5 s (Go net/http writes the header block and the body separately). */
+static inline int em_sandcat_beacon( const void *payload, double len, const void *src, const void *dst, double sport, double dport, const void *tv ){
+	const unsigned char *p = (const unsigned char *) payload;
+	const struct timeval *now = (const struct timeval *) tv;
+	size_t n = (size_t) len, i, lim;
+	unsigned int s, d, ports;
+	struct em_cb *e;
+	if( p == NULL || src == NULL || dst == NULL || now == NULL || n < 16 ) return 0;
+	s = em_ip4( src ); d = em_ip4( dst ); ports = (unsigned int) sport * 65536u + (unsigned int) dport;
+	e = &em_cb_tab[ ( s * 2654435761u ^ d * 40503u ^ ports * 97u ) % CB_SLOTS ];
+	if( n >= 14 && memcmp( p, "POST /beacon", 12 ) == 0 && ( p[12] == ' ' || p[12] == '?' ) ){
+		lim = n > 4096 ? 4096 : n;
+		for( i = 12; i + 4 <= lim; i++ ){
+			if( p[i] == '\r' && p[i+1] == '\n' && p[i+2] == '\r' && p[i+3] == '\n' ){
+				if( i + 4 < n ){ e->t = 0; return em_b64json( p + i + 4, n - i - 4 ); }
+				e->s = s; e->d = d; e->ports = ports; e->t = now->tv_sec;
+				return 0;
+			}
+		}
+		return 0;
+	}
+	if( e->t != 0 && e->s == s && e->d == d && e->ports == ports && now->tv_sec - e->t <= 5 ){
+		e->t = 0;
+		return em_b64json( p, n );
+	}
+	return 0;
+}
+]]></embedded_functions>
+</beginning>

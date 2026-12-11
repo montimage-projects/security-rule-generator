@@ -1,0 +1,11 @@
+# T1567.002-Exfiltration_over_Web_Service-TCP - Snort 3.7.3.0 rules by snort-G3 (issue #91 batch 3, blind writer, snort-rule-generator v1.9.0 unattended). sids 1091520-1091589, rev 1.
+# Lab traces: ~/experiments/attack-us26-b3/traces (G3 labs, see lab/shared/G3/README.md). Report: rulegen/snort-G3.md.
+# PRESENCE-ONLY rule: it says "a TLS session to www.googleapis.com started". That host serves the Google Drive upload API but also many other Google APIs, so benign use fires it.
+
+# 1091560 - T1567.002 TLS ClientHello SNI www.googleapis.com (presence-only)
+# Attack: the adversary uploads collected files from the host to Google Drive through the Drive REST API upload endpoint on www.googleapis.com, so exfiltration hides in ordinary HTTPS to Google.
+# Signal: TLS client to server ClientHello whose server_name extension carries exactly "www.googleapis.com" (length-prefixed 0x0012 host name); not distinctive of an attack: the request path is encrypted, and the host is shared by benign Google API clients.
+# Sources: https://attack.mitre.org/techniques/T1567/002/; https://developers.google.com/drive/api/guides/manage-uploads (Drive uploads go to www.googleapis.com/upload/drive/v3); https://www.rfc-editor.org/rfc/rfc6066.txt (server_name extension layout); detection: none found (ET Open searched for googleapis.com and drive.google SNI rules)
+# References: ATT&CK T1567.002; CVE none found
+# Thresholds: none.
+alert tcp any any -> any any ( msg:"US26 T1567.002 presence-only: TLS ClientHello SNI www.googleapis.com (Google Drive API host)"; flow:to_server,established; ssl_state:client_hello; content:"|16 03|",depth 2; content:"|01|",offset 5,depth 1; content:"|00 00 12|www.googleapis.com",nocase,fast_pattern; classtype:policy-violation; reference:url,attack.mitre.org/techniques/T1567/002/; sid:1091560; rev:1; )

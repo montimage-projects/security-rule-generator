@@ -1,0 +1,9 @@
+# Direction (private/public endpoint classes, alert src->dst), protocol and top ports per FP sid (scripts/fpchar3r.py). No addresses.
+mmt 624 dir {'priv->pub': 444} proto {'0': 444} dport [('', 444)] sport [('', 444)]
+mmt 639 dir {'priv->pub': 54} proto {'0': 54} dport [('', 54)] sport [('', 54)]
+mmt 656 dir {'priv->pub': 1} proto {'6': 1} dport [('8080', 1)] sport [('3389', 1)]
+mmt 658 dir {'pub->pub': 22740} proto {'0': 22740} dport [('', 22740)] sport [('', 22740)]
+snort 1093481 dir {'pub->priv': 169} proto {'6': 169} dport [('49550', 5), ('50217', 2), ('49551', 2), ('49750', 2)] sport [('80', 169)]
+snort 1093620 dir {'priv->priv': 87615} proto {'17': 87615} dport [('61121', 17), ('55872', 17), ('60453', 16), ('58830', 16)] sport [('53', 87615)]
+suricata 1094480 dir {'pub->priv': 165} proto {'6': 165} dport [('49550', 5), ('50217', 2), ('49551', 2), ('49750', 2)] sport [('80', 165)]
+suricata 1094601 dir {'priv->priv': 121520} proto {'17': 121520} dport [('50420', 21), ('55872', 21), ('50787', 20), ('50498', 20)] sport [('53', 121520)]

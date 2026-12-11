@@ -1,0 +1,31 @@
+# summary: XMRig Stratum mining reimplementation (G3): mining login/submit with agent XMRig/<ver> (attack) vs generic JSON-RPC (benign)
+# Run: cyberlab run <lab> attack ; cyberlab run <lab> benign
+# Reimplements XMRig Stratum wire messages (xmrig/xmrig Client.cpp @05dd6dcc406799ba21914c2384f51cb2d59b45ce); mines nothing. No egress. ATT&CK: T1496
+name: cyberlab-g3-xmrig-stratum
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    driver_opts: { com.docker.network.bridge.inhibit_ipv4: "true" }
+    ipam:
+      config:
+        - subnet: 198.51.100.64/27
+services:
+  victim:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    networks: [lab]
+    volumes: ["./server.py:/lab/server.py:ro"]
+    command: python /lab/server.py
+  capture:
+    image: ${CYBERLAB_TOOLS:-cyberlab/tools:local}
+    network_mode: "service:victim"
+    command: tcpdump -Z root -i eth0 -B 32768 --immediate-mode -U -w /cap/${PCAP:-attack}.pcap tcp port 3333
+    healthcheck: { test: ["CMD", "sh", "-c", "test -s /cap/${PCAP:-attack}.pcap"], interval: 1s, retries: 30 }
+  generator:
+    image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    networks: [lab]
+    depends_on:
+      victim: { condition: service_started }
+      capture: { condition: service_healthy }
+    volumes: ["./client.py:/lab/client.py:ro"]
+    command: python /lab/client.py victim ${MODE:-attack}

@@ -1,0 +1,2 @@
+ruleset=suricata	name=T1498.001-Network_Denial_of_Service-HTTP	pcap=T1498.001-Network_Denial_of_Service-HTTP.pcapng
+rc=0	analyzed=2601271	seconds=9

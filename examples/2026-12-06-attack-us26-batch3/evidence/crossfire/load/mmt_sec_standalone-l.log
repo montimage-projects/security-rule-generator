@@ -1,0 +1,212 @@
+INFO_SEC: smb_collection files=4 secs=60
+INFO_SEC: rule 434: ARP sweep threshold 20 distinct targets in 5 s
+INFO_SEC: rule 435: SNMP walk threshold 20 requests in 10 s
+INFO_SEC: rule 440: fast flux TTL max 300 s, 10 distinct addresses per name in 300 s
+Found 29 rules.
+1 - Rule id: 380
+	- type            : attack
+	- description     : Data from network shared drive (T1039): SMB2 READ of 4 or more distinct files from one server within 60 s (bulk share collection; IPC$, SYSVOL and NETLOGON excluded)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:25), dpi version 1.10.3 (6a0afb46)
+2 - Rule id: 381
+	- type            : attack
+	- description     : Caldera Sandcat HTTP C2 beacon (carrier of T1087.002 net user /domain tasking): POST /beacon with a base64(JSON) agent profile body
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:26), dpi version 1.10.3 (6a0afb46)
+3 - Rule id: 382
+	- type            : attack
+	- description     : Remote registry modification (T1112): MS-RRP WINREG write request (CreateKey/SetValue/DeleteKey/DeleteValue/...) on a pipe bound to the winreg interface
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:26), dpi version 1.10.3 (6a0afb46)
+4 - Rule id: 383
+	- type            : attack
+	- description     : Rogue domain controller (T1207, DCShadow): DRSUAPI DRSReplicaAdd (opnum 5) or DRSAddEntry (opnum 17) request on a connection bound to the replication interface
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:27), dpi version 1.10.3 (6a0afb46)
+5 - Rule id: 384
+	- type            : attack
+	- description     : Group Policy discovery (T1615): LDAP subtree/one-level search for all groupPolicyContainer objects (objectClass or objectCategory)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:27), dpi version 1.10.3 (6a0afb46)
+6 - Rule id: 395
+	- type            : attack
+	- description     : Internal spearphishing (T1534): SMTP mail from one internal address to another in the same domain carrying a raw-IP or login-page link
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), smtp.packet_count (323.4099), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:27), dpi version 1.10.3 (6a0afb46)
+7 - Rule id: 396
+	- type            : attack
+	- description     : Spearphishing attachment (T1566.001): SMTP message carries a macro-enabled Office or executable/script attachment
+	- if_satisfied    : (nil)
+	- event 1         : smtp.packet_count (323.4099), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:28), dpi version 1.10.3 (6a0afb46)
+8 - Rule id: 397
+	- type            : attack
+	- description     : Spearphishing link (T1566.002): HTTP request for a double-extension executable (document extension followed by executable extension)
+	- if_satisfied    : (nil)
+	- event 1         : http.uri (153.4)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:28), dpi version 1.10.3 (6a0afb46)
+9 - Rule id: 398
+	- type            : attack
+	- description     : SMTP mailbox enumeration (T1589.002): a client drew 3 recipient rejections or made 5 recipient probes without DATA within 60 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), smtp.packet_count (323.4099), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:29), dpi version 1.10.3 (6a0afb46)
+10 - Rule id: 399
+	- type            : attack
+	- description     : Email bombing (T1667): one mailbox on one server was addressed by 30 RCPT TO commands within 60 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), meta.utime (1.3), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:29), dpi version 1.10.3 (6a0afb46)
+11 - Rule id: 400
+	- type            : attack
+	- description     : Drive-by HTA delivery (T1189/T1218.005): HTTP serves or requests an HTML Application (application/hta, hta:application tag or .hta URI)
+	- if_satisfied    : (nil)
+	- event 1         : http.packet_count (153.4099), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:29), dpi version 1.10.3 (6a0afb46)
+12 - Rule id: 401
+	- type            : attack
+	- description     : Executable download over HTTP (T1189 drive-by payload): HTTP 200/206 response body starts with the PE magic MZ
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:30), dpi version 1.10.3 (6a0afb46)
+13 - Rule id: 402
+	- type            : attack
+	- description     : Web shell command (T1505.003): HTTP request passes a system command in a cmd/exec/command parameter, or a response carries id output
+	- if_satisfied    : (nil)
+	- event 1         : http.packet_count (153.4099), tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:30), dpi version 1.10.3 (6a0afb46)
+14 - Rule id: 415
+	- type            : attack
+	- description     : Caldera C2 (T1041): HTTP POST to Caldera agent endpoint /beacon, /file/upload or /file/download from the Sandcat default, Go-http-client or curl user agent
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4), http.user_agent (153.7)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:30), dpi version 1.10.3 (6a0afb46)
+15 - Rule id: 416
+	- type            : attack
+	- description     : Covenant C2 (T1104): HTTP request carries the Covenant DefaultHttpProfile static cookie SESSIONID=1552332971750
+	- if_satisfied    : (nil)
+	- event 1         : http.cookie (153.13)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:30), dpi version 1.10.3 (6a0afb46)
+16 - Rule id: 417
+	- type            : attack
+	- description     : Metasploit Meterpreter HTTP (T1665): base64url single-segment URI with a Metasploit handler checksum8 (INIT/CONN)
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:31), dpi version 1.10.3 (6a0afb46)
+17 - Rule id: 418
+	- type            : attack
+	- description     : Encrypted C2 heuristic (T1573.002): TLS ClientHello without SNI answered by a leaf certificate without subjectAltName (Metasploit reverse_https style)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13), tcp.dest_port (354.2), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:31), dpi version 1.10.3 (6a0afb46)
+18 - Rule id: 419
+	- type            : attack
+	- description     : FakeTLS protocol impersonation (T1001.003): TLS application_data record shorter than any real cipher suite allows (no AEAD tag or MAC)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:31), dpi version 1.10.3 (6a0afb46)
+19 - Rule id: 420
+	- type            : attack
+	- description     : Cryptomining (T1496): Stratum mining login (agent/pass) or share submit (job_id/nonce) in a TCP payload
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:31), dpi version 1.10.3 (6a0afb46)
+20 - Rule id: 421
+	- type            : attack
+	- description     : Regsvr32 Squiblydoo (T1218.010): HTTP GET of a .sct COM scriptlet
+	- if_satisfied    : (nil)
+	- event 1         : http.method (153.1), http.uri (153.4)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:32), dpi version 1.10.3 (6a0afb46)
+21 - Rule id: 433
+	- type            : attack
+	- description     : nmap raw SYN scan probe (T1018/T1046): SYN-only, window 1024, MSS-only 24-byte TCP header
+	- if_satisfied    : (nil)
+	- event 1         : tcp.data_offset (354.5), tcp.flags (354.6), tcp.mss (354.32), tcp.window (354.15)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:32), dpi version 1.10.3 (6a0afb46)
+22 - Rule id: 434
+	- type            : attack
+	- description     : ARP host sweep (T1018): one sender asked for 20 distinct addresses within 5 s
+	- if_satisfied    : (nil)
+	- event 1         : arp.ar_op (30.5), arp.ar_sip (30.7), arp.ar_tip (30.9), meta.utime (1.3)
+	- event 2         : arp.ar_sip (30.7), arp.ar_tip (30.9)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:32), dpi version 1.10.3 (6a0afb46)
+23 - Rule id: 435
+	- type            : attack
+	- description     : SNMP MIB walk (T1602.001): 20 GetNext/GetBulk requests from one source to one agent within 10 s
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:32), dpi version 1.10.3 (6a0afb46)
+24 - Rule id: 436
+	- type            : attack
+	- description     : Raw (non-HTTP, non-TLS) client data stream to an HTTP-alternate port 8080/8000/8888 (T1011/T1571 netcat-style upload)
+	- if_satisfied    : (nil)
+	- event 1         : ip.dst (178.14), ip.src (178.13), meta.utime (1.3), tcp.dest_port (354.2), tcp.flags (354.6), tcp.p_payload (354.4098), tcp.payload_len (354.27), tcp.src_port (354.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:33), dpi version 1.10.3 (6a0afb46)
+25 - Rule id: 437
+	- type            : attack
+	- description     : TFTP read/write request for a network-device OS image (.bin/.pkg/.img/.swi, octet) (T1542.005)
+	- if_satisfied    : (nil)
+	- event 1         : udp.dest_port (376.2), udp.len (376.3), udp.p_payload (376.4098)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:33), dpi version 1.10.3 (6a0afb46)
+26 - Rule id: 438
+	- type            : attack
+	- description     : FTP download of an executable or script (RETR *.exe/.dll/.ps1/...) (T1105 ingress / T1570 lateral tool transfer)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:33), dpi version 1.10.3 (6a0afb46)
+27 - Rule id: 439
+	- type            : attack
+	- description     : FTP upload of an executable or script (STOR/STOU/APPE *.exe/.dll/.ps1/...) (T1570 lateral tool transfer)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:34), dpi version 1.10.3 (6a0afb46)
+28 - Rule id: 440
+	- type            : attack
+	- description     : DNS fast flux (T1568.001): one name answered with 10 distinct low-TTL A addresses (3+ per answer, TTL 300 s or less) within 300 s
+	- if_satisfied    : (nil)
+	- event 1         : meta.utime (1.3), udp.len (376.3), udp.p_payload (376.4098), udp.src_port (376.1)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:34), dpi version 1.10.3 (6a0afb46)
+29 - Rule id: 441
+	- type            : attack
+	- description     : Embedded SSH endpoint (Dropbear banner) seen: possible added hardware or implant (T1200; presence/inventory rule)
+	- if_satisfied    : (nil)
+	- event 1         : tcp.p_payload (354.4098), tcp.payload_len (354.27)
+	- event 2         : ip.dst (178.14), ip.src (178.13)
+	- version         : 1.2.20 (a78a4fd - 2026-12-6 9:52:34), dpi version 1.10.3 (6a0afb46)
+
+Protocols and their attributes used in these rules:
+	 "ip.dst","ip.src","meta.utime","tcp.dest_port","tcp.p_payload","tcp.payload_len","tcp.src_port","smtp.packet_count","http.uri","http.packet_count","http.method","http.user_agent","http.cookie","tcp.data_offset","tcp.flags","tcp.mss","tcp.window","arp.ar_op","arp.ar_sip","arp.ar_tip","udp.dest_port","udp.len","udp.p_payload","udp.src_port"
+

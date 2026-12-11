@@ -1,0 +1,197 @@
+######## 1092450 per-rule/1092450.T1534-Internal_Spear-phishing-SMTP.rules
+  PASS rule      1 detection rule sid:1092450 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    internal-phish.pcap: 1 alert(s) for sid 1092450 (need >= 1)
+  PASS benign    benign-mail.pcap: 0 alerts for sid 1092450
+  PASS benign    email-bomb.pcap: 0 alerts for sid 1092450
+  PASS benign    email-enum.pcap: 0 alerts for sid 1092450
+  PASS benign    phish-attachment.pcap: 0 alerts for sid 1092450
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092450
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092450
+  PASS benign    dns.pcap: 0 alerts for sid 1092450
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092450
+  PASS benign    rdp.pcap: 0 alerts for sid 1092450
+  PASS benign    smb.pcap: 0 alerts for sid 1092450
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092450
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092450
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092450
+  RESULT PASS
+######## 1092455 per-rule/1092455.T1566.001-Phishing-SMTP.rules
+  PASS rule      1 detection rule sid:1092455 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    phish-attachment.pcap: 1 alert(s) for sid 1092455 (need >= 1)
+  PASS benign    benign-mail.pcap: 0 alerts for sid 1092455
+  PASS benign    email-bomb.pcap: 0 alerts for sid 1092455
+  PASS benign    email-enum.pcap: 0 alerts for sid 1092455
+  PASS benign    internal-phish.pcap: 0 alerts for sid 1092455
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092455
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092455
+  PASS benign    dns.pcap: 0 alerts for sid 1092455
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092455
+  PASS benign    rdp.pcap: 0 alerts for sid 1092455
+  PASS benign    smb.pcap: 0 alerts for sid 1092455
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092455
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092455
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092455
+  RESULT PASS
+######## 1092460 per-rule/1092460.T1566.002-Phishing.rules
+  PASS rule      1 detection rule sid:1092460 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    phish-link-download.pcap: 1 alert(s) for sid 1092460 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092460
+  PASS benign    driveby-exe-download.pcap: 0 alerts for sid 1092460
+  PASS benign    driveby-html-compiler.pcap: 0 alerts for sid 1092460
+  PASS benign    webshell.pcap: 0 alerts for sid 1092460
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092460
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092460
+  PASS benign    dns.pcap: 0 alerts for sid 1092460
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092460
+  PASS benign    rdp.pcap: 0 alerts for sid 1092460
+  PASS benign    smb.pcap: 0 alerts for sid 1092460
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092460
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092460
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092460
+  RESULT PASS
+######## 1092465 per-rule/1092465.T1589.002-Gather_Victim_Identity_Information-SMTP.rules
+  PASS rule      1 detection rule sid:1092465 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    email-enum.pcap: 2 alert(s) for sid 1092465 (need >= 1)
+  PASS benign    benign-mail.pcap: 0 alerts for sid 1092465
+  PASS benign    email-bomb.pcap: 0 alerts for sid 1092465
+  PASS benign    internal-phish.pcap: 0 alerts for sid 1092465
+  PASS benign    phish-attachment.pcap: 0 alerts for sid 1092465
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092465
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092465
+  PASS benign    dns.pcap: 0 alerts for sid 1092465
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092465
+  PASS benign    rdp.pcap: 0 alerts for sid 1092465
+  PASS benign    smb.pcap: 0 alerts for sid 1092465
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092465
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092465
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092465
+  RESULT PASS
+######## 1092470 per-rule/1092470.T1667-Email_Bombing-TCP.rules
+  PASS rule      1 detection rule sid:1092470 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    email-bomb.pcap: 70 alert(s) for sid 1092470 (need >= 1)
+  PASS benign    benign-mail.pcap: 0 alerts for sid 1092470
+  PASS benign    email-enum.pcap: 0 alerts for sid 1092470
+  PASS benign    internal-phish.pcap: 0 alerts for sid 1092470
+  PASS benign    phish-attachment.pcap: 0 alerts for sid 1092470
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092470
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092470
+  PASS benign    dns.pcap: 0 alerts for sid 1092470
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092470
+  PASS benign    rdp.pcap: 0 alerts for sid 1092470
+  PASS benign    smb.pcap: 0 alerts for sid 1092470
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092470
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092470
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092470
+  RESULT PASS
+######## 1092475 per-rule/1092475.T1189-Drive-by_Compromise-HTTP1.rules
+  PASS rule      1 detection rule sid:1092475 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    driveby-html-compiler.pcap: 1 alert(s) for sid 1092475 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092475
+  PASS benign    driveby-exe-download.pcap: 0 alerts for sid 1092475
+  PASS benign    phish-link-download.pcap: 0 alerts for sid 1092475
+  PASS benign    webshell.pcap: 0 alerts for sid 1092475
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092475
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092475
+  PASS benign    dns.pcap: 0 alerts for sid 1092475
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092475
+  PASS benign    rdp.pcap: 0 alerts for sid 1092475
+  PASS benign    smb.pcap: 0 alerts for sid 1092475
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092475
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092475
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092475
+  RESULT PASS
+######## 1092476 per-rule/1092476.T1189-Drive-by_Compromise-HTTP1.rules
+  PASS rule      1 detection rule sid:1092476 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    driveby-html-compiler.pcap: 1 alert(s) for sid 1092476 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092476
+  PASS benign    driveby-exe-download.pcap: 0 alerts for sid 1092476
+  PASS benign    phish-link-download.pcap: 0 alerts for sid 1092476
+  PASS benign    webshell.pcap: 0 alerts for sid 1092476
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092476
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092476
+  PASS benign    dns.pcap: 0 alerts for sid 1092476
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092476
+  PASS benign    rdp.pcap: 0 alerts for sid 1092476
+  PASS benign    smb.pcap: 0 alerts for sid 1092476
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092476
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092476
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092476
+  RESULT PASS
+######## 1092480 per-rule/1092480.T1189-Drive-by_Compromise-HTTP2.rules
+  PASS rule      1 detection rule sid:1092480 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    driveby-exe-download.pcap: 1 alert(s) for sid 1092480 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092480
+  PASS benign    driveby-html-compiler.pcap: 0 alerts for sid 1092480
+  PASS benign    webshell.pcap: 0 alerts for sid 1092480
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092480
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092480
+  PASS benign    dns.pcap: 0 alerts for sid 1092480
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092480
+  PASS benign    rdp.pcap: 0 alerts for sid 1092480
+  PASS benign    smb.pcap: 0 alerts for sid 1092480
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092480
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092480
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092480
+  RESULT PASS
+######## 1092485 per-rule/1092485.T1505.003-Server_Software_Component-HTTP.rules
+  PASS rule      1 detection rule sid:1092485 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    webshell.pcap: 2 alert(s) for sid 1092485 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092485
+  PASS benign    driveby-exe-download.pcap: 0 alerts for sid 1092485
+  PASS benign    driveby-html-compiler.pcap: 0 alerts for sid 1092485
+  PASS benign    phish-link-download.pcap: 0 alerts for sid 1092485
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092485
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092485
+  PASS benign    dns.pcap: 0 alerts for sid 1092485
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092485
+  PASS benign    rdp.pcap: 0 alerts for sid 1092485
+  PASS benign    smb.pcap: 0 alerts for sid 1092485
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092485
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092485
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092485
+  RESULT PASS
+######## 1092486 per-rule/1092486.T1505.003-Server_Software_Component-HTTP.rules
+  PASS rule      1 detection rule sid:1092486 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    webshell.pcap: 1 alert(s) for sid 1092486 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092486
+  PASS benign    driveby-exe-download.pcap: 0 alerts for sid 1092486
+  PASS benign    driveby-html-compiler.pcap: 0 alerts for sid 1092486
+  PASS benign    phish-link-download.pcap: 0 alerts for sid 1092486
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092486
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092486
+  PASS benign    dns.pcap: 0 alerts for sid 1092486
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092486
+  PASS benign    rdp.pcap: 0 alerts for sid 1092486
+  PASS benign    smb.pcap: 0 alerts for sid 1092486
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092486
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092486
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092486
+  RESULT PASS
+######## 1092487 per-rule/1092487.T1505.003-Server_Software_Component-HTTP.rules
+  PASS rule      1 detection rule sid:1092487 + 0 noalert helper(s)
+  PASS lint      1 rule(s) loaded, 0 failed, exit 0
+  PASS attack    webshell.pcap: 2 alert(s) for sid 1092487 (need >= 1)
+  PASS benign    benign-browse.pcap: 0 alerts for sid 1092487
+  PASS benign    driveby-exe-download.pcap: 0 alerts for sid 1092487
+  PASS benign    driveby-html-compiler.pcap: 0 alerts for sid 1092487
+  PASS benign    phish-link-download.pcap: 0 alerts for sid 1092487
+  PASS benign    benign-lookalike.pcap: 0 alerts for sid 1092487
+  PASS benign    browser-cdn-burst.pcap: 0 alerts for sid 1092487
+  PASS benign    dns.pcap: 0 alerts for sid 1092487
+  PASS benign    internet-scan.pcap: 0 alerts for sid 1092487
+  PASS benign    rdp.pcap: 0 alerts for sid 1092487
+  PASS benign    smb.pcap: 0 alerts for sid 1092487
+  PASS benign    tls-retry-reset.pcap: 0 alerts for sid 1092487
+  PASS benign    tls-retry-reset-nat.pcap: 0 alerts for sid 1092487
+  PASS benign    win-keepalive.pcap: 0 alerts for sid 1092487
+  RESULT PASS

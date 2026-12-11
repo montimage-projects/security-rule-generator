@@ -1,0 +1,74 @@
+{
+ "attack.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "29 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 1 frame(s), expected 1..\u221e [claim: ClientHello (record 16 03 01)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"cdn.update-service.invalid\"' matches 1 frame(s), expected 1..\u221e [claim: SNI in the FakeTLS ClientHello]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 2' matches 1 frame(s), expected 1..\u221e [claim: ServerHello]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.random == 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00' matches 1 frame(s), expected 1..\u221e [claim: FakeTLS tell: ServerHello random is all-zero]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.opaque_type == 23' matches 9 frame(s), expected 4..\u221e [claim: T1001.003 application_data records 17 03 03 (fake handshake + RC4 shell framing)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.record.version == 0x0303' matches 11 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 29,
+  "linktype": "ether",
+  "duration": "0.400954 seconds",
+  "sha256": "aa1458ef9222dad5ab8f236afcc5375597702ab58f1c6e3005de2f0f654f458d"
+ },
+ "benign.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "43 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.type == 1' matches 3 frame(s), expected 1..\u221e"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.extensions_server_name == \"www.example.com\"' matches 3 frame(s), expected 1..\u221e [claim: normal TLS SNI]"
+   },
+   {
+    "ok": true,
+    "check": "'tls.handshake.certificate' matches 3 frame(s), expected 1..\u221e [claim: real server Certificate (TLS1.2)]"
+   },
+   {
+    "ok": true,
+    "check": "'tls' matches 18 frame(s), expected 1..\u221e; 2 distinct source(s), expected >= 2"
+   }
+  ],
+  "frames": 43,
+  "linktype": "ether",
+  "duration": "0.409332 seconds",
+  "sha256": "efeaf008a0bebf240f4244363fb6156a3b152de550f1dcd0fdeda2228fcdf795"
+ }
+}

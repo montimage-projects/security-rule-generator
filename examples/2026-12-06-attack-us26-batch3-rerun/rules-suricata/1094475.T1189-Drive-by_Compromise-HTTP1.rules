@@ -1,0 +1,8 @@
+# Lab: G2 http-delivery driveby-html-compiler (Apache 2.4.71 + curl, HTA reimplementation of the Shadyantra delivery), ~/experiments/attack-us26-b3/traces/http-delivery/
+# Attack: a page the victim browses serves an HTML Application (HTA); Internet Explorer/mshta runs it outside the browser sandbox and its script creates WScript.Shell to run commands on the host.
+# Signal: HTTP server-to-client response body (file.data) holding an "<hta:application" element and a "WScript.Shell" object; distinctive because HTA is a Windows executable format, not web content, and an HTA that instantiates a shell is a code-execution payload whenever it crosses the wire.
+# Sources: https://attack.mitre.org/techniques/T1189/; detection: https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-info.rules (sid 2022520 "Possible HTA Application Download")
+# References: ATT&CK T1189, T1218.005; CAPEC none found; CVE none found
+# Strength: policy; class file-download-policy
+# Constants: "hta:application" https://learn.microsoft.com/en-us/previous-versions/ms536495(v=vs.85) line 69; "WScript.Shell" https://rules.emergingthreats.net/open/suricata-7.0.3/rules/emerging-hunting.rules line 369 and line 1877
+alert http any any -> any any (msg:"LOCAL HTTP response delivers an HTML Application (HTA) that creates WScript.Shell (drive-by, T1189)"; flow:to_client,established; file.data; content:"<hta|3a|application"; nocase; content:"WScript.Shell"; nocase; classtype:trojan-activity; reference:url,attack.mitre.org/techniques/T1189/; reference:url,attack.mitre.org/techniques/T1218/005/; metadata:mitre_technique_id T1189; sid:1094475; rev:1;)

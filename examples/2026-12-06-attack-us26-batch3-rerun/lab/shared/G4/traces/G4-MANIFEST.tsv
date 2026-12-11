@@ -1,0 +1,25 @@
+lab	mode	file	sha256	bytes	packets	technique_capture	kind	attack_benign
+attack-us26-b3-g4-dns	dns-benign	attack-us26-b3-g4-dns/dns-benign.pcap	909dddc65b9f05c7d0a8371e7a68efec6f959fcce9158990dabb42af760dd39c	4533	38	T1568.001 (benign)	real	benign
+attack-us26-b3-g4-dns	dns-fastflux	attack-us26-b3-g4-dns/dns-fastflux.pcap	f64946f956accbada7beda87fd970b736646aa5ce4ed98a7d151e47741e716d5	5320	37	T1568.001-Dynamic_Resolution-DNS	real	attack
+attack-us26-b3-g4-ftp	ftp-benign	attack-us26-b3-g4-ftp/ftp-benign.pcap	ece2011d2938c306ceadc0803caba96ce0e12ff4d9b9e62bb2e1c60a49e7092a	9731	89	T1105/T1570 (benign)	real	benign
+attack-us26-b3-g4-ftp	ftp-c2-download	attack-us26-b3-g4-ftp/ftp-c2-download.pcap	8cbf359a84dac0dde7b520d558074a8fbab2c259f50324e275b9a2204ed5177f	6365	67	T1105-Ingress_Tool_Transfer-FTP	reimplementation	attack
+attack-us26-b3-g4-ftp	ftp-lateral-download	attack-us26-b3-g4-ftp/ftp-lateral-download.pcap	b2705304d26cd64bcda50e460fedb18fabdc81e93ddf8526054ff6270e8ece0b	5350	58	T1570-Lateral_Tool_Transfer-FTP	real	attack
+attack-us26-b3-g4-ftp	ftp-lateral-upload	attack-us26-b3-g4-ftp/ftp-lateral-upload.pcap	25d9d36a8d9e59f311830b4e9836c0142b68961a43d50268a2462d1f5d26895e	6795	72	T1570-Lateral_Tool_Transfer-FTP	real	attack
+attack-us26-b3-g4-ncexfil	http-8080	attack-us26-b3-g4-ncexfil/http-8080.pcap	09026f10310ca0f8fe6c996e7e69dc00663613c68c62898257820c07711d0082	4405	42	T1011 (benign)	real	benign
+attack-us26-b3-g4-ncexfil	nc-exfil	attack-us26-b3-g4-ncexfil/nc-exfil.pcap	aa1effce0dba28e1cfbc5946f55d06b57c0b7efd79147fdc23eba8ad8a38feb7	3207	13	T1011-Exfiltration_Over_Other_Network_Medium-TCP	real	attack
+attack-us26-b3-g4-scan	nmap-scan	attack-us26-b3-g4-scan/nmap-scan.pcap	5f91ee7b2d2dcdff60a8c92ea89595c517d2f7818fa861ba0713e39aa3bd6be0	20123	263	T1018-Remote_System_Discovery-TCP	real	attack
+attack-us26-b3-g4-scan	nmap-sweep	attack-us26-b3-g4-scan/nmap-sweep.pcap	e5517036b94422565d74163be1f84dd039b487fdbacaf40080cc55085c436462	4026	69	T1018-Remote_System_Discovery-TCP	real	attack
+attack-us26-b3-g4-scan	scan-benign	attack-us26-b3-g4-scan/scan-benign.pcap	3717f00d6f43c68422809fc545b417beb46a433a0ea1905ee7ae32f22171f38d	6149	58	T1018 (benign)	real	benign
+attack-us26-b3-g4-snmp	snmp-enum	attack-us26-b3-g4-snmp/snmp-enum.pcap	b1e74242f29d61dbec4f363103b748f25552490ea1191cc51bd59eaca2225bc9	47052	291	T1602.001-Data_from_Configuration_Repository-SNMP	reimplementation	attack
+attack-us26-b3-g4-snmp	snmp-nms-public	attack-us26-b3-g4-snmp/snmp-nms-public.pcap	46f6fbbfa0f8d800feda02c2844831d79a7a1f8479ef59f585e7d3286ec63b96	1615	17	T1602.001 (benign, hard negative)	real	benign
+attack-us26-b3-g4-snmp	snmp-nms	attack-us26-b3-g4-snmp/snmp-nms.pcap	a66be10836cb9efdea5484f7886ba1b0678b8f1d46eb0547b858d66d509f75df	1820	17	T1602.001 (benign)	real	benign
+attack-us26-b3-g4-ssh	scp-benign	attack-us26-b3-g4-ssh/scp-benign.pcap	76845c429372f1ae37e2db186d69e40bdbc6dab65a9850039c6b76d5631c7f0a	165730	76	T1001.002 (benign)	real	benign
+attack-us26-b3-g4-ssh	scp-stego-jpg	attack-us26-b3-g4-ssh/scp-stego-jpg.pcap	4bab75394de367baecbde9fac5b191b19de980febb00a65a35e932a6c615d1b1	165558	74	T1001.002-Data_Obfuscation-SSH	real	attack
+attack-us26-b3-g4-ssh	ssh-benign	attack-us26-b3-g4-ssh/ssh-benign.pcap	45344c6adf6f098a4e7294f7d6ea9284121b59616c899f081d198435ffb52f00	13948	61	SSH techniques (benign)	real	benign
+attack-us26-b3-g4-ssh	ssh-hw-addition	attack-us26-b3-g4-ssh/ssh-hw-addition.pcap	9aa42f128b70d686ab8ae876b582c77cf48e724061d164319b3b9c3d42ab3632	7303	43	T1200-Hardware_Additions-SSH	real	attack
+attack-us26-b3-g4-ssh	ssh-iptables-1	attack-us26-b3-g4-ssh/ssh-iptables-1.pcap	fd1391dd40725d213dfd41b9902c9406f75a77451294317809f92cc29193cd70	12466	48	T1599.001-Network_Boundary_Bridging-SSH1	real	attack
+attack-us26-b3-g4-ssh	ssh-iptables-2	attack-us26-b3-g4-ssh/ssh-iptables-2.pcap	9da421302f7ed77f0a32984f706c58c520357db13ecb357492138d1507bc8f69	14176	59	T1599.001-Network_Boundary_Bridging-SSH2	real	attack
+attack-us26-b3-g4-ssh	ssh-session	attack-us26-b3-g4-ssh/ssh-session.pcap	872773876da536d6f1af3391459e45b6cbbd97558fc7efb813069ce0d369a4d8	15994	76	T1021.004-Remote_Services-SSH	real	attack
+attack-us26-b3-g4-tftp	tftp-config	attack-us26-b3-g4-tftp/tftp-config.pcap	8bf06f95987897d13d2a851739278a396e51fab2136e84f2415ac833c7511928	648	8	T1542.005 (benign)	real	benign
+attack-us26-b3-g4-tftp	tftp-os-image	attack-us26-b3-g4-tftp/tftp-os-image.pcap	53757fbeb203fdd8d95477ce1775853da2e60222397110bfd25e44e69337c12e	61687	200	T1542.005-Pre-OS_Boot-TFTP	real	attack
+attack-us26-b3-g4-tftp	tftp-os-upload	attack-us26-b3-g4-tftp/tftp-os-upload.pcap	c194c1d033539870c13c9c1c16c18a9cc337be1cc2c004b376530262b5882ce1	21010	73	T1542.005-Pre-OS_Boot-TFTP	real	attack

@@ -1,0 +1,11 @@
+PASS sanity    10.http.port.pcap baseline run exit=0
+PASS compile   415.so built with -Werror
+PASS lint      generated C has no chained comparisons
+PASS info      variables       : http.method (153.1), http.uri (153.4), http.user_agent (153.7), ip.dst (178.14), ip.src (178.13)
+PASS runtime   caldera-beacon.pcap exit=0
+PASS attack    caldera-beacon.pcap: 5 alert(s) for rule 415 (need >= 1)
+     sample: 10,0,"",1796547585,415,"detected","attack","Caldera C2 (T1041): HTTP POST to Caldera agent endpoint /beacon, /file/upload or /file/download from the Sandcat default, Go-http-client or curl user agent",{"event_1":{"timestamp":1796546101.273852,"counter":16,"attributes":[["http.method","POST"],["http.uri","/beacon"],["http.user_agent","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
+     sample: 10,0,"",1796547585,415,"detected","attack","Caldera C2 (T1041): HTTP POST to Caldera agent endpoint /beacon, /file/upload or /file/download from the Sandcat default, Go-http-client or curl user agent",{"event_1":{"timestamp":1796546101.275846,"counter":30,"attributes":[["http.method","POST"],["http.uri","/beacon"],["http.user_agent","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
+PASS runtime   http-browse.pcap exit=0
+PASS benign    http-browse.pcap: 0 alerts
+RESULT PASS

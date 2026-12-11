@@ -1,0 +1,112 @@
+{
+ "trace": "msf-tls.pcap",
+ "origin": "lab capture",
+ "generator": "g3-tls-c2 mode msf-tls",
+ "lab": "g3-tls-c2",
+ "created_at": "2026-12-06T08:28:31Z",
+ "frames": 45,
+ "sha256": "371ab88bf3c2b7c83bdc8de479f055e11bd1262f80e2e2cb7e3f64ba3c63ee73",
+ "project": "cyberlab-g3-tls-c2",
+ "generator_exit": 0,
+ "dropped": 0,
+ "images": [
+  "cyberlab/tools:local@sha256:38d34b50f18b",
+  "python:@sha256:f5ebb705d755"
+ ],
+ "addresses": {
+  "generator": {
+   "ipv4": "198.51.100.66",
+   "ipv6": "",
+   "mac": "3a:90:14:f3:7d:a9"
+  },
+  "victim": {
+   "ipv4": "198.51.100.65",
+   "ipv6": "",
+   "mac": "9e:d9:ce:78:0d:49"
+  }
+ },
+ "cyberlab_version": "1.8.0",
+ "command": "cyberlab run <lab> msf-tls",
+ "env": {
+  "MODE": "msf-tls",
+  "PCAP": "msf-tls",
+  "CYBERLAB_TIMEOUT": "300"
+ },
+ "inputs": {
+  "docker-compose.yml": "4257082eef76bed2a4c24ddaa3f9f27557c695bff902b09812eeca77491aa877",
+  "tls_client.py": "7c8d62083152b81a24f4bf4da3cbfe69f64c8c81a2ee12dd7171eeda98533313",
+  "tls_server.py": "a138639d73de6333b648dd1133167ed85cced4fad363ebaa0bdb9fcb4dc74ce2",
+  "certs/server.crt": "7650f18d18ae2f57fa4bc77bcfdeee943053ea68decbe4e2afc50496ca37aaa9",
+  "certs/server.key": "cf1a56ba4ab50e05c461b728b99bdb5ee0016351f44d4bcb16a20806c7c65b6f"
+ },
+ "inputs_recorded": "at generation",
+ "services": {
+  "capture": {
+   "image": "cyberlab/tools:local",
+   "command": [
+    "tcpdump",
+    "-Z",
+    "root",
+    "-i",
+    "eth0",
+    "-B",
+    "32768",
+    "--immediate-mode",
+    "-U",
+    "-w",
+    "/cap/msf-tls.pcap",
+    "tcp",
+    "port",
+    "443"
+   ],
+   "network_mode": "service:victim"
+  },
+  "generator": {
+   "image": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+   "command": [
+    "python",
+    "/lab/tls_client.py",
+    "victim",
+    "msf-tls"
+   ]
+  },
+  "victim": {
+   "image": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+   "command": [
+    "python",
+    "/lab/tls_server.py"
+   ]
+  }
+ },
+ "image_details": [
+  {
+   "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+   "tags": [
+    "cyberlab/tools:local"
+   ],
+   "repo_digests": [],
+   "platform": "linux/arm64",
+   "created": "2026-12-02T22:36:52.390462265+01:00"
+  },
+  {
+   "id": "sha256:f5ebb705d755eab74aae1a83976d33fba8d116e3019f21d3b96c8bf6f5331c8c",
+   "tags": [
+    "python:3.12-slim"
+   ],
+   "repo_digests": [
+    "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+   ],
+   "platform": "linux/arm64/v8",
+   "created": "2026-11-24T05:10:32.040302546Z"
+  }
+ ],
+ "tools": {
+  "image": "cyberlab/tools:local",
+  "id": "sha256:38d34b50f18b6a721b74b1202063b5c6ddfe502ed3cd43d3a2800d2183186115",
+  "versions": "TShark (Wireshark) 4.2.5 (Git commit 798e06a0f7be); tcpdump version 4.99.4; Python 3.12.13"
+ },
+ "host": {
+  "docker": "29.2.1",
+  "platform": "linux/aarch64"
+ }
+}

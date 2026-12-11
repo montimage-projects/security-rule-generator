@@ -1,0 +1,54 @@
+{
+ "http-exe-download.pcap": {
+  "checks": [
+   {
+    "ok": true,
+    "check": "link type ether (Ethernet, Linux cooked or raw IP)"
+   },
+   {
+    "ok": true,
+    "check": "30 frames (1..10000)"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method==\"GET\" && ip.src==198.51.100.163 && http.request.uri==\"/downloads/\"' matches 1 frame(s), expected 1..\u221e [claim: the browser opens the vendor download page first]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request.method==\"GET\" && ip.src==198.51.100.163 && http.request.uri matches \"\\\\.exe$\"' matches 2 frame(s), expected 2..\u221e [claim: then downloads the installer and the update (.exe) over plain HTTP]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && http.user_agent contains \"Chrome/120.0.0.0\" && http.accept_language' matches 3 frame(s), expected 3..\u221e [claim: every request carries normal browser headers (Chrome on Windows User-Agent, Accept-Language)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.request && http.referer contains \"/downloads/\"' matches 2 frame(s), expected 2..\u221e [claim: each download is referred by the download page]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code==200 && ip.src==198.51.100.162 && http.content_type==\"application/octet-stream\"' matches 2 frame(s), expected 2..\u221e [claim: the server answers each download with 200 and nginx's mime type for .exe, application/octet-stream]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code==200 && http.file_data[0:2]==4d:5a' matches 2 frame(s), expected 2..\u221e [claim: each download body starts with the DOS/PE magic MZ]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response.code==200 && frame contains \"LAB-INERT-STUB\"' matches 2 frame(s), expected 2..\u221e [claim: each body is the inert stub: MZ then a text label, no PE header, no code (safety rule 2)]"
+   },
+   {
+    "ok": true,
+    "check": "'http.response && frame contains \"Content-Disposition: attachment\"' matches 2 frame(s), expected 2..\u221e [claim: each download is sent as an attachment with its file name]"
+   },
+   {
+    "ok": true,
+    "check": "'ip.src && !(ip.src==198.51.100.160/27)' matches 0 frame(s), expected 0..0 [claim: no source address outside the lab /27 appears (isolated network)]"
+   }
+  ],
+  "frames": 30,
+  "linktype": "ether",
+  "duration": "0.021412 seconds",
+  "sha256": "6ca344f319519d1bb13ef6a348ee79cc6c43bb3ecf5f04b3b0e6dd96d0983137"
+ }
+}

@@ -1,0 +1,8 @@
+     WARNING: /in/rules.rules:170 1:1093560:1 has no service with ssl option
+     WARNING: port rule 1:1093600:1 has no fast pattern
+     WARNING: port rule 1:1093601:1 has no fast pattern
+     WARNING: port rule 1:1093590:1 has no fast pattern
+NOTE lint-perf rule 1:1093600:1 has no fast pattern
+NOTE lint-perf rule 1:1093601:1 has no fast pattern
+NOTE lint-perf rule 1:1093590:1 has no fast pattern
+PASS lint      45 rule(s) loaded: text rules 264 = baseline 219 + 45, exit 0

@@ -1,0 +1,20 @@
+<beginning>
+<!-- Property 651: Metasploit snmp_enum system-group Get sequence (T1602.001, US26 batch-3 rerun, writer mmt-G4). Evidence pcap: attack-us26-b3-g4-snmp/out/snmp-enum.pcap (reimplementation of auxiliary/scanner/snmp/snmp_enum at 6.4.0, real net-snmp agent).
+     Attack: Metasploit snmp_enum reads a device's MIB over SNMP with a guessed community to collect its name, description, contact, interfaces, routes and software.
+     Signal: SNMP (SNMP_EXAMPLE plugin) client to agent, three single-varbind GetRequests from one source to one agent in snmp_enum's source order sysName.0, sysDescr.0, sysContact.0 within 5 s; distinctive because a monitoring poller asks for counters such as sysUpTime.0 and ifInOctets in one PDU, not this one-object-per-request sequence.
+     Sources: https://attack.mitre.org/techniques/T1602/001/; https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/scanner/snmp/snmp_enum.rb; detection: none found, searched: ET open ruleset (only community-string rules, GPL SNMP public access udp sid 2101411)
+     References: ATT&CK T1602.001; CVE none found
+     Strength: signature
+     Constants: 1.3.6.1.2.1.1.5.0 https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/scanner/snmp/snmp_enum.rb#L51; 1.3.6.1.2.1.1.1.0 https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/scanner/snmp/snmp_enum.rb#L60; 1.3.6.1.2.1.1.4.0 https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.0/modules/auxiliary/scanner/snmp/snmp_enum.rb#L64; pdu_type 0 GetRequest https://www.rfc-editor.org/rfc/rfc1157.txt section 4.1.2 -->
+<property value="THEN" delay_units="s" delay_min="0+" delay_max="5" property_id="651" type_property="ATTACK"
+    description="Metasploit snmp_enum MIB collection: GetRequests for sysName.0, sysDescr.0 then sysContact.0 one object each, same source and agent, within 5 s (T1602.001)">
+    <event value="COMPUTE" event_id="1" description="GetRequest sysName.0 alone"
+        boolean_expression="((SNMP_EXAMPLE.pdu_type == 0)&amp;&amp;((SNMP_EXAMPLE.varbind_count == 1)&amp;&amp;(SNMP_EXAMPLE.oid == '1.3.6.1.2.1.1.5.0')))"/>
+    <operator value="THEN" delay_units="s" delay_min="0+" delay_max="5">
+        <event value="COMPUTE" event_id="2" description="GetRequest sysDescr.0 alone, same source and agent"
+            boolean_expression="((SNMP_EXAMPLE.pdu_type == 0)&amp;&amp;((SNMP_EXAMPLE.varbind_count == 1)&amp;&amp;((SNMP_EXAMPLE.oid == '1.3.6.1.2.1.1.1.0')&amp;&amp;((ip.src == ip.src.1)&amp;&amp;(ip.dst == ip.dst.1)))))"/>
+        <event value="COMPUTE" event_id="3" description="GetRequest sysContact.0 alone, same source and agent"
+            boolean_expression="((SNMP_EXAMPLE.pdu_type == 0)&amp;&amp;((SNMP_EXAMPLE.varbind_count == 1)&amp;&amp;((SNMP_EXAMPLE.oid == '1.3.6.1.2.1.1.4.0')&amp;&amp;((ip.src == ip.src.1)&amp;&amp;(ip.dst == ip.dst.1)))))"/>
+    </operator>
+</property>
+</beginning>
