@@ -34,7 +34,12 @@ class StepEvent:
     data: Mapping[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"type": self.type, "step": self.step, "name": self.name, "data": dict(self.data)}
+        return {
+            "type": self.type,
+            "step": self.step,
+            "name": self.name,
+            "data": dict(self.data),
+        }
 
 
 def message_text(message: BaseMessage) -> str:
@@ -42,14 +47,18 @@ def message_text(message: BaseMessage) -> str:
     content = message.content
     if isinstance(content, str):
         return content
-    return "".join(block.get("text", "") for block in content if isinstance(block, dict))
+    return "".join(
+        block.get("text", "") for block in content if isinstance(block, dict)
+    )
 
 
 class Redactor:
     """Replaces known secret values in text, so a key the agent got hold of is not printed."""
 
     def __init__(self, secrets: Iterable[str]) -> None:
-        self._secrets = sorted({s for s in secrets if len(s) >= 8}, key=len, reverse=True)
+        self._secrets = sorted(
+            {s for s in secrets if len(s) >= 8}, key=len, reverse=True
+        )
 
     def clean(self, text: str) -> str:
         for secret in self._secrets:
@@ -67,7 +76,9 @@ class EventParser:
     inference for a model-reported result.
     """
 
-    def __init__(self, skill: SkillInfo, redactor: Redactor, emitted: Iterable[int] = ()) -> None:
+    def __init__(
+        self, skill: SkillInfo, redactor: Redactor, emitted: Iterable[int] = ()
+    ) -> None:
         self._skill = skill
         self._redactor = redactor
         self._current = max(emitted, default=0)
@@ -82,7 +93,9 @@ class EventParser:
     def _step_event(self, number: int, name: str | None, **data: Any) -> StepEvent:
         self._current = max(self._current, number)
         self._emitted.add(number)
-        return StepEvent("step", step=number, name=name or self._names.get(number), data=data)
+        return StepEvent(
+            "step", step=number, name=name or self._names.get(number), data=data
+        )
 
     def _step_for(self, file_name: str, kind: str) -> int | None:
         naming = [s.number for s in self._skill.steps if file_name in getattr(s, kind)]
@@ -92,7 +105,10 @@ class EventParser:
         return next((n for n in naming if n >= self._current), naming[-1])
 
     def _tool_step(self, text: str) -> StepEvent | None:
-        for kind, pattern in (("references", r"references/([\w.-]+\.md)"), ("scripts", r"([\w.-]+\.(?:sh|py))")):
+        for kind, pattern in (
+            ("references", r"references/([\w.-]+\.md)"),
+            ("scripts", r"([\w.-]+\.(?:sh|py))"),
+        ):
             for file_name in re.findall(pattern, text):
                 number = self._step_for(file_name, kind)
                 if number is not None:
@@ -126,12 +142,23 @@ class EventParser:
             elif call["name"] == "read_file":
                 path = str(args.get("file_path", ""))
                 if path.endswith(f"{self._skill.name}/SKILL.md"):
-                    events.append(StepEvent("skill_loaded", name=self._skill.name, data={"path": path}))
+                    events.append(
+                        StepEvent(
+                            "skill_loaded", name=self._skill.name, data={"path": path}
+                        )
+                    )
                 step = self._tool_step(path)
             elif call["name"] == "ask_user":
                 question = self._redactor.clean(str(args.get("question", "")))
-                recommended = self._redactor.clean(str(args.get("recommended_answer", "")))
-                events.append(StepEvent("question", data={"question": question, "recommended_answer": recommended}))
+                recommended = self._redactor.clean(
+                    str(args.get("recommended_answer", ""))
+                )
+                events.append(
+                    StepEvent(
+                        "question",
+                        data={"question": question, "recommended_answer": recommended},
+                    )
+                )
                 step = None
             else:
                 step = None
@@ -144,10 +171,16 @@ class EventParser:
             return []
         text = message_text(message)
         events = [
-            StepEvent("test_result", data={"status": m.group(1), "check": self._redactor.clean(m.group(2))})
+            StepEvent(
+                "test_result",
+                data={"status": m.group(1), "check": self._redactor.clean(m.group(2))},
+            )
             for m in _TEST_LINE.finditer(text)
         ]
-        events.extend(StepEvent("test_result", data={"status": m.group(1), "check": "RESULT"}) for m in _TEST_RESULT.finditer(text))
+        events.extend(
+            StepEvent("test_result", data={"status": m.group(1), "check": "RESULT"})
+            for m in _TEST_RESULT.finditer(text)
+        )
         return events
 
     def feed(self, message: BaseMessage) -> list[StepEvent]:

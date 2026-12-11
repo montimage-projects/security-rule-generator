@@ -50,7 +50,9 @@ def record_question(work_dir: Path, question: Question, answer: str) -> Path:
     """Append a question and the answer used to `$WORK/questions.md` (the skills' unattended contract)."""
     path = work_dir / QUESTIONS_FILE
     with path.open("a", encoding="utf-8") as handle:
-        handle.write(f"## Question\n\n{question.text.strip()}\n\nAnswer used: {answer.strip()}\n\n")
+        handle.write(
+            f"## Question\n\n{question.text.strip()}\n\nAnswer used: {answer.strip()}\n\n"
+        )
     try:
         path.chmod(0o600)
     except OSError:
@@ -61,7 +63,9 @@ def record_question(work_dir: Path, question: Question, answer: str) -> Path:
 class Answerer:
     """Answers a question according to the run mode."""
 
-    def __init__(self, mode: Mode, work_dir: Path, on_question: OnQuestion | None) -> None:
+    def __init__(
+        self, mode: Mode, work_dir: Path, on_question: OnQuestion | None
+    ) -> None:
         self.mode = mode
         self.work_dir = work_dir
         self.on_question = on_question
@@ -85,6 +89,8 @@ def make_ask_user_tool(answerer: Answerer) -> BaseTool:
         Use this for every question, clarification and approval gate of the skill. Never ask
         in plain text. In an unattended run the recommended answer is recorded and returned.
         """
-        return answerer.ask(Question(text=question, recommended_answer=recommended_answer))
+        return answerer.ask(
+            Question(text=question, recommended_answer=recommended_answer)
+        )
 
     return StructuredTool.from_function(ask_user)

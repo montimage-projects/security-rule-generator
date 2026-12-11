@@ -17,7 +17,13 @@ from pathlib import Path
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "mmt-rule-generator" / "scripts" / "flow_metrics.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "skills"
+    / "mmt-rule-generator"
+    / "scripts"
+    / "flow_metrics.py"
+)
 
 
 def _load():
@@ -32,16 +38,25 @@ FM = _load()
 # Day-first cells; month 13-31 makes the cell unparseable while keeping the slashed-hour shape.
 slashed = st.builds(
     lambda d, m, y, h, mi: f"{d:02d}/{m:02d}/{y} {h}:{mi:02d}",
-    st.integers(1, 28), st.integers(1, 31), st.integers(2000, 2030), st.integers(0, 23), st.integers(0, 59),
+    st.integers(1, 28),
+    st.integers(1, 31),
+    st.integers(2000, 2030),
+    st.integers(0, 23),
+    st.integers(0, 59),
 )
 epoch = st.integers(1_500_000_000, 1_800_000_000).map(str)
-iso = st.builds(lambda y, h: f"{y}-06-15 {h:02d}:00:00", st.integers(2000, 2030), st.integers(0, 23))
+iso = st.builds(
+    lambda y, h: f"{y}-06-15 {h:02d}:00:00", st.integers(2000, 2030), st.integers(0, 23)
+)
 cells = st.lists(st.one_of(slashed, slashed, epoch, iso), min_size=1, max_size=8)
 
 
 def _warning(cells_: list[str]) -> list[str]:
     header = "Src IP,Src Port,Dst IP,Dst Port,Protocol,Timestamp,Label\n"
-    body = "".join(f"10.0.0.1,{40000 + i},10.0.0.2,22,6,{c},PortScan\n" for i, c in enumerate(cells_))
+    body = "".join(
+        f"10.0.0.1,{40000 + i},10.0.0.2,22,6,{c},PortScan\n"
+        for i, c in enumerate(cells_)
+    )
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "flows.csv"
         path.write_text(header + body, encoding="utf-8")
@@ -57,7 +72,10 @@ def _warning(cells_: list[str]) -> list[str]:
 @example(["07/13/2017 3:30"])
 def test_clock12_warning_names_the_first_parsed_ambiguous_cell(cells_):
     lines = _warning(cells_)
-    expected = next((c for c in cells_ if FM.parse_ts(c) is not None and FM.clock12_ambiguous(c)), None)
+    expected = next(
+        (c for c in cells_ if FM.parse_ts(c) is not None and FM.clock12_ambiguous(c)),
+        None,
+    )
     if expected is None:
         assert lines == []
     else:

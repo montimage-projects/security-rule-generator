@@ -31,7 +31,13 @@ secrulegen = "secrulegen.cli:main"
 Repository = "https://github.com/montimage-projects/security-rule-generator"
 
 [dependency-groups]
-dev = ["hypothesis==6.170.27", "pytest==9.2.0"]
+dev = [
+    "hypothesis==6.170.27",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.8.0",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/secrulegen"]

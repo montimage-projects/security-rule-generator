@@ -26,23 +26,58 @@ DEFAULT_SHELL_TIMEOUT = 1800
 BLOCKED_EXIT_CODE = 126
 
 ENV_ALLOWLIST = (
-    "PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TMPDIR",
-    "MMT_DPI_DIR", "CYBERLAB_DIR", "CYBERLAB_TIMEOUT", "LD_LIBRARY_PATH", "MMT_IMAGE",
-    "MRG", "SRG", "SNORT_IMAGE", "SURICATA_IMAGE", "SURICATA_RULES_REPO", "DOCKER_HOST",
-    "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
-    "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE",
+    "PATH",
+    "HOME",
+    "USER",
+    "LOGNAME",
+    "SHELL",
+    "LANG",
+    "LC_ALL",
+    "TMPDIR",
+    "MMT_DPI_DIR",
+    "CYBERLAB_DIR",
+    "CYBERLAB_TIMEOUT",
+    "LD_LIBRARY_PATH",
+    "MMT_IMAGE",
+    "MRG",
+    "SRG",
+    "SNORT_IMAGE",
+    "SURICATA_IMAGE",
+    "SURICATA_RULES_REPO",
+    "DOCKER_HOST",
+    "HTTP_PROXY",
+    "HTTPS_PROXY",
+    "NO_PROXY",
+    "http_proxy",
+    "https_proxy",
+    "no_proxy",
+    "SSL_CERT_FILE",
+    "REQUESTS_CA_BUNDLE",
 )
 """Variables copied from the caller's environment into the agent shell, when set."""
 
 ENV_DENY_PATTERNS = (
-    "*_API_KEY", "*_TOKEN", "*_SECRET", "GH_*", "GITHUB_*", "ANTHROPIC_*", "OPENAI_*", "TAVILY_*",
+    "*_API_KEY",
+    "*_TOKEN",
+    "*_SECRET",
+    "GH_*",
+    "GITHUB_*",
+    "ANTHROPIC_*",
+    "OPENAI_*",
+    "TAVILY_*",
 )
 """Names that never enter the agent shell, even when asked for with `shell_env`."""
 
-_SHELL_LAUNCHERS = frozenset({"sh", "bash", "zsh", "dash", "ksh", "eval", "su", "ssh", "xargs", "watch"})
-_GIT_VALUE_OPTIONS = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"})
+_SHELL_LAUNCHERS = frozenset(
+    {"sh", "bash", "zsh", "dash", "ksh", "eval", "su", "ssh", "xargs", "watch"}
+)
+_GIT_VALUE_OPTIONS = frozenset(
+    {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
+)
 _GIT_GATED = frozenset({"push", "send-pack"})
-_GH_GATED_GROUPS = frozenset({"pr", "issue", "release", "repo", "gist", "workflow", "label", "secret"})
+_GH_GATED_GROUPS = frozenset(
+    {"pr", "issue", "release", "repo", "gist", "workflow", "label", "secret"}
+)
 _GH_READ_ONLY = frozenset({"list", "view", "status", "diff", "checks", "clone"})
 _GH_CLONE_WRITES = frozenset({"label"})
 """Groups whose `clone` writes to a repository on GitHub instead of reading one."""
@@ -53,7 +88,9 @@ _SEPARATORS = re.compile(r"^[;&|()<>]+$")
 
 def is_denied_env_name(name: str) -> bool:
     """True when `name` matches a secret-bearing pattern (case-insensitive)."""
-    return any(fnmatch.fnmatchcase(name.upper(), pattern) for pattern in ENV_DENY_PATTERNS)
+    return any(
+        fnmatch.fnmatchcase(name.upper(), pattern) for pattern in ENV_DENY_PATTERNS
+    )
 
 
 def build_shell_env(
@@ -71,7 +108,9 @@ def build_shell_env(
             f"shell_env names a secret-bearing variable: {', '.join(denied)}",
             hint="provider keys and tokens never enter the agent shell; remove the name",
         )
-    env = {name: source[name] for name in (*ENV_ALLOWLIST, *extra_names) if name in source}
+    env = {
+        name: source[name] for name in (*ENV_ALLOWLIST, *extra_names) if name in source
+    }
     env.setdefault("PATH", os.defpath)
     env.setdefault("HOME", str(work_dir))
     # The runner owns the work dir: the skills' Step 0 line then resolves under it.
@@ -114,16 +153,38 @@ def _gh_gate(args: list[str]) -> str | None:
     if not words:
         return None
     if words[0] == "api":
-        method = next((args[i + 1] for i, word in enumerate(args[:-1]) if word in {"-X", "--method"}), None)
-        inline = next((word.split("=", 1)[1] for word in args if word.startswith("--method=")), None)
-        attached = next((word[2:] for word in args if word.startswith("-X") and len(word) > 2), None)
+        method = next(
+            (
+                args[i + 1]
+                for i, word in enumerate(args[:-1])
+                if word in {"-X", "--method"}
+            ),
+            None,
+        )
+        inline = next(
+            (word.split("=", 1)[1] for word in args if word.startswith("--method=")),
+            None,
+        )
+        attached = next(
+            (word[2:] for word in args if word.startswith("-X") and len(word) > 2), None
+        )
         method = method or inline or attached
         if method is not None:
             return None if method.upper() == "GET" else "gh api (write)"
-        return "gh api (write)" if any(word in _GH_API_WRITE_FLAGS for word in args) else None
-    if words[0] in _GH_GATED_GROUPS and len(words) > 1:
-        if words[1] not in _GH_READ_ONLY or (words[1] == "clone" and words[0] in _GH_CLONE_WRITES):
-            return f"gh {words[0]} {words[1]}"
+        return (
+            "gh api (write)"
+            if any(word in _GH_API_WRITE_FLAGS for word in args)
+            else None
+        )
+    if (
+        words[0] in _GH_GATED_GROUPS
+        and len(words) > 1
+        and (
+            words[1] not in _GH_READ_ONLY
+            or (words[1] == "clone" and words[0] in _GH_CLONE_WRITES)
+        )
+    ):
+        return f"gh {words[0]} {words[1]}"
     return None
 
 
@@ -165,9 +226,15 @@ def gated_command(command: str) -> str | None:
         kind = _segment_gate(words)
         if kind:
             return kind
-        launches_shell = any(os.path.basename(word) in _SHELL_LAUNCHERS for word in words)
+        launches_shell = any(
+            os.path.basename(word) in _SHELL_LAUNCHERS for word in words
+        )
         for word in words:
-            if word != command and (" " in word or "$(" in word) and (launches_shell or "$(" in word):
+            if (
+                word != command
+                and (" " in word or "$(" in word)
+                and (launches_shell or "$(" in word)
+            ):
                 kind = gated_command(word.replace("$(", " ; "))
                 if kind:
                     return kind
@@ -189,7 +256,13 @@ class GuardedShellBackend(LocalShellBackend):
         env: dict[str, str],
         timeout: int = DEFAULT_SHELL_TIMEOUT,
     ) -> None:
-        super().__init__(root_dir=root_dir, virtual_mode=False, timeout=timeout, env=env, inherit_env=False)
+        super().__init__(
+            root_dir=root_dir,
+            virtual_mode=False,
+            timeout=timeout,
+            env=env,
+            inherit_env=False,
+        )
         self._answerer = answerer
 
     def _refusal(self, command: str) -> ExecuteResponse | None:
@@ -197,7 +270,9 @@ class GuardedShellBackend(LocalShellBackend):
         if kind is None:
             return None
         if self._answerer.mode == "unattended":
-            reason = "an unattended run never pushes, opens a pull request or files an issue"
+            reason = (
+                "an unattended run never pushes, opens a pull request or files an issue"
+            )
         else:
             question = Question(
                 text=f"Approve this command ({kind})? Answer yes or no.\n{command}",
@@ -217,5 +292,9 @@ class GuardedShellBackend(LocalShellBackend):
     def execute(self, command: str, *, timeout: int | None = None) -> ExecuteResponse:
         return self._refusal(command) or super().execute(command, timeout=timeout)
 
-    async def aexecute(self, command: str, *, timeout: int | None = None) -> ExecuteResponse:
-        return self._refusal(command) or await super().aexecute(command, timeout=timeout)
+    async def aexecute(
+        self, command: str, *, timeout: int | None = None
+    ) -> ExecuteResponse:
+        return self._refusal(command) or await super().aexecute(
+            command, timeout=timeout
+        )

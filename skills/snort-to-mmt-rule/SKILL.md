@@ -8,7 +8,7 @@ dependencies:
   - github:montimage-projects/security-rule-generator:skills/mmt-rule-generator
   - github:montimage-projects/security-rule-generator:skills/snort-rule-generator
 metadata:
-  version: 1.4.0
+  version: 1.4.1
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 

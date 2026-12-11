@@ -16,7 +16,13 @@ from pathlib import Path
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills" / "suricata-to-mmt-rule" / "scripts" / "suricata_parse.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "skills"
+    / "suricata-to-mmt-rule"
+    / "scripts"
+    / "suricata_parse.py"
+)
 FORBIDDEN = ("icmp.len", "icmp.payload_len", "udp.payload_len")
 
 
@@ -80,4 +86,7 @@ def test_payload_length_is_graded_per_protocol(proto, port, keyword, spec):
         assert "(udp.len - 8)" in row["mmt"], text
     if proto in ("ip", "pkthdr") and port != "any":
         port_rows = [r for r in data["mapping"] if r["keyword"] == "dst_port"]
-        assert port_rows and all(r["verdict"] != "MAPPED" for r in port_rows), (text, port_rows)
+        assert port_rows and all(r["verdict"] != "MAPPED" for r in port_rows), (
+            text,
+            port_rows,
+        )

@@ -38,19 +38,24 @@ into FP or dropped.
 Prints flow-level TP, FP, FN, TN, precision, recall, F1 and the missed/false/
 unmapped detail. Exit 0 on success, 1 on usage or file error.
 """
+
 import csv
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 BENIGN = ("benign", "normal")
 PROTO = {"tcp": 6, "udp": 17, "icmp": 1}
 # Day-first only (the CICFlowMeter convention) plus unambiguous ISO forms; a
 # month-first format would silently re-read ambiguous cells — see the warning
 # read_flows prints for them.
-TS_FORMATS = ("%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M",
-              "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S")
+TS_FORMATS = (
+    "%d/%m/%Y %H:%M:%S",
+    "%d/%m/%Y %H:%M",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%dT%H:%M:%S",
+)
 SLASHED_DATE = re.compile(r"^\s*(\d{1,2})/(\d{1,2})/\d{4}\b")
 SLASHED_HOUR = re.compile(r"^\s*\d{1,2}/\d{1,2}/\d{4}\s+(\d{1,2})\s*:")
 
@@ -74,7 +79,10 @@ def parse_ts(text, offset_h=0.0):
         pass
     for fmt in TS_FORMATS:
         try:
-            return datetime.strptime(s, fmt).replace(tzinfo=timezone.utc).timestamp() + offset_h * 3600
+            return (
+                datetime.strptime(s, fmt).replace(tzinfo=UTC).timestamp()
+                + offset_h * 3600
+            )
         except ValueError:
             continue
     return None
@@ -120,7 +128,9 @@ def is_benign(label, extra):
 
 def flow_key(flow):
     """Direction-free key: ((ip1, port1), (ip2, port2), proto) with endpoints sorted."""
-    ends = sorted([(flow["src_ip"], flow["src_port"]), (flow["dst_ip"], flow["dst_port"])])
+    ends = sorted(
+        [(flow["src_ip"], flow["src_port"]), (flow["dst_ip"], flow["dst_port"])]
+    )
     return (ends[0], ends[1], flow["proto"])
 
 
@@ -128,42 +138,65 @@ def read_flows(path, offset_h=0.0):
     """labelled flow rows from a CICFlowMeter-style CSV."""
     rows = []
     try:
-        f = open(path, newline="", encoding="utf-8-sig", errors="replace")
+        # Opened before the `with` so only open() failures read as "cannot read".
+        f = open(path, newline="", encoding="utf-8-sig", errors="replace")  # noqa: SIM115
     except OSError as e:
         die(f"cannot read {path}: {e}")
     ambiguous, clock12 = None, None
     with f:
         for rec in csv.DictReader(f):
             try:
-                if ambiguous is None and day_month_ambiguous(rec.get("Timestamp") or ""):
+                if ambiguous is None and day_month_ambiguous(
+                    rec.get("Timestamp") or ""
+                ):
                     ambiguous = (rec.get("Timestamp") or "").strip()
                 ts = parse_ts(rec.get("Timestamp") or "", offset_h)
                 # Name only a cell that parsed: an unparseable one is never read,
                 # so it cannot be read 12 h early.
-                if clock12 is None and ts is not None and clock12_ambiguous(rec.get("Timestamp") or ""):
+                if (
+                    clock12 is None
+                    and ts is not None
+                    and clock12_ambiguous(rec.get("Timestamp") or "")
+                ):
                     clock12 = (rec.get("Timestamp") or "").strip()
-                rows.append({
-                    "src_ip": (rec.get("Src IP") or rec.get("Source IP") or "").strip(),
-                    "dst_ip": (rec.get("Dst IP") or rec.get("Destination IP") or "").strip(),
-                    "src_port": as_int(rec.get("Src Port") or rec.get("Source Port") or 0),
-                    "dst_port": as_int(rec.get("Dst Port") or rec.get("Destination Port") or 0),
-                    "proto": as_proto(rec.get("Protocol") or 0),
-                    "ts": ts,
-                    "label": (rec.get("Label") or "").strip(),
-                })
+                rows.append(
+                    {
+                        "src_ip": (
+                            rec.get("Src IP") or rec.get("Source IP") or ""
+                        ).strip(),
+                        "dst_ip": (
+                            rec.get("Dst IP") or rec.get("Destination IP") or ""
+                        ).strip(),
+                        "src_port": as_int(
+                            rec.get("Src Port") or rec.get("Source Port") or 0
+                        ),
+                        "dst_port": as_int(
+                            rec.get("Dst Port") or rec.get("Destination Port") or 0
+                        ),
+                        "proto": as_proto(rec.get("Protocol") or 0),
+                        "ts": ts,
+                        "label": (rec.get("Label") or "").strip(),
+                    }
+                )
             except AttributeError:
                 die(f"cannot parse a flow row in {path}: {rec}")
     if not rows:
-        die(f"no flow rows in {path} (expected CICFlowMeter columns: Src IP, Src Port, Dst IP, Dst Port, Protocol, Timestamp, Label)")
+        die(
+            f"no flow rows in {path} (expected CICFlowMeter columns: Src IP, Src Port, Dst IP, Dst Port, Protocol, Timestamp, Label)"
+        )
     if ambiguous is not None:
-        print(f"warning: Timestamp cells like '{ambiguous}' are ambiguous — read day-first "
-              f"(the CICFlowMeter convention); epoch or ISO (YYYY-MM-DD) cells are unambiguous.",
-              file=sys.stderr)
+        print(
+            f"warning: Timestamp cells like '{ambiguous}' are ambiguous — read day-first "
+            f"(the CICFlowMeter convention); epoch or ISO (YYYY-MM-DD) cells are unambiguous.",
+            file=sys.stderr,
+        )
     if clock12 is not None:
-        print(f"warning: Timestamp cells like '{clock12}' have hour <= 8 — a 12-hour clock "
-              f"with no AM/PM marker (CIC-IDS2017 writes afternoon hours as 1-7) reads them "
-              f"12 h early; verify the dataset, the value is never rewritten.",
-              file=sys.stderr)
+        print(
+            f"warning: Timestamp cells like '{clock12}' have hour <= 8 — a 12-hour clock "
+            f"with no AM/PM marker (CIC-IDS2017 writes afternoon hours as 1-7) reads them "
+            f"12 h early; verify the dataset, the value is never rewritten.",
+            file=sys.stderr,
+        )
     return rows
 
 
@@ -177,7 +210,8 @@ def read_alerts(path, rule):
     """
     alerts = []
     try:
-        f = open(path, encoding="utf-8", errors="replace")
+        # Opened before the `with` so only open() failures read as "cannot read".
+        f = open(path, encoding="utf-8", errors="replace")  # noqa: SIM115
     except OSError as e:
         die(f"cannot read {path}: {e}")
     with f:
@@ -185,22 +219,28 @@ def read_alerts(path, rule):
             line = line.strip()
             if not line or ",{" not in line:
                 continue
-            fields = line[:line.rfind(",{")].split(",")
-            prop = int(fields[4]) if len(fields) > 4 and fields[4].strip().isdigit() else 0
+            fields = line[: line.rfind(",{")].split(",")
+            prop = (
+                int(fields[4]) if len(fields) > 4 and fields[4].strip().isdigit() else 0
+            )
             if rule is not None and prop and prop != rule:
                 continue  # a readable property id, and not the one asked for
             ts = parse_ts(fields[3]) if len(fields) > 3 else None
             raw, pos = None, line.rfind(",{")
             while pos != -1:
                 try:
-                    cand = json.loads(line[pos + 1:])
+                    cand = json.loads(line[pos + 1 :])
                 except json.JSONDecodeError:
                     pos = line.rfind(",{", 0, pos)
                     continue
                 if isinstance(cand, dict):
                     raw = cand
                     fields = line[:pos].split(",")
-                    prop = int(fields[4]) if len(fields) > 4 and fields[4].strip().isdigit() else 0
+                    prop = (
+                        int(fields[4])
+                        if len(fields) > 4 and fields[4].strip().isdigit()
+                        else 0
+                    )
                     ts = parse_ts(fields[3]) if len(fields) > 3 else None
                     break
                 pos = line.rfind(",{", 0, pos)
@@ -211,7 +251,9 @@ def read_alerts(path, rule):
                 events = []
                 for name in sorted(raw):
                     ev = raw[name]
-                    attrs = {a[0]: a[1] for a in ev.get("attributes", []) if len(a) >= 2}
+                    attrs = {
+                        a[0]: a[1] for a in ev.get("attributes", []) if len(a) >= 2
+                    }
                     events.append(attrs)
                     ts = parse_ts(ev.get("timestamp", ts)) or ts
             except (AttributeError, TypeError, IndexError):
@@ -239,8 +281,13 @@ def event_constraints(attrs):
     else:
         proto = as_proto(attrs.get("ip.proto", 0))
     sport = as_int(attrs.get("tcp.src_port") or attrs.get("udp.src_port") or 0)
-    dport = as_int(attrs.get("tcp.dest_port") or attrs.get("udp.dest_port") or
-                   attrs.get("tcp.dst_port") or attrs.get("udp.dst_port") or 0)
+    dport = as_int(
+        attrs.get("tcp.dest_port")
+        or attrs.get("udp.dest_port")
+        or attrs.get("tcp.dst_port")
+        or attrs.get("udp.dst_port")
+        or 0
+    )
     return proto, attrs["ip.src"], sport, attrs["ip.dst"], dport
 
 
@@ -249,8 +296,10 @@ def event_matches(flow, c):
     proto, src, sport, dst, dport = c
     if proto and flow["proto"] and proto != flow["proto"]:
         return False
-    for s_ip, s_pt, d_ip, d_pt in ((flow["src_ip"], flow["src_port"], flow["dst_ip"], flow["dst_port"]),
-                                   (flow["dst_ip"], flow["dst_port"], flow["src_ip"], flow["src_port"])):
+    for s_ip, s_pt, d_ip, d_pt in (
+        (flow["src_ip"], flow["src_port"], flow["dst_ip"], flow["dst_port"]),
+        (flow["dst_ip"], flow["dst_port"], flow["src_ip"], flow["src_port"]),
+    ):
         if src != s_ip or dst != d_ip:
             continue
         if sport and s_pt != sport:
@@ -284,14 +333,20 @@ def map_alert(alert, flows):
         bykey = {}
         for i in matched:
             bykey.setdefault(flow_key(flows[i]), []).append(i)
-        dist = lambda i: abs(flows[i]["ts"] - ts) if flows[i]["ts"] is not None else float("inf")
-        matched = {min(ids, key=dist) if len(ids) > 1 else ids[0] for ids in bykey.values()}
+        dist = lambda i: (
+            abs(flows[i]["ts"] - ts) if flows[i]["ts"] is not None else float("inf")
+        )
+        matched = {
+            min(ids, key=dist) if len(ids) > 1 else ids[0] for ids in bykey.values()
+        }
     return sorted(matched), None
 
 
 def flow_desc(f):
-    return (f'{f["label"] or "(no label)"} {f["src_ip"]}:{f["src_port"]} -> '
-            f'{f["dst_ip"]}:{f["dst_port"]} proto {f["proto"]}')
+    return (
+        f"{f['label'] or '(no label)'} {f['src_ip']}:{f['src_port']} -> "
+        f"{f['dst_ip']}:{f['dst_port']} proto {f['proto']}"
+    )
 
 
 def main(argv):
@@ -303,7 +358,9 @@ def main(argv):
             print(__doc__)
             return 0
         if a in ("--rule", "--benign", "--ts-offset"):
-            if i + 1 >= len(argv) or (a != "--ts-offset" and argv[i + 1].startswith("-")):
+            if i + 1 >= len(argv) or (
+                a != "--ts-offset" and argv[i + 1].startswith("-")
+            ):
                 die(f"{a} needs a value")
             if a == "--rule":
                 rule = as_int(argv[i + 1])
@@ -347,8 +404,10 @@ def main(argv):
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     atk = sum(1 for f in flows if not f["benign"])
     print(f"flows: {len(flows)} (attack {atk}, benign {len(flows) - atk})")
-    print(f"alerts: {len(alerts)} — mapped to a flow: {len(alerts) - len(unmapped)}, "
-          f"unmapped: {len(unmapped)}")
+    print(
+        f"alerts: {len(alerts)} — mapped to a flow: {len(alerts) - len(unmapped)}, "
+        f"unmapped: {len(unmapped)}"
+    )
     print(f"TP: {tp}  FP: {len(fp)}  FN: {len(fn)}  TN: {tn}")
     print(f"precision: {precision:.3f}  recall: {recall:.3f}  F1: {f1:.3f}")
     if fn:

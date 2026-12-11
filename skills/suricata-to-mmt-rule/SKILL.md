@@ -7,7 +7,7 @@ dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
   - github:montimage-projects/security-rule-generator:skills/mmt-rule-generator
 metadata:
-  version: 1.5.0
+  version: 1.5.1
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 

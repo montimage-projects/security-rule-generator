@@ -39,7 +39,11 @@ laptop took 750 s before the first chunk."""
 OPENAI_COMPATIBLE_MAX_RETRIES = 1
 """Retries of an OpenAI-compatible call. The client's default of 2 would triple the time a stuck call costs."""
 
-_CUT_MARKERS = (("finish_reason", "length"), ("stop_reason", "max_tokens"), ("done_reason", "length"))
+_CUT_MARKERS = (
+    ("finish_reason", "length"),
+    ("stop_reason", "max_tokens"),
+    ("done_reason", "length"),
+)
 """Response metadata of a reply cut at the output limit: OpenAI-compatible, Anthropic, Ollama."""
 
 _NO_KEY = "EMPTY"
@@ -62,7 +66,9 @@ def _read_key(api_key_file: str | os.PathLike[str]) -> str:
     try:
         key = path.read_text(encoding="utf-8").strip()
     except OSError as exc:
-        raise UsageError(f"cannot read the API key file {path}: {exc.strerror}") from exc
+        raise UsageError(
+            f"cannot read the API key file {path}: {exc.strerror}"
+        ) from exc
     if not key:
         raise UsageError(f"the API key file {path} is empty")
     return key
@@ -85,14 +91,19 @@ def _seconds(value: Any) -> int | float | None:
 
 def model_limits(model: BaseChatModel) -> dict[str, int | float | None]:
     """The output-token limit and the request timeout in force on `model`; None where it sets none."""
-    max_tokens = getattr(model, "num_predict", None) or getattr(model, "max_tokens", None)
+    max_tokens = getattr(model, "num_predict", None) or getattr(
+        model, "max_tokens", None
+    )
     client_kwargs = getattr(model, "client_kwargs", None) or {}
     timeout = (
         client_kwargs.get("timeout")
         or getattr(model, "request_timeout", None)
         or getattr(model, "default_request_timeout", None)
     )
-    return {"max_tokens": max_tokens if isinstance(max_tokens, int) else None, "request_timeout": _seconds(timeout)}
+    return {
+        "max_tokens": max_tokens if isinstance(max_tokens, int) else None,
+        "request_timeout": _seconds(timeout),
+    }
 
 
 def output_limit_cut(message: AIMessage) -> str | None:
@@ -148,21 +159,35 @@ def resolve_model(
         )
     provider, _, name = spec.partition(":")
     if not provider or not name:
-        raise UsageError(f"model '{spec}' is not PROVIDER:MODEL", hint="for example ollama:qwen3:14b")
+        raise UsageError(
+            f"model '{spec}' is not PROVIDER:MODEL", hint="for example ollama:qwen3:14b"
+        )
     base_url = base_url or environ.get(BASE_URL_ENV)
     key_file = api_key_file or environ.get(API_KEY_FILE_ENV)
-    window = _positive_int("context_window", context_window or environ.get(CONTEXT_WINDOW_ENV))
-    output_limit = _positive_int("max_tokens", max_tokens or environ.get(MAX_TOKENS_ENV))
-    timeout = _positive_int("request_timeout", request_timeout or environ.get(REQUEST_TIMEOUT_ENV))
+    window = _positive_int(
+        "context_window", context_window or environ.get(CONTEXT_WINDOW_ENV)
+    )
+    output_limit = _positive_int(
+        "max_tokens", max_tokens or environ.get(MAX_TOKENS_ENV)
+    )
+    timeout = _positive_int(
+        "request_timeout", request_timeout or environ.get(REQUEST_TIMEOUT_ENV)
+    )
     options: dict[str, Any] = {}
     if key_file:
         options["api_key"] = _read_key(key_file)
     if provider == "ollama":
-        window = _positive_int("num_ctx", num_ctx or environ.get(NUM_CTX_ENV)) or window or DEFAULT_NUM_CTX
+        window = (
+            _positive_int("num_ctx", num_ctx or environ.get(NUM_CTX_ENV))
+            or window
+            or DEFAULT_NUM_CTX
+        )
         options.pop("api_key", None)
         options["num_ctx"] = window
         options["num_predict"] = output_limit or DEFAULT_MAX_TOKENS
-        options["client_kwargs"] = {"timeout": timeout or DEFAULT_OLLAMA_REQUEST_TIMEOUT}
+        options["client_kwargs"] = {
+            "timeout": timeout or DEFAULT_OLLAMA_REQUEST_TIMEOUT
+        }
         host = base_url or environ.get(OLLAMA_HOST_ENV)
         if host:
             options["base_url"] = _ollama_url(host)
@@ -177,7 +202,9 @@ def resolve_model(
                 f"max_tokens {output_limit} leaves no room for the prompt in the context window {window}",
                 hint="set --max-tokens well below --context-window, for example a quarter of it",
             )
-        output_limit = output_limit or (min(DEFAULT_MAX_TOKENS, window // 4) if window else DEFAULT_MAX_TOKENS)
+        output_limit = output_limit or (
+            min(DEFAULT_MAX_TOKENS, window // 4) if window else DEFAULT_MAX_TOKENS
+        )
         options["max_tokens"] = output_limit
         options["timeout"] = timeout or DEFAULT_REQUEST_TIMEOUT
         options["max_retries"] = OPENAI_COMPATIBLE_MAX_RETRIES
@@ -213,8 +240,12 @@ def _ping(value: str) -> str:
 def preflight_model(model: BaseChatModel) -> None:
     """Send one turn that must come back as a tool call. Raises `ModelPreflightError` otherwise."""
     try:
-        reply = model.bind_tools([_ping]).invoke("Call the _ping tool with the value 'ok'.")
-    except Exception as exc:  # provider SDKs raise unrelated types; all mean "not usable"
+        reply = model.bind_tools([_ping]).invoke(
+            "Call the _ping tool with the value 'ok'."
+        )
+    except (
+        Exception
+    ) as exc:  # provider SDKs raise unrelated types; all mean "not usable"
         raise ModelPreflightError(
             f"the model did not answer a tool-call request: {type(exc).__name__}: {exc}",
             hint="check the endpoint (base URL, OLLAMA_HOST), the model name, and that the model supports tools",

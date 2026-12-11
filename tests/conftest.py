@@ -18,7 +18,12 @@ from secrulegen.testing import scripted_model
 @pytest.fixture(autouse=True)
 def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
-        if name.startswith("SECRULEGEN_") or name in {"OLLAMA_HOST", "TAVILY_API_KEY", "CYBERLAB_DIR", "MMT_DPI_DIR"}:
+        if name.startswith("SECRULEGEN_") or name in {
+            "OLLAMA_HOST",
+            "TAVILY_API_KEY",
+            "CYBERLAB_DIR",
+            "MMT_DPI_DIR",
+        }:
             monkeypatch.delenv(name)
 
 
@@ -48,11 +53,17 @@ def work_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def make_agent(skills_dir: Path, checkout: Path, work_dir: Path) -> Iterable[Callable[..., RuleAgent]]:
+def make_agent(
+    skills_dir: Path, checkout: Path, work_dir: Path
+) -> Iterable[Callable[..., RuleAgent]]:
     agents: list[RuleAgent] = []
 
     def factory(script: Iterable[AIMessage], **options: Any) -> RuleAgent:
-        settings: dict[str, Any] = {"checkout": checkout, "work_dir": work_dir, "skills_dir": skills_dir}
+        settings: dict[str, Any] = {
+            "checkout": checkout,
+            "work_dir": work_dir,
+            "skills_dir": skills_dir,
+        }
         settings.update(options)
         agent = RuleAgent(scripted_model(script), **settings)
         agents.append(agent)

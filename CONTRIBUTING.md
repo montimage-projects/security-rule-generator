@@ -51,10 +51,10 @@ MMT builds and runs only on Linux. On macOS or Windows, run engines in the conta
 1. Branch from `main` (for example `fix/snort-content-modifiers` or `feat/secrulegen-timeout`). One topic per pull request.
 2. Use conventional commit messages: `feat(scope): …`, `fix(scope): …`, `test: …`, `docs: …`, `chore: …`.
 3. Add a line under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md), ending with the issue or PR number and your handle, like the existing entries.
-4. Make sure CI is green: it runs `uv sync --locked` and `uv run --locked pytest -q` on Python 3.11 and 3.12.
+4. Make sure CI is green: on a pull request it re-runs both pre-commit stages over your diff (the full suite and `scripts/e2e_test.sh` included) and the static analysis in `.github/workflows/code-analysis.yml`; pushes to `main` run `uv run --locked pytest -n auto -q` on Python 3.11 and 3.12.
 5. Fill in the pull request template checklist.
 
-No linter or formatter is configured yet: follow the style of the surrounding code.
+Ruff (lint and format), mypy, bandit, gitleaks, shellcheck and actionlint run as pre-commit hooks. Install them once per clone with `pre-commit install && pre-commit install --hook-type pre-push`, and never commit with `--no-verify`.
 
 ## Licence
 

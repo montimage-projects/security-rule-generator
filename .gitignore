@@ -3,8 +3,14 @@ __pycache__/
 *-workspace/
 
 # Local agent skill installs and per-machine settings
-.agents/
-.claude/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/verify-*/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify-*/
 .hermes/
 .vercel
 .env*
@@ -28,3 +34,8 @@ dist/
 # Local workflow state
 .idd/
 .oss-ready/
+
+# Standard patterns (oss-ready)
+.env
+.DS_Store
+*.egg-info/

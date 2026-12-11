@@ -19,7 +19,9 @@ _USER_AGENT = "secrulegen"
 
 
 def _read(request: urllib.request.Request) -> str:
-    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT) as response:  # scheme checked by the callers
+    with urllib.request.urlopen(
+        request, timeout=FETCH_TIMEOUT
+    ) as response:  # scheme checked by the callers
         return response.read(MAX_FETCH_CHARS * 4).decode("utf-8", errors="replace")
 
 
@@ -57,7 +59,10 @@ def _make_search(api_key: str) -> BaseTool:
             return f"Error: search failed: {type(exc).__name__}."
         if not results:
             return "No results."
-        return "\n\n".join(f"{r.get('title', '')}\n{r.get('url', '')}\n{r.get('content', '')}" for r in results)
+        return "\n\n".join(
+            f"{r.get('title', '')}\n{r.get('url', '')}\n{r.get('content', '')}"
+            for r in results
+        )
 
     return StructuredTool.from_function(web_search)
 

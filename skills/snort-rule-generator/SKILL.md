@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.12.0
+  version: 1.12.1
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 

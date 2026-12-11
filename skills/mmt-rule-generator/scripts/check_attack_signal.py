@@ -30,9 +30,21 @@ import sys
 import xml.dom.minidom
 from pathlib import Path
 
-LABELS = ("Attack", "Signal", "Rule logic", "Look-alikes", "Evasions", "Sources", "References")
-SECTION = re.compile(r"^##\s+How the attacks? works?\b.*$", re.IGNORECASE | re.MULTILINE)
-URL = re.compile(r"https?://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?::\d+)?(?:[/?#]\S*)?")
+LABELS = (
+    "Attack",
+    "Signal",
+    "Rule logic",
+    "Look-alikes",
+    "Evasions",
+    "Sources",
+    "References",
+)
+SECTION = re.compile(
+    r"^##\s+How the attacks? works?\b.*$", re.IGNORECASE | re.MULTILINE
+)
+URL = re.compile(
+    r"https?://[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?::\d+)?(?:[/?#]\S*)?"
+)
 # An unfilled template placeholder: "<one sentence>", "<URL fetched in this run>", "<where>".
 PLACEHOLDER_RE = re.compile(r"<[a-z][a-z0-9 ,/.'_-]*>")
 CODE_SPAN = re.compile(r"`[^`\n]*`")
@@ -52,14 +64,31 @@ NONE_FOUND = re.compile(r"none found\b.*searched\b[\s:]*[^\s:…)]", re.IGNORECA
 MIN_TEXT = 15
 # Threat-intelligence ids: a loose token finds anything id-shaped, the strict form says whether it is well formed.
 REF_KINDS = {
-    "ATT&CK": (re.compile(r"(?<![A-Za-z0-9])T\d+(?:\.\d+)?"), re.compile(r"T\d{4}(?:\.\d{3})?"), ("attack.mitre.org/techniques/",), "T1234 or T1234.001"),
-    "CVE": (re.compile(r"(?<![A-Za-z0-9])CVE-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.IGNORECASE), re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE), ("cve.org/", "nvd.nist.gov/"), "CVE-YYYY-NNNN"),
+    "ATT&CK": (
+        re.compile(r"(?<![A-Za-z0-9])T\d+(?:\.\d+)?"),
+        re.compile(r"T\d{4}(?:\.\d{3})?"),
+        ("attack.mitre.org/techniques/",),
+        "T1234 or T1234.001",
+    ),
+    "CVE": (
+        re.compile(
+            r"(?<![A-Za-z0-9])CVE-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", re.IGNORECASE
+        ),
+        re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE),
+        ("cve.org/", "nvd.nist.gov/"),
+        "CVE-YYYY-NNNN",
+    ),
 }
 # Checked when present, never required: CAPEC covers network and DoS attacks poorly, and rules written
 # before CAPEC was added carry no CAPEC part. A CAPEC token needs a digit after "CAPEC-": "CAPEC-catalog" in
 # a searched list is a word, while "CAPEC-049" and "CAPEC-12a" are malformed ids.
 OPTIONAL_REF_KINDS = {
-    "CAPEC": (re.compile(r"(?<![A-Za-z0-9])CAPEC-\d[A-Za-z0-9]*", re.IGNORECASE), re.compile(r"CAPEC-[1-9]\d*", re.IGNORECASE), ("capec.mitre.org/data/definitions/",), "CAPEC-123"),
+    "CAPEC": (
+        re.compile(r"(?<![A-Za-z0-9])CAPEC-\d[A-Za-z0-9]*", re.IGNORECASE),
+        re.compile(r"CAPEC-[1-9]\d*", re.IGNORECASE),
+        ("capec.mitre.org/data/definitions/",),
+        "CAPEC-123",
+    ),
 }
 ALL_REF_KINDS = {**REF_KINDS, **OPTIONAL_REF_KINDS}
 # The keyword that opens a part of a rule's References line; "CVE-2021-…" is an id, not the CVE keyword.
@@ -70,7 +99,10 @@ PART_KEY = re.compile(r"(ATT&CK|CAPEC|CVE)(?![A-Za-z0-9-])")
 CAPEC_PART = re.compile(r"(?:\s*:\s*|\s+)(?:CAPEC-|\d|none\b)", re.IGNORECASE)
 # How a required part was found before CAPEC parts existed: anywhere on the line, up to the next ";".
 # Kept as a fallback so a line written that way ("ATT&CK T1046, CVE none found") still passes.
-LEGACY_PART = {"ATT&CK": re.compile(r"ATT&CK\b([^;]*)"), "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)")}
+LEGACY_PART = {
+    "ATT&CK": re.compile(r"ATT&CK\b([^;]*)"),
+    "CVE": re.compile(r"\bCVE\b(?!-)([^;]*)"),
+}
 
 # #131: how much the match alone proves. A heuristic, threshold or presence-only rule must face the benign
 # look-alike scenarios of its rule classes (cyberlab benign-noise, references/lab-traffic.md) and carry a
@@ -89,7 +121,9 @@ STRENGTH_LINE = re.compile(r"\bStrength[ \t]*:[ \t]*(\S[^\n]*)")
 CLASS_PART = re.compile(r"\bclass(?:es)?\b[ \t]*:?[ \t]*([^;]*)", re.IGNORECASE)
 BY_STRENGTH = re.compile(r"^##\s+Rules by strength\b.*$", re.IGNORECASE | re.MULTILINE)
 # #132: constants a Signal line names (quoted strings, |hex| bytes, code spans, 0x numbers) and where they come from.
-CONSTANT = re.compile(r'"[^"\n]{2,}"|\|[0-9A-Fa-f]{2}(?: ?[0-9A-Fa-f]{2})*\||`[^`\n]+`|\b0x[0-9A-Fa-f]{2,}\b')
+CONSTANT = re.compile(
+    r'"[^"\n]{2,}"|\|[0-9A-Fa-f]{2}(?: ?[0-9A-Fa-f]{2})*\||`[^`\n]+`|\b0x[0-9A-Fa-f]{2,}\b'
+)
 CONSTANTS_LINE = re.compile(r"\bConstants[ \t]*:[ \t]*(\S[^\n]*)")
 SOURCE_LINE = re.compile(r"#L\d+|\blines? \d+|\bsection \d|§ ?\d", re.IGNORECASE)
 LAB_ONLY = re.compile(r"\blab-only\b\W*(.*)", re.IGNORECASE)
@@ -115,7 +149,10 @@ def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
         return False, f"malformed id {bad[0]!r} (want {shape})"
     if good:
         if not any(h in u for u in URL.findall(line) for h in hosts):
-            return False, f"needs the {' or '.join(h.split('/')[0] for h in hosts)} URL of the id"
+            return (
+                False,
+                f"needs the {' or '.join(h.split('/')[0] for h in hosts)} URL of the id",
+            )
         return True, ", ".join(good)
     if NONE_FOUND.search(line):
         return True, "none found — searched"
@@ -124,7 +161,14 @@ def check_reference_line(kind: str, line: str) -> tuple[bool, str]:
 
 def reference_line(references: str, kind: str) -> str:
     """The "- <kind>: …" line of a report's **References.** text, or ""."""
-    return next((l for l in references.splitlines() if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)), "")
+    return next(
+        (
+            l
+            for l in references.splitlines()
+            if re.match(rf"\s*[-*]?\s*{re.escape(kind)}\s*:", l)
+        ),
+        "",
+    )
 
 
 def block_reference_ids(block: str) -> set[str]:
@@ -138,7 +182,10 @@ def block_reference_ids(block: str) -> set[str]:
 
 def label_texts(block: str) -> dict[str, str]:
     """Text after each bold label, up to the next label."""
-    pattern = re.compile(r"\*\*(" + "|".join(re.escape(label) for label in LABELS) + r")\.?\*\*", re.IGNORECASE)
+    pattern = re.compile(
+        r"\*\*(" + "|".join(re.escape(label) for label in LABELS) + r")\.?\*\*",
+        re.IGNORECASE,
+    )
     marks = [(m.start(), m.end(), m.group(1).lower()) for m in pattern.finditer(block)]
     texts: dict[str, str] = {}
     for i, (_, end, name) in enumerate(marks):
@@ -153,19 +200,50 @@ def check_block(where: str, block: str, out: list[tuple[bool | str, str]]) -> No
         text = texts.get(label.lower(), "")
         filled = not PLACEHOLDER.search(text) and "TODO" not in text
         ok = len(re.sub(r"\s+", " ", text)) >= MIN_TEXT and filled
-        detail = "has text" if ok else ("holds an unfilled placeholder" if text and not filled else "missing or empty")
+        detail = (
+            "has text"
+            if ok
+            else (
+                "holds an unfilled placeholder"
+                if text and not filled
+                else "missing or empty"
+            )
+        )
         out.append((ok, f"{where}: **{label}.** {detail}"))
     sources = texts.get("sources", "")
     for kind in ("Attack", "Detection"):
-        line = next((l for l in sources.splitlines() if re.match(rf"\s*[-*]?\s*{kind}\s*:", l, re.IGNORECASE)), "")
+        line = next(
+            (
+                l
+                for l in sources.splitlines()
+                if re.match(rf"\s*[-*]?\s*{kind}\s*:", l, re.IGNORECASE)
+            ),
+            "",
+        )
         if PLACEHOLDER.search(line):
             ok, detail = False, "holds an unfilled placeholder"
         elif kind == "Attack":
             ok = bool(URL.search(line))
-            detail = "URL" if ok else ("no line" if not line else "needs a URL to a page that explains the attack")
+            detail = (
+                "URL"
+                if ok
+                else (
+                    "no line"
+                    if not line
+                    else "needs a URL to a page that explains the attack"
+                )
+            )
         else:
             ok = bool(URL.search(line)) or bool(NONE_FOUND.search(line))
-            detail = "URL or 'none found — searched'" if ok else ("no line" if not line else "needs a URL or 'none found — searched: …'")
+            detail = (
+                "URL or 'none found — searched'"
+                if ok
+                else (
+                    "no line"
+                    if not line
+                    else "needs a URL or 'none found — searched: …'"
+                )
+            )
         out.append((ok, f"{where}: Sources {kind}: {detail}"))
     references = texts.get("references", "")
     for kind in ALL_REF_KINDS:
@@ -182,8 +260,8 @@ def report_section(text: str) -> str | None:
     if not matches:
         return None
     m = matches[-1]
-    nxt = re.search(r"^##\s", text[m.end():], re.MULTILINE)
-    return text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+    nxt = re.search(r"^##\s", text[m.end() :], re.MULTILINE)
+    return text[m.end() : m.end() + nxt.start()] if nxt else text[m.end() :]
 
 
 def subsections(section: str) -> list[tuple[str, str]]:
@@ -199,7 +277,9 @@ def rule_id(path: Path) -> str:
 def rule_comments(path: Path, text: str) -> str:
     if path.suffix == ".xml":
         return "\n".join(re.findall(r"<!--(.*?)-->", text, re.DOTALL))
-    return "\n".join(l.lstrip()[1:] for l in text.splitlines() if l.lstrip().startswith("#"))
+    return "\n".join(
+        l.lstrip()[1:] for l in text.splitlines() if l.lstrip().startswith("#")
+    )
 
 
 def reference_parts(line: str) -> dict[str, str]:
@@ -218,13 +298,18 @@ def reference_parts(line: str) -> dict[str, str]:
             m = None
         if m and m.group(1) not in parts:
             current = m.group(1)
-            parts[current] = piece[m.end():]
+            parts[current] = piece[m.end() :]
         elif current is not None:
             parts[current] += "; " + piece
     return parts
 
 
-def check_rule_references(name: str, comments: str, report_ids: set[str] | None, out: list[tuple[bool | str, str]]) -> None:
+def check_rule_references(
+    name: str,
+    comments: str,
+    report_ids: set[str] | None,
+    out: list[tuple[bool | str, str]],
+) -> None:
     """The comment line "References: ATT&CK <ids or none found>; [CAPEC <ids or none found>;] CVE <ids or none found>"."""
     m = re.search(r"\bReferences[ \t]*:[ \t]*(\S[^\n]*)", comments)
     if not m:
@@ -232,7 +317,9 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
         return
     line = m.group(1).strip()
     if PLACEHOLDER.search(line):
-        out.append((False, f"{name}: comment References: holds an unfilled placeholder"))
+        out.append(
+            (False, f"{name}: comment References: holds an unfilled placeholder")
+        )
         return
     named: set[str] = set()
     parts = reference_parts(line)
@@ -247,7 +334,10 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
         if part is None:
             ok, detail = False, "no part"
         elif bad:
-            ok, detail = False, f"malformed id {bad[0]!r} (want {ALL_REF_KINDS[kind][3]})"
+            ok, detail = (
+                False,
+                f"malformed id {bad[0]!r} (want {ALL_REF_KINDS[kind][3]})",
+            )
         elif good:
             ok, detail = True, ", ".join(good)
         elif re.search(r"none found", part, re.IGNORECASE):
@@ -262,16 +352,27 @@ def check_rule_references(name: str, comments: str, report_ids: set[str] | None,
     part_bad = set(ref_ids("CAPEC", parts["CAPEC"])[1]) if "CAPEC" in parts else set()
     stray = [t for t in capec_bad if t not in part_bad]
     if stray:
-        out.append((False, f"{name}: comment References CAPEC: malformed id {stray[0]!r} (want {ALL_REF_KINDS['CAPEC'][3]})"))
+        out.append(
+            (
+                False,
+                f"{name}: comment References CAPEC: malformed id {stray[0]!r} (want {ALL_REF_KINDS['CAPEC'][3]})",
+            )
+        )
     named.update(capec_good)
     if report_ids is not None:
         extra = sorted(named - report_ids)
         ok = not extra
-        detail = "ids match the report" if ok else f"names {', '.join(extra)}, which the report's **References.** does not"
+        detail = (
+            "ids match the report"
+            if ok
+            else f"names {', '.join(extra)}, which the report's **References.** does not"
+        )
         out.append((ok, f"{name}: comment References: {detail}"))
 
 
-def check_rule(path: Path, out: list[tuple[bool | str, str]], report_ids: set[str] | None = None) -> None:
+def check_rule(
+    path: Path, out: list[tuple[bool | str, str]], report_ids: set[str] | None = None
+) -> None:
     text = path.read_text(encoding="utf-8", errors="replace")
     if path.suffix == ".xml":
         try:
@@ -284,9 +385,16 @@ def check_rule(path: Path, out: list[tuple[bool | str, str]], report_ids: set[st
         m = re.search(rf"\b{key}[ \t]*:[ \t]*(\S[^\n]*)", comments)
         text = m.group(1).strip() if m else ""
         ok = len(text) >= 5 and not PLACEHOLDER.search(text)
-        detail = "present" if ok else ("holds an unfilled placeholder" if text else "missing")
+        detail = (
+            "present"
+            if ok
+            else ("holds an unfilled placeholder" if text else "missing")
+        )
         if ok and key == "Sources" and not URL.search(text):
-            ok, detail = False, "needs at least the URL of a page that explains the attack"
+            ok, detail = (
+                False,
+                "needs at least the URL of a page that explains the attack",
+            )
         out.append((ok, f"{path.name}: comment {key}: {detail}"))
     check_rule_references(path.name, comments, report_ids, out)
     check_constants(path.name, comments, out)
@@ -300,29 +408,60 @@ def rule_strength(comments: str) -> tuple[str, list[str]] | None:
     line = m.group(1).strip()
     value = re.split(r"[\s;,(]", line, maxsplit=1)[0].lower()
     tags_part = CLASS_PART.search(line)
-    tags = [t.strip().lower() for t in re.split(r"[,\s]+", tags_part.group(1)) if t.strip()] if tags_part else []
+    tags = (
+        [
+            t.strip().lower()
+            for t in re.split(r"[,\s]+", tags_part.group(1))
+            if t.strip()
+        ]
+        if tags_part
+        else []
+    )
     return value, tags
 
 
-def check_strength(name: str, comments: str, required: bool, out: list[tuple[str, str]]) -> tuple[str, list[str]] | None:
+def check_strength(
+    name: str, comments: str, required: bool, out: list[tuple[str, str]]
+) -> tuple[str, list[str]] | None:
     """The comment line "Strength: <signature|heuristic|threshold|presence-only|policy>[; class <tag>[, <tag>]]"."""
     found = rule_strength(comments)
     if found is None:
         if required:
-            out.append(("FAIL", f"{name}: comment Strength: missing (one of {'|'.join(STRENGTHS)}; references/attack-signal.md)"))
+            out.append(
+                (
+                    "FAIL",
+                    f"{name}: comment Strength: missing (one of {'|'.join(STRENGTHS)}; references/attack-signal.md)",
+                )
+            )
         return None
     value, tags = found
     if re.search(r"<[^<>\n]+>", STRENGTH_LINE.search(comments).group(1)):
         out.append(("FAIL", f"{name}: comment Strength: holds an unfilled placeholder"))
         return None
     if value not in STRENGTHS:
-        out.append(("FAIL", f"{name}: comment Strength: unknown strength {value!r} (want {'|'.join(STRENGTHS)})"))
+        out.append(
+            (
+                "FAIL",
+                f"{name}: comment Strength: unknown strength {value!r} (want {'|'.join(STRENGTHS)})",
+            )
+        )
         return None
     bad = [t for t in tags if t not in RULE_CLASSES]
     if bad:
-        out.append(("FAIL", f"{name}: comment Strength: unknown rule class {bad[0]!r} (want {', '.join(RULE_CLASSES)})"))
+        out.append(
+            (
+                "FAIL",
+                f"{name}: comment Strength: unknown rule class {bad[0]!r} (want {', '.join(RULE_CLASSES)})",
+            )
+        )
         return None
-    out.append(("PASS", f"{name}: comment Strength: {value}" + (f" (class {', '.join(tags)})" if tags else "")))
+    out.append(
+        (
+            "PASS",
+            f"{name}: comment Strength: {value}"
+            + (f" (class {', '.join(tags)})" if tags else ""),
+        )
+    )
     return value, tags
 
 
@@ -334,7 +473,12 @@ def check_constants(name: str, comments: str, out: list[tuple[str, str]]) -> Non
     if not m:
         if named:
             shown = ", ".join(dict.fromkeys(named[:3]))
-            out.append(("WARN", f"{name}: comment Signal: names constants ({shown}) but no Constants: line cites their source (tool source URL and line, or lab-only with a reason; references/research-and-evidence.md)"))
+            out.append(
+                (
+                    "WARN",
+                    f"{name}: comment Signal: names constants ({shown}) but no Constants: line cites their source (tool source URL and line, or lab-only with a reason; references/research-and-evidence.md)",
+                )
+            )
         return
     for entry in (e.strip() for e in m.group(1).split(";")):
         if not entry:
@@ -342,11 +486,26 @@ def check_constants(name: str, comments: str, out: list[tuple[str, str]]) -> Non
         lab = LAB_ONLY.search(entry)
         if lab:
             if len(lab.group(1).strip()) < 10:
-                out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} is lab-only without a justification"))
+                out.append(
+                    (
+                        "WARN",
+                        f"{name}: comment Constants: {entry[:60]!r} is lab-only without a justification",
+                    )
+                )
         elif not URL.search(entry):
-            out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} cites no source URL (or lab-only with a reason)"))
+            out.append(
+                (
+                    "WARN",
+                    f"{name}: comment Constants: {entry[:60]!r} cites no source URL (or lab-only with a reason)",
+                )
+            )
         elif not SOURCE_LINE.search(entry):
-            out.append(("WARN", f"{name}: comment Constants: {entry[:60]!r} gives no source line (#L<n>, line <n> or section <n>)"))
+            out.append(
+                (
+                    "WARN",
+                    f"{name}: comment Constants: {entry[:60]!r} gives no source line (#L<n>, line <n> or section <n>)",
+                )
+            )
 
 
 def strength_rows(text: str) -> list[list[str]] | None:
@@ -354,49 +513,102 @@ def strength_rows(text: str) -> list[list[str]] | None:
     m = BY_STRENGTH.search(text)
     if not m:
         return None
-    nxt = re.search(r"^##\s", text[m.end():], re.MULTILINE)
-    body = text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+    nxt = re.search(r"^##\s", text[m.end() :], re.MULTILINE)
+    body = text[m.end() : m.end() + nxt.start()] if nxt else text[m.end() :]
     rows = []
     for line in body.splitlines():
-        if not line.strip().startswith("|") or re.fullmatch(r"\s*\|[\s|:-]+\|\s*", line):
+        if not line.strip().startswith("|") or re.fullmatch(
+            r"\s*\|[\s|:-]+\|\s*", line
+        ):
             continue
         rows.append([c.strip() for c in line.strip().strip("|").split("|")])
     return rows[1:] if rows else []
 
 
-def check_strength_row(report: str, rule: Path, found: tuple[str, list[str]], rows: list[list[str]] | None, out: list[tuple[str, str]]) -> None:
+def check_strength_row(
+    report: str,
+    rule: Path,
+    found: tuple[str, list[str]],
+    rows: list[list[str]] | None,
+    out: list[tuple[str, str]],
+) -> None:
     """The rule's row in "## Rules by strength": | Rule | Strength | Class | Look-alike scenarios | Look-alike estimate |."""
     value, tags = found
     rid = rule_id(rule)
     if rows is None:
-        out.append(("FAIL", f"{report}: no '## Rules by strength' section (references/final-report.md)"))
+        out.append(
+            (
+                "FAIL",
+                f"{report}: no '## Rules by strength' section (references/final-report.md)",
+            )
+        )
         return
-    row = next((r for r in rows if r and rid and re.search(rf"(?<!\d){rid}(?!\d)", r[0])), None)
+    row = next(
+        (r for r in rows if r and rid and re.search(rf"(?<!\d){rid}(?!\d)", r[0])), None
+    )
     if row is None or len(row) < 5:
-        out.append(("FAIL", f"{report}: '## Rules by strength' has no 5-column row for rule {rid or rule.name}"))
+        out.append(
+            (
+                "FAIL",
+                f"{report}: '## Rules by strength' has no 5-column row for rule {rid or rule.name}",
+            )
+        )
         return
     if row[1].strip("`* ").lower() != value:
-        out.append(("FAIL", f"{report}: rule {rid} is {row[1]!r} under Rules by strength but {value!r} in its Strength: line"))
+        out.append(
+            (
+                "FAIL",
+                f"{report}: rule {rid} is {row[1]!r} under Rules by strength but {value!r} in its Strength: line",
+            )
+        )
         return
     estimate = row[4]
-    if value in NEEDS_ESTIMATE and (len(re.sub(r"\s+", " ", estimate)) < MIN_TEXT or PLACEHOLDER.search(estimate) or estimate in {"—", "-"}):
-        out.append(("FAIL", f"{report}: rule {rid} ({value}) needs a written look-alike estimate under Rules by strength"))
+    if value in NEEDS_ESTIMATE and (
+        len(re.sub(r"\s+", " ", estimate)) < MIN_TEXT
+        or PLACEHOLDER.search(estimate)
+        or estimate in {"—", "-"}
+    ):
+        out.append(
+            (
+                "FAIL",
+                f"{report}: rule {rid} ({value}) needs a written look-alike estimate under Rules by strength",
+            )
+        )
         return
-    out.append(("PASS", f"{report}: rule {rid} listed as {value} under Rules by strength"))
+    out.append(
+        ("PASS", f"{report}: rule {rid} listed as {value} under Rules by strength")
+    )
     if value not in NEEDS_ESTIMATE and value != "policy":
         return
     for tag in tags:
         for scenario in RULE_CLASSES[tag]:
             cell = row[3]
             hit = re.search(rf"`?{re.escape(scenario)}`?([^,;]*)", cell)
-            if not hit or re.search(r"unavailable|untested|missing|not run", hit.group(1), re.IGNORECASE):
-                out.append(("PARTIAL", f"{report}: rule {rid} ({tag}) has no {scenario} look-alike result: the run is at most PARTIAL (references/lab-traffic.md)"))
+            if not hit or re.search(
+                r"unavailable|untested|missing|not run", hit.group(1), re.IGNORECASE
+            ):
+                out.append(
+                    (
+                        "PARTIAL",
+                        f"{report}: rule {rid} ({tag}) has no {scenario} look-alike result: the run is at most PARTIAL (references/lab-traffic.md)",
+                    )
+                )
                 continue
             alerts = re.search(r"(\d+)\s+alerts?\b", hit.group(1))
             if value in GATED_BY_LOOKALIKE and alerts and int(alerts.group(1)) > 0:
-                out.append(("PARTIAL", f"{report}: rule {rid} ({value}) still alerts on its look-alike {scenario}{hit.group(1).rstrip()}: kept as a declared look-alike, the run is at most PARTIAL"))
+                out.append(
+                    (
+                        "PARTIAL",
+                        f"{report}: rule {rid} ({value}) still alerts on its look-alike {scenario}{hit.group(1).rstrip()}: kept as a declared look-alike, the run is at most PARTIAL",
+                    )
+                )
             else:
-                out.append(("PASS", f"{report}: rule {rid} faced {scenario}{hit.group(1).rstrip()}"))
+                out.append(
+                    (
+                        "PASS",
+                        f"{report}: rule {rid} faced {scenario}{hit.group(1).rstrip()}",
+                    )
+                )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -404,10 +616,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", type=Path)
     ap.add_argument("--rule", type=Path, action="append", default=[])
     ap.add_argument("--explanation", type=Path)
-    ap.add_argument("--require-strength", action="store_true", help="#131: every rule needs a Strength line and a Rules by strength row")
+    ap.add_argument(
+        "--require-strength",
+        action="store_true",
+        help="#131: every rule needs a Strength line and a Rules by strength row",
+    )
     args = ap.parse_args(argv)
     if not args.explanation and not (args.report and args.rule):
-        print("Error: give --explanation FILE, or --report FILE with at least one --rule FILE.", file=sys.stderr)
+        print(
+            "Error: give --explanation FILE, or --report FILE with at least one --rule FILE.",
+            file=sys.stderr,
+        )
         return 1
     out: list[tuple[bool | str, str]] = []
     rule_refs: dict[Path, set[str] | None] = {}
@@ -416,11 +635,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Error: {p} is not a file.", file=sys.stderr)
             return 1
     if args.explanation:
-        check_block(args.explanation.name, args.explanation.read_text(encoding="utf-8"), out)
+        check_block(
+            args.explanation.name, args.explanation.read_text(encoding="utf-8"), out
+        )
     if args.report:
         section = report_section(args.report.read_text(encoding="utf-8"))
         if section is None:
-            out.append((False, f"{args.report.name}: no '## How the attack works and how the rule detects it' section"))
+            out.append(
+                (
+                    False,
+                    f"{args.report.name}: no '## How the attack works and how the rule detects it' section",
+                )
+            )
         else:
             subs = subsections(section)
             done: set[str] = set()
@@ -428,9 +654,18 @@ def main(argv: list[str] | None = None) -> int:
                 rule_refs[rule] = None
                 rid = rule_id(rule)
                 if subs:
-                    match = [(h, b) for h, b in subs if rid and re.search(rf"(?<!\d){rid}(?!\d)", h)]
+                    match = [
+                        (h, b)
+                        for h, b in subs
+                        if rid and re.search(rf"(?<!\d){rid}(?!\d)", h)
+                    ]
                     if not match:
-                        out.append((False, f"{args.report.name}: no ### subsection names rule {rid or rule.name}"))
+                        out.append(
+                            (
+                                False,
+                                f"{args.report.name}: no ### subsection names rule {rid or rule.name}",
+                            )
+                        )
                         continue
                     heading, block = match[0]
                 else:
@@ -439,11 +674,15 @@ def main(argv: list[str] | None = None) -> int:
                 if heading not in done:
                     check_block(f"{args.report.name} [{heading}]", block, out)
                     done.add(heading)
-    rows = strength_rows(args.report.read_text(encoding="utf-8")) if args.report else None
+    rows = (
+        strength_rows(args.report.read_text(encoding="utf-8")) if args.report else None
+    )
     for rule in args.rule:
         check_rule(rule, out, rule_refs.get(rule))
         text = rule.read_text(encoding="utf-8", errors="replace")
-        found = check_strength(rule.name, rule_comments(rule, text), args.require_strength, out)
+        found = check_strength(
+            rule.name, rule_comments(rule, text), args.require_strength, out
+        )
         if found and args.require_strength and args.report:
             check_strength_row(args.report.name, rule, found, rows, out)
     status = [("PASS" if s is True else "FAIL" if s is False else s) for s, _ in out]

@@ -39,7 +39,10 @@ Rules of this service:
 def _resolve_dir(label: str, value: str | os.PathLike[str]) -> Path:
     path = Path(os.path.realpath(Path(value).expanduser()))
     if not path.is_dir():
-        raise UsageError(f"{label} {path} is not a directory", hint=f"pass an existing directory as {label}")
+        raise UsageError(
+            f"{label} {path} is not a directory",
+            hint=f"pass an existing directory as {label}",
+        )
     return path
 
 
@@ -79,13 +82,18 @@ def build_graph(
     shell = GuardedShellBackend(
         checkout_dir,
         answerer=answerer,
-        env=build_shell_env(checkout=checkout_dir, work_dir=work, extra_names=shell_env),
+        env=build_shell_env(
+            checkout=checkout_dir, work_dir=work, extra_names=shell_env
+        ),
         timeout=shell_timeout,
     )
     prefixes = [f"{source}/" for source in sources]
     backend = CompositeBackend(
         default=shell,
-        routes={prefix: FilesystemBackend(root_dir=prefix, virtual_mode=True) for prefix in prefixes},
+        routes={
+            prefix: FilesystemBackend(root_dir=prefix, virtual_mode=True)
+            for prefix in prefixes
+        },
     )
     return create_deep_agent(
         model=resolve_model(model),
@@ -93,7 +101,11 @@ def build_graph(
         system_prompt=SYSTEM_PROMPT,
         skills=prefixes,
         permissions=[
-            FilesystemPermission(operations=["write"], paths=[f"{prefix}**" for prefix in prefixes], mode="deny")
+            FilesystemPermission(
+                operations=["write"],
+                paths=[f"{prefix}**" for prefix in prefixes],
+                mode="deny",
+            )
         ],
         backend=backend,
         checkpointer=checkpointer,

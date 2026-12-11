@@ -11,7 +11,12 @@ from helpers import REAL_SKILLS
 
 from secrulegen import RuleAgent, UsageError, run_evals
 from secrulegen.cli import main
-from secrulegen.evals import SKIP_FIXTURE, SKIP_NEGATIVE, load_cases, remove_ground_truth
+from secrulegen.evals import (
+    SKIP_FIXTURE,
+    SKIP_NEGATIVE,
+    load_cases,
+    remove_ground_truth,
+)
 from secrulegen.testing import say, scripted_model, tool_call
 
 EXPECT_LINE_13 = '10,0,"",1650893426,13,"detected","evasion","Data in SYN packet.",{}\n'
@@ -25,12 +30,29 @@ def make_checkout(root: Path, *, git: bool) -> Path:
     (repo / "rules" / "13.datainSYN.xml").write_text("<beginning/>", encoding="utf-8")
     (repo / "rules" / "13.datainSYN.so").write_bytes(b"\x7fELF")
     (repo / "rules" / "19.sqli.xml").write_text("<beginning/>", encoding="utf-8")
-    (repo / "test" / "xml" / "13.datainSYN.xml").write_text("<beginning/>", encoding="utf-8")
-    (repo / "check" / "expect" / "13.data_in_SYN.csv").write_text(EXPECT_LINE_13 + EXPECT_LINE_19, encoding="utf-8")
+    (repo / "test" / "xml" / "13.datainSYN.xml").write_text(
+        "<beginning/>", encoding="utf-8"
+    )
+    (repo / "check" / "expect" / "13.data_in_SYN.csv").write_text(
+        EXPECT_LINE_13 + EXPECT_LINE_19, encoding="utf-8"
+    )
     (repo / "compile_rule").write_text("#!/bin/sh\n", encoding="utf-8")
     if git:
         (repo / ".gitignore").write_text("compile_rule\n*.so\n", encoding="utf-8")
-        for command in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "init"]):
+        for command in (
+            ["init", "-q"],
+            ["add", "-A"],
+            [
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.org",
+                "commit",
+                "-q",
+                "-m",
+                "init",
+            ],
+        ):
             subprocess.run(["git", "-C", str(repo), *command], check=True)
     return repo
 
@@ -41,10 +63,17 @@ def classification(skill: str) -> dict[str, str | None]:
 
 def test_every_rule_generator_case_is_classified() -> None:
     assert classification("mmt-rule-generator") == {
-        "1": None, "2": None, "3": None, "4": None, "5": None,
+        "1": None,
+        "2": None,
+        "3": None,
+        "4": None,
+        "5": None,
         "6": SKIP_NEGATIVE,
-        "7": None, "8": None, "9": None,
-        "10": None, "11": None,
+        "7": None,
+        "8": None,
+        "9": None,
+        "10": None,
+        "11": None,
     }
 
 
@@ -52,13 +81,18 @@ def test_every_rule_review_case_is_classified() -> None:
     assert classification("mmt-rule-review") == {
         "1": None,
         "2": SKIP_FIXTURE,
-        "3": None, "4": None,
-        "5": SKIP_FIXTURE, "6": SKIP_FIXTURE,
-        "7": SKIP_NEGATIVE, "8": SKIP_NEGATIVE,
+        "3": None,
+        "4": None,
+        "5": SKIP_FIXTURE,
+        "6": SKIP_FIXTURE,
+        "7": SKIP_NEGATIVE,
+        "8": SKIP_NEGATIVE,
     }
 
 
-def test_a_slash_prompt_becomes_the_run_input_and_expected_statuses_come_from_the_case() -> None:
+def test_a_slash_prompt_becomes_the_run_input_and_expected_statuses_come_from_the_case() -> (
+    None
+):
     cases = {case.id: case for case in load_cases(REAL_SKILLS / "mmt-rule-generator")}
 
     assert cases["2"].input == "CVE-2021-44228"
@@ -74,23 +108,62 @@ def test_a_slash_prompt_becomes_the_run_input_and_expected_statuses_come_from_th
 def test_a_provided_fixture_makes_a_described_case_runnable(tmp_path: Path) -> None:
     skill = tmp_path / "my-skill"
     (skill / "evals" / "fixtures" / "2").mkdir(parents=True)
-    (skill / "evals" / "fixtures" / "2" / "feedback.json").write_text('{"schema_version": 1}', encoding="utf-8")
+    (skill / "evals" / "fixtures" / "2" / "feedback.json").write_text(
+        '{"schema_version": 1}', encoding="utf-8"
+    )
     cases = [
-        {"id": 1, "kind": "edge", "prompt": "/my-skill feedback.json", "expected_output": "", "files": [{"path": "feedback.json", "content": "A report in prose."}], "expectations": []},
-        {"id": 2, "kind": "edge", "prompt": "/my-skill feedback.json", "expected_output": "", "files": [{"path": "feedback.json", "content": "A report in prose."}], "expectations": []},
-        {"id": 3, "kind": "edge", "prompt": "/my-skill <any complaint>", "expected_output": "", "files": [], "expectations": []},
-        {"id": 4, "kind": "edge", "prompt": "/my-skill f.json", "expected_output": "", "files": [{"path": "f.json", "content": '{"a": "<b> é"}'}], "expectations": []},
+        {
+            "id": 1,
+            "kind": "edge",
+            "prompt": "/my-skill feedback.json",
+            "expected_output": "",
+            "files": [{"path": "feedback.json", "content": "A report in prose."}],
+            "expectations": [],
+        },
+        {
+            "id": 2,
+            "kind": "edge",
+            "prompt": "/my-skill feedback.json",
+            "expected_output": "",
+            "files": [{"path": "feedback.json", "content": "A report in prose."}],
+            "expectations": [],
+        },
+        {
+            "id": 3,
+            "kind": "edge",
+            "prompt": "/my-skill <any complaint>",
+            "expected_output": "",
+            "files": [],
+            "expectations": [],
+        },
+        {
+            "id": 4,
+            "kind": "edge",
+            "prompt": "/my-skill f.json",
+            "expected_output": "",
+            "files": [{"path": "f.json", "content": '{"a": "<b> é"}'}],
+            "expectations": [],
+        },
     ]
-    (skill / "evals" / "evals.json").write_text(json.dumps({"skill_name": "my-skill", "evals": cases}), encoding="utf-8")
+    (skill / "evals" / "evals.json").write_text(
+        json.dumps({"skill_name": "my-skill", "evals": cases}), encoding="utf-8"
+    )
 
     loaded = {case.id: case for case in load_cases(skill)}
 
-    assert {i: c.skip_reason for i, c in loaded.items()} == {"1": SKIP_FIXTURE, "2": None, "3": SKIP_FIXTURE, "4": None}
+    assert {i: c.skip_reason for i, c in loaded.items()} == {
+        "1": SKIP_FIXTURE,
+        "2": None,
+        "3": SKIP_FIXTURE,
+        "4": None,
+    }
     assert loaded["2"].fixtures == {"feedback.json": '{"schema_version": 1}'}
     assert loaded["4"].fixtures == {"f.json": '{"a": "<b> é"}'}
 
 
-def test_ground_truth_removal_takes_the_rule_its_binary_its_test_copy_and_its_expect_lines(tmp_path: Path) -> None:
+def test_ground_truth_removal_takes_the_rule_its_binary_its_test_copy_and_its_expect_lines(
+    tmp_path: Path,
+) -> None:
     repo = make_checkout(tmp_path, git=False)
 
     removed = remove_ground_truth(repo, {"rule": "rules/13.datainSYN.xml", "id": 13})
@@ -103,7 +176,9 @@ def test_ground_truth_removal_takes_the_rule_its_binary_its_test_copy_and_its_ex
     ]
     assert not (repo / "rules" / "13.datainSYN.xml").exists()
     assert (repo / "rules" / "19.sqli.xml").exists()
-    assert (repo / "check" / "expect" / "13.data_in_SYN.csv").read_text(encoding="utf-8") == EXPECT_LINE_19
+    assert (repo / "check" / "expect" / "13.data_in_SYN.csv").read_text(
+        encoding="utf-8"
+    ) == EXPECT_LINE_19
 
 
 def test_ground_truth_outside_the_sandbox_is_refused(tmp_path: Path) -> None:
@@ -117,19 +192,40 @@ def test_ground_truth_outside_the_sandbox_is_refused(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("git", [True, False], ids=["git-worktree", "directory-copy"])
-def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(tmp_path: Path, git: bool) -> None:
+def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(
+    tmp_path: Path, git: bool
+) -> None:
     repo = make_checkout(tmp_path, git=git)
     seen: list[tuple[str, Path, bool, bool]] = []
 
     def factory(model: str, sandbox: Path, work_dir: Path) -> RuleAgent:
-        seen.append((model, sandbox, (sandbox / "rules" / "13.datainSYN.xml").exists(), (sandbox / "compile_rule").exists()))
+        seen.append(
+            (
+                model,
+                sandbox,
+                (sandbox / "rules" / "13.datainSYN.xml").exists(),
+                (sandbox / "compile_rule").exists(),
+            )
+        )
         status = "COMPLETE" if model == "stub:strong" else "PARTIAL"
         script = [
-            tool_call("execute", command="echo generated > rules/900.new.xml; printf 'RESULT PASS\\n'"),
-            tool_call("write_file", file_path=str(work_dir / "report.md"), content=f"# Rule 900 — New: {status}\n"),
+            tool_call(
+                "execute",
+                command="echo generated > rules/900.new.xml; printf 'RESULT PASS\\n'",
+            ),
+            tool_call(
+                "write_file",
+                file_path=str(work_dir / "report.md"),
+                content=f"# Rule 900 — New: {status}\n",
+            ),
             say("done"),
         ]
-        return RuleAgent(scripted_model(script), checkout=sandbox, work_dir=work_dir, skills_dir=REAL_SKILLS)
+        return RuleAgent(
+            scripted_model(script),
+            checkout=sandbox,
+            work_dir=work_dir,
+            skills_dir=REAL_SKILLS,
+        )
 
     report = run_evals(
         ["mmt-rule-generator", "mmt-rule-review"],
@@ -144,11 +240,23 @@ def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(t
     assert len(report.outcomes) == 38
     assert by_key[("mmt-rule-generator", "2", "stub:strong")].verdict == "pass"
     assert by_key[("mmt-rule-generator", "2", "stub:weak")].verdict == "fail"
-    assert by_key[("mmt-rule-generator", "2", "stub:weak")].detail == "PARTIAL, expected COMPLETE"
-    assert by_key[("mmt-rule-generator", "5", "stub:strong")].detail == "COMPLETE, expected BLOCKED"
+    assert (
+        by_key[("mmt-rule-generator", "2", "stub:weak")].detail
+        == "PARTIAL, expected COMPLETE"
+    )
+    assert (
+        by_key[("mmt-rule-generator", "5", "stub:strong")].detail
+        == "COMPLETE, expected BLOCKED"
+    )
     assert by_key[("mmt-rule-review", "1", "stub:weak")].verdict == "pass"
-    assert by_key[("mmt-rule-review", "3", "stub:strong")].detail == "COMPLETE, expected PARTIAL"
-    assert by_key[("mmt-rule-review", "4", "stub:weak")].detail == "PARTIAL, expected WONT_FIX"
+    assert (
+        by_key[("mmt-rule-review", "3", "stub:strong")].detail
+        == "COMPLETE, expected PARTIAL"
+    )
+    assert (
+        by_key[("mmt-rule-review", "4", "stub:weak")].detail
+        == "PARTIAL, expected WONT_FIX"
+    )
     assert by_key[("mmt-rule-generator", "6", "stub:weak")].detail == SKIP_NEGATIVE
     # Case 9 (#97) ships its dataset docs as fixtures and accepts COMPLETE or PARTIAL; so do case 10 (#132) and case 11 (#99).
     assert by_key[("mmt-rule-generator", "9", "stub:strong")].verdict == "pass"
@@ -173,7 +281,10 @@ def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(t
 
     table = report.markdown_path.read_text(encoding="utf-8")
     assert "| Skill | Case | Kind | stub:strong | stub:weak |" in table
-    assert "| mmt-rule-generator | 2 B-log4shell | happy-path | pass (COMPLETE) | fail (PARTIAL, expected COMPLETE) |" in table
+    assert (
+        "| mmt-rule-generator | 2 B-log4shell | happy-path | pass (COMPLETE) | fail (PARTIAL, expected COMPLETE) |"
+        in table
+    )
     assert "| stub:strong | 10 | 3 | 6 |" in table
     assert "| stub:weak | 5 | 8 | 6 |" in table
     document = json.loads(report.json_path.read_text(encoding="utf-8"))
@@ -184,9 +295,21 @@ def test_eval_runs_each_case_per_model_in_a_fresh_sandbox_and_writes_the_table(t
 
 def test_eval_needs_a_model_and_a_known_skill(tmp_path: Path) -> None:
     with pytest.raises(UsageError, match="no model to evaluate"):
-        run_evals(["mmt-rule-generator"], [], checkout=tmp_path, out_dir=tmp_path / "out", skills_dir=REAL_SKILLS)
+        run_evals(
+            ["mmt-rule-generator"],
+            [],
+            checkout=tmp_path,
+            out_dir=tmp_path / "out",
+            skills_dir=REAL_SKILLS,
+        )
     with pytest.raises(UsageError, match="unknown skill: nope"):
-        run_evals(["nope"], ["stub:m"], checkout=tmp_path, out_dir=tmp_path / "out", skills_dir=REAL_SKILLS)
+        run_evals(
+            ["nope"],
+            ["stub:m"],
+            checkout=tmp_path,
+            out_dir=tmp_path / "out",
+            skills_dir=REAL_SKILLS,
+        )
 
 
 def test_cli_eval_writes_the_per_model_table_for_both_default_skills(
@@ -200,7 +323,19 @@ def test_cli_eval_writes_the_per_model_table_for_both_default_skills(
 
     monkeypatch.setattr("secrulegen.agent.resolve_model", stub)
 
-    code = main(["eval", "--model", "stub:a", "--checkout", str(repo), "--out", str(tmp_path / "out"), "--skills", str(REAL_SKILLS)])
+    code = main(
+        [
+            "eval",
+            "--model",
+            "stub:a",
+            "--checkout",
+            str(repo),
+            "--out",
+            str(tmp_path / "out"),
+            "--skills",
+            str(REAL_SKILLS),
+        ]
+    )
 
     assert code == 1
     table = (tmp_path / "out" / "results.md").read_text(encoding="utf-8")

@@ -28,12 +28,21 @@ USAGE_EXIT_CODE = 64
 
 _STATUS = "|".join(SKILL_STATUSES)
 # "# Rule 230 — name: STATUS", "# Snort rule 1000001 — name: STATUS", and text after the status.
-_FIRST_LINE = re.compile(r"^#\s*(?:[A-Za-z][\w-]*\s+)?[Rr]ule\s+(\S+)\s+[—–-]\s+(.*?):\s*(" + _STATUS + r")(?=\s|$)")
+_FIRST_LINE = re.compile(
+    r"^#\s*(?:[A-Za-z][\w-]*\s+)?[Rr]ule\s+(\S+)\s+[—–-]\s+(.*?):\s*("
+    + _STATUS
+    + r")(?=\s|$)"
+)
 _STATUS_WORD = re.compile(r"(?<![\w-])(" + _STATUS + r")(?![\w-])")
 _RULE_ID = re.compile(r"^#.*?\b[Rr]ule\s+(\d+)\b")
 _BACKTICKED = re.compile(r"`([^`\s]+)`")
 _ARTIFACTS = re.compile(r"^##\s+Artifacts\b")
-_EVIDENCE_GLOBS = ("regression-*.txt", "recall-guard.txt", "compare/*.txt", "candidates.txt")
+_EVIDENCE_GLOBS = (
+    "regression-*.txt",
+    "recall-guard.txt",
+    "compare/*.txt",
+    "candidates.txt",
+)
 
 
 @dataclass(frozen=True)
@@ -91,8 +100,13 @@ def find_report(work_dir: Path, checkout: Path, *, since: float) -> Path | None:
     direct = work_dir / REPORT_FILE
     if direct.is_file() and direct.stat().st_mtime >= since:
         return direct
-    for root, pattern in ((work_dir, f"**/{REPORT_FILE}"), (checkout, f"examples/*/{REPORT_FILE}")):
-        fresh = [p for p in root.glob(pattern) if p.is_file() and p.stat().st_mtime >= since]
+    for root, pattern in (
+        (work_dir, f"**/{REPORT_FILE}"),
+        (checkout, f"examples/*/{REPORT_FILE}"),
+    ):
+        fresh = [
+            p for p in root.glob(pattern) if p.is_file() and p.stat().st_mtime >= since
+        ]
         if fresh:
             return max(fresh, key=lambda p: p.stat().st_mtime)
     return None
@@ -161,11 +175,17 @@ def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedRepor
     match = _FIRST_LINE.match(first_line)
     names = [n.replace("$WORK/", "") for n in _BACKTICKED.findall(text)]
     roots = [report.parent, checkout, work_dir]
-    evidence_names = [n for n in names if n.startswith(("check/", "compare/")) or n.endswith(".txt")]
+    evidence_names = [
+        n for n in names if n.startswith(("check/", "compare/")) or n.endswith(".txt")
+    ]
     evidence = _existing(evidence_names, roots)
     for root in dict.fromkeys((report.parent, work_dir)):
         for pattern in _EVIDENCE_GLOBS:
-            evidence += [str(p.resolve()) for p in sorted(root.glob(pattern)) if str(p.resolve()) not in evidence]
+            evidence += [
+                str(p.resolve())
+                for p in sorted(root.glob(pattern))
+                if str(p.resolve()) not in evidence
+            ]
     status, rule_id, title = match.group(3, 1, 2) if match else (None, None, None)
     if match is None and first_line.startswith("#"):
         # Another heading shape: the status is the one status word the line carries.
@@ -175,7 +195,11 @@ def parse_report(report: Path, *, work_dir: Path, checkout: Path) -> ParsedRepor
             numbered = _RULE_ID.match(first_line)
             rule_id = numbered.group(1) if numbered else None
     rules = _existing(_produced_rule_names(text, rule_id), roots)
-    rules += [str(p.resolve()) for p in sorted(report.parent.glob("rules/*.xml")) if str(p.resolve()) not in rules]
+    rules += [
+        str(p.resolve())
+        for p in sorted(report.parent.glob("rules/*.xml"))
+        if str(p.resolve()) not in rules
+    ]
     return ParsedReport(
         status=status,
         rule_id=rule_id,

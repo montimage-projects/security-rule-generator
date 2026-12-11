@@ -7,7 +7,9 @@ from pathlib import Path
 
 from helpers import REPO_ROOT
 
-DUMP_TRACE = REPO_ROOT / "examples" / "2026-11-30-secrulegen-local-model-vllm" / "dump_trace.py"
+DUMP_TRACE = (
+    REPO_ROOT / "examples" / "2026-11-30-secrulegen-local-model-vllm" / "dump_trace.py"
+)
 
 spec = importlib.util.spec_from_file_location("dump_trace", DUMP_TRACE)
 assert spec is not None and spec.loader is not None
@@ -20,11 +22,19 @@ def test_contained_roots_paths_inside_base_and_rejects_escapes(tmp_path: Path) -
 
     assert dump_trace._contained(base, "rules/230.xml") == base / "rules" / "230.xml"
     assert dump_trace._contained(base, "/rules/230.xml") == base / "rules" / "230.xml"
-    for escaping in ("..", "/..", "../../evil.txt", "/../../../../etc/passwd", "a/../../b"):
+    for escaping in (
+        "..",
+        "/..",
+        "../../evil.txt",
+        "/../../../../etc/passwd",
+        "a/../../b",
+    ):
         assert dump_trace._contained(base, escaping) is None, escaping
 
 
-def test_replay_write_of_a_traversal_path_writes_nothing_outside_out_dir(tmp_path: Path) -> None:
+def test_replay_write_of_a_traversal_path_writes_nothing_outside_out_dir(
+    tmp_path: Path,
+) -> None:
     out = tmp_path / "out"
     out.mkdir()
     files = {
@@ -37,7 +47,9 @@ def test_replay_write_of_a_traversal_path_writes_nothing_outside_out_dir(tmp_pat
     skipped = dump_trace.write_replayed_files(str(out), files)
 
     assert sorted(skipped) == ["../../escape.txt", "/../../../../etc/evil"]
-    assert (out / "files" / "rules" / "230.xml").read_text(encoding="utf-8") == "<rule/>"
+    assert (out / "files" / "rules" / "230.xml").read_text(
+        encoding="utf-8"
+    ) == "<rule/>"
     assert (out / "files" / "abs" / "kept.txt").read_text(encoding="utf-8") == "kept"
     for written in tmp_path.rglob("*"):
         if written.is_file():

@@ -1,0 +1,12 @@
+# Changes to the checks that judge every pull request need a code-owner review: the PR guard's
+# base-branch gate cannot stop a pull request that edits the guard workflow itself.
+# Binding only once branch protection on main requires review from code owners.
+/.pre-commit-config.yaml  @luongnv89
+/.github/workflows/       @luongnv89
+/.github/CODEOWNERS       @luongnv89
+/scripts/                 @luongnv89
+/tests/conftest.py        @luongnv89
+/pyproject.toml           @luongnv89
+/osv-scanner.toml         @luongnv89
+/.gitleaksignore          @luongnv89
+/bandit-baseline.json     @luongnv89

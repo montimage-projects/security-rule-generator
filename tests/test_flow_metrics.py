@@ -35,13 +35,23 @@ def load_module():
 def alert(prop, attrs_list, ts="1700000005"):
     """An mmt-security alert line: events = list of [[name, value], ...] dicts."""
     events = {
-        f"event_{i + 1}": {"timestamp": 1700000000.0 + i, "counter": i + 1, "attributes": attrs}
+        f"event_{i + 1}": {
+            "timestamp": 1700000000.0 + i,
+            "counter": i + 1,
+            "attributes": attrs,
+        }
         for i, attrs in enumerate(attrs_list)
     }
     return f'10,0,"",{ts},{prop},"detected","attack","demo",{json.dumps(events)}\n'
 
 
-def run_cli(module, tmp_path: Path, alerts: str, flows: str = FLOWS, extra: list[str] | None = None):
+def run_cli(
+    module,
+    tmp_path: Path,
+    alerts: str,
+    flows: str = FLOWS,
+    extra: list[str] | None = None,
+):
     a = tmp_path / "alerts.csv"
     f = tmp_path / "flows.csv"
     a.write_text(alerts, encoding="utf-8")
@@ -58,7 +68,12 @@ def fm():
 
 
 def test_single_packet_alert_marks_one_attack_flow(fm, tmp_path):
-    attrs = [["ip.src", "10.0.0.1"], ["ip.dst", "10.0.0.2"], ["tcp.src_port", 40000], ["tcp.dest_port", 22]]
+    attrs = [
+        ["ip.src", "10.0.0.1"],
+        ["ip.dst", "10.0.0.2"],
+        ["tcp.src_port", 40000],
+        ["tcp.dest_port", 22],
+    ]
     code, out, _ = run_cli(fm, tmp_path, alert(56, [attrs]))
 
     assert code == 0
@@ -70,7 +85,12 @@ def test_single_packet_alert_marks_one_attack_flow(fm, tmp_path):
 
 def test_alerts_match_flows_in_both_directions(fm, tmp_path):
     # the alert fires on the server's reply direction of the labelled flow
-    attrs = [["ip.src", "10.0.0.2"], ["ip.dst", "10.0.0.1"], ["tcp.src_port", 22], ["tcp.dest_port", 40000]]
+    attrs = [
+        ["ip.src", "10.0.0.2"],
+        ["ip.dst", "10.0.0.1"],
+        ["tcp.src_port", 22],
+        ["tcp.dest_port", 40000],
+    ]
     code, out, _ = run_cli(fm, tmp_path, alert(56, [attrs]))
 
     assert code == 0
@@ -89,7 +109,12 @@ def test_a_chain_alert_covers_every_flow_its_events_hit(fm, tmp_path):
 
 
 def test_an_alert_on_a_benign_flow_is_a_false_positive(fm, tmp_path):
-    attrs = [["ip.src", "10.0.0.5"], ["ip.dst", "10.0.0.9"], ["tcp.src_port", 80], ["tcp.dest_port", 51000]]
+    attrs = [
+        ["ip.src", "10.0.0.5"],
+        ["ip.dst", "10.0.0.9"],
+        ["tcp.src_port", 80],
+        ["tcp.dest_port", 51000],
+    ]
     code, out, _ = run_cli(fm, tmp_path, alert(56, [attrs]))
 
     assert code == 0
@@ -100,7 +125,10 @@ def test_an_alert_on_a_benign_flow_is_a_false_positive(fm, tmp_path):
 
 def test_an_unmappable_alert_is_counted_separately(fm, tmp_path):
     no_ips = alert(56, [[["http.method", "POST"], ["http.uri", "/x"]]])
-    no_flow = alert(56, [[["ip.src", "192.168.9.9"], ["ip.dst", "192.168.9.10"], ["tcp.dest_port", 1]]])
+    no_flow = alert(
+        56,
+        [[["ip.src", "192.168.9.9"], ["ip.dst", "192.168.9.10"], ["tcp.dest_port", 1]]],
+    )
     code, out, _ = run_cli(fm, tmp_path, no_ips + no_flow)
 
     assert code == 0
@@ -129,7 +157,12 @@ def test_repeated_tuples_are_settled_by_the_nearest_timestamp(fm, tmp_path):
         "event_1": {
             "timestamp": 1700000099.0,
             "counter": 1,
-            "attributes": [["ip.src", "10.0.0.1"], ["ip.dst", "10.0.0.2"], ["tcp.src_port", 40000], ["tcp.dest_port", 22]],
+            "attributes": [
+                ["ip.src", "10.0.0.1"],
+                ["ip.dst", "10.0.0.2"],
+                ["tcp.src_port", 40000],
+                ["tcp.dest_port", 22],
+            ],
         }
     }
     line = f'10,0,"",1700000110,56,"detected","attack","demo",{json.dumps(events)}\n'
@@ -140,8 +173,15 @@ def test_repeated_tuples_are_settled_by_the_nearest_timestamp(fm, tmp_path):
 
 
 def test_the_rule_option_filters_to_one_property_id(fm, tmp_path):
-    attrs = [["ip.src", "10.0.0.1"], ["ip.dst", "10.0.0.2"], ["tcp.src_port", 40000], ["tcp.dest_port", 22]]
-    code, out, _ = run_cli(fm, tmp_path, alert(56, [attrs]) + alert(77, [attrs]), extra=["--rule", "56"])
+    attrs = [
+        ["ip.src", "10.0.0.1"],
+        ["ip.dst", "10.0.0.2"],
+        ["tcp.src_port", 40000],
+        ["tcp.dest_port", 22],
+    ]
+    code, out, _ = run_cli(
+        fm, tmp_path, alert(56, [attrs]) + alert(77, [attrs]), extra=["--rule", "56"]
+    )
 
     assert code == 0
     assert "alerts: 1" in out
@@ -283,8 +323,12 @@ def test_ts_offset_changes_the_nearest_flow_winner(fm, tmp_path):
         "event_1": {
             "timestamp": t0 + 3601,
             "counter": 1,
-            "attributes": [["ip.src", "10.0.0.1"], ["ip.dst", "10.0.0.2"],
-                           ["tcp.src_port", 40000], ["tcp.dest_port", 22]],
+            "attributes": [
+                ["ip.src", "10.0.0.1"],
+                ["ip.dst", "10.0.0.2"],
+                ["tcp.src_port", 40000],
+                ["tcp.dest_port", 22],
+            ],
         }
     }
     line = f'10,0,"",{t0 + 4000},56,"detected","attack","demo",{json.dumps(events)}\n'
@@ -310,8 +354,12 @@ def test_a_timestampless_flow_loses_the_dedup(fm, tmp_path):
         "event_1": {
             "timestamp": 1700000099.0,
             "counter": 1,
-            "attributes": [["ip.src", "10.0.0.1"], ["ip.dst", "10.0.0.2"],
-                           ["tcp.src_port", 40000], ["tcp.dest_port", 22]],
+            "attributes": [
+                ["ip.src", "10.0.0.1"],
+                ["ip.dst", "10.0.0.2"],
+                ["tcp.src_port", 40000],
+                ["tcp.dest_port", 22],
+            ],
         }
     }
     line = f'10,0,"",1700000100,56,"detected","attack","demo",{json.dumps(events)}\n'
@@ -326,8 +374,12 @@ def test_a_description_with_a_brace_still_parses(fm, tmp_path):
         "event_1": {
             "timestamp": 1700000000.0,
             "counter": 1,
-            "attributes": [["ip.src", "10.0.0.1"], ["ip.dst", "10.0.0.2"],
-                           ["tcp.src_port", 40000], ["tcp.dest_port", 22]],
+            "attributes": [
+                ["ip.src", "10.0.0.1"],
+                ["ip.dst", "10.0.0.2"],
+                ["tcp.src_port", 40000],
+                ["tcp.dest_port", 22],
+            ],
         }
     }
     line = f'10,0,"",1700000005,56,"detected","attack","odd {{ brace desc",{json.dumps(events)}\n'
@@ -339,7 +391,9 @@ def test_a_description_with_a_brace_still_parses(fm, tmp_path):
 
 
 def test_an_unparseable_alert_line_is_counted_as_unmapped(fm, tmp_path):
-    broken = '10,0,"",1700000005,56,"detected","attack","demo",{"event_1":{"timestamp":\n'
+    broken = (
+        '10,0,"",1700000005,56,"detected","attack","demo",{"event_1":{"timestamp":\n'
+    )
     code, out, _ = run_cli(fm, tmp_path, broken)
 
     assert code == 0

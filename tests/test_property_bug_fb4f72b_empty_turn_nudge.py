@@ -26,12 +26,18 @@ def _run(build_script):
         (root / "checkout").mkdir()
         work_dir = root / "work"
         script = build_script(work_dir)
-        agent = RuleAgent(scripted_model(script), checkout=root / "checkout", work_dir=work_dir, skills_dir=root / "skills")
+        agent = RuleAgent(
+            scripted_model(script),
+            checkout=root / "checkout",
+            work_dir=work_dir,
+            skills_dir=root / "skills",
+        )
         try:
             events = list(agent.stream("demo-skill", "an attack"))
             return agent.result, events
         finally:
             agent.close()
+
 
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
@@ -45,7 +51,12 @@ LIMIT = 3  # MAX_EMPTY_TURNS, documented in docs/api.md
 @example(["empty"] * (LIMIT + 1))
 def test_empty_turns_are_nudged_up_to_the_limit(turns):
     def build(work_dir):
-        script = [AIMessage(content="") if t == "empty" else tool_call("execute", command=f"echo step {i}") for i, t in enumerate(turns)]
+        script = [
+            AIMessage(content="")
+            if t == "empty"
+            else tool_call("execute", command=f"echo step {i}")
+            for i, t in enumerate(turns)
+        ]
         return script + [report_call(work_dir), say("done")]
 
     result, events = _run(build)
@@ -57,4 +68,7 @@ def test_empty_turns_are_nudged_up_to_the_limit(turns):
         assert result.status == "COMPLETE"
     else:
         assert result.status == "NO_REPORT"
-        assert result.reason == f"the model ended {LIMIT + 1} turns with no text and no tool call and wrote no report"
+        assert (
+            result.reason
+            == f"the model ended {LIMIT + 1} turns with no text and no tool call and wrote no report"
+        )

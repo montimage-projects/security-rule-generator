@@ -23,11 +23,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-INPUTS = [ROOT / line for line in (ROOT / "bench" / "inputs.txt").read_text().split() if line]
+INPUTS = [
+    ROOT / line for line in (ROOT / "bench" / "inputs.txt").read_text().split() if line
+]
 
 
 def _load(skill: str, script: str):
-    spec = importlib.util.spec_from_file_location(f"bench_{script}", ROOT / "skills" / skill / "scripts" / f"{script}.py")
+    spec = importlib.util.spec_from_file_location(
+        f"bench_{script}", ROOT / "skills" / skill / "scripts" / f"{script}.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -80,31 +84,52 @@ def attack_signal() -> str:
     mod = _load("mmt-rule-generator", "check_attack_signal")
     parts = []
     for report in (p for p in INPUTS if p.name == "report.md"):
-        rules = sorted((report.parent / "rules").glob("*.xml")) if (report.parent / "rules").is_dir() else []
+        rules = (
+            sorted((report.parent / "rules").glob("*.xml"))
+            if (report.parent / "rules").is_dir()
+            else []
+        )
         if not rules:
             continue
         argv = ["--report", str(report)]
         for rule in rules:
             argv += ["--rule", str(rule)]
-        parts.append(_rel(report) + "\n" + _call(mod.main, argv).replace(str(ROOT), "<ROOT>"))
+        parts.append(
+            _rel(report) + "\n" + _call(mod.main, argv).replace(str(ROOT), "<ROOT>")
+        )
     return "\n".join(parts)
 
 
 def checks_table() -> str:
     from secrulegen.verify import checks_table_rows
 
-    return "\n".join(f"{_rel(p)} {checks_table_rows(p.read_text(encoding='utf-8'))!r}" for p in INPUTS if p.name == "report.md")
+    return "\n".join(
+        f"{_rel(p)} {checks_table_rows(p.read_text(encoding='utf-8'))!r}"
+        for p in INPUTS
+        if p.name == "report.md"
+    )
 
 
 def skills_list() -> str:
     from secrulegen.cli import main
 
-    return _call(main, ["list", "--json", "--skills", str(ROOT / "skills")]).replace(str(ROOT), "<ROOT>")
+    return _call(main, ["list", "--json", "--skills", str(ROOT / "skills")]).replace(
+        str(ROOT), "<ROOT>"
+    )
 
 
-SCENARIOS = {f.__name__: f for f in (parse_snort, parse_suricata, attack_signal, checks_table, skills_list)}
+SCENARIOS = {
+    f.__name__: f
+    for f in (parse_snort, parse_suricata, attack_signal, checks_table, skills_list)
+}
 # Repeats per measured run, fixed so one run of each scenario takes at least 100 ms at the baseline.
-REPEATS = {"parse_snort": 3, "parse_suricata": 3, "attack_signal": 4, "checks_table": 25, "skills_list": 20}
+REPEATS = {
+    "parse_snort": 3,
+    "parse_suricata": 3,
+    "attack_signal": 4,
+    "checks_table": 25,
+    "skills_list": 20,
+}
 
 
 def main(argv: list[str]) -> int:
@@ -121,7 +146,18 @@ def main(argv: list[str]) -> int:
             fn()
         if i >= 2:
             times.append(time.perf_counter() - start)
-    print(json.dumps({"scenario": name, "repeats": REPEATS[name], "median": statistics.median(times), "min": min(times), "max": max(times), "times": times}))
+    print(
+        json.dumps(
+            {
+                "scenario": name,
+                "repeats": REPEATS[name],
+                "median": statistics.median(times),
+                "min": min(times),
+                "max": max(times),
+                "times": times,
+            }
+        )
+    )
     return 0
 
 

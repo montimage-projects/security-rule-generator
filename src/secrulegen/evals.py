@@ -101,7 +101,9 @@ def load_cases(skill_dir: Path) -> list[EvalCase]:
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
-        raise UsageError(f"{path} does not exist", hint="the skill has no evals to run") from exc
+        raise UsageError(
+            f"{path} does not exist", hint="the skill has no evals to run"
+        ) from exc
     skill = skill_dir.name
     command = f"/{skill}"
     cases = []
@@ -111,13 +113,22 @@ def load_cases(skill_dir: Path) -> list[EvalCase]:
         fixtures = _fixtures(raw, skill_dir / "evals" / "fixtures" / case_id)
         if raw.get("kind") == "negative-trigger" or not prompt.startswith(command):
             skip: str | None = SKIP_NEGATIVE
-        elif fixtures is None or (_PLACEHOLDER.search(prompt) and not (skill_dir / "evals" / "fixtures" / case_id).is_dir()):
+        elif fixtures is None or (
+            _PLACEHOLDER.search(prompt)
+            and not (skill_dir / "evals" / "fixtures" / case_id).is_dir()
+        ):
             skip = SKIP_FIXTURE
         else:
             skip = None
         expected = raw.get("expected_output", "")
         # "does not claim COMPLETE" names a status the run must not end with.
-        named = tuple(dict.fromkeys(m.group(1) for m in _STATUS_WORD.finditer(expected) if not _NEGATED.search(expected[: m.start()])))
+        named = tuple(
+            dict.fromkeys(
+                m.group(1)
+                for m in _STATUS_WORD.finditer(expected)
+                if not _NEGATED.search(expected[: m.start()])
+            )
+        )
         cases.append(
             EvalCase(
                 skill=skill,
@@ -125,11 +136,16 @@ def load_cases(skill_dir: Path) -> list[EvalCase]:
                 kind=raw.get("kind", ""),
                 name=raw.get("name", ""),
                 prompt=prompt,
-                input=prompt[len(command) :].strip() if prompt.startswith(command) else "",
+                input=prompt[len(command) :].strip()
+                if prompt.startswith(command)
+                else "",
                 skip_reason=skip,
                 # A case that names no status: a happy path must end COMPLETE, any other case
                 # only has to reach a final report.
-                expected_statuses=named or (("COMPLETE",) if raw.get("kind") == "happy-path" else SKILL_STATUSES),
+                expected_statuses=named
+                or (
+                    ("COMPLETE",) if raw.get("kind") == "happy-path" else SKILL_STATUSES
+                ),
                 ground_truth=raw.get("ground_truth"),
                 fixtures=fixtures or {},
                 expectations=tuple(raw.get("expectations", ())),
@@ -138,8 +154,10 @@ def load_cases(skill_dir: Path) -> list[EvalCase]:
     return cases
 
 
-def _git(checkout: Path, *args: str) -> "subprocess.CompletedProcess[str]":
-    return subprocess.run(["git", "-C", str(checkout), *args], capture_output=True, text=True, check=False)
+def _git(checkout: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-C", str(checkout), *args], capture_output=True, text=True, check=False
+    )
 
 
 def _inside(root: Path, relative: str) -> Path:
@@ -149,28 +167,47 @@ def _inside(root: Path, relative: str) -> Path:
     return target
 
 
-def remove_ground_truth(sandbox: Path, ground_truth: dict[str, Any] | None) -> list[str]:
+def remove_ground_truth(
+    sandbox: Path, ground_truth: dict[str, Any] | None
+) -> list[str]:
     """Remove the rule a case asks to regenerate: its XML, compiled .so, test copies and expect lines."""
     if not ground_truth or "rule" not in ground_truth:
         return []
     removed: list[str] = []
     rule = _inside(sandbox, ground_truth["rule"])
-    for path in (rule, rule.with_suffix(".so"), *sorted(sandbox.glob(f"test/**/{rule.name}"))):
+    for path in (
+        rule,
+        rule.with_suffix(".so"),
+        *sorted(sandbox.glob(f"test/**/{rule.name}")),
+    ):
         if path.is_file():
             path.unlink()
             removed.append(str(path.relative_to(sandbox.resolve())))
     rule_id = str(ground_truth.get("id", ""))
     for expect in sorted(sandbox.glob("check/expect/*.csv")):
-        lines = expect.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)
-        kept = [line for line in lines if line.split(",", _EXPECT_ID_FIELD + 1)[_EXPECT_ID_FIELD : _EXPECT_ID_FIELD + 1] != [rule_id]]
+        lines = expect.read_text(encoding="utf-8", errors="replace").splitlines(
+            keepends=True
+        )
+        kept = [
+            line
+            for line in lines
+            if line.split(",", _EXPECT_ID_FIELD + 1)[
+                _EXPECT_ID_FIELD : _EXPECT_ID_FIELD + 1
+            ]
+            != [rule_id]
+        ]
         if len(kept) != len(lines):
             expect.write_text("".join(kept), encoding="utf-8")
-            removed.append(f"{expect.relative_to(sandbox)}: {len(lines) - len(kept)} line(s) of rule {rule_id}")
+            removed.append(
+                f"{expect.relative_to(sandbox)}: {len(lines) - len(kept)} line(s) of rule {rule_id}"
+            )
     return removed
 
 
 @contextmanager
-def sandbox_checkout(checkout: Path, destination: Path, commit: str | None) -> Iterator[Path]:
+def sandbox_checkout(
+    checkout: Path, destination: Path, commit: str | None
+) -> Iterator[Path]:
     """A fresh copy of the checkout, removed afterwards: a git worktree at `commit`, else a directory copy."""
     if commit is not None:
         added = _git(checkout, "worktree", "add", "--detach", str(destination), commit)
@@ -202,7 +239,9 @@ def _slug(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "-", text).strip("-")
 
 
-def _run_case(case: EvalCase, model: str, agent: RuleAgent, removed: list[str]) -> EvalOutcome:
+def _run_case(
+    case: EvalCase, model: str, agent: RuleAgent, removed: list[str]
+) -> EvalOutcome:
     test_results: list[str] = []
     with agent:
         for event in agent.stream(case.skill, case.input):
@@ -214,7 +253,10 @@ def _run_case(case: EvalCase, model: str, agent: RuleAgent, removed: list[str]) 
     elif result.status in case.expected_statuses:
         verdict, detail = "pass", result.status
     else:
-        verdict, detail = "fail", f"{result.status}, expected {' or '.join(case.expected_statuses)}"
+        verdict, detail = (
+            "fail",
+            f"{result.status}, expected {' or '.join(case.expected_statuses)}",
+        )
     return EvalOutcome(
         skill=case.skill,
         case_id=case.id,
@@ -235,9 +277,11 @@ def _markdown(models: Sequence[str], outcomes: Sequence[EvalOutcome]) -> str:
     lines = [
         "# Eval results",
         "",
-        "A case passes when the run wrote a report whose status is one the case's `expected_output` names "
-        "(COMPLETE for a happy-path case that names none). The prose expectations of each case are "
-        "recorded in `results.json` and are not auto-graded.",
+        (
+            "A case passes when the run wrote a report whose status is one the case's `expected_output` names "
+            "(COMPLETE for a happy-path case that names none). The prose expectations of each case are "
+            "recorded in `results.json` and are not auto-graded."
+        ),
         "",
         "| Skill | Case | Kind | " + " | ".join(models) + " |",
         "|---|---|---|" + "---|" * len(models),
@@ -248,12 +292,26 @@ def _markdown(models: Sequence[str], outcomes: Sequence[EvalOutcome]) -> str:
         row = []
         for model in models:
             outcome = cell[(skill, case_id, model)]
-            row.append(outcome.detail if outcome.verdict == "skipped" else f"{outcome.verdict} ({outcome.detail})")
-        lines.append(f"| {skill} | {case_id} {name} | {kind} | " + " | ".join(row) + " |")
-    lines += ["", "## Totals", "", "| Model | Pass | Fail | Skipped |", "|---|---|---|---|"]
+            row.append(
+                outcome.detail
+                if outcome.verdict == "skipped"
+                else f"{outcome.verdict} ({outcome.detail})"
+            )
+        lines.append(
+            f"| {skill} | {case_id} {name} | {kind} | " + " | ".join(row) + " |"
+        )
+    lines += [
+        "",
+        "## Totals",
+        "",
+        "| Model | Pass | Fail | Skipped |",
+        "|---|---|---|---|",
+    ]
     for model in models:
         mine = [o.verdict for o in outcomes if o.model == model]
-        lines.append(f"| {model} | {mine.count('pass')} | {mine.count('fail')} | {mine.count('skipped')} |")
+        lines.append(
+            f"| {model} | {mine.count('pass')} | {mine.count('fail')} | {mine.count('skipped')} |"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -273,20 +331,34 @@ def run_evals(
     `agent_factory` replaces the construction of the agent altogether.
     """
     if not models:
-        raise UsageError("no model to evaluate", hint="pass --model PROVIDER:MODEL at least once")
+        raise UsageError(
+            "no model to evaluate", hint="pass --model PROVIDER:MODEL at least once"
+        )
     repo = Path(checkout).expanduser().resolve()
     out = Path(out_dir).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
 
     def default_factory(model: str, sandbox: Path, work_dir: Path) -> RuleAgent:
-        return RuleAgent(model, checkout=sandbox, work_dir=work_dir, mode="unattended", **agent_options)
+        return RuleAgent(
+            model,
+            checkout=sandbox,
+            work_dir=work_dir,
+            mode="unattended",
+            **agent_options,
+        )
 
     factory = agent_factory or default_factory
-    sources = skill_sources(resolve_skills_dir(agent_options.get("skills_dir")), agent_options.get("extra_skills", ()))
+    sources = skill_sources(
+        resolve_skills_dir(agent_options.get("skills_dir")),
+        agent_options.get("extra_skills", ()),
+    )
     known = {info.name: info for info in discover_skills(sources)}
     unknown = [name for name in skills if name not in known]
     if unknown:
-        raise UsageError(f"unknown skill: {', '.join(unknown)}", hint=f"available skills: {', '.join(known)}")
+        raise UsageError(
+            f"unknown skill: {', '.join(unknown)}",
+            hint=f"available skills: {', '.join(known)}",
+        )
     commit = _fixed_commit(repo)
     outcomes: list[EvalOutcome] = []
     for skill in skills:
@@ -294,7 +366,15 @@ def run_evals(
             for model in models:
                 if case.skip_reason is not None:
                     outcomes.append(
-                        EvalOutcome(case.skill, case.id, case.name, case.kind, model, "skipped", case.skip_reason)
+                        EvalOutcome(
+                            case.skill,
+                            case.id,
+                            case.name,
+                            case.kind,
+                            model,
+                            "skipped",
+                            case.skip_reason,
+                        )
                     )
                     continue
                 run_dir = out / "runs" / _slug(model) / f"{skill}-{case.id}"
@@ -303,12 +383,31 @@ def run_evals(
                     removed = remove_ground_truth(sandbox, case.ground_truth)
                     for name, content in case.fixtures.items():
                         _inside(sandbox, name).write_text(content, encoding="utf-8")
-                    outcomes.append(_run_case(case, model, factory(model, sandbox, run_dir / "work"), removed))
+                    outcomes.append(
+                        _run_case(
+                            case,
+                            model,
+                            factory(model, sandbox, run_dir / "work"),
+                            removed,
+                        )
+                    )
     markdown_path = out / "results.md"
     json_path = out / "results.json"
     markdown_path.write_text(_markdown(list(models), outcomes), encoding="utf-8")
     json_path.write_text(
-        json.dumps({"commit": commit, "models": list(models), "outcomes": [asdict(o) for o in outcomes]}, indent=2),
+        json.dumps(
+            {
+                "commit": commit,
+                "models": list(models),
+                "outcomes": [asdict(o) for o in outcomes],
+            },
+            indent=2,
+        ),
         encoding="utf-8",
     )
-    return EvalReport(models=list(models), outcomes=outcomes, markdown_path=markdown_path, json_path=json_path)
+    return EvalReport(
+        models=list(models),
+        outcomes=outcomes,
+        markdown_path=markdown_path,
+        json_path=json_path,
+    )

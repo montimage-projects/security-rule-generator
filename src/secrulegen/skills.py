@@ -67,7 +67,10 @@ def resolve_skills_dir(
     the source checkout's `skills/`, then the copy packaged in the wheel.
     """
     environ = os.environ if env is None else env
-    for label, value in (("skills_dir", explicit), (SKILLS_DIR_ENV, environ.get(SKILLS_DIR_ENV))):
+    for label, value in (
+        ("skills_dir", explicit),
+        (SKILLS_DIR_ENV, environ.get(SKILLS_DIR_ENV)),
+    ):
         if value:
             chosen = Path(value).expanduser()
             if not _has_skills(chosen):
@@ -88,7 +91,9 @@ def resolve_skills_dir(
     )
 
 
-def skill_sources(skills_dir: Path, extra_skills: Iterable[str | os.PathLike[str]] = ()) -> list[Path]:
+def skill_sources(
+    skills_dir: Path, extra_skills: Iterable[str | os.PathLike[str]] = ()
+) -> list[Path]:
     """Return the real paths of every directory that holds skill folders.
 
     An `extra_skills` entry is either a directory of skill folders or one skill folder.
@@ -135,12 +140,19 @@ def load_skill(folder: Path) -> SkillInfo:
     text = skill_md.read_text(encoding="utf-8")
     parts = text.split("---", 2)
     if len(parts) < 3 or parts[0].strip():
-        raise UsageError(f"{skill_md} has no YAML frontmatter", hint="start the file with a '---' block")
+        raise UsageError(
+            f"{skill_md} has no YAML frontmatter",
+            hint="start the file with a '---' block",
+        )
     try:
         meta = yaml.safe_load(parts[1])
     except yaml.YAMLError as exc:
         raise UsageError(f"{skill_md} frontmatter is not valid YAML: {exc}") from exc
-    if not isinstance(meta, dict) or not meta.get("name") or not meta.get("description"):
+    if (
+        not isinstance(meta, dict)
+        or not meta.get("name")
+        or not meta.get("description")
+    ):
         raise UsageError(f"{skill_md} frontmatter needs 'name' and 'description'")
     if meta["name"] != folder.name:
         raise UsageError(
@@ -148,7 +160,11 @@ def load_skill(folder: Path) -> SkillInfo:
             hint="rename the folder or the skill so they match",
         )
     metadata = meta.get("metadata")
-    version = str(metadata["version"]) if isinstance(metadata, dict) and "version" in metadata else ""
+    version = (
+        str(metadata["version"])
+        if isinstance(metadata, dict) and "version" in metadata
+        else ""
+    )
     return SkillInfo(
         name=str(meta["name"]),
         version=version,

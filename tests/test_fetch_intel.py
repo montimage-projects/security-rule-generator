@@ -24,74 +24,122 @@ SKILLS = (
     "suricata-to-mmt-rule",
 )
 
-BUNDLE = json.dumps({
-    "type": "bundle",
-    "objects": [
-        {
-            "type": "attack-pattern",
-            "name": "Port Scanning",
-            "external_references": [
-                {"source_name": "capec", "external_id": "CAPEC-300",
-                 "url": "https://capec.mitre.org/data/definitions/300.html"},
-                {"source_name": "ATTACK", "external_id": "T1046",
-                 "url": "https://attack.mitre.org/wiki/Technique/T1046"},
-            ],
-        },
-        {
-            "type": "attack-pattern",
-            "name": "Password Brute Forcing",
-            "external_references": [
-                {"source_name": "capec", "external_id": "CAPEC-49",
-                 "url": "https://capec.mitre.org/data/definitions/49.html"},
-                {"source_name": "ATTACK", "external_id": "T1110.001",
-                 "url": "https://attack.mitre.org/wiki/Technique/T1110/001"},
-                {"source_name": "cwe", "external_id": "CWE-521",
-                 "url": "http://cwe.mitre.org/data/definitions/521.html"},
-                {"source_name": "cwe", "external_id": "CWE-307",
-                 "url": "http://cwe.mitre.org/data/definitions/307.html"},
-            ],
-        },
-        {
-            "type": "attack-pattern",
-            "name": "Brute Force",
-            "external_references": [
-                {"source_name": "capec", "external_id": "CAPEC-112",
-                 "url": "https://capec.mitre.org/data/definitions/112.html"},
-                {"source_name": "ATTACK", "external_id": "T1110",
-                 "url": "https://attack.mitre.org/wiki/Technique/T1110"},
-                {"source_name": "cwe", "external_id": "CWE-307",
-                 "url": "http://cwe.mitre.org/data/definitions/307.html"},
-            ],
-        },
-        {
-            "type": "attack-pattern",
-            "name": "Direct Floyd",
-            "external_references": [
-                {"source_name": "capec", "external_id": "CAPEC-125",
-                 "url": "https://capec.mitre.org/data/definitions/125.html"},
-                {"source_name": "ATTACK", "external_id": "T1498.001",
-                 "url": "https://attack.mitre.org/wiki/Technique/T1498/001"},
-            ],
-        },
-        {
-            "type": "attack-pattern",
-            "name": "A CAPEC with no ATT&CK mapping",
-            "external_references": [
-                {"source_name": "capec", "external_id": "CAPEC-1",
-                 "url": "https://capec.mitre.org/data/definitions/1.html"},
-                {"source_name": "cwe", "external_id": "CWE-276",
-                 "url": "http://cwe.mitre.org/data/definitions/276.html"},
-            ],
-        },
-        {"type": "course-of-action", "name": "a mitigation, never an attack pattern",
-         "external_references": [{"source_name": "cwe", "external_id": "CWE-307"}]},
-    ],
-})
+BUNDLE = json.dumps(
+    {
+        "type": "bundle",
+        "objects": [
+            {
+                "type": "attack-pattern",
+                "name": "Port Scanning",
+                "external_references": [
+                    {
+                        "source_name": "capec",
+                        "external_id": "CAPEC-300",
+                        "url": "https://capec.mitre.org/data/definitions/300.html",
+                    },
+                    {
+                        "source_name": "ATTACK",
+                        "external_id": "T1046",
+                        "url": "https://attack.mitre.org/wiki/Technique/T1046",
+                    },
+                ],
+            },
+            {
+                "type": "attack-pattern",
+                "name": "Password Brute Forcing",
+                "external_references": [
+                    {
+                        "source_name": "capec",
+                        "external_id": "CAPEC-49",
+                        "url": "https://capec.mitre.org/data/definitions/49.html",
+                    },
+                    {
+                        "source_name": "ATTACK",
+                        "external_id": "T1110.001",
+                        "url": "https://attack.mitre.org/wiki/Technique/T1110/001",
+                    },
+                    {
+                        "source_name": "cwe",
+                        "external_id": "CWE-521",
+                        "url": "http://cwe.mitre.org/data/definitions/521.html",
+                    },
+                    {
+                        "source_name": "cwe",
+                        "external_id": "CWE-307",
+                        "url": "http://cwe.mitre.org/data/definitions/307.html",
+                    },
+                ],
+            },
+            {
+                "type": "attack-pattern",
+                "name": "Brute Force",
+                "external_references": [
+                    {
+                        "source_name": "capec",
+                        "external_id": "CAPEC-112",
+                        "url": "https://capec.mitre.org/data/definitions/112.html",
+                    },
+                    {
+                        "source_name": "ATTACK",
+                        "external_id": "T1110",
+                        "url": "https://attack.mitre.org/wiki/Technique/T1110",
+                    },
+                    {
+                        "source_name": "cwe",
+                        "external_id": "CWE-307",
+                        "url": "http://cwe.mitre.org/data/definitions/307.html",
+                    },
+                ],
+            },
+            {
+                "type": "attack-pattern",
+                "name": "Direct Floyd",
+                "external_references": [
+                    {
+                        "source_name": "capec",
+                        "external_id": "CAPEC-125",
+                        "url": "https://capec.mitre.org/data/definitions/125.html",
+                    },
+                    {
+                        "source_name": "ATTACK",
+                        "external_id": "T1498.001",
+                        "url": "https://attack.mitre.org/wiki/Technique/T1498/001",
+                    },
+                ],
+            },
+            {
+                "type": "attack-pattern",
+                "name": "A CAPEC with no ATT&CK mapping",
+                "external_references": [
+                    {
+                        "source_name": "capec",
+                        "external_id": "CAPEC-1",
+                        "url": "https://capec.mitre.org/data/definitions/1.html",
+                    },
+                    {
+                        "source_name": "cwe",
+                        "external_id": "CWE-276",
+                        "url": "http://cwe.mitre.org/data/definitions/276.html",
+                    },
+                ],
+            },
+            {
+                "type": "course-of-action",
+                "name": "a mitigation, never an attack pattern",
+                "external_references": [
+                    {"source_name": "cwe", "external_id": "CWE-307"}
+                ],
+            },
+        ],
+    }
+)
 
 
 def load_module(skill):
     script = REAL_SKILLS / skill / "scripts" / "fetch_intel.py"
-    spec = importlib.util.spec_from_file_location(f"fetch_intel_{skill.replace('-', '_')}", script)
+    spec = importlib.util.spec_from_file_location(
+        f"fetch_intel_{skill.replace('-', '_')}", script
+    )
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     spec.loader.exec_module(module)
@@ -105,8 +153,7 @@ def fi(request):
 
 def run_cli(fi, argv):
     out, err = io.StringIO(), io.StringIO()
-    with redirect_stdout(out), redirect_stderr(err), \
-         pytest.MonkeyPatch.context() as mp:
+    with redirect_stdout(out), redirect_stderr(err), pytest.MonkeyPatch.context() as mp:
         mp.setattr(sys, "argv", argv)
         try:
             fi.main()
@@ -119,14 +166,23 @@ def run_cli(fi, argv):
 def test_capec_variants_are_sorted_with_id_name_url_and_matched_id(fi):
     rows = fi.capec_variants_for(BUNDLE, "T1046")
 
-    assert rows == [("CAPEC-300", "Port Scanning",
-                     "https://capec.mitre.org/data/definitions/300.html", "T1046")]
+    assert rows == [
+        (
+            "CAPEC-300",
+            "Port Scanning",
+            "https://capec.mitre.org/data/definitions/300.html",
+            "T1046",
+        )
+    ]
 
 
 def test_a_subtechnique_also_inherits_its_parent_mappings(fi):
     rows = fi.capec_variants_for(BUNDLE, "T1110.001")
 
-    assert [(r[0], r[3]) for r in rows] == [("CAPEC-49", "T1110.001"), ("CAPEC-112", "T1110")]
+    assert [(r[0], r[3]) for r in rows] == [
+        ("CAPEC-49", "T1110.001"),
+        ("CAPEC-112", "T1110"),
+    ]
 
 
 def test_a_technique_with_no_mapping_gives_an_empty_list(fi):
@@ -167,7 +223,9 @@ def test_a_parent_fallback_row_is_labelled(fi, tmp_path, monkeypatch):
     assert "(via parent" not in direct
 
 
-def test_capec_with_no_mapping_points_at_mapped_subtechniques(fi, tmp_path, monkeypatch):
+def test_capec_with_no_mapping_points_at_mapped_subtechniques(
+    fi, tmp_path, monkeypatch
+):
     bundle = tmp_path / "stix-capec.json"
     bundle.write_text(BUNDLE, encoding="utf-8")
     monkeypatch.setenv("FETCH_INTEL_CAPEC_URL", f"file://{bundle}")
@@ -183,7 +241,9 @@ def test_capec_bundle_flag_reads_a_local_bundle(fi, tmp_path):
     bundle = tmp_path / "stix-capec.json"
     bundle.write_text(BUNDLE, encoding="utf-8")
 
-    code, out, _ = run_cli(fi, ["fetch_intel.py", "T1046", "--capec", "--bundle", str(bundle)])
+    code, out, _ = run_cli(
+        fi, ["fetch_intel.py", "T1046", "--capec", "--bundle", str(bundle)]
+    )
 
     assert code == 0
     assert "CAPEC-300 Port Scanning" in out
@@ -202,8 +262,16 @@ def test_capec_bundle_flag_errors(fi, tmp_path):
     assert code == 1
     assert "--bundle needs a path" in err
 
-    code, _, err = run_cli(fi, ["fetch_intel.py", "T1046", "--capec", "--bundle",
-                              str(tmp_path / "no-such.json")])
+    code, _, err = run_cli(
+        fi,
+        [
+            "fetch_intel.py",
+            "T1046",
+            "--capec",
+            "--bundle",
+            str(tmp_path / "no-such.json"),
+        ],
+    )
     assert code == 3
     assert "could not fetch T1046" in err
 
@@ -222,11 +290,18 @@ def test_capec_rejects_ids_that_are_neither_a_technique_nor_a_cve(fi):
     code, _, err = run_cli(fi, ["fetch_intel.py", "CAPEC-300", "--capec"])
 
     assert code == 1
-    assert "--capec applies to an ATT&CK technique id (T1234 or T1234.001) or a CVE id" in err
+    assert (
+        "--capec applies to an ATT&CK technique id (T1234 or T1234.001) or a CVE id"
+        in err
+    )
 
 
 def test_usage_errors_exit_1(fi):
-    for argv in (["fetch_intel.py", "--capec"], ["fetch_intel.py", "--bogus"], ["fetch_intel.py"]):
+    for argv in (
+        ["fetch_intel.py", "--capec"],
+        ["fetch_intel.py", "--bogus"],
+        ["fetch_intel.py"],
+    ):
         code, _, _ = run_cli(fi, argv)
 
         assert code == 1, argv
@@ -247,32 +322,60 @@ def test_the_user_agent_names_the_skill_the_copy_runs_from(skill):
 
 # --- #87: CVE -> CWE -> CAPEC ----------------------------------------------------------------------
 
+
 def cve_program(cid, problem_types, adp_problem_types=None):
     """A cveawg.mitre.org record of the real shape, reduced to the fields fetch_intel.py reads."""
-    record = {"containers": {"cna": {
-        "descriptions": [{"lang": "en", "value": f"{cid} lets an attacker guess passwords."}],
-        "problemTypes": [{"descriptions": problem_types}],
-        "references": [{"url": "https://example.com/advisory"}],
-    }}}
+    record = {
+        "containers": {
+            "cna": {
+                "descriptions": [
+                    {"lang": "en", "value": f"{cid} lets an attacker guess passwords."}
+                ],
+                "problemTypes": [{"descriptions": problem_types}],
+                "references": [{"url": "https://example.com/advisory"}],
+            }
+        }
+    }
     if adp_problem_types is not None:
-        record["containers"]["adp"] = [{"problemTypes": [{"descriptions": adp_problem_types}]}]
+        record["containers"]["adp"] = [
+            {"problemTypes": [{"descriptions": adp_problem_types}]}
+        ]
     return json.dumps(record)
 
 
 def nvd(cid, weaknesses):
     """An NVD API 2.0 answer of the real shape."""
-    return json.dumps({"vulnerabilities": [{"cve": {
-        "id": cid,
-        "descriptions": [{"lang": "en", "value": f"{cid} from NVD."}],
-        "weaknesses": [{"source": "nvd@nist.gov", "type": "Primary",
-                        "description": [{"lang": "en", "value": w} for w in weaknesses]}],
-        "metrics": {},
-        "references": [],
-    }}]})
+    return json.dumps(
+        {
+            "vulnerabilities": [
+                {
+                    "cve": {
+                        "id": cid,
+                        "descriptions": [{"lang": "en", "value": f"{cid} from NVD."}],
+                        "weaknesses": [
+                            {
+                                "source": "nvd@nist.gov",
+                                "type": "Primary",
+                                "description": [
+                                    {"lang": "en", "value": w} for w in weaknesses
+                                ],
+                            }
+                        ],
+                        "metrics": {},
+                        "references": [],
+                    }
+                }
+            ]
+        }
+    )
 
 
-CWE_307 = {"lang": "en", "type": "CWE", "cweId": "CWE-307",
-           "description": "CWE-307 Improper Restriction of Excessive Authentication Attempts"}
+CWE_307 = {
+    "lang": "en",
+    "type": "CWE",
+    "cweId": "CWE-307",
+    "description": "CWE-307 Improper Restriction of Excessive Authentication Attempts",
+}
 
 
 @pytest.fixture
@@ -293,7 +396,13 @@ def sources(tmp_path, monkeypatch):
 
 
 def test_cwe_ids_skips_nvd_placeholders_and_sorts_numerically(fi):
-    texts = ["CWE-79 Improper Neutralization", "NVD-CWE-noinfo", "NVD-CWE-Other", "CWE-20", "CWE-79"]
+    texts = [
+        "CWE-79 Improper Neutralization",
+        "NVD-CWE-noinfo",
+        "NVD-CWE-Other",
+        "CWE-20",
+        "CWE-79",
+    ]
 
     assert fi.cwe_ids(texts) == ["CWE-20", "CWE-79"]
 
@@ -302,8 +411,18 @@ def test_capec_for_cwes_lists_the_patterns_linked_to_any_cwe(fi):
     rows = fi.capec_for_cwes(BUNDLE, ["CWE-307", "CWE-521"])
 
     assert rows == [
-        ("CAPEC-49", "Password Brute Forcing", "https://capec.mitre.org/data/definitions/49.html", ["CWE-307", "CWE-521"]),
-        ("CAPEC-112", "Brute Force", "https://capec.mitre.org/data/definitions/112.html", ["CWE-307"]),
+        (
+            "CAPEC-49",
+            "Password Brute Forcing",
+            "https://capec.mitre.org/data/definitions/49.html",
+            ["CWE-307", "CWE-521"],
+        ),
+        (
+            "CAPEC-112",
+            "Brute Force",
+            "https://capec.mitre.org/data/definitions/112.html",
+            ["CWE-307"],
+        ),
     ]
     assert fi.capec_for_cwes(BUNDLE, ["CWE-79"]) == []
 
@@ -318,15 +437,34 @@ def test_cve_capec_lists_linked_patterns_citing_the_record_and_the_bundle(fi, so
     assert f"Source: file://{sources.root}/cve/CVE-2099-0001.json" in out
     assert f"Source: file://{sources.root}/stix-capec.json" in out
     assert "**Weakness:** CWE-307" in out
-    assert "- CAPEC-49 Password Brute Forcing — https://capec.mitre.org/data/definitions/49.html (via CWE-307)" in out
-    assert "- CAPEC-112 Brute Force — https://capec.mitre.org/data/definitions/112.html (via CWE-307)" in out
+    assert (
+        "- CAPEC-49 Password Brute Forcing — https://capec.mitre.org/data/definitions/49.html (via CWE-307)"
+        in out
+    )
+    assert (
+        "- CAPEC-112 Brute Force — https://capec.mitre.org/data/definitions/112.html (via CWE-307)"
+        in out
+    )
     assert "CAPEC-1 " not in out
     assert "confirm each on its capec.mitre.org page" in out
 
 
 def test_cve_capec_reads_a_cwe_only_an_adp_container_names(fi, sources):
-    sources("cve/CVE-2099-0002.json", cve_program("CVE-2099-0002", [], [{"lang": "en", "type": "CWE", "cweId": "CWE-521",
-                                                                          "description": "Weak Password Requirements"}]))
+    sources(
+        "cve/CVE-2099-0002.json",
+        cve_program(
+            "CVE-2099-0002",
+            [],
+            [
+                {
+                    "lang": "en",
+                    "type": "CWE",
+                    "cweId": "CWE-521",
+                    "description": "Weak Password Requirements",
+                }
+            ],
+        ),
+    )
 
     code, out, _ = run_cli(fi, ["fetch_intel.py", "CVE-2099-0002", "--capec"])
 
@@ -336,7 +474,12 @@ def test_cve_capec_reads_a_cwe_only_an_adp_container_names(fi, sources):
 
 
 def test_cve_capec_falls_back_to_nvd_for_the_cwe(fi, sources):
-    sources("cve/CVE-2099-0003.json", cve_program("CVE-2099-0003", [{"lang": "en", "type": "text", "description": "n/a"}]))
+    sources(
+        "cve/CVE-2099-0003.json",
+        cve_program(
+            "CVE-2099-0003", [{"lang": "en", "type": "text", "description": "n/a"}]
+        ),
+    )
     sources("nvd/CVE-2099-0003.json", nvd("CVE-2099-0003", ["CWE-307"]))
 
     code, out, _ = run_cli(fi, ["fetch_intel.py", "CVE-2099-0003", "--capec"])
@@ -347,9 +490,14 @@ def test_cve_capec_falls_back_to_nvd_for_the_cwe(fi, sources):
     assert "CAPEC-49 Password Brute Forcing" in out
 
 
-def test_cve_capec_with_no_cwe_says_none_without_fetching_the_bundle(fi, sources, monkeypatch):
+def test_cve_capec_with_no_cwe_says_none_without_fetching_the_bundle(
+    fi, sources, monkeypatch
+):
     sources("cve/CVE-2099-0004.json", cve_program("CVE-2099-0004", []))
-    sources("nvd/CVE-2099-0004.json", nvd("CVE-2099-0004", ["NVD-CWE-noinfo", "NVD-CWE-Other"]))
+    sources(
+        "nvd/CVE-2099-0004.json",
+        nvd("CVE-2099-0004", ["NVD-CWE-noinfo", "NVD-CWE-Other"]),
+    )
     monkeypatch.setenv("FETCH_INTEL_CAPEC_URL", "file:///nonexistent/stix-capec.json")
 
     code, out, err = run_cli(fi, ["fetch_intel.py", "CVE-2099-0004", "--capec"])
@@ -372,8 +520,20 @@ def test_cve_capec_says_which_source_failed_when_it_finds_no_cwe(fi, sources):
 
 
 def test_cve_capec_with_no_linked_pattern_says_none(fi, sources):
-    sources("cve/CVE-2099-0005.json", cve_program("CVE-2099-0005", [
-        {"lang": "en", "type": "CWE", "cweId": "CWE-79", "description": "CWE-79 Improper Neutralization of Input"}]))
+    sources(
+        "cve/CVE-2099-0005.json",
+        cve_program(
+            "CVE-2099-0005",
+            [
+                {
+                    "lang": "en",
+                    "type": "CWE",
+                    "cweId": "CWE-79",
+                    "description": "CWE-79 Improper Neutralization of Input",
+                }
+            ],
+        ),
+    )
 
     code, out, _ = run_cli(fi, ["fetch_intel.py", "CVE-2099-0005", "--capec"])
 
@@ -388,7 +548,9 @@ def test_cve_capec_reads_a_local_bundle(fi, sources, monkeypatch):
     monkeypatch.setenv("FETCH_INTEL_CAPEC_URL", "file:///nonexistent/stix-capec.json")
     bundle = sources.root / "stix-capec.json"
 
-    code, out, _ = run_cli(fi, ["fetch_intel.py", "CVE-2099-0001", "--capec", "--bundle", str(bundle)])
+    code, out, _ = run_cli(
+        fi, ["fetch_intel.py", "CVE-2099-0001", "--capec", "--bundle", str(bundle)]
+    )
 
     assert code == 0
     assert f"Source: {bundle}" in out
@@ -422,4 +584,7 @@ def test_a_plain_cve_lookup_reads_the_overridden_source(fi, sources):
 
     assert code == 0
     assert "Source: https://www.cve.org/CVERecord?id=CVE-2099-0001" in out
-    assert "**Weakness:** CWE-307 Improper Restriction of Excessive Authentication Attempts" in out
+    assert (
+        "**Weakness:** CWE-307 Improper Restriction of Excessive Authentication Attempts"
+        in out
+    )
