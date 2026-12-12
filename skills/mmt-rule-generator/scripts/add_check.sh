@@ -27,8 +27,22 @@
 # Exit: 0 registered, 2 a check failed, 1 usage/environment error.
 set -u
 # COPIED: a check/pcap copy this run created; removed again when the run fails before the expect is written
-COPIED=""; OUT=""
-cleanup() { local rc=$?; [ -n "$OUT" ] && rm -rf "$OUT"; [ "$rc" -ne 0 ] && [ -n "$COPIED" ] && rm -f "$COPIED"; }
+# BACKUP: the previous bytes of a check/pcap trace that --regen replaced (TARGET); put back when the run
+# fails before the expect is written, so the old pcap and the old expect still belong together
+COPIED=""; OUT=""; BACKUP=""; TARGET=""; REPLACED=""
+cleanup() {
+  local rc=$?
+  [ -n "$OUT" ] && rm -rf "$OUT"
+  if [ "$rc" -ne 0 ]; then
+    [ -n "$COPIED" ] && rm -f "$COPIED"
+    if [ -n "$BACKUP" ]; then
+      mv -f "$BACKUP" "$TARGET" && echo "note: restored the previous $TARGET" >&2
+    fi
+  elif [ -n "$BACKUP" ]; then
+    rm -f "$BACKUP"
+  fi
+  return "$rc"
+}
 trap cleanup EXIT
 die() { echo "Error: $*" >&2; exit 1; }
 ID=""; PCAP=""; NAME=""; REGEN=0; BENIGN=0
@@ -62,6 +76,10 @@ case "$PCAP_ABS" in
      if [ "$BENIGN" = 1 ] && [ -f "check/pcap/$NAME.pcap" ] && ! cmp -s "$PCAP_ABS" "check/pcap/$NAME.pcap"; then
        [ "$REGEN" = 1 ] || die "check/pcap/$NAME.pcap already holds a different trace (the scenario was re-run?); re-run with --regen to replace it and its expect"
        echo "WARN --regen replacing check/pcap/$NAME.pcap with $PCAP" >&2
+       BACKUP="$(mktemp "${TMPDIR:-/tmp}/add_check.pcap.XXXXXX")" || die "cannot create a backup of check/pcap/$NAME.pcap"
+       TARGET="check/pcap/$NAME.pcap"
+       cp -p "$TARGET" "$BACKUP" || { rm -f "$BACKUP"; BACKUP=""; die "cannot back up $TARGET"; }
+       REPLACED="; check/pcap/$NAME.pcap replaced (--regen)"
      fi
      [ -f "check/pcap/$NAME.pcap" ] || COPIED="check/pcap/$NAME.pcap"
      cp "$PCAP_ABS" "check/pcap/$NAME.pcap" || die "cannot copy $PCAP to check/pcap/$NAME.pcap";;
@@ -126,13 +144,14 @@ else
 fi
 cp "$OUT/expect.csv" "$EXPECT"
 COPIED=""   # pcap and expect now belong together; a failing make below keeps both for inspection
+[ -n "$BACKUP" ] && rm -f "$BACKUP"; BACKUP=""
 
 out="$(make -s "_check.$NAME" 2>&1)"
 if [ $? -ne 0 ] || grep -q "execution log:" <<<"$out" || ! grep -q "=> OK" <<<"$out"; then
   echo "$out" | tail -10 >&2; echo "FAIL make _check.$NAME after registering rule $ID" >&2; exit 2
 fi
 if [ "$BENIGN" = 1 ]; then
-  echo "PASS check/expect/$NAME.csv: rule $ID raised 0 alerts on the benign trace, $OTHERS; make _check.$NAME => OK"
+  echo "PASS check/expect/$NAME.csv: rule $ID raised 0 alerts on the benign trace, $OTHERS$REPLACED; make _check.$NAME => OK"
 else
   echo "PASS check/expect/$NAME.csv: $NEW line(s) for rule $ID added, $OTHERS; make _check.$NAME => OK"
 fi
