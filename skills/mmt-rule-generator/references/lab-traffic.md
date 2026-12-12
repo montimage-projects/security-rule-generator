@@ -51,7 +51,7 @@ Read cyberlab's hand-off report and `<lab>/out/`:
 Then this skill's own checks, before writing or testing the rule:
 
 1. `$S/probe_attrs.sh <lab>/out/attack.pcap <attributes>`: MMT-DPI must extract them **with the counts tshark shows** in `<lab>/out/verify.json`. A smaller count (tshark 100 RST_STREAM, MMT 0) means DPI misses messages: WORKAROUND/GAP (`dpi-gap.md`), not a rule bug.
-2. Copy the traces to `check/pcap/<id>.<short_name>.pcap` (and `<id>.<short_name>_benign.pcap` if registered). No other files go into `check/pcap/`.
+2. Copy the traces to `check/pcap/<id>.<short_name>.pcap` (and `<id>.<short_name>_benign.pcap` if registered, with `add_check.sh --benign`). No other files go into `check/pcap/`, apart from the shared scenario traces of the [default benign set](#default-benign-set), which `add_check.sh --benign` copies there itself.
 3. Run `$S/test_rule.sh` with them (SKILL.md, Step 6).
 
 Commit with the rule: the lab directory's `mission.md`, `expect.json`, lab files, `out/*.provenance.json` and `out/verify.json`. Never commit `out/*.pcap` (they are in `check/pcap/`) or `out/*.log`. Tear down with `$CL/cyberlab down <lab>` only; `cyberlab nuke` removes other missions' labs.
@@ -60,7 +60,7 @@ Commit with the rule: the lab directory's `mission.md`, `expect.json`, lab files
 
 Every attack mission also takes cyberlab's **default benign set**: the traces of the shared `benign-noise` lab, one per scenario, each a benign behaviour that real networks carry and tidy benign traces miss (montimage-projects/cyberlab#53). A rule that is silent on its own `benign.pcap` can still alert on them. They are extra false-positive evidence and never replace the mission's own `benign.pcap` (`research-and-evidence.md`).
 
-**One shared lab, built once.** `benign-noise` is its own cyberlab mission (cyberlab's *Benign scenario library (shared)* shape), not part of the rule's mission, and every rule reuses it: `check/lab/benign-noise/`, in the pinned checkout next to the rule labs (the `$S` scripts run in the MMT container and must see the pcaps). Its traces stay there: never copy them to `check/pcap/`.
+**One shared lab, built once.** `benign-noise` is its own cyberlab mission (cyberlab's *Benign scenario library (shared)* shape), not part of the rule's mission, and every rule reuses it: `check/lab/benign-noise/`, in the pinned checkout next to the rule labs (the `$S` scripts run in the MMT container and must see the pcaps). Its traces stay there: never copy them to `check/pcap/` by hand. `add_check.sh --benign` copies each registered scenario once, as `check/pcap/benign-noise.<scenario>.pcap`, shared by every rule (see *In the regression suite* below).
 
 ```bash
 $CL/cyberlab new "check/lab/benign-noise" --from benign-noise   # only when the lab does not exist yet (new refuses an existing lab)
@@ -83,7 +83,15 @@ Run a scenario again only when its `out/<scenario>.pcap` is missing or its sha25
 
 Attached = every scenario whose row does not name the rule's class. Each attached trace goes to `$S/test_rule.sh` as one more `--benign` in the main run: 0 alerts, like `benign.pcap`. The scenario addresses are pinned (HOME_NET `198.51.100.160/28`, internet sources in `198.51.100.176/28`). MMT rules have no `HOME_NET` variable: a rule that tells home from external hosts reads the victim (`.162`) and workstation (`.163`) as home and the internet sources (`.177`-`.179`) as external. This skill's `test_rule.sh` has no `--extra`, so excluded scenarios stay out of the gated run. To report one, run `$S/test_rule.sh --rule rules/<id>.<short_name>.xml --id <id> --benign check/lab/benign-noise/out/<scenario>.pcap` separately and record its alert count under *Results per trace* as informational, never as a Checks row: it is outside the gate and never blocks COMPLETE.
 
-**Not in the regression suite yet.** Scenario false-positive evidence is checked at writing time by `test_rule.sh` only: `add_check.sh` registers only the traces copied to `check/pcap/`, so `regression.sh` never replays the scenarios. Follow-up: montimage-projects/security-rule-generator#151.
+**In the regression suite.** After the rule's own evidence pcap, register each attached scenario with `add_check.sh --benign` (`integration-and-pr.md` part 1), one run per scenario:
+
+```bash
+$S/add_check.sh --id <id> --pcap check/lab/benign-noise/out/<attached scenario>.pcap --name benign-noise.<attached scenario> --benign
+```
+
+`--benign` inverts the gate: the rule must raise 0 alerts on the trace. One alert or more fails (exit 2) and registers nothing, so an alert is never recorded as expected: it is a false positive to fix in the rule. The trace is stored once as `check/pcap/benign-noise.<scenario>.pcap` and shared by every rule, because the harness compares the alerts of every compiled rule: its expect holds the stock rules' alerts on the scenario, and the first rule's run writes it. Later rules run the same command; it verifies that the other rules' alerts did not change. A scenario re-run with other bytes stops the script; `--regen` replaces the trace and its expect and must be reported. `regression.sh` then replays every registered scenario for every rule (montimage-projects/security-rule-generator#151).
+
+An excluded scenario is not registered with `--benign`. If the rule alerts on one that is already registered, `regression.sh` fails on it: record those alerts with `$S/add_check.sh --id <id> --pcap check/pcap/benign-noise.<scenario>.pcap` (no `--benign`) and report the count as informational, as above.
 
 **Lab traffic only.** The scenario traces are lab captures. Never tune a rule, a scenario or its knobs on the US26 or CIC-IDS2018 evaluation captures; a re-run against them is reported as post-hoc.
 

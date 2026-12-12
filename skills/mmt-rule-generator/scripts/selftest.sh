@@ -29,6 +29,16 @@
 #   add-stale           stock rule added since the expect   -> exit 2 FAIL pre-existing, --regen hint
 #   add-regen           same + --regen                      -> WARN rewritten ids, PASS regenerated
 #   add-regen-noexpect  --regen with no expect file         -> exit 1
+#   add-benign          --benign, scenario trace, 0 alerts  -> PASS "raised 0 alerts on the benign trace",
+#                       copied to check/pcap/benign-noise.<scenario>.pcap (#151)
+#   add-benign-shared   a second rule registers it again    -> PASS "unchanged (verified ...)"
+#   add-benign-others   stock rules alert, the rule not     -> PASS, their lines are the expect
+#   add-benign-alerts   the rule alerts on the benign trace -> exit 2 FAIL, no expect, no pcap copy left
+#   add-benign-differs  shared trace re-run (other bytes)   -> exit 1, check/pcap copy untouched
+#   add-benign-regen    same + --regen                      -> WARN replacing, PASS naming the replaced pcap
+#   add-benign-regen-fail  --regen replaces a shared trace, then the rule alerts -> exit 2, and
+#                       (add-benign-regen-restored) the original pcap bytes and the expect are back
+#   add-zero            evidence mode, rule silent          -> exit 2 naming --benign, no pcap copy left
 #   id-basic            rules ids {5,7,9}                   -> 10
 #   id-checkdir         + check/pcap/20.foo.pcap            -> 21
 #   id-series           --series 230 with 230,231 used      -> 232
@@ -99,7 +109,8 @@ mkdir -p "$T/bin" "$T/pcaps" "$T/newrule"
 
 # --- stubs ------------------------------------------------------------------------------------
 # engine: -l lists, -t/-f run; one alert line (col 5 = id) per ./rules/*.so unless the pcap is
-# named *benign*; STUB_MODE=crash dies like the ABI-mismatched binary did.
+# named *benign* or the id is in STUB_QUIET_IDS (space-separated); STUB_MODE=crash dies like the
+# ABI-mismatched binary did.
 cat > "$T/bin/engine-stub" <<'EOF'
 #!/usr/bin/env bash
 [ "${STUB_MODE:-}" = "crash" ] && { echo "Interrupted by signal 11" >&2; exit 139; }
@@ -117,6 +128,7 @@ case "$(basename "$pcap")" in *benign*) : ;; *)
   for so in ./rules/*.so; do
     [ -e "$so" ] || continue
     id="$(basename "$so" | cut -d. -f1)"
+    case " ${STUB_QUIET_IDS:-} " in *" $id "*) continue;; esac
     echo "1,2,3,4,$id,stub alert for rule $id"
   done > "$out/mmt-security-stub.csv";;
 esac
@@ -304,6 +316,28 @@ run_case add-unchanged 0 'other rules unchanged \(verified against previous expe
 run_case add-stale 2 'FAIL pre-existing: alerts of other rules' 're-run with --regen' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.stale
 run_case add-regen 0 'WARN --regen rewriting .*accepting changed alert lines for rule id\(s\): 56' 'other rules regenerated' '^PASS check/expect/230\.stale\.csv' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.stale --regen
 run_case add-regen-noexpect 1 '--regen only rewrites an existing expect' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name 230.nope --regen
+
+# --- add_check.sh --benign (#151): default-benign-set scenarios in the regression suite ----------
+mkdir -p "$T/pcaps/benign-noise" "$T/pcaps/rerun"
+printf 'dns trace' > "$T/pcaps/benign-noise/dns.pcap"; printf 'dns trace, re-run' > "$T/pcaps/rerun/dns.pcap"
+run_case add-benign 0 '^PASS check/expect/benign-noise\.dns\.csv: rule 230 raised 0 alerts on the benign trace, other rules as compiled' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/benign-noise/dns.pcap" --name benign-noise.dns --benign
+run_case add-benign-copy 0 '^copied$' -- bash -c 'cmp -s "$1" "$2" && [ -f "$3" ] && echo copied' _ "$T/pcaps/benign-noise/dns.pcap" "$B/check/pcap/benign-noise.dns.pcap" "$B/check/expect/benign-noise.dns.csv"
+run_case add-benign-shared 0 'rule 230 raised 0 alerts on the benign trace, other rules unchanged \(verified against previous expect\)' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/benign-noise/dns.pcap" --name benign-noise.dns --benign
+run_case add-benign-others 0 '^PASS check/expect/noise\.quiet\.csv: rule 230 raised 0 alerts' -- env STUB_QUIET_IDS=230 "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name noise.quiet --benign
+run_case add-benign-others-expect 0 '^ids 1 2 3 4 56$' -- bash -c 'echo "ids $(cut -d, -f5 "$1" | tr "\n" " " | sed "s/ $//")"' _ "$B/check/expect/noise.quiet.csv"
+run_case add-benign-alerts 2 '^FAIL rule 230 raised 1 alert\(s\) on the benign trace check/pcap/noise\.loud\.pcap: a false positive to fix in the rule' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/attack.pcap" --name noise.loud --benign
+run_case add-benign-alerts-clean 0 '^nothing written$' -- bash -c '[ ! -e "$1/check/expect/noise.loud.csv" ] && [ ! -e "$1/check/pcap/noise.loud.pcap" ] && echo "nothing written"' _ "$B"
+run_case add-benign-differs 1 'check/pcap/benign-noise\.dns\.pcap already holds a different trace' 're-run with --regen' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/rerun/dns.pcap" --name benign-noise.dns --benign
+run_case add-benign-differs-kept 0 '^kept$' -- bash -c 'cmp -s "$1" "$2" && [ -f "$3" ] && echo kept' _ "$T/pcaps/benign-noise/dns.pcap" "$B/check/pcap/benign-noise.dns.pcap" "$B/check/expect/benign-noise.dns.csv"
+run_case add-benign-regen 0 'WARN --regen replacing check/pcap/benign-noise\.dns\.pcap' '^PASS check/expect/benign-noise\.dns\.csv: rule 230 raised 0 alerts.*; check/pcap/benign-noise\.dns\.pcap replaced \(--regen\); make' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/rerun/dns.pcap" --name benign-noise.dns --benign --regen
+# a --regen replacement that then fails must put the old trace back next to the old expect
+printf 'shared trace' > "$T/pcaps/shared.pcap"; printf 'shared trace, re-run' > "$T/pcaps/rerun/shared.pcap"
+env STUB_QUIET_IDS=230 "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/shared.pcap" --name noise.shared --benign > "$T/noise-shared-setup.out" 2>&1 \
+  && cp "$B/check/expect/noise.shared.csv" "$T/noise.shared.expect.orig" || { echo "FAIL setup noise.shared"; FAILS=$((FAILS+1)); }
+run_case add-benign-regen-fail 2 'WARN --regen replacing check/pcap/noise\.shared\.pcap' '^FAIL rule 230 raised 1 alert\(s\) on the benign trace check/pcap/noise\.shared\.pcap' 'restored the previous check/pcap/noise\.shared\.pcap' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/rerun/shared.pcap" --name noise.shared --benign --regen
+run_case add-benign-regen-restored 0 '^restored$' -- bash -c 'cmp -s "$1" "$2" && cmp -s "$3" "$4" && echo restored' _ "$T/pcaps/shared.pcap" "$B/check/pcap/noise.shared.pcap" "$T/noise.shared.expect.orig" "$B/check/expect/noise.shared.csv"
+run_case add-zero 2 'raised 0 alerts on check/pcap/230\.silent_benign\.pcap; nothing to register \(a benign trace takes --benign\)' -- "${ADD[@]}" "$S/add_check.sh" --id 230 --pcap "$T/pcaps/benign.pcap" --name 230.silent_benign
+run_case add-zero-clean 0 '^no copy left$' -- bash -c '[ ! -e "$1/check/pcap/230.silent_benign.pcap" ] && echo "no copy left"' _ "$B"
 
 # --- next_rule_id.sh: target checkout, check/ scan, --series ------------------------------------
 run_case id-basic 0 '^10$' -- env "MMT_SEC_REPO=$I" "$S/next_rule_id.sh"

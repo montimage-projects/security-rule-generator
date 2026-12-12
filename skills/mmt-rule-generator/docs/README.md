@@ -65,7 +65,7 @@ graph TD
 | `scripts/flow_metrics.py` | score a run's alerts at flow level against a labelled flow CSV (TP/FP/FN, precision, recall, F1; unmapped alerts counted separately; naive CSV timestamps read as UTC, `--ts-offset <hours>` corrects local-time datasets) |
 | `scripts/regression.sh` | run every `check/` test, list failures (baseline vs after) |
 | `scripts/next_rule_id.sh` | next free `property_id` (scans `rules/` and `check/`; `--series N` for the 230+ example series) |
-| `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` (warns on uncompiled rules; `--regen` refreshes a stale expect) |
+| `scripts/add_check.sh` | register the rule in `check/pcap` + `check/expect` and verify `make _check` (warns on uncompiled rules; `--regen` refreshes a stale expect; `--benign` registers a benign trace such as a default-benign-set scenario, which must raise 0 alerts) |
 | `scripts/cyberlab_deps.sh` | cyberlab reachability: `probe`/`acquire`/`release` via `asm deps`, or a local checkout (`CYBERLAB_DIR`, then a sibling `cyberlab/`) when `asm deps` is unavailable |
 | `scripts/selftest.sh` | self-test of the scripts' guards — run after editing any script of this skill |
 | `references/` | rule syntax & patterns, research sources, existing rules and external traces (search and comparison), the cyberlab request and provenance mapping, DPI gap process, integration/PR, report template |
