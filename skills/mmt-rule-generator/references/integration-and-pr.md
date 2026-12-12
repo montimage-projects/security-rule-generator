@@ -22,8 +22,10 @@ Run `scripts/add_check.sh`. It compiles `rules/<id>.*.xml`, warns when most `rul
 | already in `check/pcap/` | `$S/add_check.sh --id <id> --pcap check/pcap/<name>.pcap` |
 | lab or downloaded (trimmed, see `research-and-evidence.md`) | `$S/add_check.sh --id <id> --pcap <file> --name <id>.<short_name>` |
 | refresh a stale expect | `$S/add_check.sh --id <id> --pcap check/pcap/<name>.pcap --regen` |
+| attached default-benign-set scenario (`lab-traffic.md`, *Default benign set*) | `$S/add_check.sh --id <id> --pcap check/lab/benign-noise/out/<scenario>.pcap --name benign-noise.<scenario> --benign` |
+| the rule's own benign trace | `$S/add_check.sh --id <id> --pcap <lab>/out/benign.pcap --name <id>.<short_name>_benign --benign` |
 
-Done when it prints `PASS check/expect/<name>.csv: N line(s) for rule <id> added`. The line also says what was verified for the other rules: `unchanged (verified against previous expect)`, `regenerated` under `--regen`, or `as compiled` when there was no previous expect — it never claims other rules were checked when they were not. If it prints `FAIL pre-existing`, register a separate copy with `--name <id>.<short_name>` and list the pre-existing failure in the report; if the old expect went stale instead, re-run with `--regen` and report the rule ids it accepted.
+With `--benign` the gate is inverted: the rule must raise 0 alerts, any alert fails (exit 2) and nothing is registered, and the PASS line reads `rule <id> raised 0 alerts on the benign trace`. Otherwise done when it prints `PASS check/expect/<name>.csv: N line(s) for rule <id> added`. The line also says what was verified for the other rules: `unchanged (verified against previous expect)`, `regenerated` under `--regen`, or `as compiled` when there was no previous expect — it never claims other rules were checked when they were not. If it prints `FAIL pre-existing`, register a separate copy with `--name <id>.<short_name>` and list the pre-existing failure in the report; if the old expect went stale instead, re-run with `--regen` and report the rule ids it accepted.
 
 ## 2. Regression against the baseline, and classify new failures
 

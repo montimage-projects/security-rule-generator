@@ -122,6 +122,48 @@ def test_excluded_scenarios_use_only_options_test_rule_accepts(skill: str) -> No
         assert "outside the gate and never blocks COMPLETE" in section
 
 
+def add_check_options() -> set[str]:
+    script = (
+        REAL_SKILLS / "mmt-rule-generator" / "scripts" / "add_check.sh"
+    ).read_text(encoding="utf-8")
+    return set(re.findall(r"^\s*(--[a-z-]+)\)", script, re.MULTILINE)) | set(
+        re.findall(r";; (--[a-z-]+)\)", script)
+    )
+
+
+def test_mmt_documented_scenario_registration_uses_only_add_check_options() -> None:
+    """#151: every add_check.sh command the MMT docs give takes only flags it accepts."""
+    options = add_check_options()
+    assert {"--id", "--pcap", "--name", "--regen", "--benign"} <= options
+    docs = default_benign_set("mmt-rule-generator") + reference(
+        "mmt-rule-generator", "integration-and-pr.md"
+    )
+    commands = re.findall(r"add_check\.sh( --[^`\n]*)", docs)
+    assert any("--benign" in command for command in commands)
+    for command in commands:
+        for flag in re.findall(r"(?<!\S)(--[a-z-]+)", command):
+            assert flag in options, f"add_check.sh has no {flag}: {command}"
+
+
+def test_mmt_add_check_benign_gate_fails_on_an_alert_and_writes_nothing() -> None:
+    script = (
+        REAL_SKILLS / "mmt-rule-generator" / "scripts" / "add_check.sh"
+    ).read_text(encoding="utf-8")
+    gate = script.index('[ "$NEW" -eq 0 ] ||')
+    assert gate < script.index('cp "$OUT/expect.csv" "$EXPECT"')
+    assert "exit 2" in script[gate : script.index("\n", gate)]
+    selftest = (
+        REAL_SKILLS / "mmt-rule-generator" / "scripts" / "selftest.sh"
+    ).read_text(encoding="utf-8")
+    for case in (
+        "add-benign",
+        "add-benign-shared",
+        "add-benign-alerts",
+        "add-benign-alerts-clean",
+    ):
+        assert f"run_case {case} " in selftest
+
+
 def test_mmt_test_rule_has_no_extra_option_and_snort_and_suricata_do() -> None:
     assert "--extra" not in accepted_options("mmt-rule-generator")
     assert "--extra" in accepted_options("snort-rule-generator")
@@ -132,9 +174,14 @@ def test_mmt_test_rule_has_no_extra_option_and_snort_and_suricata_do() -> None:
 def test_the_regression_gap_and_the_no_tuning_invariant_are_stated(skill: str) -> None:
     section = default_benign_set(skill)
 
-    if skill == "mmt-rule-generator":
+    if (
+        skill == "mmt-rule-generator"
+    ):  # #151: add_check.sh --benign registers the scenarios
         assert "montimage-projects/security-rule-generator#151" in section
-        assert "checked at writing time by `test_rule.sh` only" in section
+        assert "checked at writing time by `test_rule.sh` only" not in section
+        assert "--name benign-noise.<attached scenario> --benign" in section
+        assert "`regression.sh` then replays every registered scenario" in section
+        assert "registers nothing" in section
     else:  # #109: register_test.sh --benign puts the scenarios in the regression suite
         assert "montimage-projects/security-rule-generator#109" in section
         assert '--lab "$R/labs/benign-noise" --variant noise' in section

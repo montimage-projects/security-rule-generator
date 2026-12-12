@@ -6,7 +6,7 @@ effort: high
 dependencies:
   - github:montimage-projects/cyberlab:skills/cyberlab
 metadata:
-  version: 1.20.2
+  version: 1.21.0
   author: "Montimage <luong.nguyen@montimage.eu>"
 ---
 
@@ -176,7 +176,7 @@ On a host other people use (a shared DGX, a benchmark with several writers):
 
 ## Step 7 — Integrate into `check/`
 
-Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh`, then `$S/regression.sh`; `git status --short` must list only this run's `rules/`, `check/`, `docs/dpi-requests/` files. Always run this step. A pcap's expect file holds **every** compiled rule's alerts on that pcap — unrelated stock-rule alerts (e.g. rule 56 firing on lab traffic) belong there and are not an error; `add_check.sh` warns when most rules are uncompiled because such an expect goes stale as soon as they are built. Done when each new failure is registered, fixed or explained.
+Follow `references/integration-and-pr.md` parts 1–2: `$S/add_check.sh` for the evidence pcap and `$S/add_check.sh --benign` for each attached default-benign-set scenario (0 alerts, `references/lab-traffic.md`), then `$S/regression.sh`; `git status --short` must list only this run's `rules/`, `check/`, `docs/dpi-requests/` files. Always run this step. A pcap's expect file holds **every** compiled rule's alerts on that pcap — unrelated stock-rule alerts (e.g. rule 56 firing on lab traffic) belong there and are not an error; `add_check.sh` warns when most rules are uncompiled because such an expect goes stale as soon as they are built. Done when each new failure is registered, fixed or explained.
 
 ## Step 8 — Final report
 
